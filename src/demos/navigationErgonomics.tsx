@@ -423,6 +423,116 @@ function ScrollShadowStickyHeaderDemo() {
   );
 }
 
+function InstantSubsequentTooltipsDemo() {
+  const buttons = ['Bold', 'Italic', 'Link', 'Clear'];
+  const [active, setActive] = useState<number | null>(null);
+  const [warm, setWarm] = useState(false);
+  const delayRef = useRef<number | null>(null);
+  const coolRef = useRef<number | null>(null);
+
+  const enter = (i: number) => {
+    if (coolRef.current !== null) clearTimeout(coolRef.current);
+    if (delayRef.current !== null) clearTimeout(delayRef.current);
+    if (warm) {
+      setActive(i);
+    } else {
+      delayRef.current = window.setTimeout(() => {
+        setWarm(true);
+        setActive(i);
+      }, 420);
+    }
+  };
+
+  const leaveGroup = () => {
+    if (delayRef.current !== null) clearTimeout(delayRef.current);
+    setActive(null);
+    coolRef.current = window.setTimeout(() => setWarm(false), 600);
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="h-5 flex items-center">
+        {active !== null ? (
+          <span className="px-2 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-medium">
+            {buttons[active]} {warm ? '(0ms)' : ''}
+          </span>
+        ) : (
+          <span className="text-[10.5px] text-[var(--ink-subtle)]">
+            {warm ? 'Warm: next hover is instant' : 'Cold: first hover waits 420ms'}
+          </span>
+        )}
+      </div>
+      <div
+        onPointerLeave={leaveGroup}
+        className="inline-flex gap-1 p-1 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)]"
+      >
+        {buttons.map((b, i) => (
+          <button
+            key={b}
+            type="button"
+            onPointerEnter={() => enter(i)}
+            className={`px-2 py-1 rounded-lg text-[10.5px] font-medium cursor-pointer ${
+              active === i ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--ink)] hover:bg-[var(--surface-subtle)]'
+            }`}
+          >
+            {b}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CheckboxNoDeadZoneDemo() {
+  const [checked, setChecked] = useState(true);
+  const [hits, setHits] = useState(0);
+  return (
+    <div className="flex flex-col items-center gap-2 w-56">
+      <label className="w-full flex items-center gap-4 px-3.5 py-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] hover:bg-[var(--surface-subtle)] transition cursor-pointer select-none">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={() => {
+            setChecked((c) => !c);
+            setHits((h) => h + 1);
+          }}
+          className="accent-[var(--accent)] cursor-pointer"
+        />
+        <span className="text-xs font-medium text-[var(--ink)]">Email release notes</span>
+      </label>
+      <span className="text-[10.5px] text-[var(--ink-subtle)] tabular-nums">
+        Entire row & gap are clickable ({hits} toggles)
+      </span>
+    </div>
+  );
+}
+
+function UrlSyncedFilterStateDemo() {
+  const [tab, setTab] = useState<'all' | 'open' | 'done'>('open');
+  const queryPreview = tab === 'all' ? '/issues' : `/issues?status=${tab}`;
+  return (
+    <div className="w-56 flex flex-col items-center gap-2.5">
+      <div className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] font-mono text-[10.5px] text-[var(--accent)] truncate">
+        {queryPreview}
+      </div>
+      <div className="flex gap-1.5">
+        {(['all', 'open', 'done'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTab(t)}
+            className={`px-2.5 py-1 rounded-full text-[11px] font-medium capitalize cursor-pointer ${
+              tab === t ? 'bg-[var(--ink)] text-[var(--bg)]' : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
+            }`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export const NAVIGATION_ERGONOMICS_DEMOS = {
   'command-menu': CommandMenuDemo,
   'shortcut-hints': ShortcutHintsDemo,
@@ -435,4 +545,7 @@ export const NAVIGATION_ERGONOMICS_DEMOS = {
   'focus-visible-polish': FocusVisiblePolishDemo,
   'scroll-lock-no-shift': ScrollLockNoShiftDemo,
   'scroll-shadow-sticky-header': ScrollShadowStickyHeaderDemo,
+  'instant-subsequent-tooltips': InstantSubsequentTooltipsDemo,
+  'checkbox-no-dead-zone': CheckboxNoDeadZoneDemo,
+  'url-synced-filter-state': UrlSyncedFilterStateDemo,
 };

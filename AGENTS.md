@@ -1,4 +1,4 @@
-# AGENTS.md — Agent UI Library (v2)
+# AGENTS.md — Agent UI Library (v3)
 
 Use this repository as a compact, cross-platform frontend reference for any AI coding agent (Claude Code, Cursor, Codex, Antigravity, GitHub Copilot).
 
@@ -6,13 +6,14 @@ Use this repository as a compact, cross-platform frontend reference for any AI c
 
 | Task | Load first |
 |---|---|
+| Apple HIG / Liquid Glass, Material 3, Fluent 2, Vercel Guidelines, OKLCH dark mode, WCAG 2.2 AA, Gestalt | `skills/ui-design-foundations/SKILL.md` |
 | Web controls, hover states, transitions, drag physics, modals | `skills/ui-craft-motion/SKILL.md` |
 | iOS, Android, macOS, Windows native-feel patterns & ergonomics | `skills/ui-mobile-desktop/SKILL.md` |
 | Loading states, SWR, optimistic UI, ⌘K menus, hit slop, forms, typography | `skills/ui-product-polish/SKILL.md` |
 | Visual review, removing AI-generated slop, `DESIGN.md` gate, UI copy | `skills/ui-unslop/SKILL.md` |
-| Copy-ready prompts (ASD-STE100, root-bug-first, Boris Cherny rewrite, audits) | `skills/agent-prompts/SKILL.md` |
+| Copy-ready prompts (ASD-STE100, root-bug-first, Boris Cherny rewrite, HIG/WCAG/Vercel audits) | `skills/agent-prompts/SKILL.md` |
 | Libraries, skills, platform HIGs & inspiration archives | `ECOSYSTEM.md` or `ecosystem.json` |
-| Machine-readable pattern & prompt indexes | `catalog.json`, `prompts.json`, `llms.txt` |
+| Machine-readable indexes | `catalog.json`, `foundations.json`, `prompts.json`, `llms.txt` |
 | Complete verbose reference (single file) | `llms-full.txt` |
 
 ## Default Rendering Strategy
@@ -23,15 +24,16 @@ Use this repository as a compact, cross-platform frontend reference for any AI c
 
 ## Core Defaults
 
-- Default to `ease-out` (`cubic-bezier(0.16, 1, 0.3, 1)`) for entrances; exits ~40% faster (`ease-in`, 120–150ms).
+- Default to `ease-out` (`cubic-bezier(0.16, 1, 0.3, 1)`) for entrances; exits ~40% faster (`ease-in`, 120–150ms). Never scale entrances from `0` (start at `0.93–0.95`).
 - Reserve `linear` timing for spinners, timers, progress bars, and continuous color cycles.
-- Animate `transform`, `opacity`, and `clip-path` only; honor `@media (prefers-reduced-motion: reduce)`.
+- Animate `transform`, `opacity`, and `clip-path` only; never write `transition: all`; honor `@media (prefers-reduced-motion: reduce)`.
+- Dark mode: Higher = Lighter (`#121212 → #1E1E1E → #2D2D2D → #383838`), translucent white hairlines (`8–12%`), `#E4E4E7` body copy.
 - Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `scrollbar-gutter: stable`.
 - Write UI instructions in **ASD-STE100 Simplified Technical English**.
 - Before heavy optimization, benchmark baseline and check for a 2-line root bug first.
 
 ## Repo Commands
 
-- `npm run generate:docs` — regenerates `catalog.json`, `prompts.json`, `ecosystem.json`, `llms.txt`, and `llms-full.txt`.
-- `npm run verify:catalog` — verifies 1-to-1 match for all 141 patterns, 21 prompts, and 28 ecosystem resources.
+- `npm run generate:docs` — regenerates `catalog.json`, `foundations.json`, `prompts.json`, `ecosystem.json`, `llms.txt`, and `llms-full.txt`.
+- `npm run verify:catalog` — verifies 1-to-1 match for all 153 patterns, 8 foundation chapters, 24 prompts, and 30 ecosystem resources.
 - `npm run check` — verify + TypeScript check + production build.

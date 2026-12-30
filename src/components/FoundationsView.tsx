@@ -1,0 +1,885 @@
+import { useEffect, useMemo, useState } from 'react';
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  Home,
+  Inbox,
+  Plus,
+  Search,
+  Sparkles,
+  User,
+} from 'lucide-react';
+import type { FoundationCategoryId, FoundationChapter } from '../types/catalog';
+
+interface FoundationsViewProps {
+  chapters: FoundationChapter[];
+  selectedFoundationIds: Set<string>;
+  onTogglePack: (id: string) => void;
+  focusedFoundationId?: string | null;
+}
+
+const FOUNDATION_FILTER_TABS: { id: 'all' | FoundationCategoryId; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'platform-hig', label: 'Platform HIGs' },
+  { id: 'web-interface', label: 'Web & Motion' },
+  { id: 'color-surface', label: 'Color & Dark' },
+  { id: 'typography-layout', label: 'Type & Grid' },
+  { id: 'accessibility', label: 'WCAG 2.2' },
+  { id: 'ux-laws', label: 'Gestalt & UX' },
+];
+
+// 1. Apple HIG & Liquid Glass interactive widget
+function AppleHigWidget() {
+  const [reduceTransparency, setReduceTransparency] = useState(false);
+  const [typeScale, setTypeScale] = useState<'large-title' | 'body' | 'caption'>('body');
+
+  const specs = {
+    'large-title': { label: 'Large Title · 34pt Bold', cls: 'text-[26px] font-bold tracking-[-0.03em] leading-tight' },
+    body: { label: 'Body · 17pt Regular (baseline)', cls: 'text-[17px] font-normal leading-snug' },
+    caption: { label: 'Caption 2 · 11pt floor (iOS)', cls: 'text-[11px] font-medium leading-tight' },
+  };
+
+  return (
+    <div className="rounded-xl bg-[var(--stage)] p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-[11px] font-semibold text-[var(--ink)]">
+          Control layer (glass) vs. Content layer (solid)
+        </span>
+        <button
+          type="button"
+          onClick={() => setReduceTransparency((v) => !v)}
+          className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition cursor-pointer ${
+            reduceTransparency
+              ? 'bg-[var(--ink)] text-[var(--bg)]'
+              : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring-strong)]'
+          }`}
+        >
+          Reduce Transparency: {reduceTransparency ? 'ON' : 'OFF'}
+        </button>
+      </div>
+
+      {/* Simulated iOS scrolling screen */}
+      <div className="relative h-40 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-500/20 via-slate-200/60 to-amber-500/20 dark:from-blue-950/60 dark:via-zinc-900 dark:to-indigo-950/40 p-3 flex flex-col gap-2">
+        <div className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-2.5">
+          <div className="text-[10px] font-medium text-[var(--accent)]">Content Layer · Solid surface</div>
+          <div className={`text-[var(--ink)] mt-0.5 truncate ${specs[typeScale].cls}`}>
+            Inbox summary
+          </div>
+        </div>
+        <div className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-2.5 text-[11px] text-[var(--ink-muted)]">
+          Never wrap content rows in translucent glass.
+        </div>
+
+        {/* Floating Liquid Glass control pill */}
+        <div
+          className={`absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2 py-1 rounded-full flex items-center gap-1 transition-all duration-200 ${
+            reduceTransparency
+              ? 'bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_8px_18px_-8px_rgba(0,0,0,0.28)]'
+              : 'bg-white/62 dark:bg-zinc-900/58 backdrop-blur-xl shadow-[0_0_0_1px_rgba(255,255,255,0.45),0_8px_22px_-8px_rgba(0,0,0,0.24)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.16),0_8px_22px_-8px_rgba(0,0,0,0.5)]'
+          }`}
+        >
+          {[Home, Search, Inbox].map((Icon, i) => (
+            <span
+              key={i}
+              className={`w-9 h-7 rounded-full flex items-center justify-center ${
+                i === 0 ? 'bg-[var(--accent)] text-white' : 'text-[var(--ink)]'
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5" />
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Dynamic Type preview buttons */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {(['large-title', 'body', 'caption'] as const).map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTypeScale(t)}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer transition ${
+              typeScale === t
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
+            }`}
+          >
+            {specs[t].label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// 2. Material Design 3 Adaptive Size Class + Spatial vs Effects widget
+function Material3Widget() {
+  const [sizeClass, setSizeClass] = useState<'compact' | 'medium' | 'expanded'>('compact');
+  const [pulse, setPulse] = useState(false);
+
+  return (
+    <div className="rounded-xl bg-[var(--stage)] p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap gap-1">
+          {(
+            [
+              ['compact', 'Compact <600dp'],
+              ['medium', 'Medium 600–839dp'],
+              ['expanded', 'Expanded ≥840dp'],
+            ] as const
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSizeClass(id)}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer transition ${
+                sizeClass === id
+                  ? 'bg-[var(--ink)] text-[var(--bg)]'
+                  : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setPulse((p) => !p)}
+          className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--accent)] text-white cursor-pointer"
+        >
+          Compare springs
+        </button>
+      </div>
+
+      {/* Adaptive scaffold preview */}
+      <div className="h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden flex flex-col">
+        <div className="flex-1 flex min-h-0">
+          {sizeClass === 'medium' && (
+            <div className="w-11 border-r border-[var(--ring)] bg-[var(--surface-subtle)] flex flex-col items-center justify-center gap-2 text-[var(--ink-muted)]">
+              <Home className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <Search className="w-3.5 h-3.5" />
+              <User className="w-3.5 h-3.5" />
+            </div>
+          )}
+          {sizeClass === 'expanded' && (
+            <div className="w-28 border-r border-[var(--ring)] bg-[var(--surface-subtle)] p-2 space-y-1 text-[10.5px]">
+              <div className="px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">Home</div>
+              <div className="px-2 py-1 text-[var(--ink-muted)]">Search</div>
+              <div className="px-2 py-1 text-[var(--ink-muted)]">Profile</div>
+            </div>
+          )}
+          <div className="flex-1 p-3 flex flex-col justify-between">
+            <div className="text-[11px] font-semibold text-[var(--ink)]">
+              {sizeClass === 'compact'
+                ? 'Bottom bar navigation'
+                : sizeClass === 'medium'
+                ? 'Compact navigation rail'
+                : 'Permanent side drawer'}
+            </div>
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-[var(--ink-subtle)] w-24 shrink-0">Spatial (ζ 0.8)</span>
+                <div className="flex-1 h-2 rounded-full bg-[var(--surface-subtle)] relative overflow-hidden">
+                  <span
+                    className="absolute top-0 bottom-0 w-6 rounded-full bg-[var(--accent)]"
+                    style={{
+                      left: pulse ? 'calc(100% - 24px)' : '0px',
+                      transition: 'left 420ms cubic-bezier(0.34, 1.38, 0.64, 1)',
+                    }}
+                  />
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="text-[10px] text-[var(--ink-subtle)] w-24 shrink-0">Effects (ζ 1.0)</span>
+                <div className="flex-1 h-2 rounded-full bg-[var(--surface-subtle)] relative overflow-hidden">
+                  <span
+                    className="absolute inset-0 rounded-full bg-emerald-500"
+                    style={{
+                      opacity: pulse ? 1 : 0.25,
+                      transition: 'opacity 260ms cubic-bezier(0.2, 0, 0, 1)',
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        {sizeClass === 'compact' && (
+          <div className="h-8 border-t border-[var(--ring)] bg-[var(--surface-subtle)] flex items-center justify-around text-[var(--ink-muted)]">
+            <Home className="w-3.5 h-3.5 text-[var(--accent)]" />
+            <Search className="w-3.5 h-3.5" />
+            <User className="w-3.5 h-3.5" />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// 3. Fluent 2 macOS vs Windows dialog widget
+function Fluent2Widget() {
+  const [os, setOs] = useState<'macos' | 'windows'>('macos');
+
+  return (
+    <div className="rounded-xl bg-[var(--stage)] p-4 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex rounded-lg p-0.5 bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[11px] font-medium">
+          <button
+            type="button"
+            onClick={() => setOs('macos')}
+            className={`px-2.5 py-1 rounded-md cursor-pointer ${
+              os === 'macos' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)]'
+            }`}
+          >
+            macOS (HIG)
+          </button>
+          <button
+            type="button"
+            onClick={() => setOs('windows')}
+            className={`px-2.5 py-1 rounded-md cursor-pointer ${
+              os === 'windows' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)]'
+            }`}
+          >
+            Windows (Fluent 2)
+          </button>
+        </div>
+        <span className="text-[11px] font-mono text-[var(--ink-subtle)]">
+          {os === 'macos' ? 'SF Pro · ⌘S' : 'Segoe UI · Ctrl+S'}
+        </span>
+      </div>
+
+      <div className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_10px_24px_-12px_rgba(0,0,0,0.18)] p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <span
+            className="text-sm font-semibold text-[var(--ink)]"
+            style={{ fontFamily: os === 'macos' ? '-apple-system, BlinkMacSystemFont, sans-serif' : '"Segoe UI", system-ui, sans-serif' }}
+          >
+            Save changes to draft?
+          </span>
+          <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--ink-subtle)]">
+            Esc
+          </kbd>
+        </div>
+        <p className="text-xs text-[var(--ink-muted)]">
+          One filled primary action. Focus traps inside the dialog and returns to the trigger on close.
+        </p>
+        <div className="flex items-center justify-end gap-2 pt-1">
+          {os === 'macos' ? (
+            <>
+              <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-subtle)] text-[var(--ink)]">
+                Cancel
+              </button>
+              <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-white inline-flex items-center gap-1.5">
+                Save <kbd className="text-[10px] opacity-80 font-mono">⌘S</kbd>
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-white inline-flex items-center gap-1.5">
+                Save <kbd className="text-[10px] opacity-80 font-mono">Ctrl+S</kbd>
+              </button>
+              <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-subtle)] text-[var(--ink)]">
+                Cancel
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 4. Vercel Web Interface + Emil's 7 Laws interactive QA checklist + scale(0) vs scale(0.94)
+function VercelEmilWidget() {
+  const checks = [
+    'Mobile inputs >= 16px (no iOS zoom)',
+    'Never block onPaste',
+    'Never transition: all',
+    'Zero scale(0) entrances',
+    'Native <a>/<Link> for navigation',
+    'URL query params hold filter state',
+  ];
+  const [checked, setChecked] = useState<boolean[]>([true, true, false, true, false, true]);
+  const [openPop, setOpenPop] = useState(false);
+  const score = checked.filter(Boolean).length;
+
+  return (
+    <div className="rounded-xl bg-[var(--stage)] p-4 space-y-3">
+      <div className="grid sm:grid-cols-2 gap-3">
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="font-semibold text-[var(--ink)]">Release QA checklist</span>
+            <span className="tabular-nums font-medium text-[var(--accent)]">
+              {score}/{checks.length} passed
+            </span>
+          </div>
+          {checks.map((label, i) => (
+            <label key={label} className="flex items-center gap-2 text-[11px] text-[var(--ink)] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked={checked[i]}
+                onChange={() => setChecked((prev) => prev.map((v, idx) => (idx === i ? !v : v)))}
+                className="accent-[var(--accent)] cursor-pointer"
+              />
+              <span className={checked[i] ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)]'}>{label}</span>
+            </label>
+          ))}
+        </div>
+
+        <div className="rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-3 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-semibold text-[var(--ink)]">scale(0) vs scale(0.94)</span>
+            <button
+              type="button"
+              onClick={() => setOpenPop((o) => !o)}
+              className="px-2 py-0.5 rounded-md bg-[var(--accent)] text-white text-[10.5px] font-medium cursor-pointer"
+            >
+              {openPop ? 'Close' : 'Pop'}
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-center text-[10px]">
+            <div className="h-14 rounded-lg bg-[var(--surface-subtle)] flex flex-col items-center justify-center overflow-hidden">
+              <span
+                className="px-2 py-1 rounded bg-red-600/90 text-white font-medium transition-all duration-260 ease-out"
+                style={{ transform: openPop ? 'scale(1)' : 'scale(0)', opacity: openPop ? 1 : 0 }}
+              >
+                From 0
+              </span>
+            </div>
+            <div className="h-14 rounded-lg bg-[var(--surface-subtle)] flex flex-col items-center justify-center overflow-hidden">
+              <span
+                className="px-2 py-1 rounded bg-emerald-600 text-white font-medium transition-all duration-200 ease-out"
+                style={{ transform: openPop ? 'scale(1)' : 'scale(0.94)', opacity: openPop ? 1 : 0 }}
+              >
+                From 0.94
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// 5. OKLCH & Dark Mode Elevation Ladder widget
+function OklchDarkWidget() {
+  const levels = [
+    { name: 'Level 0 · Canvas', hex: '#121212', text: '#E4E4E7' },
+    { name: 'Level 1 · Card', hex: '#1E1E1E', text: '#E4E4E7' },
+    { name: 'Level 2 · Popover', hex: '#2D2D2D', text: '#E4E4E7' },
+    { name: 'Level 3 · Modal', hex: '#383838', text: '#E4E4E7' },
+  ];
+  const swatches = [
+    { label: 'Neutral', oklch: 'oklch(20% 0.008 260)' },
+    { label: 'Cobalt', oklch: 'oklch(55% 0.21 262)' },
+    { label: 'Emerald', oklch: 'oklch(55% 0.16 155)' },
+    { label: 'Amber', oklch: 'oklch(55% 0.15 70)' },
+  ];
+
+  return (
+    <div className="rounded-xl bg-[var(--stage)] p-4 space-y-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        {levels.map((lvl) => (
+          <div
+            key={lvl.hex}
+            style={{ backgroundColor: lvl.hex, color: lvl.text }}
+            className="rounded-xl p-2.5 shadow-[0_0_0_1px_rgba(255,255,255,0.1)] hover:brightness-110 transition cursor-default"
+          >
+            <div className="text-[10px] opacity-75">{lvl.name}</div>
+            <div className="text-xs font-mono font-semibold mt-1">{lvl.hex}</div>
+          </div>
+        ))}
+      </div>
+      <div className="flex flex-wrap items-center gap-2 pt-1">
+        {swatches.map((s) => (
+          <div key={s.label} className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10.5px]">
+            <span className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: s.oklch }} />
+            <span className="font-medium text-[var(--ink)]">{s.label}</span>
+            <span className="font-mono text-[var(--ink-subtle)] hidden sm:inline">{s.oklch}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// 6. Typography measure, line-height & Z-index stack widget
+function TypographyZIndexWidget() {
+  const [measure, setMeasure] = useState(65);
+  const [leading, setLeading] = useState(1.55);
+  const inSweetSpot = measure >= 45 && measure <= 75;
+  const zTiers = [
+    { z: '0', label: 'Base canvas' },
+    { z: '10', label: 'Sticky header' },
+    { z: '100', label: 'Popover / Tooltip' },
+    { z: '200', label: 'Drawer' },
+    { z: '300', label: 'Modal' },
+    { z: '999', label: 'Toast / Alert' },
+  ];
+
+  return (
+    <div className="rounded-xl bg-[var(--stage)] p-4 space-y-3">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[11px]">
+        <label className="flex items-center gap-2">
+          <span className="text-[var(--ink-muted)]">Measure:</span>
+          <input
+            type="range"
+            min={40}
+            max={95}
+            value={measure}
+            onChange={(e) => setMeasure(Number(e.target.value))}
+            className="w-24 accent-[var(--accent)]"
+          />
+          <span className={`font-mono font-semibold tabular-nums ${inSweetSpot ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+            {measure}ch {inSweetSpot ? '✓' : ''}
+          </span>
+        </label>
+        <label className="flex items-center gap-2">
+          <span className="text-[var(--ink-muted)]">Line-height:</span>
+          <input
+            type="range"
+            min={1.1}
+            max={1.9}
+            step={0.05}
+            value={leading}
+            onChange={(e) => setLeading(Number(e.target.value))}
+            className="w-20 accent-[var(--accent)]"
+          />
+          <span className="font-mono font-semibold tabular-nums text-[var(--ink)]">{leading.toFixed(2)}</span>
+        </label>
+      </div>
+
+      <div className="rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-3 overflow-hidden">
+        <p
+          className="text-xs text-[var(--ink)]"
+          style={{ maxWidth: `${measure}ch`, lineHeight: leading }}
+        >
+          Readable body paragraphs stay between 45 and 75 characters wide. Long full-screen lines tire the eye during the return sweep from the end of one line to the next.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {zTiers.map((tier, idx) => (
+          <div
+            key={tier.z}
+            className="px-2 py-1 rounded-md bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10.5px] inline-flex items-center gap-1.5"
+            style={{ opacity: 0.72 + idx * 0.055 }}
+          >
+            <span className="font-mono font-semibold text-[var(--accent)] tabular-nums">z-{tier.z}</span>
+            <span className="text-[var(--ink-muted)]">{tier.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// 7. WCAG 2.2 real luminance contrast ratio & target size checker
+function hexToLuminance(hex: string): number {
+  const clean = hex.replace('#', '');
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
+  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
+}
+
+function getContrastRatio(fg: string, bg: string): number {
+  const l1 = hexToLuminance(fg);
+  const l2 = hexToLuminance(bg);
+  const bright = Math.max(l1, l2);
+  const dark = Math.min(l1, l2);
+  return (bright + 0.05) / (dark + 0.05);
+}
+
+function Wcag22Widget() {
+  const pairs = [
+    { label: 'Body AA', fg: '#111113', bg: '#FFFFFF' },
+    { label: 'Dark Safe', fg: '#E4E4E7', bg: '#121212' },
+    { label: 'Cobalt CTA', fg: '#FFFFFF', bg: '#2563EB' },
+    { label: 'Low Contrast', fg: '#A1A1AA', bg: '#FFFFFF' },
+  ];
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [enhancedTarget, setEnhancedTarget] = useState(true);
+  const active = pairs[selectedIdx];
+  const ratio = getContrastRatio(active.fg, active.bg);
+  const passNormal = ratio >= 4.5;
+  const passLarge = ratio >= 3.0;
+
+  return (
+    <div className="rounded-xl bg-[var(--stage)] p-4 space-y-3">
+      <div className="flex flex-wrap gap-1.5">
+        {pairs.map((p, i) => (
+          <button
+            key={p.label}
+            type="button"
+            onClick={() => setSelectedIdx(i)}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
+              i === selectedIdx
+                ? 'bg-[var(--ink)] text-[var(--bg)]'
+                : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid sm:grid-cols-[1fr_auto] gap-3 items-center">
+        <div
+          style={{ backgroundColor: active.bg, color: active.fg }}
+          className="rounded-xl p-3 shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-between gap-3"
+        >
+          <div>
+            <div className="text-sm font-semibold">Sample text</div>
+            <div className="text-[11px] font-mono opacity-85">{active.fg} on {active.bg}</div>
+          </div>
+          <div className="text-right">
+            <div className="text-base font-bold tabular-nums">{ratio.toFixed(2)}:1</div>
+            <div className="text-[10px] font-semibold">
+              {passNormal ? 'AA Normal ✓' : passLarge ? 'Large Only' : 'Fail ✕'}
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setEnhancedTarget((e) => !e)}
+          className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-2.5 flex items-center gap-2.5 cursor-pointer"
+        >
+          <span
+            className={`rounded-lg bg-[var(--accent-soft)] ring-1 ring-dashed ring-[var(--accent)] flex items-center justify-center text-[var(--accent)] transition-all ${
+              enhancedTarget ? 'w-11 h-11' : 'w-6 h-6'
+            }`}
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </span>
+          <span className="text-[11px] text-left">
+            <span className="block font-semibold text-[var(--ink)] tabular-nums">
+              {enhancedTarget ? '44×44px' : '24×24px'}
+            </span>
+            <span className="text-[var(--ink-muted)]">
+              {enhancedTarget ? 'Enhanced' : 'AA min'}
+            </span>
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// 8. Gestalt Law of Proximity comparator widget
+function GestaltWidget() {
+  const [grouped, setGrouped] = useState(true);
+
+  return (
+    <div className="rounded-xl bg-[var(--stage)] p-4 space-y-3">
+      <div className="flex items-center justify-between">
+        <span className="text-[11px] font-semibold text-[var(--ink)]">
+          Law of Proximity: {grouped ? '4px label / 20px field gap' : 'Uniform 12px gap (ambiguous)'}
+        </span>
+        <button
+          type="button"
+          onClick={() => setGrouped((g) => !g)}
+          className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[var(--accent)] text-white cursor-pointer"
+        >
+          {grouped ? 'Show flat spacing' : 'Fix with proximity'}
+        </button>
+      </div>
+
+      <div
+        className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-3 max-w-sm"
+        style={{ display: 'flex', flexDirection: 'column', gap: grouped ? 20 : 12 }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: grouped ? 4 : 12 }}>
+          <span className="text-[11px] font-medium text-[var(--ink)]">Workspace name</span>
+          <div className="h-8 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center text-xs text-[var(--ink-muted)]">
+            Acme Studio
+          </div>
+        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: grouped ? 4 : 12 }}>
+          <span className="text-[11px] font-medium text-[var(--ink)]">Billing email</span>
+          <div className="h-8 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center text-xs text-[var(--ink-muted)]">
+            team@acme.example
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const WIDGET_MAP: Record<string, () => React.JSX.Element> = {
+  'apple-hig-liquid-glass': AppleHigWidget,
+  'material-design-3-expressive': Material3Widget,
+  'fluent-2-desktop-conventions': Fluent2Widget,
+  'vercel-web-interface-guidelines': VercelEmilWidget,
+  'oklch-color-dark-mode': OklchDarkWidget,
+  'typography-spacing-zindex': TypographyZIndexWidget,
+  'wcag-22-accessibility': Wcag22Widget,
+  'gestalt-laws-of-ux': GestaltWidget,
+};
+
+function FoundationCard({
+  chapter,
+  inPack,
+  onTogglePack,
+}: {
+  chapter: FoundationChapter;
+  inPack: boolean;
+  onTogglePack: (id: string) => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const Widget = WIDGET_MAP[chapter.id];
+
+  const copyRules = async () => {
+    try {
+      await navigator.clipboard.writeText(chapter.agentRules);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = chapter.agentRules;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <article
+      id={`foundation-${chapter.id}`}
+      className="card-shell rounded-2xl p-4 sm:p-5 space-y-4 scroll-mt-20"
+    >
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-base sm:text-lg font-semibold tracking-tight text-[var(--ink)]">
+              {chapter.title}
+            </h2>
+            <div className="flex items-center gap-1">
+              {chapter.platforms.map((p) => (
+                <span
+                  key={p}
+                  className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--ink-subtle)] capitalize"
+                >
+                  {p}
+                </span>
+              ))}
+            </div>
+          </div>
+          <p className="text-xs text-[var(--ink-subtle)]">{chapter.authority}</p>
+          <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink-muted)] pt-0.5">
+            {chapter.summary}
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => onTogglePack(chapter.id)}
+            className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer ${
+              inPack
+                ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/30'
+                : 'bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]'
+            }`}
+          >
+            {inPack ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+            {inPack ? 'In pack' : 'Pack'}
+          </button>
+          <button
+            type="button"
+            onClick={copyRules}
+            className="h-8 px-3 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+          >
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? 'Copied' : 'Copy Rules for Agent'}
+          </button>
+        </div>
+      </div>
+
+      {/* Live interactive sandbox widget */}
+      {Widget && <Widget />}
+
+      {/* Authoritative metrics table */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+        {chapter.metrics.map((m) => (
+          <div
+            key={m.label}
+            className="rounded-xl bg-[var(--surface-subtle)]/70 px-3 py-2 flex flex-col gap-0.5"
+          >
+            <span className="text-[10.5px] text-[var(--ink-subtle)]">{m.label}</span>
+            <span className="text-xs font-semibold font-mono tabular-nums text-[var(--ink)]">
+              {m.value}
+            </span>
+            {m.note && <span className="text-[10.5px] text-[var(--ink-muted)]">{m.note}</span>}
+          </div>
+        ))}
+      </div>
+
+      {/* Core engineering rules */}
+      <div className="space-y-2">
+        <div className="text-[11px] font-semibold text-[var(--ink)]">Engineering rules</div>
+        <div className="grid md:grid-cols-2 gap-2.5">
+          {chapter.rules.map((r) => (
+            <div key={r.rule} className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-3 space-y-1">
+              <div className="text-xs font-semibold text-[var(--ink)]">{r.rule}</div>
+              <p className="text-[11.5px] leading-relaxed text-[var(--ink-muted)]">{r.rationale}</p>
+              {(r.bad || r.good) && (
+                <div className="pt-1.5 space-y-1 text-[10.5px]">
+                  {r.bad && (
+                    <div className="text-red-600 dark:text-red-400">
+                      <span className="font-semibold">Avoid:</span> {r.bad}
+                    </div>
+                  )}
+                  {r.good && (
+                    <div className="text-emerald-700 dark:text-emerald-400">
+                      <span className="font-semibold">Use:</span> {r.good}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Pitfalls & Source */}
+      <div className="pt-2 border-t border-[var(--ring)] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+        <div className="space-y-1">
+          <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">Common pitfalls</div>
+          <ul className="list-disc list-inside text-[11px] text-[var(--ink-muted)] space-y-0.5">
+            {chapter.pitfalls.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+        </div>
+        <a
+          href={chapter.sourceUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)] hover:underline shrink-0"
+        >
+          {chapter.sourceLabel}
+          <ExternalLink className="w-3 h-3" />
+        </a>
+      </div>
+    </article>
+  );
+}
+
+export function FoundationsView({
+  chapters,
+  selectedFoundationIds,
+  onTogglePack,
+  focusedFoundationId,
+}: FoundationsViewProps) {
+  const [catFilter, setCatFilter] = useState<'all' | FoundationCategoryId>('all');
+  const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    if (!focusedFoundationId) return;
+    setCatFilter('all');
+    setQuery('');
+    const scrollTarget = () => {
+      const el = document.getElementById(`foundation-${focusedFoundationId}`);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    };
+    const r1 = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(scrollTarget);
+    });
+    const t1 = window.setTimeout(scrollTarget, 180);
+    return () => {
+      window.cancelAnimationFrame(r1);
+      window.clearTimeout(t1);
+    };
+  }, [focusedFoundationId]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return chapters.filter((c) => {
+      if (catFilter !== 'all' && c.category !== catFilter) return false;
+      if (!q) return true;
+      return (
+        c.title.toLowerCase().includes(q) ||
+        c.summary.toLowerCase().includes(q) ||
+        c.authority.toLowerCase().includes(q) ||
+        c.tags.some((t) => t.toLowerCase().includes(q))
+      );
+    });
+  }, [chapters, catFilter, query]);
+
+  return (
+    <div className="space-y-6">
+      <section className="max-w-3xl space-y-3">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-medium">
+          <Sparkles className="w-3.5 h-3.5" />
+          Authoritative Design Foundations & HIGs
+        </div>
+        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)] text-balance">
+          Platform rules, accessibility math, and motion laws for coding agents
+        </h1>
+        <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--ink-muted)] text-pretty">
+          Eight interactive reference chapters distilling Apple HIG (Liquid Glass), Material 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski&apos;s laws, OKLCH dark mode physics, typography math, WCAG 2.2 AA, and Gestalt principles. Copy exact rules straight into your prompt or pack.
+        </p>
+      </section>
+
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5">
+          {FOUNDATION_FILTER_TABS.map((tab) => {
+            const count =
+              tab.id === 'all'
+                ? chapters.length
+                : chapters.filter((c) => c.category === tab.id).length;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setCatFilter(tab.id)}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                  catFilter === tab.id
+                    ? 'bg-[var(--ink)] text-[var(--bg)]'
+                    : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {tab.label} <span className="opacity-70 tabular-nums ml-0.5">{count}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="relative w-full md:max-w-xs">
+          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter chapters (HIG, WCAG, OKLCH)..."
+            aria-label="Filter foundations"
+            className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+          />
+        </div>
+      </div>
+
+      <div className="space-y-5">
+        {filtered.length === 0 ? (
+          <div className="card-shell rounded-2xl py-12 text-center text-xs text-[var(--ink-muted)]">
+            No matching chapters. Clear your filter to browse all {chapters.length} foundations.
+          </div>
+        ) : (
+          filtered.map((chapter) => (
+            <FoundationCard
+              key={chapter.id}
+              chapter={chapter}
+              inPack={selectedFoundationIds.has(chapter.id)}
+              onTogglePack={onTogglePack}
+            />
+          ))
+        )}
+      </div>
+    </div>
+  );
+}

@@ -125,3 +125,42 @@ export interface EcosystemResource {
   pricing: 'Free' | 'Free / Pro' | 'Paid';
   tags: string[];
 }
+
+export type FoundationCategoryId =
+  | 'platform-hig'
+  | 'web-interface'
+  | 'color-surface'
+  | 'typography-layout'
+  | 'accessibility'
+  | 'ux-laws';
+
+export interface FoundationMetric {
+  label: string;
+  value: string;
+  note?: string;
+}
+
+export interface FoundationRule {
+  rule: string;
+  rationale: string;
+  bad?: string;
+  good?: string;
+}
+
+export interface FoundationChapter {
+  id: string;
+  title: string;
+  shortTitle: string;
+  category: FoundationCategoryId;
+  platforms: Platform[];
+  authority: string;
+  summary: string;
+  whenToApply: string;
+  metrics: FoundationMetric[];
+  rules: FoundationRule[];
+  pitfalls: string[];
+  agentRules: string;
+  sourceUrl: string;
+  sourceLabel: string;
+  tags: string[];
+}

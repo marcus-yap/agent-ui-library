@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Moon, Search, Sun } from 'lucide-react';
 import { CATALOG } from './data/catalog';
+import { FOUNDATION_CHAPTERS } from './data/foundations';
 import { CATEGORIES, PLATFORMS, USE_CASES } from './data/categories';
 import { PROMPT_LIBRARY } from './data/prompts';
 import { ECOSYSTEM_RESOURCES } from './data/ecosystem';
@@ -9,12 +10,13 @@ import { PatternCard } from './components/PatternCard';
 import { DetailDrawer } from './components/DetailDrawer';
 import { CommandMenuModal } from './components/CommandMenuModal';
 import { PlaybookView } from './components/PlaybookView';
+import { FoundationsView } from './components/FoundationsView';
 import { PromptLibraryView } from './components/PromptLibraryView';
 import { EcosystemView } from './components/EcosystemView';
 import { PromptPackBar } from './components/PromptPackBar';
 import { UnslopBanner } from './components/UnslopBanner';
 
-type Section = 'patterns' | 'prompts' | 'ecosystem' | 'playbook';
+type Section = 'patterns' | 'foundations' | 'prompts' | 'ecosystem' | 'playbook';
 type SourceFilter = 'all' | 'tiktok' | 'curated' | 'canvas';
 
 export function App() {
@@ -28,12 +30,23 @@ export function App() {
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<CatalogItem | null>(null);
+  const [focusedFoundationId, setFocusedFoundationId] = useState<string | null>(null);
   const [focusedPromptId, setFocusedPromptId] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
 
   // Prompt Pack builder state
   const [packPatternIds, setPackPatternIds] = useState<Set<string>>(new Set());
+  const [packFoundationIds, setPackFoundationIds] = useState<Set<string>>(new Set());
   const [packPromptIds, setPackPromptIds] = useState<Set<string>>(new Set());
+
+  const toggleFoundationPack = (id: string) => {
+    setPackFoundationIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const toggleTheme = () => {
     const next = !dark;
@@ -120,6 +133,10 @@ export function App() {
     () => CATALOG.filter((item) => packPatternIds.has(item.id)),
     [packPatternIds],
   );
+  const selectedPackFoundations = useMemo(
+    () => FOUNDATION_CHAPTERS.filter((f) => packFoundationIds.has(f.id)),
+    [packFoundationIds],
+  );
   const selectedPackPrompts = useMemo(
     () => PROMPT_LIBRARY.filter((p) => packPromptIds.has(p.id)),
     [packPromptIds],
@@ -162,10 +179,11 @@ export function App() {
               </span>
             </button>
 
-            <nav aria-label="Sections" className="flex items-center gap-1">
+            <nav aria-label="Sections" className="hidden lg:flex items-center gap-1">
               {(
                 [
                   ['patterns', `Patterns`, CATALOG.length],
+                  ['foundations', `Foundations`, FOUNDATION_CHAPTERS.length],
                   ['prompts', `Prompts`, PROMPT_LIBRARY.length],
                   ['ecosystem', `Ecosystem`, ECOSYSTEM_RESOURCES.length],
                   ['playbook', `Playbook`, null],
@@ -175,7 +193,7 @@ export function App() {
                   key={id}
                   type="button"
                   onClick={() => setSection(id)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer inline-flex items-center gap-1 ${
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap ${
                     section === id
                       ? 'bg-[var(--surface-subtle)] text-[var(--ink)]'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
@@ -183,7 +201,7 @@ export function App() {
                 >
                   <span>{label}</span>
                   {count !== null && (
-                    <span className="text-[10.5px] opacity-65 tabular-nums hidden md:inline">
+                    <span className="text-[10.5px] opacity-65 tabular-nums">
                       {count}
                     </span>
                   )}
@@ -224,6 +242,37 @@ export function App() {
             </button>
           </div>
         </div>
+        {/* Mobile / tablet compact single-row nav strip */}
+        <nav
+          aria-label="Mobile sections"
+          className="lg:hidden flex items-center justify-between sm:justify-start gap-0.5 sm:gap-1 px-2.5 sm:px-4 pb-2 overflow-x-auto demo-no-scrollbar border-t border-[var(--ring)]/60 pt-1.5"
+        >
+          {(
+            [
+              ['patterns', 'Patterns'],
+              ['foundations', 'Foundations'],
+              ['prompts', 'Prompts'],
+              ['ecosystem', 'Ecosystem'],
+              ['playbook', 'Playbook'],
+            ] as [Section, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => {
+                setSection(id);
+                if (id !== 'foundations') setFocusedFoundationId(null);
+              }}
+              className={`px-2 sm:px-2.5 py-1 rounded-lg text-[11px] sm:text-[11.5px] font-medium transition cursor-pointer whitespace-nowrap shrink-0 ${
+                section === id
+                  ? 'bg-[var(--ink)] text-[var(--bg)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-24">
@@ -231,18 +280,28 @@ export function App() {
         {section === 'patterns' && (
           <section className="max-w-3xl space-y-3 pb-7">
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)] text-balance">
-              Cross-platform UI craft, prompts, and anti-slop reference
+              Cross-platform UI craft, HIG foundations, and anti-slop reference
             </h1>
             <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--ink-muted)] text-pretty">
-              Live CSS and canvas examples across web, mobile (iOS & Android), and desktop (macOS & Windows), paired with a 21-prompt library, ecosystem directory, and a 1-click Prompt Pack builder for AI coding agents.
+              Live CSS and canvas examples across web, mobile (iOS & Android), and desktop (macOS & Windows), paired with 8 interactive Foundations & HIG chapters, {PROMPT_LIBRARY.length} agent prompts, {ECOSYSTEM_RESOURCES.length} tools & archives, and a 1-click Prompt Pack builder.
             </p>
             <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-subtle)] tabular-nums">
               <span>{CATALOG.length} live patterns</span>
+              <span>{FOUNDATION_CHAPTERS.length} HIG & foundation chapters</span>
               <span>{PROMPT_LIBRARY.length} agent prompts</span>
               <span>{ECOSYSTEM_RESOURCES.length} tools & archives</span>
               <span>{counts.canvas} canvas islands</span>
             </div>
           </section>
+        )}
+
+        {section === 'foundations' && (
+          <FoundationsView
+            chapters={FOUNDATION_CHAPTERS}
+            selectedFoundationIds={packFoundationIds}
+            onTogglePack={toggleFoundationPack}
+            focusedFoundationId={focusedFoundationId}
+          />
         )}
 
         {section === 'prompts' && (
@@ -458,11 +517,14 @@ export function App() {
 
       <PromptPackBar
         selectedPatterns={selectedPackPatterns}
+        selectedFoundations={selectedPackFoundations}
         selectedPrompts={selectedPackPrompts}
         onRemovePattern={togglePatternPack}
+        onRemoveFoundation={toggleFoundationPack}
         onRemovePrompt={togglePromptPack}
         onClearAll={() => {
           setPackPatternIds(new Set());
+          setPackFoundationIds(new Set());
           setPackPromptIds(new Set());
         }}
       />
@@ -477,10 +539,16 @@ export function App() {
       <CommandMenuModal
         open={cmdOpen}
         items={CATALOG}
+        foundations={FOUNDATION_CHAPTERS}
         prompts={PROMPT_LIBRARY}
         ecosystem={ECOSYSTEM_RESOURCES}
         onClose={() => setCmdOpen(false)}
         onSelectPattern={(item) => setSelected(item)}
+        onSelectFoundation={(f) => {
+          setSection('foundations');
+          setFocusedFoundationId(null);
+          window.setTimeout(() => setFocusedFoundationId(f.id), 0);
+        }}
         onSelectPrompt={(p) => {
           setSection('prompts');
           setFocusedPromptId(p.id);

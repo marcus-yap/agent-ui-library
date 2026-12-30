@@ -640,6 +640,74 @@ function HoldToConfirmDemo() {
   );
 }
 
+function NeverScaleFromZeroDemo() {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="flex flex-col items-center gap-2.5 w-56">
+      <div className="w-full grid grid-cols-2 gap-2.5">
+        <div className="h-14 rounded-xl bg-[var(--surface-subtle)] flex flex-col items-center justify-center overflow-hidden">
+          <span
+            className="px-2.5 py-1 rounded-lg bg-red-600/90 text-white text-[10.5px] font-medium transition-all duration-260 ease-out"
+            style={{ transform: open ? 'scale(1)' : 'scale(0)', opacity: open ? 1 : 0 }}
+          >
+            From 0
+          </span>
+        </div>
+        <div className="h-14 rounded-xl bg-[var(--surface-subtle)] flex flex-col items-center justify-center overflow-hidden">
+          <span
+            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10.5px] font-medium transition-all duration-180 ease-out"
+            style={{ transform: open ? 'scale(1)' : 'scale(0.94)', opacity: open ? 1 : 0 }}
+          >
+            From 0.94
+          </span>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="px-3 py-1 rounded-full text-[11px] font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink)] cursor-pointer"
+      >
+        {open ? 'Hide popovers' : 'Open popovers'}
+      </button>
+    </div>
+  );
+}
+
+function LoadingButtonWidthLockDemo() {
+  const [loading, setLoading] = useState(false);
+  const trigger = () => {
+    if (loading) return;
+    setLoading(true);
+    window.setTimeout(() => setLoading(false), 1100);
+  };
+  return (
+    <div className="flex items-center gap-2">
+      <button
+        type="button"
+        aria-busy={loading}
+        onClick={trigger}
+        className="inline-grid place-items-center h-9 px-4 rounded-lg bg-[var(--accent)] text-white text-xs font-medium active:scale-95 transition cursor-pointer"
+      >
+        <span className={`col-start-1 row-start-1 transition-opacity duration-150 ${loading ? 'opacity-0' : 'opacity-100'}`}>
+          Save changes
+        </span>
+        {loading && (
+          <span
+            aria-label="Saving"
+            className="col-start-1 row-start-1 w-3.5 h-3.5 rounded-full border-2 border-white/35 border-t-white animate-spin"
+          />
+        )}
+      </button>
+      <button
+        type="button"
+        className="h-9 px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium text-[var(--ink-muted)]"
+      >
+        Cancel
+      </button>
+    </div>
+  );
+}
+
 export const MICRO_INTERACTION_DEMOS = {
   'squash-and-stretch-toggle': SquashAndStretchToggleDemo,
   'overshoot-toggle': OvershootToggleDemo,
@@ -658,4 +726,6 @@ export const MICRO_INTERACTION_DEMOS = {
   'sliding-segmented-control': SlidingSegmentedControlDemo,
   'copy-to-clipboard-morph': CopyToClipboardMorphDemo,
   'hold-to-confirm': HoldToConfirmDemo,
+  'never-scale-from-zero': NeverScaleFromZeroDemo,
+  'loading-button-width-lock': LoadingButtonWidthLockDemo,
 };

@@ -282,4 +282,53 @@ setHistory(nextHistory); setIndex(nextHistory.length - 1);`,
 </footer>`,
     tags: ['desktop', 'vscode', 'status-bar', 'sync', 'background'],
   },
+  {
+    id: 'platform-dialog-button-order',
+    title: 'macOS vs. Windows dialog buttons',
+    category: 'desktop-patterns',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Matches native muscle memory by placing primary commit on the far right for macOS ([Cancel] [Save]) and left for Windows ([Save] [Cancel]).',
+    whenToUse: 'Electron/Tauri desktop apps, native cross-platform modals, and OS-aware web tools.',
+    prompt: 'Order dialog action buttons to match platform conventions: on macOS place [Cancel] left and [Primary] far right; on Windows/Fluent 2 place [Primary] left and [Cancel] right. Keep only 1 filled primary CTA.',
+    timingSpec: 'OS-aware button layout',
+    interactionHint: 'Toggle macOS / Windows',
+    dos: [
+      'Detect OS cleanly when rendering Electron/Tauri native-style modals.',
+      'Show matching keyboard shortcut glyphs (⌘S vs Ctrl+S).',
+    ],
+    donts: [
+      'Do not put two competing filled primary buttons side-by-side.',
+      'Do not swap Cancel and Delete without unmistakable color contrast.',
+    ],
+    codeSnippet: `// macOS: [Cancel] [Save]  |  Windows (Fluent 2): [Save] [Cancel]`,
+    tags: ['desktop', 'macos', 'windows', 'fluent', 'hig', 'dialogs'],
+  },
+  {
+    id: 'unsaved-changes-guard',
+    title: 'Unsaved changes guard',
+    category: 'desktop-patterns',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Shows a calm dirty-state dot and intercepts close/navigation until the user explicitly chooses Keep editing or Discard.',
+    whenToUse: 'Settings editors, document composers, multi-field drawers, and desktop forms.',
+    prompt: 'Track form dirty state with a subtle header indicator dot. If the user tries to close or leave with unsaved edits, prompt with a clear Keep editing / Discard dialog (and wire beforeunload).',
+    timingSpec: 'Instant dirty indicator · 1-click guard',
+    interactionHint: 'Edit field, then try Close',
+    dos: [
+      'Clear the dirty indicator immediately after successful save or revert.',
+      'Use clear action verbs ("Discard changes", not "OK").',
+    ],
+    donts: [
+      'Do not silently throw away 5 minutes of typing on an accidental backdrop click.',
+      'Do not nag users with a warning when no fields actually changed.',
+    ],
+    codeSnippet: `useEffect(() => {
+  if (!dirty) return;
+  const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+  window.addEventListener('beforeunload', onBeforeUnload);
+  return () => window.removeEventListener('beforeunload', onBeforeUnload);
+}, [dirty]);`,
+    tags: ['desktop', 'forms', 'vercel', 'safety', 'modal'],
+  },
 ];

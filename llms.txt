@@ -1,22 +1,33 @@
-# Agent UI Library (v2)
+# Agent UI Library (v3)
 
-> Cross-platform UI craft, micro-interactions, mobile/desktop patterns, AI coding agent prompts, ecosystem directory, and anti-slop reference.
+> Cross-platform UI craft, Foundations & HIGs (Apple Liquid Glass, Material 3, Fluent 2, WCAG 2.2, OKLCH, Gestalt), mobile/desktop patterns, AI coding agent prompts, ecosystem directory, and anti-slop reference.
 
 - Live Showcase: https://marcus-yap.github.io/agent-ui-library/
 - Repository: https://github.com/marcus-yap/agent-ui-library
-- Totals: 141 patterns | 21 prompts | 28 ecosystem resources
-- Machine-Readable Indexes: [catalog.json](catalog.json) | [prompts.json](prompts.json) | [ecosystem.json](ecosystem.json)
+- Totals: 153 patterns | 8 foundation chapters | 24 prompts | 30 ecosystem resources
+- Machine-Readable Indexes: [catalog.json](catalog.json) | [foundations.json](foundations.json) | [prompts.json](prompts.json) | [ecosystem.json](ecosystem.json)
 - Verbose Single-File Reference: [llms-full.txt](llms-full.txt)
 - Ecosystem Guide: [ECOSYSTEM.md](ECOSYSTEM.md)
 
 ## Skills
+- [ui-design-foundations](skills/ui-design-foundations/SKILL.md): Apple HIG/Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, typography math, WCAG 2.2 AA, and Gestalt.
 - [ui-craft-motion](skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion.
 - [ui-mobile-desktop](skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns.
 - [ui-product-polish](skills/ui-product-polish/SKILL.md): Perceived performance, keyboard ergonomics, typography, forms, and surface craft.
 - [ui-unslop](skills/ui-unslop/SKILL.md): 27 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
-- [agent-prompts](skills/agent-prompts/SKILL.md): 21 proven prompts including ASD-STE100, "100x, Prove It" vs Root Bug First, Boris Cherny rewrite, and prompt anti-patterns.
+- [agent-prompts](skills/agent-prompts/SKILL.md): 24 proven prompts including ASD-STE100, "100x, Prove It" vs Root Bug First, Boris Cherny rewrite, and HIG/WCAG/Vercel audits.
 
-## Micro-Interactions & Tactile Controls (17)
+## Design Foundations & HIGs (8)
+- **Apple HIG & Liquid Glass** (`apple-hig-liquid-glass`, mobile/desktop): Translucent Liquid Glass belongs strictly on the floating control layer — never content cards. Enforce 44×44pt targets, SF Pro Dynamic Type, and Reduce Transparency fallbacks.
+- **Material Design 3 & M3 Expressive** (`material-design-3-expressive`, mobile/web): Use spring physics tokens (spatial vs. critically damped effects), 48×48dp touch targets, and adaptive Window Size Classes to reshape navigation cleanly from phone to desktop.
+- **Microsoft Fluent 2 & Desktop OS** (`fluent-2-desktop-conventions`, desktop/web): Match native desktop conventions: one primary action per view, platform-correct dialog button order (Windows left vs. macOS right), system fonts, sentence case, and strict modal focus trapping.
+- **Vercel Web Interface Guidelines & Emil's 7 Laws** (`vercel-web-interface-guidelines`, web/desktop/mobile): High-signal production engineering rules for web forms, hit areas, URL state, native links, and fast tactile motion (<300ms, never scale from 0, zero animation on repeated daily actions).
+- **OKLCH & Dark Mode Elevation Physics** (`oklch-color-dark-mode`, web/mobile/desktop): In dark mode, higher surfaces are lighter — never pure #000000 with glaring #FFFFFF copy. Use OKLCH semantic tokens, translucent white hairlines, and luminance steps to create crisp depth.
+- **Typography Math, 4pt/8pt Grid & Z-Index** (`typography-spacing-zindex`, web/mobile/desktop): Replace arbitrary pixel guesses with predictable reading math: 45–75ch line length, unitless line-heights, concentric border radii, 4pt/8pt rhythm, and a strict 6-tier z-index scale.
+- **WCAG 2.2 AA Accessibility Checklist** (`wcag-22-accessibility`, web/mobile/desktop): Mandatory baseline compliance: 4.5:1 normal text contrast, 3:1 large text and UI controls, 320px reflow, text-spacing tolerance, unobscured focus, and never locking pinch-zoom.
+- **Gestalt Principles & Laws of UX** (`gestalt-laws-of-ux`, web/mobile/desktop): Use perceptual grouping and human response limits to organize forms, menus, and latencies: Proximity (4–6px label-input vs 16–24px field gaps), Fitts, Hick, Doherty (<400ms), and Jakob’s Law.
+
+## Micro-Interactions & Tactile Controls (19)
 - **Squash and stretch** (`squash-and-stretch-toggle`, web/mobile, css): The toggle thumb stretches along the axis of travel, then compresses back into a circle at rest.
 - **Overshoot toggle** (`overshoot-toggle`, web/mobile/desktop, css): The switch knob travels slightly past its resting point and pulls back using an overshoot curve.
 - **Ring to checkbox** (`ring-to-checkbox`, web/mobile/desktop, css): An empty ring fills with solid color while an SVG checkmark draws across in one sequence.
@@ -34,6 +45,8 @@
 - **Sliding segmented control** (`sliding-segmented-control`, web/mobile/desktop, css): A single shared active pill glides horizontally between options instead of flashing on and off.
 - **Copy-to-clipboard morph** (`copy-to-clipboard-morph`, web/mobile/desktop, css): Clicking copy swaps the clipboard icon into a green checkmark with "Copied", then resets cleanly.
 - **Hold-to-confirm action** (`hold-to-confirm`, web/mobile/desktop, css): A destructive button requires a deliberate 1.2-second press with a live fill bar before firing.
+- **Never scale from 0** (`never-scale-from-zero`, web/mobile/desktop, css): Starts popover and modal entrances at scale(0.93–0.95) with opacity fade instead of popping cartoonishly from scale(0).
+- **Loading button width lock** (`loading-button-width-lock`, web/desktop/mobile, css): Overlays a spinner inside a CSS grid stack so the button keeps its exact width and never shifts sibling controls.
 
 ## Spatial Motion, Transitions & Physics (32)
 - **Arc paths** (`arc-paths`, web/desktop, css): Elements fly along a curved arc by giving X and Y different easing curves.
@@ -87,7 +100,7 @@
 - **Optimistic error rollback** (`optimistic-error-rollback`, web/mobile/desktop, css): Applies a toggle immediately, rolls it back smoothly if the server rejects it, and shows inline Retry.
 - **Expandable stacked toasts** (`sonner-stacked-toasts`, web/desktop, css): Multiple notifications collapse into a crisp stacked deck at rest and fan out smoothly on hover.
 
-## Navigation, Menus & Ergonomics (11)
+## Navigation, Menus & Ergonomics (14)
 - **Command menu (⌘K)** (`command-menu`, web/desktop, css): A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.
 - **Shortcut hints** (`shortcut-hints`, web/desktop, css): Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.
 - **Traveling tooltip** (`traveling-tooltip`, web/desktop, css): One shared tooltip glides smoothly between hovered icons instead of popping out and back in.
@@ -99,8 +112,11 @@
 - **Focus-visible ring polish** (`focus-visible-polish`, web/desktop, css): Shows a crisp offset ring for keyboard navigation while staying clean on mouse clicks.
 - **Scroll lock without shift** (`scroll-lock-no-shift`, web/desktop, css): Reserving scrollbar space with scrollbar-gutter: stable stops centered layouts from jumping when modals open.
 - **Scroll-shadow sticky header** (`scroll-shadow-sticky-header`, web/desktop, css): Sticky table headers stay seamless at rest and fade in a subtle bottom line once rows scroll beneath.
+- **Instant subsequent tooltips** (`instant-subsequent-tooltips`, web/desktop, css): Delays the first tooltip to prevent noise, then shows neighboring tooltips at 0ms while the user scans a toolbar.
+- **Zero checkbox/label dead zone** (`checkbox-no-dead-zone`, web/mobile/desktop, css): Wraps checkbox and label inside one padded clickable surface so tapping the gap between them still toggles the box.
+- **URL-synced filter state** (`url-synced-filter-state`, web/desktop, css): Mirrors active tabs, search queries, and sort options into URL query params so reload and sharing keep the exact view.
 
-## Typography, Forms & Surface Details (12)
+## Typography, Forms & Surface Details (15)
 - **Tabular numbers** (`tabular-numbers`, web/mobile/desktop, css): Locks every digit to the same advance width so live timers, counts, and prices never jitter.
 - **Balanced headlines** (`balanced-headlines`, web/mobile/desktop, css): Distributes wrapped heading words evenly across lines to eliminate awkward single-word orphans.
 - **Continuous corners** (`continuous-corners`, web/mobile/desktop, css): Smooth superellipse corners transition gradually from straight edges to curves without a sharp tangent snap.
@@ -113,8 +129,11 @@
 - **Auto-growing textarea** (`auto-growing-textarea`, web/mobile/desktop, css): Expands height cleanly as the user types multiple lines so content never hides behind tiny scrollbars.
 - **Pretty wrap & ASD-STE100 copy** (`pretty-wrap-and-ste-copy`, web/mobile/desktop, css): Pairs text-wrap: pretty with ASD-STE100 Simplified Technical English for clear, scannable UI instructions.
 - **Inline click-to-rename** (`inline-click-to-rename`, web/mobile/desktop, css): Clicking a document title swaps directly into an identically styled input — Enter saves, Escape reverts.
+- **⌘/Ctrl+Enter textarea submit** (`cmd-enter-textarea-submit`, web/desktop, css): Lets Enter insert normal newlines inside textareas while ⌘/Ctrl+Enter submits cleanly with a subtle keycap hint.
+- **16px mobile input (no iOS zoom)** (`mobile-16px-no-zoom-input`, mobile/web, css): Keeps mobile form inputs at 16px minimum so iOS Safari never auto-zooms the viewport on focus.
+- **Dark mode luminance ladder** (`dark-mode-elevation-ladder`, web/mobile/desktop, css): Signals depth in dark UI by stepping higher surfaces lighter (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings.
 
-## Mobile Craft (iOS & Android) (14)
+## Mobile Craft (iOS & Android) (16)
 - **iOS rubber-band overscroll** (`ios-rubber-band-overscroll`, mobile, css): Dragging past the end of a list stretches smoothly with damped resistance and springs back on release.
 - **Pull-to-refresh spring** (`pull-to-refresh-spring`, mobile, css): Pulling a feed down past the threshold fills a progress ring, refreshes items, and springs cleanly back.
 - **Dynamic Island morph** (`dynamic-island-morph`, mobile, css): A compact capsule expands and contracts between live activity states with spring overshoot.
@@ -129,8 +148,10 @@
 - **Scroll-snap wheel picker** (`haptic-tick-wheel-picker`, mobile, css): A vertical drum selector snaps cleanly to discrete options with scale falloff around center.
 - **Passkey / biometric sheet** (`biometric-auth-sheet`, mobile, css): An authentication prompt transitions smoothly from idle icon → pulse scan ring → green verified check.
 - **Snackbar vs. top banner** (`mobile-snackbar-vs-banner`, mobile, css): Places reversible action feedback in a bottom snackbar while reserving top banners for incoming alerts.
+- **Apple Liquid Glass control layer** (`liquid-glass-control-layer`, mobile/desktop, css): Places frosted Liquid Glass strictly on floating navigation chrome above solid content cards, with a Reduce Transparency toggle.
+- **M3 adaptive navigation scaffold** (`adaptive-nav-breakpoints`, web/mobile/desktop, css): Switches navigation chrome smoothly across Material 3 Window Size Classes: Bottom bar (<600dp), Rail (600–839dp), and Drawer (≥840dp).
 
-## Desktop Craft (macOS & Windows) (12)
+## Desktop Craft (macOS & Windows) (14)
 - **Resizable split pane** (`resizable-split-pane`, desktop/web, css): A draggable vertical divider resizes neighboring panes smoothly with min/max clamps and double-click reset.
 - **Scrubbable numeric input** (`figma-number-scrubber`, desktop/web, css): Dragging horizontally across the input label adjusts numeric values continuously (Shift for 10× step).
 - **Right-click context menu** (`desktop-context-menu`, desktop/web, css): Right-clicking opens a pointer-anchored menu with keyboard shortcuts, separators, and edge clamping.
@@ -143,6 +164,8 @@
 - **Undo / Redo history stack** (`undo-redo-history-stack`, desktop/web, css): Tracks discrete user edits in a reversible past/present/future stack with live step readout.
 - **Inactive window dimming** (`inactive-window-dimming`, desktop/web, css): Unfocused windows subtly mute their titlebar controls and soften elevation so the active window reads first.
 - **Quiet status bar progress** (`status-bar-background-sync`, desktop/web, css): A slim 24px footer bar shows live sync, branch, and background tasks without interrupting active work.
+- **macOS vs. Windows dialog buttons** (`platform-dialog-button-order`, desktop, css): Matches native muscle memory by placing primary commit on the far right for macOS ([Cancel] [Save]) and left for Windows ([Save] [Cancel]).
+- **Unsaved changes guard** (`unsaved-changes-guard`, web/desktop, css): Shows a calm dirty-state dot and intercepts close/navigation until the user explicitly chooses Keep editing or Discard.
 
 ## AI Design Slop Anti-Patterns (27)
 - **Tags & pills overuse** (`slop-tags-and-pills`, web/mobile/desktop, css): AI covers cards in 5-8 bright pill badges that compete for attention and obscure the real data.
@@ -173,7 +196,7 @@
 - **Bento + glass + em-dash overload** (`slop-bento-and-em-dash-overload`, web/mobile/desktop, css): Each trend worked alone once, but AI throws bento grids, frosted glass, and em-dash prose spam onto one card.
 - **Fake testimonials & glowing pricing tier** (`slop-fake-testimonials-and-pricing-glow`, web, css): Placeholder quotes ("Sarah, Head of Growth") beside a scaled-up neon "MOST POPULAR" pricing card erode trust.
 
-## Prompt Library (21)
+## Prompt Library (24)
 - **ASD-STE100 Simplified Technical English** (`asd-ste100-plain-technical-english`): Eliminates vague AI marketing fluff and enforces short, direct, active-voice instructions.
 - **UI microcopy & label clarity pass** (`ui-microcopy-clarity-pass`): Rewrites every button, tooltip, empty state, and error message to say exactly what happens next.
 - **"100x, Prove It" vs. Root Bug First** (`root-bug-first-vs-100x-prove-it`): Pairs ambitious performance benchmarking with a mandatory root-cause check before keeping hundreds of new lines.
@@ -185,12 +208,15 @@
 - **Frontend aesthetics anti-slop block** (`anthropic-frontend-aesthetics-block`): Drop-in `<frontend_aesthetics>` system instruction block to steer agents away from generic safe defaults.
 - **Named design style & font pairing prompt** (`named-style-and-font-pairing`): Steers agents toward coherent visual worlds (Bauhaus, Japandi, Utilitarian, Swiss) with matched free Google Fonts.
 - **20-point production UX audit prompt** (`twenty-point-ux-audit`): Systematically audits your app against 20 real-world production polish details one step at a time.
+- **WCAG 2.2 AA & dark mode elevation audit** (`wcag-22-and-dark-mode-audit`): Checks contrast math, 320px reflow, text-spacing tolerance, unobscured focus, and dark-mode luminance layering.
 - **10% speed motion audit (Jakub Krehel)** (`ten-percent-speed-motion-audit`): Inspects animations at slow-motion speed to catch awkward icon morphs, clipping shadows, and text jitter.
 - **Mobile native-feel polish pass (iOS & Android)** (`mobile-native-feel-pass`): Hardens responsive web apps or React Native screens with thumb zones, safe areas, sheets, and 44px targets.
 - **Desktop power-user polish pass (macOS & Windows)** (`desktop-power-user-pass`): Upgrades SaaS dashboards and tools with keyboard navigation, split panes, scrubbers, and context menus.
+- **Apple HIG & Liquid Glass native review** (`apple-hig-native-review`): Audits iOS, macOS, and Apple-inspired web UI against Liquid Glass layering, 44pt targets, Dynamic Type, and Reduce Transparency.
 - **Matt Pocock "Grill Me" frontend scoping** (`matt-pocock-grill-me-interview`): Makes the agent interview you with 3–5 sharp questions before guessing layouts or architecture.
 - **Real-browser end-to-end verification loop** (`real-browser-verification-loop`): Requires the agent to boot the app, click through flows in a real browser, check mobile width, and prove results.
 - **Bespoke standalone tool / artifact prompt** (`standalone-artifact-builder`): Builds a self-contained single-purpose interactive app (e.g., 2D/3D planner, calculator, visualizer) ready to share.
+- **Vercel Web Interface Guidelines & motion audit** (`vercel-web-interface-audit`): Audits web forms, hit areas, links, URL state, and Emil Kowalski motion laws before shipping.
 - **Vague "make it look modern & sleek"** (`prompt-antipattern-vague-design`): Asking for "modern, sleek, amazing UI" guarantees generic purple gradients and cookie-cutter cards.
 - **One-shot "build the entire app" prompt** (`prompt-antipattern-god-prompt`): Asking for auth, database, 12 screens, animations, and tests in one paragraph creates shallow half-wired code.
 - **Blind "make it 100x faster" without diagnosis** (`prompt-antipattern-blind-optimize`): Jumping straight to aggressive optimization targets without profiling often buries a 2-line bug under 300 lines of hacks.

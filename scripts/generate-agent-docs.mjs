@@ -57,6 +57,9 @@ const enrichMod = await importStripped('src/data/patternEnrichment.ts', [
 ]);
 const items = rawItems.map(enrichMod.enrichPattern);
 
+const foundMod = await importStripped('src/data/foundations.ts', [[/:\s*FoundationChapter\[\]/g, '']]);
+const foundations = foundMod.FOUNDATION_CHAPTERS;
+
 const promptMod = await importStripped('src/data/prompts.ts', [[/:\s*PromptEntry\[\]/g, '']]);
 const prompts = promptMod.PROMPT_LIBRARY;
 
@@ -69,8 +72,8 @@ fs.writeFileSync(
   JSON.stringify(
     {
       name: 'agent-ui-library',
-      version: '2.0.0',
-      description: 'Cross-platform interactive UI craft, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.',
+      version: '3.0.0',
+      description: 'Cross-platform interactive UI craft, Foundations & HIGs, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.',
       homepage: 'https://marcus-yap.github.io/agent-ui-library/',
       repository: 'https://github.com/marcus-yap/agent-ui-library',
       totalPatterns: items.length,
@@ -83,13 +86,29 @@ fs.writeFileSync(
   'utf8',
 );
 
-// 2. prompts.json
+// 2. foundations.json
+fs.writeFileSync(
+  path.join(rootDir, 'foundations.json'),
+  JSON.stringify(
+    {
+      name: 'agent-ui-library-foundations',
+      version: '3.0.0',
+      totalChapters: foundations.length,
+      chapters: foundations,
+    },
+    null,
+    2,
+  ) + '\n',
+  'utf8',
+);
+
+// 3. prompts.json
 fs.writeFileSync(
   path.join(rootDir, 'prompts.json'),
   JSON.stringify(
     {
       name: 'agent-ui-library-prompts',
-      version: '2.0.0',
+      version: '3.0.0',
       totalPrompts: prompts.length,
       categories: promptCategories,
       prompts,
@@ -100,13 +119,13 @@ fs.writeFileSync(
   'utf8',
 );
 
-// 3. ecosystem.json
+// 4. ecosystem.json
 fs.writeFileSync(
   path.join(rootDir, 'ecosystem.json'),
   JSON.stringify(
     {
       name: 'agent-ui-library-ecosystem',
-      version: '2.0.0',
+      version: '3.0.0',
       totalResources: ecosystem.length,
       categories: ecosystemCategories,
       resources: ecosystem,
@@ -117,25 +136,29 @@ fs.writeFileSync(
   'utf8',
 );
 
-// 4. llms.txt (compact cross-agent index)
+// 5. llms.txt (compact cross-agent index)
 const llmsLines = [
-  '# Agent UI Library (v2)',
+  '# Agent UI Library (v3)',
   '',
-  '> Cross-platform UI craft, micro-interactions, mobile/desktop patterns, AI coding agent prompts, ecosystem directory, and anti-slop reference.',
+  '> Cross-platform UI craft, Foundations & HIGs (Apple Liquid Glass, Material 3, Fluent 2, WCAG 2.2, OKLCH, Gestalt), mobile/desktop patterns, AI coding agent prompts, ecosystem directory, and anti-slop reference.',
   '',
   '- Live Showcase: https://marcus-yap.github.io/agent-ui-library/',
   '- Repository: https://github.com/marcus-yap/agent-ui-library',
-  `- Totals: ${items.length} patterns | ${prompts.length} prompts | ${ecosystem.length} ecosystem resources`,
-  '- Machine-Readable Indexes: [catalog.json](catalog.json) | [prompts.json](prompts.json) | [ecosystem.json](ecosystem.json)',
+  `- Totals: ${items.length} patterns | ${foundations.length} foundation chapters | ${prompts.length} prompts | ${ecosystem.length} ecosystem resources`,
+  '- Machine-Readable Indexes: [catalog.json](catalog.json) | [foundations.json](foundations.json) | [prompts.json](prompts.json) | [ecosystem.json](ecosystem.json)',
   '- Verbose Single-File Reference: [llms-full.txt](llms-full.txt)',
   '- Ecosystem Guide: [ECOSYSTEM.md](ECOSYSTEM.md)',
   '',
   '## Skills',
+  '- [ui-design-foundations](skills/ui-design-foundations/SKILL.md): Apple HIG/Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, typography math, WCAG 2.2 AA, and Gestalt.',
   '- [ui-craft-motion](skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion.',
   '- [ui-mobile-desktop](skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns.',
   '- [ui-product-polish](skills/ui-product-polish/SKILL.md): Perceived performance, keyboard ergonomics, typography, forms, and surface craft.',
   '- [ui-unslop](skills/ui-unslop/SKILL.md): 27 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.',
-  '- [agent-prompts](skills/agent-prompts/SKILL.md): 21 proven prompts including ASD-STE100, "100x, Prove It" vs Root Bug First, Boris Cherny rewrite, and prompt anti-patterns.',
+  '- [agent-prompts](skills/agent-prompts/SKILL.md): 24 proven prompts including ASD-STE100, "100x, Prove It" vs Root Bug First, Boris Cherny rewrite, and HIG/WCAG/Vercel audits.',
+  '',
+  `## Design Foundations & HIGs (${foundations.length})`,
+  ...foundations.map((f) => `- **${f.title}** (\`${f.id}\`, ${f.platforms.join('/')}): ${f.summary}`),
   '',
 ];
 
@@ -155,14 +178,27 @@ for (const p of prompts) {
 llmsLines.push('');
 fs.writeFileSync(path.join(rootDir, 'llms.txt'), llmsLines.join('\n'), 'utf8');
 
-// 5. llms-full.txt (complete verbose reference)
+// 6. llms-full.txt (complete verbose reference)
 const fullLines = [
-  '# Agent UI Library v2 — Full Verbose Reference',
+  '# Agent UI Library v3 — Full Verbose Reference',
   '',
-  `Total patterns: ${items.length} | Prompts: ${prompts.length} | Ecosystem resources: ${ecosystem.length}`,
+  `Total patterns: ${items.length} | Foundation chapters: ${foundations.length} | Prompts: ${prompts.length} | Ecosystem resources: ${ecosystem.length}`,
   'All descriptions follow ASD-STE100 Simplified Technical English.',
   '',
+  '## Design Foundations & Platform HIGs',
+  '',
 ];
+
+for (const f of foundations) {
+  fullLines.push(`### ${f.title} (\`${f.id}\`)`);
+  fullLines.push(`- Authority: ${f.authority} | Platforms: ${f.platforms.join(', ')}`);
+  fullLines.push(`- Summary: ${f.summary}`);
+  fullLines.push(`- Metrics: ${f.metrics.map((m) => `${m.label}: ${m.value}`).join(' | ')}`);
+  fullLines.push(`- Pitfalls: ${f.pitfalls.join(' ')}`);
+  fullLines.push('```markdown');
+  fullLines.push(f.agentRules);
+  fullLines.push('```', '');
+}
 
 for (const cat of categories) {
   const catItems = items.filter((i) => i.category === cat.id);
@@ -206,4 +242,4 @@ for (const r of ecosystem) {
 fullLines.push('');
 
 fs.writeFileSync(path.join(rootDir, 'llms-full.txt'), fullLines.join('\n'), 'utf8');
-console.log(`Generated catalog.json (${items.length}), prompts.json (${prompts.length}), ecosystem.json (${ecosystem.length}), llms.txt, and llms-full.txt.`);
+console.log(`Generated catalog.json (${items.length}), foundations.json (${foundations.length}), prompts.json (${prompts.length}), ecosystem.json (${ecosystem.length}), llms.txt, and llms-full.txt.`);
