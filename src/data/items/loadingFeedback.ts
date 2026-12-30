@@ -1,0 +1,414 @@
+import type { CatalogItem } from '../../types/catalog';
+
+const SRC_T1 = {
+  creator: '@charles.unemployed',
+  label: '10 High Craft Transitions',
+  url: 'https://www.tiktok.com/@charles.unemployed/video/7724463910245502260',
+};
+const SRC_T2 = {
+  creator: '@charles.unemployed',
+  label: '10 Insane Transitions',
+  url: 'https://www.tiktok.com/@charles.unemployed/video/7724048195365424385',
+};
+const SRC_T5 = {
+  creator: '@murphmaxxing',
+  label: '20 UI Tips for Claude',
+  url: 'https://www.tiktok.com/@murphmaxxing/video/7707385006267665678',
+};
+const SRC_T9 = {
+  creator: '@charles.unemployed',
+  label: '10 Premium UI Animations',
+  url: 'https://www.tiktok.com/@charles.unemployed/video/7722951106547961094',
+};
+
+export const LOADING_FEEDBACK_ITEMS: CatalogItem[] = [
+  {
+    id: 'edge-glow',
+    title: 'Edge glow',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A rotating luminous aura hugs the perimeter of a frame while AI processing or voice capture is active.',
+    whenToUse: 'AI generation panes, active dictation, and focused async processing states.',
+    prompt: 'Add a subtle rotating edge-glow aura around this container while processing: mask a conic-gradient inside a 2px border with a soft inner fade.',
+    timingSpec: '3.6s linear infinite while active',
+    interactionHint: 'Toggle active state',
+    dos: [
+      'Show edge glow only while active work is running, then fade out cleanly.',
+      'Keep the inner content surface calm and solid.',
+    ],
+    donts: [
+      'Do not leave glowing frames active on idle cards.',
+      'Do not reduce inner text contrast with wide bright bloom.',
+    ],
+    codeSnippet: `.edge-frame { position: relative; border-radius: 16px; padding: 2px; overflow: hidden; }
+.edge-aura {
+  position: absolute; inset: -60%;
+  background: conic-gradient(from 0deg, transparent 50%, #f59e0b 70%, #2563eb 88%, transparent);
+  animation: spin 3.6s linear infinite;
+}`,
+    tags: ['ai', 'glow', 'loading', 'status'],
+    source: SRC_T1,
+  },
+  {
+    id: 'dot-field-reveal',
+    title: 'Dot field reveal',
+    category: 'loading-feedback',
+    renderMode: 'canvas',
+    origin: 'tiktok',
+    summary: 'A canvas grid of asynchronously blinking dots acts as a calm placeholder before dissolving into the photo.',
+    whenToUse: 'AI image generation slots and high-resolution media previews.',
+    prompt: 'Render a canvas dot-field reveal placeholder: twinkle a grid of subtle dots asynchronously using sine waves, then crossfade cleanly into the loaded image.',
+    timingSpec: 'rAF dot twinkling · 420ms reveal fade',
+    interactionHint: 'Click Reveal / Replay',
+    dos: [
+      'Give each dot a random phase offset so the field feels organic.',
+      'Keep dot contrast restrained (neutral muted tones).',
+    ],
+    donts: [
+      'Do not spawn hundreds of DOM divs instead of one canvas element.',
+      'Do not block clicking or scrolling while dots animate.',
+    ],
+    codeSnippet: `const alpha = 0.14 + 0.7 * (0.5 + 0.5 * Math.sin(t * dot.speed + dot.phase));
+ctx.fillStyle = \`rgba(161, 161, 170, \${alpha})\`;`,
+    tags: ['canvas', 'dots', 'placeholder', 'media'],
+    source: SRC_T2,
+  },
+  {
+    id: 'dot-matrix-loaders',
+    title: 'Dot matrix loaders',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'One compact 4x4 grid of dots powers four distinct spinners (wave, pulse, spiral, corners).',
+    whenToUse: 'Inline status badges, CLI-style AI widgets, and minimal toolbar spinners.',
+    prompt: 'Build a 4x4 dot-matrix loader component that accepts a pattern prop (wave, pulse, spiral, corners) using staggered animation-delay on opacity and scale.',
+    timingSpec: '1.1s ease-in-out infinite',
+    interactionHint: 'Click pattern pill',
+    dos: [
+      'Use identical matrix dimensions so loader swaps never shift layout.',
+      'Respect prefers-reduced-motion with a static partial opacity state.',
+    ],
+    donts: [
+      'Do not render huge flashing matrices across the whole screen.',
+      'Do not omit an accessible aria-label or status text.',
+    ],
+    codeSnippet: `<div className="grid grid-cols-4 gap-1" role="status" aria-label="Loading">
+  {delays.map((d, i) => <span key={i} style={{ animation: \`dot 1.1s \${d}ms infinite\` }} />)}
+</div>`,
+    tags: ['loader', 'dots', 'spinner', 'compact'],
+    source: SRC_T9,
+  },
+  {
+    id: 'reasoning-scroll',
+    title: 'Reasoning scroll',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'AI reasoning steps scroll upward two lines at a time inside a softly masked vertical window.',
+    whenToUse: 'Agent thinking indicators, build logs, and compact streaming transcripts.',
+    prompt: 'Create a reasoning-scroll log: step upward cleanly on each incoming line inside a fixed-height container masked with linear-gradient top/bottom CSS mask-image.',
+    timingSpec: '320ms step · CSS mask-image vertical fade',
+    interactionHint: 'Click Step / Pause',
+    dos: [
+      'Keep the viewport fixed-height so messages below never bounce.',
+      'Fade both top and bottom edges so clipped text looks intentional.',
+    ],
+    donts: [
+      'Do not force-scroll the outer page to track reasoning steps.',
+      'Do not scroll faster than humans can scan (~1s per step).',
+    ],
+    codeSnippet: `.reasoning-viewport {
+  height: 92px; overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
+}`,
+    tags: ['ai', 'scroll', 'mask', 'stream'],
+    source: SRC_T2,
+  },
+  {
+    id: 'text-morph',
+    title: 'Text morph',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Button status text transitions cleanly between states ("Signing in" -> "Signed in") without jarring flicker.',
+    whenToUse: 'Auth buttons, save indicators, publish buttons, and inline status badges.',
+    prompt: 'Animate label state changes with a text-morph transition: translate the outgoing label slightly up while fading out, and lift the incoming label from +6px below.',
+    timingSpec: '220ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Click button',
+    dos: [
+      'Give the container a min-width or smooth inline width transition.',
+      'Keep both strings concise and parallel in length.',
+    ],
+    donts: [
+      'Do not jump-cut button width when switching from short to long labels.',
+      'Do not morph multi-sentence paragraphs.',
+    ],
+    codeSnippet: `.label-enter { opacity: 0; transform: translateY(6px); }
+.label-active { opacity: 1; transform: translateY(0); }
+.label-exit { opacity: 0; transform: translateY(-6px); }`,
+    tags: ['text', 'button', 'morph', 'status'],
+    source: SRC_T1,
+  },
+  {
+    id: 'odometer',
+    title: 'Odometer',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Numeric digits roll vertically like mechanical reels whenever the displayed value changes.',
+    whenToUse: 'Goal sliders, counters, cart totals, and live dashboard KPIs.',
+    prompt: 'Build an odometer number display: render a vertical strip of digits 0-9 per column with tabular-nums and translateY(calc(var(--digit) * -1em)) on change.',
+    timingSpec: '280ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Drag slider',
+    dos: [
+      'Combine with font-variant-numeric: tabular-nums so widths stay fixed.',
+      'Clip each digit column cleanly to height: 1em with overflow: hidden.',
+    ],
+    donts: [
+      'Do not animate high-frequency millisecond timers with slow rolling reels.',
+      'Do not forget aria-label with the plain numeric text.',
+    ],
+    codeSnippet: `.digit-col { height: 1.1em; line-height: 1.1em; overflow: hidden; display: inline-block; }
+.digit-strip {
+  display: flex; flex-direction: column;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}`,
+    tags: ['numbers', 'counter', 'slider', 'reel'],
+    source: SRC_T1,
+  },
+  {
+    id: 'skeleton-loaders',
+    title: 'Skeleton loaders',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Content-shaped shimmer blocks reserve exact layout geometry until real data arrives.',
+    whenToUse: 'Profile cards, feeds, tables, and initial dashboard loads.',
+    prompt: 'Replace generic spinners with layout-matching skeleton loaders using subtle shimmer bars that crossfade into real content with zero CLS.',
+    timingSpec: '1.4s shimmer · 180ms content fade',
+    interactionHint: 'Click Reload',
+    dos: [
+      'Match avatar, heading, and paragraph heights closely to prevent layout shift.',
+      'Keep shimmer contrast soft (12-24% neutral alpha).',
+    ],
+    donts: [
+      'Do not show skeletons for cached instant local transitions.',
+      'Do not animate high-contrast neon gradients across skeletons.',
+    ],
+    codeSnippet: `.skeleton {
+  background: linear-gradient(90deg, rgba(113,113,122,.12) 25%, rgba(113,113,122,.24) 50%, rgba(113,113,122,.12) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}`,
+    tags: ['loading', 'skeleton', 'cls', 'shimmer'],
+    source: SRC_T5,
+  },
+  {
+    id: 'blurhash-placeholders',
+    title: 'BlurHash placeholders',
+    category: 'loading-feedback',
+    renderMode: 'canvas',
+    origin: 'tiktok',
+    summary: 'A tiny color-field canvas paints immediately and crossfades cleanly into the sharp loaded image.',
+    whenToUse: 'Photo feeds, hero imagery, and media-heavy cards on slow networks.',
+    prompt: 'Render a low-resolution BlurHash color-grid canvas immediately on mount, then crossfade opacity to reveal the sharp image once onLoad fires.',
+    timingSpec: '0ms initial field · 380ms sharp crossfade',
+    interactionHint: 'Click Reload image',
+    dos: [
+      'Store the exact aspect ratio alongside the hash string to prevent CLS.',
+      'Fade the sharp image over the placeholder rather than swapping instantly.',
+    ],
+    donts: [
+      'Do not leave BlurHash placeholders with mismatched aspect ratios.',
+      'Do not decode huge blurs on the main thread inside tight scroll loops.',
+    ],
+    codeSnippet: `<div className="relative aspect-[16/10] overflow-hidden">
+  <canvas ref={blurRef} className="absolute inset-0 w-full h-full" />
+  <img onLoad={() => setLoaded(true)} className={loaded ? 'opacity-100' : 'opacity-0'} />
+</div>`,
+    tags: ['canvas', 'image', 'placeholder', 'perceived-perf'],
+    source: SRC_T5,
+  },
+  {
+    id: 'optimistic-updates',
+    title: 'Optimistic updates',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'UI updates immediately at 0ms on click while the network request completes in the background.',
+    whenToUse: 'Likes, bookmarks, status toggles, quick comments, and todo checks.',
+    prompt: 'Implement optimistic UI: update local state immediately on user click, send the async request in parallel, show a subtle sync indicator, and reconcile on response.',
+    timingSpec: '0ms UI update · ~600ms background sync',
+    interactionHint: 'Toggle mode & click Like',
+    dos: [
+      'Keep a quiet non-blocking sync indicator if helpful.',
+      'Always handle failure rollback gracefully.',
+    ],
+    donts: [
+      'Do not block likes or toggles behind a 600ms server spinner.',
+      'Do not use optimistic success for irreversible payments without confirmation.',
+    ],
+    codeSnippet: `const next = !liked;
+setLiked(next);
+setSyncing(true);
+try { await api.setLike(next); }
+catch { setLiked(!next); }
+finally { setSyncing(false); }`,
+    tags: ['optimistic', 'latency', 'performance', 'state'],
+    source: SRC_T5,
+  },
+  {
+    id: 'stale-while-revalidate',
+    title: 'Stale-while-revalidate',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Displays cached data instantly at 0ms while refreshing silently in the background.',
+    whenToUse: 'Dashboards, account stats, feeds, and recently viewed pages.',
+    prompt: 'Follow stale-while-revalidate: render cached data immediately with no blank loading screen, fetch fresh data in the background, and update numbers smoothly on arrival.',
+    timingSpec: '0ms cached render · background refresh pill',
+    interactionHint: 'Click Refresh',
+    dos: [
+      'Show a subtle "Updating..." pill without wiping the visible table.',
+      'Keep tabular numbers aligned when values refresh.',
+    ],
+    donts: [
+      'Do not flash a full-page skeleton every time a user refocuses the tab.',
+      'Do not hide timestamps on critical real-time prices.',
+    ],
+    codeSnippet: `// Render cache immediately, refresh asynchronously
+const [data, setData] = useState(() => readCache(key));
+const refresh = async () => { setRefreshing(true); setData(await fetchFresh()); setRefreshing(false); };`,
+    tags: ['cache', 'swr', 'performance', 'data'],
+    source: SRC_T5,
+  },
+  {
+    id: 'pre-rendering',
+    title: 'Pre-rendering / Hover prefetch',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Hovering a route or tab prefetches its payload so clicking switches instantaneously.',
+    whenToUse: 'Primary navigation tabs, sidebar links, and pagination controls.',
+    prompt: 'Trigger data/route prefetching on onPointerEnter and onFocus so clicking navigates at 0ms instead of waiting for a cold fetch.',
+    timingSpec: '0ms cached click vs 450ms cold fetch',
+    interactionHint: 'Hover tab before clicking',
+    dos: [
+      'Prefetch on both hover and keyboard focus.',
+      'Deduplicate in-flight requests so repeated hovers cost nothing.',
+    ],
+    donts: [
+      'Do not prefetch heavy destructive endpoints or huge video files.',
+      'Do not forget to abort or cache results cleanly.',
+    ],
+    codeSnippet: `<button onPointerEnter={() => prefetch(tabId)} onFocus={() => prefetch(tabId)} onClick={() => select(tabId)}>`,
+    tags: ['prefetch', 'performance', 'tabs', 'latency'],
+    source: SRC_T5,
+  },
+  {
+    id: 'undo-toasts',
+    title: 'Undo toasts',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Low-risk deletes happen immediately and offer a timed Undo toast instead of a nagging dialog.',
+    whenToUse: 'Archiving emails, removing list items, clearing notifications, and dismissing rows.',
+    prompt: 'Replace confirm() dialogs for reversible deletes with an Undo toast: remove the row immediately, show an Undo button with a 4.5s progress bar, and restore on click.',
+    timingSpec: '4.5s linear countdown · 180ms enter',
+    interactionHint: 'Click Archive, then Undo',
+    dos: [
+      'Restore the item to its exact original position on Undo.',
+      'Pause the dismiss timer while the user hovers the toast.',
+    ],
+    donts: [
+      'Do not use confirm dialogs for easily reversible archive actions.',
+      'Do not auto-dismiss error messages too fast.',
+    ],
+    codeSnippet: `const archive = (item) => {
+  setItems(prev => prev.filter(i => i.id !== item.id));
+  setLastDeleted(item);
+};
+const undo = () => { if (lastDeleted) setItems(prev => [...prev, lastDeleted]); };`,
+    tags: ['undo', 'toast', 'delete', 'ux'],
+    source: SRC_T5,
+  },
+  {
+    id: 'delayed-spinner-threshold',
+    title: 'Delayed spinner threshold',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Wait ~200ms before showing a spinner so fast responses never produce an annoying flash.',
+    whenToUse: 'Search filters, form submits, inline saves, and quick API fetches.',
+    prompt: 'Delay displaying loading spinners by 200ms using a timeout cleared on finish so responses faster than 200ms stay completely flash-free.',
+    timingSpec: '200ms delay threshold',
+    interactionHint: 'Compare Fast vs Slow buttons',
+    dos: [
+      'Keep buttons disabled during flight even before the spinner appears.',
+      'Once visible, keep a spinner up briefly (~300ms) so it does not flicker.',
+    ],
+    donts: [
+      'Do not flash a spinner for 40ms on cached local queries.',
+      'Do not forget to clearTimeout if the request finishes early.',
+    ],
+    codeSnippet: `const t = setTimeout(() => setShowSpinner(true), 200);
+await runRequest();
+clearTimeout(t);
+setShowSpinner(false);`,
+    tags: ['spinner', 'delay', 'perceived-perf', 'flicker'],
+  },
+  {
+    id: 'actionable-empty-state',
+    title: 'Actionable empty state',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'An empty screen states what belongs there in one clear line and offers a single primary action.',
+    whenToUse: 'Empty search results, fresh workspaces, and cleared notification feeds.',
+    prompt: 'Design an actionable empty state with a quiet icon, one concise ASD-STE100 sentence explaining the state, and a single primary CTA to fix it.',
+    timingSpec: 'Static layout · crisp hierarchy',
+    interactionHint: 'Toggle Clear / Populate',
+    dos: [
+      'Offer a direct fix ("Clear filter" or "Create project").',
+      'Keep tone calm, concise, and helpful.',
+    ],
+    donts: [
+      'Do not leave a blank white box with "No data."',
+      'Do not add bloated marketing cartoons or fake AI tips.',
+    ],
+    codeSnippet: `<div className="text-center py-8">
+  <p className="font-medium">No saved prompts</p>
+  <p className="text-sm text-zinc-500 mt-1">Save a prompt to reuse it across agents.</p>
+  <button className="mt-3">Create prompt</button>
+</div>`,
+    tags: ['empty-state', 'ux', 'copy', 'clarity'],
+  },
+  {
+    id: 'optimistic-error-rollback',
+    title: 'Optimistic error rollback',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Applies a toggle immediately, rolls it back smoothly if the server rejects it, and shows inline Retry.',
+    whenToUse: 'Every optimistic mutation in production apps.',
+    prompt: 'When an optimistic update fails, revert the UI to the previous confirmed value, highlight the failure calmly inline, and provide a one-click Retry action.',
+    timingSpec: '0ms optimistic · 550ms fail + rollback',
+    interactionHint: 'Click toggle to test failure',
+    dos: [
+      'Keep rollback contextual right next to the control that failed.',
+      'Give a clear human reason ("Save failed").',
+    ],
+    donts: [
+      'Do not silently swallow errors while leaving fake checked state.',
+      'Do not wipe the user typed input on network failure.',
+    ],
+    codeSnippet: `try {
+  await api.save(next);
+} catch {
+  setEnabled(prev);
+  setError('Save failed. Retry.');
+}`,
+    tags: ['optimistic', 'error', 'rollback', 'resilience'],
+  },
+];

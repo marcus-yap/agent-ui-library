@@ -1,0 +1,1257 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ArrowUp, ChevronLeft, GripVertical, Plus, RotateCcw, ShoppingBag, X } from 'lucide-react';
+import { GravityDissolveDemo } from './canvas/GravityDissolveDemo';
+
+function ArcPathsDemo() {
+  const [count, setCount] = useState(0);
+  const [flying, setFlying] = useState(false);
+
+  const trigger = () => {
+    if (flying) return;
+    setFlying(true);
+    window.setTimeout(() => {
+      setCount((c) => c + 1);
+      setFlying(false);
+    }, 520);
+  };
+
+  return (
+    <div className="relative w-60 h-36 flex flex-col justify-between p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-medium text-[var(--ink)]">Ceramics</span>
+        <span className="relative inline-flex items-center gap-1 text-xs font-medium text-[var(--ink)]">
+          <ShoppingBag className="w-4 h-4" />
+          <span
+            key={count}
+            className={`min-w-4 h-4 px-1 rounded-full bg-[var(--accent)] text-white text-[10px] tabular-nums flex items-center justify-center ${
+              count > 0 ? 'demo-badge-pop' : ''
+            }`}
+          >
+            {count}
+          </span>
+        </span>
+      </div>
+
+      {/* Flying dot split across X and Y easing wrappers for curved arc */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-6 bottom-5"
+        style={{
+          opacity: flying ? 1 : 0,
+          transform: flying ? 'translateX(152px)' : 'translateX(0px)',
+          transition: flying ? 'transform 520ms cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'none',
+        }}
+      >
+        <div
+          className="w-5 h-5 rounded-md bg-gradient-to-br from-amber-400 to-blue-600 shadow-md"
+          style={{
+            transform: flying ? 'translateY(-86px) scale(0.55)' : 'translateY(0px) scale(1)',
+            transition: flying ? 'transform 520ms cubic-bezier(0.18, -0.55, 0.35, 1)' : 'none',
+          }}
+        />
+      </div>
+
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-blue-600 shrink-0" />
+          <div className="text-[11px] leading-tight">
+            <div className="font-medium text-[var(--ink)]">Tea bowl</div>
+            <div className="text-[var(--ink-muted)] tabular-nums">$32</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={trigger}
+          className="px-2.5 py-1.5 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-[11px] font-medium active:scale-95 transition cursor-pointer"
+        >
+          Add to cart
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function StaggerDemo() {
+  const [open, setOpen] = useState(true);
+  const items = ['Copy', 'Share', 'Save', 'Edit'];
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="flex gap-2">
+        {items.map((item, i) => (
+          <div
+            key={item}
+            className="px-2.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium text-[var(--ink)]"
+            style={{
+              opacity: open ? 1 : 0,
+              transform: open ? 'translateY(0) scale(1)' : 'translateY(10px) scale(0.9)',
+              transition: 'opacity 220ms ease-out, transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
+              transitionDelay: open ? `${i * 45}ms` : `${(items.length - 1 - i) * 20}ms`,
+            }}
+          >
+            {item}
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--ink)] text-[var(--bg)] active:scale-95 transition cursor-pointer"
+      >
+        {open ? 'Hide group' : 'Reveal stagger'}
+      </button>
+    </div>
+  );
+}
+
+function StaggeredFadeInDemo() {
+  const [shown, setShown] = useState(true);
+  const words = 'Small motion details make software feel calm and direct'.split(' ');
+
+  const replay = () => {
+    setShown(false);
+    window.setTimeout(() => setShown(true), 120);
+  };
+
+  return (
+    <div className="w-60 flex flex-col items-center gap-3 text-center">
+      <p className="text-sm font-medium leading-snug text-[var(--ink)]">
+        {words.map((word, i) => (
+          <span
+            key={`${word}-${i}`}
+            className="inline-block mr-1"
+            style={{
+              opacity: shown ? 1 : 0,
+              transform: shown ? 'translateY(0)' : 'translateY(6px)',
+              filter: shown ? 'blur(0px)' : 'blur(4px)',
+              transition: shown
+                ? `opacity 320ms ease-out ${i * 50}ms, transform 320ms cubic-bezier(0.22,1,0.36,1) ${i * 50}ms, filter 320ms ease-out ${i * 50}ms`
+                : 'none',
+            }}
+          >
+            {word}
+          </span>
+        ))}
+      </p>
+      <button
+        type="button"
+        onClick={replay}
+        className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink)] active:scale-95 transition cursor-pointer"
+      >
+        Animate
+      </button>
+    </div>
+  );
+}
+
+function GenieEffectDemo() {
+  const [minimized, setMinimized] = useState(false);
+  return (
+    <div className="relative w-60 h-36">
+      <div
+        className="w-52 h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_10px_24px_-12px_rgba(0,0,0,0.22)] p-3 flex flex-col justify-between"
+        style={{
+          transformOrigin: 'bottom right',
+          transform: minimized
+            ? 'translate(26px, 32px) scale(0.12) skewX(-18deg)'
+            : 'translate(0, 0) scale(1) skewX(0deg)',
+          opacity: minimized ? 0 : 1,
+          transition: 'transform 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 240ms ease',
+          pointerEvents: minimized ? 'none' : 'auto',
+        }}
+      >
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-semibold text-[var(--ink)]">Quick note</span>
+          <button
+            type="button"
+            onClick={() => setMinimized(true)}
+            className="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
+          >
+            Minimize
+          </button>
+        </div>
+        <p className="text-[11px] text-[var(--ink-muted)]">Pulls straight into the dock corner.</p>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setMinimized(false)}
+        aria-label="Restore note from dock"
+        className={`absolute right-0 bottom-0 px-2.5 h-8 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+          minimized
+            ? 'bg-[var(--accent)] text-white shadow-md scale-105'
+            : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
+        }`}
+      >
+        Dock
+      </button>
+    </div>
+  );
+}
+
+function PhysicsDragAndDropDemo() {
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [tilt, setTilt] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [dropped, setDropped] = useState(false);
+  const prevRef = useRef<{ x: number; y: number; t: number } | null>(null);
+  const startRef = useRef({ x: 0, y: 0 });
+
+  const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragging(true);
+    setDropped(false);
+    startRef.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
+    prevRef.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+  };
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragging || !prevRef.current) return;
+    const now = performance.now();
+    const dt = Math.max(8, now - prevRef.current.t);
+    const vx = (e.clientX - prevRef.current.x) / dt;
+    const nextX = Math.max(-24, Math.min(130, e.clientX - startRef.current.x));
+    const nextY = Math.max(-24, Math.min(24, e.clientY - startRef.current.y));
+    setPos({ x: nextX, y: nextY });
+    setTilt(Math.max(-15, Math.min(15, vx * 14)));
+    prevRef.current = { x: e.clientX, y: e.clientY, t: now };
+  };
+
+  const onUp = () => {
+    setDragging(false);
+    setTilt(0);
+    if (pos.x > 68) {
+      setDropped(true);
+      setPos({ x: 112, y: 0 });
+    } else {
+      setPos({ x: 0, y: 0 });
+    }
+  };
+
+  return (
+    <div className="relative w-60 h-28 flex items-center justify-between px-3">
+      <div
+        className={`absolute right-3 w-24 h-20 rounded-xl border-2 border-dashed flex items-center justify-center text-[10px] font-medium transition-colors ${
+          dragging && pos.x > 68
+            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+            : 'border-zinc-300 dark:border-zinc-700 text-[var(--ink-subtle)]'
+        }`}
+      >
+        {dropped ? '' : 'Drop here'}
+      </div>
+
+      <div
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        style={{
+          transform: `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${tilt}deg) scale(${dragging ? 1.05 : 1})`,
+          transition: dragging ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+        }}
+        className="relative z-10 w-24 h-20 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-2.5 flex flex-col justify-between shadow-lg cursor-grab active:cursor-grabbing select-none touch-none"
+      >
+        <span className="text-[10px] opacity-85">Drag me</span>
+        <span className="text-xs font-semibold">Photo.jpg</span>
+      </div>
+    </div>
+  );
+}
+
+function GapOpeningReorderDemo() {
+  const [items, setItems] = useState(['Design review', 'Ship tokens', 'Run audit']);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [overIdx, setOverIdx] = useState<number | null>(null);
+  const [dragY, setDragY] = useState(0);
+  const startYRef = useRef(0);
+  const rowH = 38;
+
+  const getVisualShift = (i: number) => {
+    if (dragIdx === null || overIdx === null || i === dragIdx) return 0;
+    if (dragIdx < overIdx && i > dragIdx && i <= overIdx) return -rowH;
+    if (dragIdx > overIdx && i >= overIdx && i < dragIdx) return rowH;
+    return 0;
+  };
+
+  const startDrag = (e: React.PointerEvent<HTMLDivElement>, idx: number) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setDragIdx(idx);
+    setOverIdx(idx);
+    setDragY(0);
+    startYRef.current = e.clientY;
+  };
+
+  const moveDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragIdx === null) return;
+    const dy = e.clientY - startYRef.current;
+    setDragY(dy);
+    const nextOver = Math.max(0, Math.min(items.length - 1, dragIdx + Math.round(dy / rowH)));
+    setOverIdx(nextOver);
+  };
+
+  const endDrag = () => {
+    if (dragIdx !== null && overIdx !== null && dragIdx !== overIdx) {
+      setItems((prev) => {
+        const next = [...prev];
+        const [moved] = next.splice(dragIdx, 1);
+        next.splice(overIdx, 0, moved);
+        return next;
+      });
+    }
+    setDragIdx(null);
+    setOverIdx(null);
+    setDragY(0);
+  };
+
+  return (
+    <div className="relative w-52" style={{ height: items.length * rowH }}>
+      {items.map((label, i) => {
+        const isDragging = dragIdx === i;
+        const shift = isDragging ? dragY : getVisualShift(i);
+        return (
+          <div
+            key={label}
+            onPointerDown={(e) => startDrag(e, i)}
+            onPointerMove={moveDrag}
+            onPointerUp={endDrag}
+            onPointerCancel={endDrag}
+            style={{
+              top: i * rowH,
+              height: rowH - 6,
+              transform: `translateY(${shift}px) scale(${isDragging ? 1.03 : 1})`,
+              transition: isDragging ? 'none' : 'transform 190ms cubic-bezier(0.22, 1, 0.36, 1)',
+              zIndex: isDragging ? 20 : 1,
+            }}
+            className={`absolute left-0 right-0 px-2.5 rounded-lg bg-[var(--surface)] flex items-center gap-2 text-xs font-medium text-[var(--ink)] select-none touch-none cursor-grab active:cursor-grabbing ${
+              isDragging
+                ? 'shadow-[0_0_0_1px_var(--accent),0_10px_22px_-10px_rgba(0,0,0,0.3)]'
+                : 'shadow-[0_0_0_1px_var(--ring)]'
+            }`}
+          >
+            <GripVertical className="w-3.5 h-3.5 text-[var(--ink-subtle)]" />
+            <span>{label}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function BendingPhotoZoomDemo() {
+  const [zoomed, setZoomed] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => setZoomed((z) => !z)}
+      aria-label="Toggle bending photo zoom"
+      className="cursor-pointer"
+    >
+      <div
+        className="w-36 h-24 rounded-xl overflow-hidden shadow-lg transition-all duration-350"
+        style={{
+          transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          transform: zoomed
+            ? 'perspective(650px) rotateX(0deg) scale(1.24)'
+            : 'perspective(650px) rotateX(10deg) scale(1)',
+          background: 'linear-gradient(135deg, #f59e0b 0%, #ef4444 45%, #312e81 100%)',
+        }}
+      >
+        <div className="w-full h-full flex items-end p-2.5 text-white text-[11px] font-medium">
+          {zoomed ? 'Tap to shrink' : 'Tap to zoom'}
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function BlurredPageSlideDemo() {
+  const [page, setPage] = useState<0 | 1>(0);
+  const [transitioning, setTransitioning] = useState(false);
+
+  const flip = (next: 0 | 1) => {
+    if (next === page) return;
+    setTransitioning(true);
+    setPage(next);
+    window.setTimeout(() => setTransitioning(false), 260);
+  };
+
+  return (
+    <div className="w-56 flex flex-col gap-2">
+      <div className="relative h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
+        <div
+          className="absolute inset-0 p-3 flex flex-col justify-between transition-all duration-260 ease-out"
+          style={{
+            transform: `translateX(${page === 0 ? 0 : -100}%)`,
+            filter: transitioning ? 'blur(4px)' : 'blur(0px)',
+            opacity: page === 0 ? 1 : 0.4,
+          }}
+        >
+          <span className="text-xs font-semibold text-[var(--ink)]">Overview</span>
+          <button type="button" onClick={() => flip(1)} className="self-start text-[11px] font-medium text-[var(--accent)] cursor-pointer">
+            Open settings →
+          </button>
+        </div>
+        <div
+          className="absolute inset-0 p-3 flex flex-col justify-between transition-all duration-260 ease-out"
+          style={{
+            transform: `translateX(${page === 1 ? 0 : 100}%)`,
+            filter: transitioning ? 'blur(4px)' : 'blur(0px)',
+            opacity: page === 1 ? 1 : 0.4,
+          }}
+        >
+          <span className="text-xs font-semibold text-[var(--ink)]">Settings</span>
+          <button type="button" onClick={() => flip(0)} className="self-start text-[11px] font-medium text-[var(--accent)] cursor-pointer">
+            ← Back to overview
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FastExitModalDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative w-full h-full flex items-center justify-center">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="px-3.5 py-1.5 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-95 transition cursor-pointer"
+      >
+        Open modal
+      </button>
+      <div
+        className="absolute inset-0 bg-black/25 dark:bg-black/50 flex items-center justify-center transition-opacity"
+        style={{
+          opacity: open ? 1 : 0,
+          pointerEvents: open ? 'auto' : 'none',
+          transitionDuration: open ? '220ms' : '120ms',
+        }}
+        onClick={() => setOpen(false)}
+      >
+        <div
+          onClick={(e) => e.stopPropagation()}
+          className="w-52 p-3.5 rounded-xl bg-[var(--surface)] shadow-xl transition-all"
+          style={{
+            opacity: open ? 1 : 0,
+            transform: open ? 'scale(1) translateY(0)' : 'scale(0.95) translateY(4px)',
+            transitionDuration: open ? '220ms' : '120ms',
+            transitionTimingFunction: open ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'ease-in',
+          }}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[var(--ink)]">Fast exit</span>
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close modal" className="text-[var(--ink-subtle)] hover:text-[var(--ink)] cursor-pointer">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+          <p className="text-[11px] text-[var(--ink-muted)] mt-1">220ms in · 120ms out.</p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function EaseOutResizeDemo() {
+  const [expanded, setExpanded] = useState(false);
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <div
+        className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] p-3 overflow-hidden transition-all duration-360"
+        style={{
+          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          width: expanded ? 228 : 132,
+          height: expanded ? 82 : 44,
+        }}
+      >
+        <div className="text-xs font-semibold text-[var(--ink)] whitespace-nowrap">
+          {expanded ? 'Expanded panel' : 'Compact'}
+        </div>
+        <p
+          className={`text-[11px] text-[var(--ink-muted)] mt-1 transition-opacity duration-200 ${
+            expanded ? 'opacity-100' : 'opacity-0'
+          }`}
+        >
+          Starts fast and settles gently.
+        </p>
+      </div>
+      <button
+        type="button"
+        onClick={() => setExpanded((e) => !e)}
+        className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--ink)] text-[var(--bg)] active:scale-95 transition cursor-pointer"
+      >
+        Animate
+      </button>
+    </div>
+  );
+}
+
+function StackingBannersDemo() {
+  const [banners, setBanners] = useState([
+    { id: 1, label: 'Backup saved' },
+    { id: 2, label: 'Cache warmed' },
+  ]);
+  const counterRef = useRef(3);
+
+  const add = () => {
+    const id = counterRef.current++;
+    setBanners((prev) => [{ id, label: `Build #${id} passed` }, ...prev].slice(0, 3));
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-3 w-56">
+      <div className="relative w-full h-16">
+        {banners.map((b, depth) => (
+          <div
+            key={b.id}
+            style={{
+              transform: `translateY(${depth * -9}px) scale(${1 - depth * 0.055})`,
+              opacity: Math.max(0, 1 - depth * 0.25),
+              zIndex: 10 - depth,
+            }}
+            className="absolute inset-x-0 bottom-0 h-11 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_6px_16px_-8px_rgba(0,0,0,0.2)] px-3 flex items-center justify-between text-xs transition-all duration-260 ease-out"
+          >
+            <span className="font-medium text-[var(--ink)]">{b.label}</span>
+            <span className="text-[10px] text-[var(--ink-subtle)]">Now</span>
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={add}
+        className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink)] inline-flex items-center gap-1 active:scale-95 transition cursor-pointer"
+      >
+        <Plus className="w-3 h-3" />
+        Add banner
+      </button>
+    </div>
+  );
+}
+
+function ViewTransitionsDemo() {
+  const [expanded, setExpanded] = useState(false);
+
+  const toggle = () => {
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+    if (typeof doc.startViewTransition === 'function') {
+      doc.startViewTransition(() => setExpanded((e) => !e));
+    } else {
+      setExpanded((e) => !e);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      className="w-56 p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-left cursor-pointer"
+    >
+      <div className={`flex ${expanded ? 'flex-col gap-2' : 'items-center gap-3'}`}>
+        <div
+          className={`rounded-lg bg-gradient-to-br from-blue-500 to-teal-500 shrink-0 transition-all duration-260 ease-out ${
+            expanded ? 'w-full h-16' : 'w-11 h-11'
+          }`}
+        />
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-[var(--ink)]">Coastal Trail</div>
+          <div className="text-[11px] text-[var(--ink-muted)]">
+            {expanded ? 'Click to collapse back to row' : 'Click to morph to detail'}
+          </div>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function SwipeToDismissSheetsDemo() {
+  const [open, setOpen] = useState(true);
+  const [dy, setDy] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const startY = useRef(0);
+
+  return (
+    <div className="relative w-48 h-36 rounded-2xl bg-zinc-200/70 dark:bg-zinc-900 shadow-[inset_0_0_0_1px_var(--ring-strong)] overflow-hidden flex items-center justify-center">
+      {!open ? (
+        <button
+          type="button"
+          onClick={() => {
+            setOpen(true);
+            setDy(0);
+          }}
+          className="px-3 py-1 rounded-full bg-[var(--surface)] shadow text-xs font-medium text-[var(--ink)] cursor-pointer"
+        >
+          Reopen sheet
+        </button>
+      ) : (
+        <div
+          className="absolute inset-x-0 bottom-0 h-24 rounded-t-2xl bg-[var(--surface)] shadow-xl flex flex-col items-center pt-2 px-3 select-none touch-none"
+          style={{
+            transform: `translateY(${dy}px)`,
+            transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setDragging(true);
+            startY.current = e.clientY;
+          }}
+          onPointerMove={(e) => {
+            if (!dragging) return;
+            const d = e.clientY - startY.current;
+            setDy(d > 0 ? d : d * 0.14);
+          }}
+          onPointerUp={() => {
+            setDragging(false);
+            if (dy > 44) setOpen(false);
+            setDy(0);
+          }}
+        >
+          <span className="w-8 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mb-2 cursor-grab" />
+          <span className="text-xs font-semibold text-[var(--ink)]">Filter options</span>
+          <span className="text-[10px] text-[var(--ink-muted)] mt-1">Drag handle down to dismiss</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function InterruptibleAnimationsDemo() {
+  const [slot, setSlot] = useState(0);
+  const slots = [0, 1, 2, 3];
+  return (
+    <div className="w-56 flex flex-col gap-3">
+      <div className="relative h-10 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-1 grid grid-cols-4">
+        <span
+          aria-hidden="true"
+          className="absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/4)] rounded-lg bg-[var(--accent)] transition-transform duration-360"
+          style={{
+            transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            transform: `translateX(${slot * 100}%)`,
+          }}
+        />
+        {slots.map((s) => (
+          <button
+            key={s}
+            type="button"
+            onClick={() => setSlot(s)}
+            className={`relative z-10 text-xs font-medium transition-colors cursor-pointer ${
+              slot === s ? 'text-white' : 'text-[var(--ink-muted)]'
+            }`}
+          >
+            {s + 1}
+          </button>
+        ))}
+      </div>
+      <span className="text-[11px] text-center text-[var(--ink-muted)]">
+        Click rapidly — retargets mid-flight.
+      </span>
+    </div>
+  );
+}
+
+function PredictiveBackDemo() {
+  const [dx, setDx] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [popped, setPopped] = useState(false);
+  const startX = useRef(0);
+  const p = Math.min(1, dx / 130);
+
+  return (
+    <div className="relative w-52 h-32 rounded-2xl bg-zinc-200 dark:bg-zinc-900 overflow-hidden shadow-[0_0_0_1px_var(--ring-strong)]">
+      <div
+        className="absolute inset-0 p-3 flex flex-col justify-between bg-[var(--surface-subtle)]"
+        style={{
+          transform: `translateX(${popped ? 0 : -18 + p * 18}px)`,
+          transition: dragging ? 'none' : 'transform 220ms ease-out',
+        }}
+      >
+        <span className="text-xs font-semibold text-[var(--ink)]">Inbox</span>
+        {popped ? (
+          <button
+            type="button"
+            onClick={() => {
+              setPopped(false);
+              setDx(0);
+            }}
+            className="self-start text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+          >
+            Open message
+          </button>
+        ) : (
+          <span className="text-[10px] text-[var(--ink-muted)]">Previous screen</span>
+        )}
+      </div>
+
+      {!popped && (
+        <div
+          className="absolute inset-0 bg-[var(--surface)] p-3 flex flex-col justify-between shadow-lg select-none touch-none cursor-grab active:cursor-grabbing"
+          style={{
+            transform: `translateX(${dx}px) scale(${1 - p * 0.08})`,
+            borderRadius: `${p * 16}px`,
+            transition: dragging ? 'none' : 'transform 220ms ease-out, border-radius 220ms ease-out',
+          }}
+          onPointerDown={(e) => {
+            e.currentTarget.setPointerCapture(e.pointerId);
+            setDragging(true);
+            startX.current = e.clientX;
+          }}
+          onPointerMove={(e) => {
+            if (!dragging) return;
+            setDx(Math.max(0, Math.min(150, e.clientX - startX.current)));
+          }}
+          onPointerUp={() => {
+            setDragging(false);
+            if (dx > 66) setPopped(true);
+            setDx(0);
+          }}
+        >
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink)]">
+            <ChevronLeft className="w-3.5 h-3.5 text-[var(--ink-subtle)]" />
+            Message
+          </span>
+          <span className="text-[11px] text-[var(--ink-muted)]">Drag right from here →</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ScrollRevealDemo() {
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  const [visible, setVisible] = useState<number[]>([0]);
+  const [seed, setSeed] = useState(0);
+
+  useEffect(() => {
+    const root = scrollRef.current;
+    if (!root) return;
+    const nodes = root.querySelectorAll<HTMLElement>('[data-reveal-idx]');
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const idx = Number(entry.target.getAttribute('data-reveal-idx'));
+            setVisible((prev) => (prev.includes(idx) ? prev : [...prev, idx]));
+            io.unobserve(entry.target);
+          }
+        }
+      },
+      { root, threshold: 0.25 },
+    );
+    nodes.forEach((n) => io.observe(n));
+    return () => io.disconnect();
+  }, [seed]);
+
+  const reset = () => {
+    setVisible([0]);
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+    setSeed((s) => s + 1);
+  };
+
+  return (
+    <div className="relative w-56 h-36 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
+      <button
+        type="button"
+        onClick={reset}
+        aria-label="Replay scroll reveal"
+        className="absolute top-1.5 right-1.5 z-10 p-1 rounded-md bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+      >
+        <RotateCcw className="w-3 h-3" />
+      </button>
+      <div ref={scrollRef} className="h-full overflow-y-auto demo-scroll p-3 space-y-2.5">
+        {['Intro block', 'Layout rhythm', 'Typography scale', 'Motion curve'].map((label, i) => {
+          const shown = visible.includes(i);
+          return (
+            <div
+              key={`${seed}-${label}`}
+              data-reveal-idx={i}
+              className="h-14 rounded-lg bg-[var(--surface-subtle)] px-3 flex items-center text-xs font-medium text-[var(--ink)] transition-all duration-380 ease-out"
+              style={{
+                opacity: shown ? 1 : 0,
+                transform: shown ? 'translateY(0)' : 'translateY(14px)',
+              }}
+            >
+              {label}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function TiltCardDemo() {
+  const [rot, setRot] = useState({ rx: 0, ry: 0, gx: 50, gy: 50, active: false });
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    setRot({
+      rx: (0.5 - py) * 18,
+      ry: (px - 0.5) * 18,
+      gx: px * 100,
+      gy: py * 100,
+      active: true,
+    });
+  };
+
+  return (
+    <div
+      onPointerMove={onMove}
+      onPointerLeave={() => setRot({ rx: 0, ry: 0, gx: 50, gy: 50, active: false })}
+      className="relative w-44 h-24 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-800 text-white p-3.5 flex flex-col justify-between overflow-hidden shadow-lg cursor-pointer"
+      style={{
+        transform: `perspective(650px) rotateX(${rot.rx}deg) rotateY(${rot.ry}deg)`,
+        transition: rot.active ? 'transform 80ms ease-out' : 'transform 340ms ease-out',
+      }}
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 transition-opacity duration-200"
+        style={{
+          opacity: rot.active ? 1 : 0,
+          background: `radial-gradient(120px circle at ${rot.gx}% ${rot.gy}%, rgba(255,255,255,0.2), transparent 65%)`,
+        }}
+      />
+      <span className="text-[10px] text-zinc-400">Member pass</span>
+      <span className="text-sm font-semibold">Craft Library</span>
+    </div>
+  );
+}
+
+function CursorSpotlightDemo() {
+  const [pos, setPos] = useState({ x: -100, y: -100, inside: false });
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    setPos({ x: e.clientX - r.left, y: e.clientY - r.top, inside: true });
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onPointerMove={onMove}
+      onPointerLeave={() => setPos((p) => ({ ...p, inside: false }))}
+      className="relative grid grid-cols-2 gap-2 w-56 p-1 rounded-xl"
+    >
+      {['Fast', 'Calm', 'Sharp', 'Clear'].map((label) => (
+        <div
+          key={label}
+          className="relative h-14 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center text-xs font-medium text-[var(--ink)] overflow-hidden"
+        >
+          {label}
+        </div>
+      ))}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-xl transition-opacity duration-200"
+        style={{
+          opacity: pos.inside ? 1 : 0,
+          background: `radial-gradient(110px circle at ${pos.x}px ${pos.y}px, rgba(37,99,235,0.18), transparent 70%)`,
+        }}
+      />
+    </div>
+  );
+}
+
+function StickyFrostedNavDemo() {
+  const [scrolled, setScrolled] = useState(false);
+  return (
+    <div
+      onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 14)}
+      className="relative w-56 h-36 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto demo-scroll"
+    >
+      <div
+        className={`sticky top-0 z-10 px-3 flex items-center justify-between transition-all duration-200 ease-out ${
+          scrolled
+            ? 'h-8 backdrop-blur-md bg-white/75 dark:bg-zinc-900/75 shadow-[0_1px_0_var(--ring)]'
+            : 'h-11 bg-[var(--surface)]'
+        }`}
+      >
+        <span className="text-xs font-semibold text-[var(--ink)]">Brand</span>
+        <span className="text-[10px] text-[var(--ink-muted)]">{scrolled ? 'Frosted' : 'Top'}</span>
+      </div>
+      <div className="p-3 space-y-2">
+        {Array.from({ length: 6 }).map((_, i) => (
+          <div key={i} className="h-9 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center text-[11px] text-[var(--ink-muted)]">
+            Section {i + 1}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SmoothScrollingDemo() {
+  const boxRef = useRef<HTMLDivElement | null>(null);
+  const [smooth, setSmooth] = useState(true);
+
+  const jump = (id: string) => {
+    const target = boxRef.current?.querySelector<HTMLElement>(`[data-sec="${id}"]`);
+    if (target && boxRef.current) {
+      boxRef.current.scrollTo({
+        top: target.offsetTop - 8,
+        behavior: smooth ? 'smooth' : 'auto',
+      });
+    }
+  };
+
+  return (
+    <div className="w-56 flex flex-col gap-2">
+      <div className="flex items-center justify-between text-[11px]">
+        <div className="flex gap-1">
+          {['A', 'B', 'C'].map((k) => (
+            <button
+              key={k}
+              type="button"
+              onClick={() => jump(k)}
+              className="px-2 py-0.5 rounded bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] font-medium text-[var(--ink)] cursor-pointer"
+            >
+              {k}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => setSmooth((s) => !s)}
+          className="text-[var(--accent)] font-medium cursor-pointer"
+        >
+          {smooth ? 'Smooth' : 'Instant'}
+        </button>
+      </div>
+      <div ref={boxRef} className="relative h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto demo-scroll p-2 space-y-2">
+        {['A', 'B', 'C'].map((k) => (
+          <div key={k} data-sec={k} className="h-20 rounded-lg bg-[var(--surface-subtle)] p-2.5 text-xs font-medium text-[var(--ink)]">
+            Section {k}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function BackToTopButtonDemo() {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [show, setShow] = useState(false);
+
+  return (
+    <div className="relative w-56 h-36 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
+      <div
+        ref={ref}
+        onScroll={(e) => setShow(e.currentTarget.scrollTop > 70)}
+        className="h-full overflow-y-auto demo-scroll p-3 space-y-2"
+      >
+        {Array.from({ length: 7 }).map((_, i) => (
+          <div key={i} className="h-10 rounded-lg bg-[var(--surface-subtle)] px-3 flex items-center text-[11px] text-[var(--ink-muted)]">
+            {i === 0 ? 'Scroll down to show ↑' : `Paragraph ${i + 1}`}
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        aria-label="Back to top"
+        onClick={() => ref.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+        className={`absolute right-2.5 bottom-2.5 w-7 h-7 rounded-full bg-[var(--ink)] text-[var(--bg)] shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer ${
+          show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
+        }`}
+      >
+        <ArrowUp className="w-3.5 h-3.5" />
+      </button>
+    </div>
+  );
+}
+
+function CustomCursorDemo() {
+  const [pos, setPos] = useState({ x: 100, y: 70, inside: false, overTarget: false });
+
+  return (
+    <div
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        setPos((p) => ({ ...p, x: e.clientX - r.left, y: e.clientY - r.top, inside: true }));
+      }}
+      onPointerLeave={() => setPos((p) => ({ ...p, inside: false, overTarget: false }))}
+      className="relative w-56 h-32 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center overflow-hidden cursor-none"
+    >
+      <button
+        type="button"
+        onPointerEnter={() => setPos((p) => ({ ...p, overTarget: true }))}
+        onPointerLeave={() => setPos((p) => ({ ...p, overTarget: false }))}
+        className="px-4 py-1.5 rounded-full bg-[var(--surface-subtle)] text-xs font-medium text-[var(--ink)] cursor-none"
+      >
+        Hover target
+      </button>
+      {pos.inside && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 rounded-full border border-[var(--accent)] flex items-center justify-center text-[9px] font-medium text-[var(--accent)]"
+          style={{
+            width: pos.overTarget ? 44 : 18,
+            height: pos.overTarget ? 44 : 18,
+            backgroundColor: pos.overTarget ? 'var(--accent-soft)' : 'transparent',
+            transform: `translate3d(${pos.x}px, ${pos.y}px, 0) translate(-50%, -50%)`,
+            transition: 'width 160ms ease-out, height 160ms ease-out, background-color 160ms ease',
+          }}
+        >
+          {pos.overTarget ? 'View' : ''}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function AsymmetricEnterExitDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex flex-col items-center gap-3 w-56">
+      <div className="grid grid-cols-2 gap-3 w-full">
+        <div className="flex flex-col items-center gap-1.5">
+          <div
+            className="w-full h-14 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center text-[11px] text-[var(--ink-muted)] transition-all"
+            style={{
+              opacity: open ? 1 : 0.15,
+              transform: open ? 'scale(1)' : 'scale(0.9)',
+              transitionDuration: '340ms',
+              transitionTimingFunction: 'ease',
+            }}
+          >
+            340 / 340
+          </div>
+          <span className="text-[10px] text-[var(--ink-subtle)]">Symmetric</span>
+        </div>
+        <div className="flex flex-col items-center gap-1.5">
+          <div
+            className="w-full h-14 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--accent)] flex items-center justify-center text-[11px] font-medium text-[var(--ink)] transition-all"
+            style={{
+              opacity: open ? 1 : 0.15,
+              transform: open ? 'scale(1)' : 'scale(0.9)',
+              transitionDuration: open ? '240ms' : '120ms',
+              transitionTimingFunction: open ? 'cubic-bezier(0.16,1,0.3,1)' : 'ease-in',
+            }}
+          >
+            240 / 120
+          </div>
+          <span className="text-[10px] text-[var(--accent)] font-medium">Asymmetric</span>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--ink)] text-[var(--bg)] active:scale-95 transition cursor-pointer"
+      >
+        {open ? 'Close both' : 'Open both'}
+      </button>
+    </div>
+  );
+}
+
+function OriginAwarePopoverDemo() {
+  const [open, setOpen] = useState(true);
+  const [aware, setAware] = useState(true);
+  return (
+    <div className="relative w-56 h-32 flex flex-col justify-between p-2">
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => setAware((a) => !a)}
+          className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        >
+          {aware ? 'Origin: top right' : 'Origin: center'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className="px-2.5 py-1 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium text-[var(--ink)] cursor-pointer"
+        >
+          Menu
+        </button>
+      </div>
+      <div
+        className="self-end w-32 p-2 rounded-xl bg-[var(--surface)] shadow-lg ring-1 ring-black/10 dark:ring-white/10 text-[11px] text-[var(--ink)] space-y-1 transition-all duration-200"
+        style={{
+          transformOrigin: aware ? 'top right' : 'center',
+          transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          opacity: open ? 1 : 0,
+          transform: open ? 'scale(1)' : 'scale(0.8)',
+          pointerEvents: open ? 'auto' : 'none',
+        }}
+      >
+        <div className="px-1.5 py-1 rounded hover:bg-[var(--surface-subtle)]">Duplicate</div>
+        <div className="px-1.5 py-1 rounded hover:bg-[var(--surface-subtle)]">Share link</div>
+      </div>
+    </div>
+  );
+}
+
+function SpringVsEasingCurvesDemo() {
+  const [go, setGo] = useState(false);
+  const rows = [
+    { label: 'linear', timing: 'linear', color: 'bg-zinc-500' },
+    { label: 'ease-out', timing: 'cubic-bezier(0.16, 1, 0.3, 1)', color: 'bg-[var(--accent)]' },
+    { label: 'spring', timing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', color: 'bg-emerald-500' },
+  ];
+
+  return (
+    <div className="w-56 flex flex-col gap-2.5">
+      {rows.map((row) => (
+        <div key={row.label} className="flex items-center gap-2">
+          <span className="w-14 text-[10px] font-mono text-[var(--ink-muted)] shrink-0">{row.label}</span>
+          <div className="flex-1 h-4 rounded-full bg-zinc-200/80 dark:bg-zinc-800 relative">
+            <span
+              className={`block w-4 h-4 rounded-full ${row.color} transition-transform duration-700`}
+              style={{
+                transitionTimingFunction: row.timing,
+                transform: go ? 'translateX(126px)' : 'translateX(0px)',
+              }}
+            />
+          </div>
+        </div>
+      ))}
+      <button
+        type="button"
+        onClick={() => setGo((g) => !g)}
+        className="self-center px-3 py-1 rounded-full text-xs font-medium bg-[var(--ink)] text-[var(--bg)] active:scale-95 transition cursor-pointer"
+      >
+        Race
+      </button>
+    </div>
+  );
+}
+
+function SharedElementFlipDemo() {
+  const [selected, setSelected] = useState<number | null>(null);
+  const itemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const detailRef = useRef<HTMLDivElement | null>(null);
+  const firstRectRef = useRef<DOMRect | null>(null);
+
+  const tiles = [
+    { title: 'Alpha', grad: 'from-blue-500 to-indigo-600' },
+    { title: 'Beta', grad: 'from-amber-400 to-orange-500' },
+    { title: 'Gamma', grad: 'from-emerald-500 to-teal-600' },
+  ];
+
+  useLayoutEffect(() => {
+    if (selected === null || !detailRef.current || !firstRectRef.current) return;
+    const el = detailRef.current;
+    const first = firstRectRef.current;
+    const last = el.getBoundingClientRect();
+    const dx = first.left - last.left;
+    const dy = first.top - last.top;
+    const sx = first.width / last.width;
+    const sy = first.height / last.height;
+    el.style.transition = 'none';
+    el.style.transformOrigin = 'top left';
+    el.style.transform = `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`;
+    requestAnimationFrame(() => {
+      el.style.transition = 'transform 300ms cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.transform = 'none';
+    });
+  }, [selected]);
+
+  return (
+    <div className="w-56">
+      {selected === null ? (
+        <div className="grid grid-cols-3 gap-2">
+          {tiles.map((t, i) => (
+            <button
+              key={t.title}
+              ref={(el) => {
+                itemRefs.current[i] = el;
+              }}
+              type="button"
+              onClick={() => {
+                firstRectRef.current = itemRefs.current[i]?.getBoundingClientRect() ?? null;
+                setSelected(i);
+              }}
+              className={`h-16 rounded-xl bg-gradient-to-br ${t.grad} text-white text-[11px] font-medium flex items-end p-2 cursor-pointer`}
+            >
+              {t.title}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div
+          ref={detailRef}
+          onClick={() => setSelected(null)}
+          className={`h-24 rounded-xl bg-gradient-to-br ${tiles[selected].grad} text-white p-3 flex flex-col justify-between cursor-pointer shadow-lg`}
+        >
+          <span className="text-sm font-semibold">{tiles[selected].title}</span>
+          <span className="text-[11px] opacity-85">Click to return</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ReducedMotionFallbackDemo() {
+  const [reduced, setReduced] = useState(false);
+  const [moved, setMoved] = useState(false);
+  return (
+    <div className="w-56 flex flex-col items-center gap-3">
+      <div className="w-full h-14 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center overflow-hidden px-3">
+        <div
+          className="px-3 py-1 rounded-lg bg-[var(--accent)] text-white text-xs font-medium"
+          style={{
+            opacity: moved ? 1 : 0.35,
+            transform: reduced ? 'none' : moved ? 'translateX(36px)' : 'translateX(-36px)',
+            transition: reduced
+              ? 'opacity 140ms ease'
+              : 'transform 340ms cubic-bezier(0.34, 1.4, 0.64, 1), opacity 240ms ease',
+          }}
+        >
+          Panel
+        </div>
+      </div>
+      <div className="flex gap-2">
+        <button
+          type="button"
+          onClick={() => setMoved((m) => !m)}
+          className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--ink)] text-[var(--bg)] cursor-pointer"
+        >
+          Trigger
+        </button>
+        <button
+          type="button"
+          onClick={() => setReduced((r) => !r)}
+          className={`px-3 py-1 rounded-full text-xs font-medium cursor-pointer ${
+            reduced
+              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 ring-1 ring-emerald-500/30'
+              : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
+          }`}
+        >
+          {reduced ? 'Reduced: ON' : 'Reduced: OFF'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export const SPATIAL_MOTION_DEMOS = {
+  'arc-paths': ArcPathsDemo,
+  stagger: StaggerDemo,
+  'staggered-fade-in': StaggeredFadeInDemo,
+  'genie-effect': GenieEffectDemo,
+  'physics-drag-and-drop': PhysicsDragAndDropDemo,
+  'gap-opening-reorder': GapOpeningReorderDemo,
+  'bending-photo-zoom': BendingPhotoZoomDemo,
+  'blurred-page-slide': BlurredPageSlideDemo,
+  'fast-exit-modal': FastExitModalDemo,
+  'ease-out-resize': EaseOutResizeDemo,
+  'stacking-banners': StackingBannersDemo,
+  'gravity-dissolve': GravityDissolveDemo,
+  'view-transitions': ViewTransitionsDemo,
+  'swipe-to-dismiss-sheets': SwipeToDismissSheetsDemo,
+  'interruptible-animations': InterruptibleAnimationsDemo,
+  'predictive-back': PredictiveBackDemo,
+  'scroll-reveal': ScrollRevealDemo,
+  'tilt-card': TiltCardDemo,
+  'cursor-spotlight': CursorSpotlightDemo,
+  'sticky-frosted-nav': StickyFrostedNavDemo,
+  'smooth-scrolling': SmoothScrollingDemo,
+  'back-to-top-button': BackToTopButtonDemo,
+  'custom-cursor': CustomCursorDemo,
+  'asymmetric-enter-exit': AsymmetricEnterExitDemo,
+  'origin-aware-popover': OriginAwarePopoverDemo,
+  'spring-vs-easing-curves': SpringVsEasingCurvesDemo,
+  'shared-element-flip': SharedElementFlipDemo,
+  'reduced-motion-fallback': ReducedMotionFallbackDemo,
+};

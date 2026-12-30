@@ -1,0 +1,661 @@
+import { useEffect, useRef, useState } from 'react';
+import {
+  ArrowRight,
+  Bell,
+  Bookmark,
+  Check,
+  ChevronDown,
+  Copy,
+  Menu,
+  Search,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
+
+function SquashAndStretchToggleDemo() {
+  const [on, setOn] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const toggle = () => {
+    setTouched(true);
+    setOn((v) => !v);
+  };
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label="Squash and stretch toggle"
+        onClick={toggle}
+        className={`relative w-14 h-8 rounded-full p-1 transition-colors duration-200 cursor-pointer ${
+          on ? 'bg-[var(--accent)]' : 'bg-zinc-300 dark:bg-zinc-700'
+        }`}
+      >
+        <span
+          className={`block w-6 h-6 rounded-full bg-white shadow-sm ${
+            touched ? (on ? 'demo-squash-on' : 'demo-squash-off') : ''
+          }`}
+        />
+      </button>
+      <span className="text-xs text-[var(--ink-muted)]">{on ? 'On (elastic)' : 'Off'}</span>
+    </div>
+  );
+}
+
+function OvershootToggleDemo() {
+  const [on, setOn] = useState(true);
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on}
+        aria-label="Overshoot toggle"
+        onClick={() => setOn((v) => !v)}
+        className={`relative w-14 h-8 rounded-full p-1 transition-colors duration-200 cursor-pointer ${
+          on ? 'bg-[var(--accent)]' : 'bg-zinc-300 dark:bg-zinc-700'
+        }`}
+      >
+        <span
+          className="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform duration-300"
+          style={{
+            transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+            transform: on ? 'translateX(24px)' : 'translateX(0px)',
+          }}
+        />
+      </button>
+      <span className="text-xs text-[var(--ink-muted)] font-mono">0.34, 1.56, 0.64, 1</span>
+    </div>
+  );
+}
+
+function RingToCheckboxDemo() {
+  const [checked, setChecked] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={() => setChecked((c) => !c)}
+      className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:shadow-[0_0_0_1px_var(--ring-strong)] transition cursor-pointer"
+    >
+      <span
+        className={`relative w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 ease-out ${
+          checked
+            ? 'bg-[var(--accent)] scale-105 shadow-[0_0_0_0_transparent]'
+            : 'bg-transparent shadow-[inset_0_0_0_2px_var(--ink-subtle)]'
+        }`}
+      >
+        {checked && (
+          <svg viewBox="0 0 24 24" className="w-4 h-4 text-white" fill="none">
+            <path
+              d="M5 13l4.5 4.5L19 7"
+              stroke="currentColor"
+              strokeWidth="2.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="demo-check-path"
+            />
+          </svg>
+        )}
+      </span>
+      <span className={`text-sm font-medium transition-colors ${checked ? 'line-through text-[var(--ink-subtle)]' : 'text-[var(--ink)]'}`}>
+        Ship motion tokens
+      </span>
+    </button>
+  );
+}
+
+function IconSwapDemo() {
+  const [saved, setSaved] = useState(false);
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        onClick={() => setSaved((s) => !s)}
+        aria-label={saved ? 'Remove bookmark' : 'Save bookmark'}
+        className="relative w-12 h-12 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center active:scale-95 transition cursor-pointer"
+      >
+        <Bookmark
+          className={`w-5 h-5 text-[var(--ink)] absolute transition-all duration-200 ease-out ${
+            saved ? 'opacity-0 scale-50 -rotate-25' : 'opacity-100 scale-100 rotate-0'
+          }`}
+        />
+        <Check
+          className={`w-5 h-5 text-emerald-600 dark:text-emerald-400 absolute transition-all duration-200 ease-out ${
+            saved ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-25'
+          }`}
+        />
+      </button>
+      <span className="text-xs text-[var(--ink-muted)]">{saved ? 'Saved' : 'Click to save'}</span>
+    </div>
+  );
+}
+
+function MorphingIconsDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-expanded={open}
+        className="w-12 h-12 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center active:scale-95 transition cursor-pointer"
+      >
+        <svg viewBox="0 0 24 24" className="w-6 h-6 text-[var(--ink)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <line
+            x1="4" y1="6" x2="20" y2="6"
+            className="origin-center transition-transform duration-240 ease-out"
+            style={{
+              transformBox: 'view-box',
+              transform: open ? 'translateY(6px) rotate(45deg)' : 'translateY(0) rotate(0deg)',
+            }}
+          />
+          <line
+            x1="4" y1="12" x2="20" y2="12"
+            className="origin-center transition-all duration-180 ease-out"
+            style={{
+              transformBox: 'view-box',
+              opacity: open ? 0 : 1,
+              transform: open ? 'scaleX(0)' : 'scaleX(1)',
+            }}
+          />
+          <line
+            x1="4" y1="18" x2="20" y2="18"
+            className="origin-center transition-transform duration-240 ease-out"
+            style={{
+              transformBox: 'view-box',
+              transform: open ? 'translateY(-6px) rotate(-45deg)' : 'translateY(0) rotate(0deg)',
+            }}
+          />
+        </svg>
+      </button>
+      <span className="text-xs text-[var(--ink-muted)] inline-flex items-center gap-1">
+        {open ? <X className="w-3 h-3" /> : <Menu className="w-3 h-3" />}
+        {open ? 'Close state' : 'Menu state'}
+      </span>
+    </div>
+  );
+}
+
+function FlippingChevronDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="w-56 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="w-full px-3.5 py-2.5 flex items-center justify-between text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-subtle)] transition-colors cursor-pointer"
+      >
+        <span>Appearance</span>
+        <ChevronDown
+          className={`w-4 h-4 text-[var(--ink-muted)] transition-transform duration-220 ease-out ${
+            open ? 'rotate-180' : 'rotate-0'
+          }`}
+        />
+      </button>
+      <div
+        className="grid transition-[grid-template-rows] duration-220 ease-out"
+        style={{ gridTemplateRows: open ? '1fr' : '0fr' }}
+      >
+        <div className="overflow-hidden">
+          <div className="px-3.5 pb-3 pt-1 flex flex-col gap-1.5 text-xs text-[var(--ink-muted)]">
+            <div className="flex justify-between">
+              <span>Theme</span>
+              <span className="text-[var(--ink)] font-medium">System</span>
+            </div>
+            <div className="flex justify-between">
+              <span>Density</span>
+              <span className="text-[var(--ink)] font-medium">Compact</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function IconToSearchBarDemo() {
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState('');
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+  }, [open]);
+
+  return (
+    <div
+      className="relative h-10 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center overflow-hidden transition-[width] duration-260 ease-out"
+      style={{ width: open ? 220 : 40 }}
+    >
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Open search"
+        className="w-10 h-10 shrink-0 flex items-center justify-center text-[var(--ink)] cursor-pointer"
+      >
+        <Search className="w-4 h-4" />
+      </button>
+      <input
+        ref={inputRef}
+        type="text"
+        value={value}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') {
+            setValue('');
+            setOpen(false);
+          }
+        }}
+        onBlur={() => {
+          if (!value) setOpen(false);
+        }}
+        placeholder="Search patterns..."
+        tabIndex={open ? 0 : -1}
+        className={`w-full pr-8 bg-transparent text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none transition-opacity duration-150 ${
+          open ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+      {open && (
+        <button
+          type="button"
+          aria-label="Clear search"
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => {
+            setValue('');
+            setOpen(false);
+          }}
+          className="absolute right-2 w-5 h-5 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] cursor-pointer"
+        >
+          <X className="w-3 h-3" />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function MagneticButtonDemo() {
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [active, setActive] = useState(false);
+
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.28;
+    const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.28;
+    setActive(true);
+    setOffset({
+      x: Math.max(-10, Math.min(10, dx)),
+      y: Math.max(-10, Math.min(10, dy)),
+    });
+  };
+
+  return (
+    <div
+      onPointerMove={onMove}
+      onPointerLeave={() => {
+        setActive(false);
+        setOffset({ x: 0, y: 0 });
+      }}
+      className="px-10 py-8 flex items-center justify-center"
+    >
+      <button
+        type="button"
+        style={{
+          transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
+          transition: active
+            ? 'transform 90ms ease-out'
+            : 'transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+        }}
+        className="px-5 py-2.5 rounded-full bg-[var(--ink)] text-[var(--bg)] text-sm font-medium shadow-md active:scale-95 cursor-pointer"
+      >
+        Get started
+      </button>
+    </div>
+  );
+}
+
+function RimGlowButtonDemo() {
+  return (
+    <div className="relative p-[1.5px] rounded-full overflow-hidden shadow-sm">
+      <div
+        aria-hidden="true"
+        className="absolute -inset-[100%] demo-rim-spin"
+        style={{
+          background:
+            'conic-gradient(from 0deg, transparent 52%, #2563eb 74%, #60a5fa 88%, transparent 100%)',
+        }}
+      />
+      <button
+        type="button"
+        className="relative z-10 px-5 py-2 rounded-full bg-[var(--surface)] text-[var(--ink)] text-sm font-medium inline-flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
+      >
+        <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
+        Get Pro
+      </button>
+    </div>
+  );
+}
+
+function HueRotationDemo() {
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <span
+        className={`text-2xl font-bold tracking-tight bg-gradient-to-r from-blue-600 via-violet-500 to-rose-500 bg-clip-text text-transparent ${
+          paused ? '' : 'demo-hue-cycle'
+        }`}
+      >
+        Pro Studio
+      </span>
+      <button
+        type="button"
+        onClick={() => setPaused((p) => !p)}
+        className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+      >
+        {paused ? 'Resume cycle' : 'Pause cycle'}
+      </button>
+    </div>
+  );
+}
+
+function MagneticSliderDemo() {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const [ratio, setRatio] = useState(0.25);
+  const [dragging, setDragging] = useState(false);
+  const stops = 5;
+
+  const updateFromClientX = (clientX: number) => {
+    const rect = trackRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const raw = (clientX - rect.left) / rect.width;
+    setRatio(Math.max(0, Math.min(1, raw)));
+  };
+
+  const snapRatio = (value: number) => Math.round(value * (stops - 1)) / (stops - 1);
+  const currentStep = Math.round(snapRatio(ratio) * (stops - 1)) + 1;
+
+  return (
+    <div className="w-56 flex flex-col gap-3">
+      <div className="flex items-baseline justify-between">
+        <span className="text-xs text-[var(--ink-muted)]">Level</span>
+        <span className="text-sm font-semibold tabular-nums text-[var(--ink)]">{currentStep} / {stops}</span>
+      </div>
+      <div
+        ref={trackRef}
+        role="slider"
+        tabIndex={0}
+        aria-valuemin={1}
+        aria-valuemax={stops}
+        aria-valuenow={currentStep}
+        aria-label="Magnetic level slider"
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') setRatio((r) => Math.min(1, snapRatio(r) + 1 / (stops - 1)));
+          if (e.key === 'ArrowLeft') setRatio((r) => Math.max(0, snapRatio(r) - 1 / (stops - 1)));
+        }}
+        onPointerDown={(e) => {
+          e.currentTarget.setPointerCapture(e.pointerId);
+          setDragging(true);
+          updateFromClientX(e.clientX);
+        }}
+        onPointerMove={(e) => {
+          if (!dragging) return;
+          updateFromClientX(e.clientX);
+        }}
+        onPointerUp={() => {
+          setDragging(false);
+          setRatio((r) => snapRatio(r));
+        }}
+        onPointerCancel={() => {
+          setDragging(false);
+          setRatio((r) => snapRatio(r));
+        }}
+        className="relative h-8 flex items-center cursor-pointer touch-none select-none"
+      >
+        <div className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 relative">
+          <div
+            className="h-full rounded-full bg-[var(--accent)]"
+            style={{
+              width: `${ratio * 100}%`,
+              transition: dragging ? 'none' : 'width 240ms cubic-bezier(0.34, 1.4, 0.64, 1)',
+            }}
+          />
+          {Array.from({ length: stops }).map((_, i) => (
+            <span
+              key={i}
+              aria-hidden="true"
+              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-zinc-400/70 dark:bg-zinc-500/70"
+              style={{ left: `${(i / (stops - 1)) * 100}%` }}
+            />
+          ))}
+        </div>
+        <span
+          className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full bg-white shadow-[0_0_0_1px_rgba(0,0,0,0.14),0_2px_6px_rgba(0,0,0,0.16)]"
+          style={{
+            left: `${ratio * 100}%`,
+            transition: dragging ? 'none' : 'left 240ms cubic-bezier(0.34, 1.4, 0.64, 1)',
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+function HoverFeedbackDemo() {
+  const rows = ['Design tokens', 'Motion curves'];
+  return (
+    <div className="w-56 flex flex-col gap-2">
+      {rows.map((label) => (
+        <button
+          key={label}
+          type="button"
+          className="group w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:shadow-[0_0_0_1px_var(--ring-strong),0_8px_18px_-10px_rgba(0,0,0,0.18)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 ease-out flex items-center justify-between text-sm font-medium text-[var(--ink)] cursor-pointer"
+        >
+          <span>{label}</span>
+          <ArrowRight className="w-4 h-4 text-[var(--ink-subtle)] group-hover:text-[var(--accent)] group-hover:translate-x-1 transition-all duration-150" />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function DiagonalBadgePopDemo() {
+  const [count, setCount] = useState(1);
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <button
+        type="button"
+        onClick={() => setCount((c) => (c >= 9 ? 0 : c + 1))}
+        aria-label="Trigger notification badge"
+        className="relative w-12 h-12 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center active:scale-95 transition cursor-pointer"
+      >
+        <Bell className="w-5 h-5 text-[var(--ink)]" />
+        {count > 0 && (
+          <span
+            key={count}
+            className="demo-badge-pop absolute -top-1.5 -right-1.5 min-w-5 h-5 px-1 rounded-full bg-red-600 text-white text-[10px] font-semibold tabular-nums flex items-center justify-center ring-2 ring-[var(--stage)]"
+          >
+            {count}
+          </span>
+        )}
+      </button>
+      <span className="text-xs text-[var(--ink-muted)]">Click bell ({count})</span>
+    </div>
+  );
+}
+
+function ActivePressScaleDemo() {
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        className="px-4 py-2 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-sm font-medium transition-transform duration-100 ease-out active:scale-[0.95] cursor-pointer"
+      >
+        Save
+      </button>
+      <button
+        type="button"
+        className="px-4 py-2 rounded-lg bg-[var(--surface)] text-[var(--ink)] text-sm font-medium shadow-[0_0_0_1px_var(--ring-strong)] transition-transform duration-100 ease-out active:scale-[0.95] cursor-pointer"
+      >
+        Cancel
+      </button>
+    </div>
+  );
+}
+
+function SlidingSegmentedControlDemo() {
+  const options = ['Day', 'Week', 'Month'];
+  const [index, setIndex] = useState(0);
+  return (
+    <div
+      role="tablist"
+      aria-label="Timeframe"
+      className="relative inline-grid grid-cols-3 p-1 rounded-xl bg-zinc-200/70 dark:bg-zinc-800/80 w-56"
+    >
+      <span
+        aria-hidden="true"
+        className="absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-lg bg-[var(--surface)] shadow-sm transition-transform duration-240 ease-out"
+        style={{ transform: `translateX(${index * 100}%)` }}
+      />
+      {options.map((opt, i) => (
+        <button
+          key={opt}
+          type="button"
+          role="tab"
+          aria-selected={index === i}
+          onClick={() => setIndex(i)}
+          className={`relative z-10 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
+            index === i ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+          }`}
+        >
+          {opt}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function CopyToClipboardMorphDemo() {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+  }, []);
+
+  const handleCopy = () => {
+    setCopied(true);
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleCopy}
+      className="min-w-[116px] px-3.5 py-2 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium inline-flex items-center justify-center gap-2 active:scale-95 transition cursor-pointer"
+    >
+      <span className="relative w-3.5 h-3.5 flex items-center justify-center">
+        <Copy
+          className={`w-3.5 h-3.5 absolute text-[var(--ink-muted)] transition-all duration-180 ${
+            copied ? 'opacity-0 scale-50' : 'opacity-100 scale-100'
+          }`}
+        />
+        <Check
+          className={`w-3.5 h-3.5 absolute text-emerald-600 dark:text-emerald-400 transition-all duration-180 ${
+            copied ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+          }`}
+        />
+      </span>
+      <span className={copied ? 'text-emerald-700 dark:text-emerald-400' : 'text-[var(--ink)]'}>
+        {copied ? 'Copied' : 'Copy prompt'}
+      </span>
+    </button>
+  );
+}
+
+function HoldToConfirmDemo() {
+  const [progress, setProgress] = useState(0);
+  const [deleted, setDeleted] = useState(false);
+  const rafRef = useRef<number | null>(null);
+  const startRef = useRef<number>(0);
+
+  const stop = (complete = false) => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (!complete) setProgress(0);
+  };
+
+  useEffect(() => () => stop(), []);
+
+  const begin = () => {
+    if (deleted) return;
+    startRef.current = performance.now();
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - startRef.current) / 1100);
+      setProgress(p);
+      if (p >= 1) {
+        stop(true);
+        setDeleted(true);
+        window.setTimeout(() => {
+          setDeleted(false);
+          setProgress(0);
+        }, 1200);
+        return;
+      }
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  return (
+    <button
+      type="button"
+      onPointerDown={begin}
+      onPointerUp={() => stop(false)}
+      onPointerLeave={() => stop(false)}
+      onPointerCancel={() => stop(false)}
+      className="relative w-44 h-10 rounded-lg overflow-hidden bg-[var(--surface)] shadow-[0_0_0_1px_rgba(220,38,38,0.3)] text-red-600 dark:text-red-400 text-xs font-medium inline-flex items-center justify-center gap-1.5 select-none touch-none cursor-pointer"
+    >
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 bg-red-600 origin-left"
+        style={{
+          transform: `scaleX(${deleted ? 1 : progress})`,
+          transition: progress === 0 ? 'transform 160ms ease-out' : 'none',
+        }}
+      />
+      <span
+        className={`relative z-10 inline-flex items-center gap-1.5 transition-colors ${
+          progress > 0.5 || deleted ? 'text-white' : ''
+        }`}
+      >
+        {deleted ? <Check className="w-3.5 h-3.5" /> : <Trash2 className="w-3.5 h-3.5" />}
+        {deleted ? 'Deleted' : 'Hold to delete'}
+      </span>
+    </button>
+  );
+}
+
+export const MICRO_INTERACTION_DEMOS = {
+  'squash-and-stretch-toggle': SquashAndStretchToggleDemo,
+  'overshoot-toggle': OvershootToggleDemo,
+  'ring-to-checkbox': RingToCheckboxDemo,
+  'icon-swap': IconSwapDemo,
+  'morphing-icons': MorphingIconsDemo,
+  'flipping-chevron': FlippingChevronDemo,
+  'icon-to-search-bar': IconToSearchBarDemo,
+  'magnetic-button': MagneticButtonDemo,
+  'rim-glow-button': RimGlowButtonDemo,
+  'hue-rotation': HueRotationDemo,
+  'magnetic-slider': MagneticSliderDemo,
+  'hover-feedback': HoverFeedbackDemo,
+  'diagonal-badge-pop': DiagonalBadgePopDemo,
+  'active-press-scale': ActivePressScaleDemo,
+  'sliding-segmented-control': SlidingSegmentedControlDemo,
+  'copy-to-clipboard-morph': CopyToClipboardMorphDemo,
+  'hold-to-confirm': HoldToConfirmDemo,
+};

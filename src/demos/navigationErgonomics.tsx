@@ -1,0 +1,438 @@
+import { useRef, useState } from 'react';
+import { Bold, ChevronDown, ChevronRight, Italic, Link2, Search, Underline, X } from 'lucide-react';
+
+function CommandMenuDemo() {
+  const [query, setQuery] = useState('');
+  const [selected, setSelected] = useState(0);
+  const actions = [
+    { name: 'Toggle theme', hint: '⌘T' },
+    { name: 'Copy CSS snippet', hint: '⌘C' },
+    { name: 'Open anti-patterns', hint: 'G A' },
+  ];
+  const filtered = actions.filter((a) => a.name.toLowerCase().includes(query.toLowerCase()));
+  const activeIdx = Math.min(selected, Math.max(0, filtered.length - 1));
+
+  return (
+    <div className="w-56 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_8px_20px_-10px_rgba(0,0,0,0.2)] overflow-hidden">
+      <div className="flex items-center gap-2 px-2.5 h-8 border-b border-[var(--ring)]">
+        <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
+        <input
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelected(0);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              setSelected((s) => (filtered.length ? (s + 1) % filtered.length : 0));
+            }
+            if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              setSelected((s) => (filtered.length ? (s - 1 + filtered.length) % filtered.length : 0));
+            }
+          }}
+          placeholder="Type a command..."
+          className="w-full bg-transparent text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
+        />
+      </div>
+      <div className="p-1">
+        {filtered.length === 0 ? (
+          <div className="py-2 text-center text-[11px] text-[var(--ink-subtle)]">No matches</div>
+        ) : (
+          filtered.map((item, i) => (
+            <button
+              key={item.name}
+              type="button"
+              onPointerEnter={() => setSelected(i)}
+              className={`w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-xs cursor-pointer ${
+                i === activeIdx
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-medium'
+                  : 'text-[var(--ink)]'
+              }`}
+            >
+              <span>{item.name}</span>
+              <kbd className="text-[10px] font-mono text-[var(--ink-subtle)]">{item.hint}</kbd>
+            </button>
+          ))
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ShortcutHintsDemo() {
+  const [last, setLast] = useState<string | null>(null);
+  const rows = [
+    { label: 'Copy', keycap: '⌘C' },
+    { label: 'Paste', keycap: '⌘V' },
+    { label: 'Duplicate', keycap: '⌘D' },
+    { label: 'Delete', keycap: '⌫' },
+  ];
+  return (
+    <div className="w-48 p-1.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)]">
+      {rows.map((r) => (
+        <button
+          key={r.label}
+          type="button"
+          onClick={() => setLast(r.label)}
+          className={`w-full px-2.5 py-1.5 rounded-lg flex items-center justify-between text-xs transition-colors cursor-pointer ${
+            last === r.label
+              ? 'bg-[var(--surface-subtle)] text-[var(--ink)] font-medium'
+              : 'text-[var(--ink)] hover:bg-[var(--surface-subtle)]'
+          }`}
+        >
+          <span>{r.label}</span>
+          <kbd
+            className={`px-1.5 py-0.5 rounded text-[10px] font-mono transition ${
+              last === r.label
+                ? 'bg-[var(--ink)] text-[var(--bg)]'
+                : 'bg-[var(--surface-subtle)] text-[var(--ink-subtle)]'
+            }`}
+          >
+            {r.keycap}
+          </kbd>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TravelingTooltipDemo() {
+  const items = [
+    { label: 'Bold', Icon: Bold },
+    { label: 'Italic', Icon: Italic },
+    { label: 'Underline', Icon: Underline },
+    { label: 'Link', Icon: Link2 },
+  ];
+  const [hovered, setHovered] = useState<number | null>(null);
+  const btnWidth = 40;
+
+  return (
+    <div className="relative pt-8">
+      <div
+        role="tooltip"
+        className="pointer-events-none absolute top-0 left-0 px-2 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-medium whitespace-nowrap transition-all duration-200 ease-out"
+        style={{
+          opacity: hovered !== null ? 1 : 0,
+          transform: `translateX(${((hovered ?? 0) * btnWidth) + btnWidth / 2}px) translateX(-50%)`,
+        }}
+      >
+        {hovered !== null ? items[hovered].label : ''}
+      </div>
+      <div
+        onPointerLeave={() => setHovered(null)}
+        className="inline-flex rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] p-1"
+      >
+        {items.map(({ label, Icon }, i) => (
+          <button
+            key={label}
+            type="button"
+            aria-label={label}
+            onPointerEnter={() => setHovered(i)}
+            onFocus={() => setHovered(i)}
+            className="w-10 h-8 rounded-lg hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink)] cursor-pointer"
+          >
+            <Icon className="w-4 h-4" />
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function DropdownMenusDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative w-44 flex flex-col items-start">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="px-3 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5 cursor-pointer"
+      >
+        Actions
+        <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <div
+        role="menu"
+        className="w-full mt-1.5 p-1 rounded-xl bg-[var(--surface)] shadow-lg ring-1 ring-black/10 dark:ring-white/10 origin-top-left transition-all"
+        style={{
+          opacity: open ? 1 : 0,
+          transform: open ? 'scale(1)' : 'scale(0.94)',
+          transitionDuration: open ? '160ms' : '110ms',
+          pointerEvents: open ? 'auto' : 'none',
+        }}
+      >
+        <button type="button" onClick={() => setOpen(false)} className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-[var(--ink)] hover:bg-[var(--surface-subtle)] cursor-pointer">
+          Rename
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-[var(--ink)] hover:bg-[var(--surface-subtle)] cursor-pointer">
+          Duplicate
+        </button>
+        <div className="my-1 h-px bg-[var(--ring)]" />
+        <button type="button" onClick={() => setOpen(false)} className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-red-600 dark:text-red-400 hover:bg-red-500/10 cursor-pointer">
+          Delete
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AmazonSafeTriangleDemo() {
+  const [active, setActive] = useState('Design');
+  const [showOverlay, setShowOverlay] = useState(true);
+  const subItems: Record<string, string[]> = {
+    Design: ['Tokens', 'Motion', 'Icons'],
+    Code: ['React', 'CSS', 'Canvas'],
+    Docs: ['Skills', 'llms.txt', 'Guides'],
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="relative flex w-56 h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden">
+        <div className="w-24 border-r border-[var(--ring)] p-1 flex flex-col justify-center gap-0.5">
+          {Object.keys(subItems).map((cat) => (
+            <button
+              key={cat}
+              type="button"
+              onPointerEnter={() => setActive(cat)}
+              className={`px-2 py-1 rounded-md text-[11px] flex items-center justify-between cursor-pointer ${
+                active === cat ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-medium' : 'text-[var(--ink-muted)]'
+              }`}
+            >
+              <span>{cat}</span>
+              <ChevronRight className="w-3 h-3" />
+            </button>
+          ))}
+        </div>
+        <div className="flex-1 p-2 flex flex-col justify-center gap-1">
+          {subItems[active].map((item) => (
+            <div key={item} className="text-[11px] text-[var(--ink)] px-1.5 py-0.5">
+              {item}
+            </div>
+          ))}
+        </div>
+        {showOverlay && (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 224 96"
+            className="pointer-events-none absolute inset-0 w-full h-full"
+          >
+            <polygon points="56,30 96,4 96,92" fill="rgba(37,99,235,0.16)" stroke="rgba(37,99,235,0.55)" strokeWidth="1" strokeDasharray="3 2" />
+          </svg>
+        )}
+      </div>
+      <button
+        type="button"
+        onClick={() => setShowOverlay((s) => !s)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {showOverlay ? 'Hide triangle corridor' : 'Show triangle corridor'}
+      </button>
+    </div>
+  );
+}
+
+function HitSlopDemo() {
+  const [reveal, setReveal] = useState(true);
+  const [clicks, setClicks] = useState(0);
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="flex items-center gap-4">
+        <button
+          type="button"
+          onClick={() => setClicks((c) => c + 1)}
+          aria-label="Close with expanded hit slop"
+          className={`relative w-5 h-5 rounded-full bg-[var(--ink)] text-[var(--bg)] flex items-center justify-center cursor-pointer`}
+        >
+          <span
+            aria-hidden="true"
+            className={`absolute -inset-3 rounded-xl transition-all ${
+              reveal
+                ? 'bg-blue-500/18 ring-1 ring-dashed ring-[var(--accent)]'
+                : 'bg-transparent'
+            }`}
+          />
+          <X className="w-3 h-3 relative z-10" />
+        </button>
+        <div className="text-xs text-[var(--ink-muted)] leading-snug">
+          <div>Visual: <span className="tabular-nums text-[var(--ink)] font-medium">20×20px</span></div>
+          <div>Hit area: <span className="tabular-nums text-[var(--accent)] font-medium">44×44px</span> ({clicks} taps)</div>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => setReveal((r) => !r)}
+        className="px-3 py-1 rounded-full text-[11px] font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink)] cursor-pointer"
+      >
+        {reveal ? 'Hide hit area' : 'Show hit area'}
+      </button>
+    </div>
+  );
+}
+
+function SafeAreaInsetsDemo() {
+  const [padded, setPadded] = useState(true);
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="relative w-44 h-28 rounded-2xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden flex flex-col justify-end">
+        <div
+          className={`px-3 pt-2 bg-[var(--surface-subtle)] border-t border-[var(--ring)] flex items-center justify-between text-[11px] font-medium text-[var(--ink)] transition-all duration-200 ${
+            padded ? 'pb-5' : 'pb-0.5'
+          }`}
+        >
+          <span>Checkout</span>
+          <span className="px-2 py-0.5 rounded bg-[var(--accent)] text-white text-[10px]">Pay</span>
+        </div>
+        <div
+          aria-hidden="true"
+          className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-16 h-1 rounded-full bg-zinc-900/75 dark:bg-white/75"
+        />
+      </div>
+      <button
+        type="button"
+        onClick={() => setPadded((p) => !p)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {padded ? 'Safe inset: ON' : 'Safe inset: OFF (clipped)'}
+      </button>
+    </div>
+  );
+}
+
+function RovingTabindexDemo() {
+  const labels = ['All', 'Open', 'Done'];
+  const [active, setActive] = useState(0);
+  const refs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const move = (next: number) => {
+    const wrapped = (next + labels.length) % labels.length;
+    setActive(wrapped);
+    refs.current[wrapped]?.focus();
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <div role="toolbar" aria-label="Filter toolbar" className="inline-flex gap-1.5 p-1 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)]">
+        {labels.map((label, i) => (
+          <button
+            key={label}
+            ref={(el) => {
+              refs.current[i] = el;
+            }}
+            type="button"
+            tabIndex={i === active ? 0 : -1}
+            onClick={() => setActive(i)}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') move(i + 1);
+              if (e.key === 'ArrowLeft') move(i - 1);
+            }}
+            className={`px-3 py-1 rounded-lg text-xs font-medium cursor-pointer ${
+              i === active ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)]'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <span className="text-[11px] font-mono text-[var(--ink-muted)]">
+        tabIndex: [{labels.map((_, i) => (i === active ? '0' : '-1')).join(', ')}]
+      </span>
+    </div>
+  );
+}
+
+function FocusVisiblePolishDemo() {
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="flex gap-2.5">
+        <button
+          type="button"
+          className="px-3.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium text-[var(--ink)] cursor-pointer"
+        >
+          Tab to me
+        </button>
+        <button
+          type="button"
+          className="px-3.5 py-1.5 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+        >
+          Or click
+        </button>
+      </div>
+      <span className="text-[11px] text-[var(--ink-muted)]">Ring appears on keyboard Tab only.</span>
+    </div>
+  );
+}
+
+function ScrollLockNoShiftDemo() {
+  const [locked, setLocked] = useState(false);
+  const [stable, setStable] = useState(true);
+  return (
+    <div className="flex flex-col items-center gap-2.5 w-56">
+      <div className="w-full h-16 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex overflow-hidden">
+        <div
+          className="flex-1 flex items-center justify-center text-xs font-medium text-[var(--ink)] transition-all duration-150"
+          style={{ paddingRight: !stable && locked ? 12 : 0 }}
+        >
+          Centered title
+        </div>
+        <div
+          className={`w-3 h-full border-l border-[var(--ring)] flex items-start justify-center p-0.5 transition-opacity ${
+            locked && !stable ? 'opacity-0 w-0 border-0 p-0' : 'opacity-100'
+          }`}
+        >
+          {!locked && <span className="w-1.5 h-8 rounded-full bg-zinc-400/60" />}
+        </div>
+      </div>
+      <div className="flex gap-2 text-[11px]">
+        <button type="button" onClick={() => setLocked((l) => !l)} className="px-2.5 py-0.5 rounded-full bg-[var(--ink)] text-[var(--bg)] font-medium cursor-pointer">
+          {locked ? 'Unlock' : 'Open modal'}
+        </button>
+        <button type="button" onClick={() => setStable((s) => !s)} className="px-2.5 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[var(--ink-muted)] cursor-pointer">
+          {stable ? 'Gutter: stable' : 'Gutter: auto'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ScrollShadowStickyHeaderDemo() {
+  const [stuck, setStuck] = useState(false);
+  return (
+    <div
+      onScroll={(e) => setStuck(e.currentTarget.scrollTop > 2)}
+      className="w-56 h-32 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto demo-scroll"
+    >
+      <div
+        className={`sticky top-0 px-3 py-2 bg-[var(--surface)] text-[11px] font-semibold text-[var(--ink)] transition-shadow duration-150 ${
+          stuck ? 'shadow-[0_1px_0_var(--ring-strong),0_6px_12px_-6px_rgba(0,0,0,0.16)]' : ''
+        }`}
+      >
+        Name · Status
+      </div>
+      <div className="px-3 pb-2 space-y-1.5">
+        {['Auth API', 'Billing', 'Search', 'Sync', 'Worker', 'Cache'].map((row) => (
+          <div key={row} className="h-7 rounded-md bg-[var(--surface-subtle)] px-2 flex items-center justify-between text-[11px] text-[var(--ink-muted)]">
+            <span className="text-[var(--ink)]">{row}</span>
+            <span>OK</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export const NAVIGATION_ERGONOMICS_DEMOS = {
+  'command-menu': CommandMenuDemo,
+  'shortcut-hints': ShortcutHintsDemo,
+  'traveling-tooltip': TravelingTooltipDemo,
+  'dropdown-menus': DropdownMenusDemo,
+  'amazon-safe-triangle': AmazonSafeTriangleDemo,
+  'hit-slop': HitSlopDemo,
+  'safe-area-insets': SafeAreaInsetsDemo,
+  'roving-tabindex': RovingTabindexDemo,
+  'focus-visible-polish': FocusVisiblePolishDemo,
+  'scroll-lock-no-shift': ScrollLockNoShiftDemo,
+  'scroll-shadow-sticky-header': ScrollShadowStickyHeaderDemo,
+};

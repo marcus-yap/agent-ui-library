@@ -1,0 +1,1550 @@
+# Agent UI Library — Full Reference
+
+Total patterns: 107
+All descriptions follow ASD-STE100 Simplified Technical English.
+
+## Micro-Interactions & Tactile Controls
+
+### Squash and stretch (`squash-and-stretch-toggle`)
+- Render: css | Origin: tiktok | Spec: 340ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: The toggle thumb stretches along the axis of travel, then compresses back into a circle at rest.
+- Use when: Primary toggles and binary switches that users tap frequently.
+- Prompt: Add a squash-and-stretch animation to this toggle thumb: stretch scaleX(1.36) scaleY(0.76) mid-travel, compress slightly on arrival, and settle at 1:1.
+- Do: Keep total volume roughly constant (wider X means shorter Y). Finish the whole motion under 360ms so repeated clicks stay responsive.
+- Avoid: Do not apply rubbery squash to dense data-table checkboxes. Do not exceed 1.4x stretch or the control looks cartoonish.
+- Source: @charles.unemployed (10 High Craft Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724463910245502260
+```css
+@keyframes squash-right {
+  0%   { transform: translateX(0) scaleX(1) scaleY(1); }
+  38%  { transform: translateX(10px) scaleX(1.36) scaleY(0.76); }
+  72%  { transform: translateX(26px) scaleX(0.9) scaleY(1.08); }
+  100% { transform: translateX(24px) scaleX(1) scaleY(1); }
+}
+```
+
+### Overshoot toggle (`overshoot-toggle`)
+- Render: css | Origin: tiktok | Spec: 320ms · cubic-bezier(0.34, 1.56, 0.64, 1)
+- Summary: The switch knob travels slightly past its resting point and pulls back using an overshoot curve.
+- Use when: Settings switches and preference toggles that need crisp spring energy without JS physics.
+- Prompt: Give this toggle an overshoot transition using cubic-bezier(0.34, 1.56, 0.64, 1) over 320ms on transform.
+- Do: Pair transform overshoot with a faster color fade on the track. Use CSS cubic-bezier when a single bounce is enough.
+- Avoid: Do not overshoot opacity or color values outside safe ranges. Do not let the knob clip outside the track padding.
+- Source: @charles.unemployed (10 Insane Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724048195365424385
+```css
+.toggle-thumb {
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.toggle[aria-checked="true"] .toggle-thumb {
+  transform: translateX(24px);
+}
+```
+
+### Ring to checkbox (`ring-to-checkbox`)
+- Render: css | Origin: tiktok | Spec: 220ms fill + 260ms stroke draw (100ms delay)
+- Summary: An empty ring fills with solid color while an SVG checkmark draws across in one sequence.
+- Use when: Task completion lists, onboarding steps, and confirmation states.
+- Prompt: Animate this checkbox as a ring-to-checkbox transition: fill the ring smoothly and draw the checkmark SVG path with stroke-dashoffset.
+- Do: Start the checkmark stroke slightly after the ring fill starts. Keep the SVG stroke-linecap and stroke-linejoin rounded.
+- Avoid: Do not delay the checked aria state while the animation plays. Do not scale the icon container above 1.15x.
+- Source: @charles.unemployed (10 High Craft Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724463910245502260
+```css
+.check-path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: draw 260ms ease-out 100ms forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+```
+
+### Icon swap (`icon-swap`)
+- Render: css | Origin: tiktok | Spec: 180ms · cubic-bezier(0.2, 0, 0, 1)
+- Summary: Stacked icons crossfade with a subtle scale and rotation swap instead of snapping abruptly.
+- Use when: Play/pause controls, bookmark toggles, theme switchers, and copy buttons.
+- Prompt: Use an icon-swap transition between these two icons: crossfade opacity, scale(0.7 -> 1), and rotate(-20deg -> 0deg) over 180ms.
+- Do: Position both icons in the same grid cell so layout never shifts. Use crisp ease-out timing under 200ms.
+- Avoid: Do not swap icons with a slow 500ms spin. Do not unmount the outgoing icon before it fades out.
+- Source: @charles.unemployed (10 High Craft Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724463910245502260
+```css
+.icon-layer {
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+}
+.icon-hidden { opacity: 0; transform: scale(0.65) rotate(-25deg); }
+.icon-active { opacity: 1; transform: scale(1) rotate(0deg); }
+```
+
+### Morphing icons (`morphing-icons`)
+- Render: css | Origin: tiktok | Spec: 240ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: One SVG geometry animates its bars directly into a close X mark with no opacity swap.
+- Use when: Mobile menu triggers, drawer toggles, and media controls where continuity matters.
+- Prompt: Build a morphing SVG icon that rotates and translates the top and bottom hamburger bars into an X while collapsing the middle bar.
+- Do: Share the same stroke width and rounded caps across states. Use transform-origin: center on every SVG line.
+- Avoid: Do not mix mismatched icon weights when morphing. Do not animate top/left SVG attributes; use CSS transform.
+- Source: @charles.unemployed (10 Insane Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724048195365424385
+```css
+.bar { transform-origin: center; transition: transform 240ms ease, opacity 160ms ease; }
+.open .bar-top { transform: translateY(6px) rotate(45deg); }
+.open .bar-mid { opacity: 0; transform: scaleX(0); }
+.open .bar-bot { transform: translateY(-6px) rotate(-45deg); }
+```
+
+### Flipping chevron (`flipping-chevron`)
+- Render: css | Origin: tiktok | Spec: 220ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: A disclosure chevron flips 180 degrees smoothly in lockstep with its collapsible panel.
+- Use when: Accordions, settings groups, FAQ items, and expandable sidebars.
+- Prompt: Add a flipping chevron disclosure: rotate the chevron 180deg over 220ms ease-out while expanding the panel using grid-template-rows 0fr to 1fr.
+- Do: Use CSS grid-template-rows (0fr -> 1fr) for jitter-free height expansion. Sync chevron rotation duration with the panel height animation.
+- Avoid: Do not animate max-height: 9999px; it distorts easing timing. Do not leave the inner content mounted in tab order when collapsed.
+- Source: @charles.unemployed (10 Insane Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724048195365424385
+```css
+.panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms ease-out; }
+.panel[data-open="true"] { grid-template-rows: 1fr; }
+.panel-inner { overflow: hidden; }
+.chevron[data-open="true"] { transform: rotate(180deg); }
+```
+
+### Icon to search bar (`icon-to-search-bar`)
+- Render: css | Origin: tiktok | Spec: 260ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: A compact icon button expands smoothly into an active search input with a clear button.
+- Use when: Toolbars and compact headers that need search without permanent horizontal clutter.
+- Prompt: Morph this search icon button into an expandable search input on click, auto-focus the field, and collapse it cleanly on blur if empty or Escape.
+- Do: Focus the input immediately when expanded. Keep the icon pinned to the left edge during expansion.
+- Avoid: Do not collapse the bar while the user still has query text inside. Do not hide the primary search action on dedicated search pages.
+- Source: @charles.unemployed (10 High Craft Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724463910245502260
+```css
+.search-shell {
+  width: 38px;
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
+}
+.search-shell[data-open="true"] { width: 220px; }
+```
+
+### Magnetic button (`magnetic-button`)
+- Render: css | Origin: tiktok | Spec: Follow: 120ms · Release: 360ms cubic-bezier(0.34, 1.56, 0.64, 1)
+- Summary: The button shifts slightly toward the pointer on hover and springs back to center on leave.
+- Use when: Single high-value hero CTAs or floating action buttons on pointer devices.
+- Prompt: Make this CTA a magnetic button: track pointer offset from center on pointermove, translate by 25% of that delta (clamped to 10px), and spring back on pointerleave.
+- Do: Clamp maximum travel to 8-12px so the button stays easy to click. Disable magnetic tracking on coarse/touch pointers.
+- Avoid: Do not make every link or form button chase the cursor. Do not shift text faster than the container background.
+- Source: @saraevuploads (10 Web Animations) — https://www.tiktok.com/@saraevuploads/video/7713916314045254914
+```css
+const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.25;
+const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.25;
+el.style.transform = `translate(${clamp(dx, -10, 10)}px, ${clamp(dy, -10, 10)}px)`;
+```
+
+### Rim glow button (`rim-glow-button`)
+- Render: css | Origin: tiktok | Spec: 2.8s linear infinite rotation (pause on reduced-motion)
+- Summary: A rotating conic gradient traces a crisp luminous highlight around the button border.
+- Use when: Single flagship upgrade actions ("Get Pro") or active AI prompt triggers.
+- Prompt: Add a subtle rim-glow border to this pill button using an oversized rotating conic-gradient pseudo-element masked inside a 1.5px border padding.
+- Do: Limit rim glow to one primary action per viewport. Use a crisp opaque inner surface so label contrast stays high.
+- Avoid: Do not add wide fuzzy neon drop-shadows across every card. Do not use rapid strobe rotation under 1.5s.
+- Source: @charles.unemployed (10 Premium UI Animations) — https://www.tiktok.com/@charles.unemployed/video/7722951106547961094
+```css
+.rim-wrap { position: relative; padding: 1.5px; border-radius: 9999px; overflow: hidden; }
+.rim-spin {
+  position: absolute; inset: -100%;
+  background: conic-gradient(from 0deg, transparent 55%, #3b82f6 78%, #60a5fa 92%, transparent);
+  animation: spin 2.8s linear infinite;
+}
+```
+
+### Hue rotation (`hue-rotation`)
+- Render: css | Origin: tiktok | Spec: 3.4s linear infinite
+- Summary: CSS filter: hue-rotate cycles an accent gradient smoothly across the color wheel.
+- Use when: Playful status accents, live mode badges, or subtle Pro membership highlights.
+- Prompt: Apply a slow CSS hue-rotate(0deg -> 360deg) animation to this gradient badge text over 3.4s linear infinite, respecting prefers-reduced-motion.
+- Do: Apply hue-rotate to small accents or text gradients, not entire layouts. Disable animation automatically when prefers-reduced-motion is active.
+- Avoid: Do not rotate hues behind long-form body copy. Do not rely on shifting color alone to convey error or warning status.
+- Source: @charles.unemployed (10 Insane Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724048195365424385
+```css
+@keyframes hue-cycle {
+  to { filter: hue-rotate(360deg); }
+}
+.badge-accent {
+  background: linear-gradient(90deg, #2563eb, #7c3aed);
+  -webkit-background-clip: text;
+  color: transparent;
+  animation: hue-cycle 3.4s linear infinite;
+}
+```
+
+### Magnetic slider (`magnetic-slider`)
+- Render: css | Origin: tiktok | Spec: Snap: 260ms · cubic-bezier(0.34, 1.4, 0.64, 1)
+- Summary: Drag freely across the track; releasing snaps the thumb smoothly to the closest discrete stop.
+- Use when: Step controls such as playback speed, quality tiers, or reminder intervals.
+- Prompt: Build a magnetic discrete slider with stops 1-5: allow smooth continuous dragging, then snap the thumb to the nearest stop with a spring curve on pointerup.
+- Do: Disable transition while dragging so the thumb tracks the pointer at 0ms. Enable the snap transition only on release or keyboard step change.
+- Avoid: Do not trap keyboard users; support Left/Right arrow keys. Do not snap silently without showing the numeric label.
+- Source: @charles.unemployed (10 Premium UI Animations) — https://www.tiktok.com/@charles.unemployed/video/7722951106547961094
+```css
+const snap = Math.round(rawRatio * (steps - 1)) / (steps - 1);
+thumb.style.transition = dragging ? 'none' : 'left 260ms cubic-bezier(0.34, 1.4, 0.64, 1)';
+thumb.style.left = `${snap * 100}%`;
+```
+
+### Hover feedback (`hover-feedback`)
+- Render: css | Origin: tiktok | Spec: 160ms · ease-out
+- Summary: Interactive cards and links respond immediately with subtle elevation, ring contrast, and arrow nudge.
+- Use when: Clickable list rows, navigation cards, and action links.
+- Prompt: Add subtle hover feedback to this card: shift translateY(-2px), deepen the hairline border ring, and nudge the trailing arrow translateX(3px) over 160ms ease-out.
+- Do: Pair subtle elevation with a crisp border ring change. Wrap hover styles inside @media (hover: hover) for touch safety.
+- Avoid: Do not use aggressive zoom (scale 1.1+) on dense card grids. Do not shift layout width or height on hover.
+- Source: @saraevuploads (10 Web Animations) — https://www.tiktok.com/@saraevuploads/video/7713916314045254914
+```css
+@media (hover: hover) {
+  .row-card { transition: transform 160ms ease-out, box-shadow 160ms ease-out; }
+  .row-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(17,17,19,.16), 0 8px 20px -10px rgba(0,0,0,.12); }
+  .row-card:hover .arrow { transform: translateX(3px); }
+}
+```
+
+### Diagonal badge pop (`diagonal-badge-pop`)
+- Render: css | Origin: tiktok | Spec: 340ms · cubic-bezier(0.34, 1.56, 0.64, 1)
+- Summary: A notification badge slides diagonally outward from the icon center and pops into place.
+- Use when: Unread notification counters, cart item additions, and inbox updates.
+- Prompt: Animate this notification badge with a diagonal badge pop: start at translate(-10px, 10px) scale(0.35) opacity(0), overshoot to scale(1.18), and settle at (0,0) scale(1).
+- Do: Add a 2px ring matching the surrounding surface so the badge cuts cleanly. Re-trigger the subtle pop when the count increments.
+- Avoid: Do not pulse the badge forever after the user sees it. Do not display raw counts above 99 without truncating to 99+.
+- Source: @charles.unemployed (10 Insane Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724048195365424385
+```css
+@keyframes badge-pop {
+  0%   { opacity: 0; transform: translate(-10px, 10px) scale(0.35); }
+  65%  { opacity: 1; transform: translate(1px, -1px) scale(1.18); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+```
+
+### Active press scale (`active-press-scale`)
+- Render: css | Origin: curated | Spec: 100ms · ease-out
+- Summary: Buttons compress slightly to scale(0.97) on pointer-down to simulate real key travel.
+- Use when: Every primary button, icon button, and interactive chip across an app.
+- Prompt: Add tactile active press feedback to buttons: apply transform: scale(0.97) on :active with a fast 100ms ease-out transition.
+- Do: Keep compression subtle (0.96 to 0.98) so text stays crisp. Combine with fast color darken on press.
+- Avoid: Do not apply active scale to large full-width reading containers. Do not use slow transitions above 160ms on pointer-down.
+```css
+.btn {
+  transition: transform 100ms ease-out, background-color 140ms ease;
+}
+.btn:active {
+  transform: scale(0.97);
+}
+```
+
+### Sliding segmented control (`sliding-segmented-control`)
+- Render: css | Origin: curated | Spec: 240ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: A single shared active pill glides horizontally between options instead of flashing on and off.
+- Use when: View switchers (Day / Week / Month), filters, and compact mode toggles.
+- Prompt: Build a sliding segmented control with one shared indicator pill that translates horizontally across equal-width options over 240ms cubic-bezier(0.22, 1, 0.36, 1).
+- Do: Keep option labels concise (1-2 words) to avoid wrapping. Use role="tablist" or radiogroup semantics for keyboard support.
+- Avoid: Do not put more than 5 items in one segmented control. Do not crossfade separate backgrounds per button.
+```css
+.indicator {
+  position: absolute;
+  width: calc((100% - 8px) / 3);
+  transform: translateX(calc(var(--index) * 100%));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+```
+
+### Copy-to-clipboard morph (`copy-to-clipboard-morph`)
+- Render: css | Origin: curated | Spec: 180ms swap · 1500ms reset timer
+- Summary: Clicking copy swaps the clipboard icon into a green checkmark with "Copied", then resets cleanly.
+- Use when: Code blocks, API keys, prompt snippets, share links, and invite codes.
+- Prompt: Create a copy-to-clipboard button that swaps icon + label to a checkmark and "Copied" for 1500ms, then cleanly resets without changing button width.
+- Do: Lock min-width so surrounding toolbar icons do not jump. Announce the copy event to screen readers via aria-live.
+- Avoid: Do not pop a heavy global toast just to confirm a small copy action. Do not forget to clear the timeout on unmount.
+```css
+const copy = async (text: string) => {
+  await navigator.clipboard.writeText(text);
+  setCopied(true);
+  clearTimeout(timerRef.current);
+  timerRef.current = window.setTimeout(() => setCopied(false), 1500);
+};
+```
+
+### Hold-to-confirm action (`hold-to-confirm`)
+- Render: css | Origin: curated | Spec: 1200ms linear hold · 180ms cancel rollback
+- Summary: A destructive button requires a deliberate 1.2-second press with a live fill bar before firing.
+- Use when: High-stakes actions like clearing logs, deleting a project, or triggering a reset.
+- Prompt: Implement a hold-to-confirm destructive button: fill a progress background from 0% to 100% over 1200ms while pressed, cancel if released early, and confirm at 100%.
+- Do: Provide immediate feedback and clear label ("Hold to delete"). Cancel cleanly on pointerleave or pointercancel.
+- Avoid: Do not replace confirmation dialogs for irreversible account deletion without keyboard fallback. Do not leave hold durations longer than 2 seconds.
+```css
+// Fill scales smoothly via scaleX(progress) with transform-origin: left
+<div className="fill" style={{ transform: `scaleX(${progress})`, transformOrigin: 'left' }} />
+```
+
+## Spatial Motion, Transitions & Physics
+
+### Arc paths (`arc-paths`)
+- Render: css | Origin: tiktok | Spec: 520ms · X: ease-in-out · Y: arc lift curve
+- Summary: Elements fly along a curved arc by giving X and Y different easing curves.
+- Use when: Add-to-cart thumbnails, bookmark pins, and saving items into a dock icon.
+- Prompt: Animate this item along a curved arc path into the target cart badge by applying linear timing to translateX and cubic-bezier(0.2, 0.9, 0.4, 1.3) or quadratic Bezier motion to translateY.
+- Do: Split horizontal and vertical transforms on nested wrappers for pure CSS arcs. Pop the destination badge briefly on arrival.
+- Avoid: Do not fly objects slower than 650ms or the action feels sluggish. Do not block clicking Add again while the previous item flies.
+- Source: @charles.unemployed (10 High Craft Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724463910245502260
+```css
+.fly-x { transition: transform 520ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+.fly-y { transition: transform 520ms cubic-bezier(0.18, -0.45, 0.4, 1.0); }
+```
+
+### Stagger (`stagger`)
+- Render: css | Origin: tiktok | Spec: 220ms each · 40ms stagger step
+- Summary: Group items fan out sequentially with a short per-item delay so the eye follows direction.
+- Use when: Radial quick menus, dropdown item groups, and compact card reveals.
+- Prompt: Reveal sibling items with a 40ms stagger delay (transition-delay: calc(var(--i) * 40ms)) combining translate and opacity.
+- Do: Keep stagger steps tight (30-50ms) and cap total sequence wait at ~300ms. Exit all items together or reverse quickly without sluggish delays.
+- Avoid: Do not stagger 40 rows by 80ms (3+ seconds wait). Do not delay clickability on the first item.
+- Source: @charles.unemployed (10 High Craft Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724463910245502260
+```css
+.stagger-item {
+  transition: opacity 220ms ease-out, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i) * 40ms);
+}
+```
+
+### Staggered fade-in (`staggered-fade-in`)
+- Render: css | Origin: tiktok | Spec: 360ms per word · 55ms step
+- Summary: Words reveal progressively with a soft upward shift and blur-to-sharp opacity fade.
+- Use when: Short headlines, AI streaming output headers, and onboarding callouts.
+- Prompt: Create a staggered word-by-word fade-in: animate each word from opacity 0, translateY(6px), blur(4px) to crisp rest with 55ms delay per word.
+- Do: Reserve blur-fade reveals for short phrases under 16 words. Keep the layout space reserved before animation begins.
+- Avoid: Do not apply word-by-word blur reveals to dense documentation pages. Do not leave text invisible if JS fails to run.
+- Source: @charles.unemployed (10 Premium UI Animations) — https://www.tiktok.com/@charles.unemployed/video/7722951106547961094
+```css
+.word {
+  transition: opacity 360ms ease-out, transform 360ms cubic-bezier(0.22,1,0.36,1), filter 360ms ease-out;
+  transition-delay: calc(var(--i) * 55ms);
+}
+.hidden .word { opacity: 0; transform: translateY(6px); filter: blur(4px); }
+```
+
+### Genie effect (`genie-effect`)
+- Render: css | Origin: tiktok | Spec: 320ms · cubic-bezier(0.4, 0, 0.2, 1)
+- Summary: A window or note panel compresses and pulls straight into its corner dock icon.
+- Use when: Minimizing floating tools, chat widgets, and picture-in-picture panels.
+- Prompt: Animate this panel with a genie-style minimize transition anchored at transform-origin: bottom right, scaling down with subtle skew toward its dock icon.
+- Do: Anchor transform-origin exactly to the dock button location. Keep the dock icon highlighted so the user knows where the panel went.
+- Avoid: Do not shrink to the viewport center when the trigger is in a corner. Do not run long multi-second distortion warps.
+- Source: @charles.unemployed (10 High Craft Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724463910245502260
+```css
+.panel {
+  transform-origin: bottom right;
+  transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 240ms ease;
+}
+.panel.minimized { transform: translate(24px, 24px) scale(0.12) skewX(-18deg); opacity: 0; }
+```
+
+### Physics drag and drop (`physics-drag-and-drop`)
+- Render: css | Origin: tiktok | Spec: Drag: 0ms lag · Release: 280ms spring settle
+- Summary: A dragged card leans dynamically based on horizontal pointer velocity before snapping into the drop zone.
+- Use when: Kanban boards, photo uploads, inbox triage, and deck interactions.
+- Prompt: Add velocity-based tilt to this draggable card: compute pointer vx = dx / dt, map to rotate(clamp(vx * 8, -14, 14)deg), and highlight the drop target on overlap.
+- Do: Smooth or clamp rotation between -14deg and +14deg. Always capture the pointer with setPointerCapture for reliable dragging.
+- Avoid: Do not spin cards wildly on fast flicks. Do not skip keyboard or click-to-move alternatives in real apps.
+- Source: @charles.unemployed (10 Insane Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724048195365424385
+```css
+const tilt = Math.max(-14, Math.min(14, velocityX * 14));
+card.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg) scale(1.03)`;
+```
+
+### Gap-opening reorder (`gap-opening-reorder`)
+- Render: css | Origin: tiktok | Spec: 200ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: Dragging a list row causes neighboring rows to slide smoothly apart and open a clear drop slot.
+- Use when: Sortable task lists, playlist editors, and priority queues.
+- Prompt: Build a gap-opening reorderable list: elevate the dragged row, track its target index, and translate sibling rows smoothly by ±rowHeight to open the drop gap.
+- Do: Animate sibling displacement with transform only (zero reflow). Elevate the active row slightly with shadow and scale(1.02).
+- Avoid: Do not snap neighboring items instantaneously without motion. Do not forget touch-action: none on the drag handle.
+- Source: @charles.unemployed (10 Premium UI Animations) — https://www.tiktok.com/@charles.unemployed/video/7722951106547961094
+```css
+// Each non-dragged row computes its visual slot shift
+const shiftY = getVisualShift(index, fromIdx, overIdx) * ROW_HEIGHT;
+row.style.transform = `translateY(${shiftY}px)`;
+```
+
+### Bending photo zoom (`bending-photo-zoom`)
+- Render: css | Origin: tiktok | Spec: 360ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: A photo card subtly curves in 3D perspective as it scales up on click or tap.
+- Use when: Media galleries, album covers, and editorial hero thumbnails.
+- Prompt: Add a subtle bending zoom on click/tap: animate perspective(800px) rotateX(6deg) -> rotateX(0deg) while scaling from 1 to 1.22 with ease-out.
+- Do: Keep perspective tilt subtle (4-8deg) so images stay crisp. Pair with crisp shadow depth growth while zoomed.
+- Avoid: Do not distort text-heavy screenshots with strong 3D skew. Do not clip the zoomed edge harshly without enough stage margin.
+- Source: @charles.unemployed (10 Premium UI Animations) — https://www.tiktok.com/@charles.unemployed/video/7722951106547961094
+```css
+.photo-card {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms ease;
+}
+.photo-card[data-zoomed="true"] {
+  transform: perspective(700px) rotateX(0deg) scale(1.22);
+}
+```
+
+### Blurred page slide (`blurred-page-slide`)
+- Render: css | Origin: tiktok | Spec: 280ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: Sub-views glide horizontally with brief directional motion blur during mid-flight travel.
+- Use when: Step wizards, nested settings navigation, and tabbed card carousels.
+- Prompt: Animate view transitions with a blurred slide: cross-translate outgoing and incoming panels while applying filter: blur(4px) briefly mid-transition.
+- Do: Keep blur subtle (3-6px) and return to blur(0px) sharply at rest. Respect forward vs. backward slide direction.
+- Avoid: Do not keep blur active on resting text. Do not animate large full-4K canvases with heavy CSS blur filters.
+- Source: @charles.unemployed (10 Premium UI Animations) — https://www.tiktok.com/@charles.unemployed/video/7722951106547961094
+```css
+.view-enter { opacity: 0; transform: translateX(28px); filter: blur(4px); }
+.view-active { opacity: 1; transform: translateX(0); filter: blur(0); }
+```
+
+### Fast-exit modal (`fast-exit-modal`)
+- Render: css | Origin: tiktok | Spec: Enter: 220ms ease-out · Exit: 120ms ease-in
+- Summary: The modal enters gracefully at 220ms ease-out and exits snappily at 120ms ease-in.
+- Use when: Dialogs, confirmation sheets, and command palettes.
+- Prompt: Give this modal asymmetric timing: enter with 220ms ease-out scale(0.95 -> 1), exit with 120ms ease-in scale(1 -> 0.96).
+- Do: Exit 30-45% faster than enter so closing feels instant. Close on Escape key and backdrop click.
+- Avoid: Do not bounce modals on exit. Do not trap focus outside the open dialog.
+- Source: @charles.unemployed (10 Premium UI Animations) — https://www.tiktok.com/@charles.unemployed/video/7722951106547961094
+```css
+.modal-open { transition: opacity 220ms ease-out, transform 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+.modal-closing { transition: opacity 120ms ease-in, transform 120ms ease-in; }
+```
+
+### Ease-out resize (`ease-out-resize`)
+- Render: css | Origin: tiktok | Spec: 360ms · cubic-bezier(0.16, 1, 0.3, 1)
+- Summary: A container resizes rapidly at first and decelerates smoothly before coming to rest.
+- Use when: Expanding cards, inline editors, and dynamic alert panels.
+- Prompt: Animate container resizing with a strong ease-out curve cubic-bezier(0.16, 1, 0.3, 1) over 360ms so it starts fast and glides to a stop.
+- Do: Start fast so the interface feels instantly responsive. Prevent inner text reflow flicker during width transitions.
+- Avoid: Do not use linear easing on container size changes. Do not wait 700ms+ for a simple panel toggle.
+- Source: @charles.unemployed (10 Insane Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724048195365424385
+```css
+.card-resize {
+  transition: width 360ms cubic-bezier(0.16, 1, 0.3, 1), height 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+```
+
+### Stacking banners (`stacking-banners`)
+- Render: css | Origin: tiktok | Spec: 280ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: Adding a new banner pushes it to the front while older banners scale down and dim behind it.
+- Use when: Toast queues, stacked alerts, and notification feeds.
+- Prompt: Implement stacking banners: offset older items upward with translateY(depth * -8px), scale(1 - depth * 0.05), and reduced opacity behind the newest banner.
+- Do: Cap visible depth to 3 cards so the stack stays clean. Keep only the top card interactive until expanded or dismissed.
+- Avoid: Do not let stacked banners cover key navigation controls. Do not animate height jumpily when removing the top card.
+- Source: @charles.unemployed (10 Insane Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724048195365424385
+```css
+transform: translateY(${depth * -9}px) scale(${1 - depth * 0.055});
+opacity: ${Math.max(0, 1 - depth * 0.25)};
+```
+
+### Gravity dissolve (`gravity-dissolve`)
+- Render: canvas | Origin: tiktok | Spec: rAF canvas loop · ~900ms fall + Restore button
+- Summary: Deleting a photo samples its canvas pixels into particles that fall away under gravity.
+- Use when: Playful delete actions, creative media apps, and signature product moments.
+- Prompt: Build a canvas gravity-dissolve effect: sample the rendered image into a grid of colored particles and integrate downward velocity + gravity (vy += g * dt) with alpha fade.
+- Do: Use coarse pixel blocks (4-6px) so particle count stays fast at 60fps. Provide an immediate Undo or Restore path.
+- Avoid: Do not run particle physics over critical financial delete flows. Do not leak requestAnimationFrame loops after unmount.
+- Source: @charles.unemployed (10 Premium UI Animations) — https://www.tiktok.com/@charles.unemployed/video/7722951106547961094
+```css
+for (const p of particles) {
+  p.vy += 0.42;        // gravity acceleration
+  p.x += p.vx;
+  p.y += p.vy;
+  p.alpha -= 0.018;
+}
+```
+
+### View transitions (`view-transitions`)
+- Render: css | Origin: tiktok | Spec: 260ms · browser compositor morph
+- Summary: Uses the browser View Transitions API (with fallback) to morph a card between list and detail states.
+- Use when: Gallery-to-detail navigation, filter rearrangements, and route changes.
+- Prompt: Wrap state changes in document.startViewTransition(() => updateState()) when supported, assigning matching view-transition-name values with a graceful fallback.
+- Do: Feature-detect document.startViewTransition before calling it. Ensure view-transition-name values are unique in the DOM at any instant.
+- Avoid: Do not crash browsers that lack startViewTransition support. Do not wrap rapid slider drags inside startViewTransition.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+if ('startViewTransition' in document) {
+  document.startViewTransition(() => setExpanded(prev => !prev));
+} else {
+  setExpanded(prev => !prev);
+}
+```
+
+### Swipe-to-dismiss sheets (`swipe-to-dismiss-sheets`)
+- Render: css | Origin: tiktok | Spec: Drag: 0ms · Snap/dismiss: 240ms ease-out
+- Summary: A mobile bottom sheet follows pointer drag downward and dismisses past threshold or springs back.
+- Use when: Mobile action sheets, filter drawers, and quick detail overlays.
+- Prompt: Add swipe-to-dismiss to this bottom sheet: track vertical pointer delta while dragging down, resist upward drag, dismiss past 72px or velocity, else spring back.
+- Do: Show a subtle pill drag handle at the top edge. Fade the backdrop opacity proportionally to drag distance.
+- Avoid: Do not hijack internal scroll content; swipe from handle or top boundary. Do not leave users without a visible close button for desktop/keyboard.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+const offset = dy > 0 ? dy : dy * 0.15; // rubber-band upward drag
+if (offset > 72) dismiss();
+else resetWithSpring();
+```
+
+### Interruptible animations (`interruptible-animations`)
+- Render: css | Origin: tiktok | Spec: 320ms · retargets from live matrix
+- Summary: Rapidly changing targets retarget smoothly mid-flight instead of freezing or snapping awkwardly.
+- Use when: Tabs, active indicators, hover menus, and fast keyboard navigation.
+- Prompt: Use interruptible CSS transitions (or spring physics) instead of locked keyframe animations so rapid clicks retarget smoothly from the element current position.
+- Do: Use CSS transitions on transform for instant mid-flight retargeting. Compare rapid taps during implementation to verify zero jitter.
+- Avoid: Do not disable pointer input until an animation finishes. Do not restart keyframes from 0% when a user changes target mid-way.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+/* Transitions interpolate smoothly from the current computed transform */
+.pill { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
+```
+
+### Predictive back (`predictive-back`)
+- Render: css | Origin: tiktok | Spec: Gesture-driven · release threshold 42%
+- Summary: Dragging from the left edge shrinks the current screen and peeks the previous screen underneath.
+- Use when: Mobile web apps, embedded drawers, and multi-step detail stacks.
+- Prompt: Build a predictive back gesture: drag from the left edge to translate and scale down the foreground screen while brightening and translating the previous view behind it.
+- Do: Scale down the active page subtly (1 -> 0.88) as the user swipes. Give immediate tactile visual preview of where back leads.
+- Avoid: Do not trigger destructive form discards without confirmation. Do not conflict with native horizontal carousels.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+foreground.style.transform = `translateX(${dx}px) scale(${1 - p * 0.1})`;
+background.style.transform = `translateX(${-24 + p * 24}px)`;
+```
+
+### Scroll reveal (`scroll-reveal`)
+- Render: css | Origin: tiktok | Spec: 380ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: Sections fade and settle upward once when scrolled into view via IntersectionObserver.
+- Use when: Long landing pages, case studies, and editorial showcases.
+- Prompt: Animate sections into view once using IntersectionObserver (threshold: 0.2): fade from opacity 0, translateY(14px) to rest and unobserve after reveal.
+- Do: Call observer.unobserve(entry.target) after revealing once. Keep travel short (10-16px) so content stays readable fast.
+- Avoid: Do not re-hide sections every time the user scrolls past. Do not hide above-the-fold hero content behind scroll observers.
+- Source: @saraevuploads (10 Web Animations) — https://www.tiktok.com/@saraevuploads/video/7713916314045254914
+```css
+const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) {
+    e.target.dataset.visible = 'true';
+    io.unobserve(e.target);
+  }
+}, { threshold: 0.2 });
+```
+
+### Tilt card (`tilt-card`)
+- Render: css | Origin: tiktok | Spec: Move: 90ms · Reset: 360ms ease-out
+- Summary: Pointer position rotates the card in 3D space with a subtle specular light reflection.
+- Use when: Featured showcase cards, membership passes, and product previews.
+- Prompt: Add a 3D tilt card effect: map pointer position inside the card to rotateX/rotateY (±10deg) with perspective(700px) and a subtle radial sheen.
+- Do: Keep maximum tilt under 12 degrees for calm realism. Reset cleanly to 0deg on pointerleave.
+- Avoid: Do not tilt data-heavy interactive forms or spreadsheets. Do not apply harsh white glare that ruins text contrast.
+- Source: @saraevuploads (10 Web Animations) — https://www.tiktok.com/@saraevuploads/video/7713916314045254914
+```css
+const rx = (0.5 - py) * 18;
+const ry = (px - 0.5) * 18;
+card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
+```
+
+### Cursor spotlight (`cursor-spotlight`)
+- Render: css | Origin: tiktok | Spec: Zero-latency CSS var update · 200ms opacity fade
+- Summary: A soft radial light tracks the pointer and reveals borders on nearby grid cards.
+- Use when: Feature grids, developer documentation cards, and pricing comparisons.
+- Prompt: Add a cursor-spotlight border glow across this card grid by updating --mx and --my CSS variables on pointermove and rendering a radial-gradient overlay per card.
+- Do: Update CSS custom properties directly instead of re-rendering React state on every frame. Keep the radial tint subtle (8-14% alpha).
+- Avoid: Do not use blinding bright spotlights that overpower typography. Do not render spotlight tracks on mobile touch screens.
+- Source: @saraevuploads (10 Web Animations) — https://www.tiktok.com/@saraevuploads/video/7713916314045254914
+```css
+background: radial-gradient(200px circle at var(--x) var(--y), rgba(37,99,235,0.14), transparent 65%);
+```
+
+### Sticky frosted-glass nav (`sticky-frosted-nav`)
+- Render: css | Origin: tiktok | Spec: 200ms · ease-out
+- Summary: The top bar shrinks slightly and adds a translucent backdrop blur once content scrolls underneath.
+- Use when: App headers, documentation navs, and sticky toolbars.
+- Prompt: Create a sticky header that transitions height (56px -> 44px), semi-transparent surface, backdrop-filter: blur(12px), and a bottom hairline ring once scrollTop > 16.
+- Do: Use opaque-enough background alpha (0.78-0.88) so scrolled text never hurts nav legibility. Keep scrollTop listener passive or lightweight.
+- Avoid: Do not shrink header height with huge layout shifts underneath. Do not apply heavy blur to dozens of overlapping layers.
+- Source: @saraevuploads (10 Web Animations) — https://www.tiktok.com/@saraevuploads/video/7713916314045254914
+```css
+.nav[data-scrolled="true"] {
+  height: 44px;
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  box-shadow: 0 1px 0 var(--ring);
+}
+```
+
+### Smooth scrolling (`smooth-scrolling`)
+- Render: css | Origin: tiktok | Spec: Browser smooth curve (~350-550ms)
+- Summary: Anchor jumps glide smoothly to target sections instead of teleporting instantly.
+- Use when: In-page table of contents, jump links, and long-form guide navigation.
+- Prompt: Enable smooth anchor scrolling on the scroll container with scroll-behavior: smooth and scroll-margin-top, disabling it under prefers-reduced-motion: reduce.
+- Do: Add scroll-margin-top equal to sticky header height. Disable smooth scrolling when prefers-reduced-motion is reduce.
+- Avoid: Do not override wheel scrolling with custom sluggish JS momentum. Do not trap focus outside the scrolled target section.
+- Source: @saraevuploads (10 Web Animations) — https://www.tiktok.com/@saraevuploads/video/7713916314045254914
+```css
+@media (prefers-reduced-motion: no-preference) {
+  .scroller { scroll-behavior: smooth; }
+}
+.section { scroll-margin-top: 56px; }
+```
+
+### Back to top button (`back-to-top-button`)
+- Render: css | Origin: tiktok | Spec: 200ms · ease-out fade + translateY
+- Summary: A compact return button fades in only after the user scrolls past a sensible depth.
+- Use when: Long articles, catalog galleries, and infinite feeds.
+- Prompt: Show a floating back-to-top button once scrollTop exceeds threshold (e.g., 160px in contained view, 600px on full page); hide when near top and scroll smoothly on click.
+- Do: Use pointer-events: none when hidden so invisible buttons never capture clicks. Place it consistently away from mobile bottom nav bars.
+- Avoid: Do not show the button when already at the top of the page. Do not bounce the arrow endlessly.
+- Source: @saraevuploads (10 Web Animations) — https://www.tiktok.com/@saraevuploads/video/7713916314045254914
+```css
+.to-top {
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.to-top[data-visible="true"] { opacity: 1; transform: translateY(0); pointer-events: auto; }
+```
+
+### Custom cursor (`custom-cursor`)
+- Render: css | Origin: tiktok | Spec: rAF lerp or 90ms transform follow
+- Summary: A responsive custom pointer ring expands and swaps context labels over interactive zones.
+- Use when: Creative portfolios or interactive visual sandboxes — scoped carefully.
+- Prompt: Create a lightweight custom cursor ring that tracks pointer position smoothly via transform: translate3d, expands over interactive targets, and hides on touch devices.
+- Do: Keep native pointer usable inside forms, inputs, and text selection areas. Disable on @media (pointer: coarse).
+- Avoid: Do not hijack the cursor in productivity tools, checkouts, or dashboards. Do not add lag above 120ms; it feels broken.
+- Source: @saraevuploads (10 Web Animations) — https://www.tiktok.com/@saraevuploads/video/7713916314045254914
+```css
+cursorEl.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+```
+
+### Asymmetric enter/exit timing (`asymmetric-enter-exit`)
+- Render: css | Origin: curated | Spec: Enter: 240ms ease-out · Exit: 130ms ease-in
+- Summary: Overlays open with deliberate polish (240ms) and close faster (130ms) so the UI feels nimble.
+- Use when: Popovers, modals, drawers, tooltips, and menus.
+- Prompt: Apply asymmetric timing to all overlays: slower ease-out entrances (220-260ms) and ~40% faster ease-in exits (120-150ms).
+- Do: Give exits zero bounce and short duration. Compare side-by-side when tuning motion tokens.
+- Avoid: Do not leave exits dragging at 350-500ms. Do not use identical slow cubic-beziers for both open and close.
+```css
+.popover-enter { transition: all 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+.popover-exit  { transition: all 130ms ease-in; }
+```
+
+### Origin-aware popover scaling (`origin-aware-popover`)
+- Render: css | Origin: curated | Spec: 180ms · cubic-bezier(0.16, 1, 0.3, 1)
+- Summary: Menus scale out from their exact trigger button instead of popping awkwardly from the center.
+- Use when: Dropdowns, context menus, profile menus, and floating tooltips.
+- Prompt: Set transform-origin on this popover to match its anchor corner (e.g., top right for a top-right trigger) so scale(0.92 -> 1) emerges directly from the button.
+- Do: Match transform-origin dynamically if the menu flips near viewport edges. Start scale near 0.92-0.95 rather than 0.
+- Avoid: Do not scale dropdowns from center when anchored to a button edge. Do not scale from 0; it feels jerky and slow.
+```css
+.menu {
+  transform-origin: top right;
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+```
+
+### Spring vs. easing curves (`spring-vs-easing-curves`)
+- Render: css | Origin: curated | Spec: 700ms demo race
+- Summary: Side-by-side race contrasting robotic linear motion, crisp ease-out, and lively spring overshoot.
+- Use when: Selecting the right motion curve before implementing a new component.
+- Prompt: Use ease-out (cubic-bezier(0.16, 1, 0.3, 1)) for entrances and state changes, ease-in for exits, spring overshoot sparingly for tactile controls, and reserve linear for spinners/progress.
+- Do: Default to ease-out for almost every UI movement. Use linear only for constant-rate spinners, timers, or color cycles.
+- Avoid: Do not animate modals or drawers with linear timing. Do not use bouncy springs on serious financial alerts.
+```css
+linear:    linear
+ease-out:  cubic-bezier(0.16, 1, 0.3, 1)
+spring:    cubic-bezier(0.34, 1.56, 0.64, 1)
+```
+
+### Shared-element FLIP morph (`shared-element-flip`)
+- Render: css | Origin: curated | Spec: 300ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: Measures First and Last bounding rects, Inverts with transform, and Plays smoothly to rest at 60fps.
+- Use when: Expanding list cards into details or moving selected items between containers.
+- Prompt: Animate this card transition using the FLIP technique: capture getBoundingClientRect() before and after layout change, apply inverse translate/scale at 0ms, then transition to identity on the next frame.
+- Do: Apply transform-origin: top left so rect deltas calculate cleanly. Fall back cleanly if rect widths are zero.
+- Avoid: Do not animate width/height/top/left directly during card morphs. Do not skip requestAnimationFrame between invert and play.
+```css
+const dx = first.left - last.left;
+const dy = first.top - last.top;
+el.style.transform = `translate(${dx}px, ${dy}px) scale(${first.width / last.width})`;
+requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; el.style.transform = 'none'; });
+```
+
+### Reduced-motion fallback (`reduced-motion-fallback`)
+- Render: css | Origin: curated | Spec: Standard: 320ms slide · Reduced: 140ms fade
+- Summary: Replaces large slides and bounces with a gentle opacity crossfade when reduced motion is active.
+- Use when: Every app that ships movement, parallax, auto-cycling, or scale transitions.
+- Prompt: Wrap spatial motion inside @media (prefers-reduced-motion: no-preference), and provide instant or subtle opacity-only fallbacks for prefers-reduced-motion: reduce.
+- Do: Preserve state clarity with subtle opacity or border highlights. Test key transitions with OS reduced-motion enabled.
+- Avoid: Do not turn off helpful focus rings or loading indicators entirely. Do not keep parallax or spinning decorations running under reduce mode.
+```css
+@media (prefers-reduced-motion: reduce) {
+  .animated-panel { transition: opacity 140ms ease !important; transform: none !important; }
+}
+```
+
+## Loading, Perceived Performance & Feedback
+
+### Edge glow (`edge-glow`)
+- Render: css | Origin: tiktok | Spec: 3.6s linear infinite while active
+- Summary: A rotating luminous aura hugs the perimeter of a frame while AI processing or voice capture is active.
+- Use when: AI generation panes, active dictation, and focused async processing states.
+- Prompt: Add a subtle rotating edge-glow aura around this container while processing: mask a conic-gradient inside a 2px border with a soft inner fade.
+- Do: Show edge glow only while active work is running, then fade out cleanly. Keep the inner content surface calm and solid.
+- Avoid: Do not leave glowing frames active on idle cards. Do not reduce inner text contrast with wide bright bloom.
+- Source: @charles.unemployed (10 High Craft Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724463910245502260
+```css
+.edge-frame { position: relative; border-radius: 16px; padding: 2px; overflow: hidden; }
+.edge-aura {
+  position: absolute; inset: -60%;
+  background: conic-gradient(from 0deg, transparent 50%, #f59e0b 70%, #2563eb 88%, transparent);
+  animation: spin 3.6s linear infinite;
+}
+```
+
+### Dot field reveal (`dot-field-reveal`)
+- Render: canvas | Origin: tiktok | Spec: rAF dot twinkling · 420ms reveal fade
+- Summary: A canvas grid of asynchronously blinking dots acts as a calm placeholder before dissolving into the photo.
+- Use when: AI image generation slots and high-resolution media previews.
+- Prompt: Render a canvas dot-field reveal placeholder: twinkle a grid of subtle dots asynchronously using sine waves, then crossfade cleanly into the loaded image.
+- Do: Give each dot a random phase offset so the field feels organic. Keep dot contrast restrained (neutral muted tones).
+- Avoid: Do not spawn hundreds of DOM divs instead of one canvas element. Do not block clicking or scrolling while dots animate.
+- Source: @charles.unemployed (10 Insane Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724048195365424385
+```css
+const alpha = 0.14 + 0.7 * (0.5 + 0.5 * Math.sin(t * dot.speed + dot.phase));
+ctx.fillStyle = `rgba(161, 161, 170, ${alpha})`;
+```
+
+### Dot matrix loaders (`dot-matrix-loaders`)
+- Render: css | Origin: tiktok | Spec: 1.1s ease-in-out infinite
+- Summary: One compact 4x4 grid of dots powers four distinct spinners (wave, pulse, spiral, corners).
+- Use when: Inline status badges, CLI-style AI widgets, and minimal toolbar spinners.
+- Prompt: Build a 4x4 dot-matrix loader component that accepts a pattern prop (wave, pulse, spiral, corners) using staggered animation-delay on opacity and scale.
+- Do: Use identical matrix dimensions so loader swaps never shift layout. Respect prefers-reduced-motion with a static partial opacity state.
+- Avoid: Do not render huge flashing matrices across the whole screen. Do not omit an accessible aria-label or status text.
+- Source: @charles.unemployed (10 Premium UI Animations) — https://www.tiktok.com/@charles.unemployed/video/7722951106547961094
+```css
+<div className="grid grid-cols-4 gap-1" role="status" aria-label="Loading">
+  {delays.map((d, i) => <span key={i} style={{ animation: `dot 1.1s ${d}ms infinite` }} />)}
+</div>
+```
+
+### Reasoning scroll (`reasoning-scroll`)
+- Render: css | Origin: tiktok | Spec: 320ms step · CSS mask-image vertical fade
+- Summary: AI reasoning steps scroll upward two lines at a time inside a softly masked vertical window.
+- Use when: Agent thinking indicators, build logs, and compact streaming transcripts.
+- Prompt: Create a reasoning-scroll log: step upward cleanly on each incoming line inside a fixed-height container masked with linear-gradient top/bottom CSS mask-image.
+- Do: Keep the viewport fixed-height so messages below never bounce. Fade both top and bottom edges so clipped text looks intentional.
+- Avoid: Do not force-scroll the outer page to track reasoning steps. Do not scroll faster than humans can scan (~1s per step).
+- Source: @charles.unemployed (10 Insane Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724048195365424385
+```css
+.reasoning-viewport {
+  height: 92px; overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
+}
+```
+
+### Text morph (`text-morph`)
+- Render: css | Origin: tiktok | Spec: 220ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: Button status text transitions cleanly between states ("Signing in" -> "Signed in") without jarring flicker.
+- Use when: Auth buttons, save indicators, publish buttons, and inline status badges.
+- Prompt: Animate label state changes with a text-morph transition: translate the outgoing label slightly up while fading out, and lift the incoming label from +6px below.
+- Do: Give the container a min-width or smooth inline width transition. Keep both strings concise and parallel in length.
+- Avoid: Do not jump-cut button width when switching from short to long labels. Do not morph multi-sentence paragraphs.
+- Source: @charles.unemployed (10 High Craft Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724463910245502260
+```css
+.label-enter { opacity: 0; transform: translateY(6px); }
+.label-active { opacity: 1; transform: translateY(0); }
+.label-exit { opacity: 0; transform: translateY(-6px); }
+```
+
+### Odometer (`odometer`)
+- Render: css | Origin: tiktok | Spec: 280ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: Numeric digits roll vertically like mechanical reels whenever the displayed value changes.
+- Use when: Goal sliders, counters, cart totals, and live dashboard KPIs.
+- Prompt: Build an odometer number display: render a vertical strip of digits 0-9 per column with tabular-nums and translateY(calc(var(--digit) * -1em)) on change.
+- Do: Combine with font-variant-numeric: tabular-nums so widths stay fixed. Clip each digit column cleanly to height: 1em with overflow: hidden.
+- Avoid: Do not animate high-frequency millisecond timers with slow rolling reels. Do not forget aria-label with the plain numeric text.
+- Source: @charles.unemployed (10 High Craft Transitions) — https://www.tiktok.com/@charles.unemployed/video/7724463910245502260
+```css
+.digit-col { height: 1.1em; line-height: 1.1em; overflow: hidden; display: inline-block; }
+.digit-strip {
+  display: flex; flex-direction: column;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+```
+
+### Skeleton loaders (`skeleton-loaders`)
+- Render: css | Origin: tiktok | Spec: 1.4s shimmer · 180ms content fade
+- Summary: Content-shaped shimmer blocks reserve exact layout geometry until real data arrives.
+- Use when: Profile cards, feeds, tables, and initial dashboard loads.
+- Prompt: Replace generic spinners with layout-matching skeleton loaders using subtle shimmer bars that crossfade into real content with zero CLS.
+- Do: Match avatar, heading, and paragraph heights closely to prevent layout shift. Keep shimmer contrast soft (12-24% neutral alpha).
+- Avoid: Do not show skeletons for cached instant local transitions. Do not animate high-contrast neon gradients across skeletons.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+.skeleton {
+  background: linear-gradient(90deg, rgba(113,113,122,.12) 25%, rgba(113,113,122,.24) 50%, rgba(113,113,122,.12) 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+```
+
+### BlurHash placeholders (`blurhash-placeholders`)
+- Render: canvas | Origin: tiktok | Spec: 0ms initial field · 380ms sharp crossfade
+- Summary: A tiny color-field canvas paints immediately and crossfades cleanly into the sharp loaded image.
+- Use when: Photo feeds, hero imagery, and media-heavy cards on slow networks.
+- Prompt: Render a low-resolution BlurHash color-grid canvas immediately on mount, then crossfade opacity to reveal the sharp image once onLoad fires.
+- Do: Store the exact aspect ratio alongside the hash string to prevent CLS. Fade the sharp image over the placeholder rather than swapping instantly.
+- Avoid: Do not leave BlurHash placeholders with mismatched aspect ratios. Do not decode huge blurs on the main thread inside tight scroll loops.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+<div className="relative aspect-[16/10] overflow-hidden">
+  <canvas ref={blurRef} className="absolute inset-0 w-full h-full" />
+  <img onLoad={() => setLoaded(true)} className={loaded ? 'opacity-100' : 'opacity-0'} />
+</div>
+```
+
+### Optimistic updates (`optimistic-updates`)
+- Render: css | Origin: tiktok | Spec: 0ms UI update · ~600ms background sync
+- Summary: UI updates immediately at 0ms on click while the network request completes in the background.
+- Use when: Likes, bookmarks, status toggles, quick comments, and todo checks.
+- Prompt: Implement optimistic UI: update local state immediately on user click, send the async request in parallel, show a subtle sync indicator, and reconcile on response.
+- Do: Keep a quiet non-blocking sync indicator if helpful. Always handle failure rollback gracefully.
+- Avoid: Do not block likes or toggles behind a 600ms server spinner. Do not use optimistic success for irreversible payments without confirmation.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+const next = !liked;
+setLiked(next);
+setSyncing(true);
+try { await api.setLike(next); }
+catch { setLiked(!next); }
+finally { setSyncing(false); }
+```
+
+### Stale-while-revalidate (`stale-while-revalidate`)
+- Render: css | Origin: tiktok | Spec: 0ms cached render · background refresh pill
+- Summary: Displays cached data instantly at 0ms while refreshing silently in the background.
+- Use when: Dashboards, account stats, feeds, and recently viewed pages.
+- Prompt: Follow stale-while-revalidate: render cached data immediately with no blank loading screen, fetch fresh data in the background, and update numbers smoothly on arrival.
+- Do: Show a subtle "Updating..." pill without wiping the visible table. Keep tabular numbers aligned when values refresh.
+- Avoid: Do not flash a full-page skeleton every time a user refocuses the tab. Do not hide timestamps on critical real-time prices.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+// Render cache immediately, refresh asynchronously
+const [data, setData] = useState(() => readCache(key));
+const refresh = async () => { setRefreshing(true); setData(await fetchFresh()); setRefreshing(false); };
+```
+
+### Pre-rendering / Hover prefetch (`pre-rendering`)
+- Render: css | Origin: tiktok | Spec: 0ms cached click vs 450ms cold fetch
+- Summary: Hovering a route or tab prefetches its payload so clicking switches instantaneously.
+- Use when: Primary navigation tabs, sidebar links, and pagination controls.
+- Prompt: Trigger data/route prefetching on onPointerEnter and onFocus so clicking navigates at 0ms instead of waiting for a cold fetch.
+- Do: Prefetch on both hover and keyboard focus. Deduplicate in-flight requests so repeated hovers cost nothing.
+- Avoid: Do not prefetch heavy destructive endpoints or huge video files. Do not forget to abort or cache results cleanly.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+<button onPointerEnter={() => prefetch(tabId)} onFocus={() => prefetch(tabId)} onClick={() => select(tabId)}>
+```
+
+### Undo toasts (`undo-toasts`)
+- Render: css | Origin: tiktok | Spec: 4.5s linear countdown · 180ms enter
+- Summary: Low-risk deletes happen immediately and offer a timed Undo toast instead of a nagging dialog.
+- Use when: Archiving emails, removing list items, clearing notifications, and dismissing rows.
+- Prompt: Replace confirm() dialogs for reversible deletes with an Undo toast: remove the row immediately, show an Undo button with a 4.5s progress bar, and restore on click.
+- Do: Restore the item to its exact original position on Undo. Pause the dismiss timer while the user hovers the toast.
+- Avoid: Do not use confirm dialogs for easily reversible archive actions. Do not auto-dismiss error messages too fast.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+const archive = (item) => {
+  setItems(prev => prev.filter(i => i.id !== item.id));
+  setLastDeleted(item);
+};
+const undo = () => { if (lastDeleted) setItems(prev => [...prev, lastDeleted]); };
+```
+
+### Delayed spinner threshold (`delayed-spinner-threshold`)
+- Render: css | Origin: curated | Spec: 200ms delay threshold
+- Summary: Wait ~200ms before showing a spinner so fast responses never produce an annoying flash.
+- Use when: Search filters, form submits, inline saves, and quick API fetches.
+- Prompt: Delay displaying loading spinners by 200ms using a timeout cleared on finish so responses faster than 200ms stay completely flash-free.
+- Do: Keep buttons disabled during flight even before the spinner appears. Once visible, keep a spinner up briefly (~300ms) so it does not flicker.
+- Avoid: Do not flash a spinner for 40ms on cached local queries. Do not forget to clearTimeout if the request finishes early.
+```css
+const t = setTimeout(() => setShowSpinner(true), 200);
+await runRequest();
+clearTimeout(t);
+setShowSpinner(false);
+```
+
+### Actionable empty state (`actionable-empty-state`)
+- Render: css | Origin: curated | Spec: Static layout · crisp hierarchy
+- Summary: An empty screen states what belongs there in one clear line and offers a single primary action.
+- Use when: Empty search results, fresh workspaces, and cleared notification feeds.
+- Prompt: Design an actionable empty state with a quiet icon, one concise ASD-STE100 sentence explaining the state, and a single primary CTA to fix it.
+- Do: Offer a direct fix ("Clear filter" or "Create project"). Keep tone calm, concise, and helpful.
+- Avoid: Do not leave a blank white box with "No data." Do not add bloated marketing cartoons or fake AI tips.
+```css
+<div className="text-center py-8">
+  <p className="font-medium">No saved prompts</p>
+  <p className="text-sm text-zinc-500 mt-1">Save a prompt to reuse it across agents.</p>
+  <button className="mt-3">Create prompt</button>
+</div>
+```
+
+### Optimistic error rollback (`optimistic-error-rollback`)
+- Render: css | Origin: curated | Spec: 0ms optimistic · 550ms fail + rollback
+- Summary: Applies a toggle immediately, rolls it back smoothly if the server rejects it, and shows inline Retry.
+- Use when: Every optimistic mutation in production apps.
+- Prompt: When an optimistic update fails, revert the UI to the previous confirmed value, highlight the failure calmly inline, and provide a one-click Retry action.
+- Do: Keep rollback contextual right next to the control that failed. Give a clear human reason ("Save failed").
+- Avoid: Do not silently swallow errors while leaving fake checked state. Do not wipe the user typed input on network failure.
+```css
+try {
+  await api.save(next);
+} catch {
+  setEnabled(prev);
+  setError('Save failed. Retry.');
+}
+```
+
+## Navigation, Menus & Ergonomics
+
+### Command menu (⌘K) (`command-menu`)
+- Render: css | Origin: tiktok | Spec: 180ms enter · 0ms instant filter
+- Summary: A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.
+- Use when: Apps with 15+ routes, actions, or searchable entities.
+- Prompt: Build a keyboard-first ⌘K command menu: auto-focus search input, filter items instantaneously, support ArrowUp/ArrowDown/Enter/Esc, and show right-aligned shortcut hints.
+- Do: Return focus to the previous trigger element when closed. Highlight the first matching result automatically.
+- Avoid: Do not hide the only way to navigate inside ⌘K without visible links. Do not add network lag before showing local route commands.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+useEffect(() => {
+  const onKey = (e: KeyboardEvent) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault(); setOpen(o => !o);
+    }
+  };
+  window.addEventListener('keydown', onKey);
+  return () => window.removeEventListener('keydown', onKey);
+}, []);
+```
+
+### Shortcut hints (`shortcut-hints`)
+- Render: css | Origin: tiktok | Spec: 120ms press flash
+- Summary: Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.
+- Use when: Context menus, toolbars, modal headers, and command rows.
+- Prompt: Render crisp right-aligned keyboard shortcut hints using <kbd> elements in muted monospace, highlighting subtly when the action fires.
+- Do: Detect Mac (⌘) vs Windows/Linux (Ctrl) labels cleanly. Align keycaps flush right in a consistent column.
+- Avoid: Do not print raw text like "[CTRL+SHIFT+P]" inline inside labels. Do not display fake shortcut badges that are not wired up.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+<kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">⌘C</kbd>
+```
+
+### Traveling tooltip (`traveling-tooltip`)
+- Render: css | Origin: tiktok | Spec: 200ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: One shared tooltip glides smoothly between hovered icons instead of popping out and back in.
+- Use when: Dense icon toolbars, bottom docks, and editor action strips.
+- Prompt: Create a single shared traveling tooltip that tracks the active toolbar button X center via transform: translateX() and updates text smoothly with no repeated fade flicker.
+- Do: Delay the very first appearance slightly, then slide with 0ms delay between siblings. Set pointer-events: none on the tooltip.
+- Avoid: Do not mount separate delayed tooltips per button when users skim a toolbar. Do not hide essential button info exclusively in hover tooltips.
+- Source: @charles.unemployed (10 Premium UI Animations) — https://www.tiktok.com/@charles.unemployed/video/7722951106547961094
+```css
+.tooltip {
+  position: absolute; pointer-events: none;
+  transform: translateX(calc(var(--center-x) - 50%));
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+}
+```
+
+### Dropdown menus (`dropdown-menus`)
+- Render: css | Origin: tiktok | Spec: Enter: 170ms ease-out · Exit: 110ms ease-in
+- Summary: Menus anchor tightly to their trigger, separate destructive options cleanly, and close on outside click or Esc.
+- Use when: Account menus, overflow actions ("..."), and filter selectors.
+- Prompt: Build an accessible dropdown menu anchored below its trigger with origin-aware scale entrance, hairline separators, outside-click close, and Escape handling.
+- Do: Place destructive actions at the bottom separated by a subtle hairline. Keep active item hover highlight crisp with generous row padding.
+- Avoid: Do not let dropdowns overflow off the right edge of narrow screens. Do not skip Esc dismissal.
+- Source: @saraevuploads (10 Web Animations) — https://www.tiktok.com/@saraevuploads/video/7713916314045254914
+```css
+<div role="menu" className="origin-top-left transition duration-150 ease-out">
+  <button role="menuitem">Rename</button>
+  <div className="my-1 h-px bg-black/10" />
+  <button role="menuitem" className="text-red-600">Delete</button>
+</div>
+```
+
+### Amazon safe triangle (`amazon-safe-triangle`)
+- Render: css | Origin: tiktok | Spec: Geometric cross-product check on pointermove
+- Summary: Keeps a nested submenu open while the pointer travels diagonally across adjacent parent rows.
+- Use when: Mega-menus, nested context submenus, and desktop flyouts.
+- Prompt: Implement an Amazon safe triangle aim corridor: when the pointer moves toward an open submenu corner triangle, keep the current submenu open instead of switching rows immediately.
+- Do: Compute a triangle from the pointer exit point to the submenu top-left and bottom-left corners. Offer a debug overlay during testing to verify hit corridors.
+- Avoid: Do not switch submenus on the exact pixel the cursor crosses a neighbor row. Do not use a sluggish fixed 500ms hover delay on straight vertical moves.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+// Point-in-triangle check using barycentric signs keeps submenu stable
+function inTriangle(p, a, b, c) {
+  const s = (p1, p2, p3) => (p1.x - p3.x)*(p2.y - p3.y) - (p2.x - p3.x)*(p1.y - p3.y);
+  const d1 = s(p, a, b), d2 = s(p, b, c), d3 = s(p, c, a);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}
+```
+
+### Hit slop (`hit-slop`)
+- Render: css | Origin: tiktok | Spec: Minimum 44×44px target (WCAG 2.5.8 / HIG)
+- Summary: Expands the clickable target of small 16px icons to 44x44px invisibly so taps never miss.
+- Use when: Close buttons, mini chevrons, inline clear icons, and mobile controls.
+- Prompt: Preserve a crisp small icon visually while expanding its interactive hit area to at least 44x44px using an invisible ::after pseudo-element (inset: -12px).
+- Do: Ensure hit slop areas of adjacent buttons never overlap. Keep hit targets >= 44px on touch viewports.
+- Avoid: Do not force users to snipe a 12x12px SVG close button. Do not bloat the visual icon size just to hit 44px.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+.icon-btn { position: relative; width: 20px; height: 20px; }
+.icon-btn::after { content: ''; position: absolute; inset: -12px; }
+```
+
+### Safe area insets (`safe-area-insets`)
+- Render: css | Origin: tiktok | Spec: CSS env() hardware inset
+- Summary: Pads fixed bottom bars with env(safe-area-inset-bottom) so home indicators never overlap buttons.
+- Use when: Mobile PWAs, fixed bottom navbars, sticky checkout bars, and full-bleed sheets.
+- Prompt: Add viewport-fit=cover and pad fixed bars with padding-bottom: max(12px, env(safe-area-inset-bottom)) so iOS/Android system bars never overlap controls.
+- Do: Include viewport-fit=cover in the viewport meta tag. Apply safe-area insets to left/right too for landscape notches.
+- Avoid: Do not hardcode 34px bottom padding on desktop or older devices. Do not let a primary CTA sit directly under the home pill.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+.bottom-bar {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+```
+
+### Roving tabindex (`roving-tabindex`)
+- Render: css | Origin: curated | Spec: Keyboard 0ms · 1 Tab stop for entire group
+- Summary: Only the active toolbar button has tabIndex={0}; Left/Right arrows move focus cleanly inside the group.
+- Use when: Toolbars, segmented controls, tab lists, and radio groups.
+- Prompt: Implement roving tabindex on this toolbar: assign tabIndex={0} only to the active item and -1 to siblings, moving focus on ArrowLeft/ArrowRight with wrap-around.
+- Do: Allow users to Tab past an entire toolbar in a single keypress. Wrap cleanly from last button back to first.
+- Avoid: Do not force keyboard users to press Tab 12 times inside one toolbar. Do not trap focus inside non-modal toolbars.
+```css
+tabIndex={i === activeIndex ? 0 : -1}
+onKeyDown={(e) => {
+  if (e.key === 'ArrowRight') focus((i + 1) % items.length);
+  if (e.key === 'ArrowLeft') focus((i - 1 + items.length) % items.length);
+}}
+```
+
+### Focus-visible ring polish (`focus-visible-polish`)
+- Render: css | Origin: curated | Spec: Instant keyboard indicator
+- Summary: Shows a crisp offset ring for keyboard navigation while staying clean on mouse clicks.
+- Use when: Every interactive element across the entire application.
+- Prompt: Style focus rings exclusively with :focus-visible (outline: 2px solid var(--accent); outline-offset: 2px) instead of removing outlines globally.
+- Do: Keep at least 3:1 contrast between the focus ring and surrounding surface. Offset the ring by 2px so button edges stay legible.
+- Avoid: Never write outline: none without a clear :focus-visible replacement. Do not leave clunky browser focus boxes stuck after mouse clicks.
+```css
+:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+```
+
+### Scroll lock without shift (`scroll-lock-no-shift`)
+- Render: css | Origin: curated | Spec: 0px horizontal shift
+- Summary: Reserving scrollbar space with scrollbar-gutter: stable stops centered layouts from jumping when modals open.
+- Use when: Pages that open modals, drawers, or lightboxes on desktop browsers.
+- Prompt: Add scrollbar-gutter: stable to the root scroll container so locking overflow: hidden when modals open causes zero horizontal layout jump.
+- Do: Set scrollbar-gutter: stable on html/body or scrollable panels. Verify on Windows/Linux where classic scrollbars occupy 15-17px.
+- Avoid: Do not blindly apply overflow: hidden without compensating for scrollbar width. Do not rely solely on macOS overlay scrollbars during QA.
+```css
+html {
+  scrollbar-gutter: stable;
+}
+```
+
+### Scroll-shadow sticky header (`scroll-shadow-sticky-header`)
+- Render: css | Origin: curated | Spec: 160ms opacity transition
+- Summary: Sticky table headers stay seamless at rest and fade in a subtle bottom line once rows scroll beneath.
+- Use when: Scrollable tables, sidebars, drawers, and modal bodies.
+- Prompt: Show a subtle bottom divider/shadow on sticky headers only when scrollTop > 0 so resting panels stay clean without extra borders.
+- Do: Start with zero border at scrollTop === 0. Keep shadow very light so it implies depth without visual weight.
+- Avoid: Do not stack heavy 2px black dividers above scrollable lists. Do not forget an opaque background on sticky headers.
+```css
+.sticky-head {
+  position: sticky; top: 0; background: var(--surface);
+  transition: box-shadow 160ms ease;
+}
+.sticky-head[data-stuck="true"] {
+  box-shadow: 0 1px 0 var(--ring), 0 6px 12px -6px rgba(0,0,0,0.08);
+}
+```
+
+## Typography, Forms & Surface Details
+
+### Tabular numbers (`tabular-numbers`)
+- Render: css | Origin: tiktok | Spec: CSS numeric glyph alignment
+- Summary: Locks every digit to the same advance width so live timers, counts, and prices never jitter.
+- Use when: Stopwatches, tables, price columns, pagination counts, and metrics.
+- Prompt: Apply font-variant-numeric: tabular-nums to all dynamic numbers, clocks, counters, and aligned price columns so digits stay rock-steady.
+- Do: Enable tabular-nums globally on numeric table cells and badges. Check that your font includes tnum OpenType figures (Inter, Geist, SF Pro do).
+- Avoid: Do not switch whole sentences to monospace just to align numbers. Do not let proportional 1s and 8s shake a live timer horizontally.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+.metric, .price, td.num {
+  font-variant-numeric: tabular-nums;
+}
+```
+
+### Balanced headlines (`balanced-headlines`)
+- Render: css | Origin: tiktok | Spec: Native CSS layout rule
+- Summary: Distributes wrapped heading words evenly across lines to eliminate awkward single-word orphans.
+- Use when: Hero titles, modal headings, card titles, and centered quotes.
+- Prompt: Apply text-wrap: balance to short display headings (1-4 lines) so wrapped lines have equal visual weight without trailing orphan words.
+- Do: Use text-wrap: balance on headings up to ~6 lines. Pair with max-width constraints for crisp reading measure.
+- Avoid: Do not apply balance to long body paragraphs (use pretty instead). Do not insert brittle hardcoded <br /> tags for responsive headlines.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+h1, h2, h3 {
+  text-wrap: balance;
+}
+```
+
+### Continuous corners (`continuous-corners`)
+- Render: css | Origin: tiktok | Spec: Geometry comparison (zoomed 4×)
+- Summary: Smooth superellipse corners transition gradually from straight edges to curves without a sharp tangent snap.
+- Use when: App icons, hero product frames, and refined large cards.
+- Prompt: Use smooth continuous squircle curvature (SVG clip/path or corner-shape: squircle where supported) selectively for featured icons and large frames.
+- Do: Use continuous corners sparingly on hero icons and focal cards. Always keep crisp CSS border-radius as fallback.
+- Avoid: Do not wrap tiny 14px chips in custom SVG clip paths. Do not overuse chunky squircles on every inner nested element.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+/* Modern progressive enhancement */
+.icon-frame {
+  border-radius: 26%;
+  corner-shape: squircle;
+}
+```
+
+### One-time code autofill (`one-time-code-autofill`)
+- Render: css | Origin: tiktok | Spec: 0ms key navigation
+- Summary: Six-digit OTP input supports full paste, auto-advance, backspace retreat, and SMS autofill attributes.
+- Use when: 2FA verification, magic-link codes, and phone number confirmation.
+- Prompt: Build an accessible 6-digit OTP input with inputMode="numeric", autoComplete="one-time-code", full-code paste splitting, auto-advance, and clean backspace retreat.
+- Do: Allow pasting a full 6-digit code into ANY box. Use inputMode="numeric" so mobile opens the number pad.
+- Avoid: Do not block paste events on security verification fields. Do not use type="number" (it adds spinner arrows and strips leading zeros).
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+<input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={1} />
+```
+
+### Idempotency keys (`idempotency-keys`)
+- Render: css | Origin: tiktok | Spec: Deduplicated server key per intent
+- Summary: Attaches a unique key to submit requests so double-clicks or retries never charge or duplicate twice.
+- Use when: Checkout buttons, payouts, bookings, and resource-creation forms.
+- Prompt: Generate a client-side crypto.randomUUID() Idempotency-Key per checkout attempt and send it in request headers so rapid double-clicks or retries create only one record.
+- Do: Reuse the same key when retrying a timed-out identical request. Rotate the key only after success or when user changes the payload.
+- Avoid: Do not rely solely on disabling the button in the browser. Do not regenerate a brand-new UUID inside the retry loop.
+- Source: @murphmaxxing (20 UI Tips for Claude) — https://www.tiktok.com/@murphmaxxing/video/7707385006267665678
+```css
+const key = intentKeyRef.current ??= crypto.randomUUID();
+await fetch('/api/charge', {
+  method: 'POST',
+  headers: { 'Idempotency-Key': key },
+  body: JSON.stringify(payload),
+});
+```
+
+### Concentric border radii (`concentric-border-radii`)
+- Render: css | Origin: curated | Spec: outerR = innerR + pad
+- Summary: Matches nested radii using outerRadius = innerRadius + padding so curves look optically parallel.
+- Use when: Cards containing images, buttons inside toolbars, and inset modal frames.
+- Prompt: Calculate nested border radii concentrically using outerRadius = innerRadius + padding so inner and outer arcs stay perfectly parallel.
+- Do: Apply the formula whenever padding is smaller than ~24px. Keep CSS custom properties for inner/outer tokens.
+- Avoid: Do not use identical rounded-xl on both a padded outer card and its inner photo. Do not create pinch points where corners appear thicker in the diagonal.
+```css
+.outer { --pad: 12px; --inner-r: 10px; padding: var(--pad); border-radius: calc(var(--inner-r) + var(--pad)); }
+.inner { border-radius: var(--inner-r); }
+```
+
+### Optical icon alignment (`optical-icon-alignment`)
+- Render: css | Origin: curated | Spec: Visual centroid vs box center
+- Summary: Nudges asymmetrical shapes like Play triangles slightly right so they look truly centered to the eye.
+- Use when: Play buttons, directional arrows inside circles, and chevron badges.
+- Prompt: Optically align asymmetrical icons inside circular buttons (for example, shift a Play triangle ~2px right from its bounding box center).
+- Do: Trust the visual center of mass over raw bounding box math. Verify alignment against a temporary crosshair grid.
+- Avoid: Do not blindly leave solid triangles mathematically centered; they always lean left. Do not apply random offsets to symmetrical icons like + or ×.
+```css
+.play-icon { transform: translateX(2px); }
+```
+
+### Hairline translucent borders (`hairline-translucent-borders`)
+- Render: css | Origin: curated | Spec: 1px sub-pixel ring
+- Summary: Translucent box-shadow rings blend smoothly over light and tinted backgrounds without muddy edges.
+- Use when: Cards, image frames, popovers, and surface elevation.
+- Prompt: Use crisp hairline translucent rings (box-shadow: 0 0 0 1px rgba(17,17,19,0.08)) instead of heavy solid opaque borders around images and cards.
+- Do: Use low-alpha black in light mode and low-alpha white in dark mode. Combine with a whisper-soft vertical ambient shadow.
+- Avoid: Do not outline every UI element with #d4d4d8 or #9ca3af solid borders. Do not omit outlines on white images sitting on white backgrounds.
+```css
+.card {
+  box-shadow: 0 0 0 1px rgba(17, 17, 19, 0.08), 0 1px 2px rgba(17, 17, 19, 0.04);
+}
+```
+
+### Blur-time form validation (`blur-time-validation`)
+- Render: css | Origin: curated | Spec: Validate on blur · Clear immediately on fix
+- Summary: Waits to validate until the user leaves the field, then clears the error immediately as they fix it.
+- Use when: Email, URL, password, and structured input fields.
+- Prompt: Validate inputs on blur (reward early, punish late): do not show red error messages while the user is still typing the first character, and clear errors on change once valid.
+- Do: Keep validation messages short and actionable ("Enter a valid email"). Always clear the error state the moment the input becomes valid.
+- Avoid: Do not scream "Invalid email" the instant a user types the letter "m". Do not clear the user text on submit failure.
+```css
+const onBlur = () => { setTouched(true); setError(validate(value)); };
+const onChange = (v: string) => { setValue(v); if (touched && error) setError(validate(v)); };
+```
+
+### Auto-growing textarea (`auto-growing-textarea`)
+- Render: css | Origin: curated | Spec: Progressive CSS + scrollHeight fallback
+- Summary: Expands height cleanly as the user types multiple lines so content never hides behind tiny scrollbars.
+- Use when: Chat composers, comment boxes, notes, and prompt inputs.
+- Prompt: Make this textarea auto-grow smoothly with content up to a sensible max-height (field-sizing: content with JS scrollHeight fallback).
+- Do: Set a max-height (e.g., 160px or 40vh) so long pastes stay navigable. Pair cleanly with Enter-to-submit or Shift+Enter for newlines.
+- Avoid: Do not ship fixed 2-row boxes for long prompt editors. Do not forget to shrink height when text is deleted.
+```css
+el.style.height = 'auto';
+el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+```
+
+### Pretty wrap & ASD-STE100 copy (`pretty-wrap-and-ste-copy`)
+- Render: css | Origin: tiktok | Spec: Active voice · short direct sentences
+- Summary: Pairs text-wrap: pretty with ASD-STE100 Simplified Technical English for clear, scannable UI instructions.
+- Use when: Documentation, onboarding steps, empty states, SOPs, and error text.
+- Prompt: Follow ASD-STE100 Simplified Technical English principles when writing instructions, explanations, and documentation. Apply text-wrap: pretty to body paragraphs.
+- Do: Use active voice and short sentences ("Before you accept the unit"). Use text-wrap: pretty on body copy to prevent stray single-word final lines.
+- Avoid: Do not write passive nominalizations ("Before acceptance of unit"). Do not fill UI descriptions with vague marketing fluff.
+- Source: @softgirlnocode (ASD-STE100 AI Writing) — https://www.tiktok.com/@softgirlnocode/video/7724854510987873544
+```css
+p { text-wrap: pretty; }
+/* Non-STE: "Before acceptance of unit, verify calibration." */
+/* STE100:  "Before you accept the unit, check calibration." */
+```
+
+## AI Design Slop Anti-Patterns
+
+### Tags & pills overuse (`slop-tags-and-pills`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: AI covers cards in 5-8 bright pill badges that compete for attention and obscure the real data.
+- Use when: Avoid pill soup. Keep 0-1 real status badge and render metadata as quiet text.
+- Prompt: Remove redundant colored tags and pills. Show at most one status pill per card and display secondary metadata as plain muted text separated by middle dots.
+- Do: Use a pill only when it signals actionable filter state or urgent status.
+- Avoid: Do not wrap every category, date, version, and keyword in a bordered pill.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Crafted: quiet metadata row */
+<p className="text-xs text-zinc-500">Motion · Updated 2d ago · CSS</p>
+```
+
+### Excessive italics (`slop-excessive-italics`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Over-italicizing words inside headlines and subheads looks forced and hurts scanning speed.
+- Use when: Reserve italics for citations, quotes, or rare single-word emphasis.
+- Prompt: Remove decorative italics from headings and UI labels. Build hierarchy with weight, size, and neutral color contrast instead.
+- Do: Use font-weight (500-600) and scale for emphasis in UI.
+- Avoid: Do not alternate upright and italic words in every hero title.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Crafted */
+<h2 className="text-lg font-semibold tracking-tight not-italic">Build faster interfaces</h2>
+```
+
+### Instrument Serif cliché (`slop-instrument-serif`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Dropping generic editorial display serifs onto utilitarian SaaS tools has become an instant AI-template tell.
+- Use when: Choose typography deliberately from your brand and reference sites.
+- Prompt: Do not default to Instrument Serif for generic SaaS headings. Use a coherent grotesque/sans hierarchy (or pick fonts directly with the user).
+- Do: Match font personality to the actual product domain.
+- Avoid: Do not inject italic editorial serif words inside technical dashboards by default.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Pick an intentional, domain-appropriate font pair */
+font-family: 'Inter', system-ui, sans-serif;
+```
+
+### Negative kerning (`slop-negative-kerning`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Crushing letter-spacing (-0.08em) causes characters to collide and ruins legibility.
+- Use when: Keep tracking gentle (-0.015em to -0.025em max on large display text only).
+- Prompt: Fix overly tight negative tracking. Set body text to normal (0em) and cap display headline tracking at -0.02em.
+- Do: Test tight headings across bold weights and uppercase letters.
+- Avoid: Do not apply -0.06em or tighter letter-spacing to buttons or small text.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Safe display tracking */
+.headline { letter-spacing: -0.02em; }
+.body     { letter-spacing: 0; }
+```
+
+### Over-the-top detailed UI (`slop-over-detailed-ui`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Packing decorative telemetry bars, mini sparklines, and status LEDs onto simple cards creates visual fatigue.
+- Use when: Show only the 2-3 facts needed for the user decision.
+- Prompt: Strip out fake telemetry, mini charts, and decorative chrome. Keep one clear metric, one label, and one action per card.
+- Do: Earn every pixel on the card with a real user task.
+- Avoid: Do not invent filler CPU gauges or fake "latency 12ms" pills for visual spice.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Crafted: focused summary card */
+<div className="p-4">
+  <div className="text-xs text-zinc-500">Active users</div>
+  <div className="text-2xl font-semibold tabular-nums mt-1">1,482</div>
+</div>
+```
+
+### Overusing dividers (`slop-overusing-dividers`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Drawing solid horizontal rules between every single item fragments layouts into noisy cages.
+- Use when: Use whitespace, alignment, and subtle background tints first.
+- Prompt: Remove unnecessary horizontal rules and borders between rows. Separate items using consistent vertical spacing (gap-3) and subtle hierarchy.
+- Do: Reserve hairlines strictly for distinct major sections or dense data tables.
+- Avoid: Do not wrap every line of a card with a 1px solid border-b.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Whitespace over lines */
+<ul className="flex flex-col gap-2.5">...</ul>
+```
+
+### Muddy color shades & opacities (`slop-color-shades-opacities`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Mixing five competing translucent accent tints creates low contrast and amateur color harmony.
+- Use when: Stick to one disciplined neutral ramp and a single intentional accent.
+- Prompt: Simplify the palette to one clean neutral scale plus one primary accent color. Remove random pastel alpha tints on cards and icons.
+- Do: Check text contrast ratios >= 4.5:1 for normal copy.
+- Avoid: Do not assign blue, teal, amber, pink, and purple to sibling feature items.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+:root { --bg: #fafafa; --surface: #fff; --ink: #111113; --accent: #2563eb; }
+```
+
+### Containers with borders everywhere (`slop-containers-with-borders`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Nesting bordered box inside bordered box inside bordered box creates "card soup".
+- Use when: Keep surface nesting to 1-2 gentle elevation levels maximum.
+- Prompt: Flatten nested bordered boxes. Remove inner container borders and rely on spacing, typography weight, and subtle surface shifts.
+- Do: Use open layouts with subtle hairline rings only on top-level cards.
+- Avoid: Do not put a 1px border around every heading, icon, stat, and note inside a card.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Flatten inner wrappers */
+<article className="card-shell p-4 space-y-3">
+  <h3 className="font-semibold">Billing</h3>
+  <p className="text-sm text-zinc-500">Next invoice on Jan 12.</p>
+</article>
+```
+
+### Overly detailed diagrams (`slop-overly-detailed-diagrams`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Cramming 9 tiny connected boxes and dashed arrows into a card explains nothing at a glance.
+- Use when: Summarize architecture visually in 3-5 clear nodes.
+- Prompt: Simplify overly complex box-and-arrow diagrams into a crisp 3-step horizontal flow with clear labels and generous whitespace.
+- Do: Keep only the key stages a reader needs to remember.
+- Avoid: Do not render unreadable 8px labels inside spaghetti flowcharts.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Input -> Process -> Output */
+<div className="flex items-center gap-2 text-xs">
+  <span>Input</span><span>→</span><span>Process</span><span>→</span><span>Output</span>
+</div>
+```
+
+### Verbose, redundant text (`slop-verbose-redundant-text`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Repeating the heading three different ways in filler subtitles wastes reading time.
+- Use when: Write one concrete sentence explaining what the control actually does.
+- Prompt: Cut redundant filler sentences. Each UI description must add one concrete fact in 15 words or fewer.
+- Do: Follow ASD-STE100: direct verbs, concrete nouns, zero repetition.
+- Avoid: Do not write "Easily manage your settings with our simple settings management panel."
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Crafted */
+<p className="text-xs text-zinc-500">Export invoices as CSV or PDF.</p>
+```
+
+### Decorative code breadcrumbs (`slop-code-breadcrumbs`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Pasting fake file paths like "src / core / engine.ts" on non-code cards mimics AI dev templates.
+- Use when: Show file paths only inside real editors, code diffs, or file explorers.
+- Prompt: Remove decorative fake file-path breadcrumbs from cards and marketing sections.
+- Do: Use real human titles and navigation breadcrumbs when hierarchy matters.
+- Avoid: Do not add mock "~/app/workflow.yaml" headers to ordinary feature boxes.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Use a real section title instead of fake path chrome */
+<h3 className="text-sm font-semibold">Team sync</h3>
+```
+
+### Arbitrary section numbering (`slop-section-numbering`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Prefixing unordered sections with "01 /", "02 /", "03 /" adds fake rigor without helping navigation.
+- Use when: Number steps only when order truly matters (tutorials, wizards, checklists).
+- Prompt: Remove arbitrary "01 /", "02 /", "03 /" prefixes from unordered sections and cards.
+- Do: Use clear scannable headings; reserve numbers for sequential instructions.
+- Avoid: Do not write "01 · Features", "02 · Pricing", "03 · Contact".
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Crafted */
+<h3>Features</h3>  <h3>Pricing</h3>  <h3>Docs</h3>
+```
+
+### Eyebrow spam (`slop-eyebrows`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Placing a mini uppercase sparkled eyebrow pill above every single heading feels repetitive and noisy.
+- Use when: Use direct headings. Save a rare eyebrow strictly for genuine release tags.
+- Prompt: Delete decorative eyebrow labels and sparkle badges placed above section headings. Let the heading speak directly.
+- Do: Start sections straight with a strong, concise heading.
+- Avoid: Do not put "✦ NEXT-GEN PLATFORM" above every card title.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Crafted: straight to the point */
+<h2 className="text-lg font-semibold">Keyboard shortcuts</h2>
+```
+
+### Gratuitous dithering (`slop-dithering`)
+- Render: canvas | Origin: tiktok | Spec: Canvas Bayer pattern vs clean surface
+- Summary: Slapping harsh Bayer pixel dithering behind text kills sharpness and looks like visual static.
+- Use when: Use clean tonal gradients or solid surfaces; reserve dithering for intentional retro art.
+- Prompt: Remove noisy dithering overlays behind UI text and controls. Use crisp solid neutral surfaces or very subtle tonal depth.
+- Do: Keep text backgrounds smooth and high-contrast.
+- Avoid: Do not overlay pixel-noise dithering across entire dashboards.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Clean background without noisy dither overlays */
+background-color: var(--surface);
+```
+
+### Gratuitous ASCII images (`slop-ascii-images`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Filler ASCII art blocks take up prime hero real estate while communicating nothing useful.
+- Use when: Show real product previews, interactive demos, or crisp typography.
+- Prompt: Replace decorative ASCII art filler with an authentic UI preview, concise diagram, or clean whitespace.
+- Do: Use ASCII art only in genuine CLI README banners or retro games.
+- Avoid: Do not dump unreadable ASCII boxes on marketing landing cards.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Crafted: purposeful live preview over filler art */
+```
+
+### Overused squircles (`slop-squircles`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Wrapping every tiny icon, stat, and badge in chunky oversized rounded squares creates repetitive clutter.
+- Use when: Use clean unboxed icons in text rows and reserve rounded frames for main controls.
+- Prompt: Remove redundant chunky squircle containers wrapped around small icons. Render icons cleanly alongside their label.
+- Do: Keep border-radius proportional to element size.
+- Avoid: Do not box every 14px Lucide icon inside a 44px tinted squircle.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Clean inline icon + label */
+<div className="flex items-center gap-2"><Zap className="w-4 h-4" /><span>Fast sync</span></div>
+```
+
+### Excessive mono fonts (`slop-excessive-mono-fonts`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Setting labels, navigation, and paragraphs in monospace hurts readability and mimics generic dev-tool templates.
+- Use when: Reserve monospace strictly for code snippets, shortcuts, hashes, and CLI flags.
+- Prompt: Switch body copy, headings, and UI labels back to the sans-serif UI font. Keep monospace strictly for code, shortcuts, and tokens.
+- Do: Use tabular-nums on sans-serif figures instead of switching to mono.
+- Avoid: Do not render entire marketing pages in JetBrains Mono.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+body { font-family: 'Inter', system-ui, sans-serif; }
+code, pre, kbd { font-family: 'JetBrains Mono', monospace; }
+```
+
+### ALL CAPS subtitles (`slop-all-caps-subtitles`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Wide-tracked uppercase subtitles read slowly and look like generic landing-page boilerplate.
+- Use when: Use natural sentence case across subtitles, buttons, and section descriptions.
+- Prompt: Convert ALL CAPS wide-tracked subtitles and labels to natural sentence case with normal letter-spacing.
+- Do: Use sentence case everywhere except rare 1-2 word micro-badges or acronyms.
+- Avoid: Do not write "DISCOVER HOW TEAMS SHIP FASTER" as uppercase tracked subtitles.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Crafted */
+<p className="text-sm text-zinc-500">Ship faster with keyboard-first workflows.</p>
+```
+
+### Generic gradient backgrounds (`slop-gradient-backgrounds`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Washed-out multi-stop pastel gradients muddy text contrast and scream default AI template.
+- Use when: Anchor apps on crisp solid neutral surfaces with deliberate hierarchy.
+- Prompt: Replace generic multi-stop pastel/mesh backgrounds with solid neutral surfaces (#FAFAFA light / #0B0B0D dark).
+- Do: Use elevation, contrast, and whitespace to separate layers.
+- Avoid: Do not flood every hero and card background with pink-blue-peach wash.
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Crisp neutral base */
+background-color: var(--bg);
+```
+
+### Periods in titles (`slop-periods-in-titles`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Choppy slogan titles like "Plans first. Acts second." overuse periods as synthetic punch.
+- Use when: Write natural, scannable headings without trailing periods.
+- Prompt: Remove trailing and mid-title punch periods from headings, nav labels, and card titles.
+- Do: Keep headings natural, clear, and direct without period cadence gimmicks.
+- Avoid: Do not title cards "Fast. Smart. Effortless."
+- Source: @charles.unemployed (20 AI Design Slop Indicators) — https://www.tiktok.com/@charles.unemployed/video/7703999846109318408
+```css
+/* Crafted */
+<h2>Plan before execution</h2>
+```
+
+### Purple-to-cyan SaaS glow cliché (`slop-purple-cyan-glow`)
+- Render: css | Origin: curated | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Dark indigo surfaces lit with purple-to-cyan neon buttons are the single most overused AI default.
+- Use when: Pick a restrained, high-contrast palette anchored to the actual product brand.
+- Prompt: Remove purple-to-cyan neon gradients and glowing buttons. Use one solid high-contrast accent color on crisp neutral surfaces.
+- Do: Use strong ink/surface contrast and restrained accent buttons.
+- Avoid: Do not generate dark indigo + #a855f7 -> #06b6d4 hero themes unprompted.
+```css
+/* Crafted solid button */
+.btn-primary { background: #111113; color: #fff; }
+```
+
+### 3-column icon-box feature grid (`slop-three-column-icon-grid`)
+- Render: css | Origin: curated | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Three identical tinted icon squares above generic two-line blurbs create forgettable sameness.
+- Use when: Show actual product value using crisp asymmetric rows or focused previews.
+- Prompt: Avoid boilerplate 3-column icon-square feature grids. Present capabilities with concise inline lists, clear metrics, or interactive previews.
+- Do: Vary layout rhythm based on the real importance of each feature.
+- Avoid: Do not give every feature an identical colored icon square + buzzword blurb.
+```css
+/* Crafted compact list with real detail */
+```
+
+### Low-contrast glassmorphism everywhere (`slop-low-contrast-glassmorphism`)
+- Render: css | Origin: curated | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Translucent frosted panels over busy saturated art drop contrast below readable thresholds.
+- Use when: Reserve backdrop-filter blur strictly for sticky navs and floating bars.
+- Prompt: Replace low-contrast glassmorphic cards with crisp opaque surfaces that maintain >= 4.5:1 text contrast.
+- Do: Limit backdrop blur to navigation overlays above scrolled text.
+- Avoid: Do not stack translucent white cards over loud diagonal photos.
+```css
+/* High-contrast solid card */
+.surface-card { background: var(--surface); box-shadow: var(--shadow-card); }
+```
+
+### Floating ambient orbs & fake metrics (`slop-floating-ambient-orbs`)
+- Render: css | Origin: curated | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Drifting blurred neon circles paired with invented vanity stats ("99.99% AI Synergy") reduce trust.
+- Use when: Display grounded real numbers on calm, distraction-free backgrounds.
+- Prompt: Remove floating blurred background orbs and fake vanity stats. Show only real grounded metrics with clear labels and units.
+- Do: Show source, timeframe, and unit next to every metric.
+- Avoid: Do not decorate dashboards with drifting blurred gradient circles.
+```css
+/* Real metric row */
+<div><span className="tabular-nums font-semibold">142 ms</span> <span className="text-xs text-zinc-500">p95 search latency</span></div>
+```
+
+### Generic AI buzzword copy (`slop-generic-ai-buzzwords`)
+- Render: css | Origin: tiktok | Spec: Anti-pattern · toggle Slop / Crafted
+- Summary: Hollow slogans like "Supercharge your workflow. Less work, more control." say zero concrete facts.
+- Use when: Apply ASD-STE100 Simplified Technical English: short, direct, factual statements.
+- Prompt: Rewrite hollow AI copy ("supercharge", "unlock", "effortless", "less work, more control") into concrete ASD-STE100 Simplified Technical English describing what the tool does.
+- Do: Name the exact input, action, and output in plain words.
+- Avoid: Do not ship "Decide what comes to you" when "Filter alerts by priority" is clearer.
+- Source: @softgirlnocode (ASD-STE100 AI Writing) — https://www.tiktok.com/@softgirlnocode/video/7724854510987873544
+```css
+/* Slop:    "Less work, more control. Supercharge your inbox." */
+/* Crafted: "Sort emails into receipts, failed payments, and drafts." */
+```
