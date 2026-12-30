@@ -527,7 +527,7 @@ function StatusBarBackgroundSyncDemo() {
       {open && (
         <div className="absolute right-2 bottom-7 w-44 p-2 rounded-lg bg-[var(--surface)] shadow-xl ring-1 ring-black/10 dark:ring-white/15 text-[10.5px] space-y-1 demo-fade-in">
           <div className="flex justify-between"><span className="text-[var(--ink)]">Typecheck</span><span className="text-emerald-600 dark:text-emerald-400">OK</span></div>
-          <div className="flex justify-between"><span className="text-[var(--ink)]">Index</span><span className="tabular-nums text-[var(--ink-subtle)]">141 items</span></div>
+          <div className="flex justify-between"><span className="text-[var(--ink)]">Index</span><span className="tabular-nums text-[var(--ink-subtle)]">153 items</span></div>
         </div>
       )}
       <button
@@ -538,6 +538,90 @@ function StatusBarBackgroundSyncDemo() {
         <span className="inline-flex items-center gap-1"><GitBranch className="w-3 h-3" /> main</span>
         <span className="tabular-nums">Synced · 0 errors</span>
       </button>
+    </div>
+  );
+}
+
+function PlatformDialogButtonOrderDemo() {
+  const [os, setOs] = useState<'macos' | 'windows'>('macos');
+  return (
+    <div className="w-56 flex flex-col items-center gap-2.5">
+      <div className="w-full p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] space-y-2.5">
+        <div className="text-[11px] font-semibold text-[var(--ink)]">Export preset?</div>
+        <div className="flex justify-end gap-1.5 text-[10.5px] font-medium">
+          {os === 'macos' ? (
+            <>
+              <span className="px-2.5 py-1 rounded-md bg-[var(--surface-subtle)] text-[var(--ink)]">Cancel</span>
+              <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-white">Save</span>
+            </>
+          ) : (
+            <>
+              <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-white">Save</span>
+              <span className="px-2.5 py-1 rounded-md bg-[var(--surface-subtle)] text-[var(--ink)]">Cancel</span>
+            </>
+          )}
+        </div>
+      </div>
+      <div className="flex gap-1.5 text-[10.5px]">
+        <button
+          type="button"
+          onClick={() => setOs('macos')}
+          className={`px-2.5 py-0.5 rounded-full cursor-pointer ${os === 'macos' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'}`}
+        >
+          macOS (right)
+        </button>
+        <button
+          type="button"
+          onClick={() => setOs('windows')}
+          className={`px-2.5 py-0.5 rounded-full cursor-pointer ${os === 'windows' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'}`}
+        >
+          Windows (left)
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function UnsavedChangesGuardDemo() {
+  const [text, setText] = useState('Draft v1');
+  const [saved, setSaved] = useState('Draft v1');
+  const [prompt, setPrompt] = useState(false);
+  const dirty = text !== saved;
+
+  return (
+    <div className="w-56 p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] space-y-2">
+      <div className="flex items-center justify-between text-[11px]">
+        <span className="font-semibold text-[var(--ink)] inline-flex items-center gap-1.5">
+          Note
+          {dirty && <span className="w-1.5 h-1.5 rounded-full bg-amber-500" title="Unsaved changes" />}
+        </span>
+        <button
+          type="button"
+          onClick={() => (dirty ? setPrompt(true) : setSaved(text))}
+          className="text-[10.5px] text-[var(--accent)] font-medium cursor-pointer"
+        >
+          Close
+        </button>
+      </div>
+      <input
+        type="text"
+        value={text}
+        onChange={(e) => { setText(e.target.value); setPrompt(false); }}
+        className="w-full px-2 py-1 rounded-md bg-[var(--surface-subtle)] text-xs text-[var(--ink)] outline-none"
+      />
+      {prompt && (
+        <div className="flex items-center justify-between pt-1 text-[10px] demo-fade-in">
+          <span className="text-amber-700 dark:text-amber-400 font-medium">Unsaved!</span>
+          <div className="flex gap-1.5">
+            <button type="button" onClick={() => setPrompt(false)} className="px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--ink)] cursor-pointer">
+              Keep
+            </button>
+            <button type="button" onClick={() => { setText(saved); setPrompt(false); }} className="px-1.5 py-0.5 rounded bg-red-600 text-white cursor-pointer">
+              Discard
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -555,4 +639,6 @@ export const DESKTOP_PATTERN_DEMOS = {
   'undo-redo-history-stack': UndoRedoHistoryStackDemo,
   'inactive-window-dimming': InactiveWindowDimmingDemo,
   'status-bar-background-sync': StatusBarBackgroundSyncDemo,
+  'platform-dialog-button-order': PlatformDialogButtonOrderDemo,
+  'unsaved-changes-guard': UnsavedChangesGuardDemo,
 };

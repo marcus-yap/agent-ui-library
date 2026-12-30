@@ -432,6 +432,103 @@ function InlineClickToRenameDemo() {
   );
 }
 
+function CmdEnterTextareaSubmitDemo() {
+  const [val, setVal] = useState('Line 1 — press Enter for newline');
+  const [sent, setSent] = useState(0);
+  const submit = () => {
+    if (!val.trim()) return;
+    setSent((s) => s + 1);
+  };
+  return (
+    <div className="w-56 flex flex-col gap-1.5">
+      <textarea
+        rows={2}
+        value={val}
+        onChange={(e) => setVal(e.target.value)}
+        onKeyDown={(e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+            e.preventDefault();
+            submit();
+          }
+        }}
+        className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs text-[var(--ink)] resize-none outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+      />
+      <div className="flex items-center justify-between">
+        <span className="text-[10px] text-[var(--ink-subtle)] tabular-nums">
+          {sent > 0 ? `Sent ${sent}×` : '⌘/Ctrl+Enter submits'}
+        </span>
+        <button
+          type="button"
+          onClick={submit}
+          className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-white text-[10.5px] font-medium cursor-pointer"
+        >
+          Send <kbd className="font-mono opacity-80 ml-0.5">⌘↵</kbd>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function Mobile16pxNoZoomInputDemo() {
+  const [safe, setSafe] = useState(true);
+  return (
+    <div className="w-56 flex flex-col items-center gap-2.5">
+      <input
+        type="text"
+        defaultValue="hello@domain.com"
+        spellCheck={false}
+        style={{ fontSize: safe ? 16 : 12 }}
+        className="w-full px-3 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink)] outline-none focus:shadow-[0_0_0_2px_var(--accent)] transition-all"
+      />
+      <button
+        type="button"
+        onClick={() => setSafe((s) => !s)}
+        className="px-3 py-1 rounded-full text-[11px] font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--accent)] cursor-pointer"
+      >
+        {safe ? '16px (no iOS zoom)' : '12px (triggers zoom!)'}
+      </button>
+    </div>
+  );
+}
+
+function DarkModeElevationLadderDemo() {
+  const [ladder, setLadder] = useState(true);
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      <div
+        className="w-full p-2.5 rounded-xl transition-colors"
+        style={{ backgroundColor: ladder ? '#121212' : '#000000' }}
+      >
+        <div
+          className="p-2 rounded-lg"
+          style={{
+            backgroundColor: ladder ? '#1E1E1E' : '#000000',
+            boxShadow: ladder ? '0 0 0 1px rgba(255,255,255,0.08)' : '0 0 0 1px rgba(255,255,255,0.02)',
+          }}
+        >
+          <div
+            className="px-2 py-1.5 rounded-md text-[10.5px] font-medium"
+            style={{
+              backgroundColor: ladder ? '#2D2D2D' : '#000000',
+              color: ladder ? '#E4E4E7' : '#FFFFFF',
+              boxShadow: ladder ? '0 0 0 1px rgba(255,255,255,0.12)' : 'none',
+            }}
+          >
+            Elevated popover (#2D2D2D)
+          </div>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => setLadder((l) => !l)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {ladder ? 'Compare flat #000000' : 'Show luminance ladder'}
+      </button>
+    </div>
+  );
+}
+
 export const TYPOGRAPHY_FORMS_DEMOS = {
   'tabular-numbers': TabularNumbersDemo,
   'balanced-headlines': BalancedHeadlinesDemo,
@@ -445,4 +542,7 @@ export const TYPOGRAPHY_FORMS_DEMOS = {
   'auto-growing-textarea': AutoGrowingTextareaDemo,
   'pretty-wrap-and-ste-copy': PrettyWrapAndSteCopyDemo,
   'inline-click-to-rename': InlineClickToRenameDemo,
+  'cmd-enter-textarea-submit': CmdEnterTextareaSubmitDemo,
+  'mobile-16px-no-zoom-input': Mobile16pxNoZoomInputDemo,
+  'dark-mode-elevation-ladder': DarkModeElevationLadderDemo,
 };

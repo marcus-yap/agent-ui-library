@@ -152,9 +152,9 @@ export const ECOSYSTEM_RESOURCES: EcosystemResource[] = [
     name: 'agent-ui-library (this repo)',
     category: 'agent-skills',
     platforms: ['web', 'mobile', 'desktop'],
-    summary: '141 live CSS/canvas demos, 21 copyable prompts, 27 anti-slop comparisons, and 5 SKILL.md packs.',
+    summary: '153 live CSS/canvas demos, 8 interactive Foundations & HIG chapters, 24 prompts, and 6 SKILL.md packs.',
     bestFor: 'Cross-agent frontend craft reference usable by Claude Code, Cursor, Codex, Antigravity, and Copilot.',
-    agentUsage: 'Reference `AGENTS.md`, `llms.txt`, `catalog.json`, `prompts.json`, or load files under `skills/`.',
+    agentUsage: 'Reference `AGENTS.md`, `llms.txt`, `catalog.json`, `foundations.json`, `prompts.json`, or load files under `skills/`.',
     installOrRef: 'https://github.com/marcus-yap/agent-ui-library',
     url: 'https://github.com/marcus-yap/agent-ui-library',
     pricing: 'Free',
@@ -225,6 +225,19 @@ export const ECOSYSTEM_RESOURCES: EcosystemResource[] = [
     pricing: 'Free',
     tags: ['skill', 'ui-ux', 'claude', 'design-system'],
   },
+  {
+    id: 'vercel-web-interface-guidelines',
+    name: 'Vercel Web Interface Guidelines',
+    category: 'agent-skills',
+    platforms: ['web', 'desktop'],
+    summary: 'Open-source checklist and agent skill covering forms, hit areas, links, URL state, and crisp web interactions.',
+    bestFor: 'Auditing production web apps before shipping to eliminate subtle UX friction.',
+    agentUsage: 'Load directly in code reviews or pair with our `vercel-web-interface-audit` prompt.',
+    installOrRef: 'https://github.com/vercel-labs/web-interface-guidelines',
+    url: 'https://github.com/vercel-labs/web-interface-guidelines',
+    pricing: 'Free',
+    tags: ['vercel', 'skill', 'guidelines', 'audit', 'forms'],
+  },
 
   // --- Motion & Craft Guides (5) ---
   {
@@ -291,6 +304,19 @@ export const ECOSYSTEM_RESOURCES: EcosystemResource[] = [
     url: 'https://lawsofux.com/',
     pricing: 'Free',
     tags: ['psychology', 'ergonomics', 'ux', 'reference'],
+  },
+  {
+    id: 'oklch-color-picker',
+    name: 'OKLCH Color Picker & Converter',
+    category: 'motion-guides',
+    platforms: ['web', 'mobile', 'desktop'],
+    summary: 'Interactive perceptually uniform color space tool by Evil Martians for crafting balanced light/dark ramps.',
+    bestFor: 'Building accessible semantic badges, hover states, and uniform dark-mode contrast ladders.',
+    agentUsage: 'Author palette CSS variables in `oklch(L% C H)` so equal lightness guarantees consistent legibility.',
+    installOrRef: 'https://oklch.com',
+    url: 'https://oklch.com/',
+    pricing: 'Free',
+    tags: ['color', 'oklch', 'contrast', 'tokens', 'dark-mode'],
   },
 
   // --- Mobile & Desktop Platform HIGs (3) ---

@@ -305,4 +305,81 @@ el.style.height = Math.min(el.scrollHeight, 140) + 'px';`,
 }}`,
     tags: ['forms', 'inline', 'rename', 'notion', 'linear'],
   },
+  {
+    id: 'cmd-enter-textarea-submit',
+    title: '⌘/Ctrl+Enter textarea submit',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Lets Enter insert normal newlines inside textareas while ⌘/Ctrl+Enter submits cleanly with a subtle keycap hint.',
+    whenToUse: 'Comment boxes, issue descriptions, feedback forms, and multi-line prompt composers.',
+    prompt: 'In multi-line <textarea> fields, keep Enter for newlines and bind (e.metaKey || e.ctrlKey) && e.key === "Enter" to submit the form, showing a matching ⌘↵ or Ctrl+↵ hint beside the button.',
+    timingSpec: '0ms shortcut commit',
+    interactionHint: 'Type & press ⌘/Ctrl+Enter',
+    dos: [
+      'Show platform-aware hint text (⌘↵ on Mac, Ctrl+↵ on Windows/Linux).',
+      'Skip submission if the textarea is empty or already submitting.',
+    ],
+    donts: [
+      'Do not hijack plain Enter inside long-form description boxes.',
+      'Do not hide the visible Submit button for mouse or mobile users.',
+    ],
+    codeSnippet: `onKeyDown={(e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    submit();
+  }
+}}`,
+    tags: ['forms', 'keyboard', 'textarea', 'vercel', 'desktop'],
+  },
+  {
+    id: 'mobile-16px-no-zoom-input',
+    title: '16px mobile input (no iOS zoom)',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Keeps mobile form inputs at 16px minimum so iOS Safari never auto-zooms the viewport on focus.',
+    whenToUse: 'Every mobile web input, search field, login screen, and checkout form.',
+    prompt: 'Set font-size to at least 16px (text-base sm:text-sm) on mobile <input>, <select>, and <textarea> elements to prevent iOS Safari focus zoom without disabling pinch-to-zoom.',
+    timingSpec: '16px floor on mobile (<640px)',
+    interactionHint: 'Toggle 12px vs 16px',
+    dos: [
+      'Use text-base md:text-sm in Tailwind when desktop density needs 14px.',
+      'Keep user-scalable enabled in viewport meta.',
+    ],
+    donts: [
+      'Never add maximum-scale=1 or user-scalable=no to suppress zoom.',
+      'Do not ship 12px–13px mobile login inputs.',
+    ],
+    codeSnippet: `<input className="text-[16px] sm:text-sm" type="email" spellCheck={false} />`,
+    tags: ['forms', 'mobile', 'ios', 'safari', 'vercel', 'a11y'],
+  },
+  {
+    id: 'dark-mode-elevation-ladder',
+    title: 'Dark mode luminance ladder',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Signals depth in dark UI by stepping higher surfaces lighter (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings.',
+    whenToUse: 'Dark themes, dashboards, modals, command palettes, and developer tools.',
+    prompt: 'Build dark-mode elevation by stepping surface lightness upward (Level 0 #121212, Level 1 #1E1E1E, Level 2 #2D2D2D, Level 3 #383838) with rgba(255,255,255,0.08-0.12) borders and #E4E4E7 body text.',
+    timingSpec: '4 stepped luminance tiers',
+    interactionHint: 'Toggle Flat #000 vs Ladder',
+    dos: [
+      'Lighten surfaces on hover in dark mode instead of darkening.',
+      'Keep body text around 87% brightness (#E4E4E7) to prevent halation.',
+    ],
+    donts: [
+      'Do not rely on black drop-shadows against pure #000000 canvases.',
+      'Do not ship glaring #FFFFFF paragraphs across dark gray walls.',
+    ],
+    codeSnippet: `:root.dark {
+  --lvl-0: #121212;
+  --lvl-1: #1e1e1e;
+  --lvl-2: #2d2d2d;
+  --lvl-3: #383838;
+  --border: rgba(255, 255, 255, 0.1);
+}`,
+    tags: ['dark-mode', 'oklch', 'surface', 'elevation', 'contrast'],
+  },
 ];

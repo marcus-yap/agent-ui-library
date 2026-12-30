@@ -6,6 +6,7 @@ Read [AGENTS.md](AGENTS.md) first for repository routing, timing defaults, and v
 
 Load only the skill that matches your task:
 
+- **Design Foundations, HIGs (Apple/M3/Fluent), Vercel Guidelines, OKLCH & WCAG 2.2 AA:** [skills/ui-design-foundations/SKILL.md](skills/ui-design-foundations/SKILL.md)
 - **Web motion & micro-interactions:** [skills/ui-craft-motion/SKILL.md](skills/ui-craft-motion/SKILL.md)
 - **Mobile (iOS/Android) & Desktop (macOS/Windows) craft:** [skills/ui-mobile-desktop/SKILL.md](skills/ui-mobile-desktop/SKILL.md)
 - **Product polish & UX engineering:** [skills/ui-product-polish/SKILL.md](skills/ui-product-polish/SKILL.md)
@@ -14,9 +15,9 @@ Load only the skill that matches your task:
 
 ## Machine-Readable Files
 
-- [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [catalog.json](catalog.json) · [prompts.json](prompts.json) · [ecosystem.json](ecosystem.json) · [ECOSYSTEM.md](ECOSYSTEM.md)
+- [llms.txt](llms.txt) · [llms-full.txt](llms-full.txt) · [catalog.json](catalog.json) · [foundations.json](foundations.json) · [prompts.json](prompts.json) · [ecosystem.json](ecosystem.json) · [ECOSYSTEM.md](ECOSYSTEM.md)
 
 ## Editing Rule
 
-After adding or updating patterns, prompts, or ecosystem entries, run:
+After adding or updating patterns, foundations, prompts, or ecosystem entries, run:
 `npm run generate:docs && npm run check`

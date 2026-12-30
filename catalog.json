@@ -1,10 +1,10 @@
 {
   "name": "agent-ui-library",
-  "version": "2.0.0",
-  "description": "Cross-platform interactive UI craft, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.",
+  "version": "3.0.0",
+  "description": "Cross-platform interactive UI craft, Foundations & HIGs, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.",
   "homepage": "https://marcus-yap.github.io/agent-ui-library/",
   "repository": "https://github.com/marcus-yap/agent-ui-library",
-  "totalPatterns": 141,
+  "totalPatterns": 153,
   "categories": [
     {
       "id": "micro-interactions",
@@ -942,6 +942,100 @@
         "Raycast"
       ],
       "verbosePrompt": "Implement \"Hold-to-confirm action\" (hold-to-confirm) for web/mobile/desktop:\n- Behavior: A destructive button requires a deliberate 1.2-second press with a live fill bar before firing.\n- Use case: High-stakes actions like clearing logs, deleting a project, or triggering a reset.\n- Timing/Spec: 1200ms linear hold · 180ms cancel rollback\n- Exact instruction: Implement a hold-to-confirm destructive button: fill a progress background from 0% to 100% over 1200ms while pressed, cancel if released early, and confirm at 100%.\n- Must do: Provide immediate feedback and clear label (\"Hold to delete\"). Cancel cleanly on pointerleave or pointercancel.\n- Avoid: Do not replace confirmation dialogs for irreversible account deletion without keyboard fallback. Do not leave hold durations longer than 2 seconds.\n- Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`."
+    },
+    {
+      "id": "never-scale-from-zero",
+      "title": "Never scale from 0",
+      "category": "micro-interactions",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Starts popover and modal entrances at scale(0.93–0.95) with opacity fade instead of popping cartoonishly from scale(0).",
+      "whenToUse": "Dropdowns, popovers, tooltips, dialog cards, and command palettes.",
+      "prompt": "Never animate entrances from scale(0). Start at scale(0.94) opacity(0) and settle at scale(1) opacity(1) over 180ms ease-out so surfaces feel grounded.",
+      "timingSpec": "180ms · ease-out (0.94 → 1)",
+      "interactionHint": "Toggle open to compare",
+      "dos": [
+        "Start scale between 0.92 and 0.96 paired with opacity 0.",
+        "Use transform-origin aligned to the trigger button."
+      ],
+      "donts": [
+        "Do not animate popovers from scale(0); they look inflatable and slow.",
+        "Do not add rubbery overshoot to dense utility menus."
+      ],
+      "codeSnippet": ".popover {\n  opacity: 0; transform: scale(0.94);\n  transition: opacity 160ms ease-out, transform 180ms ease-out;\n}\n.popover[data-open=\"true\"] { opacity: 1; transform: scale(1); }",
+      "tags": [
+        "motion",
+        "emil-kowalski",
+        "popover",
+        "scale",
+        "ease-out"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "landing-page",
+        "desktop-tool"
+      ],
+      "whyItWorks": "Real objects keep volume and emerge subtly rather than expanding from an invisible point. Starting popovers at 0.93–0.95 with opacity matches natural visual inertia and reads crisper at 60fps.",
+      "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
+      "accessibilityNotes": "Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.",
+      "realWorldExamples": [
+        "Emil Kowalski / animations.dev",
+        "Radix UI / Base UI",
+        "Linear"
+      ],
+      "verbosePrompt": "Implement \"Never scale from 0\" (never-scale-from-zero) for web/mobile/desktop:\n- Behavior: Starts popover and modal entrances at scale(0.93–0.95) with opacity fade instead of popping cartoonishly from scale(0).\n- Use case: Dropdowns, popovers, tooltips, dialog cards, and command palettes.\n- Timing/Spec: 180ms · ease-out (0.94 → 1)\n- Exact instruction: Never animate entrances from scale(0). Start at scale(0.94) opacity(0) and settle at scale(1) opacity(1) over 180ms ease-out so surfaces feel grounded.\n- Must do: Start scale between 0.92 and 0.96 paired with opacity 0. Use transform-origin aligned to the trigger button.\n- Avoid: Do not animate popovers from scale(0); they look inflatable and slow. Do not add rubbery overshoot to dense utility menus.\n- Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`."
+    },
+    {
+      "id": "loading-button-width-lock",
+      "title": "Loading button width lock",
+      "category": "micro-interactions",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Overlays a spinner inside a CSS grid stack so the button keeps its exact width and never shifts sibling controls.",
+      "whenToUse": "Save buttons, checkout CTAs, invite forms, and toolbar actions.",
+      "prompt": "Prevent loading buttons from resizing: stack label and spinner in the same CSS grid cell (grid-area: 1 / 1), hide the label with opacity-0 while busy, and preserve exact button width.",
+      "timingSpec": "0px width jump · 140ms fade",
+      "interactionHint": "Click Save to compare",
+      "dos": [
+        "Keep aria-busy=\"true\" and disable duplicate submits while loading.",
+        "Center the spinner inside the preserved label footprint."
+      ],
+      "donts": [
+        "Do not swap \"Save changes\" for \"…\" and yank sibling Cancel buttons sideways.",
+        "Do not rely solely on removing text content during loading."
+      ],
+      "codeSnippet": "<button className=\"inline-grid place-items-center\" aria-busy={loading}>\n  <span className={`col-start-1 row-start-1 ${loading ? 'opacity-0' : ''}`}>Save changes</span>\n  {loading && <Spinner className=\"col-start-1 row-start-1\" />}\n</button>",
+      "tags": [
+        "button",
+        "loading",
+        "cls",
+        "vercel",
+        "layout-shift"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "mobile"
+      ],
+      "useCases": [
+        "forms-checkout",
+        "saas-dashboard",
+        "ai-app"
+      ],
+      "whyItWorks": "Stacking the label and spinner in the same CSS grid cell keeps the hit box width identical during async submits, eliminating distracting sibling shifts and accidental mis-clicks.",
+      "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
+      "accessibilityNotes": "Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.",
+      "realWorldExamples": [
+        "Stripe Checkout",
+        "Vercel Dashboard",
+        "GitHub"
+      ],
+      "verbosePrompt": "Implement \"Loading button width lock\" (loading-button-width-lock) for web/desktop/mobile:\n- Behavior: Overlays a spinner inside a CSS grid stack so the button keeps its exact width and never shifts sibling controls.\n- Use case: Save buttons, checkout CTAs, invite forms, and toolbar actions.\n- Timing/Spec: 0px width jump · 140ms fade\n- Exact instruction: Prevent loading buttons from resizing: stack label and spinner in the same CSS grid cell (grid-area: 1 / 1), hide the label with opacity-0 while busy, and preserve exact button width.\n- Must do: Keep aria-busy=\"true\" and disable duplicate submits while loading. Center the spinner inside the preserved label footprint.\n- Avoid: Do not swap \"Save changes\" for \"…\" and yank sibling Cancel buttons sideways. Do not rely solely on removing text content during loading.\n- Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`."
     },
     {
       "id": "arc-paths",
@@ -3906,6 +4000,146 @@
       "verbosePrompt": "Implement \"Scroll-shadow sticky header\" (scroll-shadow-sticky-header) for web/desktop:\n- Behavior: Sticky table headers stay seamless at rest and fade in a subtle bottom line once rows scroll beneath.\n- Use case: Scrollable tables, sidebars, drawers, and modal bodies.\n- Timing/Spec: 160ms opacity transition\n- Exact instruction: Show a subtle bottom divider/shadow on sticky headers only when scrollTop > 0 so resting panels stay clean without extra borders.\n- Must do: Start with zero border at scrollTop === 0. Keep shadow very light so it implies depth without visual weight.\n- Avoid: Do not stack heavy 2px black dividers above scrollable lists. Do not forget an opaque background on sticky headers.\n- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast."
     },
     {
+      "id": "instant-subsequent-tooltips",
+      "title": "Instant subsequent tooltips",
+      "category": "navigation-ergonomics",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Delays the first tooltip to prevent noise, then shows neighboring tooltips at 0ms while the user scans a toolbar.",
+      "whenToUse": "Icon toolbars, formatting bars, side rails, and dense action strips.",
+      "prompt": "Implement grouped tooltip warmup: apply a 450ms delay on the first tooltip hover, keep a warm window for ~500ms after leaving, and show subsequent sibling tooltips at 0ms.",
+      "timingSpec": "First: 450ms delay · Subsequent: 0ms",
+      "interactionHint": "Hover icons across bar",
+      "dos": [
+        "Share a group-level warm boolean across adjacent buttons.",
+        "Reset to the initial delay after the pointer leaves the toolbar for ~500ms."
+      ],
+      "donts": [
+        "Do not make users wait 450ms on every single icon when scanning left to right.",
+        "Do not flash tooltips immediately when a cursor briefly crosses the page."
+      ],
+      "codeSnippet": "const delay = groupWarm ? 0 : 450;\n// Keep groupWarm=true for 500ms after pointerleave so adjacent hovers feel instant",
+      "tags": [
+        "tooltip",
+        "emil-kowalski",
+        "toolbar",
+        "latency",
+        "desktop"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "desktop-tool",
+        "saas-dashboard"
+      ],
+      "whyItWorks": "A single warmup delay prevents accidental flashes while moving across the screen, and instant 0ms swaps across siblings let users scan unfamiliar icon toolbars rapidly.",
+      "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
+      "accessibilityNotes": "Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.",
+      "realWorldExamples": [
+        "Linear",
+        "Figma",
+        "Radix TooltipProvider",
+        "GitHub"
+      ],
+      "verbosePrompt": "Implement \"Instant subsequent tooltips\" (instant-subsequent-tooltips) for web/desktop:\n- Behavior: Delays the first tooltip to prevent noise, then shows neighboring tooltips at 0ms while the user scans a toolbar.\n- Use case: Icon toolbars, formatting bars, side rails, and dense action strips.\n- Timing/Spec: First: 450ms delay · Subsequent: 0ms\n- Exact instruction: Implement grouped tooltip warmup: apply a 450ms delay on the first tooltip hover, keep a warm window for ~500ms after leaving, and show subsequent sibling tooltips at 0ms.\n- Must do: Share a group-level warm boolean across adjacent buttons. Reset to the initial delay after the pointer leaves the toolbar for ~500ms.\n- Avoid: Do not make users wait 450ms on every single icon when scanning left to right. Do not flash tooltips immediately when a cursor briefly crosses the page.\n- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast."
+    },
+    {
+      "id": "checkbox-no-dead-zone",
+      "title": "Zero checkbox/label dead zone",
+      "category": "navigation-ergonomics",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Wraps checkbox and label inside one padded clickable surface so tapping the gap between them still toggles the box.",
+      "whenToUse": "Settings rows, consent checkboxes, filter lists, and radio options.",
+      "prompt": "Eliminate dead zones between checkboxes and their text labels by wrapping both inside a single <label> row with gap and full-row padding.",
+      "timingSpec": "Continuous hit region · WCAG 2.5.8",
+      "interactionHint": "Click gap between box & text",
+      "dos": [
+        "Apply cursor: pointer and padding to the outer <label>, not only the text span.",
+        "Keep vertical row height >= 36px on desktop and >= 44px on touch."
+      ],
+      "donts": [
+        "Do not put margin-right on <input> outside a clickable label container.",
+        "Do not force users to click the exact 14×14px checkbox square."
+      ],
+      "codeSnippet": "<label className=\"flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer\">\n  <input type=\"checkbox\" />\n  <span>Enable alerts</span>\n</label>",
+      "tags": [
+        "checkbox",
+        "forms",
+        "vercel",
+        "a11y",
+        "hit-area"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "forms-checkout",
+        "saas-dashboard",
+        "design-audit"
+      ],
+      "whyItWorks": "Fitts’s Law applies directly to form labels. Wrapping the checkbox, gap, and text in one <label> surface removes frustrating missed clicks in the margin between box and copy.",
+      "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
+      "accessibilityNotes": "Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.",
+      "realWorldExamples": [
+        "Vercel Web Interface Guidelines",
+        "Stripe Settings",
+        "GOV.UK Design System"
+      ],
+      "verbosePrompt": "Implement \"Zero checkbox/label dead zone\" (checkbox-no-dead-zone) for web/mobile/desktop:\n- Behavior: Wraps checkbox and label inside one padded clickable surface so tapping the gap between them still toggles the box.\n- Use case: Settings rows, consent checkboxes, filter lists, and radio options.\n- Timing/Spec: Continuous hit region · WCAG 2.5.8\n- Exact instruction: Eliminate dead zones between checkboxes and their text labels by wrapping both inside a single <label> row with gap and full-row padding.\n- Must do: Apply cursor: pointer and padding to the outer <label>, not only the text span. Keep vertical row height >= 36px on desktop and >= 44px on touch.\n- Avoid: Do not put margin-right on <input> outside a clickable label container. Do not force users to click the exact 14×14px checkbox square.\n- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast."
+    },
+    {
+      "id": "url-synced-filter-state",
+      "title": "URL-synced filter state",
+      "category": "navigation-ergonomics",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Mirrors active tabs, search queries, and sort options into URL query params so reload and sharing keep the exact view.",
+      "whenToUse": "Directories, dashboards, documentation search, tables, and multi-tab settings.",
+      "prompt": "Store shareable filter, tab, and sort state inside URL search params (URLSearchParams / history.replaceState) so copying the URL or refreshing restores the identical view.",
+      "timingSpec": "0ms replaceState · zero scroll jump",
+      "interactionHint": "Toggle filters & inspect URL",
+      "dos": [
+        "Use replaceState for keystrokes so browser Back does not step through every letter.",
+        "Omit default values to keep shared URLs short and clean."
+      ],
+      "donts": [
+        "Do not keep critical list filters exclusively inside ephemeral React useState.",
+        "Do not push a new history entry on every search character."
+      ],
+      "codeSnippet": "const params = new URLSearchParams(window.location.search);\nif (filter === 'all') params.delete('status');\nelse params.set('status', filter);\nhistory.replaceState(null, '', `?${params.toString()}`);",
+      "tags": [
+        "url",
+        "state",
+        "vercel",
+        "navigation",
+        "sharing"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "ai-app",
+        "desktop-tool"
+      ],
+      "whyItWorks": "Treating the URL as source of truth makes every filtered view bookmarkable, reload-safe, and shareable in Slack or GitHub issues without copying step-by-step instructions.",
+      "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
+      "accessibilityNotes": "Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.",
+      "realWorldExamples": [
+        "GitHub Issues",
+        "Linear Views",
+        "Vercel Logs",
+        "nuqs"
+      ],
+      "verbosePrompt": "Implement \"URL-synced filter state\" (url-synced-filter-state) for web/desktop:\n- Behavior: Mirrors active tabs, search queries, and sort options into URL query params so reload and sharing keep the exact view.\n- Use case: Directories, dashboards, documentation search, tables, and multi-tab settings.\n- Timing/Spec: 0ms replaceState · zero scroll jump\n- Exact instruction: Store shareable filter, tab, and sort state inside URL search params (URLSearchParams / history.replaceState) so copying the URL or refreshing restores the identical view.\n- Must do: Use replaceState for keystrokes so browser Back does not step through every letter. Omit default values to keep shared URLs short and clean.\n- Avoid: Do not keep critical list filters exclusively inside ephemeral React useState. Do not push a new history entry on every search character.\n- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast."
+    },
+    {
       "id": "tabular-numbers",
       "title": "Tabular numbers",
       "category": "typography-forms",
@@ -4511,6 +4745,148 @@
         "Mercury Bank"
       ],
       "verbosePrompt": "Implement \"Inline click-to-rename\" (inline-click-to-rename) for web/mobile/desktop:\n- Behavior: Clicking a document title swaps directly into an identically styled input — Enter saves, Escape reverts.\n- Use case: Projects, documents, folders, playlists, and workspace headers (Notion / Linear style).\n- Timing/Spec: 0ms seamless swap\n- Exact instruction: Implement inline click-to-rename: render heading and input with identical font size/weight/padding so zero layout shift occurs; auto-select text on click, commit on Enter/blur, revert on Escape.\n- Must do: Reject blank whitespace-only names by reverting safely to the prior title. Show a subtle hover background tint so users discover editability.\n- Avoid: Do not shift adjacent icons vertically when switching into edit mode. Do not open a heavy modal dialog just to rename one short title.\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters."
+    },
+    {
+      "id": "cmd-enter-textarea-submit",
+      "title": "⌘/Ctrl+Enter textarea submit",
+      "category": "typography-forms",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Lets Enter insert normal newlines inside textareas while ⌘/Ctrl+Enter submits cleanly with a subtle keycap hint.",
+      "whenToUse": "Comment boxes, issue descriptions, feedback forms, and multi-line prompt composers.",
+      "prompt": "In multi-line <textarea> fields, keep Enter for newlines and bind (e.metaKey || e.ctrlKey) && e.key === \"Enter\" to submit the form, showing a matching ⌘↵ or Ctrl+↵ hint beside the button.",
+      "timingSpec": "0ms shortcut commit",
+      "interactionHint": "Type & press ⌘/Ctrl+Enter",
+      "dos": [
+        "Show platform-aware hint text (⌘↵ on Mac, Ctrl+↵ on Windows/Linux).",
+        "Skip submission if the textarea is empty or already submitting."
+      ],
+      "donts": [
+        "Do not hijack plain Enter inside long-form description boxes.",
+        "Do not hide the visible Submit button for mouse or mobile users."
+      ],
+      "codeSnippet": "onKeyDown={(e) => {\n  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {\n    e.preventDefault();\n    submit();\n  }\n}}",
+      "tags": [
+        "forms",
+        "keyboard",
+        "textarea",
+        "vercel",
+        "desktop"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "forms-checkout",
+        "ai-app",
+        "saas-dashboard"
+      ],
+      "whyItWorks": "Users expect Enter to break lines in multi-line editors. Reserving ⌘/Ctrl+Enter for submit prevents half-written messages while keeping keyboard-only workflows fast.",
+      "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
+      "accessibilityNotes": "Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.",
+      "realWorldExamples": [
+        "GitHub PR comments",
+        "Linear",
+        "Slack composer option",
+        "Notion"
+      ],
+      "verbosePrompt": "Implement \"⌘/Ctrl+Enter textarea submit\" (cmd-enter-textarea-submit) for web/desktop:\n- Behavior: Lets Enter insert normal newlines inside textareas while ⌘/Ctrl+Enter submits cleanly with a subtle keycap hint.\n- Use case: Comment boxes, issue descriptions, feedback forms, and multi-line prompt composers.\n- Timing/Spec: 0ms shortcut commit\n- Exact instruction: In multi-line <textarea> fields, keep Enter for newlines and bind (e.metaKey || e.ctrlKey) && e.key === \"Enter\" to submit the form, showing a matching ⌘↵ or Ctrl+↵ hint beside the button.\n- Must do: Show platform-aware hint text (⌘↵ on Mac, Ctrl+↵ on Windows/Linux). Skip submission if the textarea is empty or already submitting.\n- Avoid: Do not hijack plain Enter inside long-form description boxes. Do not hide the visible Submit button for mouse or mobile users.\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters."
+    },
+    {
+      "id": "mobile-16px-no-zoom-input",
+      "title": "16px mobile input (no iOS zoom)",
+      "category": "typography-forms",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Keeps mobile form inputs at 16px minimum so iOS Safari never auto-zooms the viewport on focus.",
+      "whenToUse": "Every mobile web input, search field, login screen, and checkout form.",
+      "prompt": "Set font-size to at least 16px (text-base sm:text-sm) on mobile <input>, <select>, and <textarea> elements to prevent iOS Safari focus zoom without disabling pinch-to-zoom.",
+      "timingSpec": "16px floor on mobile (<640px)",
+      "interactionHint": "Toggle 12px vs 16px",
+      "dos": [
+        "Use text-base md:text-sm in Tailwind when desktop density needs 14px.",
+        "Keep user-scalable enabled in viewport meta."
+      ],
+      "donts": [
+        "Never add maximum-scale=1 or user-scalable=no to suppress zoom.",
+        "Do not ship 12px–13px mobile login inputs."
+      ],
+      "codeSnippet": "<input className=\"text-[16px] sm:text-sm\" type=\"email\" spellCheck={false} />",
+      "tags": [
+        "forms",
+        "mobile",
+        "ios",
+        "safari",
+        "vercel",
+        "a11y"
+      ],
+      "platforms": [
+        "mobile",
+        "web"
+      ],
+      "useCases": [
+        "mobile-app",
+        "forms-checkout",
+        "design-audit"
+      ],
+      "whyItWorks": "iOS Safari automatically zooms any focused form field below 16px, breaking page framing without resetting cleanly. Using 16px on mobile fixes it while preserving pinch-zoom.",
+      "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
+      "accessibilityNotes": "Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.",
+      "realWorldExamples": [
+        "Vercel Web Interface Guidelines",
+        "Stripe Mobile Checkout",
+        "Apple WebKit"
+      ],
+      "verbosePrompt": "Implement \"16px mobile input (no iOS zoom)\" (mobile-16px-no-zoom-input) for mobile/web:\n- Behavior: Keeps mobile form inputs at 16px minimum so iOS Safari never auto-zooms the viewport on focus.\n- Use case: Every mobile web input, search field, login screen, and checkout form.\n- Timing/Spec: 16px floor on mobile (<640px)\n- Exact instruction: Set font-size to at least 16px (text-base sm:text-sm) on mobile <input>, <select>, and <textarea> elements to prevent iOS Safari focus zoom without disabling pinch-to-zoom.\n- Must do: Use text-base md:text-sm in Tailwind when desktop density needs 14px. Keep user-scalable enabled in viewport meta.\n- Avoid: Never add maximum-scale=1 or user-scalable=no to suppress zoom. Do not ship 12px–13px mobile login inputs.\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters."
+    },
+    {
+      "id": "dark-mode-elevation-ladder",
+      "title": "Dark mode luminance ladder",
+      "category": "typography-forms",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Signals depth in dark UI by stepping higher surfaces lighter (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings.",
+      "whenToUse": "Dark themes, dashboards, modals, command palettes, and developer tools.",
+      "prompt": "Build dark-mode elevation by stepping surface lightness upward (Level 0 #121212, Level 1 #1E1E1E, Level 2 #2D2D2D, Level 3 #383838) with rgba(255,255,255,0.08-0.12) borders and #E4E4E7 body text.",
+      "timingSpec": "4 stepped luminance tiers",
+      "interactionHint": "Toggle Flat #000 vs Ladder",
+      "dos": [
+        "Lighten surfaces on hover in dark mode instead of darkening.",
+        "Keep body text around 87% brightness (#E4E4E7) to prevent halation."
+      ],
+      "donts": [
+        "Do not rely on black drop-shadows against pure #000000 canvases.",
+        "Do not ship glaring #FFFFFF paragraphs across dark gray walls."
+      ],
+      "codeSnippet": ":root.dark {\n  --lvl-0: #121212;\n  --lvl-1: #1e1e1e;\n  --lvl-2: #2d2d2d;\n  --lvl-3: #383838;\n  --border: rgba(255, 255, 255, 0.1);\n}",
+      "tags": [
+        "dark-mode",
+        "oklch",
+        "surface",
+        "elevation",
+        "contrast"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "desktop-tool",
+        "design-audit"
+      ],
+      "whyItWorks": "Drop shadows vanish on black screens. Stepping background luminance lighter by tier (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings restores physical depth effortlessly.",
+      "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
+      "accessibilityNotes": "Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.",
+      "realWorldExamples": [
+        "Material Dark Theme",
+        "Linear",
+        "Vercel",
+        "Raycast"
+      ],
+      "verbosePrompt": "Implement \"Dark mode luminance ladder\" (dark-mode-elevation-ladder) for web/mobile/desktop:\n- Behavior: Signals depth in dark UI by stepping higher surfaces lighter (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings.\n- Use case: Dark themes, dashboards, modals, command palettes, and developer tools.\n- Timing/Spec: 4 stepped luminance tiers\n- Exact instruction: Build dark-mode elevation by stepping surface lightness upward (Level 0 #121212, Level 1 #1E1E1E, Level 2 #2D2D2D, Level 3 #383838) with rgba(255,255,255,0.08-0.12) borders and #E4E4E7 body text.\n- Must do: Lighten surfaces on hover in dark mode instead of darkening. Keep body text around 87% brightness (#E4E4E7) to prevent halation.\n- Avoid: Do not rely on black drop-shadows against pure #000000 canvases. Do not ship glaring #FFFFFF paragraphs across dark gray walls.\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters."
     },
     {
       "id": "ios-rubber-band-overscroll",
@@ -5148,6 +5524,100 @@
       "verbosePrompt": "Implement \"Snackbar vs. top banner\" (mobile-snackbar-vs-banner) for mobile:\n- Behavior: Places reversible action feedback in a bottom snackbar while reserving top banners for incoming alerts.\n- Use case: Mobile notifications where users need to act with their thumb or glance while reading.\n- Timing/Spec: Enter: 220ms ease-out · Exit: 130ms ease-in\n- Exact instruction: Use bottom snackbars (above the tab bar and safe area) for action confirmations with Undo/Retry, and top banners (clearing the status bar) only for incoming system/chat alerts.\n- Must do: Keep snackbar copy to 1 concise line plus optional 1-word action. Offset bottom snackbars cleanly above floating tab bars.\n- Avoid: Do not cover the primary bottom action button permanently. Do not put a 3-sentence essay inside a mobile toast.\n- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets."
     },
     {
+      "id": "liquid-glass-control-layer",
+      "title": "Apple Liquid Glass control layer",
+      "category": "mobile-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Places frosted Liquid Glass strictly on floating navigation chrome above solid content cards, with a Reduce Transparency toggle.",
+      "whenToUse": "iOS 26-inspired floating tab bars, toolbars, search islands, and sheet headers.",
+      "prompt": "Apply translucent backdrop-blur glass strictly to floating navigation controls (tab bar, toolbar, search pill). Keep scrolling content cards solid and honor prefers-reduced-transparency with opaque fills.",
+      "timingSpec": "backdrop-filter: blur(20px) + opaque fallback",
+      "interactionHint": "Toggle Reduce Transparency",
+      "dos": [
+        "Use crisp translucent rim lighting on top of the blur layer.",
+        "Fall back to solid opaque surfaces when Reduce Transparency is active."
+      ],
+      "donts": [
+        "Do not turn every content list row into translucent frosted glass.",
+        "Do not stack glass pills over glass drawers over glass cards."
+      ],
+      "codeSnippet": ".nav-glass { backdrop-filter: blur(20px); background: rgba(255,255,255,0.68); }\n@media (prefers-reduced-transparency: reduce) {\n  .nav-glass { backdrop-filter: none; background: #ffffff; }\n}",
+      "tags": [
+        "ios",
+        "apple",
+        "hig",
+        "liquid-glass",
+        "mobile"
+      ],
+      "platforms": [
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "mobile-app",
+        "landing-page",
+        "desktop-tool"
+      ],
+      "whyItWorks": "Confining translucent glass to floating navigation chrome preserves instant contrast on content cards below while honoring Reduce Transparency preferences for low-vision legibility.",
+      "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
+      "accessibilityNotes": "Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.",
+      "realWorldExamples": [
+        "Apple iOS 26 HIG",
+        "Apple macOS Tahoe",
+        "Apple Music floating tab bar"
+      ],
+      "verbosePrompt": "Implement \"Apple Liquid Glass control layer\" (liquid-glass-control-layer) for mobile/desktop:\n- Behavior: Places frosted Liquid Glass strictly on floating navigation chrome above solid content cards, with a Reduce Transparency toggle.\n- Use case: iOS 26-inspired floating tab bars, toolbars, search islands, and sheet headers.\n- Timing/Spec: backdrop-filter: blur(20px) + opaque fallback\n- Exact instruction: Apply translucent backdrop-blur glass strictly to floating navigation controls (tab bar, toolbar, search pill). Keep scrolling content cards solid and honor prefers-reduced-transparency with opaque fills.\n- Must do: Use crisp translucent rim lighting on top of the blur layer. Fall back to solid opaque surfaces when Reduce Transparency is active.\n- Avoid: Do not turn every content list row into translucent frosted glass. Do not stack glass pills over glass drawers over glass cards.\n- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets."
+    },
+    {
+      "id": "adaptive-nav-breakpoints",
+      "title": "M3 adaptive navigation scaffold",
+      "category": "mobile-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Switches navigation chrome smoothly across Material 3 Window Size Classes: Bottom bar (<600dp), Rail (600–839dp), and Drawer (≥840dp).",
+      "whenToUse": "Responsive web apps, Flutter/Compose builds, tablets, and foldables.",
+      "prompt": "Adapt app navigation using Material 3 Window Size Classes: Compact (<600dp) bottom navigation bar, Medium (600–839dp) slim navigation rail, Expanded (>=840dp) permanent side drawer.",
+      "timingSpec": "600dp & 840dp breakpoints",
+      "interactionHint": "Click Compact / Medium / Expanded",
+      "dos": [
+        "Preserve the active route and scroll position when crossing breakpoints.",
+        "Keep top-level destinations consistent (3–5 core routes)."
+      ],
+      "donts": [
+        "Do not stretch a 4-icon bottom bar across a 1440px desktop monitor.",
+        "Do not squeeze a fixed 240px sidebar onto a 390px phone."
+      ],
+      "codeSnippet": "/* Compact: bottom bar | Medium (600px): rail | Expanded (840px): drawer */",
+      "tags": [
+        "android",
+        "material",
+        "m3",
+        "responsive",
+        "mobile",
+        "navigation"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "mobile-app",
+        "saas-dashboard",
+        "desktop-tool"
+      ],
+      "whyItWorks": "Material 3 Window Size Classes put primary navigation inside the thumb arc on phones, shift to a space-saving rail on tablets, and expand to a persistent drawer on desktops.",
+      "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
+      "accessibilityNotes": "Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.",
+      "realWorldExamples": [
+        "Google Material Design 3",
+        "Gmail Web/Android",
+        "Google Drive"
+      ],
+      "verbosePrompt": "Implement \"M3 adaptive navigation scaffold\" (adaptive-nav-breakpoints) for web/mobile/desktop:\n- Behavior: Switches navigation chrome smoothly across Material 3 Window Size Classes: Bottom bar (<600dp), Rail (600–839dp), and Drawer (≥840dp).\n- Use case: Responsive web apps, Flutter/Compose builds, tablets, and foldables.\n- Timing/Spec: 600dp & 840dp breakpoints\n- Exact instruction: Adapt app navigation using Material 3 Window Size Classes: Compact (<600dp) bottom navigation bar, Medium (600–839dp) slim navigation rail, Expanded (>=840dp) permanent side drawer.\n- Must do: Preserve the active route and scroll position when crossing breakpoints. Keep top-level destinations consistent (3–5 core routes).\n- Avoid: Do not stretch a 4-icon bottom bar across a 1440px desktop monitor. Do not squeeze a fixed 240px sidebar onto a 390px phone.\n- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets."
+    },
+    {
       "id": "resizable-split-pane",
       "title": "Resizable split pane",
       "category": "desktop-patterns",
@@ -5718,6 +6188,99 @@
         "Arc"
       ],
       "verbosePrompt": "Implement \"Quiet status bar progress\" (status-bar-background-sync) for desktop/web:\n- Behavior: A slim 24px footer bar shows live sync, branch, and background tasks without interrupting active work.\n- Use case: Desktop IDEs (VS Code), local-first apps, sync clients, and design suites.\n- Timing/Spec: 24px fixed chrome · 150ms popover\n- Exact instruction: Place non-blocking background activity inside a compact 24px bottom status bar with subtle spinner + tabular count, opening an activity popover on click.\n- Must do: Keep status bar copy short and scannable with tabular numerals. Reserve modal progress bars exclusively for blocking foreground steps.\n- Avoid: Do not pop annoying toast banners every time background sync runs. Do not cram multi-line logs directly into the status bar.\n- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility."
+    },
+    {
+      "id": "platform-dialog-button-order",
+      "title": "macOS vs. Windows dialog buttons",
+      "category": "desktop-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Matches native muscle memory by placing primary commit on the far right for macOS ([Cancel] [Save]) and left for Windows ([Save] [Cancel]).",
+      "whenToUse": "Electron/Tauri desktop apps, native cross-platform modals, and OS-aware web tools.",
+      "prompt": "Order dialog action buttons to match platform conventions: on macOS place [Cancel] left and [Primary] far right; on Windows/Fluent 2 place [Primary] left and [Cancel] right. Keep only 1 filled primary CTA.",
+      "timingSpec": "OS-aware button layout",
+      "interactionHint": "Toggle macOS / Windows",
+      "dos": [
+        "Detect OS cleanly when rendering Electron/Tauri native-style modals.",
+        "Show matching keyboard shortcut glyphs (⌘S vs Ctrl+S)."
+      ],
+      "donts": [
+        "Do not put two competing filled primary buttons side-by-side.",
+        "Do not swap Cancel and Delete without unmistakable color contrast."
+      ],
+      "codeSnippet": "// macOS: [Cancel] [Save]  |  Windows (Fluent 2): [Save] [Cancel]",
+      "tags": [
+        "desktop",
+        "macos",
+        "windows",
+        "fluent",
+        "hig",
+        "dialogs"
+      ],
+      "platforms": [
+        "desktop"
+      ],
+      "useCases": [
+        "desktop-tool",
+        "forms-checkout"
+      ],
+      "whyItWorks": "Respecting OS-native button muscle memory ([Cancel] [Save] on macOS vs [Save] [Cancel] on Windows) prevents accidental cancellations and makes cross-platform apps feel handcrafted.",
+      "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
+      "accessibilityNotes": "Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.",
+      "realWorldExamples": [
+        "Apple macOS HIG",
+        "Microsoft Fluent 2",
+        "VS Code",
+        "Figma Desktop"
+      ],
+      "verbosePrompt": "Implement \"macOS vs. Windows dialog buttons\" (platform-dialog-button-order) for desktop:\n- Behavior: Matches native muscle memory by placing primary commit on the far right for macOS ([Cancel] [Save]) and left for Windows ([Save] [Cancel]).\n- Use case: Electron/Tauri desktop apps, native cross-platform modals, and OS-aware web tools.\n- Timing/Spec: OS-aware button layout\n- Exact instruction: Order dialog action buttons to match platform conventions: on macOS place [Cancel] left and [Primary] far right; on Windows/Fluent 2 place [Primary] left and [Cancel] right. Keep only 1 filled primary CTA.\n- Must do: Detect OS cleanly when rendering Electron/Tauri native-style modals. Show matching keyboard shortcut glyphs (⌘S vs Ctrl+S).\n- Avoid: Do not put two competing filled primary buttons side-by-side. Do not swap Cancel and Delete without unmistakable color contrast.\n- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility."
+    },
+    {
+      "id": "unsaved-changes-guard",
+      "title": "Unsaved changes guard",
+      "category": "desktop-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Shows a calm dirty-state dot and intercepts close/navigation until the user explicitly chooses Keep editing or Discard.",
+      "whenToUse": "Settings editors, document composers, multi-field drawers, and desktop forms.",
+      "prompt": "Track form dirty state with a subtle header indicator dot. If the user tries to close or leave with unsaved edits, prompt with a clear Keep editing / Discard dialog (and wire beforeunload).",
+      "timingSpec": "Instant dirty indicator · 1-click guard",
+      "interactionHint": "Edit field, then try Close",
+      "dos": [
+        "Clear the dirty indicator immediately after successful save or revert.",
+        "Use clear action verbs (\"Discard changes\", not \"OK\")."
+      ],
+      "donts": [
+        "Do not silently throw away 5 minutes of typing on an accidental backdrop click.",
+        "Do not nag users with a warning when no fields actually changed."
+      ],
+      "codeSnippet": "useEffect(() => {\n  if (!dirty) return;\n  const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); };\n  window.addEventListener('beforeunload', onBeforeUnload);\n  return () => window.removeEventListener('beforeunload', onBeforeUnload);\n}, [dirty]);",
+      "tags": [
+        "desktop",
+        "forms",
+        "vercel",
+        "safety",
+        "modal"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "forms-checkout",
+        "desktop-tool",
+        "saas-dashboard"
+      ],
+      "whyItWorks": "A subtle dirty indicator plus guarded close dialog protects users from losing careful edits on accidental backdrop clicks or tab refreshes without nagging on clean forms.",
+      "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
+      "accessibilityNotes": "Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.",
+      "realWorldExamples": [
+        "Notion",
+        "Linear",
+        "GitHub",
+        "Vercel Project Settings"
+      ],
+      "verbosePrompt": "Implement \"Unsaved changes guard\" (unsaved-changes-guard) for web/desktop:\n- Behavior: Shows a calm dirty-state dot and intercepts close/navigation until the user explicitly chooses Keep editing or Discard.\n- Use case: Settings editors, document composers, multi-field drawers, and desktop forms.\n- Timing/Spec: Instant dirty indicator · 1-click guard\n- Exact instruction: Track form dirty state with a subtle header indicator dot. If the user tries to close or leave with unsaved edits, prompt with a clear Keep editing / Discard dialog (and wire beforeunload).\n- Must do: Clear the dirty indicator immediately after successful save or revert. Use clear action verbs (\"Discard changes\", not \"OK\").\n- Avoid: Do not silently throw away 5 minutes of typing on an accidental backdrop click. Do not nag users with a warning when no fields actually changed.\n- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility."
     },
     {
       "id": "slop-tags-and-pills",

@@ -1,20 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CornerDownLeft, Search } from 'lucide-react';
-import type { CatalogItem, EcosystemResource, PromptEntry } from '../types/catalog';
+import type {
+  CatalogItem,
+  EcosystemResource,
+  FoundationChapter,
+  PromptEntry,
+} from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
 
 type UnifiedResult =
   | { kind: 'pattern'; id: string; title: string; subtitle: string; item: CatalogItem }
+  | { kind: 'foundation'; id: string; title: string; subtitle: string; item: FoundationChapter }
   | { kind: 'prompt'; id: string; title: string; subtitle: string; item: PromptEntry }
   | { kind: 'ecosystem'; id: string; title: string; subtitle: string; item: EcosystemResource };
 
 interface CommandMenuModalProps {
   open: boolean;
   items: CatalogItem[];
+  foundations: FoundationChapter[];
   prompts: PromptEntry[];
   ecosystem: EcosystemResource[];
   onClose: () => void;
   onSelectPattern: (item: CatalogItem) => void;
+  onSelectFoundation: (item: FoundationChapter) => void;
   onSelectPrompt: (item: PromptEntry) => void;
   onSelectEcosystem: () => void;
 }
@@ -22,10 +30,12 @@ interface CommandMenuModalProps {
 export function CommandMenuModal({
   open,
   items,
+  foundations,
   prompts,
   ecosystem,
   onClose,
   onSelectPattern,
+  onSelectFoundation,
   onSelectPrompt,
   onSelectEcosystem,
 }: CommandMenuModalProps) {
@@ -87,8 +97,26 @@ export function CommandMenuModal({
         item: e,
       }));
 
-    return [...patternHits, ...promptHits, ...ecoHits];
-  }, [items, prompts, ecosystem, query]);
+    const foundationHits: UnifiedResult[] = foundations
+      .filter(
+        (f) =>
+          !q ||
+          f.title.toLowerCase().includes(q) ||
+          f.summary.toLowerCase().includes(q) ||
+          f.authority.toLowerCase().includes(q) ||
+          f.tags.some((t) => t.toLowerCase().includes(q)),
+      )
+      .slice(0, q ? 6 : 3)
+      .map((f) => ({
+        kind: 'foundation',
+        id: `f-${f.id}`,
+        title: f.title,
+        subtitle: `Foundation · ${f.summary}`,
+        item: f,
+      }));
+
+    return [...foundationHits, ...patternHits, ...promptHits, ...ecoHits];
+  }, [items, foundations, prompts, ecosystem, query]);
 
   useEffect(() => {
     if (!open) return;
@@ -103,6 +131,7 @@ export function CommandMenuModal({
 
   const choose = (r: UnifiedResult) => {
     if (r.kind === 'pattern') onSelectPattern(r.item);
+    else if (r.kind === 'foundation') onSelectFoundation(r.item);
     else if (r.kind === 'prompt') onSelectPrompt(r.item);
     else onSelectEcosystem();
     onClose();
@@ -146,7 +175,7 @@ export function CommandMenuModal({
                 choose(results[clamped]);
               }
             }}
-            placeholder="Search patterns, prompts (STE100, Boris), or libraries..."
+            placeholder="Search patterns, HIG/WCAG, prompts (STE100, Boris), or tools..."
             className="w-full bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
           <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[10px] font-mono text-[var(--ink-subtle)]">
@@ -193,7 +222,7 @@ export function CommandMenuModal({
         <div className="px-4 py-2 border-t border-[var(--ring)] flex items-center justify-between text-[11px] text-[var(--ink-subtle)]">
           <span>↑ ↓ navigate · Enter open · Esc close</span>
           <span className="tabular-nums">
-            {items.length} patterns · {prompts.length} prompts · {ecosystem.length} tools
+            {items.length} patterns · {foundations.length} foundations · {prompts.length} prompts · {ecosystem.length} tools
           </span>
         </div>
       </div>

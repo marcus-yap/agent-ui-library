@@ -305,4 +305,77 @@ onKeyDown={(e) => {
 }`,
     tags: ['scroll', 'sticky', 'header', 'depth'],
   },
+  {
+    id: 'instant-subsequent-tooltips',
+    title: 'Instant subsequent tooltips',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Delays the first tooltip to prevent noise, then shows neighboring tooltips at 0ms while the user scans a toolbar.',
+    whenToUse: 'Icon toolbars, formatting bars, side rails, and dense action strips.',
+    prompt: 'Implement grouped tooltip warmup: apply a 450ms delay on the first tooltip hover, keep a warm window for ~500ms after leaving, and show subsequent sibling tooltips at 0ms.',
+    timingSpec: 'First: 450ms delay · Subsequent: 0ms',
+    interactionHint: 'Hover icons across bar',
+    dos: [
+      'Share a group-level warm boolean across adjacent buttons.',
+      'Reset to the initial delay after the pointer leaves the toolbar for ~500ms.',
+    ],
+    donts: [
+      'Do not make users wait 450ms on every single icon when scanning left to right.',
+      'Do not flash tooltips immediately when a cursor briefly crosses the page.',
+    ],
+    codeSnippet: `const delay = groupWarm ? 0 : 450;
+// Keep groupWarm=true for 500ms after pointerleave so adjacent hovers feel instant`,
+    tags: ['tooltip', 'emil-kowalski', 'toolbar', 'latency', 'desktop'],
+  },
+  {
+    id: 'checkbox-no-dead-zone',
+    title: 'Zero checkbox/label dead zone',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Wraps checkbox and label inside one padded clickable surface so tapping the gap between them still toggles the box.',
+    whenToUse: 'Settings rows, consent checkboxes, filter lists, and radio options.',
+    prompt: 'Eliminate dead zones between checkboxes and their text labels by wrapping both inside a single <label> row with gap and full-row padding.',
+    timingSpec: 'Continuous hit region · WCAG 2.5.8',
+    interactionHint: 'Click gap between box & text',
+    dos: [
+      'Apply cursor: pointer and padding to the outer <label>, not only the text span.',
+      'Keep vertical row height >= 36px on desktop and >= 44px on touch.',
+    ],
+    donts: [
+      'Do not put margin-right on <input> outside a clickable label container.',
+      'Do not force users to click the exact 14×14px checkbox square.',
+    ],
+    codeSnippet: `<label className="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer">
+  <input type="checkbox" />
+  <span>Enable alerts</span>
+</label>`,
+    tags: ['checkbox', 'forms', 'vercel', 'a11y', 'hit-area'],
+  },
+  {
+    id: 'url-synced-filter-state',
+    title: 'URL-synced filter state',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Mirrors active tabs, search queries, and sort options into URL query params so reload and sharing keep the exact view.',
+    whenToUse: 'Directories, dashboards, documentation search, tables, and multi-tab settings.',
+    prompt: 'Store shareable filter, tab, and sort state inside URL search params (URLSearchParams / history.replaceState) so copying the URL or refreshing restores the identical view.',
+    timingSpec: '0ms replaceState · zero scroll jump',
+    interactionHint: 'Toggle filters & inspect URL',
+    dos: [
+      'Use replaceState for keystrokes so browser Back does not step through every letter.',
+      'Omit default values to keep shared URLs short and clean.',
+    ],
+    donts: [
+      'Do not keep critical list filters exclusively inside ephemeral React useState.',
+      'Do not push a new history entry on every search character.',
+    ],
+    codeSnippet: `const params = new URLSearchParams(window.location.search);
+if (filter === 'all') params.delete('status');
+else params.set('status', filter);
+history.replaceState(null, '', \`?\${params.toString()}\`);`,
+    tags: ['url', 'state', 'vercel', 'navigation', 'sharing'],
+  },
 ];

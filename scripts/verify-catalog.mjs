@@ -62,6 +62,9 @@ for (const file of demoFiles) {
   }
 }
 
+const foundMod = await importStripped('src/data/foundations.ts', [[/:\s*FoundationChapter\[\]/g, '']]);
+const foundations = foundMod.FOUNDATION_CHAPTERS ?? [];
+
 const promptMod = await importStripped('src/data/prompts.ts', [[/:\s*PromptEntry\[\]/g, '']]);
 const prompts = promptMod.PROMPT_LIBRARY ?? [];
 
@@ -82,6 +85,18 @@ for (const item of items) {
 }
 for (const id of registryIds) {
   if (!seenItems.has(id)) errors.push(`DEMO_REGISTRY entry "${id}" missing from catalog`);
+}
+
+const seenFoundations = new Set();
+for (const f of foundations) {
+  if (seenFoundations.has(f.id)) errors.push(`Duplicate foundation id: ${f.id}`);
+  seenFoundations.add(f.id);
+  for (const field of ['id', 'title', 'shortTitle', 'category', 'authority', 'summary', 'whenToApply', 'agentRules', 'sourceUrl', 'sourceLabel']) {
+    if (!f[field] || String(f[field]).trim() === '') errors.push(`Missing "${field}" on foundation ${f.id}`);
+  }
+  if (!Array.isArray(f.metrics) || f.metrics.length === 0) errors.push(`Empty metrics on foundation ${f.id}`);
+  if (!Array.isArray(f.rules) || f.rules.length === 0) errors.push(`Empty rules on foundation ${f.id}`);
+  if (!Array.isArray(f.pitfalls) || f.pitfalls.length === 0) errors.push(`Empty pitfalls on foundation ${f.id}`);
 }
 
 const seenPrompts = new Set();
@@ -112,5 +127,5 @@ if (errors.length > 0) {
 const canvasCount = items.filter((i) => i.renderMode === 'canvas').length;
 const tiktokCount = items.filter((i) => i.origin === 'tiktok').length;
 console.log(
-  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${tiktokCount} from TikTok, ${canvasCount} canvas), ${prompts.length} prompts, ${ecosystem.length} ecosystem resources.`,
+  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${tiktokCount} from TikTok, ${canvasCount} canvas), ${foundations.length} foundations, ${prompts.length} prompts, ${ecosystem.length} ecosystem resources.`,
 );

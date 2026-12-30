@@ -479,4 +479,55 @@ thumb.style.left = \`\${snap * 100}%\`;`,
 <div className="fill" style={{ transform: \`scaleX(\${progress})\`, transformOrigin: 'left' }} />`,
     tags: ['destructive', 'safety', 'hold', 'confirm'],
   },
+  {
+    id: 'never-scale-from-zero',
+    title: 'Never scale from 0',
+    category: 'micro-interactions',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Starts popover and modal entrances at scale(0.93–0.95) with opacity fade instead of popping cartoonishly from scale(0).',
+    whenToUse: 'Dropdowns, popovers, tooltips, dialog cards, and command palettes.',
+    prompt: 'Never animate entrances from scale(0). Start at scale(0.94) opacity(0) and settle at scale(1) opacity(1) over 180ms ease-out so surfaces feel grounded.',
+    timingSpec: '180ms · ease-out (0.94 → 1)',
+    interactionHint: 'Toggle open to compare',
+    dos: [
+      'Start scale between 0.92 and 0.96 paired with opacity 0.',
+      'Use transform-origin aligned to the trigger button.',
+    ],
+    donts: [
+      'Do not animate popovers from scale(0); they look inflatable and slow.',
+      'Do not add rubbery overshoot to dense utility menus.',
+    ],
+    codeSnippet: `.popover {
+  opacity: 0; transform: scale(0.94);
+  transition: opacity 160ms ease-out, transform 180ms ease-out;
+}
+.popover[data-open="true"] { opacity: 1; transform: scale(1); }`,
+    tags: ['motion', 'emil-kowalski', 'popover', 'scale', 'ease-out'],
+  },
+  {
+    id: 'loading-button-width-lock',
+    title: 'Loading button width lock',
+    category: 'micro-interactions',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Overlays a spinner inside a CSS grid stack so the button keeps its exact width and never shifts sibling controls.',
+    whenToUse: 'Save buttons, checkout CTAs, invite forms, and toolbar actions.',
+    prompt: 'Prevent loading buttons from resizing: stack label and spinner in the same CSS grid cell (grid-area: 1 / 1), hide the label with opacity-0 while busy, and preserve exact button width.',
+    timingSpec: '0px width jump · 140ms fade',
+    interactionHint: 'Click Save to compare',
+    dos: [
+      'Keep aria-busy="true" and disable duplicate submits while loading.',
+      'Center the spinner inside the preserved label footprint.',
+    ],
+    donts: [
+      'Do not swap "Save changes" for "…" and yank sibling Cancel buttons sideways.',
+      'Do not rely solely on removing text content during loading.',
+    ],
+    codeSnippet: `<button className="inline-grid place-items-center" aria-busy={loading}>
+  <span className={\`col-start-1 row-start-1 \${loading ? 'opacity-0' : ''}\`}>Save changes</span>
+  {loading && <Spinner className="col-start-1 row-start-1" />}
+</button>`,
+    tags: ['button', 'loading', 'cls', 'vercel', 'layout-shift'],
+  },
 ];

@@ -1,25 +1,29 @@
 import { useState } from 'react';
 import { Check, ChevronUp, Copy, Trash2, X } from 'lucide-react';
-import type { CatalogItem, PromptEntry } from '../types/catalog';
+import type { CatalogItem, FoundationChapter, PromptEntry } from '../types/catalog';
 
 interface PromptPackBarProps {
   selectedPatterns: CatalogItem[];
+  selectedFoundations: FoundationChapter[];
   selectedPrompts: PromptEntry[];
   onRemovePattern: (id: string) => void;
+  onRemoveFoundation: (id: string) => void;
   onRemovePrompt: (id: string) => void;
   onClearAll: () => void;
 }
 
 export function PromptPackBar({
   selectedPatterns,
+  selectedFoundations,
   selectedPrompts,
   onRemovePattern,
+  onRemoveFoundation,
   onRemovePrompt,
   onClearAll,
 }: PromptPackBarProps) {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
-  const total = selectedPatterns.length + selectedPrompts.length;
+  const total = selectedPatterns.length + selectedFoundations.length + selectedPrompts.length;
 
   if (total === 0) return null;
 
@@ -27,9 +31,15 @@ export function PromptPackBar({
     const lines: string[] = [
       '# Frontend Build Spec (from agent-ui-library)',
       '',
-      'Follow these selected patterns, anti-slop rules, and prompts when implementing our UI.',
+      'Follow these selected foundation rules, UI patterns, anti-slop checks, and prompts when implementing our UI.',
       '',
     ];
+    if (selectedFoundations.length > 0) {
+      lines.push(`## Selected Design Foundations & HIG Rules (${selectedFoundations.length})`, '');
+      for (const f of selectedFoundations) {
+        lines.push(`### ${f.title} (\`${f.id}\`)`, '', f.agentRules, '');
+      }
+    }
     if (selectedPatterns.length > 0) {
       lines.push(`## Selected UI Patterns (${selectedPatterns.length})`, '');
       for (const p of selectedPatterns) {
@@ -81,6 +91,22 @@ export function PromptPackBar({
             </button>
           </div>
           <div className="flex flex-wrap gap-1.5">
+            {selectedFoundations.map((f) => (
+              <span
+                key={f.id}
+                className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-emerald-500/12 text-[11px] text-emerald-700 dark:text-emerald-400"
+              >
+                HIG: {f.shortTitle}
+                <button
+                  type="button"
+                  onClick={() => onRemoveFoundation(f.id)}
+                  aria-label={`Remove ${f.title}`}
+                  className="p-0.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
             {selectedPatterns.map((p) => (
               <span
                 key={p.id}
@@ -126,7 +152,7 @@ export function PromptPackBar({
           <ChevronUp className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
           <span className="tabular-nums">{total} selected</span>
           <span className="hidden sm:inline opacity-70">
-            ({selectedPatterns.length} {selectedPatterns.length === 1 ? 'pattern' : 'patterns'} · {selectedPrompts.length} {selectedPrompts.length === 1 ? 'prompt' : 'prompts'})
+            ({selectedPatterns.length} {selectedPatterns.length === 1 ? 'pattern' : 'patterns'} · {selectedFoundations.length} {selectedFoundations.length === 1 ? 'foundation' : 'foundations'} · {selectedPrompts.length} {selectedPrompts.length === 1 ? 'prompt' : 'prompts'})
           </span>
         </button>
 

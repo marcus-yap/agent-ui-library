@@ -271,12 +271,12 @@ function SwipeRowActionsDemo() {
         }}
         onPointerMove={(e) => {
           if (!dragging) return;
-          const next = Math.min(0, Math.max(-140, baseX.current + (e.clientX - startX.current)));
+          const next = Math.min(0, Math.max(-124, baseX.current + (e.clientX - startX.current)));
           setX(next);
         }}
         onPointerUp={() => {
           setDragging(false);
-          if (x < -120) setArchived(true);
+          if (x < -112) setArchived(true);
           else if (x < -46) setX(-96);
           else setX(0);
         }}
@@ -284,7 +284,7 @@ function SwipeRowActionsDemo() {
           transform: `translateX(${x}px)`,
           transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="relative z-10 w-full h-full px-3 bg-[var(--surface)] flex items-center justify-between cursor-grab active:cursor-grabbing select-none touch-none"
+        className="relative z-10 w-full h-full px-3.5 bg-[var(--surface)] rounded-l-xl flex items-center justify-between cursor-grab active:cursor-grabbing select-none touch-none"
       >
         <div className="min-w-0">
           <div className="text-xs font-semibold text-[var(--ink)] truncate">Design review</div>
@@ -704,6 +704,85 @@ function MobileSnackbarVsBannerDemo() {
   );
 }
 
+function LiquidGlassControlLayerDemo() {
+  const [opaque, setOpaque] = useState(false);
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="relative w-52 h-28 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-500/25 via-zinc-200 to-amber-500/25 dark:from-blue-900/50 dark:via-zinc-900 dark:to-indigo-900/40 p-2.5">
+        <div className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] px-2.5 py-2 text-[10.5px] font-medium text-[var(--ink)]">
+          Solid content card
+        </div>
+        <div
+          className={`absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-full flex items-center gap-2 transition ${
+            opaque
+              ? 'bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)]'
+              : 'bg-white/60 dark:bg-zinc-900/55 backdrop-blur-lg shadow-[0_0_0_1px_rgba(255,255,255,0.5),0_6px_16px_-6px_rgba(0,0,0,0.22)]'
+          }`}
+        >
+          <Home className="w-3.5 h-3.5 text-[var(--accent)]" />
+          <Search className="w-3.5 h-3.5 text-[var(--ink)]" />
+          <User className="w-3.5 h-3.5 text-[var(--ink)]" />
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => setOpaque((o) => !o)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {opaque ? 'Solid fallback ON' : 'Simulate Reduce Transparency'}
+      </button>
+    </div>
+  );
+}
+
+function AdaptiveNavBreakpointsDemo() {
+  const [cls, setCls] = useState<'compact' | 'medium' | 'expanded'>('medium');
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      <div className="w-full h-20 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden flex flex-col">
+        <div className="flex-1 flex min-h-0">
+          {cls === 'medium' && (
+            <div className="w-7 bg-[var(--surface-subtle)] border-r border-[var(--ring)] flex flex-col items-center justify-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+              <span className="w-2 h-2 rounded-full bg-zinc-400/60" />
+            </div>
+          )}
+          {cls === 'expanded' && (
+            <div className="w-16 bg-[var(--surface-subtle)] border-r border-[var(--ring)] p-1.5 space-y-1 text-[9px]">
+              <div className="px-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">Home</div>
+              <div className="px-1 text-[var(--ink-subtle)]">Search</div>
+            </div>
+          )}
+          <div className="flex-1 flex items-center justify-center text-[10.5px] font-medium text-[var(--ink)]">
+            {cls === 'compact' ? 'Bottom bar' : cls === 'medium' ? 'Nav rail' : 'Side drawer'}
+          </div>
+        </div>
+        {cls === 'compact' && (
+          <div className="h-5 bg-[var(--surface-subtle)] border-t border-[var(--ring)] flex items-center justify-around">
+            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+            <span className="w-2 h-2 rounded-full bg-zinc-400/60" />
+            <span className="w-2 h-2 rounded-full bg-zinc-400/60" />
+          </div>
+        )}
+      </div>
+      <div className="flex gap-1 text-[10px]">
+        {(['compact', 'medium', 'expanded'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setCls(k)}
+            className={`px-2 py-0.5 rounded-full capitalize cursor-pointer ${
+              cls === k ? 'bg-[var(--ink)] text-[var(--bg)]' : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
+            }`}
+          >
+            {k}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export const MOBILE_PATTERN_DEMOS = {
   'ios-rubber-band-overscroll': IosRubberBandOverscrollDemo,
   'pull-to-refresh-spring': PullToRefreshSpringDemo,
@@ -719,4 +798,6 @@ export const MOBILE_PATTERN_DEMOS = {
   'haptic-tick-wheel-picker': HapticTickWheelPickerDemo,
   'biometric-auth-sheet': BiometricAuthSheetDemo,
   'mobile-snackbar-vs-banner': MobileSnackbarVsBannerDemo,
+  'liquid-glass-control-layer': LiquidGlassControlLayerDemo,
+  'adaptive-nav-breakpoints': AdaptiveNavBreakpointsDemo,
 };

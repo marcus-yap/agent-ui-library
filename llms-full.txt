@@ -1,7 +1,130 @@
-# Agent UI Library v2 — Full Verbose Reference
+# Agent UI Library v3 — Full Verbose Reference
 
-Total patterns: 141 | Prompts: 21 | Ecosystem resources: 28
+Total patterns: 153 | Foundation chapters: 8 | Prompts: 24 | Ecosystem resources: 30
 All descriptions follow ASD-STE100 Simplified Technical English.
+
+## Design Foundations & Platform HIGs
+
+### Apple HIG & Liquid Glass (`apple-hig-liquid-glass`)
+- Authority: Apple Human Interface Guidelines (iOS 26 / macOS) | Platforms: mobile, desktop
+- Summary: Translucent Liquid Glass belongs strictly on the floating control layer — never content cards. Enforce 44×44pt targets, SF Pro Dynamic Type, and Reduce Transparency fallbacks.
+- Metrics: Min touch target: 44 × 44 pt | Large Title: 34 pt Bold | Title 1 / 2 / 3: 28 / 22 / 20 pt | Headline / Body: 17 pt | Callout / Subhead: 16 / 15 pt | Footnote / Caption: 13 / 12 / 11 pt | macOS dialog commit: Far right
+- Pitfalls: Stacking glass-on-glass panels until text contrast collapses below 4.5:1. Shipping 24px icon buttons without invisible padding to reach 44×44pt. Ignoring env(safe-area-inset-bottom) on floating bottom tab bars.
+```markdown
+## Apple HIG & Liquid Glass Rules
+- Apply translucent glass/blur strictly to floating navigation & control chrome (tab bars, toolbars, sidebars, search islands) — NEVER to content cards, lists, or table cells.
+- Provide an opaque surface fallback for `prefers-reduced-transparency: reduce` and high-contrast modes.
+- Maintain >= 44×44pt interactive touch targets on touch screens (expand small icons with hit slop).
+- Follow SF Pro Dynamic Type scale: Large Title 34pt Bold (-1.05px), Title 1 28pt, Title 2 22pt, Title 3 20pt, Headline 17pt Semibold, Body 17pt Regular, Callout 16pt, Subhead 15pt, Footnote 13pt, Caption 1 12pt, Caption 2 11pt min (10pt macOS).
+- Place macOS confirmation buttons far right: [Cancel] [Primary].
+```
+
+### Material Design 3 & M3 Expressive (`material-design-3-expressive`)
+- Authority: Google Material Design 3 / Expressive Motion | Platforms: mobile, web
+- Summary: Use spring physics tokens (spatial vs. critically damped effects), 48×48dp touch targets, and adaptive Window Size Classes to reshape navigation cleanly from phone to desktop.
+- Metrics: Min touch target: 48 × 48 dp | Fast Spatial spring: ζ 0.6 · k 800 | Default Spatial spring: ζ 0.8 · k 380 | Slow Spatial spring: ζ 0.8 · k 200 | Effects Motion: ζ 1.0 (critical) | Compact class: < 600 dp | Medium / Expanded: 600–839 / ≥ 840 dp
+- Pitfalls: Mixing bouncy springs onto opacity fades or color transitions. Skipping the Medium (600–839dp) rail breakpoint so tablets get awkward stretched mobile tabs. Hardcoding tiny 28dp Android buttons.
+```markdown
+## Material Design 3 & Expressive Rules
+- Enforce >= 48×48dp interactive touch targets on Android/mobile layouts.
+- Split motion tokens into Spatial vs Effects:
+  - Fast Spatial (damping ~0.6, stiffness ~800): small controls & toggles.
+  - Default Spatial (damping ~0.8, stiffness ~380): sheets, cards, indicators.
+  - Slow Spatial (damping ~0.8, stiffness ~200): large view transitions.
+  - Effects Motion (critical damping 1.0, zero overshoot): opacity, color, elevation tints.
+- Adapt navigation across Window Size Classes:
+  - Compact (< 600dp): bottom navigation bar.
+  - Medium (600–839dp): compact navigation rail.
+  - Expanded (>= 840dp): permanent side drawer.
+```
+
+### Microsoft Fluent 2 & Desktop OS (`fluent-2-desktop-conventions`)
+- Authority: Microsoft Fluent 2 + macOS / Windows HIG | Platforms: desktop, web
+- Summary: Match native desktop conventions: one primary action per view, platform-correct dialog button order (Windows left vs. macOS right), system fonts, sentence case, and strict modal focus trapping.
+- Metrics: Primary CTA / view: 1 max | Windows commit order: Left | macOS commit order: Right | System fonts: Segoe UI / SF Pro | Casing standard: Sentence case | Spacing grid: 4px / 8px
+- Pitfalls: Putting two filled primary buttons side-by-side inside a confirmation dialog. Forgetting to return keyboard focus to the trigger button after closing a modal. Mixing macOS ⌘ labels on Windows without detecting Ctrl.
+```markdown
+## Fluent 2 & Desktop OS Rules
+- Use at most 1 filled primary button per dialog or toolbar group.
+- Match platform dialog button order when targeting native desktop:
+  - Windows / Fluent 2: [Primary] [Cancel] (left-first).
+  - macOS / HIG: [Cancel] [Primary] (right-first).
+- Use native system font stacks (SF Pro on macOS, Segoe UI on Windows) and sentence case for menus/buttons/headings.
+- Every modal must trap Tab/Shift+Tab, close on Escape, and restore focus to the triggering element.
+- Align dense desktop chrome strictly to a 4px / 8px grid.
+```
+
+### Vercel Web Interface Guidelines & Emil's 7 Laws (`vercel-web-interface-guidelines`)
+- Authority: Vercel Web Interface Guidelines + Emil Kowalski | Platforms: web, desktop, mobile
+- Summary: High-signal production engineering rules for web forms, hit areas, URL state, native links, and fast tactile motion (<300ms, never scale from 0, zero animation on repeated daily actions).
+- Metrics: Desktop / Touch target: ≥24px / ≥44px | Mobile input floor: ≥ 16px | Entrance scale start: 0.93–0.95 → 1 | Active press feedback: scale(0.97) | UI motion budget: < 300ms | Looping decoration: Pause > 5s
+- Pitfalls: Using <div onClick> instead of <button> or <a> (breaks Cmd-click and keyboard). Leaving dead padding space between a checkbox and its label. Animating high-frequency actions users trigger 50 times an hour (command switch, row select).
+```markdown
+## Vercel Web Interface Guidelines + Emil Kowalski's 7 Laws
+- Hit areas: >= 24px desktop, >= 44px touch. Zero dead zone between checkbox and label.
+- Forms: never block onPaste; mobile inputs font-size >= 16px (prevents iOS zoom); Enter submits single-line, Cmd/Ctrl+Enter submits textarea; spellCheck={false} on emails/codes/usernames; placeholders end with "…" + concrete example; focus first invalid field on failed submit; warn on unsaved changes.
+- Loading buttons preserve label width. URL query params store filter/tab state. Use native <a>/<Link> (never <div onClick>).
+- Motion: :active scale(0.97) (160ms ease-out); NEVER scale from 0 (use 0.93–0.95 -> 1); instant subsequent tooltips after first delay; ease-out for entrances (never ease-in); origin-aware popovers; <300ms budget (0ms on high-frequency daily actions); NEVER transition: all; pause decorative loops > 5s.
+```
+
+### OKLCH & Dark Mode Elevation Physics (`oklch-color-dark-mode`)
+- Authority: Material Dark Theme Elevation + CSS Color 4 (OKLCH) | Platforms: web, mobile, desktop
+- Summary: In dark mode, higher surfaces are lighter — never pure #000000 with glaring #FFFFFF copy. Use OKLCH semantic tokens, translucent white hairlines, and luminance steps to create crisp depth.
+- Metrics: Level 0 (base canvas): #121212 | Level 1 (cards): #1E1E1E | Level 2 (menus / sheets): #2D2D2D | Level 3 (modals / top): #383838 | Body / Muted / Disabled: 87% / 60% / 38% | Dark hairline border: white 8–12%
+- Pitfalls: Pure #000000 backgrounds causing OLED scroll smear alongside harsh white ink. Reusing bright neon saturated accents that vibrate on dark gray surfaces. Forgetting translucent white borders around elevated popovers and modals.
+```markdown
+## OKLCH & Dark Mode Elevation Rules
+- In dark mode, Higher = Lighter: Level 0 #121212 -> Level 1 #1E1E1E -> Level 2 #2D2D2D -> Level 3 #383838.
+- Avoid pure #000000 canvas (OLED smear) and pure #FFFFFF body text (halation). Target ~87% (#E4E4E7) primary, ~60% (#A1A1AA) secondary, ~38% disabled ink.
+- Lighten surfaces on hover in dark mode instead of darkening.
+- Separate elevated surfaces with translucent white hairline borders: rgba(255,255,255,0.08–0.12).
+- Define semantic palettes in OKLCH (oklch(L% C H)) for uniform perceived lightness across hues.
+```
+
+### Typography Math, 4pt/8pt Grid & Z-Index (`typography-spacing-zindex`)
+- Authority: Bringhurst / Modern CSS Layout & Token Systems | Platforms: web, mobile, desktop
+- Summary: Replace arbitrary pixel guesses with predictable reading math: 45–75ch line length, unitless line-heights, concentric border radii, 4pt/8pt rhythm, and a strict 6-tier z-index scale.
+- Metrics: Reading measure: 45–75 ch | Heading line-height: 1.1–1.25 | Body line-height: 1.5–1.6 | Concentric radii: outerR = innerR + pad | Spacing grid: 4pt / 8pt | Z-index scale: 0 / 10 / 100 / 200 / 300 / 999
+- Pitfalls: Writing z-index: 99999 instead of referencing a shared layer token. Setting line-height: 24px on a fluid clamp() heading. Putting rounded-xl on both a padded wrapper and its inner thumbnail.
+```markdown
+## Typography, 4pt/8pt Grid & Z-Index Rules
+- Body reading measure: 45–75ch (target 65ch).
+- Unitless line-height: headings 1.1–1.25, body 1.5–1.6. Use clamp() for responsive display scaling.
+- Calculate concentric nested corners: outerRadius = innerRadius + padding.
+- Space components on a strict 4pt / 8pt grid (4, 8, 12, 16, 24, 32, 48, 64px).
+- Strict z-index scale: 0 base, 10 sticky, 100 popovers/tooltips, 200 drawers, 300 modals, 999 toasts/alerts. Never use arbitrary z-[9999].
+```
+
+### WCAG 2.2 AA Accessibility Checklist (`wcag-22-accessibility`)
+- Authority: W3C WCAG 2.2 Level AA | Platforms: web, mobile, desktop
+- Summary: Mandatory baseline compliance: 4.5:1 normal text contrast, 3:1 large text and UI controls, 320px reflow, text-spacing tolerance, unobscured focus, and never locking pinch-zoom.
+- Metrics: 1.4.3 Normal text: ≥ 4.5 : 1 | 1.4.3 Large text: ≥ 3.0 : 1 | 1.4.11 Non-text UI: ≥ 3.0 : 1 | 1.4.10 Reflow: 320 CSS px | 1.4.12 Text spacing: lh 1.5 · ls 0.12em | 2.5.8 Target Size: ≥ 24×24 px
+- Pitfalls: Styling placeholder text at #c4c4c4 (~1.7:1) where it also serves as the only label. Fixed height: 36px buttons that truncate text under 1.4.12 spacing overrides. Sticky headers hiding keyboard-focused links on Tab navigation.
+```markdown
+## WCAG 2.2 AA Accessibility Rules
+- 1.4.3 Contrast: >= 4.5:1 normal text (<24px), >= 3:1 large text (>=24px or >=18.66px bold).
+- 1.4.11 Non-text contrast: >= 3:1 on interactive borders, icons, switches, and focus indicators.
+- 1.4.10 Reflow: zero horizontal scroll at 320 CSS px viewport width.
+- 1.4.12 Text spacing: layouts survive line-height 1.5, letter-spacing 0.12em, word-spacing 0.16em (use min-height, never rigid fixed height on text boxes).
+- 2.4.11 Focus Not Obscured: add scroll-padding-top equal to sticky header height.
+- 2.5.8 Target Size: >= 24×24px minimum (aim for 44×44px enhanced on touch).
+- NEVER add user-scalable=no or maximum-scale=1 to the viewport meta tag.
+```
+
+### Gestalt Principles & Laws of UX (`gestalt-laws-of-ux`)
+- Authority: Gestalt Psychology + Jon Yablonski (Laws of UX) | Platforms: web, mobile, desktop
+- Summary: Use perceptual grouping and human response limits to organize forms, menus, and latencies: Proximity (4–6px label-input vs 16–24px field gaps), Fitts, Hick, Doherty (<400ms), and Jakob’s Law.
+- Metrics: Proximity (label→input): 4–6 px | Proximity (field→field): 16–24 px | Doherty Threshold: < 400 ms | Hick’s Law: Chunk choices | Fitts’s Law: Size + distance
+- Pitfalls: Equal spacing everywhere so labels float equidistant between two inputs. Wrapping every related pair in nested border cards instead of using whitespace. Inventing clever custom scroll or close-button locations that violate Jakob’s Law.
+```markdown
+## Gestalt Principles & Laws of UX Rules
+- Law of Proximity: bond label to input tightly (4–6px) and separate distinct fields generously (16–24px). Prefer spacing over noisy border boxes.
+- Fitts's Law: make frequent/primary targets large and close to resting thumb or pointer position.
+- Hick's Law: reduce simultaneous choices; group or progressively disclose advanced options.
+- Doherty Threshold: respond to input within <400ms (use instant optimistic state or skeletons when network is slower).
+- Jakob's Law: follow familiar conventions for nav placement, logo home links, and keyboard shortcuts.
+- Apply Similarity, Common Region, Continuity, and Figure-Ground consistently so behavior is self-evident.
+```
 
 ## Micro-Interactions & Tactile Controls
 
@@ -341,6 +464,43 @@ const copy = async (text: string) => {
 ```css
 // Fill scales smoothly via scaleX(progress) with transform-origin: left
 <div className="fill" style={{ transform: `scaleX(${progress})`, transformOrigin: 'left' }} />
+```
+
+### Never scale from 0 (`never-scale-from-zero`)
+- Platforms: web, mobile, desktop | Use cases: saas-dashboard, landing-page, desktop-tool | Render: css | Spec: 180ms · ease-out (0.94 → 1)
+- Summary: Starts popover and modal entrances at scale(0.93–0.95) with opacity fade instead of popping cartoonishly from scale(0).
+- Use when: Dropdowns, popovers, tooltips, dialog cards, and command palettes.
+- Why it works: Real objects keep volume and emerge subtly rather than expanding from an invisible point. Starting popovers at 0.93–0.95 with opacity matches natural visual inertia and reads crisper at 60fps.
+- Seen in: Emil Kowalski / animations.dev, Radix UI / Base UI, Linear
+- Cross-platform implementation: Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.
+- Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.
+- Quick prompt: Never animate entrances from scale(0). Start at scale(0.94) opacity(0) and settle at scale(1) opacity(1) over 180ms ease-out so surfaces feel grounded.
+- Do: Start scale between 0.92 and 0.96 paired with opacity 0. Use transform-origin aligned to the trigger button.
+- Avoid: Do not animate popovers from scale(0); they look inflatable and slow. Do not add rubbery overshoot to dense utility menus.
+```css
+.popover {
+  opacity: 0; transform: scale(0.94);
+  transition: opacity 160ms ease-out, transform 180ms ease-out;
+}
+.popover[data-open="true"] { opacity: 1; transform: scale(1); }
+```
+
+### Loading button width lock (`loading-button-width-lock`)
+- Platforms: web, desktop, mobile | Use cases: forms-checkout, saas-dashboard, ai-app | Render: css | Spec: 0px width jump · 140ms fade
+- Summary: Overlays a spinner inside a CSS grid stack so the button keeps its exact width and never shifts sibling controls.
+- Use when: Save buttons, checkout CTAs, invite forms, and toolbar actions.
+- Why it works: Stacking the label and spinner in the same CSS grid cell keeps the hit box width identical during async submits, eliminating distracting sibling shifts and accidental mis-clicks.
+- Seen in: Stripe Checkout, Vercel Dashboard, GitHub
+- Cross-platform implementation: Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.
+- Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.
+- Quick prompt: Prevent loading buttons from resizing: stack label and spinner in the same CSS grid cell (grid-area: 1 / 1), hide the label with opacity-0 while busy, and preserve exact button width.
+- Do: Keep aria-busy="true" and disable duplicate submits while loading. Center the spinner inside the preserved label footprint.
+- Avoid: Do not swap "Save changes" for "…" and yank sibling Cancel buttons sideways. Do not rely solely on removing text content during loading.
+```css
+<button className="inline-grid place-items-center" aria-busy={loading}>
+  <span className={`col-start-1 row-start-1 ${loading ? 'opacity-0' : ''}`}>Save changes</span>
+  {loading && <Spinner className="col-start-1 row-start-1" />}
+</button>
 ```
 
 ## Spatial Motion, Transitions & Physics
@@ -1439,6 +1599,58 @@ html {
 }
 ```
 
+### Instant subsequent tooltips (`instant-subsequent-tooltips`)
+- Platforms: web, desktop | Use cases: desktop-tool, saas-dashboard | Render: css | Spec: First: 450ms delay · Subsequent: 0ms
+- Summary: Delays the first tooltip to prevent noise, then shows neighboring tooltips at 0ms while the user scans a toolbar.
+- Use when: Icon toolbars, formatting bars, side rails, and dense action strips.
+- Why it works: A single warmup delay prevents accidental flashes while moving across the screen, and instant 0ms swaps across siblings let users scan unfamiliar icon toolbars rapidly.
+- Seen in: Linear, Figma, Radix TooltipProvider, GitHub
+- Cross-platform implementation: Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).
+- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.
+- Quick prompt: Implement grouped tooltip warmup: apply a 450ms delay on the first tooltip hover, keep a warm window for ~500ms after leaving, and show subsequent sibling tooltips at 0ms.
+- Do: Share a group-level warm boolean across adjacent buttons. Reset to the initial delay after the pointer leaves the toolbar for ~500ms.
+- Avoid: Do not make users wait 450ms on every single icon when scanning left to right. Do not flash tooltips immediately when a cursor briefly crosses the page.
+```css
+const delay = groupWarm ? 0 : 450;
+// Keep groupWarm=true for 500ms after pointerleave so adjacent hovers feel instant
+```
+
+### Zero checkbox/label dead zone (`checkbox-no-dead-zone`)
+- Platforms: web, mobile, desktop | Use cases: forms-checkout, saas-dashboard, design-audit | Render: css | Spec: Continuous hit region · WCAG 2.5.8
+- Summary: Wraps checkbox and label inside one padded clickable surface so tapping the gap between them still toggles the box.
+- Use when: Settings rows, consent checkboxes, filter lists, and radio options.
+- Why it works: Fitts’s Law applies directly to form labels. Wrapping the checkbox, gap, and text in one <label> surface removes frustrating missed clicks in the margin between box and copy.
+- Seen in: Vercel Web Interface Guidelines, Stripe Settings, GOV.UK Design System
+- Cross-platform implementation: Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).
+- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.
+- Quick prompt: Eliminate dead zones between checkboxes and their text labels by wrapping both inside a single <label> row with gap and full-row padding.
+- Do: Apply cursor: pointer and padding to the outer <label>, not only the text span. Keep vertical row height >= 36px on desktop and >= 44px on touch.
+- Avoid: Do not put margin-right on <input> outside a clickable label container. Do not force users to click the exact 14×14px checkbox square.
+```css
+<label className="flex items-center gap-2.5 px-3 py-2 rounded-lg cursor-pointer">
+  <input type="checkbox" />
+  <span>Enable alerts</span>
+</label>
+```
+
+### URL-synced filter state (`url-synced-filter-state`)
+- Platforms: web, desktop | Use cases: saas-dashboard, ai-app, desktop-tool | Render: css | Spec: 0ms replaceState · zero scroll jump
+- Summary: Mirrors active tabs, search queries, and sort options into URL query params so reload and sharing keep the exact view.
+- Use when: Directories, dashboards, documentation search, tables, and multi-tab settings.
+- Why it works: Treating the URL as source of truth makes every filtered view bookmarkable, reload-safe, and shareable in Slack or GitHub issues without copying step-by-step instructions.
+- Seen in: GitHub Issues, Linear Views, Vercel Logs, nuqs
+- Cross-platform implementation: Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).
+- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.
+- Quick prompt: Store shareable filter, tab, and sort state inside URL search params (URLSearchParams / history.replaceState) so copying the URL or refreshing restores the identical view.
+- Do: Use replaceState for keystrokes so browser Back does not step through every letter. Omit default values to keep shared URLs short and clean.
+- Avoid: Do not keep critical list filters exclusively inside ephemeral React useState. Do not push a new history entry on every search character.
+```css
+const params = new URLSearchParams(window.location.search);
+if (filter === 'all') params.delete('status');
+else params.set('status', filter);
+history.replaceState(null, '', `?${params.toString()}`);
+```
+
 ## Typography, Forms & Surface Details
 
 ### Tabular numbers (`tabular-numbers`)
@@ -1648,6 +1860,62 @@ onKeyDown={(e) => {
   if (e.key === 'Enter') commit();
   if (e.key === 'Escape') revert();
 }}
+```
+
+### ⌘/Ctrl+Enter textarea submit (`cmd-enter-textarea-submit`)
+- Platforms: web, desktop | Use cases: forms-checkout, ai-app, saas-dashboard | Render: css | Spec: 0ms shortcut commit
+- Summary: Lets Enter insert normal newlines inside textareas while ⌘/Ctrl+Enter submits cleanly with a subtle keycap hint.
+- Use when: Comment boxes, issue descriptions, feedback forms, and multi-line prompt composers.
+- Why it works: Users expect Enter to break lines in multi-line editors. Reserving ⌘/Ctrl+Enter for submit prevents half-written messages while keeping keyboard-only workflows fast.
+- Seen in: GitHub PR comments, Linear, Slack composer option, Notion
+- Cross-platform implementation: Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.
+- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.
+- Quick prompt: In multi-line <textarea> fields, keep Enter for newlines and bind (e.metaKey || e.ctrlKey) && e.key === "Enter" to submit the form, showing a matching ⌘↵ or Ctrl+↵ hint beside the button.
+- Do: Show platform-aware hint text (⌘↵ on Mac, Ctrl+↵ on Windows/Linux). Skip submission if the textarea is empty or already submitting.
+- Avoid: Do not hijack plain Enter inside long-form description boxes. Do not hide the visible Submit button for mouse or mobile users.
+```css
+onKeyDown={(e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    submit();
+  }
+}}
+```
+
+### 16px mobile input (no iOS zoom) (`mobile-16px-no-zoom-input`)
+- Platforms: mobile, web | Use cases: mobile-app, forms-checkout, design-audit | Render: css | Spec: 16px floor on mobile (<640px)
+- Summary: Keeps mobile form inputs at 16px minimum so iOS Safari never auto-zooms the viewport on focus.
+- Use when: Every mobile web input, search field, login screen, and checkout form.
+- Why it works: iOS Safari automatically zooms any focused form field below 16px, breaking page framing without resetting cleanly. Using 16px on mobile fixes it while preserving pinch-zoom.
+- Seen in: Vercel Web Interface Guidelines, Stripe Mobile Checkout, Apple WebKit
+- Cross-platform implementation: Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.
+- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.
+- Quick prompt: Set font-size to at least 16px (text-base sm:text-sm) on mobile <input>, <select>, and <textarea> elements to prevent iOS Safari focus zoom without disabling pinch-to-zoom.
+- Do: Use text-base md:text-sm in Tailwind when desktop density needs 14px. Keep user-scalable enabled in viewport meta.
+- Avoid: Never add maximum-scale=1 or user-scalable=no to suppress zoom. Do not ship 12px–13px mobile login inputs.
+```css
+<input className="text-[16px] sm:text-sm" type="email" spellCheck={false} />
+```
+
+### Dark mode luminance ladder (`dark-mode-elevation-ladder`)
+- Platforms: web, mobile, desktop | Use cases: saas-dashboard, desktop-tool, design-audit | Render: css | Spec: 4 stepped luminance tiers
+- Summary: Signals depth in dark UI by stepping higher surfaces lighter (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings.
+- Use when: Dark themes, dashboards, modals, command palettes, and developer tools.
+- Why it works: Drop shadows vanish on black screens. Stepping background luminance lighter by tier (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings restores physical depth effortlessly.
+- Seen in: Material Dark Theme, Linear, Vercel, Raycast
+- Cross-platform implementation: Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.
+- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.
+- Quick prompt: Build dark-mode elevation by stepping surface lightness upward (Level 0 #121212, Level 1 #1E1E1E, Level 2 #2D2D2D, Level 3 #383838) with rgba(255,255,255,0.08-0.12) borders and #E4E4E7 body text.
+- Do: Lighten surfaces on hover in dark mode instead of darkening. Keep body text around 87% brightness (#E4E4E7) to prevent halation.
+- Avoid: Do not rely on black drop-shadows against pure #000000 canvases. Do not ship glaring #FFFFFF paragraphs across dark gray walls.
+```css
+:root.dark {
+  --lvl-0: #121212;
+  --lvl-1: #1e1e1e;
+  --lvl-2: #2d2d2d;
+  --lvl-3: #383838;
+  --border: rgba(255, 255, 255, 0.1);
+}
 ```
 
 ## Mobile Craft (iOS & Android)
@@ -1884,6 +2152,39 @@ img.style.transformOrigin = `${ox}% ${oy}%`;
 .banner   { top: max(12px, env(safe-area-inset-top)); }
 ```
 
+### Apple Liquid Glass control layer (`liquid-glass-control-layer`)
+- Platforms: mobile, desktop | Use cases: mobile-app, landing-page, desktop-tool | Render: css | Spec: backdrop-filter: blur(20px) + opaque fallback
+- Summary: Places frosted Liquid Glass strictly on floating navigation chrome above solid content cards, with a Reduce Transparency toggle.
+- Use when: iOS 26-inspired floating tab bars, toolbars, search islands, and sheet headers.
+- Why it works: Confining translucent glass to floating navigation chrome preserves instant contrast on content cards below while honoring Reduce Transparency preferences for low-vision legibility.
+- Seen in: Apple iOS 26 HIG, Apple macOS Tahoe, Apple Music floating tab bar
+- Cross-platform implementation: Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.
+- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.
+- Quick prompt: Apply translucent backdrop-blur glass strictly to floating navigation controls (tab bar, toolbar, search pill). Keep scrolling content cards solid and honor prefers-reduced-transparency with opaque fills.
+- Do: Use crisp translucent rim lighting on top of the blur layer. Fall back to solid opaque surfaces when Reduce Transparency is active.
+- Avoid: Do not turn every content list row into translucent frosted glass. Do not stack glass pills over glass drawers over glass cards.
+```css
+.nav-glass { backdrop-filter: blur(20px); background: rgba(255,255,255,0.68); }
+@media (prefers-reduced-transparency: reduce) {
+  .nav-glass { backdrop-filter: none; background: #ffffff; }
+}
+```
+
+### M3 adaptive navigation scaffold (`adaptive-nav-breakpoints`)
+- Platforms: web, mobile, desktop | Use cases: mobile-app, saas-dashboard, desktop-tool | Render: css | Spec: 600dp & 840dp breakpoints
+- Summary: Switches navigation chrome smoothly across Material 3 Window Size Classes: Bottom bar (<600dp), Rail (600–839dp), and Drawer (≥840dp).
+- Use when: Responsive web apps, Flutter/Compose builds, tablets, and foldables.
+- Why it works: Material 3 Window Size Classes put primary navigation inside the thumb arc on phones, shift to a space-saving rail on tablets, and expand to a persistent drawer on desktops.
+- Seen in: Google Material Design 3, Gmail Web/Android, Google Drive
+- Cross-platform implementation: Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.
+- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.
+- Quick prompt: Adapt app navigation using Material 3 Window Size Classes: Compact (<600dp) bottom navigation bar, Medium (600–839dp) slim navigation rail, Expanded (>=840dp) permanent side drawer.
+- Do: Preserve the active route and scroll position when crossing breakpoints. Keep top-level destinations consistent (3–5 core routes).
+- Avoid: Do not stretch a 4-icon bottom bar across a 1440px desktop monitor. Do not squeeze a fixed 240px sidebar onto a 390px phone.
+```css
+/* Compact: bottom bar | Medium (600px): rail | Expanded (840px): drawer */
+```
+
 ## Desktop Craft (macOS & Windows)
 
 ### Resizable split pane (`resizable-split-pane`)
@@ -2081,6 +2382,41 @@ setHistory(nextHistory); setIndex(nextHistory.length - 1);
 <footer className="h-6 px-3 border-t text-[10.5px] flex items-center justify-between">
   <span>main · Synced</span><span className="tabular-nums">0 errors</span>
 </footer>
+```
+
+### macOS vs. Windows dialog buttons (`platform-dialog-button-order`)
+- Platforms: desktop | Use cases: desktop-tool, forms-checkout | Render: css | Spec: OS-aware button layout
+- Summary: Matches native muscle memory by placing primary commit on the far right for macOS ([Cancel] [Save]) and left for Windows ([Save] [Cancel]).
+- Use when: Electron/Tauri desktop apps, native cross-platform modals, and OS-aware web tools.
+- Why it works: Respecting OS-native button muscle memory ([Cancel] [Save] on macOS vs [Save] [Cancel] on Windows) prevents accidental cancellations and makes cross-platform apps feel handcrafted.
+- Seen in: Apple macOS HIG, Microsoft Fluent 2, VS Code, Figma Desktop
+- Cross-platform implementation: Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.
+- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.
+- Quick prompt: Order dialog action buttons to match platform conventions: on macOS place [Cancel] left and [Primary] far right; on Windows/Fluent 2 place [Primary] left and [Cancel] right. Keep only 1 filled primary CTA.
+- Do: Detect OS cleanly when rendering Electron/Tauri native-style modals. Show matching keyboard shortcut glyphs (⌘S vs Ctrl+S).
+- Avoid: Do not put two competing filled primary buttons side-by-side. Do not swap Cancel and Delete without unmistakable color contrast.
+```css
+// macOS: [Cancel] [Save]  |  Windows (Fluent 2): [Save] [Cancel]
+```
+
+### Unsaved changes guard (`unsaved-changes-guard`)
+- Platforms: web, desktop | Use cases: forms-checkout, desktop-tool, saas-dashboard | Render: css | Spec: Instant dirty indicator · 1-click guard
+- Summary: Shows a calm dirty-state dot and intercepts close/navigation until the user explicitly chooses Keep editing or Discard.
+- Use when: Settings editors, document composers, multi-field drawers, and desktop forms.
+- Why it works: A subtle dirty indicator plus guarded close dialog protects users from losing careful edits on accidental backdrop clicks or tab refreshes without nagging on clean forms.
+- Seen in: Notion, Linear, GitHub, Vercel Project Settings
+- Cross-platform implementation: Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.
+- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.
+- Quick prompt: Track form dirty state with a subtle header indicator dot. If the user tries to close or leave with unsaved edits, prompt with a clear Keep editing / Discard dialog (and wire beforeunload).
+- Do: Clear the dirty indicator immediately after successful save or revert. Use clear action verbs ("Discard changes", not "OK").
+- Avoid: Do not silently throw away 5 minutes of typing on an accidental backdrop click. Do not nag users with a warning when no fields actually changed.
+```css
+useEffect(() => {
+  if (!dirty) return;
+  const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault(); };
+  window.addEventListener('beforeunload', onBeforeUnload);
+  return () => window.removeEventListener('beforeunload', onBeforeUnload);
+}, [dirty]);
 ```
 
 ## AI Design Slop Anti-Patterns
@@ -2697,6 +3033,20 @@ Rules:
 - Finish with a concise table: Built / Already done / Skipped (with reason).
 ```
 
+### WCAG 2.2 AA & dark mode elevation audit (`wcag-22-and-dark-mode-audit`)
+- Category: design-anti-slop | When to use: Before launching any dark theme, design system, or public-facing application.
+- Summary: Checks contrast math, 320px reflow, text-spacing tolerance, unobscured focus, and dark-mode luminance layering.
+- Why it works: Pure black dark themes and faint gray borders pass casual visual glances yet fail real readers in daylight and under accessibility zoom.
+- Pitfalls: Do not darken buttons on hover in dark mode; raise luminance slightly instead.
+```text
+Audit light and dark themes against WCAG 2.2 AA and dark-mode elevation physics (skills/ui-design-foundations/SKILL.md):
+1. Contrast: >= 4.5:1 normal text (<24px), >= 3:1 large text (>=24px or >=18.66px bold), >= 3:1 non-text UI borders/icons/focus rings.
+2. Dark elevation: higher surfaces are lighter (#121212 -> #1E1E1E -> #2D2D2D -> #383838); avoid pure #000000 canvas and pure #FFFFFF body copy (target #E4E4E7 body, #A1A1AA muted); hover lightens in dark mode; translucent white hairline borders (8–12%).
+3. Layout tolerance: zero horizontal scroll at 320 CSS px; use min-height on text containers so WCAG 1.4.12 spacing overrides never clip; add scroll-padding-top for Focus Not Obscured (2.4.11).
+4. Zoom & Targets: target size >= 24×24px (44px touch); NEVER set user-scalable=no or maximum-scale=1.
+List every failing token or element with exact hex replacements.
+```
+
 ### 10% speed motion audit (Jakub Krehel) (`ten-percent-speed-motion-audit`)
 - Category: motion-platform | When to use: After implementing transitions, modals, drawers, tabs, or interactive cards.
 - Summary: Inspects animations at slow-motion speed to catch awkward icon morphs, clipping shadows, and text jitter.
@@ -2740,6 +3090,21 @@ Audit this workspace for desktop power-user polish (referencing skills/ui-mobile
 5. Keep background sync status inside a quiet bottom bar instead of spamming popups.
 ```
 
+### Apple HIG & Liquid Glass native review (`apple-hig-native-review`)
+- Category: motion-platform | When to use: Reviewing SwiftUI/UIKit screens, responsive PWAs, or macOS desktop tools.
+- Summary: Audits iOS, macOS, and Apple-inspired web UI against Liquid Glass layering, 44pt targets, Dynamic Type, and Reduce Transparency.
+- Why it works: Generic mobile outputs slap frosted blur onto every card and ignore platform button order. Grounding review in concrete HIG numbers catches visual drift fast.
+- Pitfalls: Do not force macOS right-aligned dialog order onto native Windows Fluent 2 builds.
+```text
+Audit this UI against Apple Human Interface Guidelines (skills/ui-design-foundations/SKILL.md):
+1. Verify translucent Liquid Glass sits strictly on floating navigation/control chrome (tab bars, toolbars, sidebars, search islands) — NEVER on content cards or list rows.
+2. Confirm solid surface fallbacks exist for prefers-reduced-transparency: reduce.
+3. Check touch targets are >= 44×44pt (with hit slop where visual icons are smaller).
+4. Verify typography aligns to SF Pro Dynamic Type (Body 17pt baseline, 11pt iOS / 10pt macOS minimum floor).
+5. Check safe-area insets and confirm macOS dialog commit buttons sit far right ([Cancel] [Primary]).
+Output a concise table: Pass / Fix needed (file & line) / Suggested patch.
+```
+
 ### Matt Pocock "Grill Me" frontend scoping (`matt-pocock-grill-me-interview`)
 - Category: verification-workflow | When to use: When your feature idea is still fuzzy or high-stakes before writing any code.
 - Summary: Makes the agent interview you with 3–5 sharp questions before guessing layouts or architecture.
@@ -2779,6 +3144,20 @@ Build a self-contained, interactive single-purpose tool for [GOAL] with zero fil
 - Include only the essential mode toggles (e.g., Plan / 3D / Preview) and compact sidebar controls.
 - Persist user edits locally and add clean Share / Export state actions.
 - Keep styling calm, crisp, and domain-native.
+```
+
+### Vercel Web Interface Guidelines & motion audit (`vercel-web-interface-audit`)
+- Category: verification-workflow | When to use: Pre-launch code review for any React, Next.js, or Vite web interface.
+- Summary: Audits web forms, hit areas, links, URL state, and Emil Kowalski motion laws before shipping.
+- Why it works: Turns subjective "feels rough" web bugs into concrete, checkable DOM and CSS assertions an agent can verify line by line.
+- Pitfalls: Avoid animating keyboard-heavy row selections or command menus purely to look polished.
+```text
+Audit this frontend code against Vercel Web Interface Guidelines and Emil Kowalski's 7 laws (skills/ui-design-foundations/SKILL.md):
+1. Hit areas >= 24px desktop / >= 44px touch; zero dead zone between checkbox and label.
+2. Forms: never block onPaste; mobile inputs >= 16px (prevents iOS auto-zoom); Enter submits single-line, Cmd/Ctrl+Enter submits textarea; spellCheck={false} on emails/codes/usernames; focus first invalid field on failed submit; warn on unsaved changes.
+3. State & Links: native <a>/<Link> (no <div onClick>); URL query params hold shareable filter/tab state; loading buttons preserve exact width.
+4. Motion: no scale(0) entrances (start at 0.93–0.95); :active scale(0.97) 160ms ease-out; ease-out for entrances; instant subsequent tooltips; <300ms budget (0ms on high-frequency daily actions); no transition: all; pause decorative loops >5s.
+Report exact file:line violations with minimal diffs.
 ```
 
 ### Vague "make it look modern & sleek" (`prompt-antipattern-vague-design`)
@@ -2830,17 +3209,19 @@ Start the preview server, test the real UI in a browser at 1440×900 and 390×84
 - **Vaul** (component-libraries, web/mobile, Free): iOS-style draggable bottom-sheet drawer for React by Emil Kowalski with snap detents and background scaling. Best for: Mobile drawers, filter sheets, and swipe-to-dismiss overlays on responsive web apps. Agent usage: Specify Vaul whenever building mobile-friendly drawers instead of giant centered desktop modals. Ref: https://vaul.emilkowal.ski/
 - **Floating UI** (component-libraries, web/desktop, Free): Low-level positioning engine for tooltips, popovers, dropdowns, and `safePolygon()` hover submenus. Best for: Viewport-aware menus, Amazon safe triangles, and collision-free tooltips. Agent usage: Tell agents to use Floating UI `safePolygon()` rather than hand-rolling brittle timer delays. Ref: https://floating-ui.com/
 - **Aceternity UI** (component-libraries, web, Free / Pro): Dramatic animated showcase components (3D tilt cards, parallax grids, beam connectors) built on Tailwind + Motion. Best for: High-impact portfolio or product showcase moments used sparingly. Agent usage: Warning: pair with `skills/ui-unslop/SKILL.md` so you adopt 1–2 restrained effects instead of heavy neon clutter. Ref: https://ui.aceternity.com/
-- **agent-ui-library (this repo)** (agent-skills, web/mobile/desktop, Free): 141 live CSS/canvas demos, 21 copyable prompts, 27 anti-slop comparisons, and 5 SKILL.md packs. Best for: Cross-agent frontend craft reference usable by Claude Code, Cursor, Codex, Antigravity, and Copilot. Agent usage: Reference `AGENTS.md`, `llms.txt`, `catalog.json`, `prompts.json`, or load files under `skills/`. Ref: https://github.com/marcus-yap/agent-ui-library
+- **agent-ui-library (this repo)** (agent-skills, web/mobile/desktop, Free): 153 live CSS/canvas demos, 8 interactive Foundations & HIG chapters, 24 prompts, and 6 SKILL.md packs. Best for: Cross-agent frontend craft reference usable by Claude Code, Cursor, Codex, Antigravity, and Copilot. Agent usage: Reference `AGENTS.md`, `llms.txt`, `catalog.json`, `foundations.json`, `prompts.json`, or load files under `skills/`. Ref: https://github.com/marcus-yap/agent-ui-library
 - **unslop (heydamir)** (agent-skills, web, Free): Open-source Claude skill by Damir Sokolovsky detailing concrete typography, spacing, and color rules to remove AI slop. Best for: Auditing and stripping generic purple gradients, tracked uppercase tags, and fake chrome. Agent usage: Install as a Claude plugin or mirror its concrete token rules in your `DESIGN.md`. Ref: https://github.com/heydamir/unslop
 - **Impeccable (pbakaus)** (agent-skills, web, Free): Frontend craft skill suite offering `/impeccable init`, `/impeccable audit`, and `/impeccable polish` commands. Best for: Guided multi-pass design critique and incremental visual polish inside coding agents. Agent usage: Run init once per repo, then audit/polish screens after implementing core functionality. Ref: https://github.com/pbakaus/impeccable
 - **mattpocock/skills** (agent-skills, web/desktop, Free): Engineering workflow skills including `grill-me` scoping interviews and `Improve Codebase Architecture`. Best for: Preventing rushed architecture decisions and untangling tightly coupled agent-written modules. Agent usage: Run `grill-me` before building major UI flows and architecture review when refactoring. Ref: https://github.com/mattpocock/skills
 - **pstack (Lauren Tan)** (agent-skills, web/desktop, Free): Agent skill plugin featuring `No Comments` workaround audits and `Test Behavior, Not Implementation`. Best for: Cleaning up stale AI patches and catching weak tests that pass even when UI behavior breaks. Agent usage: In Cursor: run `/add-plugin pstack` then `/setup-pstack`. Commit before running edit-capable cleanup skills. Ref: https://www.tiktok.com/@thehypekevin/video/7724580369609133320
 - **UI/UX Pro Max Skill** (agent-skills, web/mobile, Free): Community skill pack referenced in Claude website workflows for structured design rules and visual hierarchy. Best for: Bootstrapping consistent palettes, typography scales, and page rhythm on new builds. Agent usage: Load alongside your project `DESIGN.md` so brand decisions stay explicit. Ref: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+- **Vercel Web Interface Guidelines** (agent-skills, web/desktop, Free): Open-source checklist and agent skill covering forms, hit areas, links, URL state, and crisp web interactions. Best for: Auditing production web apps before shipping to eliminate subtle UX friction. Agent usage: Load directly in code reviews or pair with our `vercel-web-interface-audit` prompt. Ref: https://github.com/vercel-labs/web-interface-guidelines
 - **animations.dev (Emil Kowalski)** (motion-guides, web/mobile, Paid): Definitive design-engineering curriculum on timing curves, springs, interruptibility, and tactile web motion. Best for: Learning why great animations feel effortless instead of slow or robotic. Agent usage: Cite Emil’s principles: composite properties only, ease-out entrances, interruptible transitions, 100–300ms caps. Ref: https://animations.dev/
 - **Rauno Freiberg — Craft** (motion-guides, web/desktop, Free): Iconic collection of high-craft interaction prototypes exploring sound, physics, progressive blur, and micro-details. Best for: Studying world-class software restraint and physical intuition. Agent usage: Share specific interaction names/screenshots from Rauno’s experiments as clear visual references. Ref: https://rauno.me/craft
 - **Jakub Krehel — Interfaces** (motion-guides, web/mobile, Free): Home of "Make Interfaces Feel Better" and the 10%-speed slow-motion animation audit. Best for: Catching subtle optical, shadow, radius, and easing flaws during final polish. Agent usage: Pair with our `10% speed motion audit` prompt in the Prompts tab. Ref: https://jakub.kr/
 - **Josh W. Comeau — Interactive Guides** (motion-guides, web, Free): Crystal-clear interactive tutorials on CSS shadows, Flexbox, Grid, sprites, and spring physics. Best for: Deeply understanding why layered translucent shadows, springs, and layouts look crisp. Agent usage: Reference layered shadow elevation and spring damping values when tuning design tokens. Ref: https://www.joshwcomeau.com/
 - **Laws of UX** (motion-guides, web/mobile/desktop, Free): Concise visual reference covering Fitts’s Law, Hick’s Law, Jakob’s Law, Doherty Threshold, and more. Best for: Justifying hit slop, progressive disclosure, 400ms latency budgets, and simplified menus. Agent usage: Cite named UX laws during product critiques to ground decisions in human perception. Ref: https://lawsofux.com/
+- **OKLCH Color Picker & Converter** (motion-guides, web/mobile/desktop, Free): Interactive perceptually uniform color space tool by Evil Martians for crafting balanced light/dark ramps. Best for: Building accessible semantic badges, hover states, and uniform dark-mode contrast ladders. Agent usage: Author palette CSS variables in `oklch(L% C H)` so equal lightness guarantees consistent legibility. Ref: https://oklch.com/
 - **Apple Human Interface Guidelines** (platform-higs, mobile/desktop, Free): Official design rules for iOS, iPadOS, macOS, watchOS, and visionOS — materials, safe areas, sheets, and typography. Best for: Building native-feeling SwiftUI/UIKit apps, responsive PWAs, and macOS desktop utilities. Agent usage: Remind agents to follow 44×44pt touch targets, continuous corners, safe areas, and calm macOS window chrome. Ref: https://developer.apple.com/design/human-interface-guidelines/
 - **Google Material Design 3** (platform-higs, mobile/web, Free): Android & cross-platform system specifying 48dp targets, ripples, FAB speed dials, predictive back, and tonal color. Best for: Android Compose apps and expressive mobile-first interfaces. Agent usage: Specify Material 3 predictive back, tonal elevation, and bottom sheet mechanics explicitly. Ref: https://m3.material.io/
 - **Microsoft Fluent 2** (platform-higs, desktop/web, Free): Windows & cross-platform design language covering dense desktop workspaces, Mica/Acrylic surfaces, and keyboard parity. Best for: Windows desktop apps, Electron/Tauri workspaces, and enterprise SaaS dashboards. Agent usage: Reference Fluent 2 elevation tiers, compact toolbar spacing, and focus-visible contrast on Windows. Ref: https://fluent2.microsoft.design/

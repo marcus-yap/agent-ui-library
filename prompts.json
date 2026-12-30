@@ -1,7 +1,7 @@
 {
   "name": "agent-ui-library-prompts",
-  "version": "2.0.0",
-  "totalPrompts": 21,
+  "version": "3.0.0",
+  "totalPrompts": 24,
   "categories": [
     {
       "id": "writing-copy",
@@ -306,6 +306,32 @@
       }
     },
     {
+      "id": "wcag-22-and-dark-mode-audit",
+      "title": "WCAG 2.2 AA & dark mode elevation audit",
+      "category": "design-anti-slop",
+      "origin": "curated",
+      "summary": "Checks contrast math, 320px reflow, text-spacing tolerance, unobscured focus, and dark-mode luminance layering.",
+      "whenToUse": "Before launching any dark theme, design system, or public-facing application.",
+      "prompt": "Audit light and dark themes against WCAG 2.2 AA and dark-mode elevation physics (skills/ui-design-foundations/SKILL.md):\n1. Contrast: >= 4.5:1 normal text (<24px), >= 3:1 large text (>=24px or >=18.66px bold), >= 3:1 non-text UI borders/icons/focus rings.\n2. Dark elevation: higher surfaces are lighter (#121212 -> #1E1E1E -> #2D2D2D -> #383838); avoid pure #000000 canvas and pure #FFFFFF body copy (target #E4E4E7 body, #A1A1AA muted); hover lightens in dark mode; translucent white hairline borders (8–12%).\n3. Layout tolerance: zero horizontal scroll at 320 CSS px; use min-height on text containers so WCAG 1.4.12 spacing overrides never clip; add scroll-padding-top for Focus Not Obscured (2.4.11).\n4. Zoom & Targets: target size >= 24×24px (44px touch); NEVER set user-scalable=no or maximum-scale=1.\nList every failing token or element with exact hex replacements.",
+      "whyItWorks": "Pure black dark themes and faint gray borders pass casual visual glances yet fail real readers in daylight and under accessibility zoom.",
+      "pitfalls": [
+        "Do not darken buttons on hover in dark mode; raise luminance slightly instead."
+      ],
+      "tags": [
+        "wcag",
+        "a11y",
+        "dark-mode",
+        "oklch",
+        "contrast",
+        "audit"
+      ],
+      "source": {
+        "creator": "W3C",
+        "label": "WCAG 2.2 Level AA",
+        "url": "https://www.w3.org/TR/WCAG22/"
+      }
+    },
+    {
       "id": "ten-percent-speed-motion-audit",
       "title": "10% speed motion audit (Jakub Krehel)",
       "category": "motion-platform",
@@ -364,6 +390,32 @@
         "keyboard",
         "productivity"
       ]
+    },
+    {
+      "id": "apple-hig-native-review",
+      "title": "Apple HIG & Liquid Glass native review",
+      "category": "motion-platform",
+      "origin": "curated",
+      "summary": "Audits iOS, macOS, and Apple-inspired web UI against Liquid Glass layering, 44pt targets, Dynamic Type, and Reduce Transparency.",
+      "whenToUse": "Reviewing SwiftUI/UIKit screens, responsive PWAs, or macOS desktop tools.",
+      "prompt": "Audit this UI against Apple Human Interface Guidelines (skills/ui-design-foundations/SKILL.md):\n1. Verify translucent Liquid Glass sits strictly on floating navigation/control chrome (tab bars, toolbars, sidebars, search islands) — NEVER on content cards or list rows.\n2. Confirm solid surface fallbacks exist for prefers-reduced-transparency: reduce.\n3. Check touch targets are >= 44×44pt (with hit slop where visual icons are smaller).\n4. Verify typography aligns to SF Pro Dynamic Type (Body 17pt baseline, 11pt iOS / 10pt macOS minimum floor).\n5. Check safe-area insets and confirm macOS dialog commit buttons sit far right ([Cancel] [Primary]).\nOutput a concise table: Pass / Fix needed (file & line) / Suggested patch.",
+      "whyItWorks": "Generic mobile outputs slap frosted blur onto every card and ignore platform button order. Grounding review in concrete HIG numbers catches visual drift fast.",
+      "pitfalls": [
+        "Do not force macOS right-aligned dialog order onto native Windows Fluent 2 builds."
+      ],
+      "tags": [
+        "apple",
+        "hig",
+        "liquid-glass",
+        "ios",
+        "macos",
+        "audit"
+      ],
+      "source": {
+        "creator": "Apple Developer",
+        "label": "Human Interface Guidelines",
+        "url": "https://developer.apple.com/design/human-interface-guidelines/"
+      }
     },
     {
       "id": "matt-pocock-grill-me-interview",
@@ -432,6 +484,32 @@
         "creator": "@0_f.fusinato_tauane",
         "label": "Shareable Claude Artifact 3D Planner",
         "url": "https://www.tiktok.com/@0_f.fusinato_tauane/video/7721392569573313805"
+      }
+    },
+    {
+      "id": "vercel-web-interface-audit",
+      "title": "Vercel Web Interface Guidelines & motion audit",
+      "category": "verification-workflow",
+      "origin": "curated",
+      "summary": "Audits web forms, hit areas, links, URL state, and Emil Kowalski motion laws before shipping.",
+      "whenToUse": "Pre-launch code review for any React, Next.js, or Vite web interface.",
+      "prompt": "Audit this frontend code against Vercel Web Interface Guidelines and Emil Kowalski's 7 laws (skills/ui-design-foundations/SKILL.md):\n1. Hit areas >= 24px desktop / >= 44px touch; zero dead zone between checkbox and label.\n2. Forms: never block onPaste; mobile inputs >= 16px (prevents iOS auto-zoom); Enter submits single-line, Cmd/Ctrl+Enter submits textarea; spellCheck={false} on emails/codes/usernames; focus first invalid field on failed submit; warn on unsaved changes.\n3. State & Links: native <a>/<Link> (no <div onClick>); URL query params hold shareable filter/tab state; loading buttons preserve exact width.\n4. Motion: no scale(0) entrances (start at 0.93–0.95); :active scale(0.97) 160ms ease-out; ease-out for entrances; instant subsequent tooltips; <300ms budget (0ms on high-frequency daily actions); no transition: all; pause decorative loops >5s.\nReport exact file:line violations with minimal diffs.",
+      "whyItWorks": "Turns subjective \"feels rough\" web bugs into concrete, checkable DOM and CSS assertions an agent can verify line by line.",
+      "pitfalls": [
+        "Avoid animating keyboard-heavy row selections or command menus purely to look polished."
+      ],
+      "tags": [
+        "vercel",
+        "emil-kowalski",
+        "audit",
+        "forms",
+        "motion",
+        "checklist"
+      ],
+      "source": {
+        "creator": "Vercel Labs",
+        "label": "Web Interface Guidelines",
+        "url": "https://github.com/vercel-labs/web-interface-guidelines"
       }
     },
     {

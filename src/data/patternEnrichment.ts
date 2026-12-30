@@ -178,6 +178,90 @@ const SPECIFIC_OVERRIDES: Record<string, Partial<PatternEnrichment>> = {
       'Originally developed for aircraft maintenance manuals, ASD-STE100 forces short, active, concrete sentences so readers (including non-native speakers) act accurately on the first pass without decoding filler prose.',
     realWorldExamples: ['ASD-STE100 Aerospace Standard', 'Stripe Docs', 'GOV.UK Design System'],
   },
+  'never-scale-from-zero': {
+    platforms: ['web', 'mobile', 'desktop'],
+    useCases: ['saas-dashboard', 'landing-page', 'desktop-tool'],
+    whyItWorks:
+      'Real objects keep volume and emerge subtly rather than expanding from an invisible point. Starting popovers at 0.93–0.95 with opacity matches natural visual inertia and reads crisper at 60fps.',
+    realWorldExamples: ['Emil Kowalski / animations.dev', 'Radix UI / Base UI', 'Linear'],
+  },
+  'loading-button-width-lock': {
+    platforms: ['web', 'desktop', 'mobile'],
+    useCases: ['forms-checkout', 'saas-dashboard', 'ai-app'],
+    whyItWorks:
+      'Stacking the label and spinner in the same CSS grid cell keeps the hit box width identical during async submits, eliminating distracting sibling shifts and accidental mis-clicks.',
+    realWorldExamples: ['Stripe Checkout', 'Vercel Dashboard', 'GitHub'],
+  },
+  'instant-subsequent-tooltips': {
+    platforms: ['web', 'desktop'],
+    useCases: ['desktop-tool', 'saas-dashboard'],
+    whyItWorks:
+      'A single warmup delay prevents accidental flashes while moving across the screen, and instant 0ms swaps across siblings let users scan unfamiliar icon toolbars rapidly.',
+    realWorldExamples: ['Linear', 'Figma', 'Radix TooltipProvider', 'GitHub'],
+  },
+  'checkbox-no-dead-zone': {
+    platforms: ['web', 'mobile', 'desktop'],
+    useCases: ['forms-checkout', 'saas-dashboard', 'design-audit'],
+    whyItWorks:
+      'Fitts’s Law applies directly to form labels. Wrapping the checkbox, gap, and text in one <label> surface removes frustrating missed clicks in the margin between box and copy.',
+    realWorldExamples: ['Vercel Web Interface Guidelines', 'Stripe Settings', 'GOV.UK Design System'],
+  },
+  'url-synced-filter-state': {
+    platforms: ['web', 'desktop'],
+    useCases: ['saas-dashboard', 'ai-app', 'desktop-tool'],
+    whyItWorks:
+      'Treating the URL as source of truth makes every filtered view bookmarkable, reload-safe, and shareable in Slack or GitHub issues without copying step-by-step instructions.',
+    realWorldExamples: ['GitHub Issues', 'Linear Views', 'Vercel Logs', 'nuqs'],
+  },
+  'cmd-enter-textarea-submit': {
+    platforms: ['web', 'desktop'],
+    useCases: ['forms-checkout', 'ai-app', 'saas-dashboard'],
+    whyItWorks:
+      'Users expect Enter to break lines in multi-line editors. Reserving ⌘/Ctrl+Enter for submit prevents half-written messages while keeping keyboard-only workflows fast.',
+    realWorldExamples: ['GitHub PR comments', 'Linear', 'Slack composer option', 'Notion'],
+  },
+  'mobile-16px-no-zoom-input': {
+    platforms: ['mobile', 'web'],
+    useCases: ['mobile-app', 'forms-checkout', 'design-audit'],
+    whyItWorks:
+      'iOS Safari automatically zooms any focused form field below 16px, breaking page framing without resetting cleanly. Using 16px on mobile fixes it while preserving pinch-zoom.',
+    realWorldExamples: ['Vercel Web Interface Guidelines', 'Stripe Mobile Checkout', 'Apple WebKit'],
+  },
+  'dark-mode-elevation-ladder': {
+    platforms: ['web', 'mobile', 'desktop'],
+    useCases: ['saas-dashboard', 'desktop-tool', 'design-audit'],
+    whyItWorks:
+      'Drop shadows vanish on black screens. Stepping background luminance lighter by tier (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings restores physical depth effortlessly.',
+    realWorldExamples: ['Material Dark Theme', 'Linear', 'Vercel', 'Raycast'],
+  },
+  'liquid-glass-control-layer': {
+    platforms: ['mobile', 'desktop'],
+    useCases: ['mobile-app', 'landing-page', 'desktop-tool'],
+    whyItWorks:
+      'Confining translucent glass to floating navigation chrome preserves instant contrast on content cards below while honoring Reduce Transparency preferences for low-vision legibility.',
+    realWorldExamples: ['Apple iOS 26 HIG', 'Apple macOS Tahoe', 'Apple Music floating tab bar'],
+  },
+  'adaptive-nav-breakpoints': {
+    platforms: ['web', 'mobile', 'desktop'],
+    useCases: ['mobile-app', 'saas-dashboard', 'desktop-tool'],
+    whyItWorks:
+      'Material 3 Window Size Classes put primary navigation inside the thumb arc on phones, shift to a space-saving rail on tablets, and expand to a persistent drawer on desktops.',
+    realWorldExamples: ['Google Material Design 3', 'Gmail Web/Android', 'Google Drive'],
+  },
+  'platform-dialog-button-order': {
+    platforms: ['desktop'],
+    useCases: ['desktop-tool', 'forms-checkout'],
+    whyItWorks:
+      'Respecting OS-native button muscle memory ([Cancel] [Save] on macOS vs [Save] [Cancel] on Windows) prevents accidental cancellations and makes cross-platform apps feel handcrafted.',
+    realWorldExamples: ['Apple macOS HIG', 'Microsoft Fluent 2', 'VS Code', 'Figma Desktop'],
+  },
+  'unsaved-changes-guard': {
+    platforms: ['web', 'desktop'],
+    useCases: ['forms-checkout', 'desktop-tool', 'saas-dashboard'],
+    whyItWorks:
+      'A subtle dirty indicator plus guarded close dialog protects users from losing careful edits on accidental backdrop clicks or tab refreshes without nagging on clean forms.',
+    realWorldExamples: ['Notion', 'Linear', 'GitHub', 'Vercel Project Settings'],
+  },
 };
 
 function inferPlatforms(item: CatalogItem): Platform[] {
