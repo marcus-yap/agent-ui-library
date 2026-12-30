@@ -1,0 +1,308 @@
+import type { CatalogItem } from '../../types/catalog';
+
+const SRC_T4 = {
+  creator: '@saraevuploads',
+  label: '10 Web Animations',
+  url: 'https://www.tiktok.com/@saraevuploads/video/7713916314045254914',
+};
+const SRC_T5 = {
+  creator: '@murphmaxxing',
+  label: '20 UI Tips for Claude',
+  url: 'https://www.tiktok.com/@murphmaxxing/video/7707385006267665678',
+};
+const SRC_T9 = {
+  creator: '@charles.unemployed',
+  label: '10 Premium UI Animations',
+  url: 'https://www.tiktok.com/@charles.unemployed/video/7722951106547961094',
+};
+
+export const NAVIGATION_ERGONOMICS_ITEMS: CatalogItem[] = [
+  {
+    id: 'command-menu',
+    title: 'Command menu (⌘K)',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.',
+    whenToUse: 'Apps with 15+ routes, actions, or searchable entities.',
+    prompt: 'Build a keyboard-first ⌘K command menu: auto-focus search input, filter items instantaneously, support ArrowUp/ArrowDown/Enter/Esc, and show right-aligned shortcut hints.',
+    timingSpec: '180ms enter · 0ms instant filter',
+    interactionHint: 'Type or use ↑ ↓ keys',
+    dos: [
+      'Return focus to the previous trigger element when closed.',
+      'Highlight the first matching result automatically.',
+    ],
+    donts: [
+      'Do not hide the only way to navigate inside ⌘K without visible links.',
+      'Do not add network lag before showing local route commands.',
+    ],
+    codeSnippet: `useEffect(() => {
+  const onKey = (e: KeyboardEvent) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault(); setOpen(o => !o);
+    }
+  };
+  window.addEventListener('keydown', onKey);
+  return () => window.removeEventListener('keydown', onKey);
+}, []);`,
+    tags: ['command', 'keyboard', 'search', 'palette'],
+    source: SRC_T5,
+  },
+  {
+    id: 'shortcut-hints',
+    title: 'Shortcut hints',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.',
+    whenToUse: 'Context menus, toolbars, modal headers, and command rows.',
+    prompt: 'Render crisp right-aligned keyboard shortcut hints using <kbd> elements in muted monospace, highlighting subtly when the action fires.',
+    timingSpec: '120ms press flash',
+    interactionHint: 'Click rows to trigger',
+    dos: [
+      'Detect Mac (⌘) vs Windows/Linux (Ctrl) labels cleanly.',
+      'Align keycaps flush right in a consistent column.',
+    ],
+    donts: [
+      'Do not print raw text like "[CTRL+SHIFT+P]" inline inside labels.',
+      'Do not display fake shortcut badges that are not wired up.',
+    ],
+    codeSnippet: `<kbd className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-500">⌘C</kbd>`,
+    tags: ['shortcuts', 'menu', 'kbd', 'ergonomics'],
+    source: SRC_T5,
+  },
+  {
+    id: 'traveling-tooltip',
+    title: 'Traveling tooltip',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'One shared tooltip glides smoothly between hovered icons instead of popping out and back in.',
+    whenToUse: 'Dense icon toolbars, bottom docks, and editor action strips.',
+    prompt: 'Create a single shared traveling tooltip that tracks the active toolbar button X center via transform: translateX() and updates text smoothly with no repeated fade flicker.',
+    timingSpec: '200ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Hover icons across bar',
+    dos: [
+      'Delay the very first appearance slightly, then slide with 0ms delay between siblings.',
+      'Set pointer-events: none on the tooltip.',
+    ],
+    donts: [
+      'Do not mount separate delayed tooltips per button when users skim a toolbar.',
+      'Do not hide essential button info exclusively in hover tooltips.',
+    ],
+    codeSnippet: `.tooltip {
+  position: absolute; pointer-events: none;
+  transform: translateX(calc(var(--center-x) - 50%));
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
+}`,
+    tags: ['tooltip', 'toolbar', 'shared', 'motion'],
+    source: SRC_T9,
+  },
+  {
+    id: 'dropdown-menus',
+    title: 'Dropdown menus',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Menus anchor tightly to their trigger, separate destructive options cleanly, and close on outside click or Esc.',
+    whenToUse: 'Account menus, overflow actions ("..."), and filter selectors.',
+    prompt: 'Build an accessible dropdown menu anchored below its trigger with origin-aware scale entrance, hairline separators, outside-click close, and Escape handling.',
+    timingSpec: 'Enter: 170ms ease-out · Exit: 110ms ease-in',
+    interactionHint: 'Click Actions trigger',
+    dos: [
+      'Place destructive actions at the bottom separated by a subtle hairline.',
+      'Keep active item hover highlight crisp with generous row padding.',
+    ],
+    donts: [
+      'Do not let dropdowns overflow off the right edge of narrow screens.',
+      'Do not skip Esc dismissal.',
+    ],
+    codeSnippet: `<div role="menu" className="origin-top-left transition duration-150 ease-out">
+  <button role="menuitem">Rename</button>
+  <div className="my-1 h-px bg-black/10" />
+  <button role="menuitem" className="text-red-600">Delete</button>
+</div>`,
+    tags: ['dropdown', 'menu', 'popover', 'navigation'],
+    source: SRC_T4,
+  },
+  {
+    id: 'amazon-safe-triangle',
+    title: 'Amazon safe triangle',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Keeps a nested submenu open while the pointer travels diagonally across adjacent parent rows.',
+    whenToUse: 'Mega-menus, nested context submenus, and desktop flyouts.',
+    prompt: 'Implement an Amazon safe triangle aim corridor: when the pointer moves toward an open submenu corner triangle, keep the current submenu open instead of switching rows immediately.',
+    timingSpec: 'Geometric cross-product check on pointermove',
+    interactionHint: 'Hover rows & move diagonally',
+    dos: [
+      'Compute a triangle from the pointer exit point to the submenu top-left and bottom-left corners.',
+      'Offer a debug overlay during testing to verify hit corridors.',
+    ],
+    donts: [
+      'Do not switch submenus on the exact pixel the cursor crosses a neighbor row.',
+      'Do not use a sluggish fixed 500ms hover delay on straight vertical moves.',
+    ],
+    codeSnippet: `// Point-in-triangle check using barycentric signs keeps submenu stable
+function inTriangle(p, a, b, c) {
+  const s = (p1, p2, p3) => (p1.x - p3.x)*(p2.y - p3.y) - (p2.x - p3.x)*(p1.y - p3.y);
+  const d1 = s(p, a, b), d2 = s(p, b, c), d3 = s(p, c, a);
+  return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0));
+}`,
+    tags: ['submenu', 'menu', 'triangle', 'ergonomics'],
+    source: SRC_T5,
+  },
+  {
+    id: 'hit-slop',
+    title: 'Hit slop',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Expands the clickable target of small 16px icons to 44x44px invisibly so taps never miss.',
+    whenToUse: 'Close buttons, mini chevrons, inline clear icons, and mobile controls.',
+    prompt: 'Preserve a crisp small icon visually while expanding its interactive hit area to at least 44x44px using an invisible ::after pseudo-element (inset: -12px).',
+    timingSpec: 'Minimum 44×44px target (WCAG 2.5.8 / HIG)',
+    interactionHint: 'Toggle hit-area overlay',
+    dos: [
+      'Ensure hit slop areas of adjacent buttons never overlap.',
+      'Keep hit targets >= 44px on touch viewports.',
+    ],
+    donts: [
+      'Do not force users to snipe a 12x12px SVG close button.',
+      'Do not bloat the visual icon size just to hit 44px.',
+    ],
+    codeSnippet: `.icon-btn { position: relative; width: 20px; height: 20px; }
+.icon-btn::after { content: ''; position: absolute; inset: -12px; }`,
+    tags: ['touch', 'target', 'accessibility', 'mobile'],
+    source: SRC_T5,
+  },
+  {
+    id: 'safe-area-insets',
+    title: 'Safe area insets',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Pads fixed bottom bars with env(safe-area-inset-bottom) so home indicators never overlap buttons.',
+    whenToUse: 'Mobile PWAs, fixed bottom navbars, sticky checkout bars, and full-bleed sheets.',
+    prompt: 'Add viewport-fit=cover and pad fixed bars with padding-bottom: max(12px, env(safe-area-inset-bottom)) so iOS/Android system bars never overlap controls.',
+    timingSpec: 'CSS env() hardware inset',
+    interactionHint: 'Toggle safe-area padding',
+    dos: [
+      'Include viewport-fit=cover in the viewport meta tag.',
+      'Apply safe-area insets to left/right too for landscape notches.',
+    ],
+    donts: [
+      'Do not hardcode 34px bottom padding on desktop or older devices.',
+      'Do not let a primary CTA sit directly under the home pill.',
+    ],
+    codeSnippet: `.bottom-bar {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}`,
+    tags: ['mobile', 'ios', 'viewport', 'safe-area'],
+    source: SRC_T5,
+  },
+  {
+    id: 'roving-tabindex',
+    title: 'Roving tabindex',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Only the active toolbar button has tabIndex={0}; Left/Right arrows move focus cleanly inside the group.',
+    whenToUse: 'Toolbars, segmented controls, tab lists, and radio groups.',
+    prompt: 'Implement roving tabindex on this toolbar: assign tabIndex={0} only to the active item and -1 to siblings, moving focus on ArrowLeft/ArrowRight with wrap-around.',
+    timingSpec: 'Keyboard 0ms · 1 Tab stop for entire group',
+    interactionHint: 'Focus button & press ← / →',
+    dos: [
+      'Allow users to Tab past an entire toolbar in a single keypress.',
+      'Wrap cleanly from last button back to first.',
+    ],
+    donts: [
+      'Do not force keyboard users to press Tab 12 times inside one toolbar.',
+      'Do not trap focus inside non-modal toolbars.',
+    ],
+    codeSnippet: `tabIndex={i === activeIndex ? 0 : -1}
+onKeyDown={(e) => {
+  if (e.key === 'ArrowRight') focus((i + 1) % items.length);
+  if (e.key === 'ArrowLeft') focus((i - 1 + items.length) % items.length);
+}}`,
+    tags: ['keyboard', 'a11y', 'toolbar', 'tabindex'],
+  },
+  {
+    id: 'focus-visible-polish',
+    title: 'Focus-visible ring polish',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Shows a crisp offset ring for keyboard navigation while staying clean on mouse clicks.',
+    whenToUse: 'Every interactive element across the entire application.',
+    prompt: 'Style focus rings exclusively with :focus-visible (outline: 2px solid var(--accent); outline-offset: 2px) instead of removing outlines globally.',
+    timingSpec: 'Instant keyboard indicator',
+    interactionHint: 'Click vs Tab to compare',
+    dos: [
+      'Keep at least 3:1 contrast between the focus ring and surrounding surface.',
+      'Offset the ring by 2px so button edges stay legible.',
+    ],
+    donts: [
+      'Never write outline: none without a clear :focus-visible replacement.',
+      'Do not leave clunky browser focus boxes stuck after mouse clicks.',
+    ],
+    codeSnippet: `:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}`,
+    tags: ['accessibility', 'focus', 'keyboard', 'css'],
+  },
+  {
+    id: 'scroll-lock-no-shift',
+    title: 'Scroll lock without shift',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Reserving scrollbar space with scrollbar-gutter: stable stops centered layouts from jumping when modals open.',
+    whenToUse: 'Pages that open modals, drawers, or lightboxes on desktop browsers.',
+    prompt: 'Add scrollbar-gutter: stable to the root scroll container so locking overflow: hidden when modals open causes zero horizontal layout jump.',
+    timingSpec: '0px horizontal shift',
+    interactionHint: 'Toggle lock & compare mode',
+    dos: [
+      'Set scrollbar-gutter: stable on html/body or scrollable panels.',
+      'Verify on Windows/Linux where classic scrollbars occupy 15-17px.',
+    ],
+    donts: [
+      'Do not blindly apply overflow: hidden without compensating for scrollbar width.',
+      'Do not rely solely on macOS overlay scrollbars during QA.',
+    ],
+    codeSnippet: `html {
+  scrollbar-gutter: stable;
+}`,
+    tags: ['scroll', 'layout-shift', 'modal', 'css'],
+  },
+  {
+    id: 'scroll-shadow-sticky-header',
+    title: 'Scroll-shadow sticky header',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Sticky table headers stay seamless at rest and fade in a subtle bottom line once rows scroll beneath.',
+    whenToUse: 'Scrollable tables, sidebars, drawers, and modal bodies.',
+    prompt: 'Show a subtle bottom divider/shadow on sticky headers only when scrollTop > 0 so resting panels stay clean without extra borders.',
+    timingSpec: '160ms opacity transition',
+    interactionHint: 'Scroll rows below',
+    dos: [
+      'Start with zero border at scrollTop === 0.',
+      'Keep shadow very light so it implies depth without visual weight.',
+    ],
+    donts: [
+      'Do not stack heavy 2px black dividers above scrollable lists.',
+      'Do not forget an opaque background on sticky headers.',
+    ],
+    codeSnippet: `.sticky-head {
+  position: sticky; top: 0; background: var(--surface);
+  transition: box-shadow 160ms ease;
+}
+.sticky-head[data-stuck="true"] {
+  box-shadow: 0 1px 0 var(--ring), 0 6px 12px -6px rgba(0,0,0,0.08);
+}`,
+    tags: ['scroll', 'sticky', 'header', 'depth'],
+  },
+];

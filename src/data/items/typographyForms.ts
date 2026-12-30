@@ -1,0 +1,283 @@
+import type { CatalogItem } from '../../types/catalog';
+
+const SRC_T5 = {
+  creator: '@murphmaxxing',
+  label: '20 UI Tips for Claude',
+  url: 'https://www.tiktok.com/@murphmaxxing/video/7707385006267665678',
+};
+const SRC_T10 = {
+  creator: '@softgirlnocode',
+  label: 'ASD-STE100 AI Writing',
+  url: 'https://www.tiktok.com/@softgirlnocode/video/7724854510987873544',
+};
+
+export const TYPOGRAPHY_FORMS_ITEMS: CatalogItem[] = [
+  {
+    id: 'tabular-numbers',
+    title: 'Tabular numbers',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Locks every digit to the same advance width so live timers, counts, and prices never jitter.',
+    whenToUse: 'Stopwatches, tables, price columns, pagination counts, and metrics.',
+    prompt: 'Apply font-variant-numeric: tabular-nums to all dynamic numbers, clocks, counters, and aligned price columns so digits stay rock-steady.',
+    timingSpec: 'CSS numeric glyph alignment',
+    interactionHint: 'Watch live timer compare',
+    dos: [
+      'Enable tabular-nums globally on numeric table cells and badges.',
+      'Check that your font includes tnum OpenType figures (Inter, Geist, SF Pro do).',
+    ],
+    donts: [
+      'Do not switch whole sentences to monospace just to align numbers.',
+      'Do not let proportional 1s and 8s shake a live timer horizontally.',
+    ],
+    codeSnippet: `.metric, .price, td.num {
+  font-variant-numeric: tabular-nums;
+}`,
+    tags: ['typography', 'numbers', 'tables', 'css'],
+    source: SRC_T5,
+  },
+  {
+    id: 'balanced-headlines',
+    title: 'Balanced headlines',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Distributes wrapped heading words evenly across lines to eliminate awkward single-word orphans.',
+    whenToUse: 'Hero titles, modal headings, card titles, and centered quotes.',
+    prompt: 'Apply text-wrap: balance to short display headings (1-4 lines) so wrapped lines have equal visual weight without trailing orphan words.',
+    timingSpec: 'Native CSS layout rule',
+    interactionHint: 'Drag width slider',
+    dos: [
+      'Use text-wrap: balance on headings up to ~6 lines.',
+      'Pair with max-width constraints for crisp reading measure.',
+    ],
+    donts: [
+      'Do not apply balance to long body paragraphs (use pretty instead).',
+      'Do not insert brittle hardcoded <br /> tags for responsive headlines.',
+    ],
+    codeSnippet: `h1, h2, h3 {
+  text-wrap: balance;
+}`,
+    tags: ['typography', 'headlines', 'wrap', 'css'],
+    source: SRC_T5,
+  },
+  {
+    id: 'continuous-corners',
+    title: 'Continuous corners',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Smooth superellipse corners transition gradually from straight edges to curves without a sharp tangent snap.',
+    whenToUse: 'App icons, hero product frames, and refined large cards.',
+    prompt: 'Use smooth continuous squircle curvature (SVG clip/path or corner-shape: squircle where supported) selectively for featured icons and large frames.',
+    timingSpec: 'Geometry comparison (zoomed 4×)',
+    interactionHint: 'Toggle Standard vs Continuous',
+    dos: [
+      'Use continuous corners sparingly on hero icons and focal cards.',
+      'Always keep crisp CSS border-radius as fallback.',
+    ],
+    donts: [
+      'Do not wrap tiny 14px chips in custom SVG clip paths.',
+      'Do not overuse chunky squircles on every inner nested element.',
+    ],
+    codeSnippet: `/* Modern progressive enhancement */
+.icon-frame {
+  border-radius: 26%;
+  corner-shape: squircle;
+}`,
+    tags: ['corners', 'squircle', 'geometry', 'polish'],
+    source: SRC_T5,
+  },
+  {
+    id: 'one-time-code-autofill',
+    title: 'One-time code autofill',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Six-digit OTP input supports full paste, auto-advance, backspace retreat, and SMS autofill attributes.',
+    whenToUse: '2FA verification, magic-link codes, and phone number confirmation.',
+    prompt: 'Build an accessible 6-digit OTP input with inputMode="numeric", autoComplete="one-time-code", full-code paste splitting, auto-advance, and clean backspace retreat.',
+    timingSpec: '0ms key navigation',
+    interactionHint: 'Type digits or click Paste 482910',
+    dos: [
+      'Allow pasting a full 6-digit code into ANY box.',
+      'Use inputMode="numeric" so mobile opens the number pad.',
+    ],
+    donts: [
+      'Do not block paste events on security verification fields.',
+      'Do not use type="number" (it adds spinner arrows and strips leading zeros).',
+    ],
+    codeSnippet: `<input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={1} />`,
+    tags: ['forms', 'otp', 'autofill', 'mobile'],
+    source: SRC_T5,
+  },
+  {
+    id: 'idempotency-keys',
+    title: 'Idempotency keys',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Attaches a unique key to submit requests so double-clicks or retries never charge or duplicate twice.',
+    whenToUse: 'Checkout buttons, payouts, bookings, and resource-creation forms.',
+    prompt: 'Generate a client-side crypto.randomUUID() Idempotency-Key per checkout attempt and send it in request headers so rapid double-clicks or retries create only one record.',
+    timingSpec: 'Deduplicated server key per intent',
+    interactionHint: 'Double-click Pay rapidly',
+    dos: [
+      'Reuse the same key when retrying a timed-out identical request.',
+      'Rotate the key only after success or when user changes the payload.',
+    ],
+    donts: [
+      'Do not rely solely on disabling the button in the browser.',
+      'Do not regenerate a brand-new UUID inside the retry loop.',
+    ],
+    codeSnippet: `const key = intentKeyRef.current ??= crypto.randomUUID();
+await fetch('/api/charge', {
+  method: 'POST',
+  headers: { 'Idempotency-Key': key },
+  body: JSON.stringify(payload),
+});`,
+    tags: ['forms', 'payments', 'reliability', 'api'],
+    source: SRC_T5,
+  },
+  {
+    id: 'concentric-border-radii',
+    title: 'Concentric border radii',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Matches nested radii using outerRadius = innerRadius + padding so curves look optically parallel.',
+    whenToUse: 'Cards containing images, buttons inside toolbars, and inset modal frames.',
+    prompt: 'Calculate nested border radii concentrically using outerRadius = innerRadius + padding so inner and outer arcs stay perfectly parallel.',
+    timingSpec: 'outerR = innerR + pad',
+    interactionHint: 'Drag padding slider',
+    dos: [
+      'Apply the formula whenever padding is smaller than ~24px.',
+      'Keep CSS custom properties for inner/outer tokens.',
+    ],
+    donts: [
+      'Do not use identical rounded-xl on both a padded outer card and its inner photo.',
+      'Do not create pinch points where corners appear thicker in the diagonal.',
+    ],
+    codeSnippet: `.outer { --pad: 12px; --inner-r: 10px; padding: var(--pad); border-radius: calc(var(--inner-r) + var(--pad)); }
+.inner { border-radius: var(--inner-r); }`,
+    tags: ['geometry', 'radius', 'polish', 'layout'],
+  },
+  {
+    id: 'optical-icon-alignment',
+    title: 'Optical icon alignment',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Nudges asymmetrical shapes like Play triangles slightly right so they look truly centered to the eye.',
+    whenToUse: 'Play buttons, directional arrows inside circles, and chevron badges.',
+    prompt: 'Optically align asymmetrical icons inside circular buttons (for example, shift a Play triangle ~2px right from its bounding box center).',
+    timingSpec: 'Visual centroid vs box center',
+    interactionHint: 'Toggle Optical vs Geometric',
+    dos: [
+      'Trust the visual center of mass over raw bounding box math.',
+      'Verify alignment against a temporary crosshair grid.',
+    ],
+    donts: [
+      'Do not blindly leave solid triangles mathematically centered; they always lean left.',
+      'Do not apply random offsets to symmetrical icons like + or ×.',
+    ],
+    codeSnippet: `.play-icon { transform: translateX(2px); }`,
+    tags: ['icons', 'alignment', 'optical', 'polish'],
+  },
+  {
+    id: 'hairline-translucent-borders',
+    title: 'Hairline translucent borders',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Translucent box-shadow rings blend smoothly over light and tinted backgrounds without muddy edges.',
+    whenToUse: 'Cards, image frames, popovers, and surface elevation.',
+    prompt: 'Use crisp hairline translucent rings (box-shadow: 0 0 0 1px rgba(17,17,19,0.08)) instead of heavy solid opaque borders around images and cards.',
+    timingSpec: '1px sub-pixel ring',
+    interactionHint: 'Toggle Translucent vs Opaque',
+    dos: [
+      'Use low-alpha black in light mode and low-alpha white in dark mode.',
+      'Combine with a whisper-soft vertical ambient shadow.',
+    ],
+    donts: [
+      'Do not outline every UI element with #d4d4d8 or #9ca3af solid borders.',
+      'Do not omit outlines on white images sitting on white backgrounds.',
+    ],
+    codeSnippet: `.card {
+  box-shadow: 0 0 0 1px rgba(17, 17, 19, 0.08), 0 1px 2px rgba(17, 17, 19, 0.04);
+}`,
+    tags: ['borders', 'shadows', 'surface', 'polish'],
+  },
+  {
+    id: 'blur-time-validation',
+    title: 'Blur-time form validation',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Waits to validate until the user leaves the field, then clears the error immediately as they fix it.',
+    whenToUse: 'Email, URL, password, and structured input fields.',
+    prompt: 'Validate inputs on blur (reward early, punish late): do not show red error messages while the user is still typing the first character, and clear errors on change once valid.',
+    timingSpec: 'Validate on blur · Clear immediately on fix',
+    interactionHint: 'Type email & click outside',
+    dos: [
+      'Keep validation messages short and actionable ("Enter a valid email").',
+      'Always clear the error state the moment the input becomes valid.',
+    ],
+    donts: [
+      'Do not scream "Invalid email" the instant a user types the letter "m".',
+      'Do not clear the user text on submit failure.',
+    ],
+    codeSnippet: `const onBlur = () => { setTouched(true); setError(validate(value)); };
+const onChange = (v: string) => { setValue(v); if (touched && error) setError(validate(v)); };`,
+    tags: ['forms', 'validation', 'ux', 'errors'],
+  },
+  {
+    id: 'auto-growing-textarea',
+    title: 'Auto-growing textarea',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Expands height cleanly as the user types multiple lines so content never hides behind tiny scrollbars.',
+    whenToUse: 'Chat composers, comment boxes, notes, and prompt inputs.',
+    prompt: 'Make this textarea auto-grow smoothly with content up to a sensible max-height (field-sizing: content with JS scrollHeight fallback).',
+    timingSpec: 'Progressive CSS + scrollHeight fallback',
+    interactionHint: 'Type or press Enter',
+    dos: [
+      'Set a max-height (e.g., 160px or 40vh) so long pastes stay navigable.',
+      'Pair cleanly with Enter-to-submit or Shift+Enter for newlines.',
+    ],
+    donts: [
+      'Do not ship fixed 2-row boxes for long prompt editors.',
+      'Do not forget to shrink height when text is deleted.',
+    ],
+    codeSnippet: `el.style.height = 'auto';
+el.style.height = Math.min(el.scrollHeight, 140) + 'px';`,
+    tags: ['forms', 'textarea', 'composer', 'input'],
+  },
+  {
+    id: 'pretty-wrap-and-ste-copy',
+    title: 'Pretty wrap & ASD-STE100 copy',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Pairs text-wrap: pretty with ASD-STE100 Simplified Technical English for clear, scannable UI instructions.',
+    whenToUse: 'Documentation, onboarding steps, empty states, SOPs, and error text.',
+    prompt: 'Follow ASD-STE100 Simplified Technical English principles when writing instructions, explanations, and documentation. Apply text-wrap: pretty to body paragraphs.',
+    timingSpec: 'Active voice · short direct sentences',
+    interactionHint: 'Toggle Bloated vs STE100',
+    dos: [
+      'Use active voice and short sentences ("Before you accept the unit").',
+      'Use text-wrap: pretty on body copy to prevent stray single-word final lines.',
+    ],
+    donts: [
+      'Do not write passive nominalizations ("Before acceptance of unit").',
+      'Do not fill UI descriptions with vague marketing fluff.',
+    ],
+    codeSnippet: `p { text-wrap: pretty; }
+/* Non-STE: "Before acceptance of unit, verify calibration." */
+/* STE100:  "Before you accept the unit, check calibration." */`,
+    tags: ['copywriting', 'ste100', 'typography', 'wrap'],
+    source: SRC_T10,
+  },
+];

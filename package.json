@@ -1,0 +1,30 @@
+{
+  "name": "agent-ui-library",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Interactive UI craft, micro-interactions, product polish, and anti-slop library built for humans and AI coding agents.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "generate:docs": "node scripts/generate-agent-docs.mjs",
+    "verify:catalog": "node scripts/verify-catalog.mjs",
+    "check": "npm run verify:catalog && npm run typecheck && npm run build"
+  },
+  "dependencies": {
+    "lucide-react": "^1.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^4.4.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0",
+    "vite": "^6.3.0"
+  }
+}

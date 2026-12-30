@@ -1,0 +1,737 @@
+import type { CatalogItem } from '../../types/catalog';
+
+const SRC_T1 = {
+  creator: '@charles.unemployed',
+  label: '10 High Craft Transitions',
+  url: 'https://www.tiktok.com/@charles.unemployed/video/7724463910245502260',
+};
+const SRC_T2 = {
+  creator: '@charles.unemployed',
+  label: '10 Insane Transitions',
+  url: 'https://www.tiktok.com/@charles.unemployed/video/7724048195365424385',
+};
+const SRC_T4 = {
+  creator: '@saraevuploads',
+  label: '10 Web Animations',
+  url: 'https://www.tiktok.com/@saraevuploads/video/7713916314045254914',
+};
+const SRC_T5 = {
+  creator: '@murphmaxxing',
+  label: '20 UI Tips for Claude',
+  url: 'https://www.tiktok.com/@murphmaxxing/video/7707385006267665678',
+};
+const SRC_T9 = {
+  creator: '@charles.unemployed',
+  label: '10 Premium UI Animations',
+  url: 'https://www.tiktok.com/@charles.unemployed/video/7722951106547961094',
+};
+
+export const SPATIAL_MOTION_ITEMS: CatalogItem[] = [
+  {
+    id: 'arc-paths',
+    title: 'Arc paths',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Elements fly along a curved arc by giving X and Y different easing curves.',
+    whenToUse: 'Add-to-cart thumbnails, bookmark pins, and saving items into a dock icon.',
+    prompt: 'Animate this item along a curved arc path into the target cart badge by applying linear timing to translateX and cubic-bezier(0.2, 0.9, 0.4, 1.3) or quadratic Bezier motion to translateY.',
+    timingSpec: '520ms · X: ease-in-out · Y: arc lift curve',
+    interactionHint: 'Click Add to cart',
+    dos: [
+      'Split horizontal and vertical transforms on nested wrappers for pure CSS arcs.',
+      'Pop the destination badge briefly on arrival.',
+    ],
+    donts: [
+      'Do not fly objects slower than 650ms or the action feels sluggish.',
+      'Do not block clicking Add again while the previous item flies.',
+    ],
+    codeSnippet: `.fly-x { transition: transform 520ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
+.fly-y { transition: transform 520ms cubic-bezier(0.18, -0.45, 0.4, 1.0); }`,
+    tags: ['arc', 'bezier', 'cart', 'spatial'],
+    source: SRC_T1,
+  },
+  {
+    id: 'stagger',
+    title: 'Stagger',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Group items fan out sequentially with a short per-item delay so the eye follows direction.',
+    whenToUse: 'Radial quick menus, dropdown item groups, and compact card reveals.',
+    prompt: 'Reveal sibling items with a 40ms stagger delay (transition-delay: calc(var(--i) * 40ms)) combining translate and opacity.',
+    timingSpec: '220ms each · 40ms stagger step',
+    interactionHint: 'Click trigger',
+    dos: [
+      'Keep stagger steps tight (30-50ms) and cap total sequence wait at ~300ms.',
+      'Exit all items together or reverse quickly without sluggish delays.',
+    ],
+    donts: [
+      'Do not stagger 40 rows by 80ms (3+ seconds wait).',
+      'Do not delay clickability on the first item.',
+    ],
+    codeSnippet: `.stagger-item {
+  transition: opacity 220ms ease-out, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--i) * 40ms);
+}`,
+    tags: ['stagger', 'menu', 'sequence', 'delay'],
+    source: SRC_T1,
+  },
+  {
+    id: 'staggered-fade-in',
+    title: 'Staggered fade-in',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Words reveal progressively with a soft upward shift and blur-to-sharp opacity fade.',
+    whenToUse: 'Short headlines, AI streaming output headers, and onboarding callouts.',
+    prompt: 'Create a staggered word-by-word fade-in: animate each word from opacity 0, translateY(6px), blur(4px) to crisp rest with 55ms delay per word.',
+    timingSpec: '360ms per word · 55ms step',
+    interactionHint: 'Click Animate',
+    dos: [
+      'Reserve blur-fade reveals for short phrases under 16 words.',
+      'Keep the layout space reserved before animation begins.',
+    ],
+    donts: [
+      'Do not apply word-by-word blur reveals to dense documentation pages.',
+      'Do not leave text invisible if JS fails to run.',
+    ],
+    codeSnippet: `.word {
+  transition: opacity 360ms ease-out, transform 360ms cubic-bezier(0.22,1,0.36,1), filter 360ms ease-out;
+  transition-delay: calc(var(--i) * 55ms);
+}
+.hidden .word { opacity: 0; transform: translateY(6px); filter: blur(4px); }`,
+    tags: ['text', 'stagger', 'blur', 'reveal'],
+    source: SRC_T9,
+  },
+  {
+    id: 'genie-effect',
+    title: 'Genie effect',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A window or note panel compresses and pulls straight into its corner dock icon.',
+    whenToUse: 'Minimizing floating tools, chat widgets, and picture-in-picture panels.',
+    prompt: 'Animate this panel with a genie-style minimize transition anchored at transform-origin: bottom right, scaling down with subtle skew toward its dock icon.',
+    timingSpec: '320ms · cubic-bezier(0.4, 0, 0.2, 1)',
+    interactionHint: 'Click Minimize / Dock icon',
+    dos: [
+      'Anchor transform-origin exactly to the dock button location.',
+      'Keep the dock icon highlighted so the user knows where the panel went.',
+    ],
+    donts: [
+      'Do not shrink to the viewport center when the trigger is in a corner.',
+      'Do not run long multi-second distortion warps.',
+    ],
+    codeSnippet: `.panel {
+  transform-origin: bottom right;
+  transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 240ms ease;
+}
+.panel.minimized { transform: translate(24px, 24px) scale(0.12) skewX(-18deg); opacity: 0; }`,
+    tags: ['minimize', 'dock', 'window', 'origin'],
+    source: SRC_T1,
+  },
+  {
+    id: 'physics-drag-and-drop',
+    title: 'Physics drag and drop',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A dragged card leans dynamically based on horizontal pointer velocity before snapping into the drop zone.',
+    whenToUse: 'Kanban boards, photo uploads, inbox triage, and deck interactions.',
+    prompt: 'Add velocity-based tilt to this draggable card: compute pointer vx = dx / dt, map to rotate(clamp(vx * 8, -14, 14)deg), and highlight the drop target on overlap.',
+    timingSpec: 'Drag: 0ms lag · Release: 280ms spring settle',
+    interactionHint: 'Drag card to drop zone',
+    dos: [
+      'Smooth or clamp rotation between -14deg and +14deg.',
+      'Always capture the pointer with setPointerCapture for reliable dragging.',
+    ],
+    donts: [
+      'Do not spin cards wildly on fast flicks.',
+      'Do not skip keyboard or click-to-move alternatives in real apps.',
+    ],
+    codeSnippet: `const tilt = Math.max(-14, Math.min(14, velocityX * 14));
+card.style.transform = \`translate(\${x}px, \${y}px) rotate(\${tilt}deg) scale(1.03)\`;`,
+    tags: ['drag', 'physics', 'tilt', 'velocity'],
+    source: SRC_T2,
+  },
+  {
+    id: 'gap-opening-reorder',
+    title: 'Gap-opening reorder',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Dragging a list row causes neighboring rows to slide smoothly apart and open a clear drop slot.',
+    whenToUse: 'Sortable task lists, playlist editors, and priority queues.',
+    prompt: 'Build a gap-opening reorderable list: elevate the dragged row, track its target index, and translate sibling rows smoothly by ±rowHeight to open the drop gap.',
+    timingSpec: '200ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Drag rows up/down',
+    dos: [
+      'Animate sibling displacement with transform only (zero reflow).',
+      'Elevate the active row slightly with shadow and scale(1.02).',
+    ],
+    donts: [
+      'Do not snap neighboring items instantaneously without motion.',
+      'Do not forget touch-action: none on the drag handle.',
+    ],
+    codeSnippet: `// Each non-dragged row computes its visual slot shift
+const shiftY = getVisualShift(index, fromIdx, overIdx) * ROW_HEIGHT;
+row.style.transform = \`translateY(\${shiftY}px)\`;`,
+    tags: ['reorder', 'sortable', 'drag', 'list'],
+    source: SRC_T9,
+  },
+  {
+    id: 'bending-photo-zoom',
+    title: 'Bending photo zoom',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A photo card subtly curves in 3D perspective as it scales up on click or tap.',
+    whenToUse: 'Media galleries, album covers, and editorial hero thumbnails.',
+    prompt: 'Add a subtle bending zoom on click/tap: animate perspective(800px) rotateX(6deg) -> rotateX(0deg) while scaling from 1 to 1.22 with ease-out.',
+    timingSpec: '360ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Click photo card',
+    dos: [
+      'Keep perspective tilt subtle (4-8deg) so images stay crisp.',
+      'Pair with crisp shadow depth growth while zoomed.',
+    ],
+    donts: [
+      'Do not distort text-heavy screenshots with strong 3D skew.',
+      'Do not clip the zoomed edge harshly without enough stage margin.',
+    ],
+    codeSnippet: `.photo-card {
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 360ms ease;
+}
+.photo-card[data-zoomed="true"] {
+  transform: perspective(700px) rotateX(0deg) scale(1.22);
+}`,
+    tags: ['photo', 'zoom', 'perspective', '3d'],
+    source: SRC_T9,
+  },
+  {
+    id: 'blurred-page-slide',
+    title: 'Blurred page slide',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Sub-views glide horizontally with brief directional motion blur during mid-flight travel.',
+    whenToUse: 'Step wizards, nested settings navigation, and tabbed card carousels.',
+    prompt: 'Animate view transitions with a blurred slide: cross-translate outgoing and incoming panels while applying filter: blur(4px) briefly mid-transition.',
+    timingSpec: '280ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Click Next / Back',
+    dos: [
+      'Keep blur subtle (3-6px) and return to blur(0px) sharply at rest.',
+      'Respect forward vs. backward slide direction.',
+    ],
+    donts: [
+      'Do not keep blur active on resting text.',
+      'Do not animate large full-4K canvases with heavy CSS blur filters.',
+    ],
+    codeSnippet: `.view-enter { opacity: 0; transform: translateX(28px); filter: blur(4px); }
+.view-active { opacity: 1; transform: translateX(0); filter: blur(0); }`,
+    tags: ['slide', 'blur', 'navigation', 'wizard'],
+    source: SRC_T9,
+  },
+  {
+    id: 'fast-exit-modal',
+    title: 'Fast-exit modal',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'The modal enters gracefully at 220ms ease-out and exits snappily at 120ms ease-in.',
+    whenToUse: 'Dialogs, confirmation sheets, and command palettes.',
+    prompt: 'Give this modal asymmetric timing: enter with 220ms ease-out scale(0.95 -> 1), exit with 120ms ease-in scale(1 -> 0.96).',
+    timingSpec: 'Enter: 220ms ease-out · Exit: 120ms ease-in',
+    interactionHint: 'Open and close modal',
+    dos: [
+      'Exit 30-45% faster than enter so closing feels instant.',
+      'Close on Escape key and backdrop click.',
+    ],
+    donts: [
+      'Do not bounce modals on exit.',
+      'Do not trap focus outside the open dialog.',
+    ],
+    codeSnippet: `.modal-open { transition: opacity 220ms ease-out, transform 220ms cubic-bezier(0.16, 1, 0.3, 1); }
+.modal-closing { transition: opacity 120ms ease-in, transform 120ms ease-in; }`,
+    tags: ['modal', 'asymmetric', 'dialog', 'exit'],
+    source: SRC_T9,
+  },
+  {
+    id: 'ease-out-resize',
+    title: 'Ease-out resize',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A container resizes rapidly at first and decelerates smoothly before coming to rest.',
+    whenToUse: 'Expanding cards, inline editors, and dynamic alert panels.',
+    prompt: 'Animate container resizing with a strong ease-out curve cubic-bezier(0.16, 1, 0.3, 1) over 360ms so it starts fast and glides to a stop.',
+    timingSpec: '360ms · cubic-bezier(0.16, 1, 0.3, 1)',
+    interactionHint: 'Click Animate',
+    dos: [
+      'Start fast so the interface feels instantly responsive.',
+      'Prevent inner text reflow flicker during width transitions.',
+    ],
+    donts: [
+      'Do not use linear easing on container size changes.',
+      'Do not wait 700ms+ for a simple panel toggle.',
+    ],
+    codeSnippet: `.card-resize {
+  transition: width 360ms cubic-bezier(0.16, 1, 0.3, 1), height 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}`,
+    tags: ['resize', 'ease-out', 'layout', 'card'],
+    source: SRC_T2,
+  },
+  {
+    id: 'stacking-banners',
+    title: 'Stacking banners',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Adding a new banner pushes it to the front while older banners scale down and dim behind it.',
+    whenToUse: 'Toast queues, stacked alerts, and notification feeds.',
+    prompt: 'Implement stacking banners: offset older items upward with translateY(depth * -8px), scale(1 - depth * 0.05), and reduced opacity behind the newest banner.',
+    timingSpec: '280ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Click Add banner',
+    dos: [
+      'Cap visible depth to 3 cards so the stack stays clean.',
+      'Keep only the top card interactive until expanded or dismissed.',
+    ],
+    donts: [
+      'Do not let stacked banners cover key navigation controls.',
+      'Do not animate height jumpily when removing the top card.',
+    ],
+    codeSnippet: `transform: translateY(\${depth * -9}px) scale(\${1 - depth * 0.055});
+opacity: \${Math.max(0, 1 - depth * 0.25)};`,
+    tags: ['banners', 'toast', 'stack', 'depth'],
+    source: SRC_T2,
+  },
+  {
+    id: 'gravity-dissolve',
+    title: 'Gravity dissolve',
+    category: 'spatial-motion',
+    renderMode: 'canvas',
+    origin: 'tiktok',
+    summary: 'Deleting a photo samples its canvas pixels into particles that fall away under gravity.',
+    whenToUse: 'Playful delete actions, creative media apps, and signature product moments.',
+    prompt: 'Build a canvas gravity-dissolve effect: sample the rendered image into a grid of colored particles and integrate downward velocity + gravity (vy += g * dt) with alpha fade.',
+    timingSpec: 'rAF canvas loop · ~900ms fall + Restore button',
+    interactionHint: 'Click Delete (×)',
+    dos: [
+      'Use coarse pixel blocks (4-6px) so particle count stays fast at 60fps.',
+      'Provide an immediate Undo or Restore path.',
+    ],
+    donts: [
+      'Do not run particle physics over critical financial delete flows.',
+      'Do not leak requestAnimationFrame loops after unmount.',
+    ],
+    codeSnippet: `for (const p of particles) {
+  p.vy += 0.42;        // gravity acceleration
+  p.x += p.vx;
+  p.y += p.vy;
+  p.alpha -= 0.018;
+}`,
+    tags: ['canvas', 'particles', 'gravity', 'delete'],
+    source: SRC_T9,
+  },
+  {
+    id: 'view-transitions',
+    title: 'View transitions',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Uses the browser View Transitions API (with fallback) to morph a card between list and detail states.',
+    whenToUse: 'Gallery-to-detail navigation, filter rearrangements, and route changes.',
+    prompt: 'Wrap state changes in document.startViewTransition(() => updateState()) when supported, assigning matching view-transition-name values with a graceful fallback.',
+    timingSpec: '260ms · browser compositor morph',
+    interactionHint: 'Click card to expand',
+    dos: [
+      'Feature-detect document.startViewTransition before calling it.',
+      'Ensure view-transition-name values are unique in the DOM at any instant.',
+    ],
+    donts: [
+      'Do not crash browsers that lack startViewTransition support.',
+      'Do not wrap rapid slider drags inside startViewTransition.',
+    ],
+    codeSnippet: `if ('startViewTransition' in document) {
+  document.startViewTransition(() => setExpanded(prev => !prev));
+} else {
+  setExpanded(prev => !prev);
+}`,
+    tags: ['view-transition', 'morph', 'navigation', 'browser-api'],
+    source: SRC_T5,
+  },
+  {
+    id: 'swipe-to-dismiss-sheets',
+    title: 'Swipe-to-dismiss sheets',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A mobile bottom sheet follows pointer drag downward and dismisses past threshold or springs back.',
+    whenToUse: 'Mobile action sheets, filter drawers, and quick detail overlays.',
+    prompt: 'Add swipe-to-dismiss to this bottom sheet: track vertical pointer delta while dragging down, resist upward drag, dismiss past 72px or velocity, else spring back.',
+    timingSpec: 'Drag: 0ms · Snap/dismiss: 240ms ease-out',
+    interactionHint: 'Drag sheet handle down',
+    dos: [
+      'Show a subtle pill drag handle at the top edge.',
+      'Fade the backdrop opacity proportionally to drag distance.',
+    ],
+    donts: [
+      'Do not hijack internal scroll content; swipe from handle or top boundary.',
+      'Do not leave users without a visible close button for desktop/keyboard.',
+    ],
+    codeSnippet: `const offset = dy > 0 ? dy : dy * 0.15; // rubber-band upward drag
+if (offset > 72) dismiss();
+else resetWithSpring();`,
+    tags: ['mobile', 'sheet', 'swipe', 'gesture'],
+    source: SRC_T5,
+  },
+  {
+    id: 'interruptible-animations',
+    title: 'Interruptible animations',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Rapidly changing targets retarget smoothly mid-flight instead of freezing or snapping awkwardly.',
+    whenToUse: 'Tabs, active indicators, hover menus, and fast keyboard navigation.',
+    prompt: 'Use interruptible CSS transitions (or spring physics) instead of locked keyframe animations so rapid clicks retarget smoothly from the element current position.',
+    timingSpec: '320ms · retargets from live matrix',
+    interactionHint: 'Rapidly click slots 1-4',
+    dos: [
+      'Use CSS transitions on transform for instant mid-flight retargeting.',
+      'Compare rapid taps during implementation to verify zero jitter.',
+    ],
+    donts: [
+      'Do not disable pointer input until an animation finishes.',
+      'Do not restart keyframes from 0% when a user changes target mid-way.',
+    ],
+    codeSnippet: `/* Transitions interpolate smoothly from the current computed transform */
+.pill { transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }`,
+    tags: ['interruptible', 'transition', 'responsiveness', 'tabs'],
+    source: SRC_T5,
+  },
+  {
+    id: 'predictive-back',
+    title: 'Predictive back',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Dragging from the left edge shrinks the current screen and peeks the previous screen underneath.',
+    whenToUse: 'Mobile web apps, embedded drawers, and multi-step detail stacks.',
+    prompt: 'Build a predictive back gesture: drag from the left edge to translate and scale down the foreground screen while brightening and translating the previous view behind it.',
+    timingSpec: 'Gesture-driven · release threshold 42%',
+    interactionHint: 'Drag from left edge',
+    dos: [
+      'Scale down the active page subtly (1 -> 0.88) as the user swipes.',
+      'Give immediate tactile visual preview of where back leads.',
+    ],
+    donts: [
+      'Do not trigger destructive form discards without confirmation.',
+      'Do not conflict with native horizontal carousels.',
+    ],
+    codeSnippet: `foreground.style.transform = \`translateX(\${dx}px) scale(\${1 - p * 0.1})\`;
+background.style.transform = \`translateX(\${-24 + p * 24}px)\`;`,
+    tags: ['mobile', 'gesture', 'navigation', 'back'],
+    source: SRC_T5,
+  },
+  {
+    id: 'scroll-reveal',
+    title: 'Scroll reveal',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Sections fade and settle upward once when scrolled into view via IntersectionObserver.',
+    whenToUse: 'Long landing pages, case studies, and editorial showcases.',
+    prompt: 'Animate sections into view once using IntersectionObserver (threshold: 0.2): fade from opacity 0, translateY(14px) to rest and unobserve after reveal.',
+    timingSpec: '380ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Scroll inside frame',
+    dos: [
+      'Call observer.unobserve(entry.target) after revealing once.',
+      'Keep travel short (10-16px) so content stays readable fast.',
+    ],
+    donts: [
+      'Do not re-hide sections every time the user scrolls past.',
+      'Do not hide above-the-fold hero content behind scroll observers.',
+    ],
+    codeSnippet: `const io = new IntersectionObserver((entries) => {
+  for (const e of entries) if (e.isIntersecting) {
+    e.target.dataset.visible = 'true';
+    io.unobserve(e.target);
+  }
+}, { threshold: 0.2 });`,
+    tags: ['scroll', 'intersection-observer', 'reveal', 'landing'],
+    source: SRC_T4,
+  },
+  {
+    id: 'tilt-card',
+    title: 'Tilt card',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Pointer position rotates the card in 3D space with a subtle specular light reflection.',
+    whenToUse: 'Featured showcase cards, membership passes, and product previews.',
+    prompt: 'Add a 3D tilt card effect: map pointer position inside the card to rotateX/rotateY (±10deg) with perspective(700px) and a subtle radial sheen.',
+    timingSpec: 'Move: 90ms · Reset: 360ms ease-out',
+    interactionHint: 'Move pointer across card',
+    dos: [
+      'Keep maximum tilt under 12 degrees for calm realism.',
+      'Reset cleanly to 0deg on pointerleave.',
+    ],
+    donts: [
+      'Do not tilt data-heavy interactive forms or spreadsheets.',
+      'Do not apply harsh white glare that ruins text contrast.',
+    ],
+    codeSnippet: `const rx = (0.5 - py) * 18;
+const ry = (px - 0.5) * 18;
+card.style.transform = \`perspective(700px) rotateX(\${rx}deg) rotateY(\${ry}deg)\`;`,
+    tags: ['3d', 'tilt', 'perspective', 'card'],
+    source: SRC_T4,
+  },
+  {
+    id: 'cursor-spotlight',
+    title: 'Cursor spotlight',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A soft radial light tracks the pointer and reveals borders on nearby grid cards.',
+    whenToUse: 'Feature grids, developer documentation cards, and pricing comparisons.',
+    prompt: 'Add a cursor-spotlight border glow across this card grid by updating --mx and --my CSS variables on pointermove and rendering a radial-gradient overlay per card.',
+    timingSpec: 'Zero-latency CSS var update · 200ms opacity fade',
+    interactionHint: 'Move pointer over grid',
+    dos: [
+      'Update CSS custom properties directly instead of re-rendering React state on every frame.',
+      'Keep the radial tint subtle (8-14% alpha).',
+    ],
+    donts: [
+      'Do not use blinding bright spotlights that overpower typography.',
+      'Do not render spotlight tracks on mobile touch screens.',
+    ],
+    codeSnippet: `background: radial-gradient(200px circle at var(--x) var(--y), rgba(37,99,235,0.14), transparent 65%);`,
+    tags: ['spotlight', 'pointer', 'grid', 'gradient'],
+    source: SRC_T4,
+  },
+  {
+    id: 'sticky-frosted-nav',
+    title: 'Sticky frosted-glass nav',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'The top bar shrinks slightly and adds a translucent backdrop blur once content scrolls underneath.',
+    whenToUse: 'App headers, documentation navs, and sticky toolbars.',
+    prompt: 'Create a sticky header that transitions height (56px -> 44px), semi-transparent surface, backdrop-filter: blur(12px), and a bottom hairline ring once scrollTop > 16.',
+    timingSpec: '200ms · ease-out',
+    interactionHint: 'Scroll inside frame',
+    dos: [
+      'Use opaque-enough background alpha (0.78-0.88) so scrolled text never hurts nav legibility.',
+      'Keep scrollTop listener passive or lightweight.',
+    ],
+    donts: [
+      'Do not shrink header height with huge layout shifts underneath.',
+      'Do not apply heavy blur to dozens of overlapping layers.',
+    ],
+    codeSnippet: `.nav[data-scrolled="true"] {
+  height: 44px;
+  backdrop-filter: blur(12px);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  box-shadow: 0 1px 0 var(--ring);
+}`,
+    tags: ['nav', 'sticky', 'blur', 'scroll'],
+    source: SRC_T4,
+  },
+  {
+    id: 'smooth-scrolling',
+    title: 'Smooth scrolling',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'Anchor jumps glide smoothly to target sections instead of teleporting instantly.',
+    whenToUse: 'In-page table of contents, jump links, and long-form guide navigation.',
+    prompt: 'Enable smooth anchor scrolling on the scroll container with scroll-behavior: smooth and scroll-margin-top, disabling it under prefers-reduced-motion: reduce.',
+    timingSpec: 'Browser smooth curve (~350-550ms)',
+    interactionHint: 'Toggle mode and click A / B / C',
+    dos: [
+      'Add scroll-margin-top equal to sticky header height.',
+      'Disable smooth scrolling when prefers-reduced-motion is reduce.',
+    ],
+    donts: [
+      'Do not override wheel scrolling with custom sluggish JS momentum.',
+      'Do not trap focus outside the scrolled target section.',
+    ],
+    codeSnippet: `@media (prefers-reduced-motion: no-preference) {
+  .scroller { scroll-behavior: smooth; }
+}
+.section { scroll-margin-top: 56px; }`,
+    tags: ['scroll', 'anchor', 'smooth', 'a11y'],
+    source: SRC_T4,
+  },
+  {
+    id: 'back-to-top-button',
+    title: 'Back to top button',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A compact return button fades in only after the user scrolls past a sensible depth.',
+    whenToUse: 'Long articles, catalog galleries, and infinite feeds.',
+    prompt: 'Show a floating back-to-top button once scrollTop exceeds threshold (e.g., 160px in contained view, 600px on full page); hide when near top and scroll smoothly on click.',
+    timingSpec: '200ms · ease-out fade + translateY',
+    interactionHint: 'Scroll down, click ↑',
+    dos: [
+      'Use pointer-events: none when hidden so invisible buttons never capture clicks.',
+      'Place it consistently away from mobile bottom nav bars.',
+    ],
+    donts: [
+      'Do not show the button when already at the top of the page.',
+      'Do not bounce the arrow endlessly.',
+    ],
+    codeSnippet: `.to-top {
+  opacity: 0; transform: translateY(8px); pointer-events: none;
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+.to-top[data-visible="true"] { opacity: 1; transform: translateY(0); pointer-events: auto; }`,
+    tags: ['scroll', 'navigation', 'button', 'utility'],
+    source: SRC_T4,
+  },
+  {
+    id: 'custom-cursor',
+    title: 'Custom cursor',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A responsive custom pointer ring expands and swaps context labels over interactive zones.',
+    whenToUse: 'Creative portfolios or interactive visual sandboxes — scoped carefully.',
+    prompt: 'Create a lightweight custom cursor ring that tracks pointer position smoothly via transform: translate3d, expands over interactive targets, and hides on touch devices.',
+    timingSpec: 'rAF lerp or 90ms transform follow',
+    interactionHint: 'Move pointer inside box',
+    dos: [
+      'Keep native pointer usable inside forms, inputs, and text selection areas.',
+      'Disable on @media (pointer: coarse).',
+    ],
+    donts: [
+      'Do not hijack the cursor in productivity tools, checkouts, or dashboards.',
+      'Do not add lag above 120ms; it feels broken.',
+    ],
+    codeSnippet: `cursorEl.style.transform = \`translate3d(\${x}px, \${y}px, 0) translate(-50%, -50%)\`;`,
+    tags: ['cursor', 'pointer', 'interactive', 'portfolio'],
+    source: SRC_T4,
+  },
+  {
+    id: 'asymmetric-enter-exit',
+    title: 'Asymmetric enter/exit timing',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Overlays open with deliberate polish (240ms) and close faster (130ms) so the UI feels nimble.',
+    whenToUse: 'Popovers, modals, drawers, tooltips, and menus.',
+    prompt: 'Apply asymmetric timing to all overlays: slower ease-out entrances (220-260ms) and ~40% faster ease-in exits (120-150ms).',
+    timingSpec: 'Enter: 240ms ease-out · Exit: 130ms ease-in',
+    interactionHint: 'Click Toggle popovers',
+    dos: [
+      'Give exits zero bounce and short duration.',
+      'Compare side-by-side when tuning motion tokens.',
+    ],
+    donts: [
+      'Do not leave exits dragging at 350-500ms.',
+      'Do not use identical slow cubic-beziers for both open and close.',
+    ],
+    codeSnippet: `.popover-enter { transition: all 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+.popover-exit  { transition: all 130ms ease-in; }`,
+    tags: ['timing', 'easing', 'popover', 'asymmetric'],
+  },
+  {
+    id: 'origin-aware-popover',
+    title: 'Origin-aware popover scaling',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Menus scale out from their exact trigger button instead of popping awkwardly from the center.',
+    whenToUse: 'Dropdowns, context menus, profile menus, and floating tooltips.',
+    prompt: 'Set transform-origin on this popover to match its anchor corner (e.g., top right for a top-right trigger) so scale(0.92 -> 1) emerges directly from the button.',
+    timingSpec: '180ms · cubic-bezier(0.16, 1, 0.3, 1)',
+    interactionHint: 'Compare origin and click trigger',
+    dos: [
+      'Match transform-origin dynamically if the menu flips near viewport edges.',
+      'Start scale near 0.92-0.95 rather than 0.',
+    ],
+    donts: [
+      'Do not scale dropdowns from center when anchored to a button edge.',
+      'Do not scale from 0; it feels jerky and slow.',
+    ],
+    codeSnippet: `.menu {
+  transform-origin: top right;
+  transition: opacity 160ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}`,
+    tags: ['popover', 'origin', 'dropdown', 'scale'],
+  },
+  {
+    id: 'spring-vs-easing-curves',
+    title: 'Spring vs. easing curves',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Side-by-side race contrasting robotic linear motion, crisp ease-out, and lively spring overshoot.',
+    whenToUse: 'Selecting the right motion curve before implementing a new component.',
+    prompt: 'Use ease-out (cubic-bezier(0.16, 1, 0.3, 1)) for entrances and state changes, ease-in for exits, spring overshoot sparingly for tactile controls, and reserve linear for spinners/progress.',
+    timingSpec: '700ms demo race',
+    interactionHint: 'Click Race',
+    dos: [
+      'Default to ease-out for almost every UI movement.',
+      'Use linear only for constant-rate spinners, timers, or color cycles.',
+    ],
+    donts: [
+      'Do not animate modals or drawers with linear timing.',
+      'Do not use bouncy springs on serious financial alerts.',
+    ],
+    codeSnippet: `linear:    linear
+ease-out:  cubic-bezier(0.16, 1, 0.3, 1)
+spring:    cubic-bezier(0.34, 1.56, 0.64, 1)`,
+    tags: ['easing', 'spring', 'linear', 'playbook'],
+  },
+  {
+    id: 'shared-element-flip',
+    title: 'Shared-element FLIP morph',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Measures First and Last bounding rects, Inverts with transform, and Plays smoothly to rest at 60fps.',
+    whenToUse: 'Expanding list cards into details or moving selected items between containers.',
+    prompt: 'Animate this card transition using the FLIP technique: capture getBoundingClientRect() before and after layout change, apply inverse translate/scale at 0ms, then transition to identity on the next frame.',
+    timingSpec: '300ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Click any tile',
+    dos: [
+      'Apply transform-origin: top left so rect deltas calculate cleanly.',
+      'Fall back cleanly if rect widths are zero.',
+    ],
+    donts: [
+      'Do not animate width/height/top/left directly during card morphs.',
+      'Do not skip requestAnimationFrame between invert and play.',
+    ],
+    codeSnippet: `const dx = first.left - last.left;
+const dy = first.top - last.top;
+el.style.transform = \`translate(\${dx}px, \${dy}px) scale(\${first.width / last.width})\`;
+requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; el.style.transform = 'none'; });`,
+    tags: ['flip', 'shared-element', 'morph', 'layout'],
+  },
+  {
+    id: 'reduced-motion-fallback',
+    title: 'Reduced-motion fallback',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Replaces large slides and bounces with a gentle opacity crossfade when reduced motion is active.',
+    whenToUse: 'Every app that ships movement, parallax, auto-cycling, or scale transitions.',
+    prompt: 'Wrap spatial motion inside @media (prefers-reduced-motion: no-preference), and provide instant or subtle opacity-only fallbacks for prefers-reduced-motion: reduce.',
+    timingSpec: 'Standard: 320ms slide · Reduced: 140ms fade',
+    interactionHint: 'Toggle Reduced motion & Trigger',
+    dos: [
+      'Preserve state clarity with subtle opacity or border highlights.',
+      'Test key transitions with OS reduced-motion enabled.',
+    ],
+    donts: [
+      'Do not turn off helpful focus rings or loading indicators entirely.',
+      'Do not keep parallax or spinning decorations running under reduce mode.',
+    ],
+    codeSnippet: `@media (prefers-reduced-motion: reduce) {
+  .animated-panel { transition: opacity 140ms ease !important; transform: none !important; }
+}`,
+    tags: ['accessibility', 'a11y', 'reduced-motion', 'css'],
+  },
+];

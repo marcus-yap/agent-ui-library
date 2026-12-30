@@ -1,0 +1,133 @@
+# Agent UI Library
+
+> Interactive UI craft, micro-interactions, product polish, and anti-slop reference library for humans and AI coding agents.
+
+- Live Showcase: https://marcus-yap.github.io/agent-ui-library/
+- Repository: https://github.com/marcus-yap/agent-ui-library
+- Total Patterns: 107
+- Machine-Readable Index: [catalog.json](catalog.json)
+- Full Prompt & Code Reference: [llms-full.txt](llms-full.txt)
+
+## Skills
+- [ui-craft-motion](skills/ui-craft-motion/SKILL.md): Transitions, easing, springs, micro-interactions, and spatial motion.
+- [ui-product-polish](skills/ui-product-polish/SKILL.md): Perceived performance, keyboard ergonomics, typography, forms, and surface details.
+- [ui-unslop](skills/ui-unslop/SKILL.md): 25 AI design slop anti-patterns, 3-step unslop workflow, and ASD-STE100 copy rules.
+
+## Micro-Interactions & Tactile Controls (17)
+- **Squash and stretch** (`squash-and-stretch-toggle`, css): The toggle thumb stretches along the axis of travel, then compresses back into a circle at rest.
+- **Overshoot toggle** (`overshoot-toggle`, css): The switch knob travels slightly past its resting point and pulls back using an overshoot curve.
+- **Ring to checkbox** (`ring-to-checkbox`, css): An empty ring fills with solid color while an SVG checkmark draws across in one sequence.
+- **Icon swap** (`icon-swap`, css): Stacked icons crossfade with a subtle scale and rotation swap instead of snapping abruptly.
+- **Morphing icons** (`morphing-icons`, css): One SVG geometry animates its bars directly into a close X mark with no opacity swap.
+- **Flipping chevron** (`flipping-chevron`, css): A disclosure chevron flips 180 degrees smoothly in lockstep with its collapsible panel.
+- **Icon to search bar** (`icon-to-search-bar`, css): A compact icon button expands smoothly into an active search input with a clear button.
+- **Magnetic button** (`magnetic-button`, css): The button shifts slightly toward the pointer on hover and springs back to center on leave.
+- **Rim glow button** (`rim-glow-button`, css): A rotating conic gradient traces a crisp luminous highlight around the button border.
+- **Hue rotation** (`hue-rotation`, css): CSS filter: hue-rotate cycles an accent gradient smoothly across the color wheel.
+- **Magnetic slider** (`magnetic-slider`, css): Drag freely across the track; releasing snaps the thumb smoothly to the closest discrete stop.
+- **Hover feedback** (`hover-feedback`, css): Interactive cards and links respond immediately with subtle elevation, ring contrast, and arrow nudge.
+- **Diagonal badge pop** (`diagonal-badge-pop`, css): A notification badge slides diagonally outward from the icon center and pops into place.
+- **Active press scale** (`active-press-scale`, css): Buttons compress slightly to scale(0.97) on pointer-down to simulate real key travel.
+- **Sliding segmented control** (`sliding-segmented-control`, css): A single shared active pill glides horizontally between options instead of flashing on and off.
+- **Copy-to-clipboard morph** (`copy-to-clipboard-morph`, css): Clicking copy swaps the clipboard icon into a green checkmark with "Copied", then resets cleanly.
+- **Hold-to-confirm action** (`hold-to-confirm`, css): A destructive button requires a deliberate 1.2-second press with a live fill bar before firing.
+
+## Spatial Motion, Transitions & Physics (28)
+- **Arc paths** (`arc-paths`, css): Elements fly along a curved arc by giving X and Y different easing curves.
+- **Stagger** (`stagger`, css): Group items fan out sequentially with a short per-item delay so the eye follows direction.
+- **Staggered fade-in** (`staggered-fade-in`, css): Words reveal progressively with a soft upward shift and blur-to-sharp opacity fade.
+- **Genie effect** (`genie-effect`, css): A window or note panel compresses and pulls straight into its corner dock icon.
+- **Physics drag and drop** (`physics-drag-and-drop`, css): A dragged card leans dynamically based on horizontal pointer velocity before snapping into the drop zone.
+- **Gap-opening reorder** (`gap-opening-reorder`, css): Dragging a list row causes neighboring rows to slide smoothly apart and open a clear drop slot.
+- **Bending photo zoom** (`bending-photo-zoom`, css): A photo card subtly curves in 3D perspective as it scales up on click or tap.
+- **Blurred page slide** (`blurred-page-slide`, css): Sub-views glide horizontally with brief directional motion blur during mid-flight travel.
+- **Fast-exit modal** (`fast-exit-modal`, css): The modal enters gracefully at 220ms ease-out and exits snappily at 120ms ease-in.
+- **Ease-out resize** (`ease-out-resize`, css): A container resizes rapidly at first and decelerates smoothly before coming to rest.
+- **Stacking banners** (`stacking-banners`, css): Adding a new banner pushes it to the front while older banners scale down and dim behind it.
+- **Gravity dissolve** (`gravity-dissolve`, canvas): Deleting a photo samples its canvas pixels into particles that fall away under gravity.
+- **View transitions** (`view-transitions`, css): Uses the browser View Transitions API (with fallback) to morph a card between list and detail states.
+- **Swipe-to-dismiss sheets** (`swipe-to-dismiss-sheets`, css): A mobile bottom sheet follows pointer drag downward and dismisses past threshold or springs back.
+- **Interruptible animations** (`interruptible-animations`, css): Rapidly changing targets retarget smoothly mid-flight instead of freezing or snapping awkwardly.
+- **Predictive back** (`predictive-back`, css): Dragging from the left edge shrinks the current screen and peeks the previous screen underneath.
+- **Scroll reveal** (`scroll-reveal`, css): Sections fade and settle upward once when scrolled into view via IntersectionObserver.
+- **Tilt card** (`tilt-card`, css): Pointer position rotates the card in 3D space with a subtle specular light reflection.
+- **Cursor spotlight** (`cursor-spotlight`, css): A soft radial light tracks the pointer and reveals borders on nearby grid cards.
+- **Sticky frosted-glass nav** (`sticky-frosted-nav`, css): The top bar shrinks slightly and adds a translucent backdrop blur once content scrolls underneath.
+- **Smooth scrolling** (`smooth-scrolling`, css): Anchor jumps glide smoothly to target sections instead of teleporting instantly.
+- **Back to top button** (`back-to-top-button`, css): A compact return button fades in only after the user scrolls past a sensible depth.
+- **Custom cursor** (`custom-cursor`, css): A responsive custom pointer ring expands and swaps context labels over interactive zones.
+- **Asymmetric enter/exit timing** (`asymmetric-enter-exit`, css): Overlays open with deliberate polish (240ms) and close faster (130ms) so the UI feels nimble.
+- **Origin-aware popover scaling** (`origin-aware-popover`, css): Menus scale out from their exact trigger button instead of popping awkwardly from the center.
+- **Spring vs. easing curves** (`spring-vs-easing-curves`, css): Side-by-side race contrasting robotic linear motion, crisp ease-out, and lively spring overshoot.
+- **Shared-element FLIP morph** (`shared-element-flip`, css): Measures First and Last bounding rects, Inverts with transform, and Plays smoothly to rest at 60fps.
+- **Reduced-motion fallback** (`reduced-motion-fallback`, css): Replaces large slides and bounces with a gentle opacity crossfade when reduced motion is active.
+
+## Loading, Perceived Performance & Feedback (15)
+- **Edge glow** (`edge-glow`, css): A rotating luminous aura hugs the perimeter of a frame while AI processing or voice capture is active.
+- **Dot field reveal** (`dot-field-reveal`, canvas): A canvas grid of asynchronously blinking dots acts as a calm placeholder before dissolving into the photo.
+- **Dot matrix loaders** (`dot-matrix-loaders`, css): One compact 4x4 grid of dots powers four distinct spinners (wave, pulse, spiral, corners).
+- **Reasoning scroll** (`reasoning-scroll`, css): AI reasoning steps scroll upward two lines at a time inside a softly masked vertical window.
+- **Text morph** (`text-morph`, css): Button status text transitions cleanly between states ("Signing in" -> "Signed in") without jarring flicker.
+- **Odometer** (`odometer`, css): Numeric digits roll vertically like mechanical reels whenever the displayed value changes.
+- **Skeleton loaders** (`skeleton-loaders`, css): Content-shaped shimmer blocks reserve exact layout geometry until real data arrives.
+- **BlurHash placeholders** (`blurhash-placeholders`, canvas): A tiny color-field canvas paints immediately and crossfades cleanly into the sharp loaded image.
+- **Optimistic updates** (`optimistic-updates`, css): UI updates immediately at 0ms on click while the network request completes in the background.
+- **Stale-while-revalidate** (`stale-while-revalidate`, css): Displays cached data instantly at 0ms while refreshing silently in the background.
+- **Pre-rendering / Hover prefetch** (`pre-rendering`, css): Hovering a route or tab prefetches its payload so clicking switches instantaneously.
+- **Undo toasts** (`undo-toasts`, css): Low-risk deletes happen immediately and offer a timed Undo toast instead of a nagging dialog.
+- **Delayed spinner threshold** (`delayed-spinner-threshold`, css): Wait ~200ms before showing a spinner so fast responses never produce an annoying flash.
+- **Actionable empty state** (`actionable-empty-state`, css): An empty screen states what belongs there in one clear line and offers a single primary action.
+- **Optimistic error rollback** (`optimistic-error-rollback`, css): Applies a toggle immediately, rolls it back smoothly if the server rejects it, and shows inline Retry.
+
+## Navigation, Menus & Ergonomics (11)
+- **Command menu (⌘K)** (`command-menu`, css): A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.
+- **Shortcut hints** (`shortcut-hints`, css): Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.
+- **Traveling tooltip** (`traveling-tooltip`, css): One shared tooltip glides smoothly between hovered icons instead of popping out and back in.
+- **Dropdown menus** (`dropdown-menus`, css): Menus anchor tightly to their trigger, separate destructive options cleanly, and close on outside click or Esc.
+- **Amazon safe triangle** (`amazon-safe-triangle`, css): Keeps a nested submenu open while the pointer travels diagonally across adjacent parent rows.
+- **Hit slop** (`hit-slop`, css): Expands the clickable target of small 16px icons to 44x44px invisibly so taps never miss.
+- **Safe area insets** (`safe-area-insets`, css): Pads fixed bottom bars with env(safe-area-inset-bottom) so home indicators never overlap buttons.
+- **Roving tabindex** (`roving-tabindex`, css): Only the active toolbar button has tabIndex={0}; Left/Right arrows move focus cleanly inside the group.
+- **Focus-visible ring polish** (`focus-visible-polish`, css): Shows a crisp offset ring for keyboard navigation while staying clean on mouse clicks.
+- **Scroll lock without shift** (`scroll-lock-no-shift`, css): Reserving scrollbar space with scrollbar-gutter: stable stops centered layouts from jumping when modals open.
+- **Scroll-shadow sticky header** (`scroll-shadow-sticky-header`, css): Sticky table headers stay seamless at rest and fade in a subtle bottom line once rows scroll beneath.
+
+## Typography, Forms & Surface Details (11)
+- **Tabular numbers** (`tabular-numbers`, css): Locks every digit to the same advance width so live timers, counts, and prices never jitter.
+- **Balanced headlines** (`balanced-headlines`, css): Distributes wrapped heading words evenly across lines to eliminate awkward single-word orphans.
+- **Continuous corners** (`continuous-corners`, css): Smooth superellipse corners transition gradually from straight edges to curves without a sharp tangent snap.
+- **One-time code autofill** (`one-time-code-autofill`, css): Six-digit OTP input supports full paste, auto-advance, backspace retreat, and SMS autofill attributes.
+- **Idempotency keys** (`idempotency-keys`, css): Attaches a unique key to submit requests so double-clicks or retries never charge or duplicate twice.
+- **Concentric border radii** (`concentric-border-radii`, css): Matches nested radii using outerRadius = innerRadius + padding so curves look optically parallel.
+- **Optical icon alignment** (`optical-icon-alignment`, css): Nudges asymmetrical shapes like Play triangles slightly right so they look truly centered to the eye.
+- **Hairline translucent borders** (`hairline-translucent-borders`, css): Translucent box-shadow rings blend smoothly over light and tinted backgrounds without muddy edges.
+- **Blur-time form validation** (`blur-time-validation`, css): Waits to validate until the user leaves the field, then clears the error immediately as they fix it.
+- **Auto-growing textarea** (`auto-growing-textarea`, css): Expands height cleanly as the user types multiple lines so content never hides behind tiny scrollbars.
+- **Pretty wrap & ASD-STE100 copy** (`pretty-wrap-and-ste-copy`, css): Pairs text-wrap: pretty with ASD-STE100 Simplified Technical English for clear, scannable UI instructions.
+
+## AI Design Slop Anti-Patterns (25)
+- **Tags & pills overuse** (`slop-tags-and-pills`, css): AI covers cards in 5-8 bright pill badges that compete for attention and obscure the real data.
+- **Excessive italics** (`slop-excessive-italics`, css): Over-italicizing words inside headlines and subheads looks forced and hurts scanning speed.
+- **Instrument Serif cliché** (`slop-instrument-serif`, css): Dropping generic editorial display serifs onto utilitarian SaaS tools has become an instant AI-template tell.
+- **Negative kerning** (`slop-negative-kerning`, css): Crushing letter-spacing (-0.08em) causes characters to collide and ruins legibility.
+- **Over-the-top detailed UI** (`slop-over-detailed-ui`, css): Packing decorative telemetry bars, mini sparklines, and status LEDs onto simple cards creates visual fatigue.
+- **Overusing dividers** (`slop-overusing-dividers`, css): Drawing solid horizontal rules between every single item fragments layouts into noisy cages.
+- **Muddy color shades & opacities** (`slop-color-shades-opacities`, css): Mixing five competing translucent accent tints creates low contrast and amateur color harmony.
+- **Containers with borders everywhere** (`slop-containers-with-borders`, css): Nesting bordered box inside bordered box inside bordered box creates "card soup".
+- **Overly detailed diagrams** (`slop-overly-detailed-diagrams`, css): Cramming 9 tiny connected boxes and dashed arrows into a card explains nothing at a glance.
+- **Verbose, redundant text** (`slop-verbose-redundant-text`, css): Repeating the heading three different ways in filler subtitles wastes reading time.
+- **Decorative code breadcrumbs** (`slop-code-breadcrumbs`, css): Pasting fake file paths like "src / core / engine.ts" on non-code cards mimics AI dev templates.
+- **Arbitrary section numbering** (`slop-section-numbering`, css): Prefixing unordered sections with "01 /", "02 /", "03 /" adds fake rigor without helping navigation.
+- **Eyebrow spam** (`slop-eyebrows`, css): Placing a mini uppercase sparkled eyebrow pill above every single heading feels repetitive and noisy.
+- **Gratuitous dithering** (`slop-dithering`, canvas): Slapping harsh Bayer pixel dithering behind text kills sharpness and looks like visual static.
+- **Gratuitous ASCII images** (`slop-ascii-images`, css): Filler ASCII art blocks take up prime hero real estate while communicating nothing useful.
+- **Overused squircles** (`slop-squircles`, css): Wrapping every tiny icon, stat, and badge in chunky oversized rounded squares creates repetitive clutter.
+- **Excessive mono fonts** (`slop-excessive-mono-fonts`, css): Setting labels, navigation, and paragraphs in monospace hurts readability and mimics generic dev-tool templates.
+- **ALL CAPS subtitles** (`slop-all-caps-subtitles`, css): Wide-tracked uppercase subtitles read slowly and look like generic landing-page boilerplate.
+- **Generic gradient backgrounds** (`slop-gradient-backgrounds`, css): Washed-out multi-stop pastel gradients muddy text contrast and scream default AI template.
+- **Periods in titles** (`slop-periods-in-titles`, css): Choppy slogan titles like "Plans first. Acts second." overuse periods as synthetic punch.
+- **Purple-to-cyan SaaS glow cliché** (`slop-purple-cyan-glow`, css): Dark indigo surfaces lit with purple-to-cyan neon buttons are the single most overused AI default.
+- **3-column icon-box feature grid** (`slop-three-column-icon-grid`, css): Three identical tinted icon squares above generic two-line blurbs create forgettable sameness.
+- **Low-contrast glassmorphism everywhere** (`slop-low-contrast-glassmorphism`, css): Translucent frosted panels over busy saturated art drop contrast below readable thresholds.
+- **Floating ambient orbs & fake metrics** (`slop-floating-ambient-orbs`, css): Drifting blurred neon circles paired with invented vanity stats ("99.99% AI Synergy") reduce trust.
+- **Generic AI buzzword copy** (`slop-generic-ai-buzzwords`, css): Hollow slogans like "Supercharge your workflow. Less work, more control." say zero concrete facts.
