@@ -589,6 +589,61 @@ function SlopGenericAiBuzzwords() {
   );
 }
 
+function SlopBentoAndEmDashOverload() {
+  return (
+    <SlopCompareStage
+      slop={
+        <div
+          className="w-56 p-2 rounded-xl grid grid-cols-2 gap-1.5 text-[9.5px]"
+          style={{ background: 'linear-gradient(120deg, #e0e7ff, #fae8ff)' }}
+        >
+          <div className="col-span-2 p-2 rounded-lg bg-white/45 backdrop-blur border border-white/50 text-zinc-900 font-medium">
+            Built for speed — crafted for scale — made for you.
+          </div>
+          <div className="p-1.5 rounded-lg bg-white/45 backdrop-blur text-zinc-800">Glass tile</div>
+          <div className="p-1.5 rounded-lg bg-white/45 backdrop-blur text-zinc-800">Bento box</div>
+        </div>
+      }
+      crafted={
+        <div className="w-56 p-3.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] space-y-1">
+          <div className="text-xs font-semibold text-[var(--ink)]">Built for fast teams</div>
+          <p className="text-[11px] text-[var(--ink-muted)]">One layout, calm surfaces, plain punctuation.</p>
+        </div>
+      }
+    />
+  );
+}
+
+function SlopFakeTestimonialsAndPricingGlow() {
+  return (
+    <SlopCompareStage
+      slop={
+        <div className="w-56 space-y-1.5 text-center">
+          <div className="p-2 rounded-lg bg-indigo-950 text-white shadow-[0_0_16px_rgba(168,85,247,0.5)] scale-[1.03]">
+            <div className="text-[8px] font-bold text-cyan-300 uppercase">Most popular</div>
+            <div className="text-xs font-bold tabular-nums">$29 / mo</div>
+          </div>
+          <div className="text-[9.5px] italic text-[var(--ink-muted)]">
+            &ldquo;Game changer!&rdquo; — Sarah, Head of Growth
+          </div>
+        </div>
+      }
+      crafted={
+        <div className="w-56 grid grid-cols-2 gap-2 text-left">
+          <div className="p-2.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]">
+            <div className="text-[10.5px] font-medium text-[var(--ink-muted)]">Starter</div>
+            <div className="text-sm font-semibold tabular-nums text-[var(--ink)] mt-0.5">$0</div>
+          </div>
+          <div className="p-2.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1.5px_var(--accent)]">
+            <div className="text-[10.5px] font-medium text-[var(--accent)]">Pro</div>
+            <div className="text-sm font-semibold tabular-nums text-[var(--ink)] mt-0.5">$29</div>
+          </div>
+        </div>
+      }
+    />
+  );
+}
+
 export const ANTI_PATTERN_DEMOS = {
   'slop-tags-and-pills': SlopTagsAndPills,
   'slop-excessive-italics': SlopExcessiveItalics,
@@ -615,4 +670,6 @@ export const ANTI_PATTERN_DEMOS = {
   'slop-low-contrast-glassmorphism': SlopLowContrastGlassmorphism,
   'slop-floating-ambient-orbs': SlopFloatingAmbientOrbs,
   'slop-generic-ai-buzzwords': SlopGenericAiBuzzwords,
+  'slop-bento-and-em-dash-overload': SlopBentoAndEmDashOverload,
+  'slop-fake-testimonials-and-pricing-glow': SlopFakeTestimonialsAndPricingGlow,
 };

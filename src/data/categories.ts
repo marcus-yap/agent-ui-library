@@ -1,4 +1,10 @@
-import type { CategoryMeta } from '../types/catalog';
+import type {
+  CategoryMeta,
+  EcosystemCategoryId,
+  Platform,
+  PromptCategoryId,
+  UseCaseId,
+} from '../types/catalog';
 
 export const CATEGORIES: CategoryMeta[] = [
   {
@@ -12,14 +18,14 @@ export const CATEGORIES: CategoryMeta[] = [
     id: 'spatial-motion',
     title: 'Spatial Motion, Transitions & Physics',
     shortTitle: 'Motion',
-    description: 'Arc trajectories, drag tilt, reorder gaps, modals, view transitions, and easing guides.',
+    description: 'Arc trajectories, drag tilt, reorder gaps, progressive blur, modals, and easing guides.',
     skillPath: 'skills/ui-craft-motion/SKILL.md',
   },
   {
     id: 'loading-feedback',
     title: 'Loading, Perceived Performance & Feedback',
     shortTitle: 'Loading',
-    description: 'Skeletons, BlurHash, optimistic updates, SWR, prefetching, and undo flows that keep apps fast.',
+    description: 'Skeletons, BlurHash, optimistic updates, SWR, prefetching, stacked toasts, and undo flows.',
     skillPath: 'skills/ui-product-polish/SKILL.md',
   },
   {
@@ -33,8 +39,22 @@ export const CATEGORIES: CategoryMeta[] = [
     id: 'typography-forms',
     title: 'Typography, Forms & Surface Details',
     shortTitle: 'Type & Forms',
-    description: 'Tabular numerals, balanced headlines, concentric radii, OTP autofill, idempotency, and STE copy.',
+    description: 'Tabular numerals, balanced headlines, concentric radii, OTP autofill, inline rename, and STE copy.',
     skillPath: 'skills/ui-product-polish/SKILL.md',
+  },
+  {
+    id: 'mobile-patterns',
+    title: 'Mobile Craft (iOS & Android)',
+    shortTitle: 'Mobile',
+    description: 'Rubber-band overscroll, pull-to-refresh, Dynamic Island morph, swipe rows, detents, and thumb zones.',
+    skillPath: 'skills/ui-mobile-desktop/SKILL.md',
+  },
+  {
+    id: 'desktop-patterns',
+    title: 'Desktop Craft (macOS & Windows)',
+    shortTitle: 'Desktop',
+    description: 'Split panes, number scrubbers, native context menus, marquee select, dock magnification, and history stacks.',
+    skillPath: 'skills/ui-mobile-desktop/SKILL.md',
   },
   {
     id: 'anti-patterns',
@@ -48,3 +68,36 @@ export const CATEGORIES: CategoryMeta[] = [
 export const CATEGORY_MAP = Object.fromEntries(
   CATEGORIES.map((category) => [category.id, category]),
 ) as Record<(typeof CATEGORIES)[number]['id'], CategoryMeta>;
+
+export const PLATFORMS: { id: Platform; label: string }[] = [
+  { id: 'web', label: 'Web' },
+  { id: 'mobile', label: 'Mobile' },
+  { id: 'desktop', label: 'Desktop' },
+];
+
+export const USE_CASES: { id: UseCaseId; label: string; description: string }[] = [
+  { id: 'landing-page', label: 'Landing Page', description: 'Hero polish, scroll reveals, typography, and anti-slop checks.' },
+  { id: 'saas-dashboard', label: 'SaaS Dashboard', description: 'SWR, skeletons, tabular numbers, command menus, and dense ergonomics.' },
+  { id: 'mobile-app', label: 'Mobile App', description: 'iOS & Android physics, touch targets, sheets, safe areas, and gestures.' },
+  { id: 'desktop-tool', label: 'Desktop Tool', description: 'Keyboard-first workflows, split panes, scrubbers, and context menus.' },
+  { id: 'ai-app', label: 'AI / Agent App', description: 'Edge glow, reasoning scroll, dot loaders, optimistic state, and STE copy.' },
+  { id: 'forms-checkout', label: 'Forms & Checkout', description: 'OTP autofill, idempotency keys, blur validation, and hold-to-confirm.' },
+  { id: 'design-audit', label: 'Design Audit', description: '27 AI-slop comparisons plus reduced-motion and accessibility checks.' },
+];
+
+export const PROMPT_CATEGORIES: { id: PromptCategoryId; label: string; description: string }[] = [
+  { id: 'writing-copy', label: 'Writing & UI Copy', description: 'Clear, direct prose rules like ASD-STE100 Simplified Technical English.' },
+  { id: 'code-craft', label: 'Code Craft & Performance', description: 'Root-bug-first debugging, Boris Cherny rewrites, and legacy AI code audits.' },
+  { id: 'design-anti-slop', label: 'Design & Anti-Slop', description: 'DESIGN.md briefs, 3-step unslop workflows, and typography/color locks.' },
+  { id: 'motion-platform', label: 'Motion, Mobile & Desktop', description: 'Exact animation specs, Jakub Krehel 10% audits, and native-feeling polish passes.' },
+  { id: 'verification-workflow', label: 'Verification & Workflows', description: 'Real-browser verification loops, interview-first scoping, and artifact shipping.' },
+  { id: 'prompt-anti-patterns', label: 'Prompt Anti-Patterns', description: 'Weak vague prompts vs. high-craft constrained prompts side-by-side.' },
+];
+
+export const ECOSYSTEM_CATEGORIES: { id: EcosystemCategoryId; label: string; description: string }[] = [
+  { id: 'component-libraries', label: 'UI Libraries for Agents', description: 'Copy-paste source registries and headless primitives coding agents can own and edit.' },
+  { id: 'agent-skills', label: 'Agent Skills & Plugins', description: 'Reusable SKILL.md packs and plugins for Claude Code, Cursor, Codex, and Antigravity.' },
+  { id: 'motion-guides', label: 'Motion & Craft Guides', description: 'Authoritative design-engineering references on easing, springs, and polish.' },
+  { id: 'platform-higs', label: 'Mobile & Desktop HIGs', description: 'Official guidelines for Apple iOS/macOS, Google Material 3, and Microsoft Fluent 2.' },
+  { id: 'inspiration-archives', label: 'Inspiration Archives', description: 'Real-world production UI screenshots, flows, and interaction video libraries.' },
+];

@@ -734,4 +734,99 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
 }`,
     tags: ['accessibility', 'a11y', 'reduced-motion', 'css'],
   },
+  {
+    id: 'progressive-blur-header',
+    title: 'Progressive multi-layer blur',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Stacks masked backdrop-filter layers so scrolled content fades smoothly into blur without a sharp header seam.',
+    whenToUse: 'Hero overlays, photo cards, mobile top bars, and editorial sticky headers.',
+    prompt: 'Replace a hard-edged sticky blur box with a progressive blur header using layered backdrop-filter masks (linear-gradient transparent -> black) fading softly into content.',
+    timingSpec: 'Static compositor blur mask',
+    interactionHint: 'Scroll cards underneath',
+    dos: [
+      'Layer 2–3 subtle blur steps (2px, 6px, 12px) with overlapping vertical masks.',
+      'Keep header text crisp above the masked blur layers.',
+    ],
+    donts: [
+      'Do not span massive heavy blur stacks over entire 4K dashboards.',
+      'Do not use progressive blur on low-power pages where solid bg is clearer.',
+    ],
+    codeSnippet: `.prog-blur {
+  backdrop-filter: blur(12px);
+  mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
+}`,
+    tags: ['blur', 'scroll', 'header', 'apple', 'rauno'],
+  },
+  {
+    id: 'before-after-slider',
+    title: 'Before / after comparison slider',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'A draggable vertical clip divider reveals Before vs. After design or image states seamlessly.',
+    whenToUse: 'Design case studies, image editors, unslop showcases, and feature demos.',
+    prompt: 'Build an accessible before/after comparison slider using clip-path: inset(0 calc(100% - var(--pos)) 0 0) coupled to pointer drag and keyboard range input.',
+    timingSpec: '0ms clip tracking · arrow keys supported',
+    interactionHint: 'Drag vertical handle',
+    dos: [
+      'Use clip-path instead of changing image width so inner pixels never squash.',
+      'Pair pointer drag with a real range slider for keyboard/screen-reader parity.',
+    ],
+    donts: [
+      'Do not stretch or reflow the clipped layer as the handle moves.',
+      'Do not hide which side is Before vs. After.',
+    ],
+    codeSnippet: `.after-layer {
+  clip-path: inset(0 \${100 - pct}% 0 0);
+}`,
+    tags: ['slider', 'compare', 'clip-path', 'showcase'],
+  },
+  {
+    id: 'animated-beam-flow',
+    title: 'Animated beam data flow',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'A quiet luminous dash travels along a clean 3-node SVG path to illustrate live pipeline flow.',
+    whenToUse: 'Architecture diagrams, AI tool-call pipelines, and integration overviews.',
+    prompt: 'Render a subtle 3-node SVG pipeline beam using stroke-dasharray: 12 52 and animated stroke-dashoffset over 1.4s linear infinite, respecting prefers-reduced-motion.',
+    timingSpec: '1.4s linear infinite (paused on reduce)',
+    interactionHint: 'Observe live flow',
+    dos: [
+      'Keep node count low (3–5 nodes max) with calm hairline connector tracks.',
+      'Use a single restrained accent stroke on top of a muted base line.',
+    ],
+    donts: [
+      'Do not build 15-node glowing spaghetti charts.',
+      'Do not strobe beams faster than 1s.',
+    ],
+    codeSnippet: `.beam { stroke-dasharray: 12 52; animation: beam-flow 1.4s linear infinite; }
+@keyframes beam-flow { from { stroke-dashoffset: 64; } to { stroke-dashoffset: 0; } }`,
+    tags: ['svg', 'diagram', 'ai', 'pipeline', 'flow'],
+  },
+  {
+    id: 'marquee-edge-fade',
+    title: 'Infinite ticker with edge fade',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Smooth horizontal loop with soft transparent edge masks that pauses cleanly on hover.',
+    whenToUse: 'Partner logo strips, short testimonial quotes, or supported integration bars.',
+    prompt: 'Build a seamless CSS marquee: duplicate the track items once, animate translateX(0 -> -50%) linearly, apply horizontal mask-image edge fades, and pause on hover and reduced-motion.',
+    timingSpec: '12s linear infinite · pause on hover',
+    interactionHint: 'Hover strip to pause',
+    dos: [
+      'Always pause on hover/focus and stop under prefers-reduced-motion.',
+      'Fade both left and right edges with CSS mask-image.',
+    ],
+    donts: [
+      'Do not put critical instructions or long sentences inside a moving ticker.',
+      'Do not run high-speed marquees under 8s.',
+    ],
+    codeSnippet: `.marquee-wrap { mask-image: linear-gradient(to right, transparent, black 14%, black 86%, transparent); }
+.marquee-wrap:hover .track { animation-play-state: paused; }`,
+    tags: ['marquee', 'ticker', 'mask', 'landing'],
+  },
 ];

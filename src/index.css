@@ -317,6 +317,66 @@
   animation: ui-float-orb 4s ease-in-out infinite;
 }
 
+@keyframes ui-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.demo-marquee-track {
+  animation: ui-marquee 12s linear infinite;
+}
+
+.demo-marquee-wrap:hover .demo-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes ui-beam-flow {
+  0% {
+    stroke-dashoffset: 64;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+.demo-beam-line {
+  stroke-dasharray: 12 52;
+  animation: ui-beam-flow 1.4s linear infinite;
+}
+
+@keyframes ui-ripple-expand {
+  from {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.45;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(3.6);
+    opacity: 0;
+  }
+}
+
+.demo-ripple {
+  animation: ui-ripple-expand 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.demo-fade-mask-x {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
+}
+
+.demo-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.demo-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Reasoning scroll vertical edge mask */
 .demo-fade-mask-y {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 22%, black 78%, transparent 100%);
@@ -343,7 +403,9 @@
   .demo-rim-spin,
   .demo-hue-cycle,
   .demo-edge-glow-rotator,
-  .demo-orb-drift {
+  .demo-orb-drift,
+  .demo-marquee-track,
+  .demo-beam-line {
     animation: none !important;
   }
 

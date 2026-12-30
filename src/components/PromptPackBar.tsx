@@ -1,0 +1,146 @@
+import { useState } from 'react';
+import { Check, ChevronUp, Copy, Trash2, X } from 'lucide-react';
+import type { CatalogItem, PromptEntry } from '../types/catalog';
+
+interface PromptPackBarProps {
+  selectedPatterns: CatalogItem[];
+  selectedPrompts: PromptEntry[];
+  onRemovePattern: (id: string) => void;
+  onRemovePrompt: (id: string) => void;
+  onClearAll: () => void;
+}
+
+export function PromptPackBar({
+  selectedPatterns,
+  selectedPrompts,
+  onRemovePattern,
+  onRemovePrompt,
+  onClearAll,
+}: PromptPackBarProps) {
+  const [expanded, setExpanded] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const total = selectedPatterns.length + selectedPrompts.length;
+
+  if (total === 0) return null;
+
+  const buildBrief = () => {
+    const lines: string[] = [
+      '# Frontend Build Spec (from agent-ui-library)',
+      '',
+      'Follow these selected patterns, anti-slop rules, and prompts when implementing our UI.',
+      '',
+    ];
+    if (selectedPatterns.length > 0) {
+      lines.push(`## Selected UI Patterns (${selectedPatterns.length})`, '');
+      for (const p of selectedPatterns) {
+        lines.push(`### ${p.title} (\`${p.id}\`)`);
+        lines.push(`- Spec: ${p.timingSpec} | Platforms: ${(p.platforms ?? ['web']).join(', ')}`);
+        lines.push(`- Instruction: ${p.prompt}`);
+        lines.push(`- Avoid: ${p.donts.join(' ')}`);
+        if (p.accessibilityNotes) lines.push(`- A11y: ${p.accessibilityNotes}`);
+        lines.push('');
+      }
+    }
+    if (selectedPrompts.length > 0) {
+      lines.push(`## Selected Agent Prompts (${selectedPrompts.length})`, '');
+      for (const pr of selectedPrompts) {
+        lines.push(`### ${pr.title}`, '', pr.prompt, '');
+      }
+    }
+    return lines.join('\n');
+  };
+
+  const copyBrief = async () => {
+    const brief = buildBrief();
+    try {
+      await navigator.clipboard.writeText(brief);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = brief;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1600);
+  };
+
+  return (
+    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl">
+      {expanded && (
+        <div className="mb-2 p-3 rounded-2xl elevated-surface max-h-60 overflow-y-auto demo-scroll space-y-2 demo-fade-in">
+          <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">
+            <span>Selected brief items ({total})</span>
+            <button
+              type="button"
+              onClick={onClearAll}
+              className="text-[11px] font-medium text-red-600 dark:text-red-400 inline-flex items-center gap-1 cursor-pointer"
+            >
+              <Trash2 className="w-3 h-3" /> Clear all
+            </button>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {selectedPatterns.map((p) => (
+              <span
+                key={p.id}
+                className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[var(--surface-subtle)] text-[11px] text-[var(--ink)]"
+              >
+                {p.title}
+                <button
+                  type="button"
+                  onClick={() => onRemovePattern(p.id)}
+                  aria-label={`Remove ${p.title}`}
+                  className="p-0.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+            {selectedPrompts.map((p) => (
+              <span
+                key={p.id}
+                className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[var(--accent-soft)] text-[11px] text-[var(--accent)]"
+              >
+                Prompt: {p.title}
+                <button
+                  type="button"
+                  onClick={() => onRemovePrompt(p.id)}
+                  aria-label={`Remove ${p.title}`}
+                  className="p-0.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <X className="w-3 h-3" />
+                </button>
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="px-3.5 py-2.5 rounded-2xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-2xl flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => setExpanded((e) => !e)}
+          className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer"
+        >
+          <ChevronUp className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          <span className="tabular-nums">{total} selected</span>
+          <span className="hidden sm:inline opacity-70">
+            ({selectedPatterns.length} {selectedPatterns.length === 1 ? 'pattern' : 'patterns'} · {selectedPrompts.length} {selectedPrompts.length === 1 ? 'prompt' : 'prompts'})
+          </span>
+        </button>
+
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={copyBrief}
+            className="h-8 px-3 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+          >
+            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? 'Brief copied' : 'Copy Combined Agent Brief'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
