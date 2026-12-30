@@ -1225,6 +1225,106 @@ function ReducedMotionFallbackDemo() {
   );
 }
 
+function ProgressiveBlurHeaderDemo() {
+  return (
+    <div className="relative w-56 h-32 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-12 z-10 flex items-start px-3 pt-2"
+        style={{
+          backdropFilter: 'blur(10px)',
+          WebkitMaskImage: 'linear-gradient(to bottom, black 42%, transparent 100%)',
+          maskImage: 'linear-gradient(to bottom, black 42%, transparent 100%)',
+          background: 'color-mix(in srgb, var(--surface) 60%, transparent)',
+        }}
+      />
+      <div className="pointer-events-none absolute top-2 left-3 z-20 text-xs font-semibold text-[var(--ink)]">
+        Scroll underneath
+      </div>
+      <div className="h-full overflow-y-auto demo-scroll pt-9 px-3 pb-3 space-y-2">
+        {['from-blue-500 to-indigo-600', 'from-amber-400 to-rose-500', 'from-emerald-500 to-teal-600'].map((g, i) => (
+          <div key={i} className={`h-14 rounded-lg bg-gradient-to-r ${g} opacity-90 flex items-center px-3 text-[11px] font-medium text-white`}>
+            Card {i + 1}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function BeforeAfterSliderDemo() {
+  const [pct, setPct] = useState(52);
+  return (
+    <div className="w-56 flex flex-col gap-2">
+      <div className="relative h-24 rounded-xl overflow-hidden shadow-[0_0_0_1px_var(--ring-strong)] select-none">
+        {/* After (crafted) */}
+        <div className="absolute inset-0 bg-[var(--surface)] p-3 flex flex-col justify-center">
+          <div className="text-xs font-semibold text-[var(--ink)]">Crafted</div>
+          <div className="text-[11px] text-[var(--ink-muted)]">Clean surface + crisp hierarchy</div>
+        </div>
+        {/* Before (wireframe/slop) clipped */}
+        <div
+          className="absolute inset-0 bg-indigo-950 p-3 flex flex-col justify-center text-white"
+          style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}
+        >
+          <div className="text-xs font-bold">Before</div>
+          <div className="text-[11px] text-purple-200">Noisy neon template</div>
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow"
+          style={{ left: `${pct}%` }}
+        />
+        <input
+          type="range"
+          min={10}
+          max={90}
+          value={pct}
+          onChange={(e) => setPct(Number(e.target.value))}
+          aria-label="Compare before and after"
+          className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize"
+        />
+      </div>
+    </div>
+  );
+}
+
+function AnimatedBeamFlowDemo() {
+  return (
+    <div className="relative w-56 h-20 flex items-center justify-between px-2">
+      <svg aria-hidden="true" viewBox="0 0 220 40" className="absolute inset-x-0 top-1/2 -translate-y-1/2 w-full h-10">
+        <line x1="36" y1="20" x2="184" y2="20" stroke="var(--ring-strong)" strokeWidth="2" />
+        <line x1="36" y1="20" x2="184" y2="20" stroke="var(--accent)" strokeWidth="2" className="demo-beam-line" strokeLinecap="round" />
+      </svg>
+      {['Prompt', 'Agent', 'UI'].map((node) => (
+        <span
+          key={node}
+          className="relative z-10 px-2.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[11px] font-medium text-[var(--ink)]"
+        >
+          {node}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function MarqueeEdgeFadeDemo() {
+  const tags = ['Linear', 'Stripe', 'Vercel', 'Figma', 'Raycast'];
+  return (
+    <div className="demo-marquee-wrap demo-fade-mask-x w-56 overflow-hidden py-2">
+      <div className="demo-marquee-track flex gap-2 w-max">
+        {[...tags, ...tags].map((t, i) => (
+          <span
+            key={i}
+            className="px-3 py-1 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-xs font-medium text-[var(--ink-muted)]"
+          >
+            {t}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export const SPATIAL_MOTION_DEMOS = {
   'arc-paths': ArcPathsDemo,
   stagger: StaggerDemo,
@@ -1254,4 +1354,8 @@ export const SPATIAL_MOTION_DEMOS = {
   'spring-vs-easing-curves': SpringVsEasingCurvesDemo,
   'shared-element-flip': SharedElementFlipDemo,
   'reduced-motion-fallback': ReducedMotionFallbackDemo,
+  'progressive-blur-header': ProgressiveBlurHeaderDemo,
+  'before-after-slider': BeforeAfterSliderDemo,
+  'animated-beam-flow': AnimatedBeamFlowDemo,
+  'marquee-edge-fade': MarqueeEdgeFadeDemo,
 };

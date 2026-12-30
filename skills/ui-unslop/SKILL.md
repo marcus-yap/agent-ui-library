@@ -1,19 +1,28 @@
 ---
 name: ui-unslop
-description: Audit and eliminate generic AI-generated frontend design slop across typography, color, layout, borders, effects, and copy. Includes the 3-step Unslop workflow and ASD-STE100 writing rules.
+description: Audit and eliminate generic AI-generated frontend design slop across typography, color, layout, borders, effects, and copy. Includes 27 slop indicators, the DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy rules.
 ---
 
 # UI Unslop
 
-Use this skill to remove generic AI template clichés and sharpen frontend craft.
+Use this skill to remove generic AI template clichés and enforce intentional design craft.
+
+## DESIGN.md Brief-First Gate
+
+Before writing UI code on a new page or redesign, output a short brief and wait for approval:
+1. Reference site/object + 3-word tone (e.g., *"1970s Braun manual — calm, sharp, honest"*).
+2. Locked palette tokens (1 neutral ramp + 1 primary accent hex).
+3. Typography pair (2 intentional faces max, body `16–18px` line-height `1.5–1.7`, hero headings at weight `400–600`).
+4. Layout concept in 2 sentences (avoid centered hero + 3 identical icon boxes).
+5. One signature motion idea (`<400ms ease-out`).
 
 ## 3-Step Unslop Workflow
 
-1. **Show a reference:** Screenshot 1–2 sites you admire and match or combine their structure, density, and restraint.
-2. **Apply this checklist:** Audit every view against the 25 indicators below before finishing.
-3. **Lock typography and color yourself:** Generate 2–3 calm neutral variants, choose one intentionally, and lock those tokens.
+1. **Show a reference:** Screenshot 1–2 sites you admire and match their spacing, density, and restraint.
+2. **Apply the 27-point audit:** Flag and remove every cliché listed below.
+3. **Lock typography and color yourself:** Pick 1 calm variant from 2–3 proposals and store tokens in CSS.
 
-## 25 AI Design Slop Indicators to Remove
+## 27 AI Design Slop Indicators to Remove
 
 1. **Tags & pills overuse:** keep 0–1 real status badge; render metadata as quiet muted text.
 2. **Excessive italics:** use weight and scale instead of mixed-italic headlines.
@@ -40,6 +49,8 @@ Use this skill to remove generic AI template clichés and sharpen frontend craft
 23. **Low-contrast glassmorphism everywhere:** reserve `backdrop-filter: blur` for sticky navs and bars.
 24. **Floating ambient orbs & fake metrics:** remove drifting blobs and vanity stats like `"99.99% Synergy"`.
 25. **Generic AI buzzword copy:** eliminate `"supercharge"`, `"effortless"`, `"less work, more control."`
+26. **Bento + frosted glass + em-dash overload:** do not stack every trend + em-dash slogans onto one card.
+27. **Fake testimonials & glowing pricing tier:** avoid `"Sarah, Head of Growth"` quotes and scaled-up neon `"MOST POPULAR"` plans; keep pricing cards equal-height and honest.
 
 ## ASD-STE100 Copy Standard
 

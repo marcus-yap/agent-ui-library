@@ -1,26 +1,39 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Moon, Search, Sun } from 'lucide-react';
 import { CATALOG } from './data/catalog';
-import { CATEGORIES } from './data/categories';
-import type { CatalogItem, CategoryId } from './types/catalog';
+import { CATEGORIES, PLATFORMS, USE_CASES } from './data/categories';
+import { PROMPT_LIBRARY } from './data/prompts';
+import { ECOSYSTEM_RESOURCES } from './data/ecosystem';
+import type { CatalogItem, CategoryId, Platform, UseCaseId } from './types/catalog';
 import { PatternCard } from './components/PatternCard';
 import { DetailDrawer } from './components/DetailDrawer';
 import { CommandMenuModal } from './components/CommandMenuModal';
 import { PlaybookView } from './components/PlaybookView';
+import { PromptLibraryView } from './components/PromptLibraryView';
+import { EcosystemView } from './components/EcosystemView';
+import { PromptPackBar } from './components/PromptPackBar';
 import { UnslopBanner } from './components/UnslopBanner';
 
-type ViewTab = 'all' | CategoryId | 'playbook';
+type Section = 'patterns' | 'prompts' | 'ecosystem' | 'playbook';
 type SourceFilter = 'all' | 'tiktok' | 'curated' | 'canvas';
 
 export function App() {
   const [dark, setDark] = useState(() =>
     document.documentElement.classList.contains('dark'),
   );
-  const [tab, setTab] = useState<ViewTab>('all');
+  const [section, setSection] = useState<Section>('patterns');
+  const [catTab, setCatTab] = useState<'all' | CategoryId>('all');
+  const [useCase, setUseCase] = useState<'all' | UseCaseId>('all');
+  const [platform, setPlatform] = useState<'all' | Platform>('all');
   const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<CatalogItem | null>(null);
+  const [focusedPromptId, setFocusedPromptId] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
+
+  // Prompt Pack builder state
+  const [packPatternIds, setPackPatternIds] = useState<Set<string>>(new Set());
+  const [packPromptIds, setPackPromptIds] = useState<Set<string>>(new Set());
 
   const toggleTheme = () => {
     const next = !dark;
@@ -29,8 +42,26 @@ export function App() {
     try {
       localStorage.setItem('agent-ui-theme', next ? 'dark' : 'light');
     } catch {
-      // ignore storage failure
+      // ignore storage error
     }
+  };
+
+  const togglePatternPack = (id: string) => {
+    setPackPatternIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const togglePromptPack = (id: string) => {
+    setPackPromptIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   useEffect(() => {
@@ -47,7 +78,9 @@ export function App() {
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return CATALOG.filter((item) => {
-      if (tab !== 'all' && tab !== 'playbook' && item.category !== tab) return false;
+      if (catTab !== 'all' && item.category !== catTab) return false;
+      if (useCase !== 'all' && !(item.useCases ?? []).includes(useCase)) return false;
+      if (platform !== 'all' && !(item.platforms ?? []).includes(platform)) return false;
       if (sourceFilter === 'tiktok' && item.origin !== 'tiktok') return false;
       if (sourceFilter === 'curated' && item.origin !== 'curated') return false;
       if (sourceFilter === 'canvas' && item.renderMode !== 'canvas') return false;
@@ -56,10 +89,11 @@ export function App() {
         item.title.toLowerCase().includes(q) ||
         item.summary.toLowerCase().includes(q) ||
         item.id.toLowerCase().includes(q) ||
-        item.tags.some((tag) => tag.toLowerCase().includes(q))
+        item.tags.some((tag) => tag.toLowerCase().includes(q)) ||
+        (item.realWorldExamples ?? []).some((ex) => ex.toLowerCase().includes(q))
       );
     });
-  }, [tab, sourceFilter, query]);
+  }, [catTab, useCase, platform, sourceFilter, query]);
 
   const counts = useMemo(() => {
     const byCat: Record<string, number> = {};
@@ -81,47 +115,91 @@ export function App() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const activeCategoryMeta =
-    tab !== 'all' && tab !== 'playbook'
-      ? CATEGORIES.find((c) => c.id === tab)
-      : null;
+  const activeCategoryMeta = catTab !== 'all' ? CATEGORIES.find((c) => c.id === catTab) : null;
+  const selectedPackPatterns = useMemo(
+    () => CATALOG.filter((item) => packPatternIds.has(item.id)),
+    [packPatternIds],
+  );
+  const selectedPackPrompts = useMemo(
+    () => PROMPT_LIBRARY.filter((p) => packPromptIds.has(p.id)),
+    [packPromptIds],
+  );
+
+  const resetAllFilters = () => {
+    setCatTab('all');
+    setUseCase('all');
+    setPlatform('all');
+    setSourceFilter('all');
+    setQuery('');
+  };
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Sticky header with frosted surface on scroll */}
+      {/* Sticky frosted header */}
       <header
         className={`sticky top-0 z-30 transition-all duration-200 ${
           scrolled
-            ? 'bg-[var(--bg)]/82 backdrop-blur-md shadow-[0_1px_0_var(--ring)]'
+            ? 'bg-[var(--bg)]/84 backdrop-blur-md shadow-[0_1px_0_var(--ring)]'
             : 'bg-[var(--bg)]'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <button
-            type="button"
-            onClick={() => {
-              setTab('all');
-              setQuery('');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
-            className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
-          >
-            <span className="w-6 h-6 rounded-md bg-[var(--ink)] text-[var(--bg)] text-[11px] font-bold flex items-center justify-center">
-              UI
-            </span>
-            <span className="text-sm font-semibold tracking-tight text-[var(--ink)]">
-              Agent UI Library
-            </span>
-          </button>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-5 min-w-0">
+            <button
+              type="button"
+              onClick={() => {
+                setSection('patterns');
+                resetAllFilters();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
+            >
+              <span className="w-6 h-6 rounded-md bg-[var(--ink)] text-[var(--bg)] text-[11px] font-bold flex items-center justify-center">
+                UI
+              </span>
+              <span className="text-sm font-semibold tracking-tight text-[var(--ink)] hidden sm:inline">
+                Agent UI Library
+              </span>
+            </button>
 
-          <div className="flex items-center gap-2">
+            <nav aria-label="Sections" className="flex items-center gap-1">
+              {(
+                [
+                  ['patterns', `Patterns`, CATALOG.length],
+                  ['prompts', `Prompts`, PROMPT_LIBRARY.length],
+                  ['ecosystem', `Ecosystem`, ECOSYSTEM_RESOURCES.length],
+                  ['playbook', `Playbook`, null],
+                ] as [Section, string, number | null][]
+              ).map(([id, label, count]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setSection(id)}
+                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer inline-flex items-center gap-1 ${
+                    section === id
+                      ? 'bg-[var(--surface-subtle)] text-[var(--ink)]'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  <span>{label}</span>
+                  {count !== null && (
+                    <span className="text-[10.5px] opacity-65 tabular-nums hidden md:inline">
+                      {count}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </nav>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="h-8 px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] hover:bg-[var(--surface-subtle)] text-xs text-[var(--ink-muted)] inline-flex items-center gap-2 cursor-pointer transition"
+              className="h-8 px-2.5 sm:px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] hover:bg-[var(--surface-subtle)] text-xs text-[var(--ink-muted)] inline-flex items-center gap-2 cursor-pointer transition"
             >
               <Search className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Search patterns</span>
+              <span className="hidden md:inline">Search all</span>
               <kbd className="font-mono text-[10px] px-1 rounded bg-[var(--surface-subtle)] text-[var(--ink-subtle)]">
                 ⌘K
               </kbd>
@@ -148,106 +226,177 @@ export function App() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-16">
-        {/* Hero */}
-        <section className="max-w-2xl space-y-3 pb-8">
-          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)] text-balance">
-            Interactive UI craft and anti-slop reference
-          </h1>
-          <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--ink-muted)] text-pretty">
-            Live CSS and canvas examples built for humans and AI coding agents. Copy any prompt, inspect minimal code, or load the included <code className="text-[12.5px] px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--ink)]">SKILL.md</code> files into Claude Code, Cursor, Codex, or Antigravity.
-          </p>
-          <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-subtle)] tabular-nums">
-            <span>{CATALOG.length} live patterns</span>
-            <span>{counts.tiktok} from your TikTok links</span>
-            <span>{counts.curated} curated additions</span>
-            <span>{counts.canvas} canvas islands</span>
-          </div>
-        </section>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-24">
+        {/* Hero shown on Patterns tab */}
+        {section === 'patterns' && (
+          <section className="max-w-3xl space-y-3 pb-7">
+            <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)] text-balance">
+              Cross-platform UI craft, prompts, and anti-slop reference
+            </h1>
+            <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--ink-muted)] text-pretty">
+              Live CSS and canvas examples across web, mobile (iOS & Android), and desktop (macOS & Windows), paired with a 21-prompt library, ecosystem directory, and a 1-click Prompt Pack builder for AI coding agents.
+            </p>
+            <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-subtle)] tabular-nums">
+              <span>{CATALOG.length} live patterns</span>
+              <span>{PROMPT_LIBRARY.length} agent prompts</span>
+              <span>{ECOSYSTEM_RESOURCES.length} tools & archives</span>
+              <span>{counts.canvas} canvas islands</span>
+            </div>
+          </section>
+        )}
 
-        {/* Category navigation */}
-        <nav aria-label="Categories" className="pb-4 flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={() => setTab('all')}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
-              tab === 'all'
-                ? 'bg-[var(--ink)] text-[var(--bg)]'
-                : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
-            }`}
-          >
-            All <span className="opacity-70 tabular-nums ml-0.5">{CATALOG.length}</span>
-          </button>
+        {section === 'prompts' && (
+          <PromptLibraryView
+            prompts={PROMPT_LIBRARY}
+            selectedPromptIds={packPromptIds}
+            onTogglePack={togglePromptPack}
+            focusedPromptId={focusedPromptId}
+          />
+        )}
 
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setTab(cat.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
-                tab === cat.id
-                  ? 'bg-[var(--ink)] text-[var(--bg)]'
-                  : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
-              }`}
-            >
-              {cat.shortTitle}{' '}
-              <span className="opacity-70 tabular-nums ml-0.5">{counts.byCat[cat.id] ?? 0}</span>
-            </button>
-          ))}
+        {section === 'ecosystem' && <EcosystemView resources={ECOSYSTEM_RESOURCES} />}
 
-          <button
-            type="button"
-            onClick={() => setTab('playbook')}
-            className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
-              tab === 'playbook'
-                ? 'bg-[var(--accent)] text-white'
-                : 'bg-[var(--surface)] text-[var(--accent)] shadow-[0_0_0_1px_rgba(37,99,235,0.28)] hover:bg-[var(--accent-soft)]'
-            }`}
-          >
-            Playbook
-          </button>
-        </nav>
+        {section === 'playbook' && <PlaybookView />}
 
-        {tab === 'playbook' ? (
-          <PlaybookView />
-        ) : (
+        {section === 'patterns' && (
           <>
-            {/* Search & origin filter row */}
-            <div className="pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {/* Use-case presets ("Building a...") */}
+            <div className="pb-4 space-y-2">
+              <div className="text-[11px] font-medium text-[var(--ink-subtle)]">
+                Building a...
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setUseCase('all');
+                    setCatTab('all');
+                  }}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                    useCase === 'all'
+                      ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/25'
+                      : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  Everything
+                </button>
+                {USE_CASES.map((uc) => (
+                  <button
+                    key={uc.id}
+                    type="button"
+                    title={uc.description}
+                    onClick={() => {
+                      setUseCase(uc.id);
+                      setCatTab('all');
+                    }}
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                      useCase === uc.id
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/25'
+                        : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {uc.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Category pills */}
+            <nav aria-label="Categories" className="pb-4 flex flex-wrap items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setCatTab('all')}
+                className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                  catTab === 'all'
+                    ? 'bg-[var(--ink)] text-[var(--bg)]'
+                    : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
+                }`}
+              >
+                All <span className="opacity-70 tabular-nums ml-0.5">{CATALOG.length}</span>
+              </button>
+
+              {CATEGORIES.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  onClick={() => {
+                    setCatTab(cat.id);
+                    setUseCase('all');
+                  }}
+                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                    catTab === cat.id
+                      ? 'bg-[var(--ink)] text-[var(--bg)]'
+                      : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {cat.shortTitle}{' '}
+                  <span className="opacity-70 tabular-nums ml-0.5">{counts.byCat[cat.id] ?? 0}</span>
+                </button>
+              ))}
+            </nav>
+
+            {/* Search, platform, and source filters */}
+            <div className="pb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
                 <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter by name, tag, or behavior..."
+                  placeholder="Filter by name, app (Figma, iOS), or tag..."
                   aria-label="Filter patterns"
                   className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
                 />
               </div>
 
-              <div className="flex items-center gap-1 text-[11px] font-medium">
-                {(
-                  [
-                    ['all', 'All sources'],
-                    ['tiktok', 'From TikTok'],
-                    ['curated', 'Added'],
-                    ['canvas', 'Canvas'],
-                  ] as [SourceFilter, string][]
-                ).map(([value, label]) => (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium">
+                <div className="flex items-center gap-1">
                   <button
-                    key={value}
                     type="button"
-                    onClick={() => setSourceFilter(value)}
-                    className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
-                      sourceFilter === value
-                        ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                        : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                    onClick={() => setPlatform('all')}
+                    className={`px-2 py-1 rounded-md cursor-pointer ${
+                      platform === 'all' ? 'bg-[var(--surface-subtle)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                     }`}
                   >
-                    {label}
+                    All platforms
                   </button>
-                ))}
+                  {PLATFORMS.map((p) => (
+                    <button
+                      key={p.id}
+                      type="button"
+                      onClick={() => setPlatform(p.id)}
+                      className={`px-2 py-1 rounded-md cursor-pointer ${
+                        platform === p.id ? 'bg-[var(--surface-subtle)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1">
+                  {(
+                    [
+                      ['all', 'All sources'],
+                      ['tiktok', 'TikTok'],
+                      ['curated', 'Added'],
+                      ['canvas', 'Canvas'],
+                    ] as [SourceFilter, string][]
+                  ).map(([value, label]) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setSourceFilter(value)}
+                      className={`px-2 py-1 rounded-md transition cursor-pointer ${
+                        sourceFilter === value
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                          : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -267,20 +416,17 @@ export function App() {
               </div>
             )}
 
-            {tab === 'anti-patterns' && <UnslopBanner />}
+            {catTab === 'anti-patterns' && <UnslopBanner />}
 
             {filtered.length === 0 ? (
               <div className="card-shell rounded-2xl py-16 text-center space-y-2">
                 <p className="text-sm font-medium text-[var(--ink)]">No matching patterns</p>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  Clear the search box or switch back to all sources.
+                  Clear your search, platform, or use-case filter to browse all {CATALOG.length} patterns.
                 </p>
                 <button
                   type="button"
-                  onClick={() => {
-                    setQuery('');
-                    setSourceFilter('all');
-                  }}
+                  onClick={resetAllFilters}
                   className="mt-2 px-3.5 py-1.5 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium cursor-pointer"
                 >
                   Reset filters
@@ -289,7 +435,13 @@ export function App() {
             ) : (
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filtered.map((item) => (
-                  <PatternCard key={item.id} item={item} onOpenDetail={setSelected} />
+                  <PatternCard
+                    key={item.id}
+                    item={item}
+                    inPack={packPatternIds.has(item.id)}
+                    onTogglePack={togglePatternPack}
+                    onOpenDetail={setSelected}
+                  />
                 ))}
               </div>
             )}
@@ -299,17 +451,41 @@ export function App() {
 
       <footer className="border-t border-[var(--ring)] py-6 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-subtle)]">
-          <span>Agent UI Library · Open reference for humans and AI coding agents</span>
+          <span>Agent UI Library · Open cross-platform reference for humans and AI coding agents</span>
           <span>Live CSS + targeted canvas · Respects prefers-reduced-motion</span>
         </div>
       </footer>
 
-      <DetailDrawer item={selected} onClose={() => setSelected(null)} />
+      <PromptPackBar
+        selectedPatterns={selectedPackPatterns}
+        selectedPrompts={selectedPackPrompts}
+        onRemovePattern={togglePatternPack}
+        onRemovePrompt={togglePromptPack}
+        onClearAll={() => {
+          setPackPatternIds(new Set());
+          setPackPromptIds(new Set());
+        }}
+      />
+
+      <DetailDrawer
+        item={selected}
+        inPack={selected ? packPatternIds.has(selected.id) : false}
+        onTogglePack={togglePatternPack}
+        onClose={() => setSelected(null)}
+      />
+
       <CommandMenuModal
         open={cmdOpen}
         items={CATALOG}
+        prompts={PROMPT_LIBRARY}
+        ecosystem={ECOSYSTEM_RESOURCES}
         onClose={() => setCmdOpen(false)}
-        onSelect={setSelected}
+        onSelectPattern={(item) => setSelected(item)}
+        onSelectPrompt={(p) => {
+          setSection('prompts');
+          setFocusedPromptId(p.id);
+        }}
+        onSelectEcosystem={() => setSection('ecosystem')}
       />
     </div>
   );

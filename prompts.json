@@ -1,0 +1,543 @@
+{
+  "name": "agent-ui-library-prompts",
+  "version": "2.0.0",
+  "totalPrompts": 21,
+  "categories": [
+    {
+      "id": "writing-copy",
+      "label": "Writing & UI Copy",
+      "description": "Clear, direct prose rules like ASD-STE100 Simplified Technical English."
+    },
+    {
+      "id": "code-craft",
+      "label": "Code Craft & Performance",
+      "description": "Root-bug-first debugging, Boris Cherny rewrites, and legacy AI code audits."
+    },
+    {
+      "id": "design-anti-slop",
+      "label": "Design & Anti-Slop",
+      "description": "DESIGN.md briefs, 3-step unslop workflows, and typography/color locks."
+    },
+    {
+      "id": "motion-platform",
+      "label": "Motion, Mobile & Desktop",
+      "description": "Exact animation specs, Jakub Krehel 10% audits, and native-feeling polish passes."
+    },
+    {
+      "id": "verification-workflow",
+      "label": "Verification & Workflows",
+      "description": "Real-browser verification loops, interview-first scoping, and artifact shipping."
+    },
+    {
+      "id": "prompt-anti-patterns",
+      "label": "Prompt Anti-Patterns",
+      "description": "Weak vague prompts vs. high-craft constrained prompts side-by-side."
+    }
+  ],
+  "prompts": [
+    {
+      "id": "asd-ste100-plain-technical-english",
+      "title": "ASD-STE100 Simplified Technical English",
+      "category": "writing-copy",
+      "origin": "tiktok",
+      "summary": "Eliminates vague AI marketing fluff and enforces short, direct, active-voice instructions.",
+      "whenToUse": "Custom AI instructions, SOPs, onboarding guides, empty states, error copy, and technical docs.",
+      "prompt": "Follow ASD-STE100 Simplified Technical English principles when writing instructions, explanations, and documentation.\n\nRules:\n- Use active voice and short, direct sentences (under ~20 words for steps).\n- Use one consistent word per concept; avoid decorative synonyms.\n- Replace nominalizations with direct verbs (e.g., \"Before you accept the unit\", not \"Before acceptance of unit\").\n- Remove hollow marketing slogans (\"supercharge\", \"seamless\", \"unlock\", \"less work, more control\").\n- State exact inputs, actions, and expected results.",
+      "whyItWorks": "ASD-STE100 was created for aircraft maintenance manuals so technicians worldwide — including non-native speakers — can follow steps unambiguously. Giving this named standard to an LLM immediately cuts word bloat and filler.",
+      "caseStudy": "Example before -> after: \"Prior to the seamless acceptance of the unit, verification of all connections is recommended.\" -> \"Before you accept the unit, check all cable connections.\"",
+      "pitfalls": [
+        "Avoid forcing robotic STE100 onto expressive brand stories where warmth or voice matters.",
+        "Do not omit necessary context just to make sentences artificially tiny."
+      ],
+      "tags": [
+        "copywriting",
+        "ste100",
+        "docs",
+        "system-prompt",
+        "clarity"
+      ],
+      "source": {
+        "creator": "@softgirlnocode",
+        "label": "ASD-STE100 AI Trick",
+        "url": "https://www.tiktok.com/@softgirlnocode/video/7724854510987873544"
+      }
+    },
+    {
+      "id": "ui-microcopy-clarity-pass",
+      "title": "UI microcopy & label clarity pass",
+      "category": "writing-copy",
+      "origin": "curated",
+      "summary": "Rewrites every button, tooltip, empty state, and error message to say exactly what happens next.",
+      "whenToUse": "Final polish pass before launching forms, settings screens, dashboards, or onboarding.",
+      "prompt": "Audit all user-facing strings in this view (headings, buttons, tooltips, empty states, and errors).\n1. Replace generic buttons (\"Submit\", \"OK\", \"Click here\") with specific verb+noun labels (\"Save key\", \"Archive project\").\n2. Keep every helper subtitle under 14 words in sentence case.\n3. For every error message, explain what happened and the single action to fix it.\n4. Remove redundant descriptions that only repeat the heading.\nShow a concise before -> after table before editing.",
+      "whyItWorks": "Clear microcopy saves more support tickets and failed clicks than any visual flourish. Reviewing strings in a table exposes repetitive boilerplate immediately.",
+      "pitfalls": [
+        "Do not silently rewrite legally approved terms, privacy notices, or localized keys without approval."
+      ],
+      "tags": [
+        "copywriting",
+        "ux",
+        "buttons",
+        "errors",
+        "audit"
+      ]
+    },
+    {
+      "id": "root-bug-first-vs-100x-prove-it",
+      "title": "\"100x, Prove It\" vs. Root Bug First",
+      "category": "code-craft",
+      "origin": "tiktok",
+      "summary": "Pairs ambitious performance benchmarking with a mandatory root-cause check before keeping hundreds of new lines.",
+      "whenToUse": "Slow searches, sluggish renders, high memory/CPU paths, or before approving big AI optimization PRs.",
+      "prompt": "Before writing optimizations, diagnose the root bottleneck first:\n1. Measure a clean baseline on realistic inputs and record the exact timing.\n2. Trace the hottest path (query splitting, re-render loops, N+1 calls, bad index) to see if a 2-5 line root-cause fix solves most of the delay.\n3. Show me the root cause and the minimal fix benchmark FIRST.\n4. Only if we still need higher speed after the root fix, target an aggressive measured goal (\"10x/100x, prove it\") and report: Before time, After time, lines added, and identical-output verification.",
+      "whyItWorks": "Ambitious targets push agents to measure instead of guessing, but skipping diagnosis causes bloated 300-line rewrites that mask a trivial 2-line bug.",
+      "caseStudy": "Cristian Cruz benchmarked Lauren Tan (@poteto)'s Nov 28 viral post (4.5M+ views) and DannyMac180/skills /be-delusional across 30 test searches (5 rounds each): Baseline 10.97s -> Plain \"make it faster\": 0.44s (25×, 6.6 min, 64 lines) -> Delusional \"100x, prove it\": 0.14s (78×, 29.2 min, 318 lines). Yet the real bug was an apostrophe splitting \"claude's memory rules\" into a lone \"s\" causing 191,457 file checks — a 2-line fix alone cut 10.91s to 0.83s (13× faster)!",
+      "pitfalls": [
+        "Never keep 300+ lines of clever caching/indexing before verifying whether a 2-line bug caused the slowdown.",
+        "Always verify outputs are 100% identical after optimization."
+      ],
+      "tags": [
+        "performance",
+        "debugging",
+        "benchmark",
+        "lauren-tan",
+        "root-cause"
+      ],
+      "source": {
+        "creator": "@thecristiancruz",
+        "label": "\"100x, prove it\" vs 2-line fix",
+        "url": "https://www.tiktok.com/@thecristiancruz/video/7717459258211601677"
+      }
+    },
+    {
+      "id": "boris-cherny-scrap-and-rewrite",
+      "title": "Boris Cherny \"Scrap & Rewrite\" Prompt",
+      "category": "code-craft",
+      "origin": "tiktok",
+      "summary": "Treats the messy first working pass as a throwaway prototype and asks for the clean final architecture.",
+      "whenToUse": "After a coding agent piles on patches, flags, and edge-case hacks to get a feature passing.",
+      "prompt": "Knowing everything you know now, scrap this and implement the elegant solution",
+      "whyItWorks": "Early in a task, agents do not yet know every constraint or edge case, so they patch incrementally. Once the messy pass works, the agent holds the full mental model in context — making a clean single-pass rewrite smaller, clearer, and easier to maintain.",
+      "caseStudy": "Shared by Scott Tolinski quoting Boris Cherny (creator of Claude Code). Works identically in Claude Code, Cursor, Codex, and Antigravity. Best practice: commit or stash the working prototype first so you can diff and verify behavior did not regress.",
+      "pitfalls": [
+        "Save/commit the working pass before asking for a rewrite so you never lose verified behavior.",
+        "Do not run this on huge unrelated modules at once; scope it to the feature/branch you just built."
+      ],
+      "tags": [
+        "refactor",
+        "architecture",
+        "boris-cherny",
+        "claude-code",
+        "cleanup"
+      ],
+      "source": {
+        "creator": "@stolinski",
+        "label": "Boris Cherny Prompt",
+        "url": "https://www.tiktok.com/@stolinski/video/7722572501636664589"
+      }
+    },
+    {
+      "id": "legacy-ai-code-cleanup-audit",
+      "title": "Read-only legacy AI code cleanup audit",
+      "category": "code-craft",
+      "origin": "tiktok",
+      "summary": "Asks your coding agent to inspect old AI-generated code without editing anything and pitch one safe cleanup.",
+      "whenToUse": "Cleaning up debt left behind by older models without risking surprise refactors.",
+      "prompt": "Look through this project without changing anything. Find one thing worth cleaning up. Maybe it’s an old rule we’ve outgrown, code we keep copying, or a test that passes when the feature breaks.\n\nCheck the code and any decisions you can already see. Try to prove we still need it. Low usage alone doesn’t mean it’s safe to remove.\n\nIn 100 words or fewer, show me the file, what you’d change and why, what could go wrong, and how you’d check. If nothing looks safe, tell me what’s missing. Wait for my decision.",
+      "whyItWorks": "Capping the pitch to 100 words and forcing a read-only pass stops agents from performing sweeping speculative deletions. Requiring proof that code is still needed flips confirmation bias around.",
+      "recommendedSkills": [
+        "No Comments (Lauren Tan / pstack) — audit obsolete workarounds (save first, can edit)",
+        "Improve Codebase Architecture (Matt Pocock / github.com/mattpocock/skills) — find co-changing files + before/after diagrams",
+        "Test Behavior, Not Implementation (Lauren Tan / pstack) — catch tautological tests"
+      ],
+      "pitfalls": [
+        "Do not delete low-usage code until you prove no cron job, edge case, or external webhook hits it."
+      ],
+      "tags": [
+        "refactor",
+        "audit",
+        "cleanup",
+        "pstack",
+        "matt-pocock"
+      ],
+      "source": {
+        "creator": "@thehypekevin",
+        "label": "Legacy AI Code Cleanup",
+        "url": "https://www.tiktok.com/@thehypekevin/video/7724580369609133320"
+      }
+    },
+    {
+      "id": "component-state-decoupling",
+      "title": "State & reducer decoupling prompt",
+      "category": "code-craft",
+      "origin": "curated",
+      "summary": "Separates complex UI interaction state into a pure reducer/hook so layout markup stays clean and agent-editable.",
+      "whenToUse": "Multi-step wizards, complex dropdowns, drag-and-drop editors, and filterable dashboards.",
+      "prompt": "Before adding more conditionals to this component, extract its state transitions into a pure typed reducer (or custom hook) with explicit action names and zero DOM logic inside the reducer. Keep the React component strictly responsible for rendering and forwarding events.",
+      "whyItWorks": "Frontend bugs under AI agents spike when layout JSX, timers, and state transitions tangle in one 500-line file. Pure reducers are trivial to inspect, test, and update safely.",
+      "pitfalls": [
+        "Do not over-abstract simple 1-boolean toggles into boilerplate reducers."
+      ],
+      "tags": [
+        "react",
+        "architecture",
+        "state",
+        "reducer"
+      ]
+    },
+    {
+      "id": "design-md-brief-gate",
+      "title": "DESIGN.md design-brief-first gate",
+      "category": "design-anti-slop",
+      "origin": "curated",
+      "summary": "Forces the agent to propose palette, fonts, layout concept, and banned clichés BEFORE writing any UI code.",
+      "whenToUse": "Starting any new landing page, web app, mobile screen, or major redesign.",
+      "prompt": "Read DESIGN.md before touching any UI.\n\nBefore writing code, write a short Design Brief and wait for my approval:\n1. Reference & 3-word tone (e.g., \"1970s Braun manual — calm, sharp, honest\").\n2. Palette tokens (1 neutral ramp + 1 primary accent hex + contrast check).\n3. Typography pair (2 intentional fonts max + weights + why they fit the domain).\n4. Layout concept in 2 sentences (avoid canonical centered hero + 3-column icon cards).\n5. One signature motion idea (<400ms ease-out).\n6. Banned list check: no purple/cyan glow, no fake testimonials, no eyebrow spam, no nested card borders, no generic buzzwords.",
+      "whyItWorks": "Without negative refusals and a pre-code gate, LLMs immediately sample the average SaaS template. Approving a 10-line brief first prevents expensive throwaway layouts.",
+      "pitfalls": [
+        "Keep the brief under 20 lines so reviewing it takes 20 seconds."
+      ],
+      "tags": [
+        "design-system",
+        "design-md",
+        "anti-slop",
+        "brief",
+        "workflow"
+      ],
+      "source": {
+        "creator": "murphmaxxing.com",
+        "label": "10/10 Signs Website Is AI Slop",
+        "url": "https://www.murphmaxxing.com/vault"
+      }
+    },
+    {
+      "id": "three-step-unslop-workflow",
+      "title": "3-step unslop redesign prompt",
+      "category": "design-anti-slop",
+      "origin": "tiktok",
+      "summary": "Replaces generic AI styling using a reference screenshot, an explicit anti-slop audit, and human-picked tokens.",
+      "whenToUse": "Fixing an existing vibecoded site that feels unmistakably AI-generated.",
+      "prompt": "Let's unslop this interface in 3 steps:\n1. Match the structure, density, spacing rhythm, and restraint of the reference screenshot(s) I provide — do not copy their brand or text.\n2. Audit our current UI against all 27 indicators in skills/ui-unslop/SKILL.md and list every tell you find.\n3. Propose 3 calm font + neutral/accent token combinations (as CSS custom properties) so I can pick and lock our design system before you restyle every page.",
+      "whyItWorks": "Showing concrete visual references collapses vague taste words like \"modern\" or \"clean\" into measurable spacing, contrast, and typography decisions.",
+      "pitfalls": [
+        "Do not ask AI to \"make it look nicer\" with zero reference or banned list."
+      ],
+      "tags": [
+        "unslop",
+        "redesign",
+        "tokens",
+        "anti-slop",
+        "reference"
+      ],
+      "source": {
+        "creator": "@charles.unemployed",
+        "label": "20 AI Design Slop Indicators",
+        "url": "https://www.tiktok.com/@charles.unemployed/video/7703999846109318408"
+      }
+    },
+    {
+      "id": "anthropic-frontend-aesthetics-block",
+      "title": "Frontend aesthetics anti-slop block",
+      "category": "design-anti-slop",
+      "origin": "curated",
+      "summary": "Drop-in `<frontend_aesthetics>` system instruction block to steer agents away from generic safe defaults.",
+      "whenToUse": "Global `CLAUDE.md`, `AGENTS.md`, or Cursor rules for creative frontend projects.",
+      "prompt": "<frontend_aesthetics>\nYou tend to converge toward generic, \"on distribution\" outputs (\"AI slop\"). Avoid this by making intentional, distinctive frontends tailored to the domain:\n- Typography: Choose characterful typefaces suited to the product; pair one expressive display weight with a crisp body face. Avoid ALL-CAPS tracked subtitles everywhere.\n- Color & Theme: Lock CSS variables upfront. Commit to one calm neutral scale and one sharp accent color rather than timid pastel washes or cliché purple-cyan glows.\n- Layout & Structure: Build purposeful layouts anchored to real content; avoid cookie-cutter 3-column icon-box grids, fake dashboards, and nested card soup.\n- Motion & Interaction: Animate transform/opacity only with crisp ease-out entrances and faster ease-in exits; honor prefers-reduced-motion.\n</frontend_aesthetics>",
+      "whyItWorks": "Explicitly naming the model’s default distribution bias (\"you tend to converge toward...\") measurably shifts sampling toward more intentional layout and typography decisions.",
+      "pitfalls": [
+        "Do not leave conflicting font/color instructions elsewhere in the same prompt."
+      ],
+      "tags": [
+        "system-prompt",
+        "anti-slop",
+        "claude",
+        "typography",
+        "color"
+      ]
+    },
+    {
+      "id": "named-style-and-font-pairing",
+      "title": "Named design style & font pairing prompt",
+      "category": "design-anti-slop",
+      "origin": "tiktok",
+      "summary": "Steers agents toward coherent visual worlds (Bauhaus, Japandi, Utilitarian, Swiss) with matched free Google Fonts.",
+      "whenToUse": "Starting brand-heavy landing pages, portfolios, or niche consumer apps.",
+      "prompt": "Design this interface using a specific, cohesive aesthetic direction — pick one and commit fully:\n- Quiet luxury: Cormorant Garamond + Inter (generous whitespace, warm stone neutrals)\n- Skincare / editorial: Archivo + crisp neutral grid (clean tight scale, flat photography)\n- Utilitarian / technical: IBM Plex Mono strictly for data/labels + Inter + sharp hairline grid + 1 loud signal accent (e.g., safety orange)\n- Japandi / calm: warm off-white surfaces, natural muted ink, wide breathing room, quiet motion\nDo NOT blend 3 competing styles on one page.",
+      "whyItWorks": "Inspired by @charles.unemployed’s style taxonomy & free font pairing notes: naming an established design tradition activates much stronger visual coherence than saying \"sleek and modern.\"",
+      "pitfalls": [
+        "Keep accessibility and contrast >= 4.5:1 even when exploring retro or editorial styles."
+      ],
+      "tags": [
+        "style",
+        "fonts",
+        "pairing",
+        "branding",
+        "creative"
+      ],
+      "source": {
+        "creator": "@charles.unemployed",
+        "label": "Brand Font Pairings & Named Styles",
+        "url": "https://www.tiktok.com/@charles.unemployed/video/7724048248469523713"
+      }
+    },
+    {
+      "id": "twenty-point-ux-audit",
+      "title": "20-point production UX audit prompt",
+      "category": "design-anti-slop",
+      "origin": "curated",
+      "summary": "Systematically audits your app against 20 real-world production polish details one step at a time.",
+      "whenToUse": "Hardening an MVP or SaaS app before shipping to real users.",
+      "prompt": "Audit this codebase against the 20 production UX details in skills/ui-product-polish/SKILL.md:\nskeleton loaders, optimistic updates, command menu (⌘K), shortcut hints, undo toasts, stale-while-revalidate, hover prefetch, BlurHash placeholders, view transitions, swipe-to-dismiss sheets, interruptible animations, predictive back, hit slop (>=44px), safe-area insets, OTP autofill, tabular-nums, balanced headlines, continuous corners, idempotency keys, and safe triangle submenus.\n\nRules:\n- Reuse our existing libraries and code conventions.\n- Respect prefers-reduced-motion.\n- Implement one relevant improvement at a time, checking types/build after each.\n- Finish with a concise table: Built / Already done / Skipped (with reason).",
+      "whyItWorks": "Breaking polish into an explicit checklist with a `Built / Already done / Skipped` report prevents silent omissions and ensures agents do not bloat the app with unnecessary dependencies.",
+      "pitfalls": [
+        "Do not add every single detail if it does not fit the product (e.g., skip OTP autofill on a static blog)."
+      ],
+      "tags": [
+        "audit",
+        "ux",
+        "polish",
+        "checklist",
+        "production"
+      ],
+      "source": {
+        "creator": "murphmaxxing.com",
+        "label": "20 UX Details Prompt",
+        "url": "https://www.murphmaxxing.com/vault"
+      }
+    },
+    {
+      "id": "ten-percent-speed-motion-audit",
+      "title": "10% speed motion audit (Jakub Krehel)",
+      "category": "motion-platform",
+      "origin": "curated",
+      "summary": "Inspects animations at slow-motion speed to catch awkward icon morphs, clipping shadows, and text jitter.",
+      "whenToUse": "After implementing transitions, modals, drawers, tabs, or interactive cards.",
+      "prompt": "Review all animations and transitions in this UI as if playing them back at 10% speed:\n1. Check icon morphs/swaps for misaligned SVG centers or awkward path crossings.\n2. Check shadows, borders, and rounded corners for clipping or mismatched concentric radii during scale.\n3. Verify enter vs. exit asymmetry (exits ~40% faster, ease-in, no bounce).\n4. Verify rapid mid-flight clicks interrupt smoothly with zero snap/lockout.\n5. Check text sharpness and confirm only transform/opacity/clip-path are animated.\nList every flaw and fix only what you verified.",
+      "whyItWorks": "Human eyes notice cheap motion as a vague \"off\" feeling at 100% speed. Checking frame-by-frame (or at 10% playback in Chrome DevTools Animations panel) exposes exact root causes instantly.",
+      "pitfalls": [
+        "Do not add extra keyframes just to look fancy; delete unnecessary motion instead."
+      ],
+      "tags": [
+        "motion",
+        "audit",
+        "polish",
+        "animations-dev",
+        "devtools"
+      ]
+    },
+    {
+      "id": "mobile-native-feel-pass",
+      "title": "Mobile native-feel polish pass (iOS & Android)",
+      "category": "motion-platform",
+      "origin": "curated",
+      "summary": "Hardens responsive web apps or React Native screens with thumb zones, safe areas, sheets, and 44px targets.",
+      "whenToUse": "Before launching a mobile web app, PWA, or cross-platform mobile build.",
+      "prompt": "Do a mobile ergonomics and physics pass on this app at 390×844 viewport width (referencing skills/ui-mobile-desktop/SKILL.md):\n1. Ensure viewport-fit=cover and env(safe-area-inset-*) padding on fixed headers/bars/sheets.\n2. Expand every interactive icon/button target to >= 44×44px (48dp Android) via hit slop/padding without overlap.\n3. Keep primary CTAs inside the lower thumb arc, never stranded in the top-left corner.\n4. Add swipe/detent dismissal (plus visible close buttons) to mobile bottom sheets.\n5. Disable hover-only reveals and magnetic cursors on @media (pointer: coarse).",
+      "whyItWorks": "Most AI web outputs look fine at 1440px and break miserably under one-handed thumb use on a 390px phone screen.",
+      "pitfalls": [
+        "Never rely solely on hidden swipe gestures without tap alternatives."
+      ],
+      "tags": [
+        "mobile",
+        "ios",
+        "android",
+        "pwa",
+        "ergonomics"
+      ]
+    },
+    {
+      "id": "desktop-power-user-pass",
+      "title": "Desktop power-user polish pass (macOS & Windows)",
+      "category": "motion-platform",
+      "origin": "curated",
+      "summary": "Upgrades SaaS dashboards and tools with keyboard navigation, split panes, scrubbers, and context menus.",
+      "whenToUse": "Building productivity software, Electron/Tauri apps, IDEs, or data-dense SaaS apps.",
+      "prompt": "Audit this workspace for desktop power-user polish (referencing skills/ui-mobile-desktop/SKILL.md):\n1. Wire ⌘K / Ctrl+K command palette with persistent action footer and Escape restore focus.\n2. Add j/k + arrow navigation on dense master-detail lists (guarded when inputs are focused).\n3. Use scrollbar-gutter: stable so opening modals causes zero horizontal jump.\n4. Check resizable split panes, right-click context menu edge clamping, and Undo/Redo (⌘Z / ⌘⇧Z) where applicable.\n5. Keep background sync status inside a quiet bottom bar instead of spamming popups.",
+      "whyItWorks": "Desktop users judge software quality by keyboard responsiveness and zero-friction direct manipulation.",
+      "pitfalls": [
+        "Never override native Copy/Paste right-click menus inside text inputs."
+      ],
+      "tags": [
+        "desktop",
+        "macos",
+        "windows",
+        "keyboard",
+        "productivity"
+      ]
+    },
+    {
+      "id": "matt-pocock-grill-me-interview",
+      "title": "Matt Pocock \"Grill Me\" frontend scoping",
+      "category": "verification-workflow",
+      "origin": "curated",
+      "summary": "Makes the agent interview you with 3–5 sharp questions before guessing layouts or architecture.",
+      "whenToUse": "When your feature idea is still fuzzy or high-stakes before writing any code.",
+      "prompt": "Before writing any code or layouts, act as a Principal Design Engineer. Grill me relentlessly with 3–5 concise multiple-choice or direct questions covering:\n- Who uses this daily and the #1 action they take\n- Target platform priority (Web, Mobile, Desktop)\n- Aesthetic reference / vibe and hard constraints\n- Edge cases (empty, loading, error, offline, mobile 390px)\nWait for my answers, summarize the plan in 10 lines, and only then start coding.",
+      "whyItWorks": "Five minutes of targeted Q&A eliminates hours of rebuilding the wrong layout, wrong density, or wrong component tree.",
+      "pitfalls": [
+        "Do not let the agent ask 25 low-value trivia questions; cap at 3–5 critical decisions."
+      ],
+      "tags": [
+        "workflow",
+        "planning",
+        "matt-pocock",
+        "interview",
+        "scoping"
+      ]
+    },
+    {
+      "id": "real-browser-verification-loop",
+      "title": "Real-browser end-to-end verification loop",
+      "category": "verification-workflow",
+      "origin": "curated",
+      "summary": "Requires the agent to boot the app, click through flows in a real browser, check mobile width, and prove results.",
+      "whenToUse": "Finishing any interactive UI task instead of trusting \"the build compiled.\"",
+      "prompt": "Do not stop just because TypeScript and the build pass. Run a full verification loop:\n1. Start the local dev/preview server.\n2. Open the app in a real browser at both 1440×900 (desktop) and 390×844 (mobile).\n3. Test every primary user flow (search, filter, submit, modal open/Esc, keyboard Tab/Enter, error states).\n4. Verify zero console errors, zero horizontal overflow, clean dark/light contrast, and state persistence across reload if applicable.\n5. Capture screenshots as proof, fix any issues found, and re-verify before reporting done.",
+      "whyItWorks": "Static compilation catches syntax bugs, not focus races, blank canvases, clipped buttons, or broken scroll locks.",
+      "pitfalls": [
+        "Always stop background dev/preview servers cleanly when verification finishes."
+      ],
+      "tags": [
+        "testing",
+        "browser",
+        "qa",
+        "verification",
+        "loop"
+      ],
+      "source": {
+        "creator": "murphmaxxing.com",
+        "label": "Verification Loop for Claude Code",
+        "url": "https://www.murphmaxxing.com/vault"
+      }
+    },
+    {
+      "id": "standalone-artifact-builder",
+      "title": "Bespoke standalone tool / artifact prompt",
+      "category": "verification-workflow",
+      "origin": "tiktok",
+      "summary": "Builds a self-contained single-purpose interactive app (e.g., 2D/3D planner, calculator, visualizer) ready to share.",
+      "whenToUse": "Rapid internal tools, client demos, interactive floorplans, and shareable Claude Artifacts.",
+      "prompt": "Build a self-contained, interactive single-purpose tool for [GOAL] with zero filler marketing chrome:\n- Put the live interactive canvas/workspace front and center above the fold.\n- Include only the essential mode toggles (e.g., Plan / 3D / Preview) and compact sidebar controls.\n- Persist user edits locally and add clean Share / Export state actions.\n- Keep styling calm, crisp, and domain-native.",
+      "whyItWorks": "Inspired by the shareable 3D office walkthrough artifact demo: modern coding agents excel at shipping tailored micro-apps directly to clients or teammates in minutes.",
+      "pitfalls": [
+        "Do not bury the interactive tool beneath a giant SaaS hero section."
+      ],
+      "tags": [
+        "artifact",
+        "tool",
+        "prototype",
+        "interactive"
+      ],
+      "source": {
+        "creator": "@0_f.fusinato_tauane",
+        "label": "Shareable Claude Artifact 3D Planner",
+        "url": "https://www.tiktok.com/@0_f.fusinato_tauane/video/7721392569573313805"
+      }
+    },
+    {
+      "id": "prompt-antipattern-vague-design",
+      "title": "Vague \"make it look modern & sleek\"",
+      "category": "prompt-anti-patterns",
+      "origin": "curated",
+      "summary": "Asking for \"modern, sleek, amazing UI\" guarantees generic purple gradients and cookie-cutter cards.",
+      "whenToUse": "Avoid vague adjectives. Give concrete tokens, references, layout density, and banned clichés.",
+      "prompt": "Reference our calm neutral design system (#FAFAFA light / #0B0B0D dark, single #2563EB accent, Inter + JetBrains Mono strictly for code). Use hairline translucent rings, tabular-nums on metrics, sentence-case headings, and asymmetric layout matching [REFERENCE]. Avoid purple gradients, eyebrow pills, and 3-column icon boxes.",
+      "whyItWorks": "Taste words like \"modern\" mean the statistical average of training data. Concrete tokens and refusals produce intentional craft.",
+      "pitfalls": [
+        "Never leave palette, typography, or layout completely unspecified on a new page."
+      ],
+      "tags": [
+        "anti-pattern",
+        "prompting",
+        "slop",
+        "design"
+      ],
+      "comparison": {
+        "weakLabel": "Weak prompt (triggers slop)",
+        "weakPrompt": "Build a modern, sleek, eye-catching SaaS dashboard that looks like a $100k startup with awesome animations.",
+        "strongLabel": "High-craft prompt",
+        "strongPrompt": "Use #FAFAFA light / #0B0B0D dark, 1 accent (#2563EB), hairline translucent rings, tabular-nums on metrics, sentence case, and zero purple gradients or eyebrow spam. Animate state changes with 220ms ease-out."
+      }
+    },
+    {
+      "id": "prompt-antipattern-god-prompt",
+      "title": "One-shot \"build the entire app\" prompt",
+      "category": "prompt-anti-patterns",
+      "origin": "curated",
+      "summary": "Asking for auth, database, 12 screens, animations, and tests in one paragraph creates shallow half-wired code.",
+      "whenToUse": "Slice work into vertical steps with a design brief and verification checkpoint between slices.",
+      "prompt": "Step 1 only: Build the core layout shell and data model with realistic sample data. Stop and verify types, build, and mobile/desktop screenshots before we wire the next screen.",
+      "whyItWorks": "Smaller vertical slices stay well inside context limits and let you catch structural mistakes early before they compound across 30 files.",
+      "pitfalls": [
+        "Avoid massive 10-feature wishlists without explicit phase stops."
+      ],
+      "tags": [
+        "anti-pattern",
+        "prompting",
+        "workflow",
+        "scoping"
+      ],
+      "comparison": {
+        "weakLabel": "Weak prompt (sprawling bugs)",
+        "weakPrompt": "Build my full social commerce app with auth, feed, payments, chat, notifications, admin panel, and custom animations all at once.",
+        "strongLabel": "High-craft prompt",
+        "strongPrompt": "Build only the design tokens + main feed card first using mock data. Run tsc + build + browser check at 1440px and 390px, then stop for review before Phase 2."
+      }
+    },
+    {
+      "id": "prompt-antipattern-blind-optimize",
+      "title": "Blind \"make it 100x faster\" without diagnosis",
+      "category": "prompt-anti-patterns",
+      "origin": "tiktok",
+      "summary": "Jumping straight to aggressive optimization targets without profiling often buries a 2-line bug under 300 lines of hacks.",
+      "whenToUse": "Always demand baseline timing + root-cause diagnosis before accepting complex optimization code.",
+      "prompt": "Profile the baseline first and check for simple root bugs (bad tokenization, duplicate fetches, missing memo/index). Benchmark the smallest possible fix first; only add larger optimizations if measured speed still falls short.",
+      "whyItWorks": "Prevents premature complexity and ensures you keep clean minimal code instead of unmaintainable caching layers.",
+      "pitfalls": [
+        "Never accept \"optimized!\" claims without before/after numbers and output-equality proof."
+      ],
+      "tags": [
+        "anti-pattern",
+        "prompting",
+        "performance",
+        "debugging"
+      ],
+      "comparison": {
+        "weakLabel": "Weak prompt (bloat risk)",
+        "weakPrompt": "Search is slow. Make it 100x faster, prove it, and rewrite whatever you need.",
+        "strongLabel": "High-craft prompt",
+        "strongPrompt": "Benchmark baseline first and inspect why search checks so many files. Fix the root bug with the smallest diff and measure speedup before proposing complex indexing."
+      },
+      "source": {
+        "creator": "@thecristiancruz",
+        "label": "\"100x, prove it\" Benchmark",
+        "url": "https://www.tiktok.com/@thecristiancruz/video/7717459258211601677"
+      }
+    },
+    {
+      "id": "prompt-antipattern-no-verify-done",
+      "title": "Accepting \"should work now\" without visual proof",
+      "category": "prompt-anti-patterns",
+      "origin": "curated",
+      "summary": "Skipping real-browser verification lets invisible canvas bugs, Enter focus races, and mobile clipping slip straight to prod.",
+      "whenToUse": "Always require live browser interaction checks at desktop and mobile widths before declaring UI done.",
+      "prompt": "Start the preview server, test the real UI in a browser at 1440×900 and 390×844, verify zero console errors, test keyboard Escape/Enter and mobile touch targets, and share screenshot proof before saying done.",
+      "whyItWorks": "AI agents cannot catch visual clipping or focus races purely from reading JSX.",
+      "pitfalls": [
+        "Never skip re-verification after applying a bug fix."
+      ],
+      "tags": [
+        "anti-pattern",
+        "prompting",
+        "testing",
+        "qa"
+      ],
+      "comparison": {
+        "weakLabel": "Weak prompt (ships broken UI)",
+        "weakPrompt": "Fix the modal button and tell me when it is done.",
+        "strongLabel": "High-craft prompt",
+        "strongPrompt": "Fix the modal button, rebuild, open in a real browser, test clicking + Enter + Escape, check console errors and 390px layout, and confirm before replying."
+      }
+    }
+  ]
+}
