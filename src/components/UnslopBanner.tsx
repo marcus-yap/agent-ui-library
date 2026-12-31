@@ -6,7 +6,7 @@ export function UnslopBanner() {
     },
     {
       title: 'Load the unslop skill',
-      detail: 'Point your agent at skills/ui-unslop/SKILL.md so it audits its own output against all 27 tells.',
+      detail: 'Point your agent at skills/ui-unslop/SKILL.md so it audits its own output against all 29 tells.',
     },
     {
       title: 'Pick fonts and colors yourself',

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   Copy,
-  ExternalLink,
   Home,
   Inbox,
   Plus,
@@ -758,25 +757,14 @@ function FoundationCard({
         </div>
       </div>
 
-      {/* Pitfalls & Source */}
-      <div className="pt-2 border-t border-[var(--ring)] flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-        <div className="space-y-1">
-          <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">Common pitfalls</div>
-          <ul className="list-disc list-inside text-[11px] text-[var(--ink-muted)] space-y-0.5">
-            {chapter.pitfalls.map((p) => (
-              <li key={p}>{p}</li>
-            ))}
-          </ul>
-        </div>
-        <a
-          href={chapter.sourceUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)] hover:underline shrink-0"
-        >
-          {chapter.sourceLabel}
-          <ExternalLink className="w-3 h-3" />
-        </a>
+      {/* Pitfalls */}
+      <div className="pt-2 border-t border-[var(--ring)] space-y-1">
+        <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">Common pitfalls</div>
+        <ul className="list-disc list-inside text-[11px] text-[var(--ink-muted)] space-y-0.5">
+          {chapter.pitfalls.map((p) => (
+            <li key={p}>{p}</li>
+          ))}
+        </ul>
       </div>
     </article>
   );

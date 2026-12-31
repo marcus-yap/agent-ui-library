@@ -1,7 +1,7 @@
 {
   "name": "agent-ui-library-prompts",
   "version": "3.0.0",
-  "totalPrompts": 24,
+  "totalPrompts": 28,
   "categories": [
     {
       "id": "writing-copy",
@@ -217,7 +217,7 @@
       "origin": "tiktok",
       "summary": "Replaces generic AI styling using a reference screenshot, an explicit anti-slop audit, and human-picked tokens.",
       "whenToUse": "Fixing an existing vibecoded site that feels unmistakably AI-generated.",
-      "prompt": "Let's unslop this interface in 3 steps:\n1. Match the structure, density, spacing rhythm, and restraint of the reference screenshot(s) I provide — do not copy their brand or text.\n2. Audit our current UI against all 27 indicators in skills/ui-unslop/SKILL.md and list every tell you find.\n3. Propose 3 calm font + neutral/accent token combinations (as CSS custom properties) so I can pick and lock our design system before you restyle every page.",
+      "prompt": "Let's unslop this interface in 3 steps:\n1. Match the structure, density, spacing rhythm, and restraint of the reference screenshot(s) I provide — do not copy their brand or text.\n2. Audit our current UI against all 29 indicators in skills/ui-unslop/SKILL.md and list every tell you find.\n3. Propose 3 calm font + neutral/accent token combinations (as CSS custom properties) so I can pick and lock our design system before you restyle every page.",
       "whyItWorks": "Showing concrete visual references collapses vague taste words like \"modern\" or \"clean\" into measurable spacing, contrast, and typography decisions.",
       "pitfalls": [
         "Do not ask AI to \"make it look nicer\" with zero reference or banned list."
@@ -330,6 +330,27 @@
         "label": "WCAG 2.2 Level AA",
         "url": "https://www.w3.org/TR/WCAG22/"
       }
+    },
+    {
+      "id": "one-feeling-master-prompt",
+      "title": "\"The One Feeling\" Landing Page Prompt",
+      "category": "design-anti-slop",
+      "origin": "curated",
+      "summary": "Locks one singular emotional target, photo-sampled 3-color palette, 4px spacing scale, radius hierarchy, and interaction-only motion.",
+      "whenToUse": "Starting a fresh flagship landing page or redesigning away from generic purple or terracotta AI templates.",
+      "prompt": "Build a minimal, high-craft landing page for [PRODUCT/SERVICE].\nTHE ONE FEELING: [e.g., \"calm and exact\" or \"alpine and honest\"]. Every choice serves this. When in doubt, remove instead of adding.\n\nStrict craft rules:\n- Color: 1 neutral canvas tinted to the subject + 1 accent sampled from real photography. Avoid purple glows AND cream/terracotta \"Claude slop\" (#FAF6F0 + #C96442 + italic serif word).\n- Hierarchy: Left-aligned hero with real subject visual on right (or 3-layer depth wordmark with -4% tracking). 1 primary CTA (44-48px tall) with concrete action label + at most 1 underlined secondary link.\n- Proof: Replace emoji feature claims with 1 compact card of real tabular numbers.\n- Grid & Radii: 4px spacing scale (sections 80-128px apart). Tags 4-6px, inputs/buttons 8-10px, cards 12-16px (inner = outer - padding).\n- Motion: Interaction-only using cubic-bezier(0.22, 1, 0.36, 1) — 120-180ms hover/press, 300-500ms entrances. Nothing bounces or pulses on its own.",
+      "whyItWorks": "Giving one emotional target plus exact numeric spacing, radius, and negative constraints keeps the model from piling competing trends onto one screen.",
+      "pitfalls": [
+        "Avoid supplying 3 conflicting aesthetic adjectives that pull layout decisions apart."
+      ],
+      "tags": [
+        "landing",
+        "anti-slop",
+        "palette",
+        "typography",
+        "motion",
+        "brief"
+      ]
     },
     {
       "id": "ten-percent-speed-motion-audit",
@@ -513,6 +534,47 @@
       }
     },
     {
+      "id": "verify-loop-map-and-controls",
+      "title": "Verify-Loop (MAP.md + 3-Fix Stop Rule)",
+      "category": "verification-workflow",
+      "origin": "curated",
+      "summary": "Maps every user flow and post-refresh invariant inside MAP.md, runs browser QA at phone and desktop widths, and stops after 3 failed fixes.",
+      "whenToUse": "Preventing endless guess-and-patch loops when finishing interactive apps with a coding agent.",
+      "prompt": "Before calling this feature done, follow a strict verify-loop:\n1. Maintain MAP.md listing each user flow, expected post-refresh state, and failure modes (empty submit, double click, concurrency, auth boundary).\n2. Open the real running app in a browser at both desktop (1440px) and phone (390px) widths.\n3. Verify real persistence after full page reload — not just optimistic toast messages.\n4. Enforce a 3-failed-fixes stop rule: if the same check fails 3 times, stop patching, report root findings, and wait for direction.\n5. Share concrete proof (observed states, console error count, screenshots) before finishing.",
+      "whyItWorks": "Separating user-flow mapping from ad-hoc clicking prevents agents from declaring victory after checking only the happy path or trusting stale in-memory state.",
+      "pitfalls": [
+        "Do not mark a feature verified without reloading the page to confirm saved state."
+      ],
+      "tags": [
+        "verification",
+        "qa",
+        "map-md",
+        "browser",
+        "playwright",
+        "workflow"
+      ]
+    },
+    {
+      "id": "elephant-goldfish-plan-review",
+      "title": "Elephant-Goldfish Zero-Context Plan Review",
+      "category": "verification-workflow",
+      "origin": "curated",
+      "summary": "Pairs a context-rich planner (Elephant) with a fresh zero-context reviewer (Goldfish) that audits only the written plan.",
+      "whenToUse": "High-stakes refactors, multi-file UI migrations, or specs before authorizing execution.",
+      "prompt": "Run a two-pass plan review:\n- Pass 1 (Elephant — full context): Write the complete implementation plan with exact file paths, constraints, edge cases, and acceptance checks.\n- Pass 2 (Goldfish — zero prior chat context): Hand ONLY the written plan file to a fresh reviewer agent and ask: \"What unstated assumptions, missing failure modes, ambiguous steps, or breaking risks exist in this plan if you knew nothing about prior chats?\"\nFix every real gap before writing code.",
+      "whyItWorks": "Authors unconsciously fill missing details from conversation memory. A fresh reviewer sees the exact blind spots a teammate or coding agent would stumble over later.",
+      "pitfalls": [
+        "Do not summarize prior conversation history into the Goldfish reviewer prompt or you defeat the zero-context check."
+      ],
+      "tags": [
+        "planning",
+        "review",
+        "subagents",
+        "workflow",
+        "spec"
+      ]
+    },
+    {
       "id": "prompt-antipattern-vague-design",
       "title": "Vague \"make it look modern & sleek\"",
       "category": "prompt-anti-patterns",
@@ -615,6 +677,32 @@
         "weakPrompt": "Fix the modal button and tell me when it is done.",
         "strongLabel": "High-craft prompt",
         "strongPrompt": "Fix the modal button, rebuild, open in a real browser, test clicking + Enter + Escape, check console errors and 390px layout, and confirm before replying."
+      }
+    },
+    {
+      "id": "prompt-antipattern-claude-md-bloat",
+      "title": "7 CLAUDE.md & system prompt anti-patterns",
+      "category": "prompt-anti-patterns",
+      "origin": "curated",
+      "summary": "ALL-CAPS boosters, redundant reviewer chains, forced sub-agents, rigid negative bans, and tight token caps inflate cost and trigger refusals.",
+      "whenToUse": "Auditing CLAUDE.md, AGENTS.md, or custom instructions whenever an agent gets sluggish, expensive, or over-cautious.",
+      "prompt": "Audit our instruction files (run /context all to ensure CLAUDE.local.md is not shadowing AGENTS.md):\n- Remove ALL-CAPS boosters (\"IMPORTANT: You MUST be extra...\")\n- Remove scripted verification rituals & forced reasoning scaffolds\n- Avoid redundant reviewer model chains that double token cost (1.81¢ -> 3.42¢)\n- Do not force sub-agents on tiny single-file tasks\n- Raise artificially tight max_tokens caps (e.g., 1024)\n- Replace rigid negative bans (\"avoid comments\") with brief rationale (\"With each change, say briefly what you changed and why.\")",
+      "whyItWorks": "Modern coding models already follow calm, direct instructions well. Over-constrained system rules burn tokens, hide real priorities, and trigger false refusals.",
+      "pitfalls": [
+        "Run /context all in a fresh chat to verify which instruction files actually loaded."
+      ],
+      "tags": [
+        "anti-pattern",
+        "claude-md",
+        "agents-md",
+        "prompting",
+        "tokens"
+      ],
+      "comparison": {
+        "weakLabel": "Weak system rules (noisy & pricey)",
+        "weakPrompt": "IMPORTANT: You MUST be extra thorough! Always spawn 3 sub-agents, NEVER write comments, max_tokens: 1024, run a second reviewer model on every edit.",
+        "strongLabel": "High-craft system rules",
+        "strongPrompt": "Read AGENTS.md first. Keep edits minimal and idiomatic. With each change, say briefly what you changed and why. Verify builds and real browser behavior before done."
       }
     }
   ]

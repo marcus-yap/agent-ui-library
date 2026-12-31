@@ -1,4 +1,4 @@
-# CLAUDE.md
+# CLAUDE.md (v4)
 
 Read [AGENTS.md](AGENTS.md) first for repository routing, timing defaults, and verification commands.
 

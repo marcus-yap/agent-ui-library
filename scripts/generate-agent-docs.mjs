@@ -52,6 +52,7 @@ const enrichMod = await importStripped('src/data/patternEnrichment.ts', [
   [/\(item:\s*CatalogItem\):\s*Platform\[\]/g, '(item)'],
   [/\(item:\s*CatalogItem\):\s*UseCaseId\[\]/g, '(item)'],
   [/\(item:\s*CatalogItem\):\s*CatalogItem/g, '(item)'],
+  [/\s+as\s+\[UseCaseId,\s*string\[\]\]\[\]/g, ''],
   [/new Set<Platform>/g, 'new Set'],
   [/new Set<UseCaseId>/g, 'new Set'],
 ]);
@@ -154,8 +155,8 @@ const llmsLines = [
   '- [ui-craft-motion](skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion.',
   '- [ui-mobile-desktop](skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns.',
   '- [ui-product-polish](skills/ui-product-polish/SKILL.md): Perceived performance, keyboard ergonomics, typography, forms, and surface craft.',
-  '- [ui-unslop](skills/ui-unslop/SKILL.md): 27 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.',
-  '- [agent-prompts](skills/agent-prompts/SKILL.md): 24 proven prompts including ASD-STE100, "100x, Prove It" vs Root Bug First, Boris Cherny rewrite, and HIG/WCAG/Vercel audits.',
+  '- [ui-unslop](skills/ui-unslop/SKILL.md): 29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.',
+  '- [agent-prompts](skills/agent-prompts/SKILL.md): 28 proven prompts including ASD-STE100, "100x, Prove It" vs Root Bug First, Boris Cherny rewrite, Verify-Loop, Elephant-Goldfish, and HIG/WCAG/Vercel audits.',
   '',
   `## Design Foundations & HIGs (${foundations.length})`,
   ...foundations.map((f) => `- **${f.title}** (\`${f.id}\`, ${f.platforms.join('/')}): ${f.summary}`),
@@ -215,7 +216,6 @@ for (const cat of categories) {
     fullLines.push(`- Quick prompt: ${item.prompt}`);
     fullLines.push(`- Do: ${item.dos.join(' ')}`);
     fullLines.push(`- Avoid: ${item.donts.join(' ')}`);
-    if (item.source) fullLines.push(`- Source: ${item.source.creator} (${item.source.label}) — ${item.source.url}`);
     fullLines.push('```css');
     fullLines.push(item.codeSnippet);
     fullLines.push('```', '');

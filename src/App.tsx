@@ -3,6 +3,7 @@ import { ArrowUp, Moon, Search, Sun } from 'lucide-react';
 import { CATALOG } from './data/catalog';
 import { FOUNDATION_CHAPTERS } from './data/foundations';
 import { CATEGORIES, PLATFORMS, USE_CASES } from './data/categories';
+import { USE_CASE_CURATED_IDS } from './data/patternEnrichment';
 import { PROMPT_LIBRARY } from './data/prompts';
 import { ECOSYSTEM_RESOURCES } from './data/ecosystem';
 import type { CatalogItem, CategoryId, Platform, UseCaseId } from './types/catalog';
@@ -17,13 +18,11 @@ import { PromptPackBar } from './components/PromptPackBar';
 import { UnslopBanner } from './components/UnslopBanner';
 
 type Section = 'patterns' | 'foundations' | 'prompts' | 'ecosystem' | 'playbook';
-type SourceFilter = 'all' | 'tiktok' | 'curated' | 'canvas';
 
 const VALID_SECTIONS = new Set<Section>(['patterns', 'foundations', 'prompts', 'ecosystem', 'playbook']);
 const VALID_CATS = new Set<CategoryId>(CATEGORIES.map((c) => c.id));
 const VALID_USE_CASES = new Set<UseCaseId>(USE_CASES.map((u) => u.id));
 const VALID_PLATFORMS = new Set<Platform>(PLATFORMS.map((p) => p.id));
-const VALID_SOURCES = new Set<SourceFilter>(['all', 'tiktok', 'curated', 'canvas']);
 
 function readInitialParams() {
   try {
@@ -52,10 +51,6 @@ export function App() {
   const [platform, setPlatform] = useState<'all' | Platform>(() => {
     const raw = readInitialParams().get('platform') as Platform | null;
     return raw && VALID_PLATFORMS.has(raw) ? raw : 'all';
-  });
-  const [sourceFilter, setSourceFilter] = useState<SourceFilter>(() => {
-    const raw = readInitialParams().get('source') as SourceFilter | null;
-    return raw && VALID_SOURCES.has(raw) ? raw : 'all';
   });
   const [query, setQuery] = useState(() => readInitialParams().get('q') ?? '');
   const [selected, setSelected] = useState<CatalogItem | null>(null);
@@ -138,7 +133,6 @@ export function App() {
       if (catTab !== 'all') params.set('cat', catTab);
       if (useCase !== 'all') params.set('use', useCase);
       if (platform !== 'all') params.set('platform', platform);
-      if (sourceFilter !== 'all') params.set('source', sourceFilter);
       if (query.trim()) params.set('q', query.trim());
       const qs = params.toString();
       const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
@@ -149,7 +143,7 @@ export function App() {
     } catch {
       // ignore history errors in restricted environments
     }
-  }, [section, catTab, useCase, platform, sourceFilter, query]);
+  }, [section, catTab, useCase, platform, query]);
 
   // Measure sliding segmented nav pill cleanly on section/resize/font load
   useLayoutEffect(() => {
@@ -172,15 +166,11 @@ export function App() {
     };
   }, [section]);
 
-  const filtered = useMemo(() => {
+  const scopedByUseCaseAndQuery = useMemo(() => {
     const q = query.trim().toLowerCase();
     return CATALOG.filter((item) => {
-      if (catTab !== 'all' && item.category !== catTab) return false;
       if (useCase !== 'all' && !(item.useCases ?? []).includes(useCase)) return false;
       if (platform !== 'all' && !(item.platforms ?? []).includes(platform)) return false;
-      if (sourceFilter === 'tiktok' && item.origin !== 'tiktok') return false;
-      if (sourceFilter === 'curated' && item.origin !== 'curated') return false;
-      if (sourceFilter === 'canvas' && item.renderMode !== 'canvas') return false;
       if (!q) return true;
       return (
         item.title.toLowerCase().includes(q) ||
@@ -190,19 +180,37 @@ export function App() {
         (item.realWorldExamples ?? []).some((ex) => ex.toLowerCase().includes(q))
       );
     });
-  }, [catTab, useCase, platform, sourceFilter, query]);
+  }, [useCase, platform, query]);
 
-  const counts = useMemo(() => {
+  const filtered = useMemo(() => {
+    const base =
+      catTab === 'all'
+        ? scopedByUseCaseAndQuery
+        : scopedByUseCaseAndQuery.filter((item) => item.category === catTab);
+    if (useCase === 'all') return base;
+    const order = USE_CASE_CURATED_IDS[useCase] ?? [];
+    const rank = new Map(order.map((id, idx) => [id, idx]));
+    return [...base].sort((a, b) => {
+      const ra = rank.has(a.id) ? rank.get(a.id)! : order.length + 1000;
+      const rb = rank.has(b.id) ? rank.get(b.id)! : order.length + 1000;
+      return ra - rb;
+    });
+  }, [scopedByUseCaseAndQuery, catTab, useCase]);
+
+  const scopedCategoryCounts = useMemo(() => {
     const byCat: Record<string, number> = {};
-    for (const item of CATALOG) {
+    for (const item of scopedByUseCaseAndQuery) {
       byCat[item.category] = (byCat[item.category] ?? 0) + 1;
     }
-    return {
-      byCat,
-      tiktok: CATALOG.filter((i) => i.origin === 'tiktok').length,
-      curated: CATALOG.filter((i) => i.origin === 'curated').length,
-      canvas: CATALOG.filter((i) => i.renderMode === 'canvas').length,
-    };
+    return byCat;
+  }, [scopedByUseCaseAndQuery]);
+
+  const useCaseCounts = useMemo(() => {
+    const countsMap: Record<string, number> = {};
+    for (const uc of USE_CASES) {
+      countsMap[uc.id] = CATALOG.filter((i) => (i.useCases ?? []).includes(uc.id)).length;
+    }
+    return countsMap;
   }, []);
 
   const [scrolled, setScrolled] = useState(false);
@@ -222,6 +230,7 @@ export function App() {
   }, [section]);
 
   const activeCategoryMeta = catTab !== 'all' ? CATEGORIES.find((c) => c.id === catTab) : null;
+  const activeUseCaseMeta = useCase !== 'all' ? USE_CASES.find((u) => u.id === useCase) : null;
   const selectedPackPatterns = useMemo(
     () => CATALOG.filter((item) => packPatternIds.has(item.id)),
     [packPatternIds],
@@ -239,7 +248,6 @@ export function App() {
     setCatTab('all');
     setUseCase('all');
     setPlatform('all');
-    setSourceFilter('all');
     setQuery('');
   };
 
@@ -451,18 +459,6 @@ export function App() {
               >
                 {ECOSYSTEM_RESOURCES.length} tools & archives
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setCatTab('all');
-                  setUseCase('all');
-                  setPlatform('all');
-                  setSourceFilter('canvas');
-                }}
-                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
-              >
-                {counts.canvas} canvas islands
-              </button>
             </div>
           </section>
         )}
@@ -503,13 +499,14 @@ export function App() {
                     setUseCase('all');
                     setCatTab('all');
                   }}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer inline-flex items-center gap-1 ${
                     useCase === 'all'
                       ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/25'
                       : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
                   }`}
                 >
-                  Everything
+                  <span>Everything</span>
+                  <span className="text-[10.5px] opacity-65 tabular-nums">{CATALOG.length}</span>
                 </button>
                 {USE_CASES.map((uc) => (
                   <button
@@ -520,19 +517,20 @@ export function App() {
                       setUseCase(uc.id);
                       setCatTab('all');
                     }}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer inline-flex items-center gap-1 ${
                       useCase === uc.id
                         ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/25'
                         : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
                     }`}
                   >
-                    {uc.label}
+                    <span>{uc.label}</span>
+                    <span className="text-[10.5px] opacity-65 tabular-nums">{useCaseCounts[uc.id] ?? 0}</span>
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Category pills */}
+            {/* Category pills (dynamic counts scoped to active preset/platform/search) */}
             <nav aria-label="Categories" className="pb-4 flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
@@ -543,30 +541,32 @@ export function App() {
                     : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
                 }`}
               >
-                All <span className="opacity-70 tabular-nums ml-0.5">{CATALOG.length}</span>
+                All <span className="opacity-70 tabular-nums ml-0.5">{scopedByUseCaseAndQuery.length}</span>
               </button>
 
-              {CATEGORIES.map((cat) => (
-                <button
-                  key={cat.id}
-                  type="button"
-                  onClick={() => {
-                    setCatTab(cat.id);
-                    setUseCase('all');
-                  }}
-                  className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
-                    catTab === cat.id
-                      ? 'bg-[var(--ink)] text-[var(--bg)]'
-                      : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {cat.shortTitle}{' '}
-                  <span className="opacity-70 tabular-nums ml-0.5">{counts.byCat[cat.id] ?? 0}</span>
-                </button>
-              ))}
+              {CATEGORIES.map((cat) => {
+                const catCount = scopedCategoryCounts[cat.id] ?? 0;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setCatTab(cat.id)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
+                      catTab === cat.id
+                        ? 'bg-[var(--ink)] text-[var(--bg)]'
+                        : catCount === 0
+                        ? 'bg-[var(--surface)] text-[var(--ink-subtle)] shadow-[0_0_0_1px_var(--ring)] opacity-45 hover:opacity-80'
+                        : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {cat.shortTitle}{' '}
+                    <span className="opacity-70 tabular-nums ml-0.5">{catCount}</span>
+                  </button>
+                );
+              })}
             </nav>
 
-            {/* Search, platform, and source filters */}
+            {/* Search and platform filters */}
             <div className="pb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <div className="relative flex-1 max-w-sm">
                 <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -581,56 +581,55 @@ export function App() {
                 />
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-medium">
-                <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1 text-[11px] font-medium">
+                <button
+                  type="button"
+                  onClick={() => setPlatform('all')}
+                  className={`px-2 py-1 rounded-md cursor-pointer ${
+                    platform === 'all' ? 'bg-[var(--surface-subtle)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  All platforms
+                </button>
+                {PLATFORMS.map((p) => (
                   <button
+                    key={p.id}
                     type="button"
-                    onClick={() => setPlatform('all')}
+                    onClick={() => setPlatform(p.id)}
                     className={`px-2 py-1 rounded-md cursor-pointer ${
-                      platform === 'all' ? 'bg-[var(--surface-subtle)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      platform === p.id ? 'bg-[var(--surface-subtle)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                     }`}
                   >
-                    All platforms
+                    {p.label}
                   </button>
-                  {PLATFORMS.map((p) => (
-                    <button
-                      key={p.id}
-                      type="button"
-                      onClick={() => setPlatform(p.id)}
-                      className={`px-2 py-1 rounded-md cursor-pointer ${
-                        platform === p.id ? 'bg-[var(--surface-subtle)] text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div className="flex items-center gap-1">
-                  {(
-                    [
-                      ['all', 'All sources'],
-                      ['tiktok', 'TikTok'],
-                      ['curated', 'Added'],
-                      ['canvas', 'Canvas'],
-                    ] as [SourceFilter, string][]
-                  ).map(([value, label]) => (
-                    <button
-                      key={value}
-                      type="button"
-                      onClick={() => setSourceFilter(value)}
-                      className={`px-2 py-1 rounded-md transition cursor-pointer ${
-                        sourceFilter === value
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
-                          : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
+                ))}
               </div>
             </div>
+
+            {activeUseCaseMeta && catTab === 'all' && (
+              <div className="mb-5 px-4 py-3 rounded-xl bg-[var(--accent-soft)] shadow-[inset_0_0_0_1px_rgba(37,99,235,0.18)] flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-2">
+                    <h2 className="text-sm font-semibold text-[var(--ink)]">
+                      Building a {activeUseCaseMeta.label}
+                    </h2>
+                    <span className="text-[11px] font-medium text-[var(--accent)] tabular-nums">
+                      Showing {filtered.length} of {CATALOG.length} patterns
+                    </span>
+                  </div>
+                  <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+                    {activeUseCaseMeta.description}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setUseCase('all')}
+                  className="px-2.5 py-1 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium text-[var(--ink)] hover:bg-[var(--surface-hover)] active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer shrink-0"
+                >
+                  Clear preset
+                </button>
+              </div>
+            )}
 
             {activeCategoryMeta && (
               <div className="mb-5 flex flex-wrap items-baseline justify-between gap-2">
@@ -682,7 +681,7 @@ export function App() {
       </main>
 
       <footer className="border-t border-[var(--ring)] py-6 px-4 sm:px-6">
-        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-subtle)]">
+        <div className="max-w-7xl mx-auto sm:pr-24 flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-subtle)]">
           <span>Agent UI Library · Open cross-platform reference for humans and AI coding agents</span>
           <span>Live CSS + targeted canvas · Press / to search · Respects prefers-reduced-motion</span>
         </div>

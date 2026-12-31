@@ -21,7 +21,7 @@ const DOGFOOD_ITEMS = [
   { id: 'sliding-segmented-control', label: 'Sliding segmented nav & toggle', note: 'Shared pill indicator glides across header tabs and Quick/Verbose switch.' },
   { id: 'dark-mode-elevation-ladder', label: 'Dark mode luminance ladder', note: '#121212 canvas -> #1b1b1f cards -> #25252b modals with #e4e4e7 ink.' },
   { id: 'concentric-border-radii', label: 'Concentric border radii', note: 'PatternCard uses 20px outer radius, 10px padding, and 10px inner stage.' },
-  { id: 'url-synced-filter-state', label: 'URL-synced filter state', note: 'Tab, category, platform, source, and query stay synced in search params.' },
+  { id: 'url-synced-filter-state', label: 'URL-synced filter state', note: 'Tab, preset, category, platform, and query stay synced in search params.' },
   { id: 'scroll-shadow-sticky-header', label: 'Scroll-shadow drawer header', note: 'DetailDrawer header stays flush at scrollTop=0 and gains depth on scroll.' },
   { id: 'icon-swap', label: 'Icon swap micro-transitions', note: 'Stacked opacity/scale/rotate swaps for Sun/Moon and Copy/Check states.' },
   { id: 'loading-button-width-lock', label: 'Width-locked copy buttons', note: 'CSS grid stacking keeps button widths stable when labels switch to Copied.' },
@@ -49,7 +49,7 @@ const AGENT_SNIPPETS = [
 4. Audit output against skills/ui-unslop/SKILL.md before finalizing.`,
   },
   {
-    title: 'ASD-STE100 copy instruction (TikTok #10)',
+    title: 'ASD-STE100 copy instruction',
     code: `Follow ASD-STE100 Simplified Technical English principles when writing instructions, explanations, and documentation.`,
   },
   {
