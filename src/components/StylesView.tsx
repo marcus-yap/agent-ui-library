@@ -1,15 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Check, Copy, Download, Monitor, Search, Smartphone } from 'lucide-react';
 import type { LayoutBlueprint, StyleKit } from '../types/catalog';
 import { CONTRAST_PRESET_PAIRS, OKLCH_HUE_PRESETS } from '../data/styles';
 import { rankStyleKits } from '../utils/smartSearch';
 
-type StylesSubView = 'kits' | 'colors' | 'blueprints' | 'motion';
+export type StylesSubView = 'kits' | 'colors' | 'blueprints' | 'motion';
+
+const STYLES_SUB_ORDER: StylesSubView[] = ['kits', 'colors', 'blueprints', 'motion'];
 
 interface StylesViewProps {
   styleKits: StyleKit[];
   blueprints: LayoutBlueprint[];
   initialSubView?: StylesSubView;
+  onSubViewChange?: (sub: StylesSubView) => void;
+  focusedStyleId?: string | null;
 }
 
 const DURATION_TOKENS = [
@@ -69,6 +73,7 @@ const DOGFOOD_ITEMS = [
   { id: 'mobile-16px-no-zoom-input', label: '16px mobile search inputs', note: 'All filter and modal search fields use 16px on mobile to prevent iOS auto-zoom.' },
   { id: 'wcag-22-accessibility', label: 'WCAG 2.2 contrast & focus', note: 'Verified AA+ text/link contrast in light and dark modes with visible focus rings.' },
   { id: 'hero-scroll-resistance-snap', label: 'Hero scroll-resistance snap', note: 'Damped full-viewport chapter boundary separating the 6-card overview from workspace tabs.' },
+  { id: 'directional-page-scroll-tabs', label: 'Directional page-scroll tabs', note: 'Horizontal slide transitions aligned with tab index order, paired with sliding capsule pills and reduced-motion fallbacks.' },
 ];
 
 function CopyButton({ text, label, doneLabel }: { text: string; label: string; doneLabel: string }) {
@@ -134,13 +139,16 @@ function contrastRatio(fg: string, bg: string): number | null {
   return (light + 0.05) / (dark + 0.05);
 }
 
-function BrandKitCard({ kit }: { kit: StyleKit }) {
+function BrandKitCard({ kit, highlighted = false }: { kit: StyleKit; highlighted?: boolean }) {
   const [darkVariant, setDarkVariant] = useState(Boolean(kit.defaultDark));
   const palette = darkVariant && kit.dark ? kit.dark : kit.light;
-  const isAccentLight = ['#ffffff', '#ededed', '#34c759'].includes(palette.accent.toLowerCase());
+  const isAccentLight = (hexToLuminance(palette.accent) ?? 0) > 0.42;
 
   return (
-    <article className="flex flex-col gap-3 min-w-0">
+    <article
+      id={`style-${kit.id}`}
+      className={`flex flex-col gap-3 min-w-0 rounded-[18px] ${highlighted ? 'focus-highlight' : ''}`}
+    >
       <div
         className="relative rounded-[18px] p-4 sm:p-5 space-y-3 overflow-hidden transition-colors duration-200"
         style={{
@@ -331,9 +339,103 @@ function BlueprintWireframe({ kind, mobile }: { kind: LayoutBlueprint['kind']; m
   );
 }
 
-export function StylesView({ styleKits, blueprints, initialSubView = 'kits' }: StylesViewProps) {
+export function StylesView({
+  styleKits,
+  blueprints,
+  initialSubView = 'kits',
+  onSubViewChange,
+  focusedStyleId,
+}: StylesViewProps) {
   const [subView, setSubView] = useState<StylesSubView>(initialSubView);
+  const [subMotion, setSubMotion] = useState<{ dir: -1 | 0 | 1; seq: number }>({ dir: 0, seq: 0 });
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const [copiedSwatch, setCopiedSwatch] = useState<string | null>(null);
+
+  const subPillRef = useRef<HTMLDivElement | null>(null);
+  const subBtnRefs = useRef<Partial<Record<StylesSubView, HTMLButtonElement | null>>>({});
+  const [subThumb, setSubThumb] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+
+  useEffect(() => {
+    setSubView((prev) => {
+      if (prev === initialSubView) return prev;
+      const dir: -1 | 1 = STYLES_SUB_ORDER.indexOf(initialSubView) > STYLES_SUB_ORDER.indexOf(prev) ? 1 : -1;
+      setSubMotion((m) => ({ dir, seq: m.seq + 1 }));
+      return initialSubView;
+    });
+  }, [initialSubView]);
+
+  useLayoutEffect(() => {
+    const updateThumb = () => {
+      const btn = subBtnRefs.current[subView];
+      if (!btn || btn.offsetWidth === 0) {
+        setSubThumb({ left: 0, width: 0 });
+        return;
+      }
+      setSubThumb({ left: btn.offsetLeft, width: btn.offsetWidth });
+    };
+    updateThumb();
+    const ro = new ResizeObserver(updateThumb);
+    if (subPillRef.current) ro.observe(subPillRef.current);
+    window.addEventListener('resize', updateThumb);
+    document.fonts?.ready?.then(updateThumb).catch(() => {});
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateThumb);
+    };
+  }, [subView]);
+
+  useEffect(() => {
+    if (!focusedStyleId) return;
+    setSubView((prev) => {
+      if (prev === 'kits') return prev;
+      setSubMotion((m) => ({ dir: -1, seq: m.seq + 1 }));
+      return 'kits';
+    });
+    onSubViewChange?.('kits');
+    setQuery('');
+    setHighlightedId(focusedStyleId);
+    const scrollTarget = () => {
+      const el = document.getElementById(`style-${focusedStyleId}`);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    };
+    const r1 = window.requestAnimationFrame(() => window.requestAnimationFrame(scrollTarget));
+    const t1 = window.setTimeout(scrollTarget, 180);
+    const tClear = window.setTimeout(
+      () => setHighlightedId((curr) => (curr === focusedStyleId ? null : curr)),
+      1400,
+    );
+    return () => {
+      window.cancelAnimationFrame(r1);
+      window.clearTimeout(t1);
+      window.clearTimeout(tClear);
+    };
+  }, [focusedStyleId, onSubViewChange]);
+
+  const switchSubView = (next: StylesSubView) => {
+    if (next === subView) return;
+    const dir: -1 | 1 = STYLES_SUB_ORDER.indexOf(next) > STYLES_SUB_ORDER.indexOf(subView) ? 1 : -1;
+    setSubMotion((m) => ({ dir, seq: m.seq + 1 }));
+    setSubView(next);
+    onSubViewChange?.(next);
+  };
+
+  const copyOklchSwatch = async (step: string, value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = value;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    setCopiedSwatch(step);
+    window.setTimeout(() => setCopiedSwatch((curr) => (curr === step ? null : curr)), 1200);
+  };
 
   // Colors & OKLCH state
   const [hue, setHue] = useState(252);
@@ -394,7 +496,21 @@ export function StylesView({ styleKits, blueprints, initialSubView = 'kits' }: S
 
       {/* Sub-view segmented capsules */}
       <div className="overflow-x-auto demo-no-scrollbar pb-1">
-        <div className="inline-flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)] min-w-max">
+        <div
+          ref={subPillRef}
+          role="tablist"
+          aria-label="Styles sections"
+          className="relative inline-flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)] min-w-max"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[3px] bottom-[3px] left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-sm transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              transform: `translateX(${subThumb.left}px)`,
+              width: subThumb.width,
+              opacity: subThumb.width > 0 ? 1 : 0,
+            }}
+          />
           {(
             [
               ['kits', `Brand Kits ${styleKits.length}`],
@@ -405,11 +521,16 @@ export function StylesView({ styleKits, blueprints, initialSubView = 'kits' }: S
           ).map(([id, label]) => (
             <button
               key={id}
+              ref={(el) => {
+                subBtnRefs.current[id] = el;
+              }}
               type="button"
-              onClick={() => setSubView(id)}
-              className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
+              role="tab"
+              aria-selected={subView === id}
+              onClick={() => switchSubView(id)}
+              className={`relative z-10 px-3.5 py-1.5 rounded-full text-[12.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 subView === id
-                  ? 'bg-[var(--surface)] dark:bg-[#3a3a3c] text-[var(--ink)] shadow-sm'
+                  ? 'text-[var(--ink)]'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
               }`}
             >
@@ -419,6 +540,17 @@ export function StylesView({ styleKits, blueprints, initialSubView = 'kits' }: S
         </div>
       </div>
 
+      <div className="overflow-x-clip">
+        <div
+          key={`${subView}-${subMotion.seq}`}
+          className={
+            subMotion.seq === 0
+              ? undefined
+              : subMotion.dir > 0
+              ? 'page-scroll-sub-next'
+              : 'page-scroll-sub-prev'
+          }
+        >
       {/* 1. Brand Kits */}
       {subView === 'kits' && (
         filteredKits.length === 0 ? (
@@ -428,7 +560,7 @@ export function StylesView({ styleKits, blueprints, initialSubView = 'kits' }: S
         ) : (
           <div className="grid sm:grid-cols-2 gap-x-7 gap-y-10">
             {filteredKits.map((kit) => (
-              <BrandKitCard key={kit.id} kit={kit} />
+              <BrandKitCard key={kit.id} kit={kit} highlighted={highlightedId === kit.id} />
             ))}
           </div>
         )
@@ -501,17 +633,19 @@ export function StylesView({ styleKits, blueprints, initialSubView = 'kits' }: S
 
             <div className="grid grid-cols-7 gap-2">
               {oklchSteps.map((s) => (
-                <div key={s.step} className="space-y-1">
-                  <div
-                    className="h-16 rounded-xl flex items-end justify-center pb-1.5 font-mono text-[10px] font-semibold"
-                    style={{
-                      backgroundColor: s.value,
-                      color: s.darkText ? '#111111' : '#FFFFFF',
-                    }}
-                  >
-                    {s.step}
-                  </div>
-                </div>
+                <button
+                  key={s.step}
+                  type="button"
+                  title={`Copy ${s.value}`}
+                  onClick={() => copyOklchSwatch(s.step, s.value)}
+                  className="h-16 rounded-xl flex items-end justify-center pb-1.5 font-mono text-[10px] font-semibold transition-transform active:scale-95 hover:scale-[1.03] cursor-pointer"
+                  style={{
+                    backgroundColor: s.value,
+                    color: s.darkText ? '#111111' : '#FFFFFF',
+                  }}
+                >
+                  {copiedSwatch === s.step ? 'Copied' : s.step}
+                </button>
               ))}
             </div>
           </section>
@@ -545,23 +679,41 @@ export function StylesView({ styleKits, blueprints, initialSubView = 'kits' }: S
               <div className="grid grid-cols-2 gap-3 text-[12px]">
                 <label className="space-y-1">
                   <span className="text-[var(--ink-muted)]">Foreground hex</span>
-                  <input
-                    type="text"
-                    value={fgHex}
-                    onChange={(e) => setFgHex(e.target.value)}
-                    spellCheck={false}
-                    className="w-full h-9 px-3 rounded-[9px] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] font-mono text-base sm:text-[12.5px] text-[var(--ink)] outline-none"
-                  />
+                  <div className="h-9 px-2 rounded-[9px] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center gap-2">
+                    <input
+                      type="color"
+                      aria-label="Pick foreground color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(fgHex.trim()) ? fgHex.trim() : '#1D1D1F'}
+                      onChange={(e) => setFgHex(e.target.value.toUpperCase())}
+                      className="w-5 h-5 rounded border-0 bg-transparent p-0 cursor-pointer shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={fgHex}
+                      onChange={(e) => setFgHex(e.target.value)}
+                      spellCheck={false}
+                      className="w-full bg-transparent font-mono text-base sm:text-[12.5px] text-[var(--ink)] outline-none min-w-0"
+                    />
+                  </div>
                 </label>
                 <label className="space-y-1">
                   <span className="text-[var(--ink-muted)]">Background hex</span>
-                  <input
-                    type="text"
-                    value={bgHex}
-                    onChange={(e) => setBgHex(e.target.value)}
-                    spellCheck={false}
-                    className="w-full h-9 px-3 rounded-[9px] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] font-mono text-base sm:text-[12.5px] text-[var(--ink)] outline-none"
-                  />
+                  <div className="h-9 px-2 rounded-[9px] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center gap-2">
+                    <input
+                      type="color"
+                      aria-label="Pick background color"
+                      value={/^#[0-9a-fA-F]{6}$/.test(bgHex.trim()) ? bgHex.trim() : '#FFFFFF'}
+                      onChange={(e) => setBgHex(e.target.value.toUpperCase())}
+                      className="w-5 h-5 rounded border-0 bg-transparent p-0 cursor-pointer shrink-0"
+                    />
+                    <input
+                      type="text"
+                      value={bgHex}
+                      onChange={(e) => setBgHex(e.target.value)}
+                      spellCheck={false}
+                      className="w-full bg-transparent font-mono text-base sm:text-[12.5px] text-[var(--ink)] outline-none min-w-0"
+                    />
+                  </div>
                 </label>
               </div>
               <div
@@ -844,7 +996,7 @@ export function StylesView({ styleKits, blueprints, initialSubView = 'kits' }: S
                 Crafted with this library
               </h3>
               <p className="text-[13px] text-[var(--ink-muted)] mt-0.5">
-                Fourteen Apple HIG, audio, and interaction patterns running on this site itself.
+                {DOGFOOD_ITEMS.length} Apple HIG, audio, and interaction patterns running on this site itself.
               </p>
             </div>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
@@ -866,6 +1018,8 @@ export function StylesView({ styleKits, blueprints, initialSubView = 'kits' }: S
           </section>
         </div>
       )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, ExternalLink, Search } from 'lucide-react';
 import { ECOSYSTEM_CATEGORIES, PLATFORMS } from '../data/categories';
 import type { EcosystemCategoryId, EcosystemResource, Platform } from '../types/catalog';
@@ -6,13 +6,40 @@ import { rankEcosystem } from '../utils/smartSearch';
 
 interface EcosystemViewProps {
   resources: EcosystemResource[];
+  focusedEcosystemId?: string | null;
 }
 
-export function EcosystemView({ resources }: EcosystemViewProps) {
+export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewProps) {
   const [cat, setCat] = useState<'all' | EcosystemCategoryId>('all');
   const [platform, setPlatform] = useState<'all' | Platform>('all');
   const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!focusedEcosystemId) return;
+    setCat('all');
+    setPlatform('all');
+    setQuery('');
+    setHighlightedId(focusedEcosystemId);
+    const scrollTarget = () => {
+      const el = document.getElementById(`eco-${focusedEcosystemId}`);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    };
+    const r1 = window.requestAnimationFrame(() => window.requestAnimationFrame(scrollTarget));
+    const t1 = window.setTimeout(scrollTarget, 180);
+    const tClear = window.setTimeout(
+      () => setHighlightedId((curr) => (curr === focusedEcosystemId ? null : curr)),
+      1400,
+    );
+    return () => {
+      window.cancelAnimationFrame(r1);
+      window.clearTimeout(t1);
+      window.clearTimeout(tClear);
+    };
+  }, [focusedEcosystemId]);
 
   const filtered = useMemo(() => {
     const scoped = resources.filter((r) => {
@@ -146,12 +173,18 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8 pt-1">
         {filtered.map((r) => (
-          <article key={r.id} className="border-t border-[var(--ring)] pt-4 flex flex-col gap-2.5">
+          <article
+            key={r.id}
+            id={`eco-${r.id}`}
+            className={`border-t border-[var(--ring)] pt-4 flex flex-col gap-2.5 rounded-lg ${
+              highlightedId === r.id ? 'focus-highlight' : ''
+            }`}
+          >
             <div className="space-y-1">
               <div className="flex items-start justify-between gap-2">
-                <h2 className="font-display text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                <h3 className="font-display text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
                   {r.name}
-                </h2>
+                </h3>
                 <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] shrink-0 mt-0.5">
                   {r.pricing}
                 </span>

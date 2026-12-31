@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
@@ -18,6 +18,7 @@ import { rankSounds } from '../utils/smartSearch';
 
 interface SoundViewProps {
   sounds: SoundEntry[];
+  focusedSoundId?: string | null;
 }
 
 function CopyPill({ label, doneLabel, text }: { label: string; doneLabel: string; text: string }) {
@@ -94,10 +95,12 @@ function SoundCard({
   entry,
   volume,
   muted,
+  highlighted = false,
 }: {
   entry: SoundEntry;
   volume: number;
   muted: boolean;
+  highlighted?: boolean;
 }) {
   const [playing, setPlaying] = useState(false);
   const [toggleOn, setToggleOn] = useState(false);
@@ -119,7 +122,10 @@ function SoundCard({
   };
 
   return (
-    <article className="group flex flex-col gap-3 min-w-0">
+    <article
+      id={`sound-${entry.id}`}
+      className={`group flex flex-col gap-3 min-w-0 rounded-[18px] ${highlighted ? 'focus-highlight' : ''}`}
+    >
       <div className="relative h-48 rounded-[18px] specimen-stage p-4 flex flex-col items-center justify-center gap-3.5 overflow-hidden">
         <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] text-[10.5px] font-mono text-[var(--ink-muted)] pointer-events-none">
           {entry.frequencySpec}
@@ -269,13 +275,38 @@ function SoundCard({
   );
 }
 
-export function SoundView({ sounds }: SoundViewProps) {
+export function SoundView({ sounds, focusedSoundId }: SoundViewProps) {
   const [cat, setCat] = useState<'all' | SoundCategoryId>('all');
   const [query, setQuery] = useState('');
   const [volume, setVolume] = useState(0.55);
   const [muted, setMuted] = useState(false);
   const [scrubIdx, setScrubIdx] = useState(5);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const lastScrubRef = useRef(0);
+
+  useEffect(() => {
+    if (!focusedSoundId) return;
+    setCat('all');
+    setQuery('');
+    setHighlightedId(focusedSoundId);
+    const scrollTarget = () => {
+      const el = document.getElementById(`sound-${focusedSoundId}`);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    };
+    const r1 = window.requestAnimationFrame(() => window.requestAnimationFrame(scrollTarget));
+    const t1 = window.setTimeout(scrollTarget, 180);
+    const tClear = window.setTimeout(
+      () => setHighlightedId((curr) => (curr === focusedSoundId ? null : curr)),
+      1400,
+    );
+    return () => {
+      window.cancelAnimationFrame(r1);
+      window.clearTimeout(t1);
+      window.clearTimeout(tClear);
+    };
+  }, [focusedSoundId]);
 
   const filtered = useMemo(() => {
     const scoped = cat === 'all' ? sounds : sounds.filter((s) => s.category === cat);
@@ -441,7 +472,13 @@ export function SoundView({ sounds }: SoundViewProps) {
       ) : (
         <div className="grid sm:grid-cols-2 gap-x-7 gap-y-10">
           {filtered.map((entry) => (
-            <SoundCard key={entry.id} entry={entry} volume={volume} muted={muted} />
+            <SoundCard
+              key={entry.id}
+              entry={entry}
+              volume={volume}
+              muted={muted}
+              highlighted={highlightedId === entry.id}
+            />
           ))}
         </div>
       )}

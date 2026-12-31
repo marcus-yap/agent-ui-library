@@ -118,9 +118,19 @@ try {
     assert.ok(hits.some((h) => h.item.id === 'confirm-chime'));
   });
 
+  check('Hyphenated sound slug "confirm-chime" ranks confirm-chime #1', () => {
+    const hits = mod.rankSounds(sounds, 'confirm-chime');
+    assert.ok(hits.length > 0 && hits[0].item.id === 'confirm-chime', `Got: ${hits.slice(0, 4).map((h) => h.item.id).join(', ')}`);
+  });
+
   check('Style kit search "japandi" returns japandi-warm', () => {
     const hits = mod.rankStyleKits(styleKits, 'japandi');
     assert.ok(hits.length > 0 && hits[0].item.id === 'japandi-warm');
+  });
+
+  check('Hyphenated style kit slug "japandi-warm" ranks japandi-warm #1', () => {
+    const hits = mod.rankStyleKits(styleKits, 'japandi-warm');
+    assert.ok(hits.length > 0 && hits[0].item.id === 'japandi-warm', `Got: ${hits.slice(0, 4).map((h) => h.item.id).join(', ')}`);
   });
 
   check('Style kit search "braun" returns swiss-braun', () => {
