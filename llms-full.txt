@@ -1,7 +1,7 @@
 # Agent UI Library — Full Verbose Reference
 
 Live showcase: https://agent-ui-library-three.vercel.app/ | Repository: https://github.com/marcus-yap/agent-ui-library
-Total patterns: 181 | Foundation chapters: 10 | Prompts: 38 | Ecosystem resources: 44
+Total patterns: 195 | Foundation chapters: 10 | Prompts: 38 | Ecosystem resources: 44
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -573,6 +573,23 @@ const copy = async (text: string) => {
 ```css
 .icon-exit { opacity: 0; filter: blur(4px); transform: scale(0.85); }
 .icon-enter { opacity: 1; filter: blur(0); transform: scale(1); }
+```
+
+### Apple finish swatch switcher (`apple-finish-swatch-switcher`)
+- Platforms: web, mobile, desktop | Use cases:  | Render: css | Spec: 240ms crossfade · double-ring focus
+- Summary: Uses recessed metallic double-ring swatches that crossfade a product preview and update the finish label with zero layout shift.
+- Use when: Product configurators, theme pickers, brand accent selectors, and hardware colorways.
+- Why it works: Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.
+- Seen in: Apple iOS Settings, Linear, Stripe Dashboard, Raycast
+- Cross-platform implementation: Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.
+- Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.
+- Quick prompt: Implement Apple-style finish swatches: render 28px circular gradient-filled buttons with an inset inner ring; surround the active swatch with a crisp 2px offset outer ring (box-shadow/outline), announce selection via aria-pressed, and crossfade the finish label and preview surface over 240ms ease-out.
+- Do: Reserve fixed label height so swapping long and short color names causes zero shift. Expose aria-label with the exact finish name on every circular swatch.
+- Avoid: Do not hide the selected finish name behind color alone (accessibility). Do not shift adjacent swatches by adding border widths on active state.
+```css
+.swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+}
 ```
 
 ## Spatial Motion, Transitions & Physics
@@ -1243,6 +1260,142 @@ hero.style.transform = `translateY(${-pull * 22}px) scale(${1 - pull * 0.024})`;
 if (pull >= 1) window.scrollTo({ top: tabsTop, behavior: 'smooth' });
 ```
 
+### Apple sticky product scroll scrub (`apple-sticky-scroll-scrub`)
+- Platforms: web, desktop | Use cases:  | Render: css | Spec: Scroll-linked 0 → 1 · reversible scrub
+- Summary: Pins a visual stage while scroll progress continuously drives 3D tilt settle, scale, and sequential callouts — reversing smoothly when scrolling back up.
+- Use when: Hardware showcases, flagship product stories, and multi-beat feature explainers.
+- Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
+- Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Implement an Apple sticky scroll-scrubbed stage: place a sticky viewport container inside a tall scroll wrapper (e.g. 260vh), compute normalized progress (0..1) via scrollTop/(scrollHeight-clientHeight) (or CSS view-timeline), and map it reversibly to transform: perspective(900px) rotateX((1-p)*22deg) scale(0.86+p*0.14) plus 3 sequential opacity callouts. Clamp to static layout under prefers-reduced-motion: reduce.
+- Do: Animate only GPU compositor properties (transform, opacity). Make progress strictly reversible when scrolling up or jumping with the scrollbar. Mark nested demo scrollers isolated and disable scrubbing under prefers-reduced-motion.
+- Avoid: Do not trigger one-shot intersection animations when the design calls for continuous scrubbing. Do not animate blur or box-shadow every scroll frame on mobile devices.
+```css
+const p = Math.min(1, Math.max(0, el.scrollTop / (el.scrollHeight - el.clientHeight)));
+stage.style.transform = `perspective(900px) rotateX(${(1 - p) * 22}deg) scale(${0.86 + p * 0.14})`;
+```
+
+### Scroll-linked word highlight reveal (`scroll-text-highlight-reveal`)
+- Platforms: web, desktop | Use cases:  | Render: css | Spec: Scroll-linked 0 → 1 · word-by-word opacity
+- Summary: Dims a manifesto sentence at low opacity and illuminates words sequentially from left to right as scroll progresses.
+- Use when: Editorial product theses, Apple AirPods/iPhone keynote sections, and narrative storytelling blocks.
+- Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
+- Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Implement a scroll-linked word highlight reveal: split a concise statement (10–22 words) into spans and drive each word opacity from 0.2 -> 1.0 across its slice of normalized scroll progress (0..1) so scrolling forward lights words up and scrolling back dims them cleanly.
+- Do: Keep paragraphs short (1–2 sentences) so users read comfortably while scrolling. Maintain readable dimmed contrast (>=0.2–0.32 opacity) and full opacity under reduced motion.
+- Avoid: Do not apply word-by-word dimming to dense documentation or body articles. Do not hijack wheel momentum to force sentence pacing.
+```css
+words.forEach((word, i) => {
+  const start = i / words.length;
+  const active = Math.min(1, Math.max(0, (progress - start) * words.length));
+  word.style.opacity = String(0.2 + active * 0.8);
+});
+```
+
+### Scroll-driven card depth stack (`scroll-card-depth-stack`)
+- Platforms: web, desktop | Use cases:  | Render: css | Spec: Scroll-linked · scale 1 → 0.93 · sticky stack
+- Summary: Stacks sticky feature cards so each underlying card scales down and dims softly as the next card glides over it.
+- Use when: Case studies, step-by-step product tours, and visual chapters on mobile or desktop.
+- Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
+- Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Build a scroll-driven card depth stack using position: sticky cards with incremental top offsets; compute each card burial factor (0..1) as the next card scrolls past and apply scale(1 - burial * 0.07) and subtle opacity/brightness drop so depth reads physically.
+- Do: Give cards solid opaque surfaces so underlying copy never bleeds through. Keep vertical step padding comfortable on mobile screens.
+- Avoid: Do not stack more than 4–5 cards without an exit link. Do not use translucent glass on stacked content cards.
+```css
+// Each sticky card shrinks gently as cards above it enter view
+card.style.transform = `scale(${1 - depth * 0.07})`;
+card.style.opacity = String(1 - depth * 0.16);
+```
+
+### Scroll-driven opposing parallax strip (`scroll-horizontal-parallax`)
+- Platforms: web, desktop | Use cases:  | Render: css | Spec: Scroll-linked · opposing translateX
+- Summary: Translates two horizontal bands in opposite directions tied smoothly to vertical scroll progress at differential speeds.
+- Use when: Logo strips, photography filmstrips, UI galleries, and design showcase interstitials.
+- Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
+- Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Implement opposing scroll-driven parallax strips: wrap two horizontal tracks in overflow-hidden and translate row 1 by -progress * 42% and row 2 by -(1 - progress) * 42% strictly on GPU transform inside a vertical scroll track.
+- Do: Clip the outer wrapper with overflow-hidden so horizontal motion never creates page scrollbars. Keep travel distance calm (15–35% viewport width) so items remain legible.
+- Avoid: Do not run high-velocity parallax on text blocks users need to read. Do not animate layout properties like margin-left.
+```css
+rowA.style.transform = `translate3d(${-p * 42}%, 0, 0)`;
+rowB.style.transform = `translate3d(${(p - 1) * 42}%, 0, 0)`;
+```
+
+### Apple carousel progress pill (`apple-carousel-progress-pill`)
+- Platforms: web, desktop | Use cases:  | Render: css | Spec: 3.2s auto-advance · capsule expand 260ms
+- Summary: Pairs a peeking multi-card showcase with a floating frosted pill holding Play/Pause and an active dot that stretches into a filling progress capsule.
+- Use when: Feature highlights, onboarding galleries, and flagship landing-page carousels.
+- Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
+- Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Build an Apple-style carousel control pill: render a frosted bottom capsule containing a Play/Pause toggle and dot indicators where the active dot expands into a 36px rounded track filled left-to-right via scaleX progress over ~3.2s; clicking any dot jumps immediately and restarts cleanly.
+- Do: Always include an accessible Pause/Play control (WCAG 2.2.2). Pause automatic advance when hovered, focused, or when prefers-reduced-motion is active.
+- Avoid: Do not auto-advance rapidly (<2.5s) or hide the pause button. Do not animate width heavily without smooth cubic-bezier easing.
+```css
+.dot { width: 8px; transition: width 260ms cubic-bezier(0.22,1,0.36,1); }
+.dot[aria-current="true"] { width: 36px; }
+.dot-fill { transform-origin: left; transform: scaleX(var(--progress)); }
+```
+
+### Apple floating "Closer look" pill (`apple-floating-closer-look-bar`)
+- Platforms: web, desktop | Use cases:  | Render: css | Spec: 240ms cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: Glides a section-scoped frosted action pill into view while the reader is inside a chapter and tucks it away cleanly past the boundary.
+- Use when: Long product pages, editorial case studies, and deep-dive technical chapters offering optional inspection.
+- Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
+- Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Create a section-scoped floating frosted action pill ("+ Take a closer look") anchored to the bottom center of a chapter wrapper: reveal it (translateY 0, opacity 1) strictly while the chapter intersects the viewport, open a compact inline spec sheet on click, and tuck it away once scrolled outside.
+- Do: Scope visibility strictly to its relevant chapter instead of sticking globally forever. Pair the pill with an explicit Close button inside the expanded sheet.
+- Avoid: Do not stack multiple floating promotional pills over the same bottom area. Do not leave the pill covering footer links.
+```css
+const visible = scrollTop > 24 && scrollTop < maxScroll - 24;
+pill.style.transform = visible ? 'translateY(0)' : 'translateY(140%)';
+```
+
+### Shared border-tracking bento grid (`border-tracking-grid`)
+- Platforms: web, desktop | Use cases:  | Render: css | Spec: 60fps pointer radial mask · 1px border light
+- Summary: Uses one shared pointer coordinate on the parent grid so moving the cursor illuminates the 1px borders of adjacent cards simultaneously.
+- Use when: Developer-tool bento grids, feature matrices, and Linear/Vercel-style dark sections.
+- Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
+- Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Build a shared border-tracking grid: attach one onPointerMove handler to the parent container passing --mx/--my CSS vars into each card wrapper (or relative card offsets); render a 1px radial-gradient ring behind each card fill so one virtual light smoothly bridges adjacent borders.
+- Do: Keep the radial illumination tight and understated (18–26% alpha). Compute coordinates once on the grid wrapper rather than attaching N listeners.
+- Avoid: Do not flood the entire card background with bright neon purple gradients. Do not rely on border hover glow to convey clickable meaning on touchscreens.
+```css
+.card-border {
+  padding: 1px;
+  background: radial-gradient(220px circle at var(--x) var(--y), rgba(99,102,241,0.55), transparent 65%);
+}
+```
+
+### Stripe organic flowing mesh canvas (`stripe-animated-mesh-canvas`)
+- Platforms: web, desktop | Use cases:  | Render: canvas | Spec: 60fps canvas · sinusoidal drift · pausable
+- Summary: Renders a calm, low-frequency multi-point gradient mesh on a single 2D canvas loop with smooth sinusoidal drift and pause support.
+- Use when: Hero backdrops, brand launch headers, and atmospheric showcase sections needing living color without DOM bloat.
+- Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
+- Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Render a subtle flowing multi-point gradient mesh on a single <canvas> element: animate 4 radial gradients drifting on gentle low-frequency sine/cosine orbits (0.45–0.7 rad/s), keep text contrast >= 4.5:1 on top, expose Play/Pause, cancel requestAnimationFrame on unmount, and freeze to one crisp frame under prefers-reduced-motion: reduce.
+- Do: Provide a clean Pause toggle and honor prefers-reduced-motion. Cancel requestAnimationFrame on unmount and keep canvas resolution modest for battery life.
+- Avoid: Do not stack dozens of blurred CSS divs with filter: blur(120px) on mobile GPUs. Do not run high-contrast flickering backgrounds behind dense copy.
+```css
+const x = (b.cx + Math.sin(t * b.speed) * b.rx) * w;
+const y = (b.cy + Math.cos(t * b.speed * 0.9) * b.ry) * h;
+const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+```
+
 ## Loading, Perceived Performance & Feedback
 
 ### Edge glow (`edge-glow`)
@@ -1581,6 +1734,23 @@ transform: expanded
 .toast:hover .timer { animation-play-state: paused; }
 ```
 
+### Smart auto-scroll pin (ChatGPT / iMessage) (`smart-chat-auto-scroll`)
+- Platforms: web, mobile, desktop | Use cases:  | Render: css | Spec: 28px bottom threshold · smooth snap on click
+- Summary: Pins a streaming feed to the bottom only while the user is at the bottom — scrolling up disengages pin and reveals a Jump to latest pill.
+- Use when: AI token streams, live logs, chat threads, and build output viewers.
+- Why it works: Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.
+- Seen in: Gmail, Vercel Dashboard, Linear, Wolt / BlurHash
+- Cross-platform implementation: Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.
+- Accessibility: Announce state changes concisely using `role="status"` or `aria-live="polite"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.
+- Quick prompt: Implement smart auto-scroll pinning: track nearBottom = scrollHeight - scrollTop - clientHeight < 28 on scroll. Only scroll to bottom on new chunks when pinned is true; when false, show a floating "Jump to latest ↓" capsule button that smoothly scrolls down and re-enables pinning.
+- Do: Never yank users back to the bottom while they are reading earlier messages. Re-engage automatic pinning automatically when users scroll back down to bottom.
+- Avoid: Do not run unconditional scrollIntoView on every streamed token. Do not hide the Jump to latest button when new lines arrive off-screen.
+```css
+const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 28;
+setPinned(nearBottom);
+if (pinned) el.scrollTop = el.scrollHeight;
+```
+
 ## Navigation, Menus & Ergonomics
 
 ### Command menu (⌘K) (`command-menu`)
@@ -1910,6 +2080,24 @@ history.replaceState(null, '', `?${params.toString()}`);
 ```css
 const [activeId, setActiveId] = useState<string | null>(null);
 // Both bar and row call onPointerEnter={() => setActiveId(id)}
+```
+
+### Caret-anchored slash menu (/) (`notion-slash-command-menu`)
+- Platforms: web, desktop | Use cases:  | Render: css | Spec: 140ms ease-out · keyboard-first
+- Summary: Opens a filterable inline command popover right beneath the composer when typing /, supporting Arrow Up/Down and Enter insertion.
+- Use when: Block editors, AI chat composers, note apps, and markdown writing tools.
+- Why it works: Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.
+- Seen in: Linear, Superhuman, Amazon Mega-Menu, Raycast
+- Cross-platform implementation: Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).
+- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.
+- Quick prompt: Implement a Notion-style slash command menu: detect "/" followed by filter letters, anchor a compact floating popover directly to the input/caret with transform-origin top-left, support ArrowUp/ArrowDown/Enter/Escape without losing input focus, and replace the "/query" token cleanly when an item is inserted.
+- Do: Filter options live as the user types immediately after /. Close cleanly on Escape, Backspace past /, or outside click.
+- Avoid: Do not steal focus away from the text input while arrowing through suggestions. Do not trap users when no command matches — offer dismiss on Space or Enter.
+```css
+if (value.includes('/')) {
+  const q = value.slice(value.lastIndexOf('/') + 1).toLowerCase();
+  setMatches(BLOCKS.filter(b => b.label.toLowerCase().includes(q)));
+}
 ```
 
 ## Typography, Forms & Surface Details
@@ -2605,6 +2793,24 @@ img.style.transformOrigin = `${ox}% ${oy}%`;
 }
 ```
 
+### iOS / macOS large-title collapse (`apple-large-title-collapse`)
+- Platforms: mobile, desktop | Use cases:  | Render: css | Spec: Scroll-linked 0 → 56px collapse
+- Summary: Collapses a bold left-aligned large title into a centered compact frosted top navigation bar as the user scrolls the list.
+- Use when: Mobile lists, settings sheets, inbox feeds, and macOS/iOS-inspired web apps.
+- Why it works: Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.
+- Seen in: Apple iOS, Google Material 3, Things 3, Spotify Mobile
+- Cross-platform implementation: Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.
+- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.
+- Quick prompt: Implement an iOS large-title collapsing header: keep a compact 40px sticky frosted top bar whose centered title starts at opacity 0; as scrollTop passes 0..56px, smoothly fade/scale the inline large left title out and crossfade the centered compact title and hairline border in.
+- Do: Crossfade cleanly over 40–60px so there is never an abrupt snap or double title flash. Apply backdrop blur strictly to the compact header bar once content scrolls under it.
+- Avoid: Do not leave two full-opacity identical titles stacked simultaneously. Do not keep huge 34px titles pinned eating vertical phone space.
+```css
+const p = Math.min(1, scrollTop / 52);
+largeTitle.style.opacity = String(1 - p);
+navTitle.style.opacity = String(p);
+navBar.style.borderBottomColor = `rgba(0,0,0,${p * 0.08})`;
+```
+
 ## Desktop Craft (macOS & Windows)
 
 ### Resizable split pane (`resizable-split-pane`)
@@ -2856,6 +3062,40 @@ root.classList.add('theme-switching');
 root.classList.toggle('dark');
 void document.body.offsetHeight;
 root.classList.remove('theme-switching');
+```
+
+### Cursor-anchored canvas pan & zoom (`infinite-canvas-pan-zoom`)
+- Platforms: desktop, web | Use cases:  | Render: css | Spec: 60fps transform translate + scale
+- Summary: Pans freely on pointer drag and zooms toward the exact cursor point instead of jumping to top-left, paired with a live % reset pill.
+- Use when: Design boards, node graphs, image lightboxes, map previews, and whiteboard tools.
+- Why it works: Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.
+- Seen in: Figma, VS Code, Linear, Raycast, macOS Finder, Arc
+- Cross-platform implementation: Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.
+- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.
+- Quick prompt: Implement cursor-anchored pan & zoom: store {x, y, scale} and on zoom adjust offset using tx = mx - (mx - tx) * (nextScale / scale) so the point beneath the pointer stays locked. Clamp scale (0.5..3), support pointer drag pan, and show a 1-click percentage Reset button.
+- Do: Anchor zoom strictly to cursor coordinates (mx, my), never top-left origin. Provide accessible + / − / Reset buttons alongside wheel gestures.
+- Avoid: Do not zoom the whole browser document when scrolling over an embedded canvas. Do not allow users to pan objects permanently off-screen with no Reset button.
+```css
+const ratio = nextScale / prevScale;
+const nextX = mx - (mx - tx) * ratio;
+const nextY = my - (my - ty) * ratio;
+```
+
+### Radial pie action menu (`radial-pie-menu`)
+- Platforms: desktop, web | Use cases:  | Render: css | Spec: 140ms scale 0.88 → 1 · equal radius
+- Summary: Pops a circular 4-sector action wheel centered directly on the cursor so directional flicks or clicks trigger actions at equal Fitts’s Law distance.
+- Use when: Creative editors, stylus/Apple Pencil tools, 3D apps, and quick media tagging.
+- Why it works: Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.
+- Seen in: Figma, VS Code, Linear, Raycast, macOS Finder, Arc
+- Cross-platform implementation: Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.
+- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.
+- Quick prompt: Implement a radial pie menu: open a circular cluster of 4–6 actions positioned around the pointer click point (clamped inside bounds); highlight whichever quadrant matches pointer angle/hover, commit immediately on click/release, and dismiss on Escape or center click.
+- Do: Keep sector count compact (4–6 max) with short single-word labels or icons. Clamp menu center inside container padding so no wedge clips off-edge.
+- Avoid: Do not pack 12+ tiny wedges into a radial wheel. Do not replace standard right-click lists where users expect 10+ commands.
+```css
+// Place items evenly around circle at radius R using cos/sin angles
+const x = Math.cos(angle) * radius;
+const y = Math.sin(angle) * radius;
 ```
 
 ## AI Design Slop Anti-Patterns
@@ -4418,6 +4658,133 @@ Adopt a Telemetry Night real-time dashboard aesthetic:
 Adopt a Fintech Slate trust-focused SaaS aesthetic:
 - Colors: Soft cool-slate #F6F9FC canvas, pure #FFFFFF proof cards, authoritative deep navy #0A2540 ink, #425466 body copy, restrained #635BFF primary accent.
 - Components: Compact realistic UI/code specimens instead of abstract illustrations; tabular-nums across all prices and totals; blur-time form validation and locked button widths during async states.
+```
+
+### Neo-Brutalist Zine (`neo-brutalist-zine` · Loud · Hard-Shadow · Print)
+- Fonts: Space Grotesk + IBM Plex Mono | Radii: 2px sharp blocks · 2px ink borders · 4px offset shadow | Motion: 110ms crisp snap (translate 2px, 2px on press)
+```text
+Adopt a Neo-Brutalist Zine aesthetic:
+- Colors: Warm newsprint #F6F0D8 canvas, stark #FFFFFF blocks, pure #111111 2px borders, high-energy #FF2E93 primary CTA (with #FFE600 secondary sticker accent).
+- Shadows: Solid un-blurred offset shadows (4px 4px 0 #111111) that collapse to 2px 2px 0 on active press.
+- Typography: Bold Space Grotesk headings paired with punchy IBM Plex Mono stickers and labels.
+```
+
+### Tactile Soft 3D (`tactile-clay-3d` · Playful · Pillowy · Pressable)
+- Fonts: Plus Jakarta Sans + Inter | Radii: 20–24px cards · 16px chunky bevel buttons | Motion: 240ms bouncy spring · 3px physical press drop
+```text
+Adopt a Tactile Soft 3D consumer aesthetic (Duolingo / playful learning tone):
+- Colors: Warm oat #FAF6F0 canvas, plush #FFFFFF 22px cards, espresso #2B2420 ink, juicy coral #FF6B4A primary action (paired with #1CA39A progress teal).
+- Controls: Chunky pressable buttons using border-b-4 darker shade that physically drops 3px on :active.
+- Typography: Friendly Plus Jakarta Sans bold headings; clear 48px+ touch targets.
+```
+
+### Retro Hardware / TE (`teenage-hardware` · Tactile · Anodized · Pocket Synth)
+- Fonts: IBM Plex Mono + Space Grotesk | Radii: 12px chassis · 9999px rotary keys · 4px recessed LCD | Motion: 90ms mechanical click + 18ms Web Audio tick
+```text
+Adopt a Retro Pocket Hardware aesthetic (Teenage Engineering inspired):
+- Colors: Anodized aluminum #DBDDD9 chassis, #E7E9E5 deck keys, recessed olive-sage #C4CEB5 LCD display with crisp #1B2418 ink, safety orange #FF4F00 record/primary key.
+- Surfaces: Subtle inner top highlights + lower bevel rings creating milled aluminum feel; pair controls with tiny crisp 10px mono legends and optional 18ms Web Audio detent ticks.
+```
+
+### Luxury Maison Editorial (`luxury-maison` · Ivory · Razor 0px · Haute)
+- Fonts: Cormorant Garamond + Instrument Sans | Radii: 0px razor corners · 1px whisper hairlines | Motion: 420ms unhurried cubic-bezier(0.22, 1, 0.36, 1)
+```text
+Adopt a Luxury Maison Editorial aesthetic:
+- Colors: Warm ivory #F9F7F3 (or deep espresso #131110 in dark mode), stark #1B1815 ink, muted taupe #6D655A metadata, single brushed champagne-bronze #9E7B47 accent.
+- Geometry: Strictly 0px razor corners across buttons, cards, and frames; zero drop shadows, zero rounded pills.
+- Typography & Pace: Tall Cormorant Garamond headings, expansive negative space, and slow 420ms ease-out fades.
+```
+
+### CRT Phosphor Terminal (`crt-phosphor` · Console · Amber · Monospace)
+- Fonts: JetBrains Mono / IBM Plex Mono | Radii: 0–4px corners · ASCII / dashed 1px frames | Motion: 0ms instant cursor snap · subtle 120ms flicker-free fade
+```text
+Adopt a CRT Phosphor Terminal aesthetic:
+- Colors: Deep obsidian-green #0B0F0C canvas, #111713 console panes, warm amber #FFB000 active prompts/highlights, cream-amber #FFE29A readable text (keeping >=7:1 contrast).
+- Structure: Clean monospace alignment, faint 1px amber-tinted hairline frames, ultra-subtle repeating 2px scanline overlay at <4% opacity (never hurting readability).
+- Keep interactions crisp and keyboard-first.
+```
+
+### Spatial Translucent Glass (`spatial-glass-os` · Atmospheric · Floating · visionOS)
+- Fonts: SF Pro Display / SF Pro Text | Radii: 20px floating panes · 9999px glass capsules | Motion: 300ms airy cubic-bezier(0.22, 1, 0.36, 1)
+```text
+Adopt a Spatial Translucent Glass aesthetic (visionOS / OS 26 inspired):
+- Canvas: Deep calm twilight backdrop (#121826 with subtle muted indigo/slate depth — never loud neon magenta).
+- Glass panes: Semi-translucent white 10–14% fills with backdrop-filter: blur(28px) saturate(160%), crisp 1px rgba(255,255,255,0.22) rim, and bright top inset specular highlight.
+- Accessibility: Always include a solid high-contrast @media (prefers-reduced-transparency: reduce) fallback.
+```
+
+## Font Pairings (Web + Apple SF / SwiftUI)
+
+### SF Pro Native (`sf-pro-native`)
+- Display: SF Pro Display | Body: SF Pro Text | Tracking: -0.032em display · -0.011em body
+```text
+Use the native Apple SF Pro system stack (-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif) with SF Mono strictly for code/timestamps. Apply -0.032em display tracking, 1.47 body leading, and font-variant-numeric: tabular-nums on metrics. In SwiftUI, map directly to .font(.system(..., design: .default)) and .monospacedDigit().
+```
+
+### SF Pro Rounded (`sf-pro-rounded`)
+- Display: SF Pro Rounded | Body: SF Pro Text | Tracking: -0.024em display · -0.008em body
+```text
+Pair Apple ui-rounded / "SF Pro Rounded" for display headings and metric callouts (fallback: "Plus Jakarta Sans" on non-Apple browsers) with standard SF Pro Text body copy. Use -0.024em heading tracking and soft rounded radii (14–20px). In SwiftUI, use design: .rounded strictly on headings, numbers, and compact badges.
+```
+
+### New York + SF Pro (`apple-new-york-sf`)
+- Display: New York | Body: SF Pro Text | Tracking: -0.022em display · 0 body
+```text
+Pair Apple New York serif (CSS: ui-serif, "New York", "Newsreader", Georgia, serif) for article headlines and editorial titles with SF Pro Text for navigation, metadata, and controls. Keep prose capped at 62–68ch with 1.58 line height. In SwiftUI, use design: .serif for editorial content and .default for chrome.
+```
+
+### SF Mono + SF Pro (`sf-mono-developer`)
+- Display: SF Pro Text | Body: SF Pro Text | Tracking: -0.02em UI headings · 0 mono
+```text
+Use SF Pro Text for readable UI navigation and prose, and reserve SF Mono (ui-monospace, Menlo, monospace) strictly for numeric readouts, code, git SHAs, API paths, and keycaps. Always enable tabular-nums. In SwiftUI, use design: .monospaced + .monospacedDigit().
+```
+
+### Inter + JetBrains Mono (`inter-jetbrains`)
+- Display: Inter | Body: Inter | Tracking: -0.028em display · -0.008em body
+```text
+Load Inter (400/500/600/700) for all UI text with tight -0.028em display tracking and font-feature-settings "cv02","cv03","cv04","cv11". Use JetBrains Mono (400/500) strictly for IDs, keyboard shortcuts, and code snippets.
+```
+
+### Helvetica Neue + IBM Plex Mono (`helvetica-ibm-mono`)
+- Display: Helvetica Neue | Body: Inter | Tracking: -0.025em display · 0 body
+```text
+Use Helvetica Neue / Inter for stark neo-grotesque headings aligned on an exact 4px grid, paired with IBM Plex Mono (tabular-nums) strictly for spec readouts, part numbers, and dimensions.
+```
+
+### Newsreader + Inter (`newsreader-inter`)
+- Display: Newsreader | Body: Inter | Tracking: -0.022em display · -0.004em body
+```text
+Use Newsreader (optical sizing enabled, weights 500/600) for display titles and pull quotes; avoid overusing italics. Pair with Inter for controls, captions, and readable 64ch body prose.
+```
+
+### Cormorant Garamond + Instrument Sans (`cormorant-instrument`)
+- Display: Cormorant Garamond | Body: Instrument Sans | Tracking: -0.015em display · 0.004em body
+```text
+Use Cormorant Garamond (weight 500–600, generous size >= 32px) exclusively for sparse display titles and editorial callouts. Pair with Instrument Sans (400/500) for clean UI readability and generous whitespace.
+```
+
+### Plus Jakarta Sans + Inter (`plus-jakarta-inter`)
+- Display: Plus Jakarta Sans | Body: Inter | Tracking: -0.025em display · -0.005em body
+```text
+Pair Plus Jakarta Sans (600/700) on hero headlines, card titles, and primary CTA buttons with clean Inter (400/500) for dense inputs, lists, and forms.
+```
+
+### Space Grotesk + IBM Plex Mono (`space-grotesk-ibm-mono`)
+- Display: Space Grotesk | Body: Inter | Tracking: -0.03em display · 0 body
+```text
+Use Space Grotesk (600/700) with crisp tight tracking for bold poster-like headings and button text, paired with Inter body copy and IBM Plex Mono metadata tags.
+```
+
+### Bricolage Grotesque + Inter (`bricolage-inter`)
+- Display: Bricolage Grotesque | Body: Inter | Tracking: -0.028em display · -0.005em body
+```text
+Use Bricolage Grotesque (600/700) strictly for hero titles and major section headers to add instant personality without resorting to generic serif clichés. Keep body and UI labels clean Inter.
+```
+
+### IBM Plex Mono Ledger (`ibm-plex-mono-only`)
+- Display: IBM Plex Mono | Body: IBM Plex Mono | Tracking: -0.015em display · 0 body
+```text
+Use IBM Plex Mono strictly when building a genuine hardware, synth, ledger, or terminal interface (never as decoration on normal marketing SaaS). Lock numeric columns with tabular-nums and crisp 1px horizontal rules.
 ```
 
 ## Ecosystem & Inspiration Directory

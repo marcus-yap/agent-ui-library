@@ -243,6 +243,24 @@ export interface StylePalette {
   border: string;
 }
 
+export type StylePreviewKind =
+  | 'apple-hig'
+  | 'linear-dark'
+  | 'swiss-braun'
+  | 'editorial-press'
+  | 'japandi-stone'
+  | 'archival-manual'
+  | 'arch-mono'
+  | 'cobalt-consumer'
+  | 'telemetry-night'
+  | 'fintech-slate'
+  | 'brutalist'
+  | 'clay3d'
+  | 'hardware-te'
+  | 'maison'
+  | 'crt-terminal'
+  | 'spatial-glass';
+
 export interface StyleKit {
   id: string;
   name: string;
@@ -254,9 +272,67 @@ export interface StyleKit {
   light: StylePalette;
   dark?: StylePalette;
   defaultDark?: boolean;
+  previewKind?: StylePreviewKind;
+  displayFontCss?: string;
+  bodyFontCss?: string;
+  radiusPx?: number;
   designMdPrompt: string;
   cssTokens: string;
   tags: string[];
+}
+
+export type FontCategoryId =
+  | 'apple-sf'
+  | 'sans-saas'
+  | 'editorial-serif'
+  | 'expressive-brand'
+  | 'technical-mono';
+
+export interface FontPairing {
+  id: string;
+  name: string;
+  category: FontCategoryId;
+  summary: string;
+  displayFont: string;
+  bodyFont: string;
+  monoFont?: string;
+  displayCss: string;
+  bodyCss: string;
+  monoCss?: string;
+  trackingSpec: string;
+  leadingSpec: string;
+  googleFontsImport?: string;
+  swiftUiSnippet?: string;
+  bestFor: string;
+  prompt: string;
+  cssTokens: string;
+  tags: string[];
+}
+
+export interface CustomAccentSelection {
+  label?: string;
+  hue: number;
+  chroma: number;
+  hex: string;
+}
+
+export type TargetPlatformMode = 'web' | 'ios' | 'desktop' | 'cross-platform';
+export type BrandColorMode = 'light' | 'dark' | 'both';
+
+export interface BrandBagState {
+  projectName: string;
+  targetPlatform: TargetPlatformMode;
+  colorMode: BrandColorMode;
+  styleKitId: string | null;
+  fontPairingId: string | null;
+  customAccent: CustomAccentSelection | null;
+  blueprintId: string | null;
+  patternIds: string[];
+  soundIds: string[];
+  foundationIds: string[];
+  websiteIds: string[];
+  promptIds: string[];
+  previewTintOnSite: boolean;
 }
 
 export interface LayoutBlueprint {

@@ -985,4 +985,197 @@ hero.style.transform = \`translateY(\${-pull * 22}px) scale(\${1 - pull * 0.024}
 if (pull >= 1) window.scrollTo({ top: tabsTop, behavior: 'smooth' });`,
     tags: ['scroll', 'snap', 'hero', 'resistance', 'apple', 'chapter', 'landing'],
   },
+  {
+    id: 'apple-sticky-scroll-scrub',
+    title: 'Apple sticky product scroll scrub',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Pins a visual stage while scroll progress continuously drives 3D tilt settle, scale, and sequential callouts — reversing smoothly when scrolling back up.',
+    whenToUse: 'Hardware showcases, flagship product stories, and multi-beat feature explainers.',
+    prompt: 'Implement an Apple sticky scroll-scrubbed stage: place a sticky viewport container inside a tall scroll wrapper (e.g. 260vh), compute normalized progress (0..1) via scrollTop/(scrollHeight-clientHeight) (or CSS view-timeline), and map it reversibly to transform: perspective(900px) rotateX((1-p)*22deg) scale(0.86+p*0.14) plus 3 sequential opacity callouts. Clamp to static layout under prefers-reduced-motion: reduce.',
+    timingSpec: 'Scroll-linked 0 → 1 · reversible scrub',
+    interactionHint: 'Scroll inside preview frame',
+    dos: [
+      'Animate only GPU compositor properties (transform, opacity).',
+      'Make progress strictly reversible when scrolling up or jumping with the scrollbar.',
+      'Mark nested demo scrollers isolated and disable scrubbing under prefers-reduced-motion.',
+    ],
+    donts: [
+      'Do not trigger one-shot intersection animations when the design calls for continuous scrubbing.',
+      'Do not animate blur or box-shadow every scroll frame on mobile devices.',
+    ],
+    codeSnippet: `const p = Math.min(1, Math.max(0, el.scrollTop / (el.scrollHeight - el.clientHeight)));
+stage.style.transform = \`perspective(900px) rotateX(\${(1 - p) * 22}deg) scale(\${0.86 + p * 0.14})\`;`,
+    tags: ['apple', 'scroll', 'scrub', 'sticky', 'parallax', '3d', 'landing'],
+  },
+  {
+    id: 'scroll-text-highlight-reveal',
+    title: 'Scroll-linked word highlight reveal',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Dims a manifesto sentence at low opacity and illuminates words sequentially from left to right as scroll progresses.',
+    whenToUse: 'Editorial product theses, Apple AirPods/iPhone keynote sections, and narrative storytelling blocks.',
+    prompt: 'Implement a scroll-linked word highlight reveal: split a concise statement (10–22 words) into spans and drive each word opacity from 0.2 -> 1.0 across its slice of normalized scroll progress (0..1) so scrolling forward lights words up and scrolling back dims them cleanly.',
+    timingSpec: 'Scroll-linked 0 → 1 · word-by-word opacity',
+    interactionHint: 'Scroll inside preview frame',
+    dos: [
+      'Keep paragraphs short (1–2 sentences) so users read comfortably while scrolling.',
+      'Maintain readable dimmed contrast (>=0.2–0.32 opacity) and full opacity under reduced motion.',
+    ],
+    donts: [
+      'Do not apply word-by-word dimming to dense documentation or body articles.',
+      'Do not hijack wheel momentum to force sentence pacing.',
+    ],
+    codeSnippet: `words.forEach((word, i) => {
+  const start = i / words.length;
+  const active = Math.min(1, Math.max(0, (progress - start) * words.length));
+  word.style.opacity = String(0.2 + active * 0.8);
+});`,
+    tags: ['apple', 'scroll', 'scrub', 'typography', 'highlight', 'reveal', 'editorial'],
+  },
+  {
+    id: 'scroll-card-depth-stack',
+    title: 'Scroll-driven card depth stack',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Stacks sticky feature cards so each underlying card scales down and dims softly as the next card glides over it.',
+    whenToUse: 'Case studies, step-by-step product tours, and visual chapters on mobile or desktop.',
+    prompt: 'Build a scroll-driven card depth stack using position: sticky cards with incremental top offsets; compute each card burial factor (0..1) as the next card scrolls past and apply scale(1 - burial * 0.07) and subtle opacity/brightness drop so depth reads physically.',
+    timingSpec: 'Scroll-linked · scale 1 → 0.93 · sticky stack',
+    interactionHint: 'Scroll inside preview frame',
+    dos: [
+      'Give cards solid opaque surfaces so underlying copy never bleeds through.',
+      'Keep vertical step padding comfortable on mobile screens.',
+    ],
+    donts: [
+      'Do not stack more than 4–5 cards without an exit link.',
+      'Do not use translucent glass on stacked content cards.',
+    ],
+    codeSnippet: `// Each sticky card shrinks gently as cards above it enter view
+card.style.transform = \`scale(\${1 - depth * 0.07})\`;
+card.style.opacity = String(1 - depth * 0.16);`,
+    tags: ['apple', 'scroll', 'scrub', 'stack', 'cards', 'sticky', 'depth'],
+  },
+  {
+    id: 'scroll-horizontal-parallax',
+    title: 'Scroll-driven opposing parallax strip',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Translates two horizontal bands in opposite directions tied smoothly to vertical scroll progress at differential speeds.',
+    whenToUse: 'Logo strips, photography filmstrips, UI galleries, and design showcase interstitials.',
+    prompt: 'Implement opposing scroll-driven parallax strips: wrap two horizontal tracks in overflow-hidden and translate row 1 by -progress * 42% and row 2 by -(1 - progress) * 42% strictly on GPU transform inside a vertical scroll track.',
+    timingSpec: 'Scroll-linked · opposing translateX',
+    interactionHint: 'Scroll inside preview frame',
+    dos: [
+      'Clip the outer wrapper with overflow-hidden so horizontal motion never creates page scrollbars.',
+      'Keep travel distance calm (15–35% viewport width) so items remain legible.',
+    ],
+    donts: [
+      'Do not run high-velocity parallax on text blocks users need to read.',
+      'Do not animate layout properties like margin-left.',
+    ],
+    codeSnippet: `rowA.style.transform = \`translate3d(\${-p * 42}%, 0, 0)\`;
+rowB.style.transform = \`translate3d(\${(p - 1) * 42}%, 0, 0)\`;`,
+    tags: ['apple', 'scroll', 'scrub', 'parallax', 'horizontal', 'gallery', 'showcase'],
+  },
+  {
+    id: 'apple-carousel-progress-pill',
+    title: 'Apple carousel progress pill',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Pairs a peeking multi-card showcase with a floating frosted pill holding Play/Pause and an active dot that stretches into a filling progress capsule.',
+    whenToUse: 'Feature highlights, onboarding galleries, and flagship landing-page carousels.',
+    prompt: 'Build an Apple-style carousel control pill: render a frosted bottom capsule containing a Play/Pause toggle and dot indicators where the active dot expands into a 36px rounded track filled left-to-right via scaleX progress over ~3.2s; clicking any dot jumps immediately and restarts cleanly.',
+    timingSpec: '3.2s auto-advance · capsule expand 260ms',
+    interactionHint: 'Pause, play, or click dots',
+    dos: [
+      'Always include an accessible Pause/Play control (WCAG 2.2.2).',
+      'Pause automatic advance when hovered, focused, or when prefers-reduced-motion is active.',
+    ],
+    donts: [
+      'Do not auto-advance rapidly (<2.5s) or hide the pause button.',
+      'Do not animate width heavily without smooth cubic-bezier easing.',
+    ],
+    codeSnippet: `.dot { width: 8px; transition: width 260ms cubic-bezier(0.22,1,0.36,1); }
+.dot[aria-current="true"] { width: 36px; }
+.dot-fill { transform-origin: left; transform: scaleX(var(--progress)); }`,
+    tags: ['apple', 'carousel', 'pill', 'progress', 'glass', 'landing', 'gallery'],
+  },
+  {
+    id: 'apple-floating-closer-look-bar',
+    title: 'Apple floating "Closer look" pill',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Glides a section-scoped frosted action pill into view while the reader is inside a chapter and tucks it away cleanly past the boundary.',
+    whenToUse: 'Long product pages, editorial case studies, and deep-dive technical chapters offering optional inspection.',
+    prompt: 'Create a section-scoped floating frosted action pill ("+ Take a closer look") anchored to the bottom center of a chapter wrapper: reveal it (translateY 0, opacity 1) strictly while the chapter intersects the viewport, open a compact inline spec sheet on click, and tuck it away once scrolled outside.',
+    timingSpec: '240ms cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Scroll chapter & click pill',
+    dos: [
+      'Scope visibility strictly to its relevant chapter instead of sticking globally forever.',
+      'Pair the pill with an explicit Close button inside the expanded sheet.',
+    ],
+    donts: [
+      'Do not stack multiple floating promotional pills over the same bottom area.',
+      'Do not leave the pill covering footer links.',
+    ],
+    codeSnippet: `const visible = scrollTop > 24 && scrollTop < maxScroll - 24;
+pill.style.transform = visible ? 'translateY(0)' : 'translateY(140%)';`,
+    tags: ['apple', 'pill', 'floating', 'glass', 'chapter', 'scroll', 'landing'],
+  },
+  {
+    id: 'border-tracking-grid',
+    title: 'Shared border-tracking bento grid',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Uses one shared pointer coordinate on the parent grid so moving the cursor illuminates the 1px borders of adjacent cards simultaneously.',
+    whenToUse: 'Developer-tool bento grids, feature matrices, and Linear/Vercel-style dark sections.',
+    prompt: 'Build a shared border-tracking grid: attach one onPointerMove handler to the parent container passing --mx/--my CSS vars into each card wrapper (or relative card offsets); render a 1px radial-gradient ring behind each card fill so one virtual light smoothly bridges adjacent borders.',
+    timingSpec: '60fps pointer radial mask · 1px border light',
+    interactionHint: 'Move cursor across cards',
+    dos: [
+      'Keep the radial illumination tight and understated (18–26% alpha).',
+      'Compute coordinates once on the grid wrapper rather than attaching N listeners.',
+    ],
+    donts: [
+      'Do not flood the entire card background with bright neon purple gradients.',
+      'Do not rely on border hover glow to convey clickable meaning on touchscreens.',
+    ],
+    codeSnippet: `.card-border {
+  padding: 1px;
+  background: radial-gradient(220px circle at var(--x) var(--y), rgba(99,102,241,0.55), transparent 65%);
+}`,
+    tags: ['vercel', 'linear', 'grid', 'bento', 'border', 'hover', 'cursor', 'spotlight'],
+  },
+  {
+    id: 'stripe-animated-mesh-canvas',
+    title: 'Stripe organic flowing mesh canvas',
+    category: 'spatial-motion',
+    renderMode: 'canvas',
+    origin: 'curated',
+    summary: 'Renders a calm, low-frequency multi-point gradient mesh on a single 2D canvas loop with smooth sinusoidal drift and pause support.',
+    whenToUse: 'Hero backdrops, brand launch headers, and atmospheric showcase sections needing living color without DOM bloat.',
+    prompt: 'Render a subtle flowing multi-point gradient mesh on a single <canvas> element: animate 4 radial gradients drifting on gentle low-frequency sine/cosine orbits (0.45–0.7 rad/s), keep text contrast >= 4.5:1 on top, expose Play/Pause, cancel requestAnimationFrame on unmount, and freeze to one crisp frame under prefers-reduced-motion: reduce.',
+    timingSpec: '60fps canvas · sinusoidal drift · pausable',
+    interactionHint: 'Pause / resume fluid mesh',
+    dos: [
+      'Provide a clean Pause toggle and honor prefers-reduced-motion.',
+      'Cancel requestAnimationFrame on unmount and keep canvas resolution modest for battery life.',
+    ],
+    donts: [
+      'Do not stack dozens of blurred CSS divs with filter: blur(120px) on mobile GPUs.',
+      'Do not run high-contrast flickering backgrounds behind dense copy.',
+    ],
+    codeSnippet: `const x = (b.cx + Math.sin(t * b.speed) * b.rx) * w;
+const y = (b.cy + Math.cos(t * b.speed * 0.9) * b.ry) * h;
+const g = ctx.createRadialGradient(x, y, 0, x, y, r);`,
+    tags: ['stripe', 'mesh', 'canvas', 'gradient', 'hero', 'fluid', 'ambient'],
+  },
 ];

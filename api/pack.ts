@@ -1,6 +1,8 @@
 import {
   CORS_HEADERS,
+  getBlueprints,
   getCatalog,
+  getFonts,
   getFoundations,
   getPrompts,
   getSounds,
@@ -78,14 +80,22 @@ export async function GET(request: Request): Promise<Response> {
       });
     }
 
-    const [catalog, foundations, prompts, websites, sounds, styles] = await Promise.all([
+    const [catalog, foundations, prompts, websites, sounds, styles, fonts, blueprints] = await Promise.all([
       getCatalog(),
       getFoundations(),
       getPrompts(),
       getWebsites(),
       getSounds(),
       getStyles(),
+      getFonts(),
+      getBlueprints(),
     ]);
+
+    const projectName = (url.searchParams.get('name') ?? '').trim();
+    const targetPlatform = (url.searchParams.get('platform') ?? '').trim();
+    const colorMode = (url.searchParams.get('mode') ?? '').trim();
+    const accentOverride = (url.searchParams.get('accent') ?? '').trim();
+    const exportMode = (url.searchParams.get('export') ?? 'design').trim().toLowerCase();
 
     const idSet = new Set(ids);
     const matchedFoundations = foundations.filter((f) => idSet.has(f.id));
@@ -94,6 +104,8 @@ export async function GET(request: Request): Promise<Response> {
     const matchedWebsites = websites.filter((w) => idSet.has(w.id));
     const matchedSounds = sounds.filter((s) => idSet.has(s.id));
     const matchedStyles = styles.filter((st) => idSet.has(st.id));
+    const matchedFonts = fonts.filter((fn) => idSet.has(fn.id));
+    const matchedBlueprints = blueprints.filter((bp) => idSet.has(bp.id));
 
     const foundSet = new Set([
       ...matchedFoundations.map((f) => f.id),
@@ -102,6 +114,8 @@ export async function GET(request: Request): Promise<Response> {
       ...matchedWebsites.map((w) => w.id),
       ...matchedSounds.map((s) => s.id),
       ...matchedStyles.map((st) => st.id),
+      ...matchedFonts.map((fn) => fn.id),
+      ...matchedBlueprints.map((bp) => bp.id),
     ]);
     const missingIds = ids.filter((id) => !foundSet.has(id));
 
@@ -112,10 +126,17 @@ export async function GET(request: Request): Promise<Response> {
             requestedCount: ids.length,
             matchedCount: foundSet.size,
             missingIds,
+            projectName: projectName || null,
+            targetPlatform: targetPlatform || null,
+            colorMode: colorMode || null,
+            accentOverride: accentOverride || null,
+            exportMode,
             foundations: matchedFoundations,
             patterns: matchedPatterns,
             sounds: matchedSounds,
             styles: matchedStyles,
+            fonts: matchedFonts,
+            blueprints: matchedBlueprints,
             prompts: matchedPrompts,
             websites: matchedWebsites,
           },
@@ -134,12 +155,28 @@ export async function GET(request: Request): Promise<Response> {
       );
     }
 
-    const lines: string[] = [
-      '# Frontend Build Spec (Agent UI Library)',
+    const heading =
+      exportMode === 'claude'
+        ? `# CLAUDE.md${projectName ? ` — ${projectName}` : ''}`
+        : exportMode === 'agents'
+        ? `# AGENTS.md${projectName ? ` — ${projectName}` : ''}`
+        : exportMode === 'cursorrules'
+        ? `# .cursorrules${projectName ? ` — ${projectName}` : ''}`
+        : `# ${projectName ? `${projectName} — ` : ''}Frontend Build Spec (Agent UI Library)`;
+
+    const lines: string[] = [heading, ''];
+    if (targetPlatform || colorMode || accentOverride) {
+      const meta = [
+        targetPlatform ? `Platform: \`${targetPlatform}\`` : null,
+        colorMode ? `Mode: \`${colorMode}\`` : null,
+        accentOverride ? `Accent override: \`${accentOverride}\`` : null,
+      ].filter(Boolean);
+      lines.push(meta.join(' · '), '');
+    }
+    lines.push(
+      'Apply these selected visual, typography, layout, HIG, pattern, sound, and workflow rules directly. Every instruction below is self-contained.',
       '',
-      'Apply these selected foundation rules, UI patterns, style references, and prompts directly. Every instruction below is self-contained.',
-      '',
-    ];
+    );
 
     if (matchedFoundations.length > 0) {
       lines.push(`## Foundations & HIG Rules (${matchedFoundations.length})`, '');
@@ -181,6 +218,23 @@ export async function GET(request: Request): Promise<Response> {
       lines.push(`## Brand Style Kits (${matchedStyles.length})`, '');
       for (const st of matchedStyles) {
         lines.push(`### ${st.name} (\`${st.id}\`)`, '', st.designMdPrompt, '');
+      }
+    }
+
+    if (matchedFonts.length > 0) {
+      lines.push(`## Font Pairings (${matchedFonts.length})`, '');
+      for (const fn of matchedFonts) {
+        lines.push(`### ${fn.name} (\`${fn.id}\`)`, '', fn.prompt, '');
+        if (fn.swiftUiSnippet) {
+          lines.push('```swift', fn.swiftUiSnippet, '```', '');
+        }
+      }
+    }
+
+    if (matchedBlueprints.length > 0) {
+      lines.push(`## Layout Blueprints (${matchedBlueprints.length})`, '');
+      for (const bp of matchedBlueprints) {
+        lines.push(`### ${bp.name} (\`${bp.id}\`)`, '', bp.prompt, '');
       }
     }
 

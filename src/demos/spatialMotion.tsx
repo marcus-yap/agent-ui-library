@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, ChevronLeft, GripVertical, Plus, RotateCcw, ShoppingBag, X } from 'lucide-react';
+import { ArrowUp, ChevronLeft, GripVertical, Pause, Play, Plus, RotateCcw, ShoppingBag, X } from 'lucide-react';
 import { GravityDissolveDemo } from './canvas/GravityDissolveDemo';
+import { StripeMeshCanvasDemo } from './canvas/StripeMeshCanvasDemo';
 
 function ArcPathsDemo() {
   const [count, setCount] = useState(0);
@@ -1654,6 +1655,334 @@ function HeroScrollResistanceSnapDemo() {
   );
 }
 
+function AppleStickyScrollScrubDemo() {
+  const [p, setP] = useState(0.32);
+  const beat = p < 0.34 ? 'Titanium shell' : p < 0.68 ? 'Precision tilt settle' : 'Full-bleed reveal';
+  return (
+    <div className="w-56 flex flex-col gap-1.5" data-scroll-isolated="true">
+      <div
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const max = Math.max(1, el.scrollHeight - el.clientHeight);
+          setP(Math.min(1, Math.max(0, el.scrollTop / max)));
+        }}
+        className="relative h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-scroll overscroll-contain"
+      >
+        <div className="h-[340px] relative">
+          <div className="sticky top-0 h-28 flex flex-col items-center justify-center p-2.5 overflow-hidden">
+            <div
+              className="w-28 h-14 rounded-xl bg-gradient-to-br from-[#2c2c34] to-[#121216] shadow-lg flex items-center justify-center text-[10px] font-semibold text-white/95"
+              style={{
+                transform: `perspective(420px) rotateX(${(1 - p) * 24}deg) scale(${0.82 + p * 0.18})`,
+                boxShadow: `0 ${14 - p * 8}px ${22 - p * 6}px -10px rgba(0,0,0,0.45)`,
+              }}
+            >
+              Studio Display
+            </div>
+            <div className="mt-1.5 flex items-center gap-2 text-[9.5px] font-medium text-[var(--accent-text)]">
+              <span>{beat}</span>
+              <span className="font-mono tabular-nums text-[var(--ink-subtle)]">{Math.round(p * 100)}%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <span className="text-[10px] text-[var(--ink-subtle)] text-center">Scroll inside box (reversible)</span>
+    </div>
+  );
+}
+
+function ScrollTextHighlightRevealDemo() {
+  const words = ['Designed', 'to', 'feel', 'effortless', 'at', 'every', 'single', 'scroll', 'pixel.'];
+  const [p, setP] = useState(0.45);
+  return (
+    <div className="w-56 flex flex-col gap-1.5" data-scroll-isolated="true">
+      <div
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const max = Math.max(1, el.scrollHeight - el.clientHeight);
+          setP(Math.min(1, Math.max(0, el.scrollTop / max)));
+        }}
+        className="relative h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-scroll overscroll-contain"
+      >
+        <div className="h-[300px] relative">
+          <div className="sticky top-0 h-28 p-4 flex items-center justify-center">
+            <p className="font-display text-[15px] font-semibold leading-[1.28] tracking-[-0.02em] text-center">
+              {words.map((w, i) => {
+                const start = i / words.length;
+                const lit = Math.min(1, Math.max(0, (p - start) * words.length));
+                return (
+                  <span
+                    key={`${w}-${i}`}
+                    style={{ opacity: 0.2 + lit * 0.8 }}
+                    className="inline-block mr-1 text-[var(--ink)]"
+                  >
+                    {w}
+                  </span>
+                );
+              })}
+            </p>
+          </div>
+        </div>
+      </div>
+      <span className="text-[10px] text-[var(--ink-subtle)] text-center tabular-nums">
+        Scroll progress: {Math.round(p * 100)}%
+      </span>
+    </div>
+  );
+}
+
+function ScrollCardDepthStackDemo() {
+  const [p, setP] = useState(0.3);
+  const cards = [
+    { label: '01 · Overview', bg: 'bg-[#0071e3] text-white' },
+    { label: '02 · Optics', bg: 'bg-[#1d1d1f] text-white' },
+    { label: '03 · Battery', bg: 'bg-[#3f5e4d] text-white' },
+  ];
+  return (
+    <div className="w-56 flex flex-col gap-1.5" data-scroll-isolated="true">
+      <div
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const max = Math.max(1, el.scrollHeight - el.clientHeight);
+          setP(Math.min(1, Math.max(0, el.scrollTop / max)));
+        }}
+        className="relative h-28 rounded-xl bg-[var(--surface-subtle)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-scroll overscroll-contain p-2"
+      >
+        <div className="h-[300px] space-y-6">
+          {cards.map((c, idx) => {
+            const burial = Math.max(0, Math.min(1, p * 2.2 - idx * 0.68));
+            return (
+              <div
+                key={c.label}
+                style={{
+                  top: `${idx * 6}px`,
+                  transform: `scale(${1 - burial * 0.08})`,
+                  opacity: 1 - burial * 0.18,
+                }}
+                className={`sticky h-16 rounded-xl px-3 flex items-center text-xs font-semibold shadow-md ${c.bg}`}
+              >
+                {c.label}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <span className="text-[10px] text-[var(--ink-subtle)] text-center">Scroll to stack cards</span>
+    </div>
+  );
+}
+
+function ScrollHorizontalParallaxDemo() {
+  const [p, setP] = useState(0.35);
+  const rowA = ['HIG', 'Motion', 'Sound', 'OKLCH', 'SwiftUI'];
+  const rowB = ['Web', 'iOS', 'macOS', 'WCAG', 'Tokens'];
+  return (
+    <div className="w-56 flex flex-col gap-1.5" data-scroll-isolated="true">
+      <div
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const max = Math.max(1, el.scrollHeight - el.clientHeight);
+          setP(Math.min(1, Math.max(0, el.scrollTop / max)));
+        }}
+        className="relative h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-scroll overscroll-contain"
+      >
+        <div className="h-[300px] relative">
+          <div className="sticky top-0 h-28 flex flex-col justify-center gap-2 overflow-hidden px-1">
+            <div
+              className="flex gap-1.5 whitespace-nowrap"
+              style={{ transform: `translate3d(${-p * 42}%, 0, 0)` }}
+            >
+              {rowA.map((t) => (
+                <span key={t} className="px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] text-[10px] font-semibold shrink-0">
+                  {t}
+                </span>
+              ))}
+            </div>
+            <div
+              className="flex gap-1.5 whitespace-nowrap"
+              style={{ transform: `translate3d(${(p - 1) * 32}%, 0, 0)` }}
+            >
+              {rowB.map((t) => (
+                <span key={t} className="px-2.5 py-1 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[10px] font-medium shrink-0">
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <span className="text-[10px] text-[var(--ink-subtle)] text-center">Scroll vertically → opposing rows</span>
+    </div>
+  );
+}
+
+function AppleCarouselProgressPillDemo() {
+  const slides = [
+    { label: 'Display', tone: 'from-slate-700 to-slate-900' },
+    { label: 'Audio', tone: 'from-amber-600 to-orange-800' },
+    { label: 'Optics', tone: 'from-blue-600 to-indigo-800' },
+  ];
+  const [idx, setIdx] = useState(0);
+  const [playing, setPlaying] = useState(true);
+  const [prog, setProg] = useState(0);
+
+  useEffect(() => {
+    if (!playing) return;
+    const start = performance.now();
+    const dur = 2800;
+    let raf = 0;
+    const tick = (now: number) => {
+      const elapsed = now - start;
+      const ratio = Math.min(1, elapsed / dur);
+      setProg(ratio);
+      if (ratio >= 1) {
+        setIdx((i) => (i + 1) % slides.length);
+      } else {
+        raf = window.requestAnimationFrame(tick);
+      }
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, [idx, playing, slides.length]);
+
+  return (
+    <div className="w-56 flex flex-col items-center gap-2.5">
+      <div className="w-full h-20 rounded-xl overflow-hidden relative">
+        <div
+          className="h-full flex transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ transform: `translateX(-${idx * 100}%)` }}
+        >
+          {slides.map((s) => (
+            <div key={s.label} className={`w-full shrink-0 bg-gradient-to-br ${s.tone} text-white flex items-center justify-center text-xs font-semibold`}>
+              {s.label}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="h-7 px-2 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setPlaying((p) => !p)}
+          aria-label={playing ? 'Pause carousel' : 'Play carousel'}
+          className="w-4 h-4 flex items-center justify-center text-[var(--ink)] cursor-pointer"
+        >
+          {playing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3 fill-current" />}
+        </button>
+        <div className="flex items-center gap-1.5">
+          {slides.map((s, i) => {
+            const active = i === idx;
+            return (
+              <button
+                key={s.label}
+                type="button"
+                aria-label={`Slide ${i + 1}`}
+                aria-current={active}
+                onClick={() => {
+                  setIdx(i);
+                  setProg(0);
+                }}
+                className="relative h-2 rounded-full bg-[var(--ring-strong)] overflow-hidden transition-[width] duration-200 cursor-pointer"
+                style={{ width: active ? 32 : 8 }}
+              >
+                {active && (
+                  <span
+                    className="absolute inset-0 bg-[var(--accent)] origin-left"
+                    style={{ transform: `scaleX(${prog})` }}
+                  />
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AppleFloatingCloserLookBarDemo() {
+  const [inChapter, setInChapter] = useState(true);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="w-56 flex flex-col gap-1.5" data-scroll-isolated="true">
+      <div
+        onScroll={(e) => {
+          const t = e.currentTarget.scrollTop;
+          setInChapter(t >= 0 && t < 115);
+          if (t >= 115) setOpen(false);
+        }}
+        className="relative h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-scroll overscroll-contain"
+      >
+        <div className="h-[260px] p-3 space-y-6">
+          <div className="h-24 rounded-lg bg-gradient-to-br from-blue-500/15 to-indigo-500/15 p-2.5 text-[10.5px] font-medium text-[var(--ink)]">
+            Camera chapter · scroll past to hide pill
+          </div>
+          <div className="h-24 rounded-lg bg-[var(--surface-subtle)] p-2.5 text-[10.5px] text-[var(--ink-muted)]">
+            Next chapter (pill tucked away)
+          </div>
+        </div>
+        <div
+          className={`sticky bottom-2 left-0 right-0 flex justify-center pointer-events-none transition-all duration-200 ${
+            inChapter ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
+          }`}
+        >
+          <button
+            type="button"
+            onClick={() => setOpen((o) => !o)}
+            className="pointer-events-auto h-7 px-3 rounded-full bg-[var(--ink)]/90 backdrop-blur-md text-[var(--bg)] text-[10px] font-medium shadow-md cursor-pointer"
+          >
+            {open ? '× Close details' : '+ Take a closer look'}
+          </button>
+        </div>
+      </div>
+      {open && (
+        <div className="text-[10px] text-[var(--accent-text)] text-center">
+          Expanded inline chapter sheet
+        </div>
+      )}
+    </div>
+  );
+}
+
+function BorderTrackingGridDemo() {
+  const [pos, setPos] = useState({ x: -200, y: -200 });
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const cells = ['Edge', 'KV', 'Queues', 'Logs'];
+
+  return (
+    <div
+      ref={containerRef}
+      onPointerMove={(e) => {
+        const rect = containerRef.current?.getBoundingClientRect();
+        if (!rect) return;
+        setPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+      }}
+      onPointerLeave={() => setPos({ x: -200, y: -200 })}
+      className="relative w-56 grid grid-cols-2 gap-1.5"
+    >
+      {cells.map((label, idx) => {
+        const col = idx % 2;
+        const row = Math.floor(idx / 2);
+        const relX = pos.x - col * 114;
+        const relY = pos.y - row * 50;
+        return (
+          <div
+            key={label}
+            className="p-[1.5px] rounded-xl"
+            style={{
+              background: `radial-gradient(120px circle at ${relX}px ${relY}px, var(--accent), var(--ring-strong) 62%)`,
+            }}
+          >
+            <div className="h-11 rounded-[10.5px] bg-[var(--surface)] flex items-center justify-center text-[11px] font-semibold text-[var(--ink)]">
+              {label}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export const SPATIAL_MOTION_DEMOS = {
   'arc-paths': ArcPathsDemo,
   stagger: StaggerDemo,
@@ -1693,4 +2022,12 @@ export const SPATIAL_MOTION_DEMOS = {
   'fluted-glass-refraction': FlutedGlassRefractionDemo,
   'step-directional-slide': StepDirectionalSlideDemo,
   'hero-scroll-resistance-snap': HeroScrollResistanceSnapDemo,
+  'apple-sticky-scroll-scrub': AppleStickyScrollScrubDemo,
+  'scroll-text-highlight-reveal': ScrollTextHighlightRevealDemo,
+  'scroll-card-depth-stack': ScrollCardDepthStackDemo,
+  'scroll-horizontal-parallax': ScrollHorizontalParallaxDemo,
+  'apple-carousel-progress-pill': AppleCarouselProgressPillDemo,
+  'apple-floating-closer-look-bar': AppleFloatingCloserLookBarDemo,
+  'border-tracking-grid': BorderTrackingGridDemo,
+  'stripe-animated-mesh-canvas': StripeMeshCanvasDemo,
 };

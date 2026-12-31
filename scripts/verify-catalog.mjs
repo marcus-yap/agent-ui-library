@@ -84,6 +84,9 @@ const styleMod = await importStripped('src/data/styles.ts', [
 const styleKits = styleMod.STYLE_KITS ?? [];
 const blueprints = styleMod.LAYOUT_BLUEPRINTS ?? [];
 
+const fontMod = await importStripped('src/data/fonts.ts', [[/:\s*FontPairing\[\]/g, '']]);
+const fontPairings = fontMod.FONT_PAIRINGS ?? [];
+
 const errors = [];
 const seenItems = new Set();
 for (const item of items) {
@@ -196,6 +199,18 @@ for (const bp of blueprints) {
   }
 }
 
+const seenFonts = new Set();
+for (const fn of fontPairings) {
+  if (seenFonts.has(fn.id)) errors.push(`Duplicate font pairing id: ${fn.id}`);
+  seenFonts.add(fn.id);
+  for (const field of ['id', 'name', 'category', 'summary', 'displayFont', 'bodyFont', 'displayCss', 'bodyCss', 'trackingSpec', 'leadingSpec', 'bestFor', 'prompt', 'cssTokens']) {
+    if (!fn[field] || String(fn[field]).trim() === '') errors.push(`Missing "${field}" on font ${fn.id}`);
+  }
+  if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(fn.prompt ?? '')) {
+    errors.push(`Font pairing "${fn.id}" references local skills/*.md path`);
+  }
+}
+
 const seenEco = new Set();
 for (const e of ecosystem) {
   if (seenEco.has(e.id)) errors.push(`Duplicate ecosystem id: ${e.id}`);
@@ -213,5 +228,5 @@ if (errors.length > 0) {
 
 const canvasCount = items.filter((i) => i.renderMode === 'canvas').length;
 console.log(
-  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas), ${sounds.length} sounds, ${styleKits.length} style kits, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
+  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas), ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
 );

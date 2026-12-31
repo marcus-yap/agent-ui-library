@@ -61,6 +61,9 @@ const SYNONYM_GROUPS: string[][] = [
   ['error', 'shake', 'empty', 'zero-state', 'idempotency', 'retry', 'unsaved'],
   ['sound', 'audio', 'tick', 'chime', 'haptic', 'sfx', 'thud', 'whoosh', 'webaudio', 'ping', 'pop'],
   ['brand', 'template', 'kit', 'starter', 'theme', 'style', 'aesthetic', 'blueprint', 'layout', 'shell'],
+  ['sf', 'swiftui', 'new-york', 'rounded', 'grotesk', 'grotesque', 'cormorant', 'newsreader', 'jakarta', 'bricolage', 'pairing'],
+  ['brutalist', 'zine', 'clay', '3d', 'hardware', 'synth', 'lcd', 'maison', 'luxury', 'crt', 'phosphor', 'terminal', 'spatial', 'visionos'],
+  ['scrub', 'scrolly', 'carousel', 'swatch', 'slash', 'pie', 'radial', 'mesh', 'pan', 'zoom', 'sticky', 'collapse'],
 ];
 
 const SYNONYM_MAP: Record<string, string[]> = {};
@@ -450,6 +453,31 @@ export function rankStyleKits<T extends SearchableStyleKit>(kits: T[], query: st
     { label: 'Summary', text: k.summary, weight: 5 },
     { label: 'Fonts', text: k.fontPair ?? '', weight: 3 },
     { label: 'DESIGN.md', text: k.designMdPrompt ?? '', weight: 2 },
+  ]);
+}
+
+export interface SearchableFont {
+  id: string;
+  name: string;
+  category?: string;
+  summary: string;
+  displayFont: string;
+  bodyFont: string;
+  monoFont?: string;
+  bestFor?: string;
+  prompt?: string;
+  tags: string[];
+}
+
+export function rankFonts<T extends SearchableFont>(fonts: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(fonts, query, (f) => [
+    { label: 'Name', text: f.name, weight: 10 },
+    { label: 'ID', text: `${f.id} ${f.id.replace(/-/g, ' ')}`, weight: 8 },
+    { label: 'Fonts', text: `${f.displayFont} ${f.bodyFont} ${f.monoFont ?? ''}`, weight: 8 },
+    { label: 'Tags', text: f.tags.join(' '), weight: 7 },
+    { label: 'Summary', text: f.summary, weight: 5 },
+    { label: 'Best for', text: f.bestFor ?? '', weight: 4 },
+    { label: 'Prompt', text: f.prompt ?? '', weight: 2 },
   ]);
 }
 

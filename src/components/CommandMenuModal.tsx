@@ -1,8 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CornerDownLeft, Search } from 'lucide-react';
+import {
+  ArrowRight,
+  Check,
+  Code2,
+  Copy,
+  CornerDownLeft,
+  Play,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react';
 import type {
+  BrandBagState,
   CatalogItem,
   EcosystemResource,
+  FontPairing,
   FoundationChapter,
   PromptEntry,
   SoundEntry,
@@ -10,9 +22,12 @@ import type {
   WebsiteEntry,
 } from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
+import { DEMO_REGISTRY } from '../demos/registry';
+import { playUiSound } from '../utils/uiSoundEngine';
 import {
   STARTER_SEARCH_CHIPS,
   rankEcosystem,
+  rankFonts,
   rankFoundations,
   rankPatterns,
   rankPrompts,
@@ -21,12 +36,13 @@ import {
   rankWebsites,
 } from '../utils/smartSearch';
 
-type ResultKind = 'all' | 'pattern' | 'sound' | 'style' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
+type ResultKind = 'all' | 'pattern' | 'sound' | 'style' | 'font' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
 
 type UnifiedResult =
   | { kind: 'pattern'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: CatalogItem }
   | { kind: 'sound'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: SoundEntry }
   | { kind: 'style'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: StyleKit }
+  | { kind: 'font'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: FontPairing }
   | { kind: 'foundation'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: FoundationChapter }
   | { kind: 'prompt'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: PromptEntry }
   | { kind: 'website'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: WebsiteEntry }
@@ -37,18 +53,29 @@ interface CommandMenuModalProps {
   items: CatalogItem[];
   sounds: SoundEntry[];
   styleKits: StyleKit[];
+  fonts: FontPairing[];
   foundations: FoundationChapter[];
   prompts: PromptEntry[];
   websites: WebsiteEntry[];
   ecosystem: EcosystemResource[];
+  brandBag: BrandBagState;
   onClose: () => void;
-  onSelectPattern: (item: CatalogItem) => void;
+  onJumpToPattern: (item: CatalogItem) => void;
+  onInspectPattern: (item: CatalogItem) => void;
   onSelectSound: (item: SoundEntry) => void;
   onSelectStyle: (item: StyleKit) => void;
+  onSelectFont: (item: FontPairing) => void;
   onSelectFoundation: (item: FoundationChapter) => void;
   onSelectPrompt: (item: PromptEntry) => void;
   onSelectWebsite: (item: WebsiteEntry) => void;
   onSelectEcosystem: (item: EcosystemResource) => void;
+  onToggleBrandPattern: (id: string) => void;
+  onToggleBrandSound: (id: string) => void;
+  onSelectBrandStyle: (id: string) => void;
+  onSelectBrandFont: (id: string) => void;
+  onToggleBrandFoundation: (id: string) => void;
+  onToggleBrandPrompt: (id: string) => void;
+  onToggleBrandWebsite: (id: string) => void;
 }
 
 function formatHint(matchedIn: string | null, matchedVia: 'exact' | 'synonym' | 'fuzzy' | null): string | null {
@@ -65,6 +92,7 @@ const KIND_TABS: { id: ResultKind; label: string }[] = [
   { id: 'pattern', label: 'Patterns' },
   { id: 'sound', label: 'Sound' },
   { id: 'style', label: 'Styles' },
+  { id: 'font', label: 'Fonts' },
   { id: 'foundation', label: 'Guides' },
   { id: 'prompt', label: 'Prompts' },
   { id: 'website', label: 'Websites' },
@@ -76,22 +104,35 @@ export function CommandMenuModal({
   items,
   sounds,
   styleKits,
+  fonts,
   foundations,
   prompts,
   websites,
   ecosystem,
+  brandBag,
   onClose,
-  onSelectPattern,
+  onJumpToPattern,
+  onInspectPattern,
   onSelectSound,
   onSelectStyle,
+  onSelectFont,
   onSelectFoundation,
   onSelectPrompt,
   onSelectWebsite,
   onSelectEcosystem,
+  onToggleBrandPattern,
+  onToggleBrandSound,
+  onSelectBrandStyle,
+  onSelectBrandFont,
+  onToggleBrandFoundation,
+  onToggleBrandPrompt,
+  onToggleBrandWebsite,
 }: CommandMenuModalProps) {
+  // Persists last query and section tab across opens!
   const [query, setQuery] = useState('');
   const [kindFilter, setKindFilter] = useState<ResultKind>('all');
   const [activeIndex, setActiveIndex] = useState(0);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
@@ -111,7 +152,7 @@ export function CommandMenuModal({
       kind: 'sound',
       id: `sn-${m.item.id}`,
       title: m.item.title,
-      subtitle: `Sound · ${m.item.timingSpec} — ${m.item.summary}`,
+      subtitle: `Sound · ${m.item.timingSpec}`,
       score: m.score,
       hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
       item: m.item,
@@ -121,7 +162,17 @@ export function CommandMenuModal({
       kind: 'style',
       id: `st-${m.item.id}`,
       title: m.item.name,
-      subtitle: `Style Kit · ${m.item.vibe} — ${m.item.summary}`,
+      subtitle: `Style Kit · ${m.item.vibe}`,
+      score: m.score,
+      hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
+      item: m.item,
+    }));
+
+    const fontMatches = rankFonts(fonts, q).map<UnifiedResult>((m) => ({
+      kind: 'font',
+      id: `fn-${m.item.id}`,
+      title: m.item.name,
+      subtitle: `Font · ${m.item.displayFont}`,
       score: m.score,
       hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
       item: m.item,
@@ -131,7 +182,7 @@ export function CommandMenuModal({
       kind: 'foundation',
       id: `f-${m.item.id}`,
       title: m.item.title,
-      subtitle: `Guideline · ${m.item.summary}`,
+      subtitle: `Guideline · ${m.item.authority}`,
       score: m.score,
       hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
       item: m.item,
@@ -151,7 +202,7 @@ export function CommandMenuModal({
       kind: 'website',
       id: `w-${m.item.id}`,
       title: m.item.name,
-      subtitle: `Website · ${m.item.domain} — ${m.item.summary}`,
+      subtitle: `Website · ${m.item.domain}`,
       score: m.score,
       hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
       item: m.item,
@@ -171,6 +222,7 @@ export function CommandMenuModal({
       pattern: patternMatches,
       sound: soundMatches,
       style: styleMatches,
+      font: fontMatches,
       foundation: foundationMatches,
       prompt: promptMatches,
       website: websiteMatches,
@@ -180,6 +232,7 @@ export function CommandMenuModal({
           patternMatches.length +
           soundMatches.length +
           styleMatches.length +
+          fontMatches.length +
           foundationMatches.length +
           promptMatches.length +
           websiteMatches.length +
@@ -187,13 +240,14 @@ export function CommandMenuModal({
         pattern: patternMatches.length,
         sound: soundMatches.length,
         style: styleMatches.length,
+        font: fontMatches.length,
         foundation: foundationMatches.length,
         prompt: promptMatches.length,
         website: websiteMatches.length,
         ecosystem: ecoMatches.length,
       } as Record<ResultKind, number>,
     };
-  }, [items, sounds, styleKits, foundations, prompts, websites, ecosystem, query]);
+  }, [items, sounds, styleKits, fonts, foundations, prompts, websites, ecosystem, query]);
 
   const results = useMemo<UnifiedResult[]>(() => {
     const q = query.trim();
@@ -202,16 +256,18 @@ export function CommandMenuModal({
     }
     if (!q) {
       return [
-        ...ranked.pattern.slice(0, 4),
+        ...ranked.pattern.slice(0, 3),
         ...ranked.sound.slice(0, 2),
         ...ranked.style.slice(0, 2),
+        ...ranked.font.slice(0, 2),
         ...ranked.foundation.slice(0, 2),
-        ...ranked.prompt.slice(0, 2),
+        ...ranked.prompt.slice(0, 1),
       ];
     }
     return [
       ...ranked.sound,
       ...ranked.style,
+      ...ranked.font,
       ...ranked.foundation,
       ...ranked.pattern,
       ...ranked.website,
@@ -219,21 +275,23 @@ export function CommandMenuModal({
       ...ranked.ecosystem,
     ]
       .sort((a, b) => b.score - a.score)
-      .slice(0, 24);
+      .slice(0, 28);
   }, [ranked, kindFilter, query]);
 
   useEffect(() => {
     if (!open) return;
     prevFocusRef.current = document.activeElement as HTMLElement | null;
-    setQuery('');
-    setKindFilter('all');
-    setActiveIndex(0);
-    window.setTimeout(() => inputRef.current?.focus(), 0);
+    // Preserve last query and auto-select so typing starts fresh while arrows browse previous results
+    window.setTimeout(() => {
+      inputRef.current?.focus();
+      inputRef.current?.select();
+    }, 0);
   }, [open]);
 
   if (!open) return null;
 
   const clamped = Math.min(activeIndex, Math.max(0, results.length - 1));
+  const activeResult = results[clamped] ?? null;
   const hasQuery = query.trim().length > 0;
 
   const dismiss = () => {
@@ -247,9 +305,10 @@ export function CommandMenuModal({
 
   const choose = (r: UnifiedResult) => {
     prevFocusRef.current = null;
-    if (r.kind === 'pattern') onSelectPattern(r.item);
+    if (r.kind === 'pattern') onJumpToPattern(r.item);
     else if (r.kind === 'sound') onSelectSound(r.item);
     else if (r.kind === 'style') onSelectStyle(r.item);
+    else if (r.kind === 'font') onSelectFont(r.item);
     else if (r.kind === 'foundation') onSelectFoundation(r.item);
     else if (r.kind === 'prompt') onSelectPrompt(r.item);
     else if (r.kind === 'website') onSelectWebsite(r.item);
@@ -257,9 +316,216 @@ export function CommandMenuModal({
     onClose();
   };
 
+  const copyText = async (id: string, text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    setCopiedId(id);
+    window.setTimeout(() => setCopiedId((curr) => (curr === id ? null : curr)), 1400);
+  };
+
+  const renderPreview = (res: UnifiedResult) => {
+    if (res.kind === 'pattern') {
+      const Demo = DEMO_REGISTRY[res.item.id];
+      const inBrand = brandBag.patternIds.includes(res.item.id);
+      return (
+        <div className="flex flex-col h-full gap-3.5">
+          <div className="h-44 rounded-2xl specimen-stage flex items-center justify-center overflow-hidden p-3">
+            {Demo ? <Demo /> : <span className="text-xs text-[var(--ink-subtle)]">Preview</span>}
+          </div>
+          <div className="space-y-1">
+            <div className="text-[15px] font-semibold text-[var(--ink)]">{res.item.title}</div>
+            <div className="text-[11px] font-mono text-[var(--ink-subtle)]">{res.item.timingSpec}</div>
+            <p className="text-[12.5px] leading-[1.5] text-[var(--ink-muted)]">{res.item.summary}</p>
+          </div>
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+              Jump to card <ArrowRight className="w-3 h-3" />
+            </button>
+            <button type="button" onClick={() => copyText(res.id, res.item.prompt)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
+              {copiedId === res.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              {copiedId === res.id ? 'Copied' : 'Copy prompt'}
+            </button>
+            <button type="button" onClick={() => onToggleBrandPattern(res.item.id)} className={`h-8 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer ${inBrand ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]'}`}>
+              {inBrand ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+              {inBrand ? 'In brand' : 'Brand'}
+            </button>
+            <button type="button" onClick={() => { onInspectPattern(res.item); onClose(); }} className="h-8 px-2.5 rounded-full hover:bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
+              <Code2 className="w-3 h-3" /> Code
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (res.kind === 'sound') {
+      const inBrand = brandBag.soundIds.includes(res.item.id);
+      return (
+        <div className="flex flex-col h-full gap-3.5">
+          <div className="h-36 rounded-2xl specimen-stage flex flex-col items-center justify-center gap-3 p-4">
+            <span className="font-mono text-[11px] text-[var(--ink-subtle)]">{res.item.frequencySpec}</span>
+            <button
+              type="button"
+              onClick={() => playUiSound(res.item.preset, { volume: 0.55 })}
+              className="h-10 px-5 rounded-full bg-[var(--ink)] text-[var(--bg)] text-[12.5px] font-semibold inline-flex items-center gap-2 hover:opacity-90 active:scale-95 transition cursor-pointer"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" /> Audition sound
+            </button>
+          </div>
+          <div className="space-y-1">
+            <div className="text-[15px] font-semibold text-[var(--ink)]">{res.item.title}</div>
+            <p className="text-[12.5px] text-[var(--ink-muted)] leading-[1.5]">{res.item.summary}</p>
+            <p className="text-[11px] text-[var(--ink-subtle)]">Haptics: {res.item.hapticPairing}</p>
+          </div>
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+              Jump to card <ArrowRight className="w-3 h-3" />
+            </button>
+            <button type="button" onClick={() => copyText(res.id, res.item.prompt)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
+              {copiedId === res.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              {copiedId === res.id ? 'Copied' : 'Copy prompt'}
+            </button>
+            <button type="button" onClick={() => onToggleBrandSound(res.item.id)} className={`h-8 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer ${inBrand ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'}`}>
+              {inBrand ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+              {inBrand ? 'In brand' : 'Brand'}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (res.kind === 'style') {
+      const p = res.item.light;
+      const inBrand = brandBag.styleKitId === res.item.id;
+      return (
+        <div className="flex flex-col h-full gap-3.5">
+          <div className="rounded-2xl p-4 space-y-2" style={{ backgroundColor: p.bg, color: p.ink, boxShadow: `inset 0 0 0 1px ${p.border}`, fontFamily: res.item.bodyFontCss }}>
+            <div className="text-[11px] font-mono opacity-75">{res.item.name}</div>
+            <div className="text-[20px] font-semibold leading-tight" style={{ fontFamily: res.item.displayFontCss }}>{res.item.vibe}</div>
+            <div className="flex items-center gap-1.5 pt-1">
+              {[p.bg, p.surface, p.accent, p.ink].map((hex, i) => (
+                <span key={`${hex}-${i}`} className="w-5 h-5 rounded-full shadow-[inset_0_0_0_1px_rgba(128,128,128,0.4)]" style={{ backgroundColor: hex }} />
+              ))}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <p className="text-[12.5px] text-[var(--ink-muted)] leading-[1.5]">{res.item.summary}</p>
+            <p className="text-[11px] text-[var(--ink-subtle)]">{res.item.fontPair} · {res.item.radiusSpec}</p>
+          </div>
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+              Jump to kit <ArrowRight className="w-3 h-3" />
+            </button>
+            <button type="button" onClick={() => copyText(res.id, res.item.designMdPrompt)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
+              {copiedId === res.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              {copiedId === res.id ? 'Copied' : 'DESIGN.md'}
+            </button>
+            <button type="button" onClick={() => onSelectBrandStyle(res.item.id)} className={`h-8 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer ${inBrand ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'}`}>
+              {inBrand ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+              {inBrand ? 'In brand' : 'Brand'}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (res.kind === 'font') {
+      const inBrand = brandBag.fontPairingId === res.item.id;
+      return (
+        <div className="flex flex-col h-full gap-3.5">
+          <div className="rounded-2xl bg-[var(--surface-subtle)] p-4 space-y-2">
+            <div className="text-[24px] font-semibold leading-tight tracking-[-0.025em] text-[var(--ink)]" style={{ fontFamily: res.item.displayCss }}>
+              Aa — Calm craft.
+            </div>
+            <div className="text-[12px] text-[var(--ink-muted)]" style={{ fontFamily: res.item.bodyCss }}>
+              {res.item.displayFont} + {res.item.bodyFont}
+            </div>
+          </div>
+          <div className="space-y-1">
+            <p className="text-[12.5px] text-[var(--ink-muted)] leading-[1.5]">{res.item.summary}</p>
+            <div className="text-[11px] font-mono text-[var(--ink-subtle)]">{res.item.trackingSpec}</div>
+          </div>
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+              Jump to font <ArrowRight className="w-3 h-3" />
+            </button>
+            <button type="button" onClick={() => copyText(res.id, res.item.cssTokens)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
+              {copiedId === res.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              {copiedId === res.id ? 'Copied' : 'Copy CSS'}
+            </button>
+            <button type="button" onClick={() => onSelectBrandFont(res.item.id)} className={`h-8 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer ${inBrand ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'}`}>
+              {inBrand ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+              {inBrand ? 'In brand' : 'Brand'}
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    const copyBody =
+      res.kind === 'foundation'
+        ? res.item.agentRules
+        : res.kind === 'prompt'
+        ? res.item.prompt
+        : res.kind === 'website'
+        ? res.item.stylePrompt
+        : res.item.installOrRef;
+    const canBrand = res.kind === 'foundation' || res.kind === 'prompt' || res.kind === 'website';
+    const inBrand =
+      res.kind === 'foundation'
+        ? brandBag.foundationIds.includes(res.item.id)
+        : res.kind === 'prompt'
+        ? brandBag.promptIds.includes(res.item.id)
+        : res.kind === 'website'
+        ? brandBag.websiteIds.includes(res.item.id)
+        : false;
+    const toggleBrand = () => {
+      if (res.kind === 'foundation') onToggleBrandFoundation(res.item.id);
+      else if (res.kind === 'prompt') onToggleBrandPrompt(res.item.id);
+      else if (res.kind === 'website') onToggleBrandWebsite(res.item.id);
+    };
+
+    return (
+      <div className="flex flex-col h-full gap-3.5">
+        <div className="space-y-1">
+          <div className="text-[10.5px] font-mono uppercase text-[var(--ink-subtle)]">{res.kind}</div>
+          <div className="text-[16px] font-semibold text-[var(--ink)]">{res.title}</div>
+          <p className="text-[12.5px] text-[var(--ink-muted)] leading-[1.5]">
+            {'summary' in res.item ? res.item.summary : res.subtitle}
+          </p>
+        </div>
+        <pre className="flex-1 max-h-48 p-3 rounded-xl bg-[var(--surface-subtle)] font-mono text-[10.5px] leading-[1.5] text-[var(--ink-muted)] overflow-auto demo-scroll whitespace-pre-wrap">
+          {copyBody.slice(0, 600)}
+        </pre>
+        <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+          <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+            Jump to card <ArrowRight className="w-3 h-3" />
+          </button>
+          <button type="button" onClick={() => copyText(res.id, copyBody)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
+            {copiedId === res.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+            {copiedId === res.id ? 'Copied' : 'Copy'}
+          </button>
+          {canBrand && (
+            <button type="button" onClick={toggleBrand} className={`h-8 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer ${inBrand ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'}`}>
+              {inBrand ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
+              {inBrand ? 'In brand' : 'Brand'}
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4 bg-black/35 dark:bg-black/65 backdrop-blur-[2px] backdrop-enter"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[8vh] px-4 bg-black/35 dark:bg-black/65 backdrop-blur-[2px] backdrop-enter"
       onClick={dismiss}
       role="dialog"
       aria-modal="true"
@@ -267,8 +533,9 @@ export function CommandMenuModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-2xl rounded-2xl elevated-surface overflow-hidden modal-enter"
+        className="w-full max-w-4xl rounded-2xl elevated-surface overflow-hidden modal-enter"
       >
+        {/* Top search input */}
         <div className="flex items-center gap-3 px-4 h-12 border-b border-[var(--ring)]">
           <Search className="w-4 h-4 text-[var(--ink-subtle)] shrink-0" />
           <input
@@ -295,11 +562,25 @@ export function CommandMenuModal({
                 choose(results[clamped]);
               }
             }}
-            placeholder="Try “click sound”, “brand kit”, “dark glass”, or a typo…"
+            placeholder="Try “apple carousel”, “sf pro”, “brutalist”, “click sound”…"
             spellCheck={false}
             className="w-full bg-transparent text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
-          <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[10px] font-mono text-[var(--ink-subtle)]">
+          {hasQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setActiveIndex(0);
+                inputRef.current?.focus();
+              }}
+              aria-label="Clear search query"
+              className="w-6 h-6 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-subtle)] hover:text-[var(--ink)] cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+          <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[10px] font-mono text-[var(--ink-subtle)] shrink-0">
             Esc
           </kbd>
         </div>
@@ -336,9 +617,9 @@ export function CommandMenuModal({
           })}
         </div>
 
-        {/* Starter search chips when input is empty */}
+        {/* Starter chips when empty */}
         {!hasQuery && (
-          <div className="px-3.5 py-2.5 border-b border-[var(--ring)] flex flex-wrap items-center gap-1.5 bg-[var(--surface-subtle)]/40">
+          <div className="px-3.5 py-2 border-b border-[var(--ring)] flex flex-wrap items-center gap-1.5 bg-[var(--surface-subtle)]/40">
             <span className="text-[10.5px] text-[var(--ink-subtle)] mr-1">Try:</span>
             {STARTER_SEARCH_CHIPS.map((chip) => (
               <button
@@ -358,60 +639,72 @@ export function CommandMenuModal({
           </div>
         )}
 
-        <div className="max-h-80 overflow-y-auto overscroll-contain demo-scroll p-2">
-          {results.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[var(--ink-muted)] space-y-2">
-              <p>No matches for &ldquo;{query}&rdquo;.</p>
-              {kindFilter !== 'all' && (
-                <button
-                  type="button"
-                  onClick={() => setKindFilter('all')}
-                  className="text-[var(--accent-text)] font-medium hover:underline cursor-pointer"
-                >
-                  Search all sections instead
-                </button>
-              )}
-            </div>
-          ) : (
-            results.map((res, i) => {
-              const isSelected = i === clamped;
-              return (
-                <button
-                  key={res.id}
-                  type="button"
-                  onPointerEnter={() => setActiveIndex(i)}
-                  onClick={() => choose(res)}
-                  className={`w-full px-3 py-2 rounded-xl flex items-center justify-between gap-3 text-left transition-colors cursor-pointer ${
-                    isSelected ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-subtle)]'
-                  }`}
-                >
-                  <div className="min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className={`text-sm font-medium truncate ${isSelected ? 'text-[var(--accent-text)]' : 'text-[var(--ink)]'}`}>
-                        {res.title}
-                      </span>
-                      <span className="font-mono text-[10px] uppercase tracking-wide text-[var(--ink-subtle)] shrink-0">
-                        {res.kind}
-                      </span>
-                      {res.hint && (
-                        <span className="px-1.5 py-0.5 rounded bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[9.5px] font-medium text-[var(--ink-subtle)] shrink-0">
-                          {res.hint}
+        {/* Spotlight 2-pane split body */}
+        <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
+          <div className="max-h-[410px] overflow-y-auto overscroll-contain demo-scroll p-2">
+            {results.length === 0 ? (
+              <div className="py-12 text-center text-xs text-[var(--ink-muted)] space-y-2">
+                <p>No matches for &ldquo;{query}&rdquo;.</p>
+                {kindFilter !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setKindFilter('all')}
+                    className="text-[var(--accent-text)] font-medium hover:underline cursor-pointer"
+                  >
+                    Search all sections instead
+                  </button>
+                )}
+              </div>
+            ) : (
+              results.map((res, i) => {
+                const isSelected = i === clamped;
+                return (
+                  <button
+                    key={res.id}
+                    type="button"
+                    onPointerEnter={() => setActiveIndex(i)}
+                    onClick={() => choose(res)}
+                    className={`w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
+                      isSelected ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-subtle)]'
+                    }`}
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <span className={`text-[13.5px] font-medium truncate ${isSelected ? 'text-[var(--accent-text)]' : 'text-[var(--ink)]'}`}>
+                          {res.title}
                         </span>
-                      )}
+                        <span className="font-mono text-[9.5px] uppercase tracking-wide text-[var(--ink-subtle)] shrink-0">
+                          {res.kind}
+                        </span>
+                        {res.hint && (
+                          <span className="hidden sm:inline px-1.5 py-0.5 rounded bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[9px] font-medium text-[var(--ink-subtle)] shrink-0">
+                            {res.hint}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11.5px] text-[var(--ink-muted)] truncate">{res.subtitle}</div>
                     </div>
-                    <div className="text-xs text-[var(--ink-muted)] truncate">{res.subtitle}</div>
-                  </div>
-                  {isSelected && <CornerDownLeft className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />}
-                </button>
-              );
-            })
-          )}
+                    {isSelected && <CornerDownLeft className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />}
+                  </button>
+                );
+              })
+            )}
+          </div>
+
+          {/* Right Live Preview Pane (Desktop) */}
+          <div className="hidden md:flex flex-col border-l border-[var(--ring)] p-4 min-h-[380px] bg-[var(--bg)]/50">
+            {activeResult ? (
+              renderPreview(activeResult)
+            ) : (
+              <div className="m-auto text-xs text-[var(--ink-subtle)]">Select a result to preview</div>
+            )}
+          </div>
         </div>
 
         <div className="px-4 py-2 border-t border-[var(--ring)] flex items-center justify-between text-[11px] text-[var(--ink-subtle)]">
-          <span>↑ ↓ navigate · Enter open · Esc close</span>
+          <span>↑ ↓ preview · Enter jump to card · Esc close</span>
           <span className="tabular-nums hidden sm:inline">
-            {items.length} patterns · {sounds.length} sounds · {styleKits.length} kits · {foundations.length} guides · {prompts.length} prompts
+            {items.length} patterns · {sounds.length} sounds · {styleKits.length} kits · {fonts.length} fonts
           </span>
         </div>
       </div>

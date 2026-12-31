@@ -8,6 +8,7 @@ import {
   Moon,
   Palette,
   Search,
+  ShoppingBag,
   Sun,
   Terminal,
   Volume2,
@@ -22,10 +23,12 @@ import { ECOSYSTEM_RESOURCES } from './data/ecosystem';
 import { WEBSITES_LIBRARY } from './data/websites';
 import { SOUND_LIBRARY } from './data/sounds';
 import { LAYOUT_BLUEPRINTS, STYLE_KITS } from './data/styles';
-import type { CatalogItem, CategoryId, Platform, UseCaseId } from './types/catalog';
+import { FONT_PAIRINGS } from './data/fonts';
+import type { BrandBagState, CatalogItem, CategoryId, CustomAccentSelection, Platform, UseCaseId } from './types/catalog';
 import { PatternCard } from './components/PatternCard';
 import { DetailDrawer } from './components/DetailDrawer';
 import { CommandMenuModal } from './components/CommandMenuModal';
+import { BrandCheckoutDrawer } from './components/BrandCheckoutDrawer';
 import { SoundView } from './components/SoundView';
 import { StylesView, type StylesSubView } from './components/StylesView';
 import { FoundationsView } from './components/FoundationsView';
@@ -34,6 +37,12 @@ import { ExploreView, type ExploreSubTab } from './components/ExploreView';
 import { PromptPackBar } from './components/PromptPackBar';
 import { UnslopBanner } from './components/UnslopBanner';
 import { useHeroScrollSnap } from './hooks/useHeroScrollSnap';
+import {
+  EMPTY_BRAND_BAG,
+  computeBrandTintVars,
+  countBrandBagItems,
+  type ResolvedBrandBag,
+} from './utils/brandExport';
 import {
   PATTERN_QUICK_TOPICS,
   matchesQuickTopic,
@@ -47,7 +56,27 @@ type SortMode = 'default' | 'az';
 
 const SECTION_ORDER: Section[] = ['patterns', 'sound', 'styles', 'guidelines', 'prompts', 'explore'];
 const VALID_SECTIONS = new Set<Section>(SECTION_ORDER);
-const VALID_STYLES_SUBS = new Set<StylesSubView>(['kits', 'colors', 'blueprints', 'motion']);
+const VALID_STYLES_SUBS = new Set<StylesSubView>(['kits', 'fonts', 'colors', 'blueprints', 'motion']);
+const BRAND_BAG_STORAGE_KEY = 'agent-ui-brand-bag-v1';
+
+function loadInitialBrandBag(): BrandBagState {
+  try {
+    const raw = window.localStorage.getItem(BRAND_BAG_STORAGE_KEY);
+    if (!raw) return EMPTY_BRAND_BAG;
+    const parsed = JSON.parse(raw) as Partial<BrandBagState>;
+    return {
+      ...EMPTY_BRAND_BAG,
+      ...parsed,
+      patternIds: Array.isArray(parsed.patternIds) ? parsed.patternIds : [],
+      soundIds: Array.isArray(parsed.soundIds) ? parsed.soundIds : [],
+      foundationIds: Array.isArray(parsed.foundationIds) ? parsed.foundationIds : [],
+      websiteIds: Array.isArray(parsed.websiteIds) ? parsed.websiteIds : [],
+      promptIds: Array.isArray(parsed.promptIds) ? parsed.promptIds : [],
+    };
+  } catch {
+    return EMPTY_BRAND_BAG;
+  }
+}
 const VALID_CATS = new Set<CategoryId>(CATEGORIES.map((c) => c.id));
 const VALID_USE_CASES = new Set<UseCaseId>(USE_CASES.map((u) => u.id));
 const VALID_PLATFORMS = new Set<Platform>(PLATFORMS.map((p) => p.id));
@@ -140,16 +169,19 @@ export function App() {
   const [startAtWorkspace] = useState(() => hasInitialDeepLink());
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [selected, setSelected] = useState<CatalogItem | null>(null);
+  const [focusedPatternId, setFocusedPatternId] = useState<string | null>(null);
   const [focusedSoundId, setFocusedSoundId] = useState<string | null>(null);
   const [focusedStyleId, setFocusedStyleId] = useState<string | null>(null);
+  const [focusedFontId, setFocusedFontId] = useState<string | null>(null);
   const [focusedFoundationId, setFocusedFoundationId] = useState<string | null>(null);
   const [focusedPromptId, setFocusedPromptId] = useState<string | null>(null);
   const [focusedWebsiteId, setFocusedWebsiteId] = useState<string | null>(null);
   const [focusedEcosystemId, setFocusedEcosystemId] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
 
   const { heroPull, upPull, inWorkspace, scrollToWorkspace, scrollToHero } = useHeroScrollSnap({
-    disabled: cmdOpen || selected !== null,
+    disabled: cmdOpen || checkoutOpen || selected !== null,
     startAtWorkspace,
     headerHeight: 0,
   });
@@ -169,37 +201,104 @@ export function App() {
   const platformBtnRefs = useRef<Partial<Record<'all' | Platform, HTMLButtonElement | null>>>({});
   const [platformPill, setPlatformPill] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
 
-  // Prompt Pack builder state
-  const [packPatternIds, setPackPatternIds] = useState<Set<string>>(new Set());
-  const [packFoundationIds, setPackFoundationIds] = useState<Set<string>>(new Set());
-  const [packPromptIds, setPackPromptIds] = useState<Set<string>>(new Set());
+  // Unified Brand Bag builder state (persisted to localStorage)
+  const [brandBag, setBrandBag] = useState<BrandBagState>(loadInitialBrandBag);
 
-  const toggleFoundationPack = (id: string) => {
-    setPackFoundationIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(BRAND_BAG_STORAGE_KEY, JSON.stringify(brandBag));
+    } catch {
+      // ignore storage errors
+    }
+  }, [brandBag]);
+
+  const toggleBrandMulti = (
+    key: 'patternIds' | 'soundIds' | 'foundationIds' | 'websiteIds' | 'promptIds',
+    id: string,
+  ) => {
+    setBrandBag((prev) => {
+      const list = prev[key];
+      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+      return { ...prev, [key]: next };
     });
   };
 
-  const togglePatternPack = (id: string) => {
-    setPackPatternIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const selectBrandSingle = (
+    key: 'styleKitId' | 'fontPairingId' | 'blueprintId',
+    id: string,
+  ) => {
+    setBrandBag((prev) => ({ ...prev, [key]: prev[key] === id ? null : id }));
   };
 
-  const togglePromptPack = (id: string) => {
-    setPackPromptIds((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
+  const saveBrandAccent = (accent: CustomAccentSelection) => {
+    setBrandBag((prev) => ({ ...prev, customAccent: accent }));
   };
+
+  const clearBrandSlot = (slot: 'styleKitId' | 'fontPairingId' | 'customAccent' | 'blueprintId') => {
+    setBrandBag((prev) => ({ ...prev, [slot]: null }));
+  };
+
+  const applyBrandPreset = (preset: 'apple-native' | 'warm-editorial' | 'dark-devtool') => {
+    if (preset === 'apple-native') {
+      setBrandBag((prev) => ({
+        ...prev,
+        projectName: prev.projectName || 'Native Studio',
+        targetPlatform: 'ios',
+        colorMode: 'both',
+        styleKitId: 'apple-hig-clean',
+        fontPairingId: 'sf-pro-native',
+        customAccent: null,
+        blueprintId: 'mobile-bottom-dock',
+        patternIds: ['liquid-glass-control-layer', 'apple-carousel-progress-pill', 'sliding-segmented-control'],
+        soundIds: ['micro-click', 'soft-toggle-pop'],
+        foundationIds: ['apple-hig-liquid-glass'],
+        websiteIds: ['apple'],
+        promptIds: ['asd-ste100-plain-technical-english'],
+      }));
+    } else if (preset === 'warm-editorial') {
+      setBrandBag((prev) => ({
+        ...prev,
+        projectName: prev.projectName || 'Editorial Press',
+        targetPlatform: 'web',
+        colorMode: 'light',
+        styleKitId: 'stripe-editorial',
+        fontPairingId: 'newsreader-inter',
+        customAccent: null,
+        blueprintId: 'editorial-reader',
+        patternIds: ['scroll-text-highlight-reveal', 'balanced-headlines'],
+        soundIds: [],
+        foundationIds: ['typography-and-layout-math'],
+        websiteIds: ['stripe-press'],
+        promptIds: ['unslop-3-step-audit'],
+      }));
+    } else {
+      setBrandBag((prev) => ({
+        ...prev,
+        projectName: prev.projectName || 'Obsidian Console',
+        targetPlatform: 'desktop',
+        colorMode: 'dark',
+        styleKitId: 'linear-obsidian',
+        fontPairingId: 'inter-jetbrains',
+        customAccent: null,
+        blueprintId: 'split-pane-ide',
+        patternIds: ['command-menu', 'border-tracking-grid', 'vim-master-detail-list'],
+        soundIds: ['micro-click'],
+        foundationIds: ['oklch-dark-mode-contrast'],
+        websiteIds: ['linear'],
+        promptIds: ['root-bug-first-vs-100x-prove-it'],
+      }));
+    }
+  };
+
+  const packPatternSet = useMemo(() => new Set(brandBag.patternIds), [brandBag.patternIds]);
+  const packFoundationSet = useMemo(() => new Set(brandBag.foundationIds), [brandBag.foundationIds]);
+  const packPromptSet = useMemo(() => new Set(brandBag.promptIds), [brandBag.promptIds]);
+  const packSoundSet = useMemo(() => new Set(brandBag.soundIds), [brandBag.soundIds]);
+  const packWebsiteSet = useMemo(() => new Set(brandBag.websiteIds), [brandBag.websiteIds]);
+
+  const toggleFoundationPack = (id: string) => toggleBrandMulti('foundationIds', id);
+  const togglePatternPack = (id: string) => toggleBrandMulti('patternIds', id);
+  const togglePromptPack = (id: string) => toggleBrandMulti('promptIds', id);
 
   const toggleTheme = () => {
     const root = document.documentElement;
@@ -400,18 +499,24 @@ export function App() {
 
   const activeCategoryMeta = catTab !== 'all' ? CATEGORIES.find((c) => c.id === catTab) : null;
   const activeUseCaseMeta = useCase !== 'all' ? USE_CASES.find((u) => u.id === useCase) : null;
-  const selectedPackPatterns = useMemo(
-    () => CATALOG.filter((item) => packPatternIds.has(item.id)),
-    [packPatternIds],
-  );
-  const selectedPackFoundations = useMemo(
-    () => FOUNDATION_CHAPTERS.filter((f) => packFoundationIds.has(f.id)),
-    [packFoundationIds],
-  );
-  const selectedPackPrompts = useMemo(
-    () => PROMPT_LIBRARY.filter((p) => packPromptIds.has(p.id)),
-    [packPromptIds],
-  );
+  const resolvedBrandBag = useMemo<ResolvedBrandBag>(() => {
+    return {
+      state: brandBag,
+      styleKit: STYLE_KITS.find((s) => s.id === brandBag.styleKitId) ?? null,
+      fontPairing: FONT_PAIRINGS.find((f) => f.id === brandBag.fontPairingId) ?? null,
+      blueprint: LAYOUT_BLUEPRINTS.find((b) => b.id === brandBag.blueprintId) ?? null,
+      patterns: CATALOG.filter((p) => brandBag.patternIds.includes(p.id)),
+      sounds: SOUND_LIBRARY.filter((s) => brandBag.soundIds.includes(s.id)),
+      foundations: FOUNDATION_CHAPTERS.filter((f) => brandBag.foundationIds.includes(f.id)),
+      websites: WEBSITES_LIBRARY.filter((w) => brandBag.websiteIds.includes(w.id)),
+      prompts: PROMPT_LIBRARY.filter((pr) => brandBag.promptIds.includes(pr.id)),
+    };
+  }, [brandBag]);
+
+  const siteTintStyle = useMemo(() => {
+    if (!brandBag.previewTintOnSite) return undefined;
+    return computeBrandTintVars(resolvedBrandBag.styleKit, brandBag.customAccent, dark);
+  }, [brandBag.previewTintOnSite, brandBag.customAccent, resolvedBrandBag.styleKit, dark]);
 
   const resetAllFilters = () => {
     setCatTab('all');
@@ -436,7 +541,24 @@ export function App() {
     (platform !== 'all' ? 1 : 0) +
     (renderModeFilter !== 'all' ? 1 : 0) +
     (topicFilter !== 'all' ? 1 : 0);
-  const totalPack = packPatternIds.size + packFoundationIds.size + packPromptIds.size;
+  const totalPack = countBrandBagItems(brandBag);
+
+  const jumpToPatternCard = (item: CatalogItem) => {
+    resetAllFilters();
+    navigateSection('patterns', !inWorkspace);
+    setFocusedPatternId(null);
+    window.setTimeout(() => {
+      setFocusedPatternId(item.id);
+      const scrollEl = () => {
+        const el = document.getElementById(`pattern-${item.id}`);
+        if (!el) return;
+        window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 96), behavior: 'smooth' });
+      };
+      window.requestAnimationFrame(() => window.requestAnimationFrame(scrollEl));
+      window.setTimeout(scrollEl, 220);
+      window.setTimeout(() => setFocusedPatternId((curr) => (curr === item.id ? null : curr)), 1600);
+    }, 0);
+  };
 
   const streamHeading = activeCategoryMeta && activeUseCaseMeta
     ? `${activeCategoryMeta.title} · ${activeUseCaseMeta.label}`
@@ -474,7 +596,10 @@ export function App() {
     setTabMotion((m) => ({ dir, seq: m.seq + 1 }));
     setSection(id);
     if (id !== 'sound') setFocusedSoundId(null);
-    if (id !== 'styles') setFocusedStyleId(null);
+    if (id !== 'styles') {
+      setFocusedStyleId(null);
+      setFocusedFontId(null);
+    }
     if (id !== 'guidelines') setFocusedFoundationId(null);
     if (id !== 'prompts') setFocusedPromptId(null);
     if (id !== 'explore') {
@@ -531,7 +656,9 @@ export function App() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div data-section={section} style={siteTintStyle} className="relative min-h-screen flex flex-col">
+      {/* Option B: Subtle per-studio radial ambient wash */}
+      <div aria-hidden="true" className="studio-ambient-wash" />
       {/* Subtle 2px top scroll progress hairline */}
       <div aria-hidden="true" className="pointer-events-none fixed top-0 inset-x-0 z-40 h-[2px] overflow-hidden">
         <div
@@ -645,6 +772,20 @@ export function App() {
         <div className="flex items-center gap-1 pl-1.5 ml-0.5 border-l border-[var(--ring)]">
           <button
             type="button"
+            onClick={() => setCheckoutOpen(true)}
+            aria-label="Open Brand Checkout"
+            title="Brand Checkout"
+            className="relative w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition cursor-pointer"
+          >
+            <ShoppingBag className="w-3.5 h-3.5" />
+            {totalPack > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[var(--accent)] text-white text-[9px] font-bold leading-none flex items-center justify-center tabular-nums">
+                {totalPack}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
             onClick={() => setCmdOpen(true)}
             aria-label="Search library"
             title="Search (⌘K)"
@@ -725,7 +866,7 @@ export function App() {
         </button>
       </div>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
         {/* Full-Viewport 6-Card Studio Hero */}
         <section
           id="home-banner"
@@ -766,7 +907,7 @@ export function App() {
                 }`}
               >
                 <div className="h-9 sm:h-11 flex items-center justify-between gap-3" aria-hidden="true">
-                  <div className="w-10 sm:w-11 h-5 sm:h-6 rounded-full bg-[var(--accent)] p-[2px] flex items-center shadow-inner shrink-0">
+                  <div className="w-10 sm:w-11 h-5 sm:h-6 rounded-full bg-[#0071E3] p-[2px] flex items-center shadow-inner shrink-0">
                     <span className="w-4 sm:w-5 h-4 sm:h-5 rounded-full bg-white shadow-sm translate-x-[18px] group-hover:translate-x-[20px] transition-transform duration-200 ease-out" />
                   </div>
                   <div className="hidden sm:block flex-1 space-y-1.5 max-w-[104px]">
@@ -774,7 +915,7 @@ export function App() {
                       <div className="h-full w-3/4 rounded-full bg-[var(--ink)]/65 group-hover:w-full transition-[width] duration-300 ease-out" />
                     </div>
                     <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
-                      <div className="h-full w-1/2 rounded-full bg-[var(--accent)]/75 group-hover:w-4/5 transition-[width] duration-300 ease-out" />
+                      <div className="h-full w-1/2 rounded-full bg-[#0071E3]/80 group-hover:w-4/5 transition-[width] duration-300 ease-out" />
                     </div>
                   </div>
                 </div>
@@ -783,7 +924,7 @@ export function App() {
                     <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
                       Patterns
                     </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#0060C2] dark:text-[#62B1FF] shrink-0">
                       {CATALOG.length}
                     </span>
                   </div>
@@ -809,7 +950,7 @@ export function App() {
                     {[40, 82, 56, 100, 62].map((h, i) => (
                       <span
                         key={i}
-                        className="w-[3px] rounded-full bg-[var(--accent)] group-hover:scale-y-125 transition-transform duration-200"
+                        className="w-[3px] rounded-full bg-[#C85A17] dark:bg-[#FF9248] group-hover:scale-y-125 transition-transform duration-200"
                         style={{ height: `${h}%`, transitionDelay: `${i * 25}ms` }}
                       />
                     ))}
@@ -823,7 +964,7 @@ export function App() {
                     <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
                       Sound
                     </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#B24C10] dark:text-[#FFA262] shrink-0">
                       {SOUND_LIBRARY.length}
                     </span>
                   </div>
@@ -846,7 +987,7 @@ export function App() {
               >
                 <div className="h-9 sm:h-11 flex items-center gap-2" aria-hidden="true">
                   <div className="flex items-center -space-x-1">
-                    {['#0071E3', '#1D1D1F', '#FF5500', '#F4F1EA'].map((hex, idx) => (
+                    {['#8F3F7A', '#FF2E93', '#FF5500', '#3F5E4D'].map((hex, idx) => (
                       <span
                         key={hex}
                         className="w-5 h-5 sm:w-6 sm:h-6 rounded-full shadow-[0_0_0_1.5px_var(--surface-subtle)] transition-transform duration-200 group-hover:translate-x-0.5"
@@ -855,7 +996,7 @@ export function App() {
                     ))}
                   </div>
                   <svg viewBox="0 0 36 18" className="hidden sm:block w-9 h-4 ml-1 overflow-visible">
-                    <path d="M1,16 C10,16 10,2 35,2" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" />
+                    <path d="M1,16 C10,16 10,2 35,2" fill="none" stroke="#8F3F7A" strokeWidth="2.2" strokeLinecap="round" />
                   </svg>
                 </div>
                 <div className="space-y-0.5">
@@ -863,12 +1004,12 @@ export function App() {
                     <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
                       Styles
                     </span>
-                    <span className="text-[11px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                    <span className="text-[11px] sm:text-[12px] font-semibold tabular-nums text-[#7E346B] dark:text-[#E193CF] shrink-0">
                       {STYLE_KITS.length} Kits
                     </span>
                   </div>
                   <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    Brands, OKLCH, layouts &amp; lab
+                    Brands, {FONT_PAIRINGS.length} fonts &amp; OKLCH
                   </p>
                 </div>
               </button>
@@ -897,7 +1038,7 @@ export function App() {
                     <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
                       Guidelines
                     </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#0B6B5C] dark:text-[#4DD8C2] shrink-0">
                       {FOUNDATION_CHAPTERS.length}
                     </span>
                   </div>
@@ -920,7 +1061,7 @@ export function App() {
               >
                 <div className="h-9 sm:h-11 flex items-center" aria-hidden="true">
                   <div className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[9px] sm:rounded-[10px] bg-[#1d1d1f] text-[#f5f5f7] font-mono text-[9.5px] sm:text-[10.5px] flex items-center gap-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-                    <span className="text-[#2997ff]">›</span>
+                    <span className="text-[#43D16A]">›</span>
                     <span className="truncate">STE100 · Root Bug First</span>
                   </div>
                 </div>
@@ -929,7 +1070,7 @@ export function App() {
                     <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
                       Prompts
                     </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#196B2E] dark:text-[#56D779] shrink-0">
                       {PROMPT_LIBRARY.length}
                     </span>
                   </div>
@@ -969,7 +1110,7 @@ export function App() {
                     <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
                       Explore
                     </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#384EC0] dark:text-[#92A4FF] shrink-0">
                       {WEBSITES_LIBRARY.length + ECOSYSTEM_RESOURCES.length}
                     </span>
                   </div>
@@ -1031,23 +1172,38 @@ export function App() {
             }
           >
           {section === 'sound' && (
-            <SoundView sounds={SOUND_LIBRARY} focusedSoundId={focusedSoundId} />
+            <SoundView
+              sounds={SOUND_LIBRARY}
+              focusedSoundId={focusedSoundId}
+              selectedSoundIds={packSoundSet}
+              onToggleBrandSound={(id) => toggleBrandMulti('soundIds', id)}
+            />
           )}
 
           {section === 'styles' && (
             <StylesView
               styleKits={STYLE_KITS}
+              fontPairings={FONT_PAIRINGS}
               blueprints={LAYOUT_BLUEPRINTS}
               initialSubView={stylesSub}
               onSubViewChange={setStylesSub}
               focusedStyleId={focusedStyleId}
+              focusedFontId={focusedFontId}
+              selectedStyleKitId={brandBag.styleKitId}
+              selectedFontId={brandBag.fontPairingId}
+              selectedBlueprintId={brandBag.blueprintId}
+              savedAccent={brandBag.customAccent}
+              onSelectStyleKit={(id) => selectBrandSingle('styleKitId', id)}
+              onSelectFont={(id) => selectBrandSingle('fontPairingId', id)}
+              onSelectBlueprint={(id) => selectBrandSingle('blueprintId', id)}
+              onSaveAccent={saveBrandAccent}
             />
           )}
 
           {section === 'guidelines' && (
             <FoundationsView
               chapters={FOUNDATION_CHAPTERS}
-              selectedFoundationIds={packFoundationIds}
+              selectedFoundationIds={packFoundationSet}
               onTogglePack={toggleFoundationPack}
               focusedFoundationId={focusedFoundationId}
             />
@@ -1056,7 +1212,7 @@ export function App() {
           {section === 'prompts' && (
             <PromptLibraryView
               prompts={PROMPT_LIBRARY}
-              selectedPromptIds={packPromptIds}
+              selectedPromptIds={packPromptSet}
               onTogglePack={togglePromptPack}
               focusedPromptId={focusedPromptId}
             />
@@ -1070,6 +1226,8 @@ export function App() {
               onSubTabChange={setExploreSub}
               focusedWebsiteId={focusedWebsiteId}
               focusedEcosystemId={focusedEcosystemId}
+              selectedWebsiteIds={packWebsiteSet}
+              onToggleBrandWebsite={(id) => toggleBrandMulti('websiteIds', id)}
               onOpenPattern={(id) => {
                 const match = CATALOG.find((item) => item.id === id);
                 if (match) setSelected(match);
@@ -1538,10 +1696,11 @@ export function App() {
                       <PatternCard
                         key={item.id}
                         item={item}
-                        inPack={packPatternIds.has(item.id)}
+                        inPack={packPatternSet.has(item.id)}
                         onTogglePack={togglePatternPack}
                         onOpenDetail={setSelected}
                         matchHint={matchHintById[item.id] ?? null}
+                        highlighted={focusedPatternId === item.id}
                       />
                     ))}
                   </div>
@@ -1596,23 +1755,36 @@ export function App() {
       )}
 
       <PromptPackBar
-        selectedPatterns={selectedPackPatterns}
-        selectedFoundations={selectedPackFoundations}
-        selectedPrompts={selectedPackPrompts}
-        onRemovePattern={togglePatternPack}
-        onRemoveFoundation={toggleFoundationPack}
-        onRemovePrompt={togglePromptPack}
+        resolved={resolvedBrandBag}
+        onOpenCheckout={() => setCheckoutOpen(true)}
         aboveMobileDock={inWorkspace}
-        onClearAll={() => {
-          setPackPatternIds(new Set());
-          setPackFoundationIds(new Set());
-          setPackPromptIds(new Set());
+      />
+
+      <BrandCheckoutDrawer
+        open={checkoutOpen}
+        resolved={resolvedBrandBag}
+        onClose={() => setCheckoutOpen(false)}
+        onUpdateMeta={(patch) => setBrandBag((prev) => ({ ...prev, ...patch }))}
+        onClearSlot={clearBrandSlot}
+        onRemoveItem={toggleBrandMulti}
+        onClearAll={() => setBrandBag(EMPTY_BRAND_BAG)}
+        onApplyPreset={applyBrandPreset}
+        onJumpToTab={(tab) => {
+          if (tab === 'fonts' || tab === 'colors' || tab === 'blueprints') {
+            setStylesSub(tab);
+            navigateSection('styles', !inWorkspace);
+          } else if (tab === 'styles') {
+            setStylesSub('kits');
+            navigateSection('styles', !inWorkspace);
+          } else {
+            navigateSection(tab, !inWorkspace);
+          }
         }}
       />
 
       <DetailDrawer
         item={selected}
-        inPack={selected ? packPatternIds.has(selected.id) : false}
+        inPack={selected ? packPatternSet.has(selected.id) : false}
         onTogglePack={togglePatternPack}
         onClose={() => setSelected(null)}
       />
@@ -1622,12 +1794,15 @@ export function App() {
         items={CATALOG}
         sounds={SOUND_LIBRARY}
         styleKits={STYLE_KITS}
+        fonts={FONT_PAIRINGS}
         foundations={FOUNDATION_CHAPTERS}
         prompts={PROMPT_LIBRARY}
         websites={WEBSITES_LIBRARY}
         ecosystem={ECOSYSTEM_RESOURCES}
+        brandBag={brandBag}
         onClose={() => setCmdOpen(false)}
-        onSelectPattern={(item) => setSelected(item)}
+        onJumpToPattern={jumpToPatternCard}
+        onInspectPattern={(item) => setSelected(item)}
         onSelectSound={(s) => {
           navigateSection('sound', !inWorkspace);
           setFocusedSoundId(null);
@@ -1638,6 +1813,12 @@ export function App() {
           navigateSection('styles', !inWorkspace);
           setFocusedStyleId(null);
           window.setTimeout(() => setFocusedStyleId(kit.id), 0);
+        }}
+        onSelectFont={(font) => {
+          setStylesSub('fonts');
+          navigateSection('styles', !inWorkspace);
+          setFocusedFontId(null);
+          window.setTimeout(() => setFocusedFontId(font.id), 0);
         }}
         onSelectFoundation={(f) => {
           navigateSection('guidelines', !inWorkspace);
@@ -1661,6 +1842,13 @@ export function App() {
           setFocusedEcosystemId(null);
           window.setTimeout(() => setFocusedEcosystemId(e.id), 0);
         }}
+        onToggleBrandPattern={(id) => toggleBrandMulti('patternIds', id)}
+        onToggleBrandSound={(id) => toggleBrandMulti('soundIds', id)}
+        onSelectBrandStyle={(id) => selectBrandSingle('styleKitId', id)}
+        onSelectBrandFont={(id) => selectBrandSingle('fontPairingId', id)}
+        onToggleBrandFoundation={(id) => toggleBrandMulti('foundationIds', id)}
+        onToggleBrandPrompt={(id) => toggleBrandMulti('promptIds', id)}
+        onToggleBrandWebsite={(id) => toggleBrandMulti('websiteIds', id)}
       />
     </div>
   );

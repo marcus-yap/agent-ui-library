@@ -27,6 +27,11 @@ export const STYLE_KITS: StyleKit[] = [
     fontPair: 'SF Pro Display / SF Pro Text + SF Mono',
     radiusSpec: '8px controls · 16–18px cards · 9999px pills',
     motionSpec: '220ms cubic-bezier(0.22, 1, 0.36, 1)',
+    defaultDark: undefined,
+    previewKind: 'apple-hig',
+    displayFontCss: '-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
+    bodyFontCss: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+    radiusPx: 16,
     light: { bg: '#FFFFFF', surface: '#F5F5F7', accent: '#0071E3', ink: '#1D1D1F', muted: '#6E6E73', border: 'rgba(0,0,0,0.08)' },
     dark: { bg: '#161617', surface: '#1D1D1F', accent: '#2997FF', ink: '#F5F5F7', muted: '#A1A1A6', border: 'rgba(255,255,255,0.1)' },
     designMdPrompt: `Adopt an Apple HIG Clean aesthetic:
@@ -47,6 +52,10 @@ export const STYLE_KITS: StyleKit[] = [
     radiusSpec: '6px controls · 10px panels · 1px hairlines',
     motionSpec: '140ms ease-out · 0ms on row selection',
     defaultDark: true,
+    previewKind: 'linear-dark',
+    displayFontCss: '"Inter", system-ui, sans-serif',
+    bodyFontCss: '"Inter", system-ui, sans-serif',
+    radiusPx: 10,
     light: { bg: '#0B0C0E', surface: '#141518', accent: '#5E6AD2', ink: '#F7F8F8', muted: '#94969E', border: 'rgba(255,255,255,0.09)' },
     designMdPrompt: `Adopt a Linear Obsidian developer-tool aesthetic:
 - Colors: Step surface luminance upward (#0B0C0E canvas -> #141518 panel -> #1E1F24 hover). Soft #F7F8F8 primary ink, #94969E metadata, single #5E6AD2 accent.
@@ -64,6 +73,10 @@ export const STYLE_KITS: StyleKit[] = [
     fontPair: 'Inter / Helvetica Neue + IBM Plex Mono (specs)',
     radiusSpec: '2px tags · 6px controls · 0 shadows',
     motionSpec: '120ms mechanical ease-out',
+    previewKind: 'swiss-braun',
+    displayFontCss: '"Helvetica Neue", "Inter", sans-serif',
+    bodyFontCss: '"Inter", "Helvetica Neue", sans-serif',
+    radiusPx: 4,
     light: { bg: '#EBEBEB', surface: '#FFFFFF', accent: '#FF5500', ink: '#111111', muted: '#595959', border: 'rgba(0,0,0,0.14)' },
     designMdPrompt: `Adopt a Swiss / Braun Utilitarian aesthetic:
 - Colors: Matte #EBEBEB canvas, flat stark #FFFFFF frames, #111111 ink, #595959 muted copy, single #FF5500 safety-orange accent strictly for primary triggers/active states.
@@ -80,6 +93,10 @@ export const STYLE_KITS: StyleKit[] = [
     fontPair: 'Newsreader / Georgia + Inter',
     radiusSpec: '4px rules · 8px frames · hairline dividers',
     motionSpec: '260ms cubic-bezier(0.22, 1, 0.36, 1)',
+    previewKind: 'editorial-press',
+    displayFontCss: '"Newsreader", Georgia, serif',
+    bodyFontCss: '"Inter", system-ui, sans-serif',
+    radiusPx: 6,
     light: { bg: '#F4F1EA', surface: '#FAF8F4', accent: '#1E3A5F', ink: '#1D1C1A', muted: '#5E5B55', border: 'rgba(29,28,26,0.12)' },
     designMdPrompt: `Adopt a Stripe Editorial Press aesthetic:
 - Colors: Warm parchment #F4F1EA canvas, #FAF8F4 elevated paper, #1D1C1A charcoal ink, #5E5B55 secondary copy, single deep heritage navy #1E3A5F accent.
@@ -96,6 +113,10 @@ export const STYLE_KITS: StyleKit[] = [
     fontPair: 'Cormorant Garamond / Instrument Sans (clean weight)',
     radiusSpec: '10px buttons · 18px soft frames',
     motionSpec: '320ms gentle ease-out · zero bounce',
+    previewKind: 'japandi-stone',
+    displayFontCss: '"Cormorant Garamond", Georgia, serif',
+    bodyFontCss: '"Instrument Sans", "Inter", sans-serif',
+    radiusPx: 18,
     light: { bg: '#F7F5F0', surface: '#FFFFFF', accent: '#3F5E4D', ink: '#252422', muted: '#69655E', border: 'rgba(37,36,34,0.09)' },
     designMdPrompt: `Adopt a Japandi Warm Stone aesthetic:
 - Colors: Soft stone #F7F5F0 canvas, #FFFFFF quiet cards, #252422 ink, #69655E warm gray metadata, restrained forest-moss #3F5E4D accent.
@@ -112,6 +133,10 @@ export const STYLE_KITS: StyleKit[] = [
     fontPair: 'Inter + IBM Plex Mono (tabular ledgers)',
     radiusSpec: '0–4px corners · strict horizontal rules',
     motionSpec: '140ms crisp linear/ease-out',
+    previewKind: 'archival-manual',
+    displayFontCss: '"IBM Plex Mono", ui-monospace, monospace',
+    bodyFontCss: '"Inter", system-ui, sans-serif',
+    radiusPx: 2,
     light: { bg: '#F2F2EF', surface: '#FFFFFF', accent: '#D9381E', ink: '#121212', muted: '#525252', border: 'rgba(18,18,18,0.16)' },
     designMdPrompt: `Adopt an Archival Technical Manual aesthetic:
 - Colors: Pale drafting stone #F2F2EF, flat #FFFFFF ledger cells, #121212 ink, single vermilion #D9381E stamp accent.
@@ -128,6 +153,10 @@ export const STYLE_KITS: StyleKit[] = [
     fontPair: 'Geist / Inter + Geist Mono',
     radiusSpec: '6px controls · 12px cards · sharp hairlines',
     motionSpec: '160ms ease-out',
+    previewKind: 'arch-mono',
+    displayFontCss: '"Inter", system-ui, sans-serif',
+    bodyFontCss: '"Inter", system-ui, sans-serif',
+    radiusPx: 8,
     light: { bg: '#FFFFFF', surface: '#FAFAFA', accent: '#000000', ink: '#111111', muted: '#666666', border: 'rgba(0,0,0,0.09)' },
     dark: { bg: '#0A0A0A', surface: '#141414', accent: '#FFFFFF', ink: '#EDEDED', muted: '#888888', border: 'rgba(255,255,255,0.1)' },
     designMdPrompt: `Adopt an Architectural Monochrome aesthetic:
@@ -146,6 +175,10 @@ export const STYLE_KITS: StyleKit[] = [
     fontPair: 'Plus Jakarta Sans / SF Pro Rounded + Inter',
     radiusSpec: '14px cards · 9999px primary actions',
     motionSpec: '280ms spring / cubic-bezier(0.34, 1.4, 0.64, 1)',
+    previewKind: 'cobalt-consumer',
+    displayFontCss: '"Plus Jakarta Sans", "Inter", sans-serif',
+    bodyFontCss: '"Inter", system-ui, sans-serif',
+    radiusPx: 18,
     light: { bg: '#FAF9F6', surface: '#FFFFFF', accent: '#2E4BFF', ink: '#14151A', muted: '#60636F', border: 'rgba(20,21,26,0.08)' },
     designMdPrompt: `Adopt an Expressive Cobalt consumer-app aesthetic:
 - Colors: Clean off-white #FAF9F6 canvas, crisp #FFFFFF sheets, #14151A ink, bold cobalt #2E4BFF primary buttons.
@@ -163,6 +196,10 @@ export const STYLE_KITS: StyleKit[] = [
     radiusSpec: '12px cards · 9999px live badges',
     motionSpec: '180ms ease-out · instant data swaps',
     defaultDark: true,
+    previewKind: 'telemetry-night',
+    displayFontCss: '-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
+    bodyFontCss: '"SF Mono", ui-monospace, monospace',
+    radiusPx: 14,
     light: { bg: '#0A0B0E', surface: '#151821', accent: '#34C759', ink: '#F5F5F7', muted: '#989CA8', border: 'rgba(255,255,255,0.09)' },
     designMdPrompt: `Adopt a Telemetry Night real-time dashboard aesthetic:
 - Colors: Deep #0A0B0E canvas, #151821 elevated metric cards, #F5F5F7 high-contrast readouts, semantic #34C759 live/on-time green (amber for warnings, red for urgent).
@@ -179,12 +216,139 @@ export const STYLE_KITS: StyleKit[] = [
     fontPair: 'Inter + SF Mono (API snippets)',
     radiusSpec: '8px inputs · 12px proof cards',
     motionSpec: '200ms cubic-bezier(0.16, 1, 0.3, 1)',
+    previewKind: 'fintech-slate',
+    displayFontCss: '"Inter", system-ui, sans-serif',
+    bodyFontCss: '"Inter", system-ui, sans-serif',
+    radiusPx: 12,
     light: { bg: '#F6F9FC', surface: '#FFFFFF', accent: '#635BFF', ink: '#0A2540', muted: '#425466', border: 'rgba(10,37,64,0.09)' },
     designMdPrompt: `Adopt a Fintech Slate trust-focused SaaS aesthetic:
 - Colors: Soft cool-slate #F6F9FC canvas, pure #FFFFFF proof cards, authoritative deep navy #0A2540 ink, #425466 body copy, restrained #635BFF primary accent.
 - Components: Compact realistic UI/code specimens instead of abstract illustrations; tabular-nums across all prices and totals; blur-time form validation and locked button widths during async states.`,
     cssTokens: `:root { --bg:#f6f9fc; --surface:#ffffff; --ink:#0a2540; --muted:#425466; --accent:#635bff; --border:rgba(10,37,64,0.09); --radius:12px; }`,
     tags: ['fintech', 'stripe', 'slate', 'indigo', 'navy', 'trust'],
+  },
+  {
+    id: 'neo-brutalist-zine',
+    name: 'Neo-Brutalist Zine',
+    vibe: 'Loud · Hard-Shadow · Print',
+    summary: 'Sunlit newsprint canvas, thick 2px ink borders, solid 4px offset shadows, and unapologetic magenta/acid-yellow pop.',
+    fontPair: 'Space Grotesk + IBM Plex Mono',
+    radiusSpec: '2px sharp blocks · 2px ink borders · 4px offset shadow',
+    motionSpec: '110ms crisp snap (translate 2px, 2px on press)',
+    previewKind: 'brutalist',
+    displayFontCss: '"Space Grotesk", sans-serif',
+    bodyFontCss: '"IBM Plex Mono", ui-monospace, monospace',
+    radiusPx: 2,
+    light: { bg: '#F6F0D8', surface: '#FFFFFF', accent: '#FF2E93', ink: '#111111', muted: '#3D3B34', border: '#111111' },
+    designMdPrompt: `Adopt a Neo-Brutalist Zine aesthetic:
+- Colors: Warm newsprint #F6F0D8 canvas, stark #FFFFFF blocks, pure #111111 2px borders, high-energy #FF2E93 primary CTA (with #FFE600 secondary sticker accent).
+- Shadows: Solid un-blurred offset shadows (4px 4px 0 #111111) that collapse to 2px 2px 0 on active press.
+- Typography: Bold Space Grotesk headings paired with punchy IBM Plex Mono stickers and labels.`,
+    cssTokens: `:root { --bg:#f6f0d8; --surface:#ffffff; --ink:#111111; --muted:#3d3b34; --accent:#ff2e93; --sticker:#ffe600; --border:#111111; --shadow:4px 4px 0 #111111; --radius:2px; }`,
+    tags: ['brutalist', 'zine', 'gumroad', 'bold', 'shadow', 'print', 'space-grotesk'],
+  },
+  {
+    id: 'tactile-clay-3d',
+    name: 'Tactile Soft 3D',
+    vibe: 'Playful · Pillowy · Pressable',
+    summary: 'Warm oat surface with plush rounded cards, chunky 3D bottom-bevel buttons, and cheerful coral energy.',
+    fontPair: 'Plus Jakarta Sans + Inter',
+    radiusSpec: '20–24px cards · 16px chunky bevel buttons',
+    motionSpec: '240ms bouncy spring · 3px physical press drop',
+    previewKind: 'clay3d',
+    displayFontCss: '"Plus Jakarta Sans", sans-serif',
+    bodyFontCss: '"Inter", system-ui, sans-serif',
+    radiusPx: 22,
+    light: { bg: '#FAF6F0', surface: '#FFFFFF', accent: '#FF6B4A', ink: '#2B2420', muted: '#6E625B', border: 'rgba(43,36,32,0.1)' },
+    designMdPrompt: `Adopt a Tactile Soft 3D consumer aesthetic (Duolingo / playful learning tone):
+- Colors: Warm oat #FAF6F0 canvas, plush #FFFFFF 22px cards, espresso #2B2420 ink, juicy coral #FF6B4A primary action (paired with #1CA39A progress teal).
+- Controls: Chunky pressable buttons using border-b-4 darker shade that physically drops 3px on :active.
+- Typography: Friendly Plus Jakarta Sans bold headings; clear 48px+ touch targets.`,
+    cssTokens: `:root { --bg:#faf6f0; --surface:#ffffff; --ink:#2b2420; --muted:#6e625b; --accent:#ff6b4a; --accent-depth:#d94b2d; --teal:#1ca39a; --radius:22px; }`,
+    tags: ['clay', '3d', 'playful', 'consumer', 'duolingo', 'coral', 'rounded'],
+  },
+  {
+    id: 'teenage-hardware',
+    name: 'Retro Hardware / TE',
+    vibe: 'Tactile · Anodized · Pocket Synth',
+    summary: 'Anodized matte aluminum gray, recessed sage LCD readout, circular rotary keys, and safety-orange hardware accents.',
+    fontPair: 'IBM Plex Mono + Space Grotesk',
+    radiusSpec: '12px chassis · 9999px rotary keys · 4px recessed LCD',
+    motionSpec: '90ms mechanical click + 18ms Web Audio tick',
+    previewKind: 'hardware-te',
+    displayFontCss: '"Space Grotesk", sans-serif',
+    bodyFontCss: '"IBM Plex Mono", ui-monospace, monospace',
+    radiusPx: 12,
+    light: { bg: '#DBDDD9', surface: '#E7E9E5', accent: '#FF4F00', ink: '#1B1D1B', muted: '#545852', border: 'rgba(27,29,27,0.18)' },
+    designMdPrompt: `Adopt a Retro Pocket Hardware aesthetic (Teenage Engineering inspired):
+- Colors: Anodized aluminum #DBDDD9 chassis, #E7E9E5 deck keys, recessed olive-sage #C4CEB5 LCD display with crisp #1B2418 ink, safety orange #FF4F00 record/primary key.
+- Surfaces: Subtle inner top highlights + lower bevel rings creating milled aluminum feel; pair controls with tiny crisp 10px mono legends and optional 18ms Web Audio detent ticks.`,
+    cssTokens: `:root { --bg:#dbddd9; --surface:#e7e9e5; --lcd:#c4ceb5; --ink:#1b1d1b; --muted:#545852; --accent:#ff4f00; --border:rgba(27,29,27,0.18); --radius:12px; }`,
+    tags: ['hardware', 'teenage-engineering', 'retro', 'synth', 'lcd', 'orange', 'tactile'],
+  },
+  {
+    id: 'luxury-maison',
+    name: 'Luxury Maison Editorial',
+    vibe: 'Ivory · Razor 0px · Haute',
+    summary: 'Museum-grade ivory parchment, razor 0px corners, ultra-refined serif spacing, and restrained champagne bronze accents.',
+    fontPair: 'Cormorant Garamond + Instrument Sans',
+    radiusSpec: '0px razor corners · 1px whisper hairlines',
+    motionSpec: '420ms unhurried cubic-bezier(0.22, 1, 0.36, 1)',
+    previewKind: 'maison',
+    displayFontCss: '"Cormorant Garamond", Georgia, serif',
+    bodyFontCss: '"Instrument Sans", sans-serif',
+    radiusPx: 0,
+    light: { bg: '#F9F7F3', surface: '#FFFFFF', accent: '#9E7B47', ink: '#1B1815', muted: '#6D655A', border: 'rgba(27,24,21,0.13)' },
+    dark: { bg: '#131110', surface: '#1B1816', accent: '#C8A56C', ink: '#F4F0E8', muted: '#A3998B', border: 'rgba(244,240,232,0.14)' },
+    designMdPrompt: `Adopt a Luxury Maison Editorial aesthetic:
+- Colors: Warm ivory #F9F7F3 (or deep espresso #131110 in dark mode), stark #1B1815 ink, muted taupe #6D655A metadata, single brushed champagne-bronze #9E7B47 accent.
+- Geometry: Strictly 0px razor corners across buttons, cards, and frames; zero drop shadows, zero rounded pills.
+- Typography & Pace: Tall Cormorant Garamond headings, expansive negative space, and slow 420ms ease-out fades.`,
+    cssTokens: `:root { --bg:#f9f7f3; --surface:#ffffff; --ink:#1b1815; --muted:#6d655a; --accent:#9e7b47; --border:rgba(27,24,21,0.13); --radius:0px; }
+.dark { --bg:#131110; --surface:#1b1816; --ink:#f4f0e8; --muted:#a3998b; --accent:#c8a56c; --border:rgba(244,240,232,0.14); }`,
+    tags: ['luxury', 'maison', 'editorial', 'fashion', 'ivory', 'sharp', 'serif', 'gold'],
+  },
+  {
+    id: 'crt-phosphor',
+    name: 'CRT Phosphor Terminal',
+    vibe: 'Console · Amber · Monospace',
+    summary: 'Deep phosphor obsidian canvas, bracketed monospace readouts, whisper scanlines, and glowing amber status prompts.',
+    fontPair: 'JetBrains Mono / IBM Plex Mono',
+    radiusSpec: '0–4px corners · ASCII / dashed 1px frames',
+    motionSpec: '0ms instant cursor snap · subtle 120ms flicker-free fade',
+    defaultDark: true,
+    previewKind: 'crt-terminal',
+    displayFontCss: '"JetBrains Mono", ui-monospace, monospace',
+    bodyFontCss: '"JetBrains Mono", ui-monospace, monospace',
+    radiusPx: 4,
+    light: { bg: '#0B0F0C', surface: '#111713', accent: '#FFB000', ink: '#FFE29A', muted: '#8B9A8C', border: 'rgba(255,176,0,0.22)' },
+    designMdPrompt: `Adopt a CRT Phosphor Terminal aesthetic:
+- Colors: Deep obsidian-green #0B0F0C canvas, #111713 console panes, warm amber #FFB000 active prompts/highlights, cream-amber #FFE29A readable text (keeping >=7:1 contrast).
+- Structure: Clean monospace alignment, faint 1px amber-tinted hairline frames, ultra-subtle repeating 2px scanline overlay at <4% opacity (never hurting readability).
+- Keep interactions crisp and keyboard-first.`,
+    cssTokens: `:root { --bg:#0b0f0c; --surface:#111713; --ink:#ffe29a; --muted:#8b9a8c; --accent:#ffb000; --border:rgba(255,176,0,0.22); --radius:4px; }`,
+    tags: ['crt', 'terminal', 'phosphor', 'amber', 'retro', 'console', 'mono', 'dark'],
+  },
+  {
+    id: 'spatial-glass-os',
+    name: 'Spatial Translucent Glass',
+    vibe: 'Atmospheric · Floating · visionOS',
+    summary: 'Layered translucent glass panes floating over a deep twilight gradient with crisp specular top edges and capsule chrome.',
+    fontPair: 'SF Pro Display / SF Pro Text',
+    radiusSpec: '20px floating panes · 9999px glass capsules',
+    motionSpec: '300ms airy cubic-bezier(0.22, 1, 0.36, 1)',
+    defaultDark: true,
+    previewKind: 'spatial-glass',
+    displayFontCss: '-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
+    bodyFontCss: '-apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif',
+    radiusPx: 20,
+    light: { bg: '#121826', surface: 'rgba(255,255,255,0.11)', accent: '#64B5FF', ink: '#F5F8FF', muted: '#B8C4DA', border: 'rgba(255,255,255,0.22)' },
+    designMdPrompt: `Adopt a Spatial Translucent Glass aesthetic (visionOS / OS 26 inspired):
+- Canvas: Deep calm twilight backdrop (#121826 with subtle muted indigo/slate depth — never loud neon magenta).
+- Glass panes: Semi-translucent white 10–14% fills with backdrop-filter: blur(28px) saturate(160%), crisp 1px rgba(255,255,255,0.22) rim, and bright top inset specular highlight.
+- Accessibility: Always include a solid high-contrast @media (prefers-reduced-transparency: reduce) fallback.`,
+    cssTokens: `:root { --bg:#121826; --surface:rgba(255,255,255,0.11); --ink:#f5f8ff; --muted:#b8c4da; --accent:#64b5ff; --border:rgba(255,255,255,0.22); --radius:20px; }`,
+    tags: ['spatial', 'visionos', 'glass', 'frosted', 'dark', 'apple', 'capsule'],
   },
 ];
 

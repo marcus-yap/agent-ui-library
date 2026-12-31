@@ -24,7 +24,9 @@ try {
   const catalog = JSON.parse(fs.readFileSync(path.join(publicDir, 'catalog.json'), 'utf8')).items;
   const foundations = JSON.parse(fs.readFileSync(path.join(publicDir, 'foundations.json'), 'utf8')).chapters;
   const sounds = JSON.parse(fs.readFileSync(path.join(publicDir, 'sounds.json'), 'utf8')).sounds;
-  const styleKits = JSON.parse(fs.readFileSync(path.join(publicDir, 'styles.json'), 'utf8')).styleKits;
+  const stylesJson = JSON.parse(fs.readFileSync(path.join(publicDir, 'styles.json'), 'utf8'));
+  const styleKits = stylesJson.styleKits;
+  const fontPairings = stylesJson.fontPairings ?? [];
 
   const errors = [];
   const check = (name, fn) => {
@@ -136,6 +138,31 @@ try {
   check('Style kit search "braun" returns swiss-braun', () => {
     const hits = mod.rankStyleKits(styleKits, 'braun');
     assert.ok(hits.length > 0 && hits[0].item.id === 'swiss-braun');
+  });
+
+  check('Style kit search "brutalist" returns neo-brutalist-zine', () => {
+    const hits = mod.rankStyleKits(styleKits, 'brutalist');
+    assert.ok(hits.some((h) => h.item.id === 'neo-brutalist-zine'));
+  });
+
+  check('Font search "sf pro" returns sf-pro-native', () => {
+    const hits = mod.rankFonts(fontPairings, 'sf pro');
+    assert.ok(hits.length > 0 && hits[0].item.id === 'sf-pro-native', `Got: ${hits.slice(0, 4).map((h) => h.item.id).join(', ')}`);
+  });
+
+  check('Pattern search "apple carousel" returns apple-carousel-progress-pill', () => {
+    const hits = mod.rankPatterns(catalog, 'apple carousel');
+    assert.ok(hits.some((h) => h.item.id === 'apple-carousel-progress-pill'));
+  });
+
+  check('Pattern search "slash command" returns notion-slash-command-menu', () => {
+    const hits = mod.rankPatterns(catalog, 'slash command');
+    assert.ok(hits.some((h) => h.item.id === 'notion-slash-command-menu'));
+  });
+
+  check('Pattern search "scroll scrub" returns apple-sticky-scroll-scrub', () => {
+    const hits = mod.rankPatterns(catalog, 'scroll scrub');
+    assert.ok(hits.some((h) => h.item.id === 'apple-sticky-scroll-scrub'));
   });
 
   if (errors.length > 0) {

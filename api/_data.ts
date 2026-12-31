@@ -125,6 +125,38 @@ export interface StyleKitData {
   tags: string[];
 }
 
+export interface FontPairingData {
+  id: string;
+  name: string;
+  category: string;
+  summary: string;
+  displayFont: string;
+  bodyFont: string;
+  monoFont?: string;
+  displayCss: string;
+  bodyCss: string;
+  monoCss?: string;
+  trackingSpec: string;
+  leadingSpec: string;
+  swiftUiSnippet?: string;
+  bestFor: string;
+  prompt: string;
+  cssTokens: string;
+  tags: string[];
+}
+
+export interface BlueprintData {
+  id: string;
+  name: string;
+  bestFor: string;
+  summary: string;
+  gridSpec: string;
+  kind: string;
+  prompt: string;
+  tailwindSnippet: string;
+  tags: string[];
+}
+
 let catalogMemo: Promise<CatalogItemData[]> | null = null;
 let foundationsMemo: Promise<FoundationData[]> | null = null;
 let promptsMemo: Promise<PromptData[]> | null = null;
@@ -132,6 +164,8 @@ let websitesMemo: Promise<WebsiteData[]> | null = null;
 let ecosystemMemo: Promise<EcosystemData[]> | null = null;
 let soundsMemo: Promise<SoundData[]> | null = null;
 let stylesMemo: Promise<StyleKitData[]> | null = null;
+let fontsMemo: Promise<FontPairingData[]> | null = null;
+let blueprintsMemo: Promise<BlueprintData[]> | null = null;
 let llmsMemo: Promise<string> | null = null;
 
 export function getCatalog(): Promise<CatalogItemData[]> {
@@ -202,6 +236,26 @@ export function getStyles(): Promise<StyleKitData[]> {
     });
   }
   return stylesMemo;
+}
+
+export function getFonts(): Promise<FontPairingData[]> {
+  if (!fontsMemo) {
+    fontsMemo = readPublicText('styles.json').then((raw) => {
+      const parsed = JSON.parse(raw) as { fontPairings?: FontPairingData[] };
+      return parsed.fontPairings ?? [];
+    });
+  }
+  return fontsMemo;
+}
+
+export function getBlueprints(): Promise<BlueprintData[]> {
+  if (!blueprintsMemo) {
+    blueprintsMemo = readPublicText('styles.json').then((raw) => {
+      const parsed = JSON.parse(raw) as { layoutBlueprints?: BlueprintData[] };
+      return parsed.layoutBlueprints ?? [];
+    });
+  }
+  return blueprintsMemo;
 }
 
 export function getLlmsTxt(): Promise<string> {
