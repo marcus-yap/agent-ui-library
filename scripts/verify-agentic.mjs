@@ -8,7 +8,7 @@ import ts from 'typescript';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.join(rootDir, 'public');
-const SITE_URL = 'https://agent-ui-library-three.vercel.app';
+const SITE_URL = 'https://uimd.dev';
 
 const errors = [];
 function check(label, fn) {
@@ -63,14 +63,14 @@ const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
 check('index.html metadata completeness & OpenAPI/API catalog discovery links', () => {
   assert.match(indexHtml, /<html\s+lang="en"/i);
-  assert.match(indexHtml, /<link\s+rel="canonical"\s+href="https:\/\/agent-ui-library-three\.vercel\.app\/"/i);
+  assert.match(indexHtml, /<link\s+rel="canonical"\s+href="https:\/\/uimd\.dev\/"/i);
   assert.match(indexHtml, /<link\s+rel="service-desc"[^>]*href="\/openapi\.json"/i);
   assert.match(indexHtml, /<link\s+rel="api-catalog"[^>]*href="\/\.well-known\/api-catalog"/i);
   assert.match(indexHtml, /<meta\s+property="og:type"\s+content="website"/i);
-  assert.match(indexHtml, /<meta\s+property="og:image"\s+content="https:\/\/agent-ui-library-three\.vercel\.app\/api\/og"/i);
+  assert.match(indexHtml, /<meta\s+property="og:image"\s+content="https:\/\/uimd\.dev\/api\/og"/i);
   assert.match(indexHtml, /<meta\s+name="twitter:card"\s+content="summary_large_image"/i);
-  assert.match(indexHtml, /<meta\s+name="keywords"[^>]*content="[^"]*Agent UI Library[^"]*"/i);
-  assert.match(indexHtml, /<meta\s+name="keywords"[^>]*content="[^"]*Agent UI Library API[^"]*"/i);
+  assert.match(indexHtml, /<meta\s+name="keywords"[^>]*content="[^"]*ui\.md[^"]*"/i);
+  assert.match(indexHtml, /<meta\s+name="keywords"[^>]*content="[^"]*ui\.md API[^"]*"/i);
 });
 
 check('index.html non-JS #root content & trust/dev/org links', () => {
@@ -106,6 +106,7 @@ check('index.html JSON-LD Organization, SoftwareApplication, WebAPI, WebSite, Da
 
   const org = byType.get('Organization');
   assert.ok(org, 'Missing Organization node');
+  assert.equal(org.name, 'ui.md');
   assert.equal(org.email, 'marcus-yap@users.noreply.github.com');
   assert.equal(org.contactPoint?.email, 'marcus-yap@users.noreply.github.com');
   assert.ok(org.contactPoint?.contactType, 'Missing contactPoint.contactType');
@@ -150,13 +151,13 @@ for (const slug of ['about', 'contact', 'privacy', 'developers', 'cli']) {
     assert.ok(text.length >= minChars, `Expected >= ${minChars} chars in ${slug}.html, got ${text.length}`);
     assert.doesNotMatch(html, /person@example\.com/i, 'Must not expose personal email');
     if (slug === 'developers') {
-      assert.match(html, /<title>[^<]*Agent UI Library[^<]*API[^<]*<\/title>/i, 'Developers title must include Agent UI Library and API');
+      assert.match(html, /<title>[^<]*ui\.md[^<]*API[^<]*<\/title>/i, 'Developers title must include ui.md and API');
       assert.match(h1Match[1], /API/i, 'Developers h1 must include API');
       assert.ok(html.includes('id="sandbox-run"'), 'Developers page missing interactive sandbox controls');
       assert.ok(html.includes('id="error-invalid_parameter"'), 'Developers page missing error anchor docs');
     }
     if (slug === 'cli') {
-      assert.match(html, /<title>[^<]*Agent UI Library CLI[^<]*<\/title>/i, 'CLI title must include Agent UI Library CLI');
+      assert.match(html, /<title>[^<]*ui\.md CLI[^<]*<\/title>/i, 'CLI title must include ui.md CLI');
       assert.match(h1Match[1], /CLI/i, 'CLI h1 must include CLI');
     }
   });
@@ -170,7 +171,7 @@ check('openapi.json & public/openapi.json OpenAPI 3.1.0 completeness', () => {
 
   const spec = JSON.parse(pubRaw);
   assert.equal(spec.openapi, '3.1.0');
-  assert.equal(spec.info?.title, 'Agent UI Library API');
+  assert.equal(spec.info?.title, 'ui.md API');
   assert.ok(spec.info?.version);
   assert.ok(Array.isArray(spec.servers) && spec.servers.length >= 1);
   assert.ok(spec.info?.['x-rate-limit']?.requestsPerMinute > 0, 'Missing documented rate limit');
@@ -395,14 +396,46 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
 }
 
 // 5. CLI smoke tests
-check('CLI --help and --version', () => {
-  const cliPath = path.join(rootDir, 'bin', 'agent-ui-library.mjs');
+check('CLI uimd.mjs and agent-ui-library.mjs alias --help and --version', () => {
+  const cliPath = path.join(rootDir, 'bin', 'uimd.mjs');
+  const aliasPath = path.join(rootDir, 'bin', 'agent-ui-library.mjs');
   const helpOut = execFileSync(process.execPath, [cliPath, '--help'], { encoding: 'utf8' });
   for (const cmd of ['health', 'search', 'pack', 'tokens', 'openapi']) {
     assert.ok(helpOut.includes(cmd), `CLI --help missing command "${cmd}"`);
   }
   const verOut = execFileSync(process.execPath, [cliPath, '--version'], { encoding: 'utf8' });
-  assert.match(verOut, /^agent-ui-library v\d+\.\d+\.\d+/);
+  assert.match(verOut, /^uimd v\d+\.\d+\.\d+/);
+  const aliasVer = execFileSync(process.execPath, [aliasPath, '--version'], { encoding: 'utf8' });
+  assert.match(aliasVer, /^uimd v\d+\.\d+\.\d+/);
+});
+
+check('no stale agent-ui-library-three.vercel.app references in public docs or metadata', () => {
+  const relFiles = [
+    'index.html',
+    'openapi.json',
+    'public/openapi.json',
+    'public/.well-known/api-catalog',
+    'public/.well-known/agent-skills/index.json',
+    'public/llms.txt',
+    'public/llms-full.txt',
+    'public/sitemap.xml',
+    'public/robots.txt',
+    'public/developers.html',
+    'public/cli.html',
+    'public/about.html',
+    'public/contact.html',
+    'public/privacy.html',
+    'README.md',
+    'AGENTS.md',
+    'CLAUDE.md',
+    'ECOSYSTEM.md',
+    'SECURITY.md',
+    'CONTRIBUTING.md',
+  ];
+  for (const rel of relFiles) {
+    const content = fs.readFileSync(path.join(rootDir, rel), 'utf8');
+    assert.ok(!content.includes('agent-ui-library-three.vercel.app'), `Stale vercel.app URL found in ${rel}`);
+  }
 });
 
 // 6. Validate sitemap.xml, robots.txt, llms.txt, llms-full.txt, .well-known

@@ -27,7 +27,8 @@ export async function GET(): Promise<Response> {
 
     const payload = {
       status: 'ok',
-      service: 'agent-ui-library',
+      service: 'uimd',
+      brand: 'ui.md',
       version: '5.0.0',
       timestamp: new Date().toISOString(),
       docs_url: `${SITE_URL}/developers`,

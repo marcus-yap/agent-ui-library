@@ -3,41 +3,48 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Agent UI Library CLI — Official Command-Line Tool</title>
-    <meta name="description" content="Official zero-dependency Node.js CLI for Agent UI Library. Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal." />
-    <link rel="canonical" href="https://agent-ui-library-three.vercel.app/cli" />
+    <title>ui.md CLI (uimd) — Official Command-Line Tool</title>
+    <meta name="description" content="Official zero-dependency Node.js CLI for ui.md (uimd.dev). Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal." />
+    <link rel="canonical" href="https://uimd.dev/cli" />
     <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
     <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Agent UI Library CLI — Official Command-Line Tool" />
-    <meta property="og:description" content="Official zero-dependency Node.js CLI for Agent UI Library. Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal." />
-    <meta property="og:url" content="https://agent-ui-library-three.vercel.app/cli" />
-    <meta property="og:site_name" content="Agent UI Library" />
-    <meta property="og:image" content="https://agent-ui-library-three.vercel.app/api/og" />
+    <meta property="og:title" content="ui.md CLI (uimd) — Official Command-Line Tool" />
+    <meta property="og:description" content="Official zero-dependency Node.js CLI for ui.md (uimd.dev). Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal." />
+    <meta property="og:url" content="https://uimd.dev/cli" />
+    <meta property="og:site_name" content="ui.md" />
+    <meta property="og:image" content="https://uimd.dev/api/og" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Agent UI Library CLI — Official Command-Line Tool" />
-    <meta name="twitter:description" content="Official zero-dependency Node.js CLI for Agent UI Library. Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal." />
-    <meta name="twitter:image" content="https://agent-ui-library-three.vercel.app/api/og" />
+    <meta name="twitter:title" content="ui.md CLI (uimd) — Official Command-Line Tool" />
+    <meta name="twitter:description" content="Official zero-dependency Node.js CLI for ui.md (uimd.dev). Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal." />
+    <meta name="twitter:image" content="https://uimd.dev/api/og" />
     <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@graph": [
     {
       "@type": "SoftwareApplication",
-      "name": "Agent UI Library CLI",
+      "name": "ui.md CLI",
+      "alternateName": "uimd",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "macOS, Linux, Windows",
       "softwareRequirements": "Node.js 18+",
-      "url": "https://agent-ui-library-three.vercel.app/cli",
+      "url": "https://uimd.dev/cli",
       "codeRepository": "https://github.com/marcus-yap/agent-ui-library",
       "license": "https://opensource.org/licenses/MIT",
       "author": {
         "@type": "Organization",
-        "@id": "https://agent-ui-library-three.vercel.app/#organization",
-        "name": "Agent UI Library",
-        "url": "https://agent-ui-library-three.vercel.app/",
-        "logo": "https://agent-ui-library-three.vercel.app/api/og",
+        "@id": "https://uimd.dev/#organization",
+        "name": "ui.md",
+        "alternateName": "uimd",
+        "url": "https://uimd.dev/",
+        "logo": "https://uimd.dev/api/og",
         "email": "marcus-yap@users.noreply.github.com",
+        "founder": {
+          "@type": "Person",
+          "name": "Marcus Yap",
+          "url": "https://github.com/marcus-yap"
+        },
         "sameAs": [
           "https://github.com/marcus-yap/agent-ui-library",
           "https://github.com/marcus-yap"
@@ -46,7 +53,7 @@
           "@type": "ContactPoint",
           "contactType": "technical support",
           "email": "marcus-yap@users.noreply.github.com",
-          "url": "https://agent-ui-library-three.vercel.app/contact",
+          "url": "https://uimd.dev/contact",
           "availableLanguage": [
             "English"
           ]
@@ -137,7 +144,8 @@
         letter-spacing: -0.02em;
         color: var(--ink);
       }
-      .brand:hover { color: var(--accent-text); text-decoration: none; }
+      .brand:hover { opacity: 0.8; text-decoration: none; }
+      .brand-dot { color: var(--accent-text); }
       .nav-links {
         display: flex;
         align-items: center;
@@ -320,7 +328,7 @@
   <body>
     <header>
       <div class="bar">
-        <a href="/" class="brand">Agent UI Library</a>
+        <a href="/" class="brand">ui<span class="brand-dot">.md</span></a>
         <nav class="nav-links" aria-label="Site navigation">
           <a href="/developers">Developers</a>
           <a href="/cli" aria-current="page" class="active">CLI</a>
@@ -332,19 +340,20 @@
       </div>
     </header>
     <main>
-      <h1>Agent UI Library CLI</h1>
-      <p class="lead">A zero-dependency Node.js 18+ command-line tool for querying patterns, generating self-contained agent specs, and exporting design tokens directly from your terminal or CI pipeline.</p>
+      <h1>ui.md CLI</h1>
+      <p class="lead">A zero-dependency Node.js 18+ command-line tool (`uimd`) for querying patterns, generating self-contained agent specs, and exporting design tokens directly from your terminal or CI pipeline.</p>
       <section>
         <h2>Install and run immediately</h2>
-        <p>The CLI ships in the official GitHub repository at <code>bin/agent-ui-library.mjs</code> with zero runtime dependencies. Run it directly via <code>npx</code> without a global install:</p>
+        <p>The CLI ships in the official GitHub repository at <code>bin/uimd.mjs</code> (with <code>bin/agent-ui-library.mjs</code> as an alias) with zero runtime dependencies. Run it directly via <code>npx</code> without a global install:</p>
         <pre><code>npx github:marcus-yap/agent-ui-library --help
 npx github:marcus-yap/agent-ui-library health --json
 npx github:marcus-yap/agent-ui-library search "apple hig" --limit 5 --json</code></pre>
-        <p>Or clone the repository locally and link the binary:</p>
+        <p>Or clone the repository locally and link the <code>uimd</code> binary:</p>
         <pre><code>git clone https://github.com/marcus-yap/agent-ui-library.git
 cd agent-ui-library
-node bin/agent-ui-library.mjs --version
-npm link</code></pre>
+node bin/uimd.mjs --version
+npm link
+uimd search "sf pro" --limit 3 --json</code></pre>
       </section>
       <section>
         <h2>Commands and flags</h2>
@@ -362,7 +371,7 @@ npm link</code></pre>
             </tbody>
           </table>
         </div>
-        <p>Global flags: <code>--base-url &lt;url&gt;</code> (or env var <code>AGENT_UI_LIBRARY_URL</code>), <code>--help</code> / <code>-h</code>, <code>--version</code> / <code>-v</code>.</p>
+        <p>Global flags: <code>--base-url &lt;url&gt;</code> (or env var <code>UIMD_URL</code> / <code>AGENT_UI_LIBRARY_URL</code>), <code>--help</code> / <code>-h</code>, <code>--version</code> / <code>-v</code>.</p>
       </section>
       <section>
         <h2>Agent and scripting workflows</h2>
@@ -384,7 +393,7 @@ npx github:marcus-yap/agent-ui-library tokens all --format tailwind &gt; src/tok
     </main>
     <footer>
       <div class="footer-inner">
-        <span>Agent UI Library · Open-source MIT reference maintained in Singapore</span>
+        <span>ui.md · Curated by Marcus · Open-source MIT reference</span>
         <nav class="footer-links" aria-label="Footer links">
           <a href="/">Home</a>
           <a href="/developers">Developers</a>

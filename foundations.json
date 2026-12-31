@@ -1,7 +1,7 @@
 {
-  "name": "agent-ui-library-foundations",
-  "version": "4.0.0",
-  "homepage": "https://agent-ui-library-three.vercel.app",
+  "name": "uimd-foundations",
+  "version": "5.0.0",
+  "homepage": "https://uimd.dev",
   "totalChapters": 10,
   "chapters": [
     {

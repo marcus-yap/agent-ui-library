@@ -1,7 +1,7 @@
 {
-  "name": "agent-ui-library-ecosystem",
-  "version": "4.0.0",
-  "homepage": "https://agent-ui-library-three.vercel.app",
+  "name": "uimd-ecosystem",
+  "version": "5.0.0",
+  "homepage": "https://uimd.dev",
   "totalResources": 44,
   "categories": [
     {

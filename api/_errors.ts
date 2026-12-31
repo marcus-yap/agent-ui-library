@@ -1,6 +1,6 @@
 import { CORS_HEADERS } from './_data.js';
 
-export const SITE_URL = 'https://agent-ui-library-three.vercel.app';
+export const SITE_URL = 'https://uimd.dev';
 
 export interface ProblemErrorOptions {
   status: number;

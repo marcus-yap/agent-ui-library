@@ -80,7 +80,7 @@ function block(selector: string, vars: Record<string, string>): string {
 }
 
 function buildCss(preset: PresetId): string {
-  const header = `/* Agent UI Library — ${preset} tokens (MIT) */`;
+  const header = `/* ui.md — ${preset} tokens (MIT) */`;
   if (preset === 'apple-hig') {
     return [
       header,
@@ -143,7 +143,7 @@ function buildTailwind(preset: PresetId): string {
     themeVars['--ease-in-craft'] = MOTION_TOKENS.curves['--ease-in'];
     themeVars['--ease-overshoot'] = MOTION_TOKENS.curves['--ease-overshoot'];
   }
-  return [`/* Tailwind v4 @theme — Agent UI Library (${preset}) */`, block('@theme', themeVars), ''].join('\n\n');
+  return [`/* Tailwind v4 @theme — ui.md (${preset}) */`, block('@theme', themeVars), ''].join('\n\n');
 }
 
 export function GET(request: Request): Response {

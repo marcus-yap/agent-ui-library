@@ -1,7 +1,7 @@
 {
-  "name": "agent-ui-library-styles",
+  "name": "uimd-styles",
   "version": "5.0.0",
-  "homepage": "https://agent-ui-library-three.vercel.app",
+  "homepage": "https://uimd.dev",
   "totalStyleKits": 16,
   "totalFonts": 12,
   "totalBlueprints": 6,

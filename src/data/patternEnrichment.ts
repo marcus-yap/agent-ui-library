@@ -402,7 +402,7 @@ const SPECIFIC_OVERRIDES: Record<string, Partial<PatternEnrichment>> = {
       'Web: Listen to wheel and touchmove with `{ passive: false }` only at chapter boundaries (`scrollY <= 6` pushing down, or top of workspace pushing up with a ~320ms momentum guard). Clamp delta per tick, drive a compositor transform (`translateY` + `scale`), rebound after ~200ms idle, and bypass completely under `prefers-reduced-motion: reduce`.',
     accessibilityNotes:
       'Keep direct jump buttons (card links and "Scroll to explore"), never trap keyboard PageDown/Space/Arrow keys, and use instant scroll under `prefers-reduced-motion: reduce`.',
-    realWorldExamples: ['Apple Product Pages', 'Agent UI Library', 'Stripe Sessions'],
+    realWorldExamples: ['Apple Product Pages', 'ui.md', 'Stripe Sessions'],
   },
 };
 

@@ -131,7 +131,7 @@ export async function GET(request: Request): Promise<Response> {
         signal: AbortSignal.timeout(3500),
         redirect: 'follow',
         headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; AgentUILibraryPreview/1.0; +https://agent-ui-library-three.vercel.app)',
+          'User-Agent': 'Mozilla/5.0 (compatible; uimdPreview/1.0; +https://uimd.dev)',
           'Accept': 'text/html,application/xhtml+xml',
         },
       });
@@ -145,7 +145,7 @@ export async function GET(request: Request): Promise<Response> {
             signal: AbortSignal.timeout(3500),
             redirect: 'follow',
             headers: {
-              'User-Agent': 'Mozilla/5.0 (compatible; AgentUILibraryPreview/1.0)',
+              'User-Agent': 'Mozilla/5.0 (compatible; uimdPreview/1.0; +https://uimd.dev)',
               'Accept': 'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8',
             },
           });

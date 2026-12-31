@@ -682,13 +682,13 @@ export function App() {
             resetAllFilters();
             scrollToHero(true);
           }}
-          className={`pointer-events-auto font-display text-[14.5px] font-semibold tracking-[-0.02em] text-[var(--ink)] hover:text-[var(--accent-text)] transition-all cursor-pointer whitespace-nowrap ${
+          className={`pointer-events-auto font-display text-[15px] font-semibold tracking-[-0.03em] text-[var(--ink)] hover:opacity-80 transition-all cursor-pointer whitespace-nowrap ${
             inWorkspace
               ? 'px-3 py-1.5 rounded-full glass-chrome shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
               : ''
           }`}
         >
-          Agent UI Library
+          ui<span className="text-[var(--accent-text)]">.md</span>
         </button>
 
         <div className="pointer-events-auto flex items-center gap-1.5">
@@ -1715,7 +1715,7 @@ export function App() {
       <footer className="border-t border-[var(--ring)] pt-7 pb-24 md:pb-7 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto sm:pr-24 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[var(--ink-subtle)]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>Agent UI Library · Cross-platform UI craft &amp; HIG reference</span>
+            <span>ui.md · Curated by Marcus</span>
             <nav aria-label="Site information" className="inline-flex flex-wrap items-center gap-3.5">
               <a href={`${import.meta.env.BASE_URL}about`} className="hover:text-[var(--ink)] transition-colors">
                 About

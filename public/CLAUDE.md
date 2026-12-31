@@ -1,9 +1,11 @@
-# CLAUDE.md
+# CLAUDE.md — ui.md
 
 Read [AGENTS.md](AGENTS.md) first for repository routing, timing defaults, and verification commands.
 
-- **Live Showcase (Vercel):** https://agent-ui-library-three.vercel.app/
-- **GitHub Pages Mirror:** https://marcus-yap.github.io/agent-ui-library/
+- **Live Site:** https://uimd.dev/
+- **API & Developer Portal:** https://uimd.dev/developers
+- **CLI (`uimd`):** https://uimd.dev/cli
+- **OpenAPI 3.1.0 Spec:** https://uimd.dev/openapi.json
 
 ## Skill Packs
 
@@ -16,11 +18,11 @@ Load only the skill that matches your task:
 - **Anti-slop audit, `DESIGN.md` gate & ASD-STE100 copy:** [skills/ui-unslop/SKILL.md](skills/ui-unslop/SKILL.md)
 - **Agent prompt playbook & prompt anti-patterns:** [skills/agent-prompts/SKILL.md](skills/agent-prompts/SKILL.md)
 
-## Machine-Readable Endpoints (served at root on Vercel)
+## Machine-Readable Endpoints (served at root on uimd.dev)
 
-- [/llms.txt](llms.txt) · [/llms-full.txt](llms-full.txt) · [/catalog.json](catalog.json) · [/foundations.json](foundations.json) · [/prompts.json](prompts.json) · [/ecosystem.json](ecosystem.json) · [/ECOSYSTEM.md](ECOSYSTEM.md) · [/.well-known/agent-skills/index.json](public/.well-known/agent-skills/index.json)
+- [/llms.txt](llms.txt) · [/llms-full.txt](llms-full.txt) · [/openapi.json](openapi.json) · [/.well-known/api-catalog](public/.well-known/api-catalog) · [/catalog.json](catalog.json) · [/sounds.json](sounds.json) · [/styles.json](styles.json) · [/foundations.json](foundations.json) · [/prompts.json](prompts.json) · [/websites.json](websites.json) · [/ecosystem.json](ecosystem.json) · [/ECOSYSTEM.md](ECOSYSTEM.md) · [/.well-known/agent-skills/index.json](public/.well-known/agent-skills/index.json)
 
 ## Editing Rule
 
-After adding or updating patterns, foundations, prompts, or ecosystem entries, run:
+After adding or updating patterns, sounds, styles, fonts, foundations, prompts, websites, or ecosystem entries, run:
 `npm run generate:docs && npm run check`

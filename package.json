@@ -1,40 +1,44 @@
 {
-  "name": "agent-ui-library",
+  "name": "uimd",
   "version": "1.0.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "homepage": "https://agent-ui-library-three.vercel.app/",
+  "homepage": "https://uimd.dev/",
   "repository": {
     "type": "git",
     "url": "https://github.com/marcus-yap/agent-ui-library.git"
   },
   "bin": {
+    "uimd": "./bin/uimd.mjs",
     "agent-ui-library": "./bin/agent-ui-library.mjs"
   },
   "files": [
     "bin/",
     "public/openapi.json",
     "llms.txt",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=18.0.0"
   },
   "keywords": [
+    "uimd",
     "ui-patterns",
     "apple-hig",
     "design-system",
     "ai-agents",
     "cli",
-    "openapi"
+    "openapi",
+    "llms-txt"
   ],
-  "description": "Interactive UI craft, micro-interactions, product polish, and anti-slop library built for humans and AI coding agents.",
+  "description": "ui.md (uimd.dev) — Interactive UI craft, Web Audio sounds, Apple HIG foundations, brand kits, anti-slop reference, and CLI for humans and AI coding agents.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "cli": "node bin/agent-ui-library.mjs",
+    "cli": "node bin/uimd.mjs",
     "typecheck": "tsc --noEmit",
     "generate:docs": "node scripts/generate-agent-docs.mjs",
     "verify:catalog": "node scripts/verify-catalog.mjs",

@@ -75,7 +75,7 @@ export async function GET(request: Request): Promise<Response> {
 
     if (ids.length === 0) {
       const guide = [
-        '# Agent UI Library — Shareable Prompt Pack API',
+        '# ui.md — Shareable Prompt Pack API',
         '',
         'Pass comma-separated IDs (up to 40) from patterns, foundations, prompts, or websites:',
         '',
@@ -214,7 +214,7 @@ export async function GET(request: Request): Promise<Response> {
         ? `# AGENTS.md${projectName ? ` — ${projectName}` : ''}`
         : exportMode === 'cursorrules'
         ? `# .cursorrules${projectName ? ` — ${projectName}` : ''}`
-        : `# ${projectName ? `${projectName} — ` : ''}Frontend Build Spec (Agent UI Library)`;
+        : `# ${projectName ? `${projectName} — ` : ''}Frontend Build Spec (ui.md)`;
 
     const lines: string[] = [heading, ''];
     if (targetPlatform || colorMode || accentOverride) {
