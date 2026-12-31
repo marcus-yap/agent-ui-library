@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ui.md API",
-    "version": "5.0.0",
+    "version": "5.1.0",
     "summary": "Read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.",
     "description": "Public, zero-authentication, read-only REST API for humans and AI coding agents. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), enables CORS (`*`), caches edge responses, follows a soft guideline of 120 requests per minute per IP, and returns RFC 9457 `application/problem+json` error payloads with stable `code` and `resolution` fields.",
     "termsOfService": "https://uimd.dev/privacy",
@@ -134,6 +134,7 @@
               "enum": [
                 "all",
                 "pattern",
+                "dictionary",
                 "sound",
                 "style",
                 "font",
@@ -735,6 +736,29 @@
         }
       }
     },
+    "/dictionary.json": {
+      "get": {
+        "operationId": "list_uiux_dictionary",
+        "tags": [
+          "Static Feeds"
+        ],
+        "summary": "List all interactive UI/UX dictionary terms",
+        "description": "Returns all 28 UI/UX dictionary terms mapping vague prompts (such as \"make it pop\") to exact terminology, Bad/Good labels, and copy-ready prompts.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "UI/UX dictionary JSON feed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DictionaryFeedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/foundations.json": {
       "get": {
         "operationId": "list_design_foundations",
@@ -1001,6 +1025,7 @@
             "additionalProperties": false,
             "required": [
               "patterns",
+              "dictionary",
               "sounds",
               "styleKits",
               "fonts",
@@ -1011,6 +1036,9 @@
             ],
             "properties": {
               "patterns": {
+                "type": "integer"
+              },
+              "dictionary": {
                 "type": "integer"
               },
               "sounds": {
@@ -1060,6 +1088,7 @@
             "type": "string",
             "enum": [
               "pattern",
+              "dictionary",
               "sound",
               "style",
               "font",
@@ -1174,6 +1203,7 @@
           "exportMode",
           "foundations",
           "patterns",
+          "dictionary",
           "sounds",
           "styles",
           "fonts",
@@ -1237,6 +1267,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/CatalogPatternItem"
+            }
+          },
+          "dictionary": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DictionaryTermItem"
             }
           },
           "sounds": {
@@ -1375,6 +1411,94 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          }
+        }
+      },
+      "DictionaryTermItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "term",
+          "category",
+          "vaguePrompt",
+          "shortDef",
+          "prompt",
+          "badLabel",
+          "goodLabel"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "term": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "vaguePrompt": {
+            "type": "string"
+          },
+          "shortDef": {
+            "type": "string"
+          },
+          "prompt": {
+            "type": "string"
+          },
+          "badLabel": {
+            "type": "string"
+          },
+          "goodLabel": {
+            "type": "string"
+          },
+          "relatedPatternId": {
+            "type": "string"
+          },
+          "relatedFoundationId": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "DictionaryFeedResponse": {
+        "type": "object",
+        "required": [
+          "name",
+          "version",
+          "totalTerms",
+          "terms"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "homepage": {
+            "type": "string",
+            "format": "uri"
+          },
+          "totalTerms": {
+            "type": "integer"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DictionaryTermItem"
             }
           }
         }

@@ -208,7 +208,8 @@ check('openapi.json & public/openapi.json OpenAPI 3.1.0 completeness', () => {
       }
     }
   }
-  assert.ok(opCount >= 14, `Expected >= 14 OpenAPI operations, got ${opCount}`);
+  assert.ok(opCount >= 15, `Expected >= 15 OpenAPI operations, got ${opCount}`);
+  assert.ok(seenOpIds.has('list_uiux_dictionary'), 'OpenAPI spec missing list_uiux_dictionary operation');
 });
 
 check('public/.well-known/api-catalog RFC 9727 validity', () => {
@@ -329,6 +330,7 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
     const body = await res.json();
     assert.equal(body.status, 'ok');
     assert.ok(body.totals.patterns >= 195);
+    assert.ok(body.totals.dictionary >= 25, `Expected >= 25 dictionary terms, got ${body.totals.dictionary}`);
   });
 
   await checkAsync('api/preview missing & unknown id -> 400 / 404 problem+json', async () => {
@@ -357,6 +359,11 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
     assert.equal(rOk.status, 200);
     const okBody = await rOk.json();
     assert.ok(okBody.returned <= 3 && okBody.returned > 0);
+
+    const rDict = await searchMod.GET(new Request(`${SITE_URL}/api/search?type=dictionary&q=make+it+pop`));
+    assert.equal(rDict.status, 200);
+    const dictBody = await rDict.json();
+    assert.ok(dictBody.returned >= 1 && dictBody.results.some((r) => r.id === 'visual-hierarchy'));
   });
 
   await checkAsync('api/tokens validation & happy path', async () => {
@@ -452,6 +459,8 @@ check('public/sitemap.xml prioritizes HTML portal, CLI, and trust pages', () => 
   ]);
   assert.ok(locs.includes(`${SITE_URL}/openapi.json`));
   assert.ok(locs.includes(`${SITE_URL}/.well-known/api-catalog`));
+  assert.ok(locs.includes(`${SITE_URL}/dictionary.json`));
+  assert.ok(fs.existsSync(path.join(publicDir, 'dictionary.json')), 'Missing public/dictionary.json');
 });
 
 check('public/robots.txt, llms files, and agent-skills manifest include API refs', () => {

@@ -56,7 +56,7 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
           </span>
         )}
         {item.category !== 'anti-patterns' && (
-          <span className="absolute bottom-3 right-3 px-2 py-0.5 rounded-full bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] text-[10.5px] text-[var(--ink-subtle)] opacity-65 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none">
+          <span className="absolute bottom-3 right-3 px-2 py-0.5 rounded-full bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] text-[10.5px] text-[var(--ink-subtle)] opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none">
             {item.interactionHint}
           </span>
         )}
@@ -128,7 +128,7 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
           </div>
         </div>
 
-        <p className="text-[13.5px] leading-[1.47] tracking-[-0.006em] text-[var(--ink-muted)] text-pretty">
+        <p className="text-[13px] leading-[1.45] tracking-[-0.005em] text-[var(--ink-muted)] line-clamp-1">
           {item.summary}
         </p>
 
@@ -139,15 +139,6 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
             </span>
           </div>
         )}
-
-        <div className="pt-0.5 flex items-center justify-between gap-2 text-[11.5px] text-[var(--ink-subtle)]">
-          <span className="capitalize truncate">
-            {item.platforms && item.platforms.length > 0
-              ? item.platforms.slice(0, 3).join(' · ')
-              : 'Web'}
-          </span>
-          <span className="font-mono text-[10.5px] truncate max-w-[55%] opacity-75">{item.id}</span>
-        </div>
       </div>
     </article>
   );

@@ -211,12 +211,43 @@ for (const fn of fontPairings) {
   }
 }
 
+const dictMod = await importStripped('src/data/dictionary.ts', [
+  [/:\s*\{[^}]+\}\[\]/g, ''],
+  [/:\s*DictionaryEntry\[\]/g, ''],
+]);
+const dictionary = dictMod.DICTIONARY_ENTRIES ?? [];
+
 const seenEco = new Set();
 for (const e of ecosystem) {
   if (seenEco.has(e.id)) errors.push(`Duplicate ecosystem id: ${e.id}`);
   seenEco.add(e.id);
   for (const field of ['id', 'name', 'category', 'summary', 'bestFor', 'agentUsage', 'installOrRef', 'url']) {
-    if (!e[field] || String(e[field]).trim() === '') errors.push(`Missing "${field}" on ecosystem ${e.id}`);
+      if (!e[field] || String(e[field]).trim() === '') errors.push(`Missing "${field}" on ecosystem ${e.id}`);
+  }
+}
+
+const VALID_DICT_CATS = new Set([
+  'visual-layout',
+  'behavior-feedback',
+  'performance-media',
+  'systems-copy',
+]);
+const seenDict = new Set();
+for (const d of dictionary) {
+  if (seenDict.has(d.id)) errors.push(`Duplicate dictionary id: ${d.id}`);
+  seenDict.add(d.id);
+  for (const field of ['id', 'term', 'category', 'vaguePrompt', 'shortDef', 'prompt', 'badLabel', 'goodLabel']) {
+    if (!d[field] || String(d[field]).trim() === '') errors.push(`Missing "${field}" on dictionary ${d.id}`);
+  }
+  if (!VALID_DICT_CATS.has(d.category)) errors.push(`Invalid dictionary category "${d.category}" on ${d.id}`);
+  if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(d.prompt ?? '')) {
+    errors.push(`Dictionary term "${d.id}" prompt references local skills/*.md path`);
+  }
+  if (d.relatedPatternId && !seenItems.has(d.relatedPatternId)) {
+    errors.push(`Dictionary term "${d.id}" references unknown pattern "${d.relatedPatternId}"`);
+  }
+  if (d.relatedFoundationId && !seenFoundations.has(d.relatedFoundationId)) {
+    errors.push(`Dictionary term "${d.id}" references unknown foundation "${d.relatedFoundationId}"`);
   }
 }
 
@@ -228,5 +259,5 @@ if (errors.length > 0) {
 
 const canvasCount = items.filter((i) => i.renderMode === 'canvas').length;
 console.log(
-  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas), ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
+  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas), ${dictionary.length} dictionary terms, ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
 );

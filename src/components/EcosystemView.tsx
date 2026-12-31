@@ -71,28 +71,44 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-              Ecosystem &amp; Archives
+              Tools
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
-              {resources.length}
+              {filtered.length}
             </span>
           </div>
-          <p className="text-[13.5px] leading-[1.47] text-[var(--ink-muted)] max-w-[60ch]">
-            Curated component libraries, frontend agent skills, motion guides, official HIGs, and inspiration archives.
+          <p className="text-[13.5px] text-[var(--ink-muted)]">
+            Libraries, skills, and official HIGs.
           </p>
         </div>
 
-        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full sm:w-64 shrink-0 transition-shadow">
-          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search libraries or HIGs…"
-            aria-label="Search ecosystem"
-            spellCheck={false}
-            className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
-          />
+        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+          <select
+            aria-label="Filter tools by platform"
+            value={platform}
+            onChange={(e) => setPlatform(e.target.value as 'all' | Platform)}
+            className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] text-[12.5px] font-medium text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer shrink-0"
+          >
+            <option value="all">All platforms</option>
+            {PLATFORMS.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.label}
+              </option>
+            ))}
+          </select>
+
+          <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 flex-1 sm:w-56 transition-shadow">
+            <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search tools or HIGs…"
+              aria-label="Search ecosystem"
+              spellCheck={false}
+              className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
+            />
+          </div>
         </div>
       </div>
 
@@ -137,39 +153,7 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
         </div>
       </div>
 
-      {/* Inline platform capsules */}
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="font-mono text-[11px] text-[var(--ink-subtle)] tabular-nums">
-          {filtered.length} resources
-        </span>
-        <div className="flex flex-wrap items-center gap-1 text-[11.5px] font-medium">
-          <button
-            type="button"
-            onClick={() => setPlatform('all')}
-            className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors ${
-              platform === 'all'
-                ? 'bg-[var(--ink)] text-[var(--bg)]'
-                : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-            }`}
-          >
-            All platforms
-          </button>
-          {PLATFORMS.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPlatform(p.id)}
-              className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors ${
-                platform === p.id
-                  ? 'bg-[var(--ink)] text-[var(--bg)]'
-                  : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
-        </div>
-      </div>
+      {/* Single Level-2 category bar (platform moved to inline dropdown) */}
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8 pt-1">
         {filtered.map((r) => (

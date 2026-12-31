@@ -13,6 +13,7 @@ import {
 import type {
   BrandBagState,
   CatalogItem,
+  DictionaryEntry,
   EcosystemResource,
   FontPairing,
   FoundationChapter,
@@ -26,6 +27,7 @@ import { DEMO_REGISTRY } from '../demos/registry';
 import { playUiSound } from '../utils/uiSoundEngine';
 import {
   STARTER_SEARCH_CHIPS,
+  rankDictionary,
   rankEcosystem,
   rankFonts,
   rankFoundations,
@@ -36,10 +38,11 @@ import {
   rankWebsites,
 } from '../utils/smartSearch';
 
-type ResultKind = 'all' | 'pattern' | 'sound' | 'style' | 'font' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
+type ResultKind = 'all' | 'pattern' | 'dictionary' | 'sound' | 'style' | 'font' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
 
 type UnifiedResult =
   | { kind: 'pattern'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: CatalogItem }
+  | { kind: 'dictionary'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: DictionaryEntry }
   | { kind: 'sound'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: SoundEntry }
   | { kind: 'style'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: StyleKit }
   | { kind: 'font'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: FontPairing }
@@ -51,6 +54,7 @@ type UnifiedResult =
 interface CommandMenuModalProps {
   open: boolean;
   items: CatalogItem[];
+  dictionary: DictionaryEntry[];
   sounds: SoundEntry[];
   styleKits: StyleKit[];
   fonts: FontPairing[];
@@ -62,6 +66,7 @@ interface CommandMenuModalProps {
   onClose: () => void;
   onJumpToPattern: (item: CatalogItem) => void;
   onInspectPattern: (item: CatalogItem) => void;
+  onSelectDictionary: (item: DictionaryEntry) => void;
   onSelectSound: (item: SoundEntry) => void;
   onSelectStyle: (item: StyleKit) => void;
   onSelectFont: (item: FontPairing) => void;
@@ -90,6 +95,7 @@ function formatHint(matchedIn: string | null, matchedVia: 'exact' | 'synonym' | 
 const KIND_TABS: { id: ResultKind; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'pattern', label: 'Patterns' },
+  { id: 'dictionary', label: 'Dictionary' },
   { id: 'sound', label: 'Sound' },
   { id: 'style', label: 'Styles' },
   { id: 'font', label: 'Fonts' },
@@ -102,6 +108,7 @@ const KIND_TABS: { id: ResultKind; label: string }[] = [
 export function CommandMenuModal({
   open,
   items,
+  dictionary,
   sounds,
   styleKits,
   fonts,
@@ -113,6 +120,7 @@ export function CommandMenuModal({
   onClose,
   onJumpToPattern,
   onInspectPattern,
+  onSelectDictionary,
   onSelectSound,
   onSelectStyle,
   onSelectFont,
@@ -143,6 +151,16 @@ export function CommandMenuModal({
       id: `p-${m.item.id}`,
       title: m.item.title,
       subtitle: `${CATEGORY_MAP[m.item.category].shortTitle} · ${m.item.summary}`,
+      score: m.score,
+      hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
+      item: m.item,
+    }));
+
+    const dictionaryMatches = rankDictionary(dictionary, q).map<UnifiedResult>((m) => ({
+      kind: 'dictionary',
+      id: `d-${m.item.id}`,
+      title: m.item.term,
+      subtitle: `“${m.item.vaguePrompt}” → ${m.item.shortDef}`,
       score: m.score,
       hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
       item: m.item,
@@ -220,6 +238,7 @@ export function CommandMenuModal({
 
     return {
       pattern: patternMatches,
+      dictionary: dictionaryMatches,
       sound: soundMatches,
       style: styleMatches,
       font: fontMatches,
@@ -230,6 +249,7 @@ export function CommandMenuModal({
       counts: {
         all:
           patternMatches.length +
+          dictionaryMatches.length +
           soundMatches.length +
           styleMatches.length +
           fontMatches.length +
@@ -238,6 +258,7 @@ export function CommandMenuModal({
           websiteMatches.length +
           ecoMatches.length,
         pattern: patternMatches.length,
+        dictionary: dictionaryMatches.length,
         sound: soundMatches.length,
         style: styleMatches.length,
         font: fontMatches.length,
@@ -247,7 +268,7 @@ export function CommandMenuModal({
         ecosystem: ecoMatches.length,
       } as Record<ResultKind, number>,
     };
-  }, [items, sounds, styleKits, fonts, foundations, prompts, websites, ecosystem, query]);
+  }, [items, dictionary, sounds, styleKits, fonts, foundations, prompts, websites, ecosystem, query]);
 
   const results = useMemo<UnifiedResult[]>(() => {
     const q = query.trim();
@@ -256,15 +277,17 @@ export function CommandMenuModal({
     }
     if (!q) {
       return [
-        ...ranked.pattern.slice(0, 3),
+        ...ranked.pattern.slice(0, 2),
+        ...ranked.dictionary.slice(0, 2),
         ...ranked.sound.slice(0, 2),
         ...ranked.style.slice(0, 2),
-        ...ranked.font.slice(0, 2),
+        ...ranked.font.slice(0, 1),
         ...ranked.foundation.slice(0, 2),
         ...ranked.prompt.slice(0, 1),
       ];
     }
     return [
+      ...ranked.dictionary,
       ...ranked.sound,
       ...ranked.style,
       ...ranked.font,
@@ -306,6 +329,7 @@ export function CommandMenuModal({
   const choose = (r: UnifiedResult) => {
     prevFocusRef.current = null;
     if (r.kind === 'pattern') onJumpToPattern(r.item);
+    else if (r.kind === 'dictionary') onSelectDictionary(r.item);
     else if (r.kind === 'sound') onSelectSound(r.item);
     else if (r.kind === 'style') onSelectStyle(r.item);
     else if (r.kind === 'font') onSelectFont(r.item);
@@ -359,6 +383,40 @@ export function CommandMenuModal({
             </button>
             <button type="button" onClick={() => { onInspectPattern(res.item); onClose(); }} className="h-8 px-2.5 rounded-full hover:bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
               <Code2 className="w-3 h-3" /> Code
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    if (res.kind === 'dictionary') {
+      return (
+        <div className="flex flex-col h-full gap-3.5">
+          <div className="rounded-2xl bg-[var(--surface-subtle)] p-4 space-y-1.5">
+            <div className="text-[11px] text-[var(--ink-subtle)]">
+              <span className="line-through">&ldquo;{res.item.vaguePrompt}&rdquo;</span>
+              <span className="mx-1.5">→</span>
+              <span className="font-semibold text-[var(--accent-text)]">{res.item.term}</span>
+            </div>
+            <p className="text-[13.5px] font-medium text-[var(--ink)] leading-[1.45]">
+              {res.item.shortDef}
+            </p>
+            <div className="flex items-center gap-2 pt-1 text-[10.5px] font-mono text-[var(--ink-subtle)]">
+              <span>Avoid: {res.item.badLabel}</span>
+              <span>·</span>
+              <span>Use: {res.item.goodLabel}</span>
+            </div>
+          </div>
+          <pre className="flex-1 max-h-44 p-3 rounded-xl bg-[var(--surface-subtle)] font-mono text-[10.5px] leading-[1.5] text-[var(--ink-muted)] overflow-auto demo-scroll whitespace-pre-wrap">
+            {res.item.prompt}
+          </pre>
+          <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
+            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+              Jump to term <ArrowRight className="w-3 h-3" />
+            </button>
+            <button type="button" onClick={() => copyText(res.id, res.item.prompt)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
+              {copiedId === res.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+              {copiedId === res.id ? 'Copied' : 'Copy prompt'}
             </button>
           </div>
         </div>
@@ -562,7 +620,7 @@ export function CommandMenuModal({
                 choose(results[clamped]);
               }
             }}
-            placeholder="Try “apple carousel”, “sf pro”, “brutalist”, “click sound”…"
+            placeholder="Try “make it pop”, “optical center”, “sf pro”, “click sound”…"
             spellCheck={false}
             className="w-full bg-transparent text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
@@ -704,7 +762,7 @@ export function CommandMenuModal({
         <div className="px-4 py-2 border-t border-[var(--ring)] flex items-center justify-between text-[11px] text-[var(--ink-subtle)]">
           <span>↑ ↓ preview · Enter jump to card · Esc close</span>
           <span className="tabular-nums hidden sm:inline">
-            {items.length} patterns · {sounds.length} sounds · {styleKits.length} kits · {fonts.length} fonts
+            {items.length} patterns · {dictionary.length} terms · {sounds.length} sounds · {styleKits.length} kits
           </span>
         </div>
       </div>

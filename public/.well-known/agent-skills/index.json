@@ -1,13 +1,14 @@
 {
   "schemaVersion": "1.0",
   "name": "uimd",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "description": "Cross-platform interactive UI craft, Apple HIG & platform guidelines, AI coding agent prompts, ecosystem directory, and anti-slop reference.",
   "homepage": "https://uimd.dev/",
   "repository": "https://github.com/marcus-yap/agent-ui-library",
   "license": "MIT",
   "totals": {
     "patterns": 195,
+    "dictionary": 28,
     "sounds": 14,
     "styleKits": 16,
     "fonts": 12,
@@ -27,6 +28,7 @@
     "cliDocs": "https://uimd.dev/cli",
     "healthApi": "https://uimd.dev/api/health",
     "catalogJson": "https://uimd.dev/catalog.json",
+    "dictionaryJson": "https://uimd.dev/dictionary.json",
     "soundsJson": "https://uimd.dev/sounds.json",
     "stylesJson": "https://uimd.dev/styles.json",
     "foundationsJson": "https://uimd.dev/foundations.json",

@@ -24,6 +24,7 @@ try {
   const catalog = JSON.parse(fs.readFileSync(path.join(publicDir, 'catalog.json'), 'utf8')).items;
   const foundations = JSON.parse(fs.readFileSync(path.join(publicDir, 'foundations.json'), 'utf8')).chapters;
   const sounds = JSON.parse(fs.readFileSync(path.join(publicDir, 'sounds.json'), 'utf8')).sounds;
+  const dictionary = JSON.parse(fs.readFileSync(path.join(publicDir, 'dictionary.json'), 'utf8')).terms ?? [];
   const stylesJson = JSON.parse(fs.readFileSync(path.join(publicDir, 'styles.json'), 'utf8'));
   const styleKits = stylesJson.styleKits;
   const fontPairings = stylesJson.fontPairings ?? [];
@@ -163,6 +164,21 @@ try {
   check('Pattern search "scroll scrub" returns apple-sticky-scroll-scrub', () => {
     const hits = mod.rankPatterns(catalog, 'scroll scrub');
     assert.ok(hits.some((h) => h.item.id === 'apple-sticky-scroll-scrub'));
+  });
+
+  check('Dictionary search "optical center" ranks optical-center #1', () => {
+    const hits = mod.rankDictionary(dictionary, 'optical center');
+    assert.ok(hits.length > 0 && hits[0].item.id === 'optical-center', `Got: ${hits.slice(0, 4).map((h) => h.item.id).join(', ')}`);
+  });
+
+  check('Dictionary search "make it pop" matches visual-hierarchy', () => {
+    const hits = mod.rankDictionary(dictionary, 'make it pop');
+    assert.ok(hits.some((h) => h.item.id === 'visual-hierarchy'), `Got: ${hits.slice(0, 4).map((h) => h.item.id).join(', ')}`);
+  });
+
+  check('Dictionary search "gaze cueing" ranks gaze-cueing #1', () => {
+    const hits = mod.rankDictionary(dictionary, 'gaze cueing');
+    assert.ok(hits.length > 0 && hits[0].item.id === 'gaze-cueing', `Got: ${hits.slice(0, 4).map((h) => h.item.id).join(', ')}`);
   });
 
   if (errors.length > 0) {

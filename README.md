@@ -12,6 +12,7 @@
 ## What's Inside
 
 - **195 live UI patterns** (190 CSS/DOM + 5 `<canvas>` islands) across Web, Mobile (iOS & Android), and Desktop (macOS & Windows), each with timing specs, accessibility notes, Do/Avoid rules, and code snippets.
+- **28 interactive UI/UX dictionary terms** translating vague prompts (like *"make it pop"*) into precise visual Bad/Good toggles and copy-ready agent specs.
 - **14 procedural Web Audio UI sounds** — micro-clicks, pops, ticks, chimes, and audio anti-patterns synthesized live in the browser with haptic pairing guidance.
 - **16 brand style kits** with distinct visual scenes and OKLCH palette ladders, **12 font pairings** (including 4 Apple SF / SwiftUI pairings), and **6 layout blueprints**.
 - **10 Guidelines & HIG chapters** covering Apple HIG & Liquid Glass, Material Design 3 Expressive, Microsoft Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski's motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA, and Gestalt principles.
@@ -38,12 +39,12 @@ curl -sS "https://uimd.dev/api/pack?ids=liquid-glass-control-layer,overshoot-tog
 curl -sS "https://uimd.dev/api/tokens?preset=apple-hig&format=css"
 ```
 
-Run the zero-dependency Node.js 18+ CLI (`bin/uimd.mjs`) without installing globally:
+Run the zero-dependency Node.js 18+ CLI (`bin/uimd.mjs`) via `npx uimd-dev` (or install globally with `npm install -g uimd-dev` to get the `uimd` command):
 
 ```bash
-npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json
-npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot-toggle --export agents > AGENTS.md
-npx github:marcus-yap/agent-ui-library tokens all --format tailwind > src/tokens.css
+npx uimd-dev search "sf pro" --limit 3 --json
+npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export agents > AGENTS.md
+npx uimd-dev tokens all --format tailwind > src/tokens.css
 ```
 
 ## Local Development

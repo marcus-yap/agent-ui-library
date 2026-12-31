@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
+  ChevronDown,
   Copy,
   Home,
   Inbox,
@@ -884,7 +885,7 @@ function FoundationCard({
       className="py-9 border-b border-[var(--ring)] first:pt-2 space-y-6 scroll-mt-32"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1.5 max-w-2xl">
+        <div className="space-y-1 max-w-2xl">
           <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-subtle)]">
             <span className="font-semibold text-[var(--accent-text)] tabular-nums">{chapterNum}</span>
             <span>·</span>
@@ -895,7 +896,7 @@ function FoundationCard({
           <h2 className="font-display text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
             {chapter.title}
           </h2>
-          <p className="text-[14px] sm:text-[15px] leading-[1.52] text-[var(--ink-muted)] pt-0.5 text-pretty">
+          <p className="text-[13.5px] leading-[1.45] text-[var(--ink-muted)] line-clamp-1">
             {chapter.summary}
           </p>
         </div>
@@ -957,18 +958,14 @@ function FoundationCard({
         ))}
       </div>
 
-      {/* Core engineering rules (unboxed, top hairline separation) */}
+      {/* Core rules — visual Avoid/Use first, rationale + pitfalls tucked behind toggle */}
       <div className="space-y-3">
-        <div className="text-[12px] font-semibold text-[var(--ink)]">
-          Engineering Rules
-        </div>
-        <div className="grid md:grid-cols-2 gap-x-8 gap-y-5">
+        <div className="grid md:grid-cols-2 gap-x-8 gap-y-4">
           {chapter.rules.map((r) => (
-            <div key={r.rule} className="border-t border-[var(--ring)] pt-3 space-y-1.5">
+            <div key={r.rule} className="border-t border-[var(--ring)] pt-3 space-y-1">
               <div className="text-[13.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">{r.rule}</div>
-              <p className="text-[13px] leading-[1.5] text-[var(--ink-muted)]">{r.rationale}</p>
               {(r.bad || r.good) && (
-                <div className="pt-1 space-y-1 text-[12px]">
+                <div className="space-y-0.5 text-[12px]">
                   {r.bad && (
                     <div className="text-red-700 dark:text-red-400">
                       <span className="font-semibold">Avoid:</span> {r.bad}
@@ -986,17 +983,31 @@ function FoundationCard({
         </div>
       </div>
 
-      {/* Pitfalls */}
-      <div className="pt-2 space-y-1.5">
-        <div className="text-[12px] font-semibold text-amber-700 dark:text-amber-400">
-          Common Pitfalls
+      {/* Progressive disclosure for rationale & pitfalls */}
+      <details className="group/details border-t border-[var(--ring)] pt-3">
+        <summary className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--ink-subtle)] hover:text-[var(--ink)] cursor-pointer list-none select-none">
+          <span>Details &amp; pitfalls</span>
+          <ChevronDown className="w-3.5 h-3.5 transition-transform duration-150 group-open/details:rotate-180" />
+        </summary>
+        <div className="mt-3 space-y-4 text-[12.5px] text-[var(--ink-muted)]">
+          <div className="grid md:grid-cols-2 gap-x-8 gap-y-3">
+            {chapter.rules.map((r) => (
+              <div key={`${r.rule}-why`} className="space-y-0.5">
+                <div className="font-semibold text-[var(--ink)]">{r.rule}</div>
+                <p className="leading-[1.48]">{r.rationale}</p>
+              </div>
+            ))}
+          </div>
+          <div className="space-y-1">
+            <div className="text-[12px] font-semibold text-amber-700 dark:text-amber-400">Common Pitfalls</div>
+            <ul className="list-disc list-inside leading-relaxed space-y-0.5">
+              {chapter.pitfalls.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          </div>
         </div>
-        <ul className="list-disc list-inside text-[12px] leading-relaxed text-[var(--ink-muted)] space-y-0.5">
-          {chapter.pitfalls.map((p) => (
-            <li key={p}>{p}</li>
-          ))}
-        </ul>
-      </div>
+      </details>
     </article>
   );
 }
@@ -1041,14 +1052,14 @@ export function FoundationsView({
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-              Guidelines &amp; HIG
+              Guidelines
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
               {chapters.length}
             </span>
           </div>
-          <p className="text-[13.5px] leading-[1.47] text-[var(--ink-muted)] max-w-[60ch]">
-            Apple HIG, Material 3, Fluent 2, Vercel Guidelines, OKLCH dark mode, typography math, WCAG 2.2 AA, and Gestalt laws.
+          <p className="text-[13.5px] text-[var(--ink-muted)]">
+            Interactive platform rules and limits.
           </p>
         </div>
 

@@ -64,6 +64,7 @@ const SYNONYM_GROUPS: string[][] = [
   ['sf', 'swiftui', 'new-york', 'rounded', 'grotesk', 'grotesque', 'cormorant', 'newsreader', 'jakarta', 'bricolage', 'pairing'],
   ['brutalist', 'zine', 'clay', '3d', 'hardware', 'synth', 'lcd', 'maison', 'luxury', 'crt', 'phosphor', 'terminal', 'spatial', 'visionos'],
   ['scrub', 'scrolly', 'carousel', 'swatch', 'slash', 'pie', 'radial', 'mesh', 'pan', 'zoom', 'sticky', 'collapse'],
+  ['optical', 'center', 'gaze', 'cueing', 'affordance', 'signifier', 'hierarchy', 'front-loading', 'whitespace', 'negative', 'fitts', 'hidpi', 'retina', 'cls', 'shift'],
 ];
 
 const SYNONYM_MAP: Record<string, string[]> = {};
@@ -478,6 +479,26 @@ export function rankFonts<T extends SearchableFont>(fonts: T[], query: string): 
     { label: 'Summary', text: f.summary, weight: 5 },
     { label: 'Best for', text: f.bestFor ?? '', weight: 4 },
     { label: 'Prompt', text: f.prompt ?? '', weight: 2 },
+  ]);
+}
+
+export interface SearchableDictionary {
+  id: string;
+  term: string;
+  vaguePrompt: string;
+  shortDef: string;
+  prompt?: string;
+  tags: string[];
+}
+
+export function rankDictionary<T extends SearchableDictionary>(entries: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(entries, query, (d) => [
+    { label: 'Term', text: d.term, weight: 10 },
+    { label: 'Vague phrase', text: d.vaguePrompt, weight: 9 },
+    { label: 'ID', text: `${d.id} ${d.id.replace(/-/g, ' ')}`, weight: 8 },
+    { label: 'Tags', text: d.tags.join(' '), weight: 7 },
+    { label: 'Definition', text: d.shortDef, weight: 5 },
+    { label: 'Prompt', text: d.prompt ?? '', weight: 3 },
   ]);
 }
 

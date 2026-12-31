@@ -20,7 +20,7 @@ Load only the skill that matches your task:
 
 ## Machine-Readable Endpoints (served at root on uimd.dev)
 
-- [/llms.txt](llms.txt) · [/llms-full.txt](llms-full.txt) · [/openapi.json](openapi.json) · [/.well-known/api-catalog](public/.well-known/api-catalog) · [/catalog.json](catalog.json) · [/sounds.json](sounds.json) · [/styles.json](styles.json) · [/foundations.json](foundations.json) · [/prompts.json](prompts.json) · [/websites.json](websites.json) · [/ecosystem.json](ecosystem.json) · [/ECOSYSTEM.md](ECOSYSTEM.md) · [/.well-known/agent-skills/index.json](public/.well-known/agent-skills/index.json)
+- [/llms.txt](llms.txt) · [/llms-full.txt](llms-full.txt) · [/openapi.json](openapi.json) · [/.well-known/api-catalog](public/.well-known/api-catalog) · [/catalog.json](catalog.json) · [/dictionary.json](dictionary.json) · [/sounds.json](sounds.json) · [/styles.json](styles.json) · [/foundations.json](foundations.json) · [/prompts.json](prompts.json) · [/websites.json](websites.json) · [/ecosystem.json](ecosystem.json) · [/ECOSYSTEM.md](ECOSYSTEM.md) · [/.well-known/agent-skills/index.json](public/.well-known/agent-skills/index.json)
 
 ## Editing Rule
 

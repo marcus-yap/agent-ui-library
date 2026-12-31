@@ -1,6 +1,7 @@
 import {
   CORS_HEADERS,
   getCatalog,
+  getDictionary,
   getEcosystem,
   getFonts,
   getFoundations,
@@ -15,6 +16,7 @@ import { jsonProblemError } from './_errors.js';
 const VALID_TYPES = new Set([
   'all',
   'pattern',
+  'dictionary',
   'sound',
   'style',
   'font',
@@ -27,6 +29,7 @@ const VALID_PLATFORMS = new Set(['web', 'mobile', 'desktop']);
 const VALID_RENDERS = new Set(['all', 'css', 'canvas']);
 const VALID_FORMATS = new Set(['json', 'md', 'markdown']);
 import {
+  rankDictionary,
   rankEcosystem,
   rankFonts,
   rankFoundations,
@@ -38,7 +41,7 @@ import {
 } from '../src/utils/smartSearch.js';
 
 interface SearchResult {
-  type: 'pattern' | 'sound' | 'style' | 'font' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
+  type: 'pattern' | 'dictionary' | 'sound' | 'style' | 'font' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
   id: string;
   title: string;
   summary: string;
@@ -243,6 +246,24 @@ export async function GET(request: Request): Promise<Response> {
           category: m.item.category,
           platforms: m.item.platforms,
           url: m.item.url,
+          matchedIn: m.matchedIn,
+          matchedVia: m.matchedVia,
+          score: m.score,
+        });
+      }
+    }
+
+    if (want('dictionary')) {
+      const dictionary = await getDictionary();
+      for (const m of rankDictionary(dictionary, q)) {
+        results.push({
+          type: 'dictionary',
+          id: m.item.id,
+          title: m.item.term,
+          summary: `"${m.item.vaguePrompt}" → ${m.item.shortDef}`,
+          category: m.item.category,
+          spec: `Avoid: ${m.item.badLabel} · Use: ${m.item.goodLabel}`,
+          prompt: m.item.prompt,
           matchedIn: m.matchedIn,
           matchedVia: m.matchedVia,
           score: m.score,

@@ -5,7 +5,7 @@
 - Live Showcase: https://uimd.dev/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - Curated by: Marcus Yap · MIT License
-- Totals: 195 patterns | 14 UI sounds | 16 style kits | 12 font pairings | 6 blueprints | 10 guidelines | 38 prompts | 28 websites | 44 ecosystem resources
+- Totals: 195 patterns | 28 dictionary terms | 14 UI sounds | 16 style kits | 12 font pairings | 6 blueprints | 10 guidelines | 38 prompts | 28 websites | 44 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
@@ -18,7 +18,7 @@
 ## Developer Portal, OpenAPI & CLI
 
 - [ui.md API & Developer Portal](https://uimd.dev/developers): API documentation, auth model, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), error schema, and live interactive API sandbox.
-- [ui.md CLI (`uimd`)](https://uimd.dev/cli): Zero-dependency Node.js CLI (`npx github:marcus-yap/agent-ui-library`) for terminal and coding-agent workflows.
+- [ui.md CLI (`uimd`)](https://uimd.dev/cli): Zero-dependency Node.js CLI (`npx uimd-dev` or `npm install -g uimd-dev`) for terminal and coding-agent workflows.
 - [OpenAPI 3.1.0 Specification](https://uimd.dev/openapi.json): Machine-readable API spec with unique `operationId`s, typed parameters, response schemas, and RFC 9457 error definitions.
 - [RFC 9727 API Catalog](https://uimd.dev/.well-known/api-catalog): Linkset JSON linking `service-desc`, `service-doc`, and `status`.
 - [GitHub Organization](https://github.com/marcus-yap): Maintainer profile and open-source repositories.
@@ -44,6 +44,7 @@
 - [LLMs Index](https://uimd.dev/llms.txt): Compact Markdown index following llmstxt.org.
 - [Full LLM Reference](https://uimd.dev/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
 - [Pattern Catalog JSON](https://uimd.dev/catalog.json): 195 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
+- [UI/UX Dictionary JSON](https://uimd.dev/dictionary.json): 28 interactive UI/UX dictionary terms mapping vague prompts to precise agent specs.
 - [Foundations & HIG JSON](https://uimd.dev/foundations.json): 10 design system and accessibility foundation chapters.
 - [Prompt Library JSON](https://uimd.dev/prompts.json): 38 self-contained copy-ready AI coding agent prompts.
 - [Curated Websites JSON](https://uimd.dev/websites.json): 28 exemplar production websites with style prompts and notable pattern IDs.
@@ -295,6 +296,37 @@
 - **Fake testimonials & glowing pricing tier** (`slop-fake-testimonials-and-pricing-glow`, web, css): Placeholder quotes ("Sarah, Head of Growth") beside a scaled-up neon "MOST POPULAR" pricing card erode trust.
 - **Claude slop (cream + terracotta + fake chart)** (`slop-claude-terracotta-template`, web/desktop, css): Replacing purple AI slop often lands in recognizable cream-and-terracotta templates with one italic serif word and fake +12.4% charts.
 - **Autonomous pulsing & bouncing UI** (`slop-autonomous-bouncing-ui`, web/mobile/desktop, css): Badges pulsing, CTAs bobbing, and ambient blobs drifting on their own distract readers; reserve motion strictly for user interaction.
+
+## UI/UX Dictionary (28)
+
+- **Optical center** (`optical-center`, replaces "center the play icon"): Nudge asymmetric glyphs so visual weight feels centered.
+- **Gaze cueing** (`gaze-cueing`, replaces "draw eyes to the CTA"): People look wherever a portrait’s eyes or arrow points.
+- **Concentric radius** (`concentric-radius`, replaces "make the corners match"): Inner corner radius equals outer radius minus padding.
+- **Visual hierarchy** (`visual-hierarchy`, replaces "make it pop"): One focal lead, muted secondary text, quiet metadata.
+- **Negative space** (`negative-space`, replaces "make it look cleaner"): Use open whitespace instead of extra divider lines.
+- **Hairline border** (`hairline-border`, replaces "add a subtle border"): Translucent alpha ring blends naturally with any surface.
+- **Aspect ratio lock** (`aspect-ratio-lock`, replaces "stop stretching photos"): Lock container ratio with object-cover to prevent distortion.
+- **Stacking scale (z-index)** (`stacking-scale`, replaces "put it on top"): Fixed numeric tiers beat arbitrary z-index: 99999 hacks.
+- **Affordance** (`affordance`, replaces "make it look clickable"): Shape, fill, and elevation communicate what accepts interaction.
+- **Signifier** (`signifier`, replaces "show you can drag it"): A visible cue like a grip icon reveals hidden actions.
+- **Progressive disclosure** (`progressive-disclosure`, replaces "less cluttered settings"): Show core choices now; tuck rare options behind expand.
+- **Hit slop** (`hit-slop`, replaces "hard to tap on mobile"): Invisible padding expands touch area past small icons.
+- **Optimistic UI** (`optimistic-ui`, replaces "make likes feel instant"): Update UI immediately, then roll back if request fails.
+- **Fitts’s Law** (`fitts-law`, replaces "make it easier to reach"): Big, close targets are faster and less error-prone to hit.
+- **Rubber-banding** (`rubber-banding`, replaces "add iOS scroll bounce"): Damped 0.5x stretch past boundaries confirms scroll edge.
+- **Open Graph** (`open-graph`, replaces "make shared links look good"): Meta tags rendering crisp 1200x630 social preview cards.
+- **HiDPI images** (`hidpi-images`, replaces "fix blurry photos"): Serve 2x/3x resolution assets matched to Retina pixel density.
+- **BlurHash** (`blurhash`, replaces "nicer image loading"): Tiny blurred color hash fills frame until image decodes.
+- **Layout shift (CLS)** (`layout-shift`, replaces "stop the page jumping"): Reserve exact width/height so arriving elements never push text.
+- **Skeleton screen** (`skeleton-screen`, replaces "replace the spinner"): Geometry-matched shimmering blocks beat blank waiting spinners.
+- **Compositor properties** (`compositor-properties`, replaces "fix laggy animation"): Animate transform, opacity, and clip-path for 60fps frames.
+- **Microcopy** (`microcopy`, replaces "better button labels"): Short, specific words on buttons, errors, and empty states.
+- **Front-loading** (`front-loading`, replaces "make headings scannable"): Lead every button, heading, and bullet with the key word.
+- **Semantic tokens** (`semantic-tokens`, replaces "fix dark mode colors"): Name variables by role (--bg, --ink), never raw hex values.
+- **Tabular numerals** (`tabular-numerals`, replaces "stop counters shaking"): Equal-width digits keep tables, prices, and timers aligned.
+- **Dark elevation ladder** (`elevation-ladder`, replaces "dark mode looks flat"): In dark mode, higher layers get slightly lighter.
+- **Reduced motion** (`reduced-motion`, replaces "make motion accessible"): Honor prefers-reduced-motion with instant fades, zero bounce.
+- **Plain technical copy** (`plain-language`, replaces "sound less AI"): Short active verbs, zero buzzwords or filler adjectives.
 
 ## Prompt Library (38)
 

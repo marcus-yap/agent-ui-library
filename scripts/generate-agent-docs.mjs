@@ -89,6 +89,13 @@ const prompts = promptMod.PROMPT_LIBRARY;
 const ecoMod = await importStripped('src/data/ecosystem.ts', [[/:\s*EcosystemResource\[\]/g, '']]);
 const ecosystem = ecoMod.ECOSYSTEM_RESOURCES;
 
+const dictMod = await importStripped('src/data/dictionary.ts', [
+  [/:\s*\{[^}]+\}\[\]/g, ''],
+  [/:\s*DictionaryEntry\[\]/g, ''],
+]);
+const dictionary = dictMod.DICTIONARY_ENTRIES ?? [];
+const dictionaryCategories = dictMod.DICTIONARY_CATEGORIES ?? [];
+
 const webMod = await importStripped('src/data/websites.ts', [[/:\s*WebsiteEntry\[\]/g, '']]);
 const websites = webMod.WEBSITES_LIBRARY;
 
@@ -154,6 +161,23 @@ writeBoth(
       totalPatterns: items.length,
       categories,
       items,
+    },
+    null,
+    2,
+  ) + '\n',
+);
+
+// 1b. dictionary.json
+writeBoth(
+  'dictionary.json',
+  JSON.stringify(
+    {
+      name: 'uimd-dictionary',
+      version: '5.1.0',
+      homepage: SITE_URL,
+      totalTerms: dictionary.length,
+      categories: dictionaryCategories,
+      terms: dictionary,
     },
     null,
     2,
@@ -274,7 +298,7 @@ const llmsLines = [
   `- Live Showcase: ${SITE_URL}/`,
   `- Repository: ${REPO_URL}`,
   `- Curated by: Marcus Yap · MIT License`,
-  `- Totals: ${items.length} patterns | ${sounds.length} UI sounds | ${styleKits.length} style kits | ${fontPairings.length} font pairings | ${layoutBlueprints.length} blueprints | ${foundations.length} guidelines | ${prompts.length} prompts | ${websites.length} websites | ${ecosystem.length} ecosystem resources`,
+  `- Totals: ${items.length} patterns | ${dictionary.length} dictionary terms | ${sounds.length} UI sounds | ${styleKits.length} style kits | ${fontPairings.length} font pairings | ${layoutBlueprints.length} blueprints | ${foundations.length} guidelines | ${prompts.length} prompts | ${websites.length} websites | ${ecosystem.length} ecosystem resources`,
   '',
   '## How Coding Agents Should Use This Site',
   '',
@@ -287,7 +311,7 @@ const llmsLines = [
   '## Developer Portal, OpenAPI & CLI',
   '',
   `- [ui.md API & Developer Portal](${SITE_URL}/developers): API documentation, auth model, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), error schema, and live interactive API sandbox.`,
-  `- [ui.md CLI (\`uimd\`)](${SITE_URL}/cli): Zero-dependency Node.js CLI (\`npx github:marcus-yap/agent-ui-library\`) for terminal and coding-agent workflows.`,
+  `- [ui.md CLI (\`uimd\`)](${SITE_URL}/cli): Zero-dependency Node.js CLI (\`npx uimd-dev\` or \`npm install -g uimd-dev\`) for terminal and coding-agent workflows.`,
   `- [OpenAPI 3.1.0 Specification](${SITE_URL}/openapi.json): Machine-readable API spec with unique \`operationId\`s, typed parameters, response schemas, and RFC 9457 error definitions.`,
   `- [RFC 9727 API Catalog](${SITE_URL}/.well-known/api-catalog): Linkset JSON linking \`service-desc\`, \`service-doc\`, and \`status\`.`,
   `- [GitHub Organization](https://github.com/marcus-yap): Maintainer profile and open-source repositories.`,
@@ -313,6 +337,7 @@ const llmsLines = [
   `- [LLMs Index](${SITE_URL}/llms.txt): Compact Markdown index following llmstxt.org.`,
   `- [Full LLM Reference](${SITE_URL}/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.`,
   `- [Pattern Catalog JSON](${SITE_URL}/catalog.json): ${items.length} cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.`,
+  `- [UI/UX Dictionary JSON](${SITE_URL}/dictionary.json): ${dictionary.length} interactive UI/UX dictionary terms mapping vague prompts to precise agent specs.`,
   `- [Foundations & HIG JSON](${SITE_URL}/foundations.json): ${foundations.length} design system and accessibility foundation chapters.`,
   `- [Prompt Library JSON](${SITE_URL}/prompts.json): ${prompts.length} self-contained copy-ready AI coding agent prompts.`,
   `- [Curated Websites JSON](${SITE_URL}/websites.json): ${websites.length} exemplar production websites with style prompts and notable pattern IDs.`,
@@ -344,6 +369,12 @@ for (const cat of categories) {
   llmsLines.push('');
 }
 
+llmsLines.push(`## UI/UX Dictionary (${dictionary.length})`);
+llmsLines.push('');
+for (const d of dictionary) {
+  llmsLines.push(`- **${d.term}** (\`${d.id}\`, replaces "${d.vaguePrompt}"): ${d.shortDef}`);
+}
+llmsLines.push('');
 llmsLines.push(`## Prompt Library (${prompts.length})`);
 llmsLines.push('');
 for (const p of prompts) {
@@ -388,7 +419,7 @@ const fullLines = [
   '',
   `Live showcase: ${SITE_URL}/ | Curated by Marcus Yap | Repository: ${REPO_URL}`,
   `API Portal: ${SITE_URL}/developers | CLI: ${SITE_URL}/cli | OpenAPI 3.1: ${SITE_URL}/openapi.json | API Catalog: ${SITE_URL}/.well-known/api-catalog`,
-  `Total patterns: ${items.length} | Sounds: ${sounds.length} | Style kits: ${styleKits.length} | Fonts: ${fontPairings.length} | Blueprints: ${layoutBlueprints.length} | Foundation chapters: ${foundations.length} | Prompts: ${prompts.length} | Websites: ${websites.length} | Ecosystem resources: ${ecosystem.length}`,
+  `Total patterns: ${items.length} | Dictionary terms: ${dictionary.length} | Sounds: ${sounds.length} | Style kits: ${styleKits.length} | Fonts: ${fontPairings.length} | Blueprints: ${layoutBlueprints.length} | Foundation chapters: ${foundations.length} | Prompts: ${prompts.length} | Websites: ${websites.length} | Ecosystem resources: ${ecosystem.length}`,
   'All descriptions follow ASD-STE100 Simplified Technical English.',
   '',
   '## Design Foundations & Platform HIGs',
@@ -425,6 +456,17 @@ for (const cat of categories) {
     fullLines.push(item.codeSnippet);
     fullLines.push('```', '');
   }
+}
+
+fullLines.push('## UI/UX Dictionary', '');
+for (const d of dictionary) {
+  fullLines.push(`### ${d.term} (\`${d.id}\`)`);
+  fullLines.push(`- Replaces vague prompt: "${d.vaguePrompt}" | Category: ${d.category}`);
+  fullLines.push(`- Summary: ${d.shortDef}`);
+  fullLines.push(`- Avoid: ${d.badLabel} | Use: ${d.goodLabel}`);
+  fullLines.push('```text');
+  fullLines.push(d.prompt);
+  fullLines.push('```', '');
 }
 
 fullLines.push('## AI Coding Agent Prompt Library', '');
@@ -504,13 +546,14 @@ fs.writeFileSync(
     {
       schemaVersion: '1.0',
       name: 'uimd',
-      version: '5.0.0',
+      version: '5.1.0',
       description: 'Cross-platform interactive UI craft, Apple HIG & platform guidelines, AI coding agent prompts, ecosystem directory, and anti-slop reference.',
       homepage: `${SITE_URL}/`,
       repository: REPO_URL,
       license: 'MIT',
       totals: {
         patterns: items.length,
+        dictionary: dictionary.length,
         sounds: sounds.length,
         styleKits: styleKits.length,
         fonts: fontPairings.length,
@@ -530,6 +573,7 @@ fs.writeFileSync(
         cliDocs: `${SITE_URL}/cli`,
         healthApi: `${SITE_URL}/api/health`,
         catalogJson: `${SITE_URL}/catalog.json`,
+        dictionaryJson: `${SITE_URL}/dictionary.json`,
         soundsJson: `${SITE_URL}/sounds.json`,
         stylesJson: `${SITE_URL}/styles.json`,
         foundationsJson: `${SITE_URL}/foundations.json`,
@@ -583,7 +627,7 @@ const openApiSpec = {
   openapi: '3.1.0',
   info: {
     title: 'ui.md API',
-    version: '5.0.0',
+    version: '5.1.0',
     summary: 'Read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.',
     description:
       'Public, zero-authentication, read-only REST API for humans and AI coding agents. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), enables CORS (`*`), caches edge responses, follows a soft guideline of 120 requests per minute per IP, and returns RFC 9457 `application/problem+json` error payloads with stable `code` and `resolution` fields.',
@@ -666,7 +710,7 @@ const openApiSpec = {
             description: 'Restrict search to a single collection or search all.',
             schema: {
               type: 'string',
-              enum: ['all', 'pattern', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'ecosystem'],
+              enum: ['all', 'pattern', 'dictionary', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'ecosystem'],
               default: 'all',
             },
             example: 'pattern',
@@ -937,6 +981,25 @@ const openApiSpec = {
         },
       },
     },
+    '/dictionary.json': {
+      get: {
+        operationId: 'list_uiux_dictionary',
+        tags: ['Static Feeds'],
+        summary: 'List all interactive UI/UX dictionary terms',
+        description: `Returns all ${dictionary.length} UI/UX dictionary terms mapping vague prompts (such as "make it pop") to exact terminology, Bad/Good labels, and copy-ready prompts.`,
+        security: [],
+        responses: {
+          '200': {
+            description: 'UI/UX dictionary JSON feed.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/DictionaryFeedResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
     '/foundations.json': {
       get: {
         operationId: 'list_design_foundations',
@@ -1101,9 +1164,10 @@ const openApiSpec = {
           totals: {
             type: 'object',
             additionalProperties: false,
-            required: ['patterns', 'sounds', 'styleKits', 'fonts', 'foundations', 'prompts', 'websites', 'ecosystem'],
+            required: ['patterns', 'dictionary', 'sounds', 'styleKits', 'fonts', 'foundations', 'prompts', 'websites', 'ecosystem'],
             properties: {
               patterns: { type: 'integer' },
+              dictionary: { type: 'integer' },
               sounds: { type: 'integer' },
               styleKits: { type: 'integer' },
               fonts: { type: 'integer' },
@@ -1120,7 +1184,7 @@ const openApiSpec = {
         type: 'object',
         required: ['type', 'id', 'title', 'summary', 'category', 'matchedIn', 'matchedVia'],
         properties: {
-          type: { type: 'string', enum: ['pattern', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'ecosystem'] },
+          type: { type: 'string', enum: ['pattern', 'dictionary', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'ecosystem'] },
           id: { type: 'string' },
           title: { type: 'string' },
           summary: { type: 'string' },
@@ -1150,7 +1214,7 @@ const openApiSpec = {
       },
       PromptPackResponse: {
         type: 'object',
-        required: ['requestedCount', 'matchedCount', 'missingIds', 'exportMode', 'foundations', 'patterns', 'sounds', 'styles', 'fonts', 'blueprints', 'prompts', 'websites'],
+        required: ['requestedCount', 'matchedCount', 'missingIds', 'exportMode', 'foundations', 'patterns', 'dictionary', 'sounds', 'styles', 'fonts', 'blueprints', 'prompts', 'websites'],
         properties: {
           requestedCount: { type: 'integer' },
           matchedCount: { type: 'integer' },
@@ -1162,6 +1226,7 @@ const openApiSpec = {
           exportMode: { type: 'string', enum: ['design', 'claude', 'agents', 'cursorrules'] },
           foundations: { type: 'array', items: { $ref: '#/components/schemas/FoundationChapterItem' } },
           patterns: { type: 'array', items: { $ref: '#/components/schemas/CatalogPatternItem' } },
+          dictionary: { type: 'array', items: { $ref: '#/components/schemas/DictionaryTermItem' } },
           sounds: { type: 'array', items: { $ref: '#/components/schemas/SoundItem' } },
           styles: { type: 'array', items: { $ref: '#/components/schemas/StyleKitItem' } },
           fonts: { type: 'array', items: { $ref: '#/components/schemas/FontPairingItem' } },
@@ -1198,6 +1263,35 @@ const openApiSpec = {
           codeSnippet: { type: 'string' },
           platforms: { type: 'array', items: { type: 'string' } },
           tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      DictionaryTermItem: {
+        type: 'object',
+        required: ['id', 'term', 'category', 'vaguePrompt', 'shortDef', 'prompt', 'badLabel', 'goodLabel'],
+        properties: {
+          id: { type: 'string' },
+          term: { type: 'string' },
+          category: { type: 'string' },
+          vaguePrompt: { type: 'string' },
+          shortDef: { type: 'string' },
+          prompt: { type: 'string' },
+          badLabel: { type: 'string' },
+          goodLabel: { type: 'string' },
+          relatedPatternId: { type: 'string' },
+          relatedFoundationId: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      DictionaryFeedResponse: {
+        type: 'object',
+        required: ['name', 'version', 'totalTerms', 'terms'],
+        properties: {
+          name: { type: 'string' },
+          version: { type: 'string' },
+          homepage: { type: 'string', format: 'uri' },
+          totalTerms: { type: 'integer' },
+          categories: { type: 'array', items: { type: 'object', additionalProperties: true } },
+          terms: { type: 'array', items: { $ref: '#/components/schemas/DictionaryTermItem' } },
         },
       },
       CatalogFeedResponse: {
@@ -1768,6 +1862,7 @@ fs.writeFileSync(
     },
     sections: `      <div class="meta-strip" aria-label="Catalog summary">
         <div><div class="meta-label">Live Patterns</div><div class="meta-value">${items.length}</div></div>
+        <div><div class="meta-label">Dictionary</div><div class="meta-value">${dictionary.length}</div></div>
         <div><div class="meta-label">UI Sounds</div><div class="meta-value">${sounds.length}</div></div>
         <div><div class="meta-label">Style Kits</div><div class="meta-value">${styleKits.length}</div></div>
         <div><div class="meta-label">Font Pairings</div><div class="meta-value">${fontPairings.length}</div></div>
@@ -2100,7 +2195,7 @@ fs.writeFileSync(
         <ul>
           <li><strong>Rate limit guideline:</strong> 120 requests per minute per IP (soft fair-use limit).</li>
           <li><strong>Content negotiation:</strong> Request <code>Accept: application/json</code> for typed JSON or <code>Accept: text/markdown</code> for compact Markdown responses.</li>
-          <li><strong>Function calling:</strong> All 14 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and flat JSON schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
+          <li><strong>Function calling:</strong> All 15 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and flat JSON schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
         </ul>
       </section>
       <section id="sandbox">
@@ -2111,6 +2206,7 @@ fs.writeFileSync(
             <select id="sandbox-preset" aria-label="Preset API request">
               <option value="/api/health">Health Check (200 JSON)</option>
               <option value="/api/search?q=apple+hig&amp;limit=3">Search: apple hig (200 JSON)</option>
+              <option value="/api/search?type=dictionary&amp;q=make+it+pop">Search Dictionary: make it pop (200 JSON)</option>
               <option value="/api/search?q=click+sound&amp;limit=2&amp;format=md">Search: click sound (200 Markdown)</option>
               <option value="/api/pack?ids=liquid-glass-control-layer,overshoot-toggle&amp;format=json">Prompt Pack (200 JSON)</option>
               <option value="/api/tokens?preset=apple-hig&amp;format=json">Tokens: apple-hig (200 JSON)</option>
@@ -2146,8 +2242,8 @@ with urllib.request.urlopen('${SITE_URL}/api/tokens?preset=apple-hig&amp;format=
     tokens = json.loads(resp.read().decode())
 print(tokens['tokens']['light']['--accent'])</code></pre>
         <p><strong>Official CLI</strong> (see <a href="/cli">/cli</a> for full options)</p>
-        <pre><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json
-npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot-toggle --export design</code></pre>
+        <pre><code>npx uimd-dev search "sf pro" --limit 3 --json
+npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</code></pre>
       </section>
       <section id="endpoints">
         <h2>API endpoints reference</h2>
@@ -2167,7 +2263,7 @@ npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot
             </tbody>
           </table>
         </div>
-        <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> (${items.length} patterns), <code>/sounds.json</code> (${sounds.length}), <code>/styles.json</code> (${styleKits.length} kits, ${fontPairings.length} fonts), <code>/foundations.json</code> (${foundations.length}), <code>/prompts.json</code> (${prompts.length}), <code>/websites.json</code> (${websites.length}), and <code>/ecosystem.json</code> (${ecosystem.length}).</p>
+        <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> (${items.length} patterns), <code>/dictionary.json</code> (${dictionary.length} terms), <code>/sounds.json</code> (${sounds.length}), <code>/styles.json</code> (${styleKits.length} kits, ${fontPairings.length} fonts), <code>/foundations.json</code> (${foundations.length}), <code>/prompts.json</code> (${prompts.length}), <code>/websites.json</code> (${websites.length}), and <code>/ecosystem.json</code> (${ecosystem.length}).</p>
       </section>
       <section id="errors">
         <h2>Structured JSON error responses (RFC 9457)</h2>
@@ -2180,7 +2276,7 @@ npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot
   "error": "invalid_parameter",
   "message": "Parameter \\"type\\" value \\"invalid\\" is not supported.",
   "detail": "Parameter \\"type\\" value \\"invalid\\" is not supported.",
-  "resolution": "Pass one of: all, pattern, sound, style, font, foundation, prompt, website, ecosystem.",
+  "resolution": "Pass one of: all, pattern, dictionary, sound, style, font, foundation, prompt, website, ecosystem.",
   "docs_url": "${SITE_URL}/developers#errors",
   "openapi_url": "${SITE_URL}/openapi.json"
 }</code></pre>
@@ -2239,16 +2335,13 @@ fs.writeFileSync(
     },
     sections: `      <section>
         <h2>Install and run immediately</h2>
-        <p>The CLI ships in the official GitHub repository at <code>bin/uimd.mjs</code> (with <code>bin/agent-ui-library.mjs</code> as an alias) with zero runtime dependencies. Run it directly via <code>npx</code> without a global install:</p>
-        <pre><code>npx github:marcus-yap/agent-ui-library --help
-npx github:marcus-yap/agent-ui-library health --json
-npx github:marcus-yap/agent-ui-library search "apple hig" --limit 5 --json</code></pre>
-        <p>Or clone the repository locally and link the <code>uimd</code> binary:</p>
-        <pre><code>git clone ${REPO_URL}.git
-cd agent-ui-library
-node bin/uimd.mjs --version
-npm link
-uimd search "sf pro" --limit 3 --json</code></pre>
+        <p>The CLI ships in the official npm package <code>uimd-dev</code> and GitHub repository at <code>bin/uimd.mjs</code> (with <code>bin/agent-ui-library.mjs</code> as an alias) with zero runtime dependencies. Run it directly via <code>npx</code> or install globally to use the <code>uimd</code> command:</p>
+        <pre><code>npx uimd-dev --help
+npm install -g uimd-dev
+uimd health --json
+uimd search "apple hig" --limit 5 --json</code></pre>
+        <p>Or run straight from GitHub without npm:</p>
+        <pre><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json</code></pre>
       </section>
       <section>
         <h2>Commands and flags</h2>
@@ -2271,10 +2364,10 @@ uimd search "sf pro" --limit 3 --json</code></pre>
       <section>
         <h2>Agent and scripting workflows</h2>
         <p>Generate a self-contained <code>AGENTS.md</code> or <code>DESIGN.md</code> straight into your repository:</p>
-        <pre><code>npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot-toggle --export agents --name "My App" &gt; AGENTS.md
-npx github:marcus-yap/agent-ui-library tokens all --format tailwind &gt; src/tokens.css</code></pre>
+        <pre><code>npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export agents --name "My App" &gt; AGENTS.md
+npx uimd-dev tokens all --format tailwind &gt; src/tokens.css</code></pre>
         <p>Pipe structured JSON into <code>jq</code> or coding-agent scripts:</p>
-        <pre><code>npx github:marcus-yap/agent-ui-library search "micro-click" --type sound --json | jq '.results[0].id'</code></pre>
+        <pre><code>npx uimd-dev search "micro-click" --type sound --json | jq '.results[0].id'</code></pre>
       </section>
       <section>
         <h2>Exit codes and structured errors</h2>
@@ -2298,6 +2391,7 @@ const sitemapUrls = [
   `${SITE_URL}/about`,
   `${SITE_URL}/contact`,
   `${SITE_URL}/privacy`,
+  `${SITE_URL}/?tab=dictionary`,
   `${SITE_URL}/?tab=sound`,
   `${SITE_URL}/?tab=styles`,
   `${SITE_URL}/?tab=guidelines`,
@@ -2308,6 +2402,7 @@ const sitemapUrls = [
   `${SITE_URL}/llms.txt`,
   `${SITE_URL}/llms-full.txt`,
   `${SITE_URL}/catalog.json`,
+  `${SITE_URL}/dictionary.json`,
   `${SITE_URL}/sounds.json`,
   `${SITE_URL}/styles.json`,
   `${SITE_URL}/foundations.json`,
@@ -2334,5 +2429,5 @@ const sitemapXml = [
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf8');
 
 console.log(
-  `Generated catalog.json (${items.length}), foundations.json (${foundations.length}), prompts.json (${prompts.length}), websites.json (${websites.length}), ecosystem.json (${ecosystem.length}), openapi.json (${Object.keys(openApiSpec.paths).length} paths), .well-known/api-catalog, llms.txt, llms-full.txt, developers/cli/about/contact/privacy HTML pages, public/ mirrors, robots.txt, sitemap.xml, and .well-known/agent-skills/index.json for ${SITE_URL}.`,
+  `Generated catalog.json (${items.length}), dictionary.json (${dictionary.length}), foundations.json (${foundations.length}), prompts.json (${prompts.length}), websites.json (${websites.length}), ecosystem.json (${ecosystem.length}), openapi.json (${Object.keys(openApiSpec.paths).length} paths), .well-known/api-catalog, llms.txt, llms-full.txt, developers/cli/about/contact/privacy HTML pages, public/ mirrors, robots.txt, sitemap.xml, and .well-known/agent-skills/index.json for ${SITE_URL}.`,
 );

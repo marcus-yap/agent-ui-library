@@ -1,6 +1,7 @@
 import {
   CORS_HEADERS,
   getCatalog,
+  getDictionary,
   getEcosystem,
   getFonts,
   getFoundations,
@@ -13,9 +14,10 @@ import { SITE_URL, jsonProblemError } from './_errors.js';
 
 export async function GET(): Promise<Response> {
   try {
-    const [catalog, sounds, styles, fonts, foundations, prompts, websites, ecosystem] =
+    const [catalog, dictionary, sounds, styles, fonts, foundations, prompts, websites, ecosystem] =
       await Promise.all([
         getCatalog(),
+        getDictionary(),
         getSounds(),
         getStyles(),
         getFonts(),
@@ -29,7 +31,7 @@ export async function GET(): Promise<Response> {
       status: 'ok',
       service: 'uimd',
       brand: 'ui.md',
-      version: '5.0.0',
+      version: '5.1.0',
       timestamp: new Date().toISOString(),
       docs_url: `${SITE_URL}/developers`,
       cli_url: `${SITE_URL}/cli`,
@@ -37,6 +39,7 @@ export async function GET(): Promise<Response> {
       api_catalog_url: `${SITE_URL}/.well-known/api-catalog`,
       totals: {
         patterns: catalog.length,
+        dictionary: dictionary.length,
         sounds: sounds.length,
         styleKits: styles.length,
         fonts: fonts.length,

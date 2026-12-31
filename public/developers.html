@@ -416,7 +416,7 @@
         <ul>
           <li><strong>Rate limit guideline:</strong> 120 requests per minute per IP (soft fair-use limit).</li>
           <li><strong>Content negotiation:</strong> Request <code>Accept: application/json</code> for typed JSON or <code>Accept: text/markdown</code> for compact Markdown responses.</li>
-          <li><strong>Function calling:</strong> All 14 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and flat JSON schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
+          <li><strong>Function calling:</strong> All 15 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and flat JSON schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
         </ul>
       </section>
       <section id="sandbox">
@@ -427,6 +427,7 @@
             <select id="sandbox-preset" aria-label="Preset API request">
               <option value="/api/health">Health Check (200 JSON)</option>
               <option value="/api/search?q=apple+hig&amp;limit=3">Search: apple hig (200 JSON)</option>
+              <option value="/api/search?type=dictionary&amp;q=make+it+pop">Search Dictionary: make it pop (200 JSON)</option>
               <option value="/api/search?q=click+sound&amp;limit=2&amp;format=md">Search: click sound (200 Markdown)</option>
               <option value="/api/pack?ids=liquid-glass-control-layer,overshoot-toggle&amp;format=json">Prompt Pack (200 JSON)</option>
               <option value="/api/tokens?preset=apple-hig&amp;format=json">Tokens: apple-hig (200 JSON)</option>
@@ -462,8 +463,8 @@ with urllib.request.urlopen('https://uimd.dev/api/tokens?preset=apple-hig&amp;fo
     tokens = json.loads(resp.read().decode())
 print(tokens['tokens']['light']['--accent'])</code></pre>
         <p><strong>Official CLI</strong> (see <a href="/cli">/cli</a> for full options)</p>
-        <pre><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json
-npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot-toggle --export design</code></pre>
+        <pre><code>npx uimd-dev search "sf pro" --limit 3 --json
+npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</code></pre>
       </section>
       <section id="endpoints">
         <h2>API endpoints reference</h2>
@@ -483,7 +484,7 @@ npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot
             </tbody>
           </table>
         </div>
-        <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> (195 patterns), <code>/sounds.json</code> (14), <code>/styles.json</code> (16 kits, 12 fonts), <code>/foundations.json</code> (10), <code>/prompts.json</code> (38), <code>/websites.json</code> (28), and <code>/ecosystem.json</code> (44).</p>
+        <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> (195 patterns), <code>/dictionary.json</code> (28 terms), <code>/sounds.json</code> (14), <code>/styles.json</code> (16 kits, 12 fonts), <code>/foundations.json</code> (10), <code>/prompts.json</code> (38), <code>/websites.json</code> (28), and <code>/ecosystem.json</code> (44).</p>
       </section>
       <section id="errors">
         <h2>Structured JSON error responses (RFC 9457)</h2>
@@ -496,7 +497,7 @@ npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot
   "error": "invalid_parameter",
   "message": "Parameter \"type\" value \"invalid\" is not supported.",
   "detail": "Parameter \"type\" value \"invalid\" is not supported.",
-  "resolution": "Pass one of: all, pattern, sound, style, font, foundation, prompt, website, ecosystem.",
+  "resolution": "Pass one of: all, pattern, dictionary, sound, style, font, foundation, prompt, website, ecosystem.",
   "docs_url": "https://uimd.dev/developers#errors",
   "openapi_url": "https://uimd.dev/openapi.json"
 }</code></pre>

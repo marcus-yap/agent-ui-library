@@ -357,7 +357,7 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-              Sound Engineering
+              Sound
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
               {sounds.length}
@@ -376,8 +376,8 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
               </button>
             )}
           </div>
-          <p className="text-[13.5px] leading-[1.47] text-[var(--ink-muted)] max-w-[62ch]">
-            Live procedural Web Audio clicks, pops, ticks, and chimes — zero MP3 files. Tap to audition, tune envelopes, or copy agent specs.
+          <p className="text-[13.5px] text-[var(--ink-muted)]">
+            Tap to hear. Copy Web Audio specs.
           </p>
         </div>
 
@@ -514,7 +514,7 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
             Sound engineering principles
           </h3>
           <p className="text-[13px] text-[var(--ink-muted)] mt-0.5">
-            Four constraints that separate tasteful native audio from annoying web gimmicks.
+            Four rules for tasteful UI audio.
           </p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-5">

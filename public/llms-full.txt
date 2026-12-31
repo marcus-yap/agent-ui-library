@@ -2,7 +2,7 @@
 
 Live showcase: https://uimd.dev/ | Curated by Marcus Yap | Repository: https://github.com/marcus-yap/agent-ui-library
 API Portal: https://uimd.dev/developers | CLI: https://uimd.dev/cli | OpenAPI 3.1: https://uimd.dev/openapi.json | API Catalog: https://uimd.dev/.well-known/api-catalog
-Total patterns: 195 | Sounds: 14 | Style kits: 16 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 10 | Prompts: 38 | Websites: 28 | Ecosystem resources: 44
+Total patterns: 195 | Dictionary terms: 28 | Sounds: 14 | Style kits: 16 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 10 | Prompts: 38 | Websites: 28 | Ecosystem resources: 44
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -3565,6 +3565,232 @@ background-color: var(--bg);
 - Avoid: Do not attach animate-bounce or animate-pulse to static landing buttons.
 ```css
 /* Motion responds to user intent, never idle distraction */
+```
+
+## UI/UX Dictionary
+
+### Optical center (`optical-center`)
+- Replaces vague prompt: "center the play icon" | Category: visual-layout
+- Summary: Nudge asymmetric glyphs so visual weight feels centered.
+- Avoid: Pixel center | Use: Optical (+1/6)
+```text
+Align this asymmetric icon to its optical center instead of geometric bounding-box center (for example, shift a right-pointing play triangle right by ~1/6 of its width inside a circular button). Verify at 1x and 2x zoom.
+```
+
+### Gaze cueing (`gaze-cueing`)
+- Replaces vague prompt: "draw eyes to the CTA" | Category: visual-layout
+- Summary: People look wherever a portrait’s eyes or arrow points.
+- Avoid: Looking away | Use: Eyes -> CTA
+```text
+Use gaze cueing in the hero composition: orient the subject, portrait eyes, or directional illustration toward the primary headline and CTA rather than off-screen or into empty margins.
+```
+
+### Concentric radius (`concentric-radius`)
+- Replaces vague prompt: "make the corners match" | Category: visual-layout
+- Summary: Inner corner radius equals outer radius minus padding.
+- Avoid: Same radius | Use: Outer - pad
+```text
+Apply concentric border radii across nested containers using innerRadius = max(0, outerRadius - padding). Avoid matching identical rounded-xl values on both parent card and inner media.
+```
+
+### Visual hierarchy (`visual-hierarchy`)
+- Replaces vague prompt: "make it pop" | Category: visual-layout
+- Summary: One focal lead, muted secondary text, quiet metadata.
+- Avoid: Same weight | Use: 1 focal lead
+```text
+Replace vague polish with clear visual hierarchy: establish exactly one focal element using size, weight, and luminance contrast; step supporting copy down to muted ink; remove competing bright badges.
+```
+
+### Negative space (`negative-space`)
+- Replaces vague prompt: "make it look cleaner" | Category: visual-layout
+- Summary: Use open whitespace instead of extra divider lines.
+- Avoid: Boxed lines | Use: Whitespace
+```text
+Create separation with generous negative space and consistent vertical rhythm (8pt grid) instead of wrapping every group in boxes, borders, or horizontal dividers.
+```
+
+### Hairline border (`hairline-border`)
+- Replaces vague prompt: "add a subtle border" | Category: visual-layout
+- Summary: Translucent alpha ring blends naturally with any surface.
+- Avoid: Solid gray | Use: Alpha ring
+```text
+Use translucent hairline rings (rgba(0,0,0,0.08) light / rgba(255,255,255,0.09) dark, or box-shadow 0 0 0 1px) instead of harsh opaque gray borders.
+```
+
+### Aspect ratio lock (`aspect-ratio-lock`)
+- Replaces vague prompt: "stop stretching photos" | Category: visual-layout
+- Summary: Lock container ratio with object-cover to prevent distortion.
+- Avoid: Stretched | Use: 16:10 cover
+```text
+Lock media containers to explicit aspect ratios (aspect-video, aspect-[16/10], or aspect-square) with object-fit: cover and object-position: center so responsive resizing never stretches images.
+```
+
+### Stacking scale (z-index) (`stacking-scale`)
+- Replaces vague prompt: "put it on top" | Category: visual-layout
+- Summary: Fixed numeric tiers beat arbitrary z-index: 99999 hacks.
+- Avoid: z: 99999 | Use: Tier scale
+```text
+Define a documented z-index stacking scale (base 0, sticky 10, dropdown 20, nav 30, backdrop 40, modal/drawer 50, toast 60) and isolate local overlays with isolation: isolate. Never use z-index: 9999.
+```
+
+### Affordance (`affordance`)
+- Replaces vague prompt: "make it look clickable" | Category: behavior-feedback
+- Summary: Shape, fill, and elevation communicate what accepts interaction.
+- Avoid: Flat text | Use: Filled shape
+```text
+Strengthen interactive affordance using unmistakable button fill/shape, cursor feedback, subtle hover lift, and active press scale (0.97). Reserve flat unstyled text strictly for prose.
+```
+
+### Signifier (`signifier`)
+- Replaces vague prompt: "show you can drag it" | Category: behavior-feedback
+- Summary: A visible cue like a grip icon reveals hidden actions.
+- Avoid: Hidden drag | Use: Grip & cue
+```text
+Add explicit signifiers for non-obvious gestures: grip dots on draggable rows, grabber pills on bottom sheets, chevrons on collapsible rows, and hover hints for shortcuts.
+```
+
+### Progressive disclosure (`progressive-disclosure`)
+- Replaces vague prompt: "less cluttered settings" | Category: behavior-feedback
+- Summary: Show core choices now; tuck rare options behind expand.
+- Avoid: 12 fields | Use: Core + More
+```text
+Apply progressive disclosure: expose the 2–4 primary actions by default and move advanced options, raw specs, or code snippets behind a clean expandable drawer or toggle.
+```
+
+### Hit slop (`hit-slop`)
+- Replaces vague prompt: "hard to tap on mobile" | Category: behavior-feedback
+- Summary: Invisible padding expands touch area past small icons.
+- Avoid: 20px box | Use: 44pt target
+```text
+Add hit slop around compact icon buttons so visual size can stay crisp (16–20px) while the clickable/tappable area meets at least 44x44pt (iOS) / 48x48dp (Android).
+```
+
+### Optimistic UI (`optimistic-ui`)
+- Replaces vague prompt: "make likes feel instant" | Category: behavior-feedback
+- Summary: Update UI immediately, then roll back if request fails.
+- Avoid: Wait 400ms | Use: Instant + undo
+```text
+Implement optimistic UI for low-risk mutations (likes, toggles, bookmarks, reorders): reflect the new state immediately on click, send the request in the background, and smoothly roll back with a clear toast on failure.
+```
+
+### Fitts’s Law (`fitts-law`)
+- Replaces vague prompt: "make it easier to reach" | Category: behavior-feedback
+- Summary: Big, close targets are faster and less error-prone to hit.
+- Avoid: Tiny corner | Use: Thumb zone
+```text
+Apply Fitts’s Law: place primary mobile actions in the bottom thumb zone, give primary buttons generous height/width, and align desktop edge menus tightly to screen edges or cursors.
+```
+
+### Rubber-banding (`rubber-banding`)
+- Replaces vague prompt: "add iOS scroll bounce" | Category: behavior-feedback
+- Summary: Damped 0.5x stretch past boundaries confirms scroll edge.
+- Avoid: Dead stop | Use: 0.5x stretch
+```text
+Add rubber-band edge resistance (moving ~0.5x finger delta beyond bounds with a damped spring return) so users feel the end of a list or sheet rather than wondering if the UI froze.
+```
+
+### Open Graph (`open-graph`)
+- Replaces vague prompt: "make shared links look good" | Category: performance-media
+- Summary: Meta tags rendering crisp 1200x630 social preview cards.
+- Avoid: Bare URL | Use: 1200x630 card
+```text
+Configure complete Open Graph and Twitter metadata: og:type, og:title, og:description, og:url, og:site_name, og:image (1200x630 PNG/JPG), og:image:alt, and twitter:card=summary_large_image.
+```
+
+### HiDPI images (`hidpi-images`)
+- Replaces vague prompt: "fix blurry photos" | Category: performance-media
+- Summary: Serve 2x/3x resolution assets matched to Retina pixel density.
+- Avoid: 1x blurry | Use: 2x / 3x crisp
+```text
+Serve HiDPI assets via srcset/sizes (2x for desktop Retina, 3x for high-PPI phones) or crisp SVG vectors for icons and marks. Never upscale a 1x bitmap.
+```
+
+### BlurHash (`blurhash`)
+- Replaces vague prompt: "nicer image loading" | Category: performance-media
+- Summary: Tiny blurred color hash fills frame until image decodes.
+- Avoid: Blank box | Use: Color blur
+```text
+Render a low-byte BlurHash or dominant-color gradient placeholder matching the final image’s aspect ratio and palette, then crossfade cleanly (240ms ease-out) once loaded.
+```
+
+### Layout shift (CLS) (`layout-shift`)
+- Replaces vague prompt: "stop the page jumping" | Category: performance-media
+- Summary: Reserve exact width/height so arriving elements never push text.
+- Avoid: Content jumps | Use: Reserved space
+```text
+Eliminate Cumulative Layout Shift (CLS): set explicit aspect-ratio or width/height on images, ads, and embeds; use scrollbar-gutter: stable; and reserve banner/error slot heights before content loads.
+```
+
+### Skeleton screen (`skeleton-screen`)
+- Replaces vague prompt: "replace the spinner" | Category: performance-media
+- Summary: Geometry-matched shimmering blocks beat blank waiting spinners.
+- Avoid: Blank spinner | Use: Matched blocks
+```text
+Replace full-page spinners with skeleton screens matching the final card/list geometry and aspect ratios. Delay spinner icons ~180–300ms for fast cached requests to prevent flicker.
+```
+
+### Compositor properties (`compositor-properties`)
+- Replaces vague prompt: "fix laggy animation" | Category: performance-media
+- Summary: Animate transform, opacity, and clip-path for 60fps frames.
+- Avoid: top / width | Use: transform
+```text
+Strictly animate GPU-composited properties (transform, opacity, clip-path). Never animate width, height, top, left, margin, or write transition: all.
+```
+
+### Microcopy (`microcopy`)
+- Replaces vague prompt: "better button labels" | Category: systems-copy
+- Summary: Short, specific words on buttons, errors, and empty states.
+- Avoid: Submit / Error | Use: Save / Retry
+```text
+Rewrite UI microcopy to name the exact action and outcome: use "Save draft" instead of "Submit", "Delete project" instead of "Confirm", and explain how to recover in every error message.
+```
+
+### Front-loading (`front-loading`)
+- Replaces vague prompt: "make headings scannable" | Category: systems-copy
+- Summary: Lead every button, heading, and bullet with the key word.
+- Avoid: Click here to… | Use: Export PDF
+```text
+Front-load UI text so the first 2 words carry the meaning for F-pattern scanners: write "Export PDF" not "Click here to export a PDF", and "Reset filters" not "Click to clear all active filters".
+```
+
+### Semantic tokens (`semantic-tokens`)
+- Replaces vague prompt: "fix dark mode colors" | Category: systems-copy
+- Summary: Name variables by role (--bg, --ink), never raw hex values.
+- Avoid: #111 / #fff | Use: --bg / --ink
+```text
+Replace hardcoded hex colors in components with semantic CSS variables (--bg, --surface, --ink, --ink-muted, --ring, --accent) that swap cleanly between light and dark themes.
+```
+
+### Tabular numerals (`tabular-numerals`)
+- Replaces vague prompt: "stop counters shaking" | Category: systems-copy
+- Summary: Equal-width digits keep tables, prices, and timers aligned.
+- Avoid: Digits shift | Use: tabular-nums
+```text
+Add font-variant-numeric: tabular-nums on every counter, price, KPI, table column, badge count, and timer so changing digits never jitter horizontally.
+```
+
+### Dark elevation ladder (`elevation-ladder`)
+- Replaces vague prompt: "dark mode looks flat" | Category: systems-copy
+- Summary: In dark mode, higher layers get slightly lighter.
+- Avoid: Pure #000 | Use: Higher = light
+```text
+Build dark-mode depth using a tonal luminance ladder (#121212 base -> #1E1E1E card -> #2D2D2D modal -> #383838 popover) plus 9–16% white alpha hairlines instead of invisible black drop shadows.
+```
+
+### Reduced motion (`reduced-motion`)
+- Replaces vague prompt: "make motion accessible" | Category: systems-copy
+- Summary: Honor prefers-reduced-motion with instant fades, zero bounce.
+- Avoid: Forced slide | Use: Calm fade
+```text
+Always wrap spatial transforms and bounce springs inside @media (prefers-reduced-motion: reduce) fallbacks that switch to fast opacity crossfades (<=150ms) or instant state swaps.
+```
+
+### Plain technical copy (`plain-language`)
+- Replaces vague prompt: "sound less AI" | Category: systems-copy
+- Summary: Short active verbs, zero buzzwords or filler adjectives.
+- Avoid: Seamless magic | Use: Direct verbs
+```text
+Write all UI labels and descriptions in ASD-STE100 plain English: short sentences, active verbs, concrete measurements, and zero buzzwords ("seamless", "supercharge", "elevate", "unlock").
 ```
 
 ## AI Coding Agent Prompt Library
