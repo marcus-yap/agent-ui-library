@@ -2,6 +2,7 @@ import {
   CORS_HEADERS,
   getCatalog,
   getEcosystem,
+  getFonts,
   getFoundations,
   getPrompts,
   getSounds,
@@ -11,6 +12,7 @@ import {
 } from './_data.js';
 import {
   rankEcosystem,
+  rankFonts,
   rankFoundations,
   rankPatterns,
   rankPrompts,
@@ -20,7 +22,7 @@ import {
 } from '../src/utils/smartSearch.js';
 
 interface SearchResult {
-  type: 'pattern' | 'sound' | 'style' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
+  type: 'pattern' | 'sound' | 'style' | 'font' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
   id: string;
   title: string;
   summary: string;
@@ -186,6 +188,24 @@ export async function GET(request: Request): Promise<Response> {
           category: 'style-kit',
           spec: `${m.item.fontPair} · ${m.item.radiusSpec}`,
           prompt: m.item.designMdPrompt,
+          matchedIn: m.matchedIn,
+          matchedVia: m.matchedVia,
+          score: m.score,
+        });
+      }
+    }
+
+    if (want('font')) {
+      const fonts = await getFonts();
+      for (const m of rankFonts(fonts, q)) {
+        results.push({
+          type: 'font',
+          id: m.item.id,
+          title: m.item.name,
+          summary: m.item.summary,
+          category: m.item.category,
+          spec: `${m.item.displayFont} + ${m.item.bodyFont} · ${m.item.trackingSpec}`,
+          prompt: m.item.prompt,
           matchedIn: m.matchedIn,
           matchedVia: m.matchedVia,
           score: m.score,

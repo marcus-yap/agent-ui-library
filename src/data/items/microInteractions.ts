@@ -609,4 +609,28 @@ thumb.style.left = \`\${snap * 100}%\`;`,
 .icon-enter { opacity: 1; filter: blur(0); transform: scale(1); }`,
     tags: ['icon', 'blur', 'crossfade', 'polish', 'micro'],
   },
+  {
+    id: 'apple-finish-swatch-switcher',
+    title: 'Apple finish swatch switcher',
+    category: 'micro-interactions',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Uses recessed metallic double-ring swatches that crossfade a product preview and update the finish label with zero layout shift.',
+    whenToUse: 'Product configurators, theme pickers, brand accent selectors, and hardware colorways.',
+    prompt: 'Implement Apple-style finish swatches: render 28px circular gradient-filled buttons with an inset inner ring; surround the active swatch with a crisp 2px offset outer ring (box-shadow/outline), announce selection via aria-pressed, and crossfade the finish label and preview surface over 240ms ease-out.',
+    timingSpec: '240ms crossfade · double-ring focus',
+    interactionHint: 'Select a titanium finish',
+    dos: [
+      'Reserve fixed label height so swapping long and short color names causes zero shift.',
+      'Expose aria-label with the exact finish name on every circular swatch.',
+    ],
+    donts: [
+      'Do not hide the selected finish name behind color alone (accessibility).',
+      'Do not shift adjacent swatches by adding border widths on active state.',
+    ],
+    codeSnippet: `.swatch[aria-pressed="true"] {
+  box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+}`,
+    tags: ['apple', 'swatch', 'color', 'picker', 'hardware', 'configurator', 'micro'],
+  },
 ];

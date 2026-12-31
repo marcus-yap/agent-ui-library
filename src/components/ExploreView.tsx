@@ -12,6 +12,8 @@ interface ExploreViewProps {
   onSubTabChange?: (sub: ExploreSubTab) => void;
   focusedWebsiteId?: string | null;
   focusedEcosystemId?: string | null;
+  selectedWebsiteIds?: Set<string>;
+  onToggleBrandWebsite?: (id: string) => void;
   onOpenPattern: (id: string) => void;
 }
 
@@ -22,6 +24,8 @@ export function ExploreView({
   onSubTabChange,
   focusedWebsiteId,
   focusedEcosystemId,
+  selectedWebsiteIds,
+  onToggleBrandWebsite,
   onOpenPattern,
 }: ExploreViewProps) {
   const [subTab, setSubTab] = useState<ExploreSubTab>(initialSubTab);
@@ -135,6 +139,8 @@ export function ExploreView({
             <WebsitesView
               websites={websites}
               focusedWebsiteId={focusedWebsiteId}
+              selectedWebsiteIds={selectedWebsiteIds}
+              onToggleBrandWebsite={onToggleBrandWebsite}
               onOpenPattern={onOpenPattern}
             />
           ) : (

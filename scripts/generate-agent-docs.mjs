@@ -103,6 +103,9 @@ const styleMod = await importStripped('src/data/styles.ts', [
 const styleKits = styleMod.STYLE_KITS;
 const layoutBlueprints = styleMod.LAYOUT_BLUEPRINTS;
 
+const fontMod = await importStripped('src/data/fonts.ts', [[/:\s*FontPairing\[\]/g, '']]);
+const fontPairings = fontMod.FONT_PAIRINGS ?? [];
+
 const SKILLS = [
   {
     name: 'ui-design-foundations',
@@ -248,11 +251,13 @@ writeBoth(
   JSON.stringify(
     {
       name: 'agent-ui-library-styles',
-      version: '4.1.0',
+      version: '5.0.0',
       homepage: SITE_URL,
       totalStyleKits: styleKits.length,
+      totalFonts: fontPairings.length,
       totalBlueprints: layoutBlueprints.length,
       styleKits,
+      fontPairings,
       layoutBlueprints,
     },
     null,
@@ -269,7 +274,7 @@ const llmsLines = [
   `- Live Showcase (Vercel): ${SITE_URL}/`,
   `- Repository: ${REPO_URL}`,
   `- License: MIT`,
-  `- Totals: ${items.length} patterns | ${sounds.length} UI sounds | ${styleKits.length} style kits | ${layoutBlueprints.length} blueprints | ${foundations.length} guidelines | ${prompts.length} prompts | ${websites.length} websites | ${ecosystem.length} ecosystem resources`,
+  `- Totals: ${items.length} patterns | ${sounds.length} UI sounds | ${styleKits.length} style kits | ${fontPairings.length} font pairings | ${layoutBlueprints.length} blueprints | ${foundations.length} guidelines | ${prompts.length} prompts | ${websites.length} websites | ${ecosystem.length} ecosystem resources`,
   '',
   '## How Coding Agents Should Use This Site',
   '',
@@ -443,6 +448,15 @@ for (const st of styleKits) {
   fullLines.push('```', '');
 }
 
+fullLines.push('## Font Pairings (Web + Apple SF / SwiftUI)', '');
+for (const fn of fontPairings) {
+  fullLines.push(`### ${fn.name} (\`${fn.id}\`)`);
+  fullLines.push(`- Display: ${fn.displayFont} | Body: ${fn.bodyFont} | Tracking: ${fn.trackingSpec}`);
+  fullLines.push('```text');
+  fullLines.push(fn.prompt);
+  fullLines.push('```', '');
+}
+
 fullLines.push('## Ecosystem & Inspiration Directory', '');
 for (const r of ecosystem) {
   fullLines.push(`- **${r.name}** (${r.category}, ${r.platforms.join('/')}, ${r.pricing}): ${r.summary} Best for: ${r.bestFor} Agent usage: ${r.agentUsage} Ref: ${r.url}`);
@@ -476,6 +490,7 @@ fs.writeFileSync(
         patterns: items.length,
         sounds: sounds.length,
         styleKits: styleKits.length,
+        fonts: fontPairings.length,
         blueprints: layoutBlueprints.length,
         foundations: foundations.length,
         prompts: prompts.length,
@@ -813,10 +828,11 @@ fs.writeFileSync(
     },
     sections: `      <div class="meta-strip" aria-label="Catalog summary">
         <div><div class="meta-label">Live Patterns</div><div class="meta-value">${items.length}</div></div>
+        <div><div class="meta-label">UI Sounds</div><div class="meta-value">${sounds.length}</div></div>
+        <div><div class="meta-label">Style Kits</div><div class="meta-value">${styleKits.length}</div></div>
+        <div><div class="meta-label">Font Pairings</div><div class="meta-value">${fontPairings.length}</div></div>
         <div><div class="meta-label">HIG Chapters</div><div class="meta-value">${foundations.length}</div></div>
         <div><div class="meta-label">Agent Prompts</div><div class="meta-value">${prompts.length}</div></div>
-        <div><div class="meta-label">Websites</div><div class="meta-value">${websites.length}</div></div>
-        <div><div class="meta-label">Ecosystem Tools</div><div class="meta-value">${ecosystem.length}</div></div>
       </div>
       <section>
         <h2>Why this library exists</h2>
@@ -912,10 +928,12 @@ fs.writeFileSync(
       </section>
       <section>
         <h2>Browser local storage</h2>
-        <p>The interface stores exactly one optional key in your browser's <code>localStorage</code>:</p>
+        <p>The interface stores two optional keys in your browser's <code>localStorage</code>:</p>
         <ul>
-          <li><code>agent-ui-theme</code> — Remembers whether you prefer <code>light</code> or <code>dark</code> appearance across visits. You can clear this key at any time through your browser settings.</li>
+          <li><code>agent-ui-theme</code> — Remembers whether you prefer <code>light</code> or <code>dark</code> appearance across visits.</li>
+          <li><code>agent-ui-brand-bag-v1</code> — Remembers items you add to the Build Your Brand checkout drawer locally on your device.</li>
         </ul>
+        <p>You can clear these keys at any time through your browser settings. Specimen font previews load selected open-source typefaces from Google Fonts.</p>
       </section>
       <section>
         <h2>Hosting logs and preview requests</h2>

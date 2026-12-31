@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Search, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, Plus, Search, X } from 'lucide-react';
 import type { WebsiteCategoryId, WebsiteEntry } from '../types/catalog';
 import { WEBSITE_CATEGORIES } from '../data/categories';
 import { rankWebsites } from '../utils/smartSearch';
@@ -7,6 +7,8 @@ import { rankWebsites } from '../utils/smartSearch';
 interface WebsitesViewProps {
   websites: WebsiteEntry[];
   focusedWebsiteId?: string | null;
+  selectedWebsiteIds?: Set<string>;
+  onToggleBrandWebsite?: (id: string) => void;
   onOpenPattern: (id: string) => void;
 }
 
@@ -149,7 +151,13 @@ function WebsitePreviewStage({ site }: { site: WebsiteEntry }) {
   );
 }
 
-export function WebsitesView({ websites, focusedWebsiteId, onOpenPattern }: WebsitesViewProps) {
+export function WebsitesView({
+  websites,
+  focusedWebsiteId,
+  selectedWebsiteIds,
+  onToggleBrandWebsite,
+  onOpenPattern,
+}: WebsitesViewProps) {
   const [cat, setCat] = useState<'all' | WebsiteCategoryId>('all');
   const [query, setQuery] = useState('');
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
@@ -367,8 +375,27 @@ export function WebsitesView({ websites, focusedWebsiteId, onOpenPattern }: Webs
                   ))}
                 </div>
 
-                <div className="pt-1.5 mt-auto flex items-center justify-between gap-2">
+                <div className="pt-1.5 mt-auto flex flex-wrap items-center gap-1.5">
                   <CopyStylePromptButton prompt={site.stylePrompt} />
+                  {onToggleBrandWebsite && (
+                    <button
+                      type="button"
+                      onClick={() => onToggleBrandWebsite(site.id)}
+                      aria-pressed={selectedWebsiteIds?.has(site.id) ?? false}
+                      className={`h-8 px-3 rounded-full text-[12px] font-medium inline-flex items-center gap-1 active:scale-[0.97] transition cursor-pointer ${
+                        selectedWebsiteIds?.has(site.id)
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                          : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {selectedWebsiteIds?.has(site.id) ? (
+                        <Check className="w-3.5 h-3.5" />
+                      ) : (
+                        <Plus className="w-3.5 h-3.5" />
+                      )}
+                      <span>{selectedWebsiteIds?.has(site.id) ? 'In brand' : 'Brand'}</span>
+                    </button>
+                  )}
                 </div>
               </div>
             </article>

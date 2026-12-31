@@ -5,7 +5,7 @@
 - Live Showcase (Vercel): https://agent-ui-library-three.vercel.app/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - License: MIT
-- Totals: 181 patterns | 14 UI sounds | 10 style kits | 6 blueprints | 10 guidelines | 38 prompts | 28 websites | 44 ecosystem resources
+- Totals: 195 patterns | 14 UI sounds | 16 style kits | 12 font pairings | 6 blueprints | 10 guidelines | 38 prompts | 28 websites | 44 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
@@ -33,12 +33,12 @@
 
 - [LLMs Index](https://agent-ui-library-three.vercel.app/llms.txt): Compact Markdown index following llmstxt.org.
 - [Full LLM Reference](https://agent-ui-library-three.vercel.app/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
-- [Pattern Catalog JSON](https://agent-ui-library-three.vercel.app/catalog.json): 181 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
+- [Pattern Catalog JSON](https://agent-ui-library-three.vercel.app/catalog.json): 195 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
 - [Foundations & HIG JSON](https://agent-ui-library-three.vercel.app/foundations.json): 10 design system and accessibility foundation chapters.
 - [Prompt Library JSON](https://agent-ui-library-three.vercel.app/prompts.json): 38 self-contained copy-ready AI coding agent prompts.
 - [Curated Websites JSON](https://agent-ui-library-three.vercel.app/websites.json): 28 exemplar production websites with style prompts and notable pattern IDs.
 - [UI Sounds JSON](https://agent-ui-library-three.vercel.app/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
-- [Styles & Blueprints JSON](https://agent-ui-library-three.vercel.app/styles.json): 10 brand aesthetic kits and 6 responsive page layout blueprints.
+- [Styles & Blueprints JSON](https://agent-ui-library-three.vercel.app/styles.json): 16 brand aesthetic kits and 6 responsive page layout blueprints.
 - [Ecosystem Directory JSON](https://agent-ui-library-three.vercel.app/ecosystem.json): 44 curated UI libraries, agent skills, motion guides, and HIG references.
 - [Agent Routing Guide](https://agent-ui-library-three.vercel.app/AGENTS.md): Quick task routing table and repo defaults.
 - [Claude Guide](https://agent-ui-library-three.vercel.app/CLAUDE.md): Skill pack index for Claude Code and compatible agents.
@@ -67,7 +67,7 @@
 - **Accent Color Systems & Non-AI Typography** (`accent-color-and-non-ai-typography`, web/mobile/desktop): Balance surface polarity with a single calm accent (60-30-10), interpolate gradients in OKLCH, and break out of overused AI default fonts with proportional line-heights.
 - **Motion Vocabulary & Sync/Focus Choreography** (`motion-vocabulary-and-sync-rules`, web/mobile/desktop): Replace vague "add cool animation" prompts with exact motion names, enforce Sync & Focus choreography (one target at a time), and lock the mobile web CSS floor.
 
-## Micro-Interactions & Tactile Controls (22)
+## Micro-Interactions & Tactile Controls (23)
 
 - **Squash and stretch** (`squash-and-stretch-toggle`, web/mobile, css): The toggle thumb stretches along the axis of travel, then compresses back into a circle at rest.
 - **Overshoot toggle** (`overshoot-toggle`, web/mobile/desktop, css): The switch knob travels slightly past its resting point and pulls back using an overshoot curve.
@@ -91,8 +91,9 @@
 - **Wrong-password horizontal shake** (`wrong-password-shake`, web/mobile/desktop, css): Triggers a damped horizontal shake (360ms) alongside red border focus and clear inline text when validation rejects input.
 - **Zero-shift bold tabs (inline-grid)** (`zero-shift-bold-tabs`, web/desktop, css): Reserves bold text width using a hidden inline-grid ::after copy so active tab weight changes cause 0px layout shift.
 - **Blur-assisted icon crossfade** (`blur-crossfade-icon-swap`, web/mobile/desktop, css): Adds 4px of blur to the outgoing icon while fading out so swaps melt cleanly instead of briefly double-exposing.
+- **Apple finish swatch switcher** (`apple-finish-swatch-switcher`, web/mobile/desktop, css): Uses recessed metallic double-ring swatches that crossfade a product preview and update the finish label with zero layout shift.
 
-## Spatial Motion, Transitions & Physics (38)
+## Spatial Motion, Transitions & Physics (46)
 
 - **Arc paths** (`arc-paths`, web/desktop, css): Elements fly along a curved arc by giving X and Y different easing curves.
 - **Stagger** (`stagger`, web/desktop, css): Group items fan out sequentially with a short per-item delay so the eye follows direction.
@@ -132,8 +133,16 @@
 - **Fluted / reeded glass lens layering** (`fluted-glass-refraction`, web/desktop, css): Places vertical ribbed refraction strips over rich color art while keeping headline typography cleanly above the glass so letters stay razor-sharp.
 - **Directional stepper slide** (`step-directional-slide`, web/desktop/mobile, css): Slides multi-step content in from the right on Next and from the left on Back so users keep a clear mental map of progress.
 - **Hero scroll-resistance chapter snap** (`hero-scroll-resistance-snap`, web/desktop/mobile, css): Holds a full-viewport hero under light damped resistance on the first scroll nudge, springs back if stopped early, and snaps cleanly into the workspace chapter once the threshold is crossed.
+- **Apple sticky product scroll scrub** (`apple-sticky-scroll-scrub`, web/desktop, css): Pins a visual stage while scroll progress continuously drives 3D tilt settle, scale, and sequential callouts — reversing smoothly when scrolling back up.
+- **Scroll-linked word highlight reveal** (`scroll-text-highlight-reveal`, web/desktop, css): Dims a manifesto sentence at low opacity and illuminates words sequentially from left to right as scroll progresses.
+- **Scroll-driven card depth stack** (`scroll-card-depth-stack`, web/desktop, css): Stacks sticky feature cards so each underlying card scales down and dims softly as the next card glides over it.
+- **Scroll-driven opposing parallax strip** (`scroll-horizontal-parallax`, web/desktop, css): Translates two horizontal bands in opposite directions tied smoothly to vertical scroll progress at differential speeds.
+- **Apple carousel progress pill** (`apple-carousel-progress-pill`, web/desktop, css): Pairs a peeking multi-card showcase with a floating frosted pill holding Play/Pause and an active dot that stretches into a filling progress capsule.
+- **Apple floating "Closer look" pill** (`apple-floating-closer-look-bar`, web/desktop, css): Glides a section-scoped frosted action pill into view while the reader is inside a chapter and tucks it away cleanly past the boundary.
+- **Shared border-tracking bento grid** (`border-tracking-grid`, web/desktop, css): Uses one shared pointer coordinate on the parent grid so moving the cursor illuminates the 1px borders of adjacent cards simultaneously.
+- **Stripe organic flowing mesh canvas** (`stripe-animated-mesh-canvas`, web/desktop, canvas): Renders a calm, low-frequency multi-point gradient mesh on a single 2D canvas loop with smooth sinusoidal drift and pause support.
 
-## Loading, Perceived Performance & Feedback (19)
+## Loading, Perceived Performance & Feedback (20)
 
 - **Edge glow** (`edge-glow`, web/mobile/desktop, css): A rotating luminous aura hugs the perimeter of a frame while AI processing or voice capture is active.
 - **Dot field reveal** (`dot-field-reveal`, web/mobile/desktop, canvas): A canvas grid of asynchronously blinking dots acts as a calm placeholder before dissolving into the photo.
@@ -154,8 +163,9 @@
 - **Starter prompt chips** (`ai-starter-prompt-chips`, web/mobile/desktop, css): Pairs a blank AI chat input with 3 concrete starter chips so users recognize good prompts immediately instead of staring at an empty box.
 - **Origin-aware citation popover** (`origin-aware-citation-popover`, web/desktop, css): Expands inline citation details directly from the clicked [1] or [2] badge instead of flashing a detached centered modal.
 - **Pause-on-hover toast countdown** (`toast-pause-on-hover`, web/mobile/desktop, css): Freezes an auto-dismiss toast timer the instant the user hovers or focuses it, then resumes smoothly on leave.
+- **Smart auto-scroll pin (ChatGPT / iMessage)** (`smart-chat-auto-scroll`, web/mobile/desktop, css): Pins a streaming feed to the bottom only while the user is at the bottom — scrolling up disengages pin and reveals a Jump to latest pill.
 
-## Navigation, Menus & Ergonomics (18)
+## Navigation, Menus & Ergonomics (19)
 
 - **Command menu (⌘K)** (`command-menu`, web/desktop, css): A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.
 - **Shortcut hints** (`shortcut-hints`, web/desktop, css): Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.
@@ -175,6 +185,7 @@
 - **Zero-flicker sidebar hover gaps** (`zero-flicker-hover-gaps`, web/desktop, css): Eliminates hover blink-off dead zones between stacked rows or tabs by merging gap hit area directly onto adjacent items.
 - **Native <details> fragment deep-link** (`details-fragment-deep-link`, web/desktop, css): Links directly to an id placed inside a collapsed <details> panel so native browser navigation opens the accordion without JS glue.
 - **Brushing & linking across panels** (`brushing-and-linking`, web/desktop, css): Hovering a chart bar highlights its matching table row at 0ms — and vice versa — linking visual summaries to exact records.
+- **Caret-anchored slash menu (/)** (`notion-slash-command-menu`, web/desktop, css): Opens a filterable inline command popover right beneath the composer when typing /, supporting Arrow Up/Down and Enter insertion.
 
 ## Typography, Forms & Surface Details (22)
 
@@ -201,7 +212,7 @@
 - **Optical label centering (text-box-trim)** (`optical-cap-height-trim`, web/desktop/mobile, css): Trims invisible top/bottom font leading inside buttons and badges using text-box-trim so labels align on true cap-height.
 - **Rounded gradient border (border-area)** (`rounded-gradient-border-area`, web/mobile/desktop, css): Paints a smooth rounded gradient outline directly on the element without wrapper divs or broken square border-image corners.
 
-## Mobile Craft (iOS & Android) (18)
+## Mobile Craft (iOS & Android) (19)
 
 - **iOS rubber-band overscroll** (`ios-rubber-band-overscroll`, mobile, css): Dragging past the end of a list stretches smoothly with damped resistance and springs back on release.
 - **Pull-to-refresh spring** (`pull-to-refresh-spring`, mobile, css): Pulling a feed down past the threshold fills a progress ring, refreshes items, and springs cleanly back.
@@ -221,8 +232,9 @@
 - **M3 adaptive navigation scaffold** (`adaptive-nav-breakpoints`, web/mobile/desktop, css): Switches navigation chrome smoothly across Material 3 Window Size Classes: Bottom bar (<600dp), Rail (600–839dp), and Drawer (≥840dp).
 - **Scroll-contained sheets (overscroll)** (`overscroll-contain-modal`, mobile/web, css): Prevents mobile sheets and modals from chaining scroll momentum into the background page via overscroll-behavior: contain.
 - **Dynamic viewport height (100dvh)** (`dvh-mobile-viewport`, mobile/web, css): Uses 100dvh instead of 100vh on mobile browsers so expanding URL bars never push bottom CTAs off-screen.
+- **iOS / macOS large-title collapse** (`apple-large-title-collapse`, mobile/desktop, css): Collapses a bold left-aligned large title into a centered compact frosted top navigation bar as the user scrolls the list.
 
-## Desktop Craft (macOS & Windows) (15)
+## Desktop Craft (macOS & Windows) (17)
 
 - **Resizable split pane** (`resizable-split-pane`, desktop/web, css): A draggable vertical divider resizes neighboring panes smoothly with min/max clamps and double-click reset.
 - **Scrubbable numeric input** (`figma-number-scrubber`, desktop/web, css): Dragging horizontally across the input label adjusts numeric values continuously (Shift for 10× step).
@@ -239,6 +251,8 @@
 - **macOS vs. Windows dialog buttons** (`platform-dialog-button-order`, desktop, css): Matches native muscle memory by placing primary commit on the far right for macOS ([Cancel] [Save]) and left for Windows ([Save] [Cancel]).
 - **Unsaved changes guard** (`unsaved-changes-guard`, web/desktop, css): Shows a calm dirty-state dot and intercepts close/navigation until the user explicitly chooses Keep editing or Discard.
 - **Instant theme swap (no lag flash)** (`theme-switch-no-transition-flash`, desktop/web, css): Temporarily suppresses CSS transitions during light/dark toggling so cards, headers, and borders flip in one crisp frame.
+- **Cursor-anchored canvas pan & zoom** (`infinite-canvas-pan-zoom`, desktop/web, css): Pans freely on pointer drag and zooms toward the exact cursor point instead of jumping to top-left, paired with a live % reset pill.
+- **Radial pie action menu** (`radial-pie-menu`, desktop/web, css): Pops a circular 4-sector action wheel centered directly on the cursor so directional flicks or clicks trigger actions at equal Fitts’s Law distance.
 
 ## AI Design Slop Anti-Patterns (29)
 
@@ -361,7 +375,7 @@
 - **Harsh sawtooth error buzzer** (`slop-harsh-buzzer`, Avoid: 260ms sawtooth · Use: 85ms lowpass): Slop: piercing flat sawtooth buzzer that startles everyone nearby. Crafted: soft low-pass double thud.
 - **Hover-spam UI beeps** (`slop-hover-spam-audio`, Avoid: repetitive 1400 Hz square bursts): Slop: firing high-pitched beeps across every mouse hover. Crafted: silence on hover, quiet jittered click on commit.
 
-## Brand Style Kits (10)
+## Brand Style Kits (16)
 
 - **Apple HIG Clean** (`apple-hig-clean`, Calm · Optical · Native): Pure system sans typography, white/cool-gray surfaces, translucent floating chrome, and one disciplined blue accent.
 - **Linear Obsidian** (`linear-obsidian`, Sharp · Keyboard-First · Dark): Disciplined dark luminance ladder framed by translucent white hairlines and quiet cool-indigo focus states.
@@ -373,3 +387,9 @@
 - **Expressive Cobalt** (`expressive-consumer`, Friendly · Tactile · Bright): Airy cream-white canvas anchored by one confident cobalt accent and joyful rounded pill ergonomics.
 - **Telemetry Night** (`high-density-terminal`, Glanceable · Crisp · Cabin-Dark): High-contrast dark telemetry surfaces with oversized tabular readouts and semantic emerald live indicators.
 - **Fintech Slate** (`calm-document-paper`, Trustworthy · Crisp · Structured): Cool slate-white trust palette paired with deep navy ink, crisp indigo actions, and hairline proof cards.
+- **Neo-Brutalist Zine** (`neo-brutalist-zine`, Loud · Hard-Shadow · Print): Sunlit newsprint canvas, thick 2px ink borders, solid 4px offset shadows, and unapologetic magenta/acid-yellow pop.
+- **Tactile Soft 3D** (`tactile-clay-3d`, Playful · Pillowy · Pressable): Warm oat surface with plush rounded cards, chunky 3D bottom-bevel buttons, and cheerful coral energy.
+- **Retro Hardware / TE** (`teenage-hardware`, Tactile · Anodized · Pocket Synth): Anodized matte aluminum gray, recessed sage LCD readout, circular rotary keys, and safety-orange hardware accents.
+- **Luxury Maison Editorial** (`luxury-maison`, Ivory · Razor 0px · Haute): Museum-grade ivory parchment, razor 0px corners, ultra-refined serif spacing, and restrained champagne bronze accents.
+- **CRT Phosphor Terminal** (`crt-phosphor`, Console · Amber · Monospace): Deep phosphor obsidian canvas, bracketed monospace readouts, whisper scanlines, and glowing amber status prompts.
+- **Spatial Translucent Glass** (`spatial-glass-os`, Atmospheric · Floating · visionOS): Layered translucent glass panes floating over a deep twilight gradient with crisp specular top edges and capsule chrome.

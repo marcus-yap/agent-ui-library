@@ -5,6 +5,7 @@ import {
   Code2,
   Copy,
   Play,
+  Plus,
   Search,
   Volume2,
   VolumeX,
@@ -19,6 +20,8 @@ import { rankSounds } from '../utils/smartSearch';
 interface SoundViewProps {
   sounds: SoundEntry[];
   focusedSoundId?: string | null;
+  selectedSoundIds?: Set<string>;
+  onToggleBrandSound?: (id: string) => void;
 }
 
 function CopyPill({ label, doneLabel, text }: { label: string; doneLabel: string; text: string }) {
@@ -96,11 +99,15 @@ function SoundCard({
   volume,
   muted,
   highlighted = false,
+  inBrand = false,
+  onToggleBrand,
 }: {
   entry: SoundEntry;
   volume: number;
   muted: boolean;
   highlighted?: boolean;
+  inBrand?: boolean;
+  onToggleBrand?: (id: string) => void;
 }) {
   const [playing, setPlaying] = useState(false);
   const [toggleOn, setToggleOn] = useState(false);
@@ -237,6 +244,21 @@ function SoundCard({
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
           <CopyPill label="Copy prompt" doneLabel="Copied" text={entry.prompt} />
           <CopyPill label="Copy Web Audio" doneLabel="Code copied" text={entry.codeSnippet} />
+          {onToggleBrand && (
+            <button
+              type="button"
+              onClick={() => onToggleBrand(entry.id)}
+              aria-pressed={inBrand}
+              className={`h-8 px-3 rounded-full text-[12px] font-medium inline-flex items-center gap-1 active:scale-[0.97] transition cursor-pointer ${
+                inBrand
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
+            >
+              {inBrand ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+              <span>{inBrand ? 'In brand' : 'Brand'}</span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setExpanded((e) => !e)}
@@ -275,7 +297,7 @@ function SoundCard({
   );
 }
 
-export function SoundView({ sounds, focusedSoundId }: SoundViewProps) {
+export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBrandSound }: SoundViewProps) {
   const [cat, setCat] = useState<'all' | SoundCategoryId>('all');
   const [query, setQuery] = useState('');
   const [volume, setVolume] = useState(0.55);
@@ -478,6 +500,8 @@ export function SoundView({ sounds, focusedSoundId }: SoundViewProps) {
               volume={volume}
               muted={muted}
               highlighted={highlightedId === entry.id}
+              inBrand={selectedSoundIds?.has(entry.id) ?? false}
+              onToggleBrand={onToggleBrandSound}
             />
           ))}
         </div>

@@ -9,9 +9,10 @@ interface PatternCardProps {
   onTogglePack: (id: string) => void;
   onOpenDetail: (item: CatalogItem) => void;
   matchHint?: string | null;
+  highlighted?: boolean;
 }
 
-export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHint }: PatternCardProps) {
+export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHint, highlighted = false }: PatternCardProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
   const Demo = DEMO_REGISTRY[item.id];
@@ -37,7 +38,10 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
   };
 
   return (
-    <article className="group flex flex-col gap-3">
+    <article
+      id={`pattern-${item.id}`}
+      className={`group flex flex-col gap-3 rounded-[18px] scroll-mt-24 ${highlighted ? 'focus-highlight' : ''}`}
+    >
       {/* Smooth satin Apple HIG showcase stage */}
       <div className="relative h-52 rounded-[18px] specimen-stage overflow-hidden flex items-center justify-center">
         {Demo ? (
@@ -101,7 +105,7 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
               type="button"
               onClick={() => onTogglePack(item.id)}
               aria-pressed={inPack}
-              title={inPack ? 'Remove from prompt pack' : 'Add to prompt pack'}
+              title={inPack ? 'Remove from brand bag' : 'Add to brand bag'}
               className={`h-7 px-2 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer ${
                 inPack
                   ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
@@ -109,7 +113,7 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
               }`}
             >
               {inPack ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
-              <span>{inPack ? 'In pack' : 'Pack'}</span>
+              <span>{inPack ? 'In brand' : 'Brand'}</span>
             </button>
 
             <button
