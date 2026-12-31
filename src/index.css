@@ -60,12 +60,12 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scrollbar-gutter: stable;
-    scroll-padding-top: 116px;
+    scroll-padding-top: 84px;
   }
 
   @media (min-width: 1024px) {
     html {
-      scroll-padding-top: 116px;
+      scroll-padding-top: 84px;
     }
   }
 

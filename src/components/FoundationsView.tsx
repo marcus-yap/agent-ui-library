@@ -1041,7 +1041,7 @@ export function FoundationsView({
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-              Foundations &amp; HIG
+              Guidelines &amp; HIG
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
               {chapters.length}

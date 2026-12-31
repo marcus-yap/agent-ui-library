@@ -10,6 +10,7 @@ interface PromptPackBarProps {
   onRemoveFoundation: (id: string) => void;
   onRemovePrompt: (id: string) => void;
   onClearAll: () => void;
+  aboveMobileDock?: boolean;
 }
 
 export function PromptPackBar({
@@ -20,6 +21,7 @@ export function PromptPackBar({
   onRemoveFoundation,
   onRemovePrompt,
   onClearAll,
+  aboveMobileDock = false,
 }: PromptPackBarProps) {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -99,7 +101,13 @@ export function PromptPackBar({
   };
 
   return (
-    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl">
+    <div
+      className={`fixed left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl transition-[bottom] duration-200 ${
+        aboveMobileDock
+          ? 'bottom-[calc(max(12px,env(safe-area-inset-bottom))+68px)] md:bottom-[max(1rem,env(safe-area-inset-bottom))]'
+          : 'bottom-[max(1rem,env(safe-area-inset-bottom))]'
+      }`}
+    >
       {expanded && (
         <div className="mb-2 p-3 rounded-2xl elevated-surface max-h-60 overflow-y-auto demo-scroll space-y-2 pack-bar-enter">
           <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">

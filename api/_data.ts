@@ -95,11 +95,43 @@ export interface EcosystemData {
   tags: string[];
 }
 
+export interface SoundData {
+  id: string;
+  title: string;
+  category: string;
+  preset: string;
+  summary: string;
+  whenToUse: string;
+  timingSpec: string;
+  frequencySpec: string;
+  hapticPairing: string;
+  prompt: string;
+  dos: string[];
+  donts: string[];
+  codeSnippet: string;
+  tags: string[];
+}
+
+export interface StyleKitData {
+  id: string;
+  name: string;
+  vibe: string;
+  summary: string;
+  fontPair: string;
+  radiusSpec: string;
+  motionSpec: string;
+  designMdPrompt: string;
+  cssTokens: string;
+  tags: string[];
+}
+
 let catalogMemo: Promise<CatalogItemData[]> | null = null;
 let foundationsMemo: Promise<FoundationData[]> | null = null;
 let promptsMemo: Promise<PromptData[]> | null = null;
 let websitesMemo: Promise<WebsiteData[]> | null = null;
 let ecosystemMemo: Promise<EcosystemData[]> | null = null;
+let soundsMemo: Promise<SoundData[]> | null = null;
+let stylesMemo: Promise<StyleKitData[]> | null = null;
 let llmsMemo: Promise<string> | null = null;
 
 export function getCatalog(): Promise<CatalogItemData[]> {
@@ -150,6 +182,26 @@ export function getEcosystem(): Promise<EcosystemData[]> {
     });
   }
   return ecosystemMemo;
+}
+
+export function getSounds(): Promise<SoundData[]> {
+  if (!soundsMemo) {
+    soundsMemo = readPublicText('sounds.json').then((raw) => {
+      const parsed = JSON.parse(raw) as { sounds?: SoundData[] };
+      return parsed.sounds ?? [];
+    });
+  }
+  return soundsMemo;
+}
+
+export function getStyles(): Promise<StyleKitData[]> {
+  if (!stylesMemo) {
+    stylesMemo = readPublicText('styles.json').then((raw) => {
+      const parsed = JSON.parse(raw) as { styleKits?: StyleKitData[] };
+      return parsed.styleKits ?? [];
+    });
+  }
+  return stylesMemo;
 }
 
 export function getLlmsTxt(): Promise<string> {

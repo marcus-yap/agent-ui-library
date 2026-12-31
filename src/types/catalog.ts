@@ -193,3 +193,86 @@ export interface WebsiteEntry {
   stylePrompt: string;
   tags: string[];
 }
+
+export type SoundCategoryId =
+  | 'tactile-controls'
+  | 'state-feedback'
+  | 'gestures-navigation'
+  | 'sound-anti-patterns';
+
+export type SoundPresetId =
+  | 'micro-click'
+  | 'soft-toggle-pop'
+  | 'detent-dial-tick'
+  | 'mechanical-key-thock'
+  | 'checkbox-snap'
+  | 'confirm-chime'
+  | 'soft-error-thud'
+  | 'glass-notification-ping'
+  | 'upload-complete-bloom'
+  | 'pull-refresh-pop'
+  | 'swipe-archive-whoosh'
+  | 'hold-confirm-tension'
+  | 'slop-harsh-buzzer'
+  | 'slop-hover-spam-audio';
+
+export interface SoundEntry {
+  id: string;
+  title: string;
+  category: SoundCategoryId;
+  preset: SoundPresetId;
+  summary: string;
+  whenToUse: string;
+  timingSpec: string;
+  frequencySpec: string;
+  hapticPairing: string;
+  prompt: string;
+  dos: string[];
+  donts: string[];
+  codeSnippet: string;
+  tags: string[];
+  isAntiPattern?: boolean;
+}
+
+export interface StylePalette {
+  bg: string;
+  surface: string;
+  accent: string;
+  ink: string;
+  muted: string;
+  border: string;
+}
+
+export interface StyleKit {
+  id: string;
+  name: string;
+  vibe: string;
+  summary: string;
+  fontPair: string;
+  radiusSpec: string;
+  motionSpec: string;
+  light: StylePalette;
+  dark?: StylePalette;
+  defaultDark?: boolean;
+  designMdPrompt: string;
+  cssTokens: string;
+  tags: string[];
+}
+
+export interface LayoutBlueprint {
+  id: string;
+  name: string;
+  bestFor: string;
+  summary: string;
+  gridSpec: string;
+  kind:
+    | 'source-list'
+    | 'bento-hero'
+    | 'split-ide'
+    | 'settings-sheet'
+    | 'editorial-reader'
+    | 'mobile-dock';
+  prompt: string;
+  tailwindSnippet: string;
+  tags: string[];
+}

@@ -3,6 +3,8 @@ import {
   getCatalog,
   getFoundations,
   getPrompts,
+  getSounds,
+  getStyles,
   getWebsites,
   prefersMarkdown,
 } from './_data.js';
@@ -76,11 +78,13 @@ export async function GET(request: Request): Promise<Response> {
       });
     }
 
-    const [catalog, foundations, prompts, websites] = await Promise.all([
+    const [catalog, foundations, prompts, websites, sounds, styles] = await Promise.all([
       getCatalog(),
       getFoundations(),
       getPrompts(),
       getWebsites(),
+      getSounds(),
+      getStyles(),
     ]);
 
     const idSet = new Set(ids);
@@ -88,12 +92,16 @@ export async function GET(request: Request): Promise<Response> {
     const matchedPatterns = catalog.filter((p) => idSet.has(p.id));
     const matchedPrompts = prompts.filter((pr) => idSet.has(pr.id));
     const matchedWebsites = websites.filter((w) => idSet.has(w.id));
+    const matchedSounds = sounds.filter((s) => idSet.has(s.id));
+    const matchedStyles = styles.filter((st) => idSet.has(st.id));
 
     const foundSet = new Set([
       ...matchedFoundations.map((f) => f.id),
       ...matchedPatterns.map((p) => p.id),
       ...matchedPrompts.map((p) => p.id),
       ...matchedWebsites.map((w) => w.id),
+      ...matchedSounds.map((s) => s.id),
+      ...matchedStyles.map((st) => st.id),
     ]);
     const missingIds = ids.filter((id) => !foundSet.has(id));
 
@@ -106,6 +114,8 @@ export async function GET(request: Request): Promise<Response> {
             missingIds,
             foundations: matchedFoundations,
             patterns: matchedPatterns,
+            sounds: matchedSounds,
+            styles: matchedStyles,
             prompts: matchedPrompts,
             websites: matchedWebsites,
           },
@@ -154,6 +164,23 @@ export async function GET(request: Request): Promise<Response> {
       lines.push(`## Reference Site Direction (${matchedWebsites.length})`, '');
       for (const w of matchedWebsites) {
         lines.push(`### ${w.name} (${w.domain})`, '', w.stylePrompt, '');
+      }
+    }
+
+    if (matchedSounds.length > 0) {
+      lines.push(`## UI Sound Specifications (${matchedSounds.length})`, '');
+      for (const s of matchedSounds) {
+        lines.push(`### ${s.title} (\`${s.id}\`)`);
+        lines.push(`- Spec: ${s.timingSpec} | ${s.frequencySpec}`);
+        lines.push(`- Haptics: ${s.hapticPairing}`);
+        lines.push('', s.prompt, '');
+      }
+    }
+
+    if (matchedStyles.length > 0) {
+      lines.push(`## Brand Style Kits (${matchedStyles.length})`, '');
+      for (const st of matchedStyles) {
+        lines.push(`### ${st.name} (\`${st.id}\`)`, '', st.designMdPrompt, '');
       }
     }
 

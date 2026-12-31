@@ -4,6 +4,8 @@ import {
   getEcosystem,
   getFoundations,
   getPrompts,
+  getSounds,
+  getStyles,
   getWebsites,
   prefersMarkdown,
 } from './_data.js';
@@ -12,11 +14,13 @@ import {
   rankFoundations,
   rankPatterns,
   rankPrompts,
+  rankSounds,
+  rankStyleKits,
   rankWebsites,
 } from '../src/utils/smartSearch.js';
 
 interface SearchResult {
-  type: 'pattern' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
+  type: 'pattern' | 'sound' | 'style' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
   id: string;
   title: string;
   summary: string;
@@ -146,6 +150,42 @@ export async function GET(request: Request): Promise<Response> {
           category: m.item.category,
           platforms: m.item.platforms,
           url: m.item.url,
+          matchedIn: m.matchedIn,
+          matchedVia: m.matchedVia,
+          score: m.score,
+        });
+      }
+    }
+
+    if (want('sound')) {
+      const sounds = await getSounds();
+      for (const m of rankSounds(sounds, q)) {
+        results.push({
+          type: 'sound',
+          id: m.item.id,
+          title: m.item.title,
+          summary: m.item.summary,
+          category: m.item.category,
+          spec: `${m.item.timingSpec} · ${m.item.frequencySpec}`,
+          prompt: m.item.prompt,
+          matchedIn: m.matchedIn,
+          matchedVia: m.matchedVia,
+          score: m.score,
+        });
+      }
+    }
+
+    if (want('style')) {
+      const styles = await getStyles();
+      for (const m of rankStyleKits(styles, q)) {
+        results.push({
+          type: 'style',
+          id: m.item.id,
+          title: m.item.name,
+          summary: m.item.summary,
+          category: 'style-kit',
+          spec: `${m.item.fontPair} · ${m.item.radiusSpec}`,
+          prompt: m.item.designMdPrompt,
           matchedIn: m.matchedIn,
           matchedVia: m.matchedVia,
           score: m.score,

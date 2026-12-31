@@ -28,10 +28,11 @@ function isIgnoredScrollTarget(target: EventTarget | null): boolean {
 export function useHeroScrollSnap({
   disabled,
   startAtWorkspace,
-  headerHeight = 48,
+  headerHeight = 0,
 }: UseHeroScrollSnapOptions) {
   const [heroPull, setHeroPull] = useState(0);
   const [upPull, setUpPull] = useState(0);
+  const [inWorkspace, setInWorkspace] = useState(startAtWorkspace);
 
   const downAccumRef = useRef(0);
   const upAccumRef = useRef(0);
@@ -113,8 +114,12 @@ export function useHeroScrollSnap({
     return () => window.cancelAnimationFrame(raf);
   }, [startAtWorkspace, getTabsTop]);
 
-  // Track deep scrolling so momentum carry-over doesn't accidentally yank back to the hero
+  // Track deep scrolling + workspace visibility state
   useEffect(() => {
+    const syncWorkspaceState = () => {
+      const tabsTop = getTabsTop();
+      setInWorkspace(window.scrollY >= Math.max(120, tabsTop - 140));
+    };
     const onScroll = () => {
       const tabsTop = getTabsTop();
       if (window.scrollY > tabsTop + 18) {
@@ -124,9 +129,15 @@ export function useHeroScrollSnap({
         downAccumRef.current = 0;
         setHeroPull(0);
       }
+      syncWorkspaceState();
     };
+    syncWorkspaceState();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', syncWorkspaceState);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', syncWorkspaceState);
+    };
   }, [getTabsTop]);
 
   // Desktop wheel + mobile touch boundary resistance
@@ -262,5 +273,5 @@ export function useHeroScrollSnap({
     };
   }, [disabled, getTabsTop, resetPulls, scheduleRebound, scrollToHero, scrollToWorkspace]);
 
-  return { heroPull, upPull, scrollToWorkspace, scrollToHero };
+  return { heroPull, upPull, inWorkspace, scrollToWorkspace, scrollToHero };
 }

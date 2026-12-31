@@ -1,7 +1,7 @@
 # Agent UI Library — Full Verbose Reference
 
 Live showcase: https://agent-ui-library-three.vercel.app/ | Repository: https://github.com/marcus-yap/agent-ui-library
-Total patterns: 181 | Foundation chapters: 10 | Prompts: 36 | Ecosystem resources: 44
+Total patterns: 181 | Foundation chapters: 10 | Prompts: 38 | Ecosystem resources: 44
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -3822,6 +3822,34 @@ Replace blanket double-check mandates with risk-scoped checks, and stress-test p
 - Test with conflicting multi-intent edge cases (e.g., "quote a new plan AND cancel my upcoming call") rather than trivial happy-path samples.
 ```
 
+### Self-contained frontend craft system prompt (`self-contained-frontend-craft-system-prompt`)
+- Category: design-anti-slop | When to use: System rules or opening prompt for any AI coding agent session without local skill files.
+- Summary: Drop-in zero-dependency instruction block covering optical typography, dark elevation, 4px spacing, compositor motion, and anti-slop copy.
+- Why it works: Bundles typography, color physics, touch ergonomics, motion math, and anti-slop refusals into one self-contained ~160-word prompt with zero broken paths.
+- Pitfalls: Avoid piling conflicting aesthetic instructions on top of this baseline.
+```text
+When building or reviewing frontend UI, apply these concrete standards:
+- Typography: Use crisp optical system/sans fonts with tight display tracking (-0.025em to -0.03em), 1.45-1.5 body leading, balanced headlines, and tabular-nums on numeric columns/badges.
+- Color & Surfaces: Lock one neutral ramp and one primary accent as CSS custom properties. Ensure >=4.5:1 text contrast and >=3:1 UI borders. In dark mode, step surface luminance upward (#121212 -> #1E1E1E -> #2D2D2D) with translucent white hairlines.
+- Layout & Touch: Use 4px spacing increments, concentric border radii (inner = outer - padding), >=44x44px touch targets, 16px+ mobile inputs, and safe-area insets.
+- Motion: Animate transform/opacity/clip-path only. Enter with ease-out from scale(0.95) (never 0), exit ~40% faster with ease-in, stay under 300ms, and honor prefers-reduced-motion.
+- Anti-Slop: Avoid purple/cyan neon glows, fake testimonials, eyebrow pill spam, nested card borders, 3-column icon-box clichés, and buzzword copy ("seamless", "supercharge"). Write copy in ASD-STE100 plain language.
+```
+
+### Live API lookup prompt (web-capable agents) (`live-api-lookup-agent-prompt`)
+- Category: verification-workflow | When to use: Web-enabled agents (Claude Code, Codex, Cursor with fetch) needing exact specs without dumping a giant file into context.
+- Summary: Lets web-capable coding agents fetch focused patterns, sound recipes, style kits, or starter CSS tokens straight from the live API.
+- Why it works: Targeted query retrieval keeps context windows lean while grounding every UI decision in exact timings, accessibility notes, and tested snippets.
+- Pitfalls: Do not fetch full JSON dumps when a focused /api/search query returns the exact 2–5 specs you need.
+```text
+Before building or auditing UI, fetch focused design guidance from Agent UI Library:
+- Search patterns, sounds, style kits, HIG rules, prompts, or exemplar sites:
+  https://agent-ui-library-three.vercel.app/api/search?q=<topic>&format=md
+- Pull ready-to-paste CSS tokens (apple-hig | dark-ladder | motion | all):
+  https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig&format=css
+Apply the returned timing specs, accessibility rules, and anti-slop constraints directly.
+```
+
 ## Curated Exemplar Websites
 
 ### Apple Human Interface Guidelines (`apple-hig` · developer.apple.com)
@@ -4159,6 +4187,237 @@ Craft a direct-manipulation design or canvas inspector interface (original brand
 - Pair a crisp neutral inspector rail (11-12px tight tabular labels, numeric scrubbers on drag) with a calm infinite-feeling canvas stage.
 - Support box marquee selection, crisp selection handles using one clear electric blue accent, and keyboard Undo/Redo stacks.
 - Keep toolbars compact, aligned optically, and uncluttered at every zoom level.
+```
+
+## UI Sound Engineering (Procedural Web Audio)
+
+### Micro-click (keyboard / tap tick) (`micro-click`)
+- Spec: 1.5ms attack · 18ms decay | Bandpass 2.4 kHz · Q 2.6 | Haptics: iOS: UIImpactFeedbackGenerator(.light) · Android: CLOCK_TICK
+- Summary: Ultra-short bandpass noise transient inspired by native iOS key taps and precision trackpad clicks.
+```text
+Synthesize a crisp 18ms UI micro-click using Web Audio API (no MP3 assets):
+- Filtered white-noise burst through a bandpass BiquadFilter at 2400 Hz (Q: 2.6) with ±4% pitch jitter.
+- Envelope: linear ramp 0.0001 -> 0.32 in 1.5ms, exponential ramp back to 0.0001 by 18ms.
+- Pair with light haptic feedback and respect a user sound mute toggle.
+```
+
+### Soft toggle pop (ON vs OFF) (`soft-toggle-pop`)
+- Spec: 3ms attack · 55ms pitch sweep | ON 320→620 Hz · OFF 430→220 Hz | Haptics: iOS: UIImpactFeedbackGenerator(.soft) · Android: VIRTUAL_KEY
+- Summary: Directional pitch bend that rises subtly for ON and drops gently for OFF so state is audible with eyes closed.
+```text
+Build a directional toggle sound with Web Audio API sine oscillator:
+- ON state: sweep frequency 320 Hz -> 620 Hz over 48ms (exponential).
+- OFF state: sweep frequency 430 Hz -> 220 Hz over 48ms (exponential).
+- Envelope: 3ms attack to 0.24 gain, exponential decay to 0.0001 at 60ms.
+- Pair with visual thumb motion and an explicit sound mute preference.
+```
+
+### Wheel / dial detent tick (`detent-dial-tick`)
+- Spec: 1ms attack · 16ms decay | Triangle 1180→520 Hz (±4% jitter) | Haptics: iOS: UISelectionFeedbackGenerator · Android: SEGMENT_TICK
+- Summary: Crisp low-energy triangle tick designed to repeat across scroll wheels, sliders, and scrubber steps.
+```text
+Implement a rapid detent-wheel tick using Web Audio API:
+- Triangle oscillator sweeping 1180 Hz -> 520 Hz over 14ms with ±4% pitch randomization per tick.
+- Envelope: 1ms attack to 0.18 gain, exponential decay to 0.0001 at 16ms.
+- Rate-limit ticks (~35ms minimum gap) during fast drags so audio never clips.
+```
+
+### Mechanical key thock (`mechanical-key-thock`)
+- Spec: 2ms attack · 42ms body + 14ms top | Sine 210→88 Hz + 1.35 kHz noise | Haptics: iOS: UIImpactFeedbackGenerator(.rigid, intensity: 0.45)
+- Summary: Layered low-end body resonance plus muted bandpass transient recreating a damped tactile key switch.
+```text
+Synthesize a two-layer tactile key "thock" using Web Audio API:
+- Layer 1 (body): sine oscillator 210 Hz -> 88 Hz over 38ms, 2ms attack to 0.35 gain, exponential decay to 0.0001 at 42ms.
+- Layer 2 (transient): bandpass noise at 1350 Hz (Q: 1.4), 1.5ms attack to 0.22 gain, decay 14ms.
+- Add ±4% pitch jitter and never enable by default on long prose typing.
+```
+
+### Task checkbox snap (`checkbox-snap`)
+- Spec: 2ms attack · 48ms decay | Sine 640→980 Hz | Haptics: iOS: UINotificationFeedbackGenerator(.success) (light)
+- Summary: Cheerful compact upward micro-chirp that makes completing a list item feel quietly rewarding.
+```text
+Create a satisfying checkbox completion snap using Web Audio API:
+- Sine oscillator sweeping 640 Hz -> 980 Hz over 28ms with ±4% pitch jitter.
+- Envelope: 2ms attack to 0.2 gain, exponential decay to 0.0001 at 48ms.
+- Pair with stroke-dashoffset checkmark animation and respect silent mode.
+```
+
+### Confirmation fifth chime (`confirm-chime`)
+- Spec: 2 notes · 75ms stagger · 280ms tail | Sine 523 Hz → 784 Hz | Haptics: iOS: UINotificationFeedbackGenerator(.success) · Android: CONFIRM
+- Summary: Warm ascending perfect fifth (C5 → G5) signaling trustworthy completion for high-stakes actions.
+```text
+Synthesize a warm two-note confirmation chime with Web Audio API:
+- Note 1: sine 523.25 Hz (C5) at t=0, 8ms attack to 0.18 gain, exponential decay to 280ms.
+- Note 2: sine 783.99 Hz (G5) at t=75ms, same envelope.
+- Reserve strictly for meaningful user-initiated completions (payments, sends, saves).
+```
+
+### Damped error double-thud (`soft-error-thud`)
+- Spec: 2 pulses · 90ms gap · 85ms decay | Lowpass 420 Hz · 190 / 152→92 Hz | Haptics: iOS: UINotificationFeedbackGenerator(.error) · Android: REJECT
+- Summary: Calm low-pass filtered double pulse that communicates failure politely instead of shaming the user with a harsh buzzer.
+```text
+Replace harsh error buzzers with a damped double-thud in Web Audio API:
+- Two triangle pulses at t=0 (190 -> 92 Hz) and t=90ms (152 -> 92 Hz).
+- Filter through a 420 Hz lowpass BiquadFilter so edges feel soft and rounded.
+- Envelope: 4ms attack to 0.28 gain, exponential decay to 0.0001 at 85ms.
+- Pair with horizontal shake animation and clear inline error copy.
+```
+
+### Glass notification ping (`glass-notification-ping`)
+- Spec: 4ms attack · 420ms bell decay | 1046 Hz + quiet 2888 Hz harmonic | Haptics: iOS: subtle single notification tap
+- Summary: Pure sine fundamental kissed with a quiet 2.76× bell overtone for serene ambient arrival cues.
+```text
+Synthesize a restrained glass notification ping using Web Audio API:
+- Fundamental: sine 1046.5 Hz (C6), 4ms attack to 0.16 gain, decay 420ms.
+- Overtone: sine 2888 Hz (2.76x bell ratio), 4ms attack to 0.045 gain, decay 180ms.
+- Respect Do Not Disturb and rate-limit bursts to max 1 ping per 1.5s.
+```
+
+### Upload complete triad bloom (`upload-complete-bloom`)
+- Spec: 3 notes · 55ms stagger · 360ms tail | Sine F5 (698) · A5 (880) · C6 (1046) | Haptics: iOS: UINotificationFeedbackGenerator(.success)
+- Summary: Soft staggered F-major triad with rounded 15ms attacks signaling multi-step background completion.
+```text
+Synthesize a soft triad bloom in Web Audio API for background completions:
+- Play F5 (698.46 Hz), A5 (880 Hz), C6 (1046.5 Hz) staggered by 55ms.
+- Soften attack to 15ms (peak gain 0.12) and decay exponentially over 360ms.
+- Respect silent mode and never interrupt active video/audio playback.
+```
+
+### Pull-to-refresh release pop (`pull-refresh-pop`)
+- Spec: 4ms attack · 85ms decay | Sine 240→760 Hz exponential | Haptics: iOS: UIImpactFeedbackGenerator(.medium, intensity: 0.6)
+- Summary: Buoyant bubble-like upward pop firing the exact instant a pull gesture crosses its refresh threshold.
+```text
+Create a threshold-crossing pull-to-refresh pop with Web Audio API:
+- Sine oscillator sweeping 240 Hz -> 760 Hz over 60ms.
+- Envelope: 4ms attack to 0.22 gain, exponential decay to 0.0001 at 85ms.
+- Fire once per threshold crossing (reset latch only when pull drops below 70%).
+```
+
+### Swipe-to-archive soft whoosh (`swipe-archive-whoosh`)
+- Spec: 25ms attack · 170ms sweep | Bandpass noise 1600→340 Hz · Q 1.1 | Haptics: iOS: UIImpactFeedbackGenerator(.light) at commit point
+- Summary: Airy descending filtered noise sweep mimicking a card sliding smoothly off-screen.
+```text
+Synthesize an airy swipe-dismiss whoosh using Web Audio API:
+- White noise buffer through a bandpass BiquadFilter (Q: 1.1) sweeping 1600 Hz -> 340 Hz over 160ms.
+- Envelope: 25ms smooth ramp to 0.24 gain, exponential decay to 0.0001 at 170ms.
+- Pair with horizontal row collapse and an Undo toast.
+```
+
+### Hold-to-confirm tension + snap (`hold-confirm-tension`)
+- Spec: 280ms rise + 110ms commit snap | 220→520 Hz rise · 784 Hz snap | Haptics: iOS: ramping Core Haptics transient -> rigid success click
+- Summary: Gradual ascending hum building anticipation while holding, capped by a crisp high commit snap.
+```text
+Build a hold-to-confirm audio cue using Web Audio API:
+- Hold phase: gentle sine ramping 220 Hz -> 520 Hz with soft 0.11 gain (cancel cleanly on early pointerUp!).
+- Commit phase: crisp 784 Hz sine snap (5ms attack to 0.2, 110ms decay) once progress hits 100%.
+- Keep synchronized with a circular/fill progress indicator and keyboard hold support.
+```
+
+### Harsh sawtooth error buzzer (`slop-harsh-buzzer`)
+- Spec: Avoid: 260ms sawtooth · Use: 85ms lowpass | Avoid: 295 Hz harsh · Use: <420 Hz warm | Haptics: Pair crafted error with gentle double-reject haptic tap.
+- Summary: Slop: piercing flat sawtooth buzzer that startles everyone nearby. Crafted: soft low-pass double thud.
+```text
+Avoid harsh raw sawtooth/square error buzzers in web and mobile apps. Replace them with a low-pass filtered (<450 Hz) damped triangle double-thud under 90ms per pulse, soft 4ms attacks, and helpful inline fix instructions.
+```
+
+### Hover-spam UI beeps (`slop-hover-spam-audio`)
+- Spec: Avoid: repetitive 1400 Hz square bursts | Avoid: flat un-jittered pitch spam | Haptics: Reserve haptics & audio strictly for deliberate commits, never hover.
+- Summary: Slop: firing high-pitched beeps across every mouse hover. Crafted: silence on hover, quiet jittered click on commit.
+```text
+Never attach audio playback to pointerenter / hover events across repeating cards or menus. Trigger sound strictly on deliberate press/commit actions, add ±4% pitch jitter on repeatable clicks, rate-limit rapid fires, and expose a clear Mute toggle.
+```
+
+## Brand Style Kits & Layout Blueprints
+
+### Apple HIG Clean (`apple-hig-clean` · Calm · Optical · Native)
+- Fonts: SF Pro Display / SF Pro Text + SF Mono | Radii: 8px controls · 16–18px cards · 9999px pills | Motion: 220ms cubic-bezier(0.22, 1, 0.36, 1)
+```text
+Adopt an Apple HIG Clean aesthetic:
+- Typography: Pure system sans (-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif) with -0.03em display tracking, 1.47 body leading, tabular-nums on numbers.
+- Colors: Light #FFFFFF canvas / #F5F5F7 subtle surface / #1D1D1F ink / #0071E3 accent; Dark #161617 canvas / #1D1D1F surface / #F5F5F7 ink / #2997FF accent.
+- Surfaces: Unboxed reading layouts; apply blur(20px) saturate(180%) strictly to floating navigation chrome with solid prefers-reduced-transparency fallbacks.
+- Radii & Motion: 8px inputs, 16-18px stages, capsule pills; 220ms ease-out transitions.
+```
+
+### Linear Obsidian (`linear-obsidian` · Sharp · Keyboard-First · Dark)
+- Fonts: Inter + JetBrains Mono (IDs only) | Radii: 6px controls · 10px panels · 1px hairlines | Motion: 140ms ease-out · 0ms on row selection
+```text
+Adopt a Linear Obsidian developer-tool aesthetic:
+- Colors: Step surface luminance upward (#0B0C0E canvas -> #141518 panel -> #1E1F24 hover). Soft #F7F8F8 primary ink, #94969E metadata, single #5E6AD2 accent.
+- Borders: Translucent 9% white hairlines instead of opaque gray strokes.
+- Density & Ergonomics: Compact 13px UI rows, tabular-nums on IDs/dates, visible shortcut keycaps, ⌘K command menu, and instant 0ms row highlighting.
+- Avoid neon cyan/purple glows or heavy drop shadows.
+```
+
+### Swiss / Braun Utilitarian (`swiss-braun` · Matte · Exact · Signal Accent)
+- Fonts: Inter / Helvetica Neue + IBM Plex Mono (specs) | Radii: 2px tags · 6px controls · 0 shadows | Motion: 120ms mechanical ease-out
+```text
+Adopt a Swiss / Braun Utilitarian aesthetic:
+- Colors: Matte #EBEBEB canvas, flat stark #FFFFFF frames, #111111 ink, #595959 muted copy, single #FF5500 safety-orange accent strictly for primary triggers/active states.
+- Structure: Exact 4px grid alignment, crisp 1px hairline rules, zero drop shadows, zero gradients, zero glass blur.
+- Typography: Tight neutral sans headings paired with tabular-nums mono strictly for technical specs and measurements.
+```
+
+### Stripe Editorial Press (`stripe-editorial` · Warm Paper · Literary · Crisp)
+- Fonts: Newsreader / Georgia + Inter | Radii: 4px rules · 8px frames · hairline dividers | Motion: 260ms cubic-bezier(0.22, 1, 0.36, 1)
+```text
+Adopt a Stripe Editorial Press aesthetic:
+- Colors: Warm parchment #F4F1EA canvas, #FAF8F4 elevated paper, #1D1C1A charcoal ink, #5E5B55 secondary copy, single deep heritage navy #1E3A5F accent.
+- Typography: Classical serif display titles with gentle tight tracking; crisp readable sans body capped at 62ch measure with 1.6 leading.
+- Avoid SaaS clichés: zero glow, zero eyebrow pills, zero 3-column icon boxes. Use hairline rules and vertical rhythm.
+```
+
+### Japandi Warm Stone (`japandi-warm` · Serene · Natural · Spacious)
+- Fonts: Cormorant Garamond / Instrument Sans (clean weight) | Radii: 10px buttons · 18px soft frames | Motion: 320ms gentle ease-out · zero bounce
+```text
+Adopt a Japandi Warm Stone aesthetic:
+- Colors: Soft stone #F7F5F0 canvas, #FFFFFF quiet cards, #252422 ink, #69655E warm gray metadata, restrained forest-moss #3F5E4D accent.
+- Layout: Double the whitespace you think you need; keep each section to one focal subject and short sentence-case headings.
+- Motion: Slow, grounded 280-340ms ease-out fades and shifts with zero overshoot or bounce.
+```
+
+### Archival Manual (`industrial-signal` · Technical · Crisp · Vermilion)
+- Fonts: Inter + IBM Plex Mono (tabular ledgers) | Radii: 0–4px corners · strict horizontal rules | Motion: 140ms crisp linear/ease-out
+```text
+Adopt an Archival Technical Manual aesthetic:
+- Colors: Pale drafting stone #F2F2EF, flat #FFFFFF ledger cells, #121212 ink, single vermilion #D9381E stamp accent.
+- Structure: Horizontal hairline rules organizing data into aligned tabular columns; zero drop shadows, zero rounded pills on structural panels.
+- Tone: Direct ASD-STE100 plain technical language throughout.
+```
+
+### Architectural Monochrome (`architectural-mono` · Stark · Crisp · Zero-Noise)
+- Fonts: Geist / Inter + Geist Mono | Radii: 6px controls · 12px cards · sharp hairlines | Motion: 160ms ease-out
+```text
+Adopt an Architectural Monochrome aesthetic:
+- Colors: Pure #FFFFFF / #FAFAFA light (or #0A0A0A / #141414 dark). Primary CTA uses inverted high-contrast monochrome ink. Reserve chromatic hue strictly for semantic status (success, error, warning, info).
+- Layout: Crisp exposed structural hairlines, generous padding, zero decorative gradients or ambient blobs.
+- Controls: Width-locked loading buttons and razor-sharp focus-visible rings.
+```
+
+### Expressive Cobalt (`expressive-consumer` · Friendly · Tactile · Bright)
+- Fonts: Plus Jakarta Sans / SF Pro Rounded + Inter | Radii: 14px cards · 9999px primary actions | Motion: 280ms spring / cubic-bezier(0.34, 1.4, 0.64, 1)
+```text
+Adopt an Expressive Cobalt consumer-app aesthetic:
+- Colors: Clean off-white #FAF9F6 canvas, crisp #FFFFFF sheets, #14151A ink, bold cobalt #2E4BFF primary buttons.
+- Controls: Generous 48px tap targets, rounded-full CTAs, soft layered elevation on sheets and floating docks.
+- Motion: Tactile spring overshoot strictly on switches, pops, and tray reveals (<320ms).
+```
+
+### Telemetry Night (`high-density-terminal` · Glanceable · Crisp · Cabin-Dark)
+- Fonts: SF Pro Display + SF Mono (telemetry) | Radii: 12px cards · 9999px live badges | Motion: 180ms ease-out · instant data swaps
+```text
+Adopt a Telemetry Night real-time dashboard aesthetic:
+- Colors: Deep #0A0B0E canvas, #151821 elevated metric cards, #F5F5F7 high-contrast readouts, semantic #34C759 live/on-time green (amber for warnings, red for urgent).
+- Typography: Large bold tabular-nums for live clocks, counters, and codes; crisp uppercase micro-labels only for tiny 10-11px field codes.
+- Zero decorative clutter; every card answers one live status question at arm's length.
+```
+
+### Fintech Slate (`calm-document-paper` · Trustworthy · Crisp · Structured)
+- Fonts: Inter + SF Mono (API snippets) | Radii: 8px inputs · 12px proof cards | Motion: 200ms cubic-bezier(0.16, 1, 0.3, 1)
+```text
+Adopt a Fintech Slate trust-focused SaaS aesthetic:
+- Colors: Soft cool-slate #F6F9FC canvas, pure #FFFFFF proof cards, authoritative deep navy #0A2540 ink, #425466 body copy, restrained #635BFF primary accent.
+- Components: Compact realistic UI/code specimens instead of abstract illustrations; tabular-nums across all prices and totals; blur-time form validation and locked button widths during async states.
 ```
 
 ## Ecosystem & Inspiration Directory

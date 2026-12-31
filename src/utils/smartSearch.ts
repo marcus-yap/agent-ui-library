@@ -14,10 +14,10 @@ export interface SearchMatch<T> {
 export type QuickTopicId = 'motion' | 'a11y' | 'css-native' | 'glass-dark' | 'forms';
 
 export const STARTER_SEARCH_CHIPS = [
+  'click sound',
+  'brand kit',
   'liquid glass',
   'dark mode',
-  'form validation',
-  'mobile sheet',
   'a11y focus',
   'scroll snap',
   'anti-slop',
@@ -59,6 +59,8 @@ const SYNONYM_GROUPS: string[][] = [
   ['border', 'radius', 'radii', 'concentric', 'squircle', 'hairline', 'ring', 'corner', 'outline', 'divider'],
   ['icon', 'svg', 'morph', 'chevron', 'crossfade', 'beam', 'swap'],
   ['error', 'shake', 'empty', 'zero-state', 'idempotency', 'retry', 'unsaved'],
+  ['sound', 'audio', 'click', 'tick', 'chime', 'haptic', 'sfx', 'thud', 'whoosh', 'webaudio', 'ping', 'pop'],
+  ['brand', 'template', 'kit', 'starter', 'theme', 'style', 'aesthetic', 'blueprint', 'layout', 'shell'],
 ];
 
 const SYNONYM_MAP: Record<string, string[]> = {};
@@ -401,6 +403,53 @@ export function rankEcosystem<T extends SearchableEcosystem>(resources: T[], que
     { label: 'Summary', text: r.summary, weight: 5 },
     { label: 'Best for', text: r.bestFor ?? '', weight: 4 },
     { label: 'Agent usage', text: r.agentUsage ?? '', weight: 3 },
+  ]);
+}
+
+export interface SearchableSound {
+  id: string;
+  title: string;
+  category?: string;
+  summary: string;
+  whenToUse?: string;
+  hapticPairing?: string;
+  prompt?: string;
+  codeSnippet?: string;
+  tags: string[];
+}
+
+export function rankSounds<T extends SearchableSound>(sounds: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(sounds, query, (s) => [
+    { label: 'Title', text: s.title, weight: 10 },
+    { label: 'ID', text: s.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'Tags', text: s.tags.join(' '), weight: 7 },
+    { label: 'Summary', text: s.summary, weight: 5 },
+    { label: 'When to use', text: s.whenToUse ?? '', weight: 3.5 },
+    { label: 'Haptics', text: s.hapticPairing ?? '', weight: 3 },
+    { label: 'Prompt', text: s.prompt ?? '', weight: 2 },
+    { label: 'Code', text: s.codeSnippet ?? '', weight: 2 },
+  ]);
+}
+
+export interface SearchableStyleKit {
+  id: string;
+  name: string;
+  vibe: string;
+  summary: string;
+  fontPair?: string;
+  designMdPrompt?: string;
+  tags: string[];
+}
+
+export function rankStyleKits<T extends SearchableStyleKit>(kits: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(kits, query, (k) => [
+    { label: 'Name', text: k.name, weight: 10 },
+    { label: 'ID', text: k.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'Vibe', text: k.vibe, weight: 7 },
+    { label: 'Tags', text: k.tags.join(' '), weight: 7 },
+    { label: 'Summary', text: k.summary, weight: 5 },
+    { label: 'Fonts', text: k.fontPair ?? '', weight: 3 },
+    { label: 'DESIGN.md', text: k.designMdPrompt ?? '', weight: 2 },
   ]);
 }
 

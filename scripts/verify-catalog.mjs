@@ -74,6 +74,16 @@ const ecosystem = ecoMod.ECOSYSTEM_RESOURCES ?? [];
 const webMod = await importStripped('src/data/websites.ts', [[/:\s*WebsiteEntry\[\]/g, '']]);
 const websites = webMod.WEBSITES_LIBRARY ?? [];
 
+const soundMod = await importStripped('src/data/sounds.ts', [[/:\s*SoundEntry\[\]/g, '']]);
+const sounds = soundMod.SOUND_LIBRARY ?? [];
+
+const styleMod = await importStripped('src/data/styles.ts', [
+  [/:\s*StyleKit\[\]/g, ''],
+  [/:\s*LayoutBlueprint\[\]/g, ''],
+]);
+const styleKits = styleMod.STYLE_KITS ?? [];
+const blueprints = styleMod.LAYOUT_BLUEPRINTS ?? [];
+
 const errors = [];
 const seenItems = new Set();
 for (const item of items) {
@@ -150,6 +160,42 @@ for (const w of websites) {
   }
 }
 
+const seenSounds = new Set();
+for (const s of sounds) {
+  if (seenSounds.has(s.id)) errors.push(`Duplicate sound id: ${s.id}`);
+  seenSounds.add(s.id);
+  for (const field of ['id', 'title', 'category', 'preset', 'summary', 'whenToUse', 'timingSpec', 'frequencySpec', 'hapticPairing', 'prompt', 'codeSnippet']) {
+    if (!s[field] || String(s[field]).trim() === '') errors.push(`Missing "${field}" on sound ${s.id}`);
+  }
+  if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(s.prompt ?? '')) {
+    errors.push(`Sound "${s.id}" prompt references local skills/*.md path`);
+  }
+}
+
+const seenStyles = new Set();
+for (const st of styleKits) {
+  if (seenStyles.has(st.id)) errors.push(`Duplicate style kit id: ${st.id}`);
+  seenStyles.add(st.id);
+  for (const field of ['id', 'name', 'vibe', 'summary', 'fontPair', 'radiusSpec', 'motionSpec', 'designMdPrompt', 'cssTokens']) {
+    if (!st[field] || String(st[field]).trim() === '') errors.push(`Missing "${field}" on style kit ${st.id}`);
+  }
+  if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(st.designMdPrompt ?? '')) {
+    errors.push(`Style kit "${st.id}" references local skills/*.md path`);
+  }
+}
+
+const seenBlueprints = new Set();
+for (const bp of blueprints) {
+  if (seenBlueprints.has(bp.id)) errors.push(`Duplicate blueprint id: ${bp.id}`);
+  seenBlueprints.add(bp.id);
+  for (const field of ['id', 'name', 'bestFor', 'summary', 'gridSpec', 'kind', 'prompt', 'tailwindSnippet']) {
+    if (!bp[field] || String(bp[field]).trim() === '') errors.push(`Missing "${field}" on blueprint ${bp.id}`);
+  }
+  if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(bp.prompt ?? '')) {
+    errors.push(`Blueprint "${bp.id}" references local skills/*.md path`);
+  }
+}
+
 const seenEco = new Set();
 for (const e of ecosystem) {
   if (seenEco.has(e.id)) errors.push(`Duplicate ecosystem id: ${e.id}`);
@@ -167,5 +213,5 @@ if (errors.length > 0) {
 
 const canvasCount = items.filter((i) => i.renderMode === 'canvas').length;
 console.log(
-  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas), ${foundations.length} foundations, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
+  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas), ${sounds.length} sounds, ${styleKits.length} style kits, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
 );
