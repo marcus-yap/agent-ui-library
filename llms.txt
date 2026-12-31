@@ -9,11 +9,19 @@
 
 ## How Coding Agents Should Use This Site
 
-1. Start with this compact index (`https://agent-ui-library-three.vercel.app/llms.txt`) or send `Accept: text/markdown` to `https://agent-ui-library-three.vercel.app/`.
+1. Start with this compact index (`https://agent-ui-library-three.vercel.app/llms.txt`), OpenAPI spec (`https://agent-ui-library-three.vercel.app/openapi.json`), or send `Accept: text/markdown` to `https://agent-ui-library-three.vercel.app/`.
 2. Use `https://agent-ui-library-three.vercel.app/api/search?q=<topic>&format=md` to fetch only the patterns, HIG rules, prompts, or reference sites needed.
 3. Use `https://agent-ui-library-three.vercel.app/api/pack?ids=<id1,id2>` to bundle selected IDs into one self-contained Markdown brief.
 4. Use `https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json` for starter tokens.
 5. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.
+
+## Developer Portal, OpenAPI & CLI
+
+- [Agent UI Library API & Developer Portal](https://agent-ui-library-three.vercel.app/developers): API documentation, auth model, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), error schema, and live interactive API sandbox.
+- [Agent UI Library CLI](https://agent-ui-library-three.vercel.app/cli): Zero-dependency Node.js CLI (`npx github:marcus-yap/agent-ui-library`) for terminal and coding-agent workflows.
+- [OpenAPI 3.1.0 Specification](https://agent-ui-library-three.vercel.app/openapi.json): Machine-readable API spec with unique `operationId`s, typed parameters, response schemas, and RFC 9457 error definitions.
+- [RFC 9727 API Catalog](https://agent-ui-library-three.vercel.app/.well-known/api-catalog): Linkset JSON linking `service-desc`, `service-doc`, and `status`.
+- [GitHub Organization](https://github.com/marcus-yap): Maintainer profile and open-source repositories.
 
 ## Site Information
 
@@ -23,10 +31,12 @@
 
 ## Live Vercel API Endpoints
 
-- [Search API](https://agent-ui-library-three.vercel.app/api/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (`q`, `type`, `platform`, `format=json|md`, `limit`).
+- [Health API](https://agent-ui-library-three.vercel.app/api/health): Service status, version, and live catalog counts.
+- [Search API](https://agent-ui-library-three.vercel.app/api/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (`q`, `type`, `platform`, `render`, `format=json|md`, `limit`).
 - [Prompt Pack API](https://agent-ui-library-three.vercel.app/api/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.
 - [Starter Token API](https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (`css`, `tailwind`, `json`, `download=1`).
 - [Website Preview API](https://agent-ui-library-three.vercel.app/api/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.
+- [Markdown Index API](https://agent-ui-library-three.vercel.app/api/md): Serves `llms.txt` with `Content-Type: text/markdown`.
 - [OpenGraph Image](https://agent-ui-library-three.vercel.app/api/og): Dynamic 1200×630 showcase social card.
 
 ## Machine-Readable Endpoints

@@ -3,11 +3,38 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "homepage": "https://agent-ui-library-three.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/marcus-yap/agent-ui-library.git"
+  },
+  "bin": {
+    "agent-ui-library": "./bin/agent-ui-library.mjs"
+  },
+  "files": [
+    "bin/",
+    "public/openapi.json",
+    "llms.txt",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "ui-patterns",
+    "apple-hig",
+    "design-system",
+    "ai-agents",
+    "cli",
+    "openapi"
+  ],
   "description": "Interactive UI craft, micro-interactions, product polish, and anti-slop library built for humans and AI coding agents.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "cli": "node bin/agent-ui-library.mjs",
     "typecheck": "tsc --noEmit",
     "generate:docs": "node scripts/generate-agent-docs.mjs",
     "verify:catalog": "node scripts/verify-catalog.mjs",

@@ -10,6 +10,22 @@ import {
   getWebsites,
   prefersMarkdown,
 } from './_data.js';
+import { jsonProblemError } from './_errors.js';
+
+const VALID_TYPES = new Set([
+  'all',
+  'pattern',
+  'sound',
+  'style',
+  'font',
+  'foundation',
+  'prompt',
+  'website',
+  'ecosystem',
+]);
+const VALID_PLATFORMS = new Set(['web', 'mobile', 'desktop']);
+const VALID_RENDERS = new Set(['all', 'css', 'canvas']);
+const VALID_FORMATS = new Set(['json', 'md', 'markdown']);
 import {
   rankEcosystem,
   rankFonts,
@@ -41,12 +57,87 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const url = new URL(request.url);
     const q = (url.searchParams.get('q') ?? '').trim();
-    const typeFilter = (url.searchParams.get('type') ?? 'all').trim().toLowerCase();
-    const platformFilter = (url.searchParams.get('platform') ?? '').trim().toLowerCase();
-    const renderFilter = (url.searchParams.get('render') ?? '').trim().toLowerCase();
-    const rawLimit = Number.parseInt(url.searchParams.get('limit') ?? '15', 10);
-    const limit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, rawLimit)) : 15;
-    const formatParam = (url.searchParams.get('format') ?? '').trim().toLowerCase();
+    const rawType = (url.searchParams.get('type') ?? '').trim().toLowerCase();
+    const rawPlatform = (url.searchParams.get('platform') ?? '').trim().toLowerCase();
+    const rawRender = (url.searchParams.get('render') ?? '').trim().toLowerCase();
+    const rawLimitStr = (url.searchParams.get('limit') ?? '').trim();
+    const rawFormat = (url.searchParams.get('format') ?? '').trim().toLowerCase();
+
+    if (rawType && !VALID_TYPES.has(rawType)) {
+      const allowed = Array.from(VALID_TYPES);
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Invalid Query Parameter',
+        detail: `Parameter "type" value "${rawType}" is not supported.`,
+        resolution: `Pass one of: ${allowed.join(', ')}.`,
+        extraFields: { parameter: 'type', received: rawType, allowed },
+      });
+    }
+    if (rawPlatform && !VALID_PLATFORMS.has(rawPlatform)) {
+      const allowed = Array.from(VALID_PLATFORMS);
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Invalid Query Parameter',
+        detail: `Parameter "platform" value "${rawPlatform}" is not supported.`,
+        resolution: `Pass one of: ${allowed.join(', ')}.`,
+        extraFields: { parameter: 'platform', received: rawPlatform, allowed },
+      });
+    }
+    if (rawRender && !VALID_RENDERS.has(rawRender)) {
+      const allowed = Array.from(VALID_RENDERS);
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Invalid Query Parameter',
+        detail: `Parameter "render" value "${rawRender}" is not supported.`,
+        resolution: `Pass one of: ${allowed.join(', ')}.`,
+        extraFields: { parameter: 'render', received: rawRender, allowed },
+      });
+    }
+    if (rawFormat && !VALID_FORMATS.has(rawFormat)) {
+      const allowed = Array.from(VALID_FORMATS);
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Invalid Query Parameter',
+        detail: `Parameter "format" value "${rawFormat}" is not supported.`,
+        resolution: `Pass one of: ${allowed.join(', ')}.`,
+        extraFields: { parameter: 'format', received: rawFormat, allowed },
+      });
+    }
+
+    let limit = 15;
+    if (rawLimitStr) {
+      if (!/^\d+$/.test(rawLimitStr)) {
+        return jsonProblemError({
+          status: 400,
+          code: 'invalid_parameter',
+          title: 'Invalid Query Parameter',
+          detail: `Parameter "limit" value "${rawLimitStr}" must be an integer between 1 and 50.`,
+          resolution: 'Pass an integer limit between 1 and 50.',
+          extraFields: { parameter: 'limit', received: rawLimitStr, allowed: 'integer 1..50' },
+        });
+      }
+      const parsedLimit = Number.parseInt(rawLimitStr, 10);
+      if (parsedLimit < 1 || parsedLimit > 50) {
+        return jsonProblemError({
+          status: 400,
+          code: 'invalid_parameter',
+          title: 'Invalid Query Parameter',
+          detail: `Parameter "limit" value ${parsedLimit} is out of range (1..50).`,
+          resolution: 'Pass an integer limit between 1 and 50.',
+          extraFields: { parameter: 'limit', received: parsedLimit, allowed: 'integer 1..50' },
+        });
+      }
+      limit = parsedLimit;
+    }
+
+    const typeFilter = rawType || 'all';
+    const platformFilter = rawPlatform;
+    const renderFilter = rawRender === 'all' ? '' : rawRender;
+    const formatParam = rawFormat;
     const asMarkdown =
       formatParam === 'md' ||
       formatParam === 'markdown' ||
@@ -280,9 +371,12 @@ export async function GET(request: Request): Promise<Response> {
     );
   } catch (err) {
     console.error('Error in /api/search:', err);
-    return new Response(JSON.stringify({ error: 'Search failed' }), {
+    return jsonProblemError({
       status: 500,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'application/json; charset=utf-8' },
+      code: 'internal_error',
+      title: 'Search Failed',
+      detail: 'Unable to execute library search.',
+      resolution: 'Retry shortly or inspect /api/health.',
     });
   }
 }

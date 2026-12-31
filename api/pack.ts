@@ -10,12 +10,42 @@ import {
   getWebsites,
   prefersMarkdown,
 } from './_data.js';
+import { jsonProblemError } from './_errors.js';
+
+const VALID_FORMATS = new Set(['json', 'md', 'markdown']);
+const VALID_EXPORTS = new Set(['design', 'claude', 'agents', 'cursorrules']);
 
 export async function GET(request: Request): Promise<Response> {
   try {
     const url = new URL(request.url);
     const rawIds = (url.searchParams.get('ids') ?? '').trim();
-    const formatParam = (url.searchParams.get('format') ?? '').trim().toLowerCase();
+    const rawFormat = (url.searchParams.get('format') ?? '').trim().toLowerCase();
+    const rawExport = (url.searchParams.get('export') ?? '').trim().toLowerCase();
+
+    if (rawFormat && !VALID_FORMATS.has(rawFormat)) {
+      const allowed = Array.from(VALID_FORMATS);
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Invalid Query Parameter',
+        detail: `Parameter "format" value "${rawFormat}" is not supported.`,
+        resolution: `Pass one of: ${allowed.join(', ')}.`,
+        extraFields: { parameter: 'format', received: rawFormat, allowed },
+      });
+    }
+    if (rawExport && !VALID_EXPORTS.has(rawExport)) {
+      const allowed = Array.from(VALID_EXPORTS);
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Invalid Query Parameter',
+        detail: `Parameter "export" value "${rawExport}" is not supported.`,
+        resolution: `Pass one of: ${allowed.join(', ')}.`,
+        extraFields: { parameter: 'export', received: rawExport, allowed },
+      });
+    }
+
+    const formatParam = rawFormat;
     const asJson =
       formatParam === 'json' ||
       (formatParam !== 'md' &&
@@ -23,14 +53,25 @@ export async function GET(request: Request): Promise<Response> {
         !prefersMarkdown(request.headers.get('accept')) &&
         (request.headers.get('accept') ?? '').includes('application/json'));
 
-    const ids = Array.from(
+    const uniqueIds = Array.from(
       new Set(
         rawIds
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
       ),
-    ).slice(0, 40);
+    );
+    if (uniqueIds.length > 40) {
+      return jsonProblemError({
+        status: 400,
+        code: 'too_many_ids',
+        title: 'Too Many IDs Requested',
+        detail: `Received ${uniqueIds.length} unique IDs; maximum is 40.`,
+        resolution: 'Pass 40 or fewer comma-separated IDs per /api/pack request.',
+        extraFields: { received_count: uniqueIds.length, max_ids: 40 },
+      });
+    }
+    const ids = uniqueIds;
 
     if (ids.length === 0) {
       const guide = [
@@ -95,7 +136,7 @@ export async function GET(request: Request): Promise<Response> {
     const targetPlatform = (url.searchParams.get('platform') ?? '').trim();
     const colorMode = (url.searchParams.get('mode') ?? '').trim();
     const accentOverride = (url.searchParams.get('accent') ?? '').trim();
-    const exportMode = (url.searchParams.get('export') ?? 'design').trim().toLowerCase();
+    const exportMode = rawExport || 'design';
 
     const idSet = new Set(ids);
     const matchedFoundations = foundations.filter((f) => idSet.has(f.id));
@@ -118,6 +159,17 @@ export async function GET(request: Request): Promise<Response> {
       ...matchedBlueprints.map((bp) => bp.id),
     ]);
     const missingIds = ids.filter((id) => !foundSet.has(id));
+
+    if (ids.length > 0 && foundSet.size === 0) {
+      return jsonProblemError({
+        status: 404,
+        code: 'items_not_found',
+        title: 'No Matching Library Items Found',
+        detail: `None of the requested IDs matched any library item: ${missingIds.join(', ')}.`,
+        resolution: 'Search valid IDs with GET /api/search?q=<topic> or inspect /catalog.json.',
+        extraFields: { missing_ids: missingIds },
+      });
+    }
 
     if (asJson) {
       return new Response(
@@ -260,9 +312,12 @@ export async function GET(request: Request): Promise<Response> {
     });
   } catch (err) {
     console.error('Error in /api/pack:', err);
-    return new Response('Failed to generate prompt pack.', {
+    return jsonProblemError({
       status: 500,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' },
+      code: 'internal_error',
+      title: 'Prompt Pack Generation Failed',
+      detail: 'Unable to assemble prompt pack from catalog datasets.',
+      resolution: 'Retry shortly or inspect /api/health.',
     });
   }
 }

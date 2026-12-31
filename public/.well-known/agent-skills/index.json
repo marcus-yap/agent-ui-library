@@ -21,6 +21,11 @@
   "endpoints": {
     "llmsTxt": "https://agent-ui-library-three.vercel.app/llms.txt",
     "llmsFullTxt": "https://agent-ui-library-three.vercel.app/llms-full.txt",
+    "openapiJson": "https://agent-ui-library-three.vercel.app/openapi.json",
+    "apiCatalog": "https://agent-ui-library-three.vercel.app/.well-known/api-catalog",
+    "developerPortal": "https://agent-ui-library-three.vercel.app/developers",
+    "cliDocs": "https://agent-ui-library-three.vercel.app/cli",
+    "healthApi": "https://agent-ui-library-three.vercel.app/api/health",
     "catalogJson": "https://agent-ui-library-three.vercel.app/catalog.json",
     "soundsJson": "https://agent-ui-library-three.vercel.app/sounds.json",
     "stylesJson": "https://agent-ui-library-three.vercel.app/styles.json",

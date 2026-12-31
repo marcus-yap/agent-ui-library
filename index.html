@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Agent UI Library — Apple HIG, Motion &amp; Anti-Slop Reference</title>
+    <title>Agent UI Library — UI Patterns, Apple HIG &amp; Anti-Slop API</title>
     <meta
       name="description"
       content="195 interactive UI patterns, 14 procedural Web Audio UI sounds, 16 brand style kits, 12 font pairings, 6 layout blueprints, 10 Guidelines & HIG chapters, 38 self-contained prompts, 28 exemplar websites, and 44 ecosystem tools."
@@ -16,9 +16,11 @@
     />
     <meta
       name="keywords"
-      content="Agent UI Library, UI craft patterns, Apple HIG, Material Design 3, Fluent 2, anti-slop UI, AI coding agent prompts"
+      content="Agent UI Library, UI patterns, Apple HIG, Material Design 3, Fluent 2, anti-slop UI, AI coding agent prompts, Agent UI Library API"
     />
     <link rel="canonical" href="https://agent-ui-library-three.vercel.app/" />
+    <link rel="service-desc" type="application/openapi+json" href="/openapi.json" title="Agent UI Library OpenAPI 3.1 Specification" />
+    <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog" title="Agent UI Library API Catalog (RFC 9727)" />
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent UI Library — LLMs.txt Index" />
     <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Agent UI Library — Full LLM Reference" />
     <link rel="alternate" type="application/json" href="/catalog.json" title="Agent UI Library — Pattern Catalog JSON" />
@@ -100,7 +102,7 @@
             "@type": "SoftwareApplication",
             "@id": "https://agent-ui-library-three.vercel.app/#app",
             "name": "Agent UI Library",
-            "softwareVersion": "4.1.0",
+            "softwareVersion": "5.0.0",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Web",
             "url": "https://agent-ui-library-three.vercel.app/",
@@ -117,17 +119,29 @@
             "license": "https://opensource.org/licenses/MIT",
             "isAccessibleForFree": true,
             "keywords": [
-              "UI craft patterns",
+              "UI patterns",
               "Apple HIG",
               "anti-slop UI",
-              "AI coding agent prompts"
+              "AI coding agent prompts",
+              "Agent UI Library API"
             ],
             "offers": {
               "@type": "Offer",
               "price": "0",
               "priceCurrency": "USD"
             },
-            "description": "Interactive UI pattern catalog, Apple HIG / Material 3 / Fluent 2 reference, copy-ready self-contained agent prompts, curated websites, and live API endpoints (/api/search, /api/pack, /api/tokens)."
+            "description": "Interactive UI pattern catalog, Apple HIG / Material 3 / Fluent 2 reference, copy-ready self-contained agent prompts, curated websites, official CLI, and live API endpoints (/api/health, /api/search, /api/pack, /api/tokens)."
+          },
+          {
+            "@type": "WebAPI",
+            "@id": "https://agent-ui-library-three.vercel.app/#api",
+            "name": "Agent UI Library API",
+            "url": "https://agent-ui-library-three.vercel.app/developers",
+            "documentation": "https://agent-ui-library-three.vercel.app/developers",
+            "provider": {
+              "@id": "https://agent-ui-library-three.vercel.app/#organization"
+            },
+            "description": "Public read-only REST API with OpenAPI 3.1.0 specification, RFC 9727 api-catalog, RFC 9457 JSON errors, and official CLI."
           },
           {
             "@type": "Dataset",
@@ -194,6 +208,12 @@
               },
               {
                 "@type": "DataDownload",
+                "encodingFormat": "application/openapi+json",
+                "contentUrl": "https://agent-ui-library-three.vercel.app/openapi.json",
+                "name": "OpenAPI 3.1.0 specification"
+              },
+              {
+                "@type": "DataDownload",
                 "encodingFormat": "application/json",
                 "contentUrl": "https://agent-ui-library-three.vercel.app/ecosystem.json",
                 "name": "Frontend ecosystem directory JSON"
@@ -231,16 +251,21 @@
   <body>
     <div id="root">
       <main style="max-width: 760px; margin: 48px auto; padding: 0 24px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #1d1d1f; line-height: 1.55;">
-        <h1>Agent UI Library — UI craft, platform HIGs, and anti-slop patterns</h1>
-        <p>Cross-platform interactive UI craft showcase for humans and AI coding agents. Contains 195 live UI patterns across Web, Mobile, and Desktop, 14 procedural Web Audio UI sounds, 16 brand style kits, 12 font pairings, 6 layout blueprints, 10 Guidelines and Human Interface Guidelines chapters, 38 self-contained copy-ready agent prompts, 28 curated exemplar websites, and 44 ecosystem tools.</p>
+        <h1>Agent UI Library — UI patterns, Apple HIG, and anti-slop API</h1>
+        <p>Cross-platform interactive UI craft showcase for humans and AI coding agents. Contains 195 live UI patterns across Web, Mobile, and Desktop, 14 procedural Web Audio UI sounds, 16 brand style kits, 12 font pairings, 6 layout blueprints, 10 Guidelines and Human Interface Guidelines chapters, 38 self-contained copy-ready AI coding agent prompts, 28 curated exemplar websites, and 44 ecosystem tools.</p>
         <h2>Live UI Pattern Catalog (195 Patterns)</h2>
-        <p>Explore tactile micro-interactions, spatial transitions, perceived-performance loaders, keyboard navigation ergonomics, typography and form polish, native iOS/Android mobile gestures, macOS/Windows desktop patterns, and 29 side-by-side AI design slop anti-patterns. Every pattern includes timing specifications, accessibility notes, Do/Avoid rules, and CSS snippets.</p>
+        <p>Explore tactile micro-interactions, spatial transitions, perceived-performance loaders, keyboard navigation ergonomics, typography and form polish, native iOS/Android mobile gestures, macOS/Windows desktop patterns, and 29 side-by-side anti-slop UI comparisons. Every pattern includes timing specifications, accessibility notes, Do/Avoid rules, and CSS snippets.</p>
         <h2>Foundations and Human Interface Guidelines (10 Chapters)</h2>
-        <p>Structured reference rules covering Apple HIG and Liquid Glass, Google Material 3 Expressive, Microsoft Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA contrast, and Gestalt layout principles.</p>
+        <p>Structured reference rules covering Apple HIG and Liquid Glass, Material Design 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA contrast, and Gestalt layout principles.</p>
         <h2>Self-Contained Agent Prompts and Great Websites</h2>
         <p>Every prompt copies completely self-contained with zero broken local file paths, including ASD-STE100 plain technical English, root-bug-first debugging, Boris Cherny rewrites, the 3-step unslop audit, and WCAG/HIG reviews. Browse 28 real exemplar websites with clickable notable pattern tags and original style prompts.</p>
         <h2>Live Agent APIs and Machine-Readable Indexes</h2>
         <ul>
+          <li><a href="/developers">/developers</a> — Agent UI Library API Documentation &amp; Developer Portal (auth model, quickstarts, RFC 9457 errors, live sandbox)</li>
+          <li><a href="/cli">/cli</a> — Agent UI Library CLI (zero-dependency Node.js tool for search, prompt packs, and design tokens)</li>
+          <li><a href="/openapi.json">/openapi.json</a> — OpenAPI 3.1.0 specification with 14 typed operations for LLM function calling</li>
+          <li><a href="/.well-known/api-catalog">/.well-known/api-catalog</a> — RFC 9727 API Catalog linkset</li>
+          <li><a href="/api/health">/api/health</a> — Service status and live catalog totals</li>
           <li><a href="/llms.txt">/llms.txt</a> — Compact llmstxt.org Markdown index</li>
           <li><a href="/llms-full.txt">/llms-full.txt</a> — Complete single-file reference</li>
           <li><a href="/api/search?q=glass&amp;format=md">/api/search</a> — Search patterns, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
@@ -253,10 +278,13 @@
           <li><a href="/sounds.json">/sounds.json</a> — 14 Web Audio UI sound engineering recipes JSON</li>
           <li><a href="/styles.json">/styles.json</a> — 16 brand style kits, 12 font pairings, and 6 layout blueprints JSON</li>
           <li><a href="/ecosystem.json">/ecosystem.json</a> — 44 ecosystem resources JSON</li>
+          <li><a href="https://github.com/marcus-yap">GitHub Organization (marcus-yap)</a> &amp; <a href="https://github.com/marcus-yap/agent-ui-library">Source Repository</a></li>
         </ul>
         <h2>About, Contact, and Privacy</h2>
         <nav aria-label="Site information">
           <ul>
+            <li><a href="/developers">Developer Portal</a> — Agent UI Library API reference and sandbox</li>
+            <li><a href="/cli">CLI Tool</a> — Command-line usage for coding agents</li>
             <li><a href="/about">About Agent UI Library</a> — Mission, methodology, open-source MIT maintenance, and catalog totals</li>
             <li><a href="/contact">Contact</a> — Maintainer email, GitHub Issues, security disclosures, and removal requests</li>
             <li><a href="/privacy">Privacy Policy</a> — Zero tracking cookies, local theme storage only, and server-side preview handling</li>

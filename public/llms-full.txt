@@ -1,6 +1,7 @@
 # Agent UI Library — Full Verbose Reference
 
 Live showcase: https://agent-ui-library-three.vercel.app/ | Repository: https://github.com/marcus-yap/agent-ui-library
+API Portal: https://agent-ui-library-three.vercel.app/developers | CLI: https://agent-ui-library-three.vercel.app/cli | OpenAPI 3.1: https://agent-ui-library-three.vercel.app/openapi.json | API Catalog: https://agent-ui-library-three.vercel.app/.well-known/api-catalog
 Total patterns: 195 | Foundation chapters: 10 | Prompts: 38 | Ecosystem resources: 44
 All descriptions follow ASD-STE100 Simplified Technical English.
 

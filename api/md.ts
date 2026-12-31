@@ -1,6 +1,7 @@
-import { CORS_HEADERS, getLlmsTxt } from './_data.js';
+import { CORS_HEADERS, getLlmsTxt, prefersMarkdown } from './_data.js';
+import { jsonProblemError } from './_errors.js';
 
-export async function GET(): Promise<Response> {
+export async function GET(request?: Request): Promise<Response> {
   try {
     const markdown = await getLlmsTxt();
     return new Response(markdown, {
@@ -14,6 +15,16 @@ export async function GET(): Promise<Response> {
     });
   } catch (err) {
     console.error('Error in /api/md:', err);
+    const accept = request?.headers.get('accept') ?? '';
+    if (accept.includes('application/json') && !prefersMarkdown(accept)) {
+      return jsonProblemError({
+        status: 500,
+        code: 'internal_error',
+        title: 'Markdown Index Unavailable',
+        detail: 'Unable to load llms.txt Markdown index.',
+        resolution: 'Retry shortly or inspect /api/health.',
+      });
+    }
     return new Response('# Agent UI Library\n\nMarkdown index temporarily unavailable.\n', {
       status: 500,
       headers: {

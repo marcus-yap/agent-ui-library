@@ -1,6 +1,134 @@
 import { next, rewrite } from '@vercel/functions';
 
+const SITE_URL = 'https://agent-ui-library-three.vercel.app';
+const KNOWN_API_PATHS = new Set([
+  '/api/health',
+  '/api/search',
+  '/api/pack',
+  '/api/tokens',
+  '/api/preview',
+  '/api/md',
+  '/api/og',
+]);
+const API_CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+  'Access-Control-Allow-Headers': 'Accept, Content-Type',
+};
+
+function apiProblemResponse(opts: {
+  status: number;
+  code: string;
+  title: string;
+  detail: string;
+  resolution: string;
+  extraHeaders?: Record<string, string>;
+  extraFields?: Record<string, unknown>;
+}): Response {
+  const payload = {
+    type: `${SITE_URL}/developers#error-${opts.code}`,
+    title: opts.title,
+    status: opts.status,
+    code: opts.code,
+    error: opts.code,
+    message: opts.detail,
+    detail: opts.detail,
+    resolution: opts.resolution,
+    docs_url: `${SITE_URL}/developers#errors`,
+    openapi_url: `${SITE_URL}/openapi.json`,
+    ...(opts.extraFields ?? {}),
+  };
+
+  return new Response(JSON.stringify(payload, null, 2) + '\n', {
+    status: opts.status,
+    headers: {
+      ...API_CORS_HEADERS,
+      'Content-Type': 'application/problem+json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      ...(opts.extraHeaders ?? {}),
+    },
+  });
+}
+
 const TRUST_MARKDOWN: Record<string, string> = {
+  '/developers': [
+    '# Agent UI Library API & Developer Portal',
+    '',
+    'Public, read-only REST API and developer tooling for searching UI craft patterns, bundling prompt packs, downloading Apple HIG / dark-mode / motion tokens, and inspecting machine-readable design specs.',
+    '',
+    '## Specifications & Discovery',
+    '',
+    `- **OpenAPI 3.1.0 Spec:** ${SITE_URL}/openapi.json`,
+    `- **RFC 9727 API Catalog:** ${SITE_URL}/.well-known/api-catalog`,
+    `- **Health Check:** ${SITE_URL}/api/health`,
+    `- **Official CLI Docs:** ${SITE_URL}/cli`,
+    `- **GitHub Organization:** https://github.com/marcus-yap`,
+    `- **Source Repository:** https://github.com/marcus-yap/agent-ui-library`,
+    '',
+    '## Authentication & API Keys',
+    '',
+    'No API key, OAuth flow, or account is required. All endpoints are public, read-only (`GET`, `HEAD`, `OPTIONS`), CORS-enabled (`*`), and CDN-cached with a soft rate limit guideline of 120 requests/minute per IP.',
+    '',
+    '## Endpoints',
+    '',
+    '- `GET /api/health` — Service status, version, and live catalog totals',
+    '- `GET /api/search?q=<topic>&type=<t>&platform=<p>&render=<r>&limit=<1..50>&format=<json|md>` — Cross-catalog search',
+    '- `GET /api/pack?ids=<id1,id2>&export=<design|claude|agents|cursorrules>&format=<md|json>` — Bundle up to 40 IDs into one spec',
+    '- `GET /api/tokens?preset=<apple-hig|dark-ladder|motion|all>&format=<css|tailwind|json>&download=<0|1>` — Starter design tokens',
+    '- `GET /api/preview?id=<website-id>` — Allowlisted website OG preview image with SVG fallback',
+    '- `GET /api/md` — Compact `llms.txt` Markdown index',
+    '- `GET /api/og` — Dynamic 1200×630 OpenGraph social card',
+    '',
+    '## Structured Error Responses (RFC 9457)',
+    '',
+    'All API `4xx` and `5xx` errors return `Content-Type: application/problem+json` with `type`, `title`, `status`, `code`, `error`, `message`, `detail`, `resolution`, `docs_url`, and `openapi_url`.',
+    '',
+    'Error codes: `missing_parameter`, `invalid_parameter`, `too_many_ids`, `items_not_found`, `website_not_found`, `endpoint_not_found`, `method_not_allowed`, `internal_error`.',
+    '',
+    '- [Home](/) | [CLI](/cli) | [About](/about) | [Contact](/contact) | [Privacy](/privacy)',
+    '',
+  ].join('\n'),
+  '/cli': [
+    '# Agent UI Library CLI',
+    '',
+    'Zero-dependency Node.js 18+ command-line tool for querying Agent UI Library patterns, generating prompt packs (`DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`), and exporting design tokens directly from the terminal or inside AI coding agent workflows.',
+    '',
+    '## Run Without Installing',
+    '',
+    '```sh',
+    'npx github:marcus-yap/agent-ui-library search "apple hig" --json',
+    'npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot-toggle --export design',
+    'npx github:marcus-yap/agent-ui-library tokens apple-hig --format css',
+    'npx github:marcus-yap/agent-ui-library health --json',
+    '```',
+    '',
+    '## Local Usage',
+    '',
+    '```sh',
+    'git clone https://github.com/marcus-yap/agent-ui-library.git',
+    'cd agent-ui-library',
+    'node bin/agent-ui-library.mjs --help',
+    '```',
+    '',
+    '## Commands',
+    '',
+    '- `health [--json]` — Check API status and live dataset totals',
+    '- `search [query] [--type <t>] [--platform <p>] [--render <r>] [--limit <1..50>] [--format <json|md>] [--json]` — Search all collections',
+    '- `pack <id1,id2,...> [--export <design|claude|agents|cursorrules>] [--name <str>] [--platform <str>] [--mode <str>] [--accent <hex>] [--format <md|json>] [--json]` — Generate a self-contained spec',
+    '- `tokens [preset] [--format <css|tailwind|json>] [--json]` — Export starter design tokens',
+    '- `openapi` — Print the OpenAPI 3.1.0 JSON specification',
+    '',
+    '## Exit Codes & Errors',
+    '',
+    '- `0`: Success',
+    '- `1`: API or network error (prints RFC 9457 JSON error to `stderr` when `--json` is passed)',
+    '- `2`: Invalid CLI command or missing required argument',
+    '',
+    'Override the target host with `--base-url <url>` or `AGENT_UI_LIBRARY_URL`.',
+    '',
+    '- [Developer Portal](/developers) | [OpenAPI 3.1](/openapi.json) | [Home](/)',
+    '',
+  ].join('\n'),
   '/about': [
     '# About Agent UI Library',
     '',
@@ -113,6 +241,35 @@ export default function proxy(request: Request): Response {
   const wantsMd = prefersMarkdown(accept);
   const normPath = url.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
 
+  if (normPath === '/api' || normPath.startsWith('/api/')) {
+    const method = request.method.toUpperCase();
+    if (KNOWN_API_PATHS.has(normPath)) {
+      if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
+        return next();
+      }
+      return apiProblemResponse({
+        status: 405,
+        code: 'method_not_allowed',
+        title: 'Method Not Allowed',
+        detail: `HTTP ${method} is not supported on ${normPath}. This API is public and read-only.`,
+        resolution: 'Retry using HTTP GET or consult /openapi.json for supported operations.',
+        extraHeaders: { Allow: 'GET, HEAD, OPTIONS' },
+        extraFields: { method, path: normPath, allowed_methods: ['GET', 'HEAD', 'OPTIONS'] },
+      });
+    }
+    if (method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: API_CORS_HEADERS });
+    }
+    return apiProblemResponse({
+      status: 404,
+      code: 'endpoint_not_found',
+      title: 'API Endpoint Not Found',
+      detail: `No API endpoint exists at ${url.pathname}.`,
+      resolution: 'Use one of the endpoints in available_endpoints or inspect /openapi.json.',
+      extraFields: { path: url.pathname, available_endpoints: Array.from(KNOWN_API_PATHS) },
+    });
+  }
+
   if (normPath === '/' || normPath === '/index') {
     if (wantsMd) {
       return rewrite(new URL('/api/md', request.url));
@@ -146,6 +303,11 @@ export default function proxy(request: Request): Response {
       '',
       '- [`/llms.txt`](/llms.txt) — Compact LLM index',
       '- [`/llms-full.txt`](/llms-full.txt) — Complete single-file reference',
+      '- [`/developers`](/developers) — API documentation, quickstarts, and interactive sandbox',
+      '- [`/cli`](/cli) — Official zero-dependency CLI documentation',
+      '- [`/openapi.json`](/openapi.json) — OpenAPI 3.1.0 specification',
+      '- [`/.well-known/api-catalog`](/.well-known/api-catalog) — RFC 9727 API catalog',
+      '- [`/api/health`](/api/health) — API status and catalog totals',
       '- [`/about`](/about) — About Agent UI Library',
       '- [`/contact`](/contact) — Maintainer contact and GitHub Issues',
       '- [`/privacy`](/privacy) — Privacy Policy',

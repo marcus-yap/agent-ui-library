@@ -1716,9 +1716,15 @@ export function App() {
         <div className="max-w-7xl mx-auto sm:pr-24 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[var(--ink-subtle)]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>Agent UI Library · Cross-platform UI craft &amp; HIG reference</span>
-            <nav aria-label="Site information" className="inline-flex items-center gap-3.5">
+            <nav aria-label="Site information" className="inline-flex flex-wrap items-center gap-3.5">
               <a href={`${import.meta.env.BASE_URL}about`} className="hover:text-[var(--ink)] transition-colors">
                 About
+              </a>
+              <a href={`${import.meta.env.BASE_URL}developers`} className="hover:text-[var(--ink)] transition-colors">
+                Developers
+              </a>
+              <a href={`${import.meta.env.BASE_URL}cli`} className="hover:text-[var(--ink)] transition-colors">
+                CLI
               </a>
               <a href={`${import.meta.env.BASE_URL}contact`} className="hover:text-[var(--ink)] transition-colors">
                 Contact
