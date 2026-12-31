@@ -428,7 +428,7 @@ export function App() {
               Cross-platform UI craft, HIG foundations, and anti-slop reference
             </h1>
             <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--ink-muted)] text-pretty">
-              Live CSS and canvas examples across web, mobile (iOS & Android), and desktop (macOS & Windows), paired with 8 interactive Foundations & HIG chapters, {PROMPT_LIBRARY.length} agent prompts, {ECOSYSTEM_RESOURCES.length} tools & archives, and a 1-click Prompt Pack builder.
+              Live CSS and canvas examples across web, mobile (iOS & Android), and desktop (macOS & Windows), paired with {FOUNDATION_CHAPTERS.length} interactive Foundations & HIG chapters, {PROMPT_LIBRARY.length} agent prompts, {ECOSYSTEM_RESOURCES.length} tools & archives, and a 1-click Prompt Pack builder.
             </p>
             <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-subtle)] tabular-nums">
               <button

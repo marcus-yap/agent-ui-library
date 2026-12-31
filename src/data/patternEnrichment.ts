@@ -304,6 +304,96 @@ const SPECIFIC_OVERRIDES: Record<string, Partial<PatternEnrichment>> = {
       'Elements that bounce, pulse, or ping without user action compete against reading flow. Triggering fast cubic-bezier(0.22, 1, 0.36, 1) motion strictly on interaction makes products feel calm and intentional.',
     realWorldExamples: ['Linear', 'Vercel', 'Braun digital interfaces'],
   },
+  'wrong-password-shake': {
+    platforms: ['web', 'mobile', 'desktop'],
+    whyItWorks:
+      'A damped 360ms horizontal shake pairs physical rejection feedback with clear red outline and error copy so failed submissions register instantly even in peripheral vision.',
+    realWorldExamples: ['macOS login screen', 'iOS Passcode lock', 'Stripe Checkout'],
+  },
+  'zero-shift-bold-tabs': {
+    platforms: ['web', 'desktop'],
+    whyItWorks:
+      'Reserving the bold advance width inside the same inline-grid cell eliminates horizontal tab jumps when active labels gain weight.',
+    realWorldExamples: ['Stripe Docs', 'Linear nav bars', 'GitHub tabs'],
+  },
+  'css-scroll-timeline-progress': {
+    platforms: ['web', 'desktop'],
+    whyItWorks:
+      'Driving progress bars via CSS animation-timeline: scroll() executes on the compositor thread with zero JS scroll handlers or main-thread jank.',
+    realWorldExamples: ['Modern editorial reading bars', 'Chrome Dev blog', 'MDN'],
+  },
+  'css-anchor-flip-popover': {
+    platforms: ['web', 'desktop'],
+    whyItWorks:
+      'Declarative position-try: flip-block offloads viewport edge detection directly to the browser layout engine instead of brittle manual bounding-box math.',
+    realWorldExamples: ['Native Popover API menus', 'Radix / Floating UI flip', 'Linear'],
+  },
+  'fluted-glass-refraction': {
+    platforms: ['web', 'desktop'],
+    whyItWorks:
+      'Vertical refraction strips add editorial materiality over rich gradients or photography while keeping headlines cleanly unblurred on top.',
+    realWorldExamples: ['Editorial covers', 'Apple material showcases', 'Studio launches'],
+  },
+  'ai-starter-prompt-chips': {
+    platforms: ['web', 'mobile', 'desktop'],
+    whyItWorks:
+      'Starter chips apply recognition over recall, turning intimidating blank AI boxes into instant one-tap tasks tailored to the product domain.',
+    realWorldExamples: ['Claude', 'Perplexity', 'Linear Ask', 'ChatGPT'],
+  },
+  'origin-aware-citation-popover': {
+    platforms: ['web', 'desktop'],
+    whyItWorks:
+      'Anchoring citation details directly to the clicked inline badge keeps reading position intact instead of flashing a detached full-screen dialog.',
+    realWorldExamples: ['Perplexity citations', 'Claude artifacts/sources', 'Wikipedia previews'],
+  },
+  'zero-flicker-hover-gaps': {
+    platforms: ['web', 'desktop'],
+    whyItWorks:
+      'Bridging the dead space between stacked sidebar rows keeps hover feedback solid as users sweep vertically through menus.',
+    realWorldExamples: ['Linear sidebar', 'Arc browser tabs', 'Raycast menus'],
+  },
+  'brushing-and-linking': {
+    platforms: ['web', 'desktop'],
+    whyItWorks:
+      'Linking chart marks and table rows through one shared hovered ID eliminates eye ping-ponging across legends and connects overview to detail at 0ms.',
+    realWorldExamples: ['Observable notebooks', 'Vercel Analytics', 'Mapbox explorers'],
+  },
+  'middle-truncation-filenames': {
+    platforms: ['web', 'desktop'],
+    whyItWorks:
+      'Preserving file extensions and version suffixes (-v2.pdf) prevents visually identical truncated rows inside narrow sidebars and file pickers.',
+    realWorldExamples: ['macOS Finder', 'VS Code tabs', 'GitHub PR file tree'],
+  },
+  'eased-scrim-gradient': {
+    platforms: ['web', 'mobile', 'desktop'],
+    whyItWorks:
+      'A multi-stop eased alpha gradient eliminates the harsh horizontal edge seam of 2-stop fades so text legibility blends seamlessly into photography.',
+    realWorldExamples: ['Apple Photos / Music', 'Airbnb cards', 'Editorial magazines'],
+  },
+  'oklch-vs-rgb-gradient': {
+    platforms: ['web', 'mobile', 'desktop'],
+    whyItWorks:
+      'OKLCH interpolates along perceptual lightness and chroma arcs, keeping complementary hue transitions vivid instead of muddy gray midpoints.',
+    realWorldExamples: ['CSS Color 4', 'Tailwind v4 palettes', 'Evil Martians OKLCH'],
+  },
+  'optical-cap-height-trim': {
+    platforms: ['web', 'desktop', 'mobile'],
+    whyItWorks:
+      'Trimming asymmetric font leading aligns labels on true cap-height so buttons and icon pills look visually dead-center.',
+    realWorldExamples: ['CSS Inline Layout L3', 'Figma optical vertical trim', 'Apple SF Pro'],
+  },
+  'overscroll-contain-modal': {
+    platforms: ['mobile', 'web'],
+    whyItWorks:
+      'Stopping scroll chaining at sheet boundaries preserves page position underneath and feels native on iOS and Android browsers.',
+    realWorldExamples: ['iOS bottom sheets', 'Vaul drawers', 'Linear modals'],
+  },
+  'dvh-mobile-viewport': {
+    platforms: ['mobile', 'web'],
+    whyItWorks:
+      '100dvh adapts live as mobile Safari and Chrome show or collapse address bars, ensuring primary CTAs never get pushed below the fold.',
+    realWorldExamples: ['Mobile web auth screens', 'Chat composers', 'Checkout flows'],
+  },
 };
 
 export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
@@ -311,6 +401,11 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'depth-layered-hero-type',
     'concrete-proof-card',
     'balanced-headlines',
+    'fluted-glass-refraction',
+    'eased-scrim-gradient',
+    'oklch-vs-rgb-gradient',
+    'css-scroll-timeline-progress',
+    'rounded-gradient-border-area',
     'before-after-slider',
     'progressive-blur-header',
     'marquee-edge-fade',
@@ -334,6 +429,12 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
   'saas-dashboard': [
     'command-menu',
     'alignment-line-reduction',
+    'brushing-and-linking',
+    'zero-flicker-hover-gaps',
+    'zero-shift-bold-tabs',
+    'middle-truncation-filenames',
+    'toast-pause-on-hover',
+    'css-anchor-flip-popover',
     'stale-while-revalidate',
     'skeleton-loaders',
     'optimistic-updates',
@@ -359,6 +460,9 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'ios-rubber-band-overscroll',
     'pull-to-refresh-spring',
     'liquid-glass-control-layer',
+    'overscroll-contain-modal',
+    'dvh-mobile-viewport',
+    'step-directional-slide',
     'dynamic-island-morph',
     'bottom-sheet-detents',
     'swipe-row-actions',
@@ -387,6 +491,11 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'desktop-marquee-selection',
     'platform-dialog-button-order',
     'alignment-line-reduction',
+    'zero-flicker-hover-gaps',
+    'middle-truncation-filenames',
+    'theme-switch-no-transition-flash',
+    'css-anchor-flip-popover',
+    'brushing-and-linking',
     'collapsible-sidebar-rail',
     'window-file-dropzone',
     'undo-redo-history-stack',
@@ -403,6 +512,10 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
   ],
   'ai-app': [
     'reasoning-scroll',
+    'ai-starter-prompt-chips',
+    'origin-aware-citation-popover',
+    'blur-crossfade-icon-swap',
+    'toast-pause-on-hover',
     'edge-glow',
     'dot-field-reveal',
     'dot-matrix-loaders',
@@ -424,6 +537,10 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
   'forms-checkout': [
     'one-time-code-autofill',
     'idempotency-keys',
+    'wrong-password-shake',
+    'step-directional-slide',
+    'optical-cap-height-trim',
+    'details-fragment-deep-link',
     'blur-time-validation',
     'checkbox-no-dead-zone',
     'loading-button-width-lock',
@@ -445,6 +562,12 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'slop-claude-terracotta-template',
     'slop-autonomous-bouncing-ui',
     'alignment-line-reduction',
+    'oklch-vs-rgb-gradient',
+    'eased-scrim-gradient',
+    'zero-flicker-hover-gaps',
+    'dvh-mobile-viewport',
+    'overscroll-contain-modal',
+    'theme-switch-no-transition-flash',
     'dark-mode-elevation-ladder',
     'never-scale-from-zero',
     'hit-slop',

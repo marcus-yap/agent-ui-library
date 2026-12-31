@@ -406,4 +406,77 @@ history.replaceState(null, '', \`?\${params.toString()}\`);`,
 }`,
     tags: ['sidebar', 'alignment', 'grid', 'hierarchy', 'layout'],
   },
+  {
+    id: 'zero-flicker-hover-gaps',
+    title: 'Zero-flicker sidebar hover gaps',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Eliminates hover blink-off dead zones between stacked rows or tabs by merging gap hit area directly onto adjacent items.',
+    whenToUse: 'Sidebars, horizontal tab strips, vertical nav lists, and command menus.',
+    prompt: 'Remove margin/gap dead zones between adjacent hoverable nav items: apply spacing as inner padding inside each button (or extend hit pseudo-elements) so hovering across rows never blinks off.',
+    timingSpec: '0px hover dead zone',
+    interactionHint: 'Sweep pointer vertically',
+    dos: [
+      'Use padding inside each item or negative margin compensation to keep visual rhythm.',
+      'Animate hover highlights cleanly with crisp color shifts.',
+    ],
+    donts: [
+      'Do not put 8px unhovered flex gaps between rows when using shared hover indicators.',
+      'Do not force slow hover transitions to disguise flickering dead space.',
+    ],
+    codeSnippet: `/* Visual gap via inner padding or ::after hitbox bridging the spacing */
+.nav-item { position: relative; }
+.nav-item::after { content: ''; position: absolute; inset: -3px 0; }`,
+    tags: ['sidebar', 'hover', 'ergonomics', 'navigation', 'tabs'],
+  },
+  {
+    id: 'details-fragment-deep-link',
+    title: 'Native <details> fragment deep-link',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Links directly to an id placed inside a collapsed <details> panel so native browser navigation opens the accordion without JS glue.',
+    whenToUse: 'FAQs, help docs, policy disclosures, and settings pages with shareable answers.',
+    prompt: 'Put stable fragment id attributes on content INSIDE <details> elements (not on <details> itself) so clicking href="#answer-id" expands the closed disclosure natively.',
+    timingSpec: 'Zero JS hashchange listener',
+    interactionHint: 'Click Jump to refund link',
+    dos: [
+      'Place the target id on the inner paragraph or heading inside <details>.',
+      'Keep collapsed answer DOM present so search-in-page and fragment links work.',
+    ],
+    donts: [
+      'Do not lazy-mount FAQ text on click if users expect deep links to work.',
+      'Do not write brittle manual hashchange listeners where native <details> suffices.',
+    ],
+    codeSnippet: `<a href="#refund-answer">Jump to refund policy</a>
+<details>
+  <summary>Refund policy</summary>
+  <p id="refund-answer">Full refund within 30 days.</p>
+</details>`,
+    tags: ['accordion', 'html', 'deep-link', 'accessibility', 'navigation'],
+  },
+  {
+    id: 'brushing-and-linking',
+    title: 'Brushing & linking across panels',
+    category: 'navigation-ergonomics',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Hovering a chart bar highlights its matching table row at 0ms — and vice versa — linking visual summaries to exact records.',
+    whenToUse: 'Analytics dashboards, AI citation panes, budget tools, and map/list explorers.',
+    prompt: 'Share a single activeId state between visual summaries (bars, pins, citations) and detail rows so hovering either side highlights its counterpart instantaneously.',
+    timingSpec: '0ms linked state highlight',
+    interactionHint: 'Hover bars or rows',
+    dos: [
+      'Support keyboard focus alongside pointer hover for linked highlighting.',
+      'Dim non-matching siblings slightly instead of flashing bright neon outlines.',
+    ],
+    donts: [
+      'Do not lock linked state permanently after pointerleave unless clicked.',
+      'Do not force users to read legends to match chart bars to rows.',
+    ],
+    codeSnippet: `const [activeId, setActiveId] = useState<string | null>(null);
+// Both bar and row call onPointerEnter={() => setActiveId(id)}`,
+    tags: ['dashboard', 'charts', 'hover', 'ergonomics', 'ai'],
+  },
 ];

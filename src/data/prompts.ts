@@ -52,6 +52,26 @@ Show a concise before -> after table before editing.`,
     ],
     tags: ['copywriting', 'ux', 'buttons', 'errors', 'audit'],
   },
+  {
+    id: 'iso-24495-plain-language',
+    title: 'ISO 24495-1:2023 Plain Language Rule',
+    category: 'writing-copy',
+    origin: 'curated',
+    summary: 'One concise AGENTS.md instruction that produces shorter, clearer replies without stripping essential technical detail.',
+    whenToUse: 'System instructions, UI microcopy, PR summaries, and technical explanations.',
+    prompt: `Respond in ISO 24495-1:2023 plain language.
+
+- Put the answer or action first.
+- Use familiar words and short direct sentences.
+- Keep technical terms accurate; define unfamiliar ones briefly.
+- Remove filler transitions, hype words, and repeated caveats.`,
+    whyItWorks:
+      'ISO 24495-1:2023 is the international plain-language standard that modern models already understand natively, cutting bloat with one named rule.',
+    pitfalls: [
+      'Avoid over-simplifying exact API names, CLI flags, or error codes.',
+    ],
+    tags: ['copywriting', 'iso-24495', 'plain-language', 'agents-md', 'concise'],
+  },
 
   // --- Code Craft & Performance ---
   {
@@ -147,6 +167,48 @@ In 100 words or fewer, show me the file, what you’d change and why, what could
       'Do not over-abstract simple 1-boolean toggles into boilerplate reducers.',
     ],
     tags: ['react', 'architecture', 'state', 'reducer'],
+  },
+  {
+    id: 'implicit-state-machines-audit',
+    title: 'Find Implicit State Machines (Impossible States)',
+    category: 'code-craft',
+    origin: 'curated',
+    summary: 'Finds overlapping booleans (isLoading + isError + isSuccess) that allow impossible UI states and replaces them with discriminated unions.',
+    whenToUse: 'Forms, uploads, auth sheets, streaming chats, and complex multi-flag React components.',
+    prompt: `Find all of the implicit state machines in this app.
+Look for components juggling separate booleans (e.g., isLoading, isError, isSaved, hasData) that can represent impossible states at the same time (like succeeding and failing simultaneously).
+For each hit, show:
+1. File and state variables involved.
+2. One impossible combination reachable today.
+3. The minimal discriminated-union state (e.g., type Status = 'idle' | 'loading' | 'success' | 'error') to make it impossible.
+Wait for my approval before refactoring.`,
+    whyItWorks:
+      'Replacing N loose booleans (2^N combinations) with explicit union states eliminates whole classes of stuck spinners and conflicting banners.',
+    pitfalls: [
+      'Do not over-engineer a single simple boolean toggle into a heavy state library.',
+    ],
+    tags: ['state-machine', 'react', 'bugs', 'typescript', 'architecture'],
+  },
+  {
+    id: 'delusional-verifiable-challenges',
+    title: 'High-Bar Verifiable Agent Challenges',
+    category: 'code-craft',
+    origin: 'curated',
+    summary: 'Pairs ambitious engineering prompts with mandatory runnable proof so agents push beyond timid patches without hallucinating wins.',
+    whenToUse: 'Hard performance work, bloated codebases, recurring regressions, and critical invariants.',
+    prompt: `Pick the exact challenge and ALWAYS attach a runnable check:
+1. Speed: "Make this 100x faster" -> Check: baseline timing vs new timing + identical output proof.
+2. Simplicity: "Delete half the codebase without breaking anything" -> Check: build + click through core flows.
+3. Regressions: "Turn every bug we have ever fixed into a property test" -> Check: test fails on old commit, passes now.
+4. Correctness: "Find all implicit invariants; formally prove them or produce a counterexample" -> Check: reproducible failing case.
+
+Do not declare victory without executing the paired check.`,
+    whyItWorks:
+      'Ambitious framing raises search depth, while the paired executable check grounds output in reality instead of confident hand-waving.',
+    pitfalls: [
+      'Always diagnose a simple 2-line root bug before keeping huge rewrites.',
+    ],
+    tags: ['benchmark', 'testing', 'performance', 'invariants', 'property-test'],
   },
 
   // --- Design & Anti-Slop ---
@@ -322,6 +384,26 @@ Strict craft rules:
     ],
     tags: ['landing', 'anti-slop', 'palette', 'typography', 'motion', 'brief'],
   },
+  {
+    id: 'color-calibration-and-scrim-pass',
+    title: 'Single-Hue OKLCH Calibration & Accent Audit',
+    category: 'design-anti-slop',
+    origin: 'curated',
+    summary: 'Eliminates hue drift, muddy sRGB gradients, harsh 2-stop photo scrims, and over-saturated accents in one disciplined pass.',
+    whenToUse: 'When UI colors feel slightly mismatched, garish, or flat despite picking a nice brand hue.',
+    prompt: `Inspect our current palette tokens and visual surfaces:
+1. Lock shades of each color into 5 steps within one OKLCH hue family so lightness rises evenly with zero hue drift.
+2. Check 60-30-10 balance: 60% neutral canvas, 30% surface step, 10% single accent (warm page -> cool accent, cool -> warm; dark -> bright, light -> deep). Lower chroma if any hue vibrates.
+3. Replace complementary sRGB gradients with \`linear-gradient(... in oklch, ...)\` to kill muddy gray midpoints.
+4. Upgrade 2-stop linear image scrims to 6-stop eased alpha ramps.
+5. Output the updated CSS custom properties and before/after contrast ratios (>=4.5:1 normal, >=3:1 UI).`,
+    whyItWorks:
+      'Most "almost good" palettes suffer from accidental hue shifts in HSL and harsh linear alpha stops — OKLCH fixes both mathematically.',
+    pitfalls: [
+      'Do not leave pure #000000 backgrounds or pure #FFFFFF body walls in dark mode.',
+    ],
+    tags: ['oklch', 'color', 'gradient', 'scrim', 'contrast', 'accent'],
+  },
 
   // --- Motion, Mobile & Desktop ---
   {
@@ -384,6 +466,29 @@ List every flaw and fix only what you verified.`,
       'Never override native Copy/Paste right-click menus inside text inputs.',
     ],
     tags: ['desktop', 'macos', 'windows', 'keyboard', 'productivity'],
+  },
+  {
+    id: 'modern-css-replace-js-audit',
+    title: 'Modern CSS Replacement Audit (Read-Only)',
+    category: 'motion-platform',
+    origin: 'curated',
+    summary: 'Finds JS listeners and wrappers replaceable by native Baseline CSS (scroll(), position-try, field-sizing, :playing, <details> fragments, border-area).',
+    whenToUse: 'Simplifying frontend bundles and eliminating jittery layout/scroll JS.',
+    prompt: `Inspect this codebase with NO edits yet and rank where modern CSS can cleanly replace fragile JS or wrapper markup:
+1. animation-timeline: scroll() — replacing scrollLeft/scrollTop progress listeners.
+2. position-try: flip-block — replacing getBoundingClientRect() popover flip logic.
+3. field-sizing: content — replacing scrollHeight textarea auto-grow scripts.
+4. background-clip: border-area / padding-box+border-box — replacing mask/wrapper gradient borders.
+5. :has(audio:playing) — replacing play/pause/ended style state handlers.
+6. <a href="#inner-id"> inside <details> — replacing hashchange accordion glue.
+7. @view-transition { navigation: auto; } — same-origin route transitions.
+For each match, list file:line, what JS can be removed, fallback risk, and how to test reduced motion + small viewports.`,
+    whyItWorks:
+      'A read-only audit uncovers high-confidence deletions and GPU-native wins without risking surprise browser-support regressions.',
+    pitfalls: [
+      'Always check fallback styling and keep analytics/focus/keyboard handlers separate from pure CSS visuals.',
+    ],
+    tags: ['css', 'audit', 'scroll-timeline', 'anchor', 'field-sizing', 'baseline'],
   },
   {
     id: 'apple-hig-native-review',
@@ -545,6 +650,49 @@ Fix every real gap before writing code.`,
     ],
     tags: ['planning', 'review', 'subagents', 'workflow', 'spec'],
   },
+  {
+    id: 'orchestrator-vs-executor-handoff',
+    title: 'Orchestrator → Fresh Executor Handoff',
+    category: 'verification-workflow',
+    origin: 'curated',
+    summary: 'Separates thinking (writing task.md + deterministic PROOF.md) from doing (fresh execution session) so early reasoning clutter never corrupts implementation.',
+    whenToUse: 'Multi-file features, repeatable agent jobs, or long sessions past 2 corrections.',
+    prompt: `Split planning from execution into two clean files before editing source code:
+1. Write \`PROOF.md\` FIRST: deterministic pass/fail checks (build, tests, DOM assertions, post-refresh persistence, 0 console errors) that catch silent wrong output.
+2. Write \`task.md\`: problem statement, exact files to touch, constraints, "Done when:" checklist, and stop conditions.
+3. Hand ONLY \`task.md\` and \`PROOF.md\` to a fresh execution session (or \`/clear\`). Never drag old trial-and-error logs into execution.`,
+    whyItWorks:
+      'Separating "thinking" from "doing" keeps execution context crisp and stops stale failed attempts from steering new edits.',
+    pitfalls: [
+      'Write PROOF.md before editing code so checks test intent rather than rationalizing bugs.',
+    ],
+    tags: ['workflow', 'handoff', 'task-md', 'proof-md', 'agents'],
+  },
+  {
+    id: 'security-privacy-prelaunch-audit',
+    title: '10-Point Production Security & Privacy Audit',
+    category: 'verification-workflow',
+    origin: 'curated',
+    summary: 'Checks exposed client keys, missing database RLS, rate limits, spend caps, external font leaks, and privacy disclosures before launch.',
+    whenToUse: 'Before deploying any vibecoded web app, SaaS MVP, or public artifact.',
+    prompt: `Run a read-only pre-launch security and privacy audit before deployment. Check every item and report PASS / FAIL with file:line evidence:
+1. Zero secret API keys or service tokens bundled in client-side JS or public repos.
+2. Database row-level security (RLS) and auth checks enforced server-side on every read/write route.
+3. Rate limiting on login, OTP/SMS, and AI inference endpoints.
+4. Cloud billing alerts and hard spend caps configured against DDoS spikes.
+5. Synthetic data only in public previews/artifacts (zero real user PII in code or JSON fixtures).
+6. Self-hosted or privacy-safe fonts/assets where GDPR applies.
+7. Privacy policy, consent, and clear SMS/email opt-in flows where applicable.
+8. Explicit error alerts on scheduled jobs so silent zero-output failures are caught.
+9. Input validation and safe escaping on user-supplied HTML/Markdown/URLs.
+10. Clean .gitignore excluding .env*, local tokens, and key files.`,
+    whyItWorks:
+      'AI-built MVPs routinely pass visual checks while shipping exposed keys, missing RLS, or real PII inside public demo JSON.',
+    pitfalls: [
+      'Never print or echo secret token values while reporting findings.',
+    ],
+    tags: ['security', 'privacy', 'prelaunch', 'rls', 'audit', 'secrets'],
+  },
 
   // --- Prompt Anti-Patterns (Weak vs. High-Craft) ---
   {
@@ -653,6 +801,30 @@ Fix every real gap before writing code.`,
       weakPrompt: 'IMPORTANT: You MUST be extra thorough! Always spawn 3 sub-agents, NEVER write comments, max_tokens: 1024, run a second reviewer model on every edit.',
       strongLabel: 'High-craft system rules',
       strongPrompt: 'Read AGENTS.md first. Keep edits minimal and idiomatic. With each change, say briefly what you changed and why. Verify builds and real browser behavior before done.',
+    },
+  },
+  {
+    id: 'prompt-antipattern-easy-eval-and-rule-bloat',
+    title: 'Blanket double-check rules & easy-eval blindness',
+    category: 'prompt-anti-patterns',
+    origin: 'curated',
+    summary: 'Adding blanket "always double-check" rules raises token cost ~23% with zero gain on easy evals, while failing to test conflicting edge cases.',
+    whenToUse: 'Before adding permanent extra steps to system prompts or accepting "25/25 passed" benchmark scores.',
+    prompt: `Replace blanket double-check mandates with risk-scoped checks, and stress-test prompts with hard conflicting inputs:
+- Apply extra verification ONLY to high-risk/irreversible actions (payments, deletes, refunds, auth), not every read.
+- Measure real cost/latency before and after adding any rule or token-saving tool.
+- Test with conflicting multi-intent edge cases (e.g., "quote a new plan AND cancel my upcoming call") rather than trivial happy-path samples.`,
+    whyItWorks:
+      'Happy-path tests score identically on bloated and lean prompts, hiding real cost increases and brittle failure modes.',
+    pitfalls: [
+      'Do not trust claimed token savings without checking real billing/usage logs.',
+    ],
+    tags: ['anti-pattern', 'evals', 'cost', 'prompting', 'rules'],
+    comparison: {
+      weakLabel: 'Weak blanket rule (costly)',
+      weakPrompt: 'Always run every lookup twice and double-verify every single read response before replying to the user.',
+      strongLabel: 'Risk-scoped check',
+      strongPrompt: 'Require confirmation only before irreversible writes (refunds, deletes, payments). Test prompt changes on 10 conflicting edge-case inputs and compare actual token cost.',
     },
   },
 ];

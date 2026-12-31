@@ -10,7 +10,8 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('node_modules')) return 'vendor';
-          if (id.includes('/src/data/')) return 'data';
+          if (id.includes('/src/data/items/') || id.includes('/src/data/patternEnrichment')) return 'catalog-data';
+          if (id.includes('/src/data/')) return 'library-data';
           if (id.includes('/src/demos/')) return 'demos';
         },
       },

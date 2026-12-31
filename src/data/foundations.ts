@@ -441,4 +441,108 @@ export const FOUNDATION_CHAPTERS: FoundationChapter[] = [
     sourceLabel: 'Laws of UX (Jon Yablonski)',
     tags: ['gestalt', 'proximity', 'fitts', 'hick', 'doherty', 'jakob', 'psychology'],
   },
+  {
+    id: 'accent-color-and-non-ai-typography',
+    title: 'Accent Color Systems & Non-AI Typography',
+    shortTitle: 'Accent & Type',
+    category: 'color-surface',
+    platforms: ['web', 'mobile', 'desktop'],
+    authority: 'Perceptual Color Science (OKLCH / 60-30-10) & Editorial Type Systems',
+    summary:
+      'Balance surface polarity with a single calm accent (60-30-10), interpolate gradients in OKLCH, and break out of overused AI default fonts with proportional line-heights.',
+    whenToApply: 'Brand identity, landing pages, design token setup, and visual redesigns.',
+    metrics: [
+      { label: 'Surface distribution', value: '60-30-10', note: 'Neutral · surface · single accent' },
+      { label: 'Proportional leading', value: '110% / 130% / 160%', note: 'Headline / Subhead / Body' },
+      { label: 'Body font floor', value: '16–18 px', note: 'Readable prose baseline' },
+      { label: 'Gradient space', value: 'in oklch', note: 'No muddy gray midpoints' },
+      { label: 'Underline offset', value: '0.2 em', note: 'Clears g/y descenders' },
+      { label: 'Font pairing limit', value: '2 max', note: '1 display + 1 readable body' },
+    ],
+    rules: [
+      {
+        rule: 'Match accent polarity to the page canvas and keep chroma restrained.',
+        rationale: 'Warm canvases pair well with cool accents; cool canvases with warm. Dark pages need bright accents; light pages need deep accents. Lower chroma to fix garish hues.',
+        bad: 'Bright neon accent splashed onto 8 buttons and card borders',
+        good: '60% calm neutral · 30% surface step · 10% single accent on the focal CTA',
+      },
+      {
+        rule: 'Build ramps and gradients in OKLCH rather than HSL or default sRGB.',
+        rationale: 'Equal OKLCH lightness gives equal perceived brightness across hues, and linear-gradient(... in oklch) avoids dead gray center bands.',
+      },
+      {
+        rule: 'Skip overused AI default fonts for brand sites (Inter, Roboto, Space Grotesk, Geist, Instrument Serif).',
+        rationale: 'Pair domain-specific typography: Swiss (Switzer, ABC Diatype, TWK Lausanne), Editorial (Tiempos, EB Garamond, Newsreader), Friendly (DM Sans, Nunito), or Utilitarian (IBM Plex Mono, Commit Mono).',
+      },
+      {
+        rule: 'Tighten line-height as font size grows and polish typographic micro-details.',
+        rationale: 'Use 110% headlines, 130% subheads, 160% body, curly quotes, sup { line-height: 0 }, text-underline-offset: 0.2em, and middle truncation for filenames.',
+      },
+    ],
+    pitfalls: [
+      'Blending blue to orange in sRGB and shipping a muddy brown midpoint.',
+      'Reusing Instrument Serif italics + cream background + terracotta button on every landing page.',
+      'Applying wide 1.5 line-height to oversized 56px hero headlines.',
+    ],
+    agentRules: `## Accent Color Systems & Non-AI Typography Rules
+- Follow 60-30-10 surface distribution; keep the single accent as the brightest focal point on the page.
+- Polarity rules: warm page -> cool accent, cool page -> warm accent; dark page -> bright accent, bright page -> deep accent; lower chroma when palettes feel garish.
+- Build single-hue shades and gradients \`in oklch\` to prevent hue drift and gray midpoints. Use 6-stop eased scrims over photography.
+- Skip overused AI default fonts (Inter, Roboto, Space Grotesk, Geist, Instrument Serif, Playfair Display) on brand sites; choose domain-fit Swiss, Editorial, Friendly, or Utilitarian families (max 2 fonts).
+- Tighten proportional line-height: Headlines 110%, Subheads 130%, Body 160%. Use curly quotes, \`text-underline-offset: 0.2em\`, \`sup { line-height: 0 }\`, and \`text-box-trim\` on pills.`,
+    sourceUrl: 'https://colorandcontrast.com/',
+    sourceLabel: 'Color & Contrast Science',
+    tags: ['oklch', 'color', 'accent', '60-30-10', 'typography', 'fonts', 'scrim'],
+  },
+  {
+    id: 'motion-vocabulary-and-sync-rules',
+    title: 'Motion Vocabulary & Sync/Focus Choreography',
+    shortTitle: 'Motion Vocab',
+    category: 'ux-laws',
+    platforms: ['web', 'mobile', 'desktop'],
+    authority: 'Design Engineering Vocabulary & Choreography Principles',
+    summary:
+      'Replace vague "add cool animation" prompts with exact motion names, enforce Sync & Focus choreography (one target at a time), and lock the mobile web CSS floor.',
+    whenToApply: 'Prompting animations, multi-step onboarding, product walkthroughs, and mobile web QA.',
+    metrics: [
+      { label: 'Named motion terms', value: '40 terms', note: 'Entrances, transitions, type, physics' },
+      { label: 'Control budget', value: '< 300 ms', note: 'Dropdowns 150–250ms · stagger 30ms' },
+      { label: 'Choreography rules', value: '4 pillars', note: 'Hold · Story · Sync · Focus' },
+      { label: 'Mobile viewport', value: '100dvh', note: 'Prevents URL-bar clipping' },
+      { label: 'Scroll chaining', value: 'contain', note: 'overscroll-behavior on sheets/modals' },
+      { label: 'Tap handling', value: 'manipulation', note: 'No double-tap zoom delay' },
+    ],
+    rules: [
+      {
+        rule: 'Name the exact animation technique instead of asking for "smooth motion".',
+        rationale: 'Words like "Odometer", "Line draw", "Mask transition", "Arc path", "Text scramble", or "Exploded view" yield consistent implementations on the first pass.',
+      },
+      {
+        rule: 'Sync rule: reveal steps progressively only when named or triggered.',
+        rationale: 'Dumping all 5 steps onto screen simultaneously removes pacing and splits reader attention.',
+      },
+      {
+        rule: 'Focus rule: keep one highlight, one target, and one eye path at a time.',
+        rationale: 'When every card pulses, bounces, or slides at once, nothing stands out. Clear the old highlight before moving to the next.',
+        bad: '3 pulsing badges + sliding sidebar + bouncing CTA firing together',
+        good: 'Quiet resting canvas with one active highlight following user focus',
+      },
+      {
+        rule: 'Enforce the mobile web CSS craft floor across every screen.',
+        rationale: 'Pair 16px+ inputs with -webkit-tap-highlight-color: transparent, touch-action: manipulation, overscroll-behavior: contain, enterkeyhint="send", inputmode="numeric", scroll-snap-type: x mandatory, and 100dvh.',
+      },
+    ],
+    pitfalls: [
+      'Writing "make it feel alive with awesome animations" with zero named effects or budgets.',
+      'Running autonomous background bounces on idle CTAs.',
+      'Shipping bare 100vh screens that clip buttons under iOS Safari toolbars.',
+    ],
+    agentRules: `## Motion Vocabulary & Sync/Focus Choreography Rules
+- Always name the exact motion effect (e.g., Text scramble, Mask transition, Arc path, Odometer, Line draw, Light sweep, Impact shake, Blur crossfade, Exploded view) + timing (<300ms UI controls, 150–250ms dropdowns, 30ms stagger).
+- Apply Hold, Story, Sync (reveal step-by-step on trigger, never all 5 at once), and Focus (one highlight/target at a time; clear old focus before moving on).
+- Mobile web craft floor: font-size >= 16px on inputs, -webkit-tap-highlight-color: transparent, touch-action: manipulation, overscroll-behavior: contain on modals/sheets, enterkeyhint="send", inputmode="numeric", scroll-snap-type: x mandatory on carousels, and 100dvh (with 100vh fallback).`,
+    sourceUrl: 'https://userinterface.wiki/',
+    sourceLabel: 'User Interface Craft Reference',
+    tags: ['motion', 'vocabulary', 'choreography', 'sync', 'focus', 'mobile', 'css'],
+  },
 ];

@@ -1,6 +1,6 @@
 # Agent UI Library v3 — Full Verbose Reference
 
-Total patterns: 159 | Foundation chapters: 8 | Prompts: 28 | Ecosystem resources: 36
+Total patterns: 180 | Foundation chapters: 10 | Prompts: 36 | Ecosystem resources: 44
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -124,6 +124,32 @@ All descriptions follow ASD-STE100 Simplified Technical English.
 - Doherty Threshold: respond to input within <400ms (use instant optimistic state or skeletons when network is slower).
 - Jakob's Law: follow familiar conventions for nav placement, logo home links, and keyboard shortcuts.
 - Apply Similarity, Common Region, Continuity, and Figure-Ground consistently so behavior is self-evident.
+```
+
+### Accent Color Systems & Non-AI Typography (`accent-color-and-non-ai-typography`)
+- Authority: Perceptual Color Science (OKLCH / 60-30-10) & Editorial Type Systems | Platforms: web, mobile, desktop
+- Summary: Balance surface polarity with a single calm accent (60-30-10), interpolate gradients in OKLCH, and break out of overused AI default fonts with proportional line-heights.
+- Metrics: Surface distribution: 60-30-10 | Proportional leading: 110% / 130% / 160% | Body font floor: 16–18 px | Gradient space: in oklch | Underline offset: 0.2 em | Font pairing limit: 2 max
+- Pitfalls: Blending blue to orange in sRGB and shipping a muddy brown midpoint. Reusing Instrument Serif italics + cream background + terracotta button on every landing page. Applying wide 1.5 line-height to oversized 56px hero headlines.
+```markdown
+## Accent Color Systems & Non-AI Typography Rules
+- Follow 60-30-10 surface distribution; keep the single accent as the brightest focal point on the page.
+- Polarity rules: warm page -> cool accent, cool page -> warm accent; dark page -> bright accent, bright page -> deep accent; lower chroma when palettes feel garish.
+- Build single-hue shades and gradients `in oklch` to prevent hue drift and gray midpoints. Use 6-stop eased scrims over photography.
+- Skip overused AI default fonts (Inter, Roboto, Space Grotesk, Geist, Instrument Serif, Playfair Display) on brand sites; choose domain-fit Swiss, Editorial, Friendly, or Utilitarian families (max 2 fonts).
+- Tighten proportional line-height: Headlines 110%, Subheads 130%, Body 160%. Use curly quotes, `text-underline-offset: 0.2em`, `sup { line-height: 0 }`, and `text-box-trim` on pills.
+```
+
+### Motion Vocabulary & Sync/Focus Choreography (`motion-vocabulary-and-sync-rules`)
+- Authority: Design Engineering Vocabulary & Choreography Principles | Platforms: web, mobile, desktop
+- Summary: Replace vague "add cool animation" prompts with exact motion names, enforce Sync & Focus choreography (one target at a time), and lock the mobile web CSS floor.
+- Metrics: Named motion terms: 40 terms | Control budget: < 300 ms | Choreography rules: 4 pillars | Mobile viewport: 100dvh | Scroll chaining: contain | Tap handling: manipulation
+- Pitfalls: Writing "make it feel alive with awesome animations" with zero named effects or budgets. Running autonomous background bounces on idle CTAs. Shipping bare 100vh screens that clip buttons under iOS Safari toolbars.
+```markdown
+## Motion Vocabulary & Sync/Focus Choreography Rules
+- Always name the exact motion effect (e.g., Text scramble, Mask transition, Arc path, Odometer, Line draw, Light sweep, Impact shake, Blur crossfade, Exploded view) + timing (<300ms UI controls, 150–250ms dropdowns, 30ms stagger).
+- Apply Hold, Story, Sync (reveal step-by-step on trigger, never all 5 at once), and Focus (one highlight/target at a time; clear old focus before moving on).
+- Mobile web craft floor: font-size >= 16px on inputs, -webkit-tap-highlight-color: transparent, touch-action: manipulation, overscroll-behavior: contain on modals/sheets, enterkeyhint="send", inputmode="numeric", scroll-snap-type: x mandatory on carousels, and 100dvh (with 100vh fallback).
 ```
 
 ## Micro-Interactions & Tactile Controls
@@ -488,6 +514,64 @@ const copy = async (text: string) => {
   <span className={`col-start-1 row-start-1 ${loading ? 'opacity-0' : ''}`}>Save changes</span>
   {loading && <Spinner className="col-start-1 row-start-1" />}
 </button>
+```
+
+### Wrong-password horizontal shake (`wrong-password-shake`)
+- Platforms: web, mobile, desktop | Use cases: forms-checkout | Render: css | Spec: 360ms · ease-out damped shake
+- Summary: Triggers a damped horizontal shake (360ms) alongside red border focus and clear inline text when validation rejects input.
+- Use when: Passcode inputs, login forms, confirmation codes, and inline PIN dialogs.
+- Why it works: A damped 360ms horizontal shake pairs physical rejection feedback with clear red outline and error copy so failed submissions register instantly even in peripheral vision.
+- Seen in: macOS login screen, iOS Passcode lock, Stripe Checkout
+- Cross-platform implementation: Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.
+- Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.
+- Quick prompt: When a passcode or login submit fails, pair the red ring and inline error text with a damped horizontal shake keyframe (0, -10, 10, -6, 6, -3, 0px over 360ms ease-out). Disable motion under prefers-reduced-motion.
+- Do: Always pair motion with color and text error messaging for accessibility. Re-trigger cleanly on repeated failed attempts by keying the animation class.
+- Avoid: Do not shake the entire page or modal card aggressively. Do not wipe the user typed input immediately during the shake.
+```css
+@keyframes error-shake {
+  0%, 100% { transform: translateX(0); }
+  16% { transform: translateX(-10px); }
+  33% { transform: translateX(10px); }
+  50% { transform: translateX(-6px); }
+  66% { transform: translateX(6px); }
+  83% { transform: translateX(-3px); }
+}
+```
+
+### Zero-shift bold tabs (inline-grid) (`zero-shift-bold-tabs`)
+- Platforms: web, desktop | Use cases: saas-dashboard | Render: css | Spec: 0px horizontal jitter
+- Summary: Reserves bold text width using a hidden inline-grid ::after copy so active tab weight changes cause 0px layout shift.
+- Use when: Horizontal navigation bars, filter tabs, and segmented buttons that bold the active label.
+- Why it works: Reserving the bold advance width inside the same inline-grid cell eliminates horizontal tab jumps when active labels gain weight.
+- Seen in: Stripe Docs, Linear nav bars, GitHub tabs
+- Cross-platform implementation: Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.
+- Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.
+- Quick prompt: Prevent bold active tabs from shifting neighbors: use display: inline-grid on each tab and render an invisible bold ::after pseudo-element using content: attr(data-text) in grid-area: 1 / 1.
+- Do: Keep data-text synchronized with the visible button label. Use aria-hidden semantics implicitly (pseudo-elements are hidden from most readers, verify voiceover if duplicated).
+- Avoid: Do not leave neighboring buttons jumping sideways by 2-4px every tab switch. Do not hardcode brittle fixed pixel widths when text length varies.
+```css
+.tab { display: inline-grid; }
+.tab::after {
+  content: attr(data-text);
+  font-weight: 700; height: 0; overflow: hidden; visibility: hidden;
+  grid-area: 1 / 1;
+}
+```
+
+### Blur-assisted icon crossfade (`blur-crossfade-icon-swap`)
+- Platforms: web, mobile, desktop | Use cases: ai-app | Render: css | Spec: 180ms · opacity + blur(4px) + scale
+- Summary: Adds 4px of blur to the outgoing icon while fading out so swaps melt cleanly instead of briefly double-exposing.
+- Use when: Copy checks, theme toggles, audio play/pause buttons, and inline state badges.
+- Why it works: Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.
+- Seen in: Apple iOS Settings, Linear, Stripe Dashboard, Raycast
+- Cross-platform implementation: Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.
+- Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.
+- Quick prompt: Enhance icon and text crossfades with subtle filter: blur(4px) on the exiting element alongside opacity: 0 and scale(0.85) over 180ms ease-out.
+- Do: Keep blur subtle (2–4px) and transition duration under 200ms. Disable blur under prefers-reduced-motion.
+- Avoid: Do not blur large cards or long body paragraphs during route switches. Do not mix slow 600ms blur fades on high-frequency toolbar clicks.
+```css
+.icon-exit { opacity: 0; filter: blur(4px); transform: scale(0.85); }
+.icon-enter { opacity: 1; filter: blur(0); transform: scale(1); }
 ```
 
 ## Spatial Motion, Transitions & Physics
@@ -1064,6 +1148,82 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
 .hero-foreground { position: absolute; inset: 0; z-index: 20; pointer-events: none; }
 ```
 
+### Pure CSS scroll-driven progress (scroll()) (`css-scroll-timeline-progress`)
+- Platforms: web, desktop | Use cases: landing-page | Render: css | Spec: Compositor scroll-linked · 0ms JS overhead
+- Summary: Drives a bidirectional horizontal or vertical progress bar directly on the compositor using animation-timeline: scroll(x) with zero JS listeners.
+- Use when: Horizontal card rails, reading progress bars, carousels, and galleries.
+- Why it works: Driving progress bars via CSS animation-timeline: scroll() executes on the compositor thread with zero JS scroll handlers or main-thread jank.
+- Seen in: Modern editorial reading bars, Chrome Dev blog, MDN
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Replace JS scrollLeft/scrollTop progress listeners with CSS animation-timeline: scroll(x) (or scroll(root)) scaling a progress bar via transform: scaleX(). Keep reduced-motion safe.
+- Do: Attach animation-timeline to the actual scrollable container axis. Use transform: scaleX() with transform-origin: left for GPU execution.
+- Avoid: Do not run React setState inside raw scroll events for simple visual bars. Do not drive pagination logic purely from CSS scroll progress.
+```css
+.progress-bar {
+  transform-origin: left;
+  animation: grow linear both;
+  animation-timeline: scroll(x);
+}
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+```
+
+### CSS anchor flip popover (flip-block) (`css-anchor-flip-popover`)
+- Platforms: web, desktop | Use cases: saas-dashboard, desktop-tool | Render: css | Spec: Native CSS edge-collision flip
+- Summary: Automatically flips a menu above or below its trigger near viewport edges using CSS position-try: flip-block instead of manual getBoundingClientRect JS.
+- Use when: Dropdown menus, row overflow actions, tooltips, and date pickers near screen edges.
+- Why it works: Declarative position-try: flip-block offloads viewport edge detection directly to the browser layout engine instead of brittle manual bounding-box math.
+- Seen in: Native Popover API menus, Radix / Floating UI flip, Linear
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Use CSS Anchor Positioning (popovertarget + position-try: flip-block) so menus flip above or below their trigger automatically when hitting viewport bounds without clipping.
+- Do: Check ancestor overflow: hidden does not clip non-popover absolute menus. Keep keyboard Escape dismissal and focus return intact.
+- Avoid: Do not ship downward-only menus that clip off the bottom of short laptops. Do not write fragile hardcoded pixel offsets for menu flip thresholds.
+```css
+.menu[popover] {
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block;
+}
+```
+
+### Fluted / reeded glass lens layering (`fluted-glass-refraction`)
+- Platforms: web, desktop | Use cases: landing-page | Render: css | Spec: Static compositor ribs + crisp top type
+- Summary: Places vertical ribbed refraction strips over rich color art while keeping headline typography cleanly above the glass so letters stay razor-sharp.
+- Use when: Editorial covers, hero visual frames, and restrained showcase banners.
+- Why it works: Vertical refraction strips add editorial materiality over rich gradients or photography while keeping headlines cleanly unblurred on top.
+- Seen in: Editorial covers, Apple material showcases, Studio launches
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Build a fluted/reeded glass visual panel using repeating linear-gradient vertical ribs + backdrop-filter blur behind the text layer, placing headlines cleanly on top so copy remains sharp.
+- Do: Always layer text above the fluted glass ribs, never blurred behind them. Keep ribbed refraction subtle and confined to one focal frame.
+- Avoid: Do not put dense body paragraphs or form controls behind ribbed glass. Do not blur navigation links underneath translucent lens strips.
+```css
+.fluted-ribs {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,0.22) 0px,
+    rgba(255,255,255,0.03) 6px,
+    rgba(0,0,0,0.12) 12px
+  );
+  backdrop-filter: blur(8px);
+}
+```
+
+### Directional stepper slide (`step-directional-slide`)
+- Platforms: web, desktop, mobile | Use cases: mobile-app, forms-checkout | Render: css | Spec: 220ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Summary: Slides multi-step content in from the right on Next and from the left on Back so users keep a clear mental map of progress.
+- Use when: Onboarding wizards, checkout flows, multi-page forms, and setup dialogs.
+- Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
+- Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: In multi-step flows, track travel direction (+1 forward, -1 back) and slide incoming content from ±18px with opacity fade over 220ms ease-out instead of a flat crossfade.
+- Do: Pair slide direction with clear step progress readout (1 / 3). Honor prefers-reduced-motion with a simple opacity fade.
+- Avoid: Do not slide every step leftward even when the user clicks Back. Do not animate massive 400px slides on small modal cards.
+```css
+// Track direction (+1 forward, -1 back) and translateX from dir * 18px to 0
+```
+
 ## Loading, Perceived Performance & Feedback
 
 ### Edge glow (`edge-glow`)
@@ -1355,6 +1515,53 @@ transform: expanded
   : `translateY(${-depth * 8}px) scale(${1 - depth * 0.05})`;
 ```
 
+### Starter prompt chips (`ai-starter-prompt-chips`)
+- Platforms: web, mobile, desktop | Use cases: ai-app | Render: css | Spec: 0ms populate · 140ms focus highlight
+- Summary: Pairs a blank AI chat input with 3 concrete starter chips so users recognize good prompts immediately instead of staring at an empty box.
+- Use when: AI assistants, search consoles, copilots, and fresh workspace empty states.
+- Why it works: Starter chips apply recognition over recall, turning intimidating blank AI boxes into instant one-tap tasks tailored to the product domain.
+- Seen in: Claude, Perplexity, Linear Ask, ChatGPT
+- Cross-platform implementation: Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.
+- Accessibility: Announce state changes concisely using `role="status"` or `aria-live="polite"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.
+- Quick prompt: Apply recognition over recall to empty AI inputs: render 2-3 concise domain-specific starter chips directly beside or above the input that populate and focus the field on click.
+- Do: Make chips specific to real user jobs ("Audit contrast", not "Ask anything"). Hide chips calmly once the conversation starts.
+- Avoid: Do not flood the input with 12 noisy emoji starter cards. Do not send the prompt unexpectedly if the user wanted to edit it first.
+```css
+{STARTERS.map(label => (
+  <button key={label} onClick={() => setPrompt(label)}>{label}</button>
+))}
+```
+
+### Origin-aware citation popover (`origin-aware-citation-popover`)
+- Platforms: web, desktop | Use cases: ai-app | Render: css | Spec: 170ms ease-out · origin-anchored
+- Summary: Expands inline citation details directly from the clicked [1] or [2] badge instead of flashing a detached centered modal.
+- Use when: AI answers with inline references, footnotes, glossary hints, and diff markers.
+- Why it works: Anchoring citation details directly to the clicked inline badge keeps reading position intact instead of flashing a detached full-screen dialog.
+- Seen in: Perplexity citations, Claude artifacts/sources, Wikipedia previews
+- Cross-platform implementation: Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.
+- Accessibility: Announce state changes concisely using `role="status"` or `aria-live="polite"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.
+- Quick prompt: Anchor citation popovers directly to the clicked inline badge with transform-origin set to the trigger corner (scale 0.94 -> 1 + opacity fade over 170ms ease-out).
+- Do: Close cleanly on Escape or clicking outside the citation popover. Highlight the active citation badge while its popover is open.
+- Avoid: Do not hijack the full viewport with a modal just to show one footnote. Do not scale citation popovers from screen center.
+```css
+.citation-pop { transform-origin: top left; transition: opacity 160ms ease-out, transform 170ms ease-out; }
+```
+
+### Pause-on-hover toast countdown (`toast-pause-on-hover`)
+- Platforms: web, mobile, desktop | Use cases: saas-dashboard, ai-app | Render: css | Spec: 4.5s linear countdown · hover pause
+- Summary: Freezes an auto-dismiss toast timer the instant the user hovers or focuses it, then resumes smoothly on leave.
+- Use when: Toasts containing Undo, Retry, or short messages users need time to read.
+- Why it works: Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.
+- Seen in: Gmail, Vercel Dashboard, Linear, Wolt / BlurHash
+- Cross-platform implementation: Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.
+- Accessibility: Announce state changes concisely using `role="status"` or `aria-live="polite"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.
+- Quick prompt: Pause toast auto-dismiss timers whenever the pointer hovers the toast, keyboard focus sits inside, or document.hidden is true (animation-play-state: paused).
+- Do: Display a thin linear progress bar so remaining read time is visible. Always allow explicit close and action click while paused.
+- Avoid: Do not yank a toast away right as the user moves to click Undo. Do not auto-dismiss critical errors requiring user intervention.
+```css
+.toast:hover .timer { animation-play-state: paused; }
+```
+
 ## Navigation, Menus & Ergonomics
 
 ### Command menu (⌘K) (`command-menu`)
@@ -1632,6 +1839,58 @@ history.replaceState(null, '', `?${params.toString()}`);
   gap: 10px;
   align-items: center;
 }
+```
+
+### Zero-flicker sidebar hover gaps (`zero-flicker-hover-gaps`)
+- Platforms: web, desktop | Use cases: saas-dashboard, desktop-tool, design-audit | Render: css | Spec: 0px hover dead zone
+- Summary: Eliminates hover blink-off dead zones between stacked rows or tabs by merging gap hit area directly onto adjacent items.
+- Use when: Sidebars, horizontal tab strips, vertical nav lists, and command menus.
+- Why it works: Bridging the dead space between stacked sidebar rows keeps hover feedback solid as users sweep vertically through menus.
+- Seen in: Linear sidebar, Arc browser tabs, Raycast menus
+- Cross-platform implementation: Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).
+- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.
+- Quick prompt: Remove margin/gap dead zones between adjacent hoverable nav items: apply spacing as inner padding inside each button (or extend hit pseudo-elements) so hovering across rows never blinks off.
+- Do: Use padding inside each item or negative margin compensation to keep visual rhythm. Animate hover highlights cleanly with crisp color shifts.
+- Avoid: Do not put 8px unhovered flex gaps between rows when using shared hover indicators. Do not force slow hover transitions to disguise flickering dead space.
+```css
+/* Visual gap via inner padding or ::after hitbox bridging the spacing */
+.nav-item { position: relative; }
+.nav-item::after { content: ''; position: absolute; inset: -3px 0; }
+```
+
+### Native <details> fragment deep-link (`details-fragment-deep-link`)
+- Platforms: web, desktop | Use cases: forms-checkout | Render: css | Spec: Zero JS hashchange listener
+- Summary: Links directly to an id placed inside a collapsed <details> panel so native browser navigation opens the accordion without JS glue.
+- Use when: FAQs, help docs, policy disclosures, and settings pages with shareable answers.
+- Why it works: Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.
+- Seen in: Linear, Superhuman, Amazon Mega-Menu, Raycast
+- Cross-platform implementation: Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).
+- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.
+- Quick prompt: Put stable fragment id attributes on content INSIDE <details> elements (not on <details> itself) so clicking href="#answer-id" expands the closed disclosure natively.
+- Do: Place the target id on the inner paragraph or heading inside <details>. Keep collapsed answer DOM present so search-in-page and fragment links work.
+- Avoid: Do not lazy-mount FAQ text on click if users expect deep links to work. Do not write brittle manual hashchange listeners where native <details> suffices.
+```css
+<a href="#refund-answer">Jump to refund policy</a>
+<details>
+  <summary>Refund policy</summary>
+  <p id="refund-answer">Full refund within 30 days.</p>
+</details>
+```
+
+### Brushing & linking across panels (`brushing-and-linking`)
+- Platforms: web, desktop | Use cases: saas-dashboard, desktop-tool | Render: css | Spec: 0ms linked state highlight
+- Summary: Hovering a chart bar highlights its matching table row at 0ms — and vice versa — linking visual summaries to exact records.
+- Use when: Analytics dashboards, AI citation panes, budget tools, and map/list explorers.
+- Why it works: Linking chart marks and table rows through one shared hovered ID eliminates eye ping-ponging across legends and connects overview to detail at 0ms.
+- Seen in: Observable notebooks, Vercel Analytics, Mapbox explorers
+- Cross-platform implementation: Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).
+- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.
+- Quick prompt: Share a single activeId state between visual summaries (bars, pins, citations) and detail rows so hovering either side highlights its counterpart instantaneously.
+- Do: Support keyboard focus alongside pointer hover for linked highlighting. Dim non-matching siblings slightly instead of flashing bright neon outlines.
+- Avoid: Do not lock linked state permanently after pointerleave unless clicked. Do not force users to read legends to match chart bars to rows.
+```css
+const [activeId, setActiveId] = useState<string | null>(null);
+// Both bar and row call onPointerEnter={() => setActiveId(id)}
 ```
 
 ## Typography, Forms & Surface Details
@@ -1929,6 +2188,103 @@ onKeyDown={(e) => {
 .caption-stressed { font-weight: 700; transform: scale(1.12); letter-spacing: -0.02em; }
 ```
 
+### Middle truncation for filenames & IDs (`middle-truncation-filenames`)
+- Platforms: web, desktop | Use cases: saas-dashboard, desktop-tool | Render: css | Spec: CSS flexbox · 0ms resize reflow
+- Summary: Keeps file extensions and version suffixes (-v2.pdf) visible via flex-shrink: 0 while ellipsizing only the middle stem.
+- Use when: File pickers, download lists, Git branch names, API keys, and artifact cards.
+- Why it works: Preserving file extensions and version suffixes (-v2.pdf) prevents visually identical truncated rows inside narrow sidebars and file pickers.
+- Seen in: macOS Finder, VS Code tabs, GitHub PR file tree
+- Cross-platform implementation: Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.
+- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.
+- Quick prompt: For filenames, paths, and IDs, use middle truncation (flex row with .stem { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } and .ext { flex-shrink: 0 }) so version suffixes and extensions never vanish.
+- Do: Use middle truncation for filenames, links, paths, and versioned IDs. Keep standard end truncation for normal prose titles and summaries.
+- Avoid: Do not turn "report-final-v2.pdf" and "report-final-v3.pdf" into identical "report-fi…". Do not omit a tooltip or expandable view for the full string.
+```css
+<div className="flex min-w-0">
+  <span className="truncate">{stem}</span>
+  <span className="shrink-0">{suffix}</span>
+</div>
+```
+
+### Eased scrim gradients over photos (`eased-scrim-gradient`)
+- Platforms: web, mobile, desktop | Use cases: landing-page, design-audit | Render: css | Spec: 6-stop eased alpha ramp
+- Summary: Uses a multi-stop eased alpha ramp instead of a blunt 2-stop linear fade so dark text protection melts cleanly into photography.
+- Use when: Hero photos, media cards, story thumbnails, and captions over imagery.
+- Why it works: A multi-stop eased alpha gradient eliminates the harsh horizontal edge seam of 2-stop fades so text legibility blends seamlessly into photography.
+- Seen in: Apple Photos / Music, Airbnb cards, Editorial magazines
+- Cross-platform implementation: Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.
+- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.
+- Quick prompt: Replace 2-stop linear scrims (transparent -> rgba(0,0,0,0.7)) with a 6-stop eased gradient curve so alpha tapers softly with no visible seam line behind text.
+- Do: Concentrate higher opacity strictly behind the caption baseline. Verify >= 4.5:1 text contrast over the brightest photo corner.
+- Avoid: Do not slap an opaque black rectangle behind headlines when a scrim works. Do not leave a hard horizontal band where a 2-stop gradient begins.
+```css
+background: linear-gradient(
+  to top,
+  rgba(0,0,0,0.76) 0%,
+  rgba(0,0,0,0.52) 22%,
+  rgba(0,0,0,0.28) 44%,
+  rgba(0,0,0,0.10) 68%,
+  rgba(0,0,0,0.02) 86%,
+  transparent 100%
+);
+```
+
+### OKLCH vs. RGB gradient interpolation (`oklch-vs-rgb-gradient`)
+- Platforms: web, mobile, desktop | Use cases: landing-page, design-audit | Render: css | Spec: CSS Color 4 · perceptual midpoint
+- Summary: Interpolates color stops in OKLCH (in oklch) so complementary gradients stay vivid instead of passing through muddy gray.
+- Use when: Accent strips, brand visuals, status meters, and subtle UI highlights.
+- Why it works: OKLCH interpolates along perceptual lightness and chroma arcs, keeping complementary hue transitions vivid instead of muddy gray midpoints.
+- Seen in: CSS Color 4, Tailwind v4 palettes, Evil Martians OKLCH
+- Cross-platform implementation: Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.
+- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.
+- Quick prompt: Specify perceptual OKLCH interpolation (linear-gradient(90deg in oklch, ...)) whenever blending two hues across opposite sides of the color wheel to eliminate dead gray midpoints.
+- Do: Lower chroma subtly on long UI bars so gradients feel refined. Always provide an sRGB hex stop fallback automatically handled by modern engines.
+- Avoid: Do not blend pure blue to pure orange in default sRGB without checking the midpoint. Do not plaster loud rainbows across productivity screens.
+```css
+.grad-vivid {
+  background: linear-gradient(90deg in oklch, #2563eb, #f59e0b);
+}
+```
+
+### Optical label centering (text-box-trim) (`optical-cap-height-trim`)
+- Platforms: web, desktop, mobile | Use cases: forms-checkout | Render: css | Spec: CSS Inline Layout L3
+- Summary: Trims invisible top/bottom font leading inside buttons and badges using text-box-trim so labels align on true cap-height.
+- Use when: Pill badges, buttons with icons, status tags, and compact toolbar labels.
+- Why it works: Trimming asymmetric font leading aligns labels on true cap-height so buttons and icon pills look visually dead-center.
+- Seen in: CSS Inline Layout L3, Figma optical vertical trim, Apple SF Pro
+- Cross-platform implementation: Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.
+- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.
+- Quick prompt: Use CSS text-box-trim: trim-both; text-box-edge: cap alphabetic; on compact badges and buttons to remove unequal font leading and optically center text with icons.
+- Do: Test across both macOS and Windows system fonts to confirm balanced cap height. Apply on single-line badges/buttons rather than multi-line paragraphs.
+- Avoid: Do not add fragile negative margin hacks on every individual badge.
+```css
+.badge {
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}
+```
+
+### Rounded gradient border (border-area) (`rounded-gradient-border-area`)
+- Platforms: web, mobile, desktop | Use cases: landing-page | Render: css | Spec: Zero extra wrapper DOM
+- Summary: Paints a smooth rounded gradient outline directly on the element without wrapper divs or broken square border-image corners.
+- Use when: Selected plan cards, single highlighted actions, and active input frames.
+- Why it works: Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.
+- Seen in: Stripe Checkout, Apple Typography, Notion, Mercury Bank
+- Cross-platform implementation: Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.
+- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.
+- Quick prompt: Avoid border-image (which breaks border-radius) and extra wrapper divs. Paint rounded gradient borders cleanly using background-clip: padding-box, border-box (or progressive background-clip: border-area).
+- Do: Keep the solid inner fill opaque so label contrast never drops. Include a crisp solid border fallback when gradients are unavailable.
+- Avoid: Do not use border-image on rounded cards; it renders harsh square corners. Do not put animated gradient borders on every card in a grid.
+```css
+.ring-card {
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(120deg in oklch, #2563eb, #0ea5e9) border-box;
+}
+```
+
 ## Mobile Craft (iOS & Android)
 
 ### iOS rubber-band overscroll (`ios-rubber-band-overscroll`)
@@ -2194,6 +2550,42 @@ img.style.transformOrigin = `${ox}% ${oy}%`;
 /* Compact: bottom bar | Medium (600px): rail | Expanded (840px): drawer */
 ```
 
+### Scroll-contained sheets (overscroll) (`overscroll-contain-modal`)
+- Platforms: mobile, web | Use cases: mobile-app, design-audit | Render: css | Spec: CSS overscroll-behavior: contain
+- Summary: Prevents mobile sheets and modals from chaining scroll momentum into the background page via overscroll-behavior: contain.
+- Use when: Bottom sheets, filter drawers, modals, chat panels, and sidebars.
+- Why it works: Stopping scroll chaining at sheet boundaries preserves page position underneath and feels native on iOS and Android browsers.
+- Seen in: iOS bottom sheets, Vaul drawers, Linear modals
+- Cross-platform implementation: Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.
+- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.
+- Quick prompt: Add overscroll-behavior: contain to every scrollable modal, bottom sheet, and drawer body so reaching the end never scrolls the page underneath.
+- Do: Apply contain on scrollable inner panels inside fixed overlays. Combine with touch-action: pan-y where horizontal gestures also live.
+- Avoid: Do not leave nested lists pulling the entire feed downward on mobile Safari. Do not forget keyboard focus locks inside full modal sheets.
+```css
+.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+```
+
+### Dynamic viewport height (100dvh) (`dvh-mobile-viewport`)
+- Platforms: mobile, web | Use cases: mobile-app, design-audit | Render: css | Spec: Native CSS dynamic viewport unit
+- Summary: Uses 100dvh instead of 100vh on mobile browsers so expanding URL bars never push bottom CTAs off-screen.
+- Use when: Full-screen onboarding steps, mobile chat composers, hero frames, and auth views.
+- Why it works: 100dvh adapts live as mobile Safari and Chrome show or collapse address bars, ensuring primary CTAs never get pushed below the fold.
+- Seen in: Mobile web auth screens, Chat composers, Checkout flows
+- Cross-platform implementation: Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.
+- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.
+- Quick prompt: Replace min-h-screen / 100vh on full-height mobile layouts with 100dvh (with 100vh fallback above) so bottom actions stay visible above mobile Safari and Chrome address bars.
+- Do: Keep a 100vh fallback line immediately above 100dvh for legacy browsers. Pair cleanly with env(safe-area-inset-bottom) padding.
+- Avoid: Do not rely on bare 100vh for sticky mobile checkout or chat screens. Do not clip primary buttons beneath collapsing mobile toolbars.
+```css
+.full-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+```
+
 ## Desktop Craft (macOS & Windows)
 
 ### Resizable split pane (`resizable-split-pane`)
@@ -2426,6 +2818,25 @@ useEffect(() => {
   window.addEventListener('beforeunload', onBeforeUnload);
   return () => window.removeEventListener('beforeunload', onBeforeUnload);
 }, [dirty]);
+```
+
+### Instant theme swap (no lag flash) (`theme-switch-no-transition-flash`)
+- Platforms: desktop, web | Use cases: desktop-tool, design-audit | Render: css | Spec: 0ms atomic flip (vs mismatched fade lag)
+- Summary: Temporarily suppresses CSS transitions during light/dark toggling so cards, headers, and borders flip in one crisp frame.
+- Use when: Apps with theme toggles where buttons, cards, and borders have different transition durations.
+- Why it works: Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.
+- Seen in: Figma, VS Code, Linear, Raycast, macOS Finder, Arc
+- Cross-platform implementation: Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.
+- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.
+- Quick prompt: When switching between light and dark themes, add a .theme-switching class setting transition: none !important on descendants, toggle .dark, force reflow, and remove the class next frame so every surface flips atomically.
+- Do: Use a blocking <head> script to apply the saved theme before first paint. Re-enable interactive hover transitions immediately on the next animation frame.
+- Avoid: Do not let borders flip in 100ms while backgrounds lag for 500ms. Do not ship white refresh flashes when a user saved dark mode.
+```css
+.theme-switching * { transition: none !important; }
+root.classList.add('theme-switching');
+root.classList.toggle('dark');
+void document.body.offsetHeight;
+root.classList.remove('theme-switching');
 ```
 
 ## AI Design Slop Anti-Patterns
@@ -2929,6 +3340,20 @@ Audit all user-facing strings in this view (headings, buttons, tooltips, empty s
 Show a concise before -> after table before editing.
 ```
 
+### ISO 24495-1:2023 Plain Language Rule (`iso-24495-plain-language`)
+- Category: writing-copy | When to use: System instructions, UI microcopy, PR summaries, and technical explanations.
+- Summary: One concise AGENTS.md instruction that produces shorter, clearer replies without stripping essential technical detail.
+- Why it works: ISO 24495-1:2023 is the international plain-language standard that modern models already understand natively, cutting bloat with one named rule.
+- Pitfalls: Avoid over-simplifying exact API names, CLI flags, or error codes.
+```text
+Respond in ISO 24495-1:2023 plain language.
+
+- Put the answer or action first.
+- Use familiar words and short direct sentences.
+- Keep technical terms accurate; define unfamiliar ones briefly.
+- Remove filler transitions, hype words, and repeated caveats.
+```
+
 ### "100x, Prove It" vs. Root Bug First (`root-bug-first-vs-100x-prove-it`)
 - Category: code-craft | When to use: Slow searches, sluggish renders, high memory/CPU paths, or before approving big AI optimization PRs.
 - Summary: Pairs ambitious performance benchmarking with a mandatory root-cause check before keeping hundreds of new lines.
@@ -2973,6 +3398,36 @@ In 100 words or fewer, show me the file, what you’d change and why, what could
 - Pitfalls: Do not over-abstract simple 1-boolean toggles into boilerplate reducers.
 ```text
 Before adding more conditionals to this component, extract its state transitions into a pure typed reducer (or custom hook) with explicit action names and zero DOM logic inside the reducer. Keep the React component strictly responsible for rendering and forwarding events.
+```
+
+### Find Implicit State Machines (Impossible States) (`implicit-state-machines-audit`)
+- Category: code-craft | When to use: Forms, uploads, auth sheets, streaming chats, and complex multi-flag React components.
+- Summary: Finds overlapping booleans (isLoading + isError + isSuccess) that allow impossible UI states and replaces them with discriminated unions.
+- Why it works: Replacing N loose booleans (2^N combinations) with explicit union states eliminates whole classes of stuck spinners and conflicting banners.
+- Pitfalls: Do not over-engineer a single simple boolean toggle into a heavy state library.
+```text
+Find all of the implicit state machines in this app.
+Look for components juggling separate booleans (e.g., isLoading, isError, isSaved, hasData) that can represent impossible states at the same time (like succeeding and failing simultaneously).
+For each hit, show:
+1. File and state variables involved.
+2. One impossible combination reachable today.
+3. The minimal discriminated-union state (e.g., type Status = 'idle' | 'loading' | 'success' | 'error') to make it impossible.
+Wait for my approval before refactoring.
+```
+
+### High-Bar Verifiable Agent Challenges (`delusional-verifiable-challenges`)
+- Category: code-craft | When to use: Hard performance work, bloated codebases, recurring regressions, and critical invariants.
+- Summary: Pairs ambitious engineering prompts with mandatory runnable proof so agents push beyond timid patches without hallucinating wins.
+- Why it works: Ambitious framing raises search depth, while the paired executable check grounds output in reality instead of confident hand-waving.
+- Pitfalls: Always diagnose a simple 2-line root bug before keeping huge rewrites.
+```text
+Pick the exact challenge and ALWAYS attach a runnable check:
+1. Speed: "Make this 100x faster" -> Check: baseline timing vs new timing + identical output proof.
+2. Simplicity: "Delete half the codebase without breaking anything" -> Check: build + click through core flows.
+3. Regressions: "Turn every bug we have ever fixed into a property test" -> Check: test fails on old commit, passes now.
+4. Correctness: "Find all implicit invariants; formally prove them or produce a counterexample" -> Check: reproducible failing case.
+
+Do not declare victory without executing the paired check.
 ```
 
 ### DESIGN.md design-brief-first gate (`design-md-brief-gate`)
@@ -3080,6 +3535,20 @@ Strict craft rules:
 - Motion: Interaction-only using cubic-bezier(0.22, 1, 0.36, 1) — 120-180ms hover/press, 300-500ms entrances. Nothing bounces or pulses on its own.
 ```
 
+### Single-Hue OKLCH Calibration & Accent Audit (`color-calibration-and-scrim-pass`)
+- Category: design-anti-slop | When to use: When UI colors feel slightly mismatched, garish, or flat despite picking a nice brand hue.
+- Summary: Eliminates hue drift, muddy sRGB gradients, harsh 2-stop photo scrims, and over-saturated accents in one disciplined pass.
+- Why it works: Most "almost good" palettes suffer from accidental hue shifts in HSL and harsh linear alpha stops — OKLCH fixes both mathematically.
+- Pitfalls: Do not leave pure #000000 backgrounds or pure #FFFFFF body walls in dark mode.
+```text
+Inspect our current palette tokens and visual surfaces:
+1. Lock shades of each color into 5 steps within one OKLCH hue family so lightness rises evenly with zero hue drift.
+2. Check 60-30-10 balance: 60% neutral canvas, 30% surface step, 10% single accent (warm page -> cool accent, cool -> warm; dark -> bright, light -> deep). Lower chroma if any hue vibrates.
+3. Replace complementary sRGB gradients with `linear-gradient(... in oklch, ...)` to kill muddy gray midpoints.
+4. Upgrade 2-stop linear image scrims to 6-stop eased alpha ramps.
+5. Output the updated CSS custom properties and before/after contrast ratios (>=4.5:1 normal, >=3:1 UI).
+```
+
 ### 10% speed motion audit (Jakub Krehel) (`ten-percent-speed-motion-audit`)
 - Category: motion-platform | When to use: After implementing transitions, modals, drawers, tabs, or interactive cards.
 - Summary: Inspects animations at slow-motion speed to catch awkward icon morphs, clipping shadows, and text jitter.
@@ -3121,6 +3590,23 @@ Audit this workspace for desktop power-user polish (referencing skills/ui-mobile
 3. Use scrollbar-gutter: stable so opening modals causes zero horizontal jump.
 4. Check resizable split panes, right-click context menu edge clamping, and Undo/Redo (⌘Z / ⌘⇧Z) where applicable.
 5. Keep background sync status inside a quiet bottom bar instead of spamming popups.
+```
+
+### Modern CSS Replacement Audit (Read-Only) (`modern-css-replace-js-audit`)
+- Category: motion-platform | When to use: Simplifying frontend bundles and eliminating jittery layout/scroll JS.
+- Summary: Finds JS listeners and wrappers replaceable by native Baseline CSS (scroll(), position-try, field-sizing, :playing, <details> fragments, border-area).
+- Why it works: A read-only audit uncovers high-confidence deletions and GPU-native wins without risking surprise browser-support regressions.
+- Pitfalls: Always check fallback styling and keep analytics/focus/keyboard handlers separate from pure CSS visuals.
+```text
+Inspect this codebase with NO edits yet and rank where modern CSS can cleanly replace fragile JS or wrapper markup:
+1. animation-timeline: scroll() — replacing scrollLeft/scrollTop progress listeners.
+2. position-try: flip-block — replacing getBoundingClientRect() popover flip logic.
+3. field-sizing: content — replacing scrollHeight textarea auto-grow scripts.
+4. background-clip: border-area / padding-box+border-box — replacing mask/wrapper gradient borders.
+5. :has(audio:playing) — replacing play/pause/ended style state handlers.
+6. <a href="#inner-id"> inside <details> — replacing hashchange accordion glue.
+7. @view-transition { navigation: auto; } — same-origin route transitions.
+For each match, list file:line, what JS can be removed, fallback risk, and how to test reduced motion + small viewports.
 ```
 
 ### Apple HIG & Liquid Glass native review (`apple-hig-native-review`)
@@ -3219,6 +3705,37 @@ Run a two-pass plan review:
 Fix every real gap before writing code.
 ```
 
+### Orchestrator → Fresh Executor Handoff (`orchestrator-vs-executor-handoff`)
+- Category: verification-workflow | When to use: Multi-file features, repeatable agent jobs, or long sessions past 2 corrections.
+- Summary: Separates thinking (writing task.md + deterministic PROOF.md) from doing (fresh execution session) so early reasoning clutter never corrupts implementation.
+- Why it works: Separating "thinking" from "doing" keeps execution context crisp and stops stale failed attempts from steering new edits.
+- Pitfalls: Write PROOF.md before editing code so checks test intent rather than rationalizing bugs.
+```text
+Split planning from execution into two clean files before editing source code:
+1. Write `PROOF.md` FIRST: deterministic pass/fail checks (build, tests, DOM assertions, post-refresh persistence, 0 console errors) that catch silent wrong output.
+2. Write `task.md`: problem statement, exact files to touch, constraints, "Done when:" checklist, and stop conditions.
+3. Hand ONLY `task.md` and `PROOF.md` to a fresh execution session (or `/clear`). Never drag old trial-and-error logs into execution.
+```
+
+### 10-Point Production Security & Privacy Audit (`security-privacy-prelaunch-audit`)
+- Category: verification-workflow | When to use: Before deploying any vibecoded web app, SaaS MVP, or public artifact.
+- Summary: Checks exposed client keys, missing database RLS, rate limits, spend caps, external font leaks, and privacy disclosures before launch.
+- Why it works: AI-built MVPs routinely pass visual checks while shipping exposed keys, missing RLS, or real PII inside public demo JSON.
+- Pitfalls: Never print or echo secret token values while reporting findings.
+```text
+Run a read-only pre-launch security and privacy audit before deployment. Check every item and report PASS / FAIL with file:line evidence:
+1. Zero secret API keys or service tokens bundled in client-side JS or public repos.
+2. Database row-level security (RLS) and auth checks enforced server-side on every read/write route.
+3. Rate limiting on login, OTP/SMS, and AI inference endpoints.
+4. Cloud billing alerts and hard spend caps configured against DDoS spikes.
+5. Synthetic data only in public previews/artifacts (zero real user PII in code or JSON fixtures).
+6. Self-hosted or privacy-safe fonts/assets where GDPR applies.
+7. Privacy policy, consent, and clear SMS/email opt-in flows where applicable.
+8. Explicit error alerts on scheduled jobs so silent zero-output failures are caught.
+9. Input validation and safe escaping on user-supplied HTML/Markdown/URLs.
+10. Clean .gitignore excluding .env*, local tokens, and key files.
+```
+
 ### Vague "make it look modern & sleek" (`prompt-antipattern-vague-design`)
 - Category: prompt-anti-patterns | When to use: Avoid vague adjectives. Give concrete tokens, references, layout density, and banned clichés.
 - Summary: Asking for "modern, sleek, amazing UI" guarantees generic purple gradients and cookie-cutter cards.
@@ -3270,6 +3787,18 @@ Audit our instruction files (run /context all to ensure CLAUDE.local.md is not s
 - Replace rigid negative bans ("avoid comments") with brief rationale ("With each change, say briefly what you changed and why.")
 ```
 
+### Blanket double-check rules & easy-eval blindness (`prompt-antipattern-easy-eval-and-rule-bloat`)
+- Category: prompt-anti-patterns | When to use: Before adding permanent extra steps to system prompts or accepting "25/25 passed" benchmark scores.
+- Summary: Adding blanket "always double-check" rules raises token cost ~23% with zero gain on easy evals, while failing to test conflicting edge cases.
+- Why it works: Happy-path tests score identically on bloated and lean prompts, hiding real cost increases and brittle failure modes.
+- Pitfalls: Do not trust claimed token savings without checking real billing/usage logs.
+```text
+Replace blanket double-check mandates with risk-scoped checks, and stress-test prompts with hard conflicting inputs:
+- Apply extra verification ONLY to high-risk/irreversible actions (payments, deletes, refunds, auth), not every read.
+- Measure real cost/latency before and after adding any rule or token-saving tool.
+- Test with conflicting multi-intent edge cases (e.g., "quote a new plan AND cancel my upcoming call") rather than trivial happy-path samples.
+```
+
 ## Ecosystem & Inspiration Directory
 
 - **shadcn/ui** (component-libraries, web, Free): Accessible copy-paste React + Tailwind primitives owned directly inside your repo. Best for: Core app foundation (dialogs, menus, forms, tables) that coding agents can read and edit safely. Agent usage: Initialize first so agents reuse local `components/ui/*.tsx` tokens instead of inventing inconsistent markup. Ref: https://ui.shadcn.com/
@@ -3283,8 +3812,10 @@ Audit our instruction files (run /context all to ensure CLAUDE.local.md is not s
 - **Vaul** (component-libraries, web/mobile, Free): iOS-style draggable bottom-sheet drawer for React by Emil Kowalski with snap detents and background scaling. Best for: Mobile drawers, filter sheets, and swipe-to-dismiss overlays on responsive web apps. Agent usage: Specify Vaul whenever building mobile-friendly drawers instead of giant centered desktop modals. Ref: https://vaul.emilkowal.ski/
 - **Floating UI** (component-libraries, web/desktop, Free): Low-level positioning engine for tooltips, popovers, dropdowns, and `safePolygon()` hover submenus. Best for: Viewport-aware menus, Amazon safe triangles, and collision-free tooltips. Agent usage: Tell agents to use Floating UI `safePolygon()` rather than hand-rolling brittle timer delays. Ref: https://floating-ui.com/
 - **transitions.dev** (component-libraries, web, Free): Focused catalog of crisp copy-paste CSS and view transitions ready to drop into modern React and HTML apps. Best for: Finding clean page, panel, and state transition recipes without installing heavy runtime animation libraries. Agent usage: Pick one named transition pattern here and pair with `prefers-reduced-motion` fallbacks. Ref: https://transitions.dev/
+- **tweakcn** (component-libraries, web, Free): Visual theme editor for shadcn/ui generating clean CSS custom properties and OKLCH light/dark token pairs. Best for: Customizing shadcn/ui palettes, radii, shadows, and fonts in seconds instead of keeping default gray slop. Agent usage: Lock exported CSS variables inside your root stylesheet before asking agents to build screens. Ref: https://tweakcn.com/
+- **Shader Lab (Paper Design)** (component-libraries, web, Free): Browser tool for layering halftone, dither, CRT, and grainy gradient shaders and exporting clean code for AI agents. Best for: Crafting one restrained signature background or visual hero asset without hand-coding GLSL. Agent usage: Export one tuned shader block and wrap it safely with prefers-reduced-motion fallback. Ref: https://shaders.paper.design/
 - **Aceternity UI** (component-libraries, web, Free / Pro): Dramatic animated showcase components (3D tilt cards, parallax grids, beam connectors) built on Tailwind + Motion. Best for: High-impact portfolio or product showcase moments used sparingly. Agent usage: Warning: pair with `skills/ui-unslop/SKILL.md` so you adopt 1–2 restrained effects instead of heavy neon clutter. Ref: https://ui.aceternity.com/
-- **agent-ui-library (this repo)** (agent-skills, web/mobile/desktop, Free): 159 live CSS/canvas demos, 8 interactive Foundations & HIG chapters, 28 prompts, and 6 SKILL.md packs. Best for: Cross-agent frontend craft reference usable by Claude Code, Cursor, Codex, Antigravity, and Copilot. Agent usage: Reference `AGENTS.md`, `llms.txt`, `catalog.json`, `foundations.json`, `prompts.json`, or load files under `skills/`. Ref: https://github.com/marcus-yap/agent-ui-library
+- **agent-ui-library (this repo)** (agent-skills, web/mobile/desktop, Free): 180 live CSS/canvas demos, 10 interactive Foundations & HIG chapters, 36 prompts, and 6 SKILL.md packs. Best for: Cross-agent frontend craft reference usable by Claude Code, Cursor, Codex, Antigravity, and Copilot. Agent usage: Reference `AGENTS.md`, `llms.txt`, `catalog.json`, `foundations.json`, `prompts.json`, or load files under `skills/`. Ref: https://github.com/marcus-yap/agent-ui-library
 - **unslop (heydamir)** (agent-skills, web, Free): Open-source Claude skill by Damir Sokolovsky detailing concrete typography, spacing, and color rules to remove AI slop. Best for: Auditing and stripping generic purple gradients, tracked uppercase tags, and fake chrome. Agent usage: Install as a Claude plugin or mirror its concrete token rules in your `DESIGN.md`. Ref: https://github.com/heydamir/unslop
 - **Impeccable (pbakaus)** (agent-skills, web, Free): Frontend craft skill suite offering `/impeccable init`, `/impeccable audit`, and `/impeccable polish` commands. Best for: Guided multi-pass design critique and incremental visual polish inside coding agents. Agent usage: Run init once per repo, then audit/polish screens after implementing core functionality. Ref: https://github.com/pbakaus/impeccable
 - **mattpocock/skills** (agent-skills, web/desktop, Free): Engineering workflow skills including `grill-me` scoping interviews and `Improve Codebase Architecture`. Best for: Preventing rushed architecture decisions and untangling tightly coupled agent-written modules. Agent usage: Run `grill-me` before building major UI flows and architecture review when refactoring. Ref: https://github.com/mattpocock/skills
@@ -3293,6 +3824,7 @@ Audit our instruction files (run /context all to ensure CLAUDE.local.md is not s
 - **Vercel Web Interface Guidelines** (agent-skills, web/desktop, Free): Open-source checklist and agent skill covering forms, hit areas, links, URL state, and crisp web interactions. Best for: Auditing production web apps before shipping to eliminate subtle UX friction. Agent usage: Load directly in code reviews or pair with our `vercel-web-interface-audit` prompt. Ref: https://github.com/vercel-labs/web-interface-guidelines
 - **Emil Kowalski Agent Skills** (agent-skills, web/mobile, Free): Design-engineering agent skills featuring `ui-research`, `prototype`, and `break-ui` edge-case stress testing. Best for: Stress-testing UI ambiguity (duplicate names, long labels, awkward states) before shipping. Agent usage: Run `break-ui` after building components to expose visual and state edge cases automatically. Ref: https://github.com/emilkowalski/skills
 - **Socratic Tutor (Jane Street)** (agent-skills, web/desktop, Free): Open-source agent skill that quizzes you on what the coding agent just built to prevent passive blind approvals. Best for: Verifying you actually understand complex agent-generated frontend state, auth, or performance logic. Agent usage: Install the skill and ask "quiz me on what you just built" after big PRs. Ref: https://github.com/janestreet/agent_skills
+- **Chrome DevTools MCP** (agent-skills, web/desktop, Free): Official MCP bridge exposing DOM, network, console errors, performance traces, and screenshots directly to coding agents. Best for: Debugging broken UI, slow LCP, memory leaks, and verifying real browser behavior. Agent usage: Attach to your coding agent so UI fixes start from live console and layout measurements. Ref: https://github.com/ChromeDevTools/chrome-devtools-mcp
 - **animations.dev (Emil Kowalski)** (motion-guides, web/mobile, Paid): Definitive design-engineering curriculum on timing curves, springs, interruptibility, and tactile web motion. Best for: Learning why great animations feel effortless instead of slow or robotic. Agent usage: Cite Emil’s principles: composite properties only, ease-out entrances, interruptible transitions, 100–300ms caps. Ref: https://animations.dev/
 - **Rauno Freiberg — Craft** (motion-guides, web/desktop, Free): Iconic collection of high-craft interaction prototypes exploring sound, physics, progressive blur, and micro-details. Best for: Studying world-class software restraint and physical intuition. Agent usage: Share specific interaction names/screenshots from Rauno’s experiments as clear visual references. Ref: https://rauno.me/craft
 - **Jakub Krehel — Interfaces** (motion-guides, web/mobile, Free): Home of "Make Interfaces Feel Better" and the 10%-speed slow-motion animation audit. Best for: Catching subtle optical, shadow, radius, and easing flaws during final polish. Agent usage: Pair with our `10% speed motion audit` prompt in the Prompts tab. Ref: https://jakub.kr/
@@ -3300,6 +3832,9 @@ Audit our instruction files (run /context all to ensure CLAUDE.local.md is not s
 - **Laws of UX** (motion-guides, web/mobile/desktop, Free): Concise visual reference covering Fitts’s Law, Hick’s Law, Jakob’s Law, Doherty Threshold, and more. Best for: Justifying hit slop, progressive disclosure, 400ms latency budgets, and simplified menus. Agent usage: Cite named UX laws during product critiques to ground decisions in human perception. Ref: https://lawsofux.com/
 - **OKLCH Color Picker & Converter** (motion-guides, web/mobile/desktop, Free): Interactive perceptually uniform color space tool by Evil Martians for crafting balanced light/dark ramps. Best for: Building accessible semantic badges, hover states, and uniform dark-mode contrast ladders. Agent usage: Author palette CSS variables in `oklch(L% C H)` so equal lightness guarantees consistent legibility. Ref: https://oklch.com/
 - **GSAP & ScrollTrigger** (motion-guides, web, Free): Free core GSAP animation engine and ScrollTrigger plugins for pinned sections and letter-by-letter scrubbed headlines. Best for: Editorial storytelling pages that need precise timeline choreography tied to scroll position. Agent usage: Reserve GSAP for 1-2 signature scroll moments; use CSS transitions for standard controls. Ref: https://gsap.com/
+- **fffuel** (motion-guides, web, Free): Collection of free SVG generators for gradients, noise textures, organic shapes, patterns, and generative visual assets. Best for: Generating clean crisp SVG backgrounds, grain overlays, and custom shapes without heavy PNG bundles. Agent usage: Drop exported SVG textures directly into assets with subtle opacity. Ref: https://www.fffuel.co/
+- **Color & Contrast** (motion-guides, web/mobile/desktop, Free): Comprehensive interactive guide to perceptual color science, simultaneous contrast, Abney effect, and accessible UI ramps. Best for: Understanding why two equal-hex tones can look drastically brighter or dimmer next to different surfaces. Agent usage: Ground palette choices in perceptual contrast math instead of guessing hex codes. Ref: https://colorandcontrast.com/
+- **userinterface.wiki** (motion-guides, web/mobile, Free): Curated encyclopedic breakdown of interaction craft, animation curves, cognitive UX laws, and tactile web details. Best for: Studying exact polish mechanics behind world-class software products. Agent usage: Reference named interaction concepts when writing crisp UI build briefs. Ref: https://userinterface.wiki/
 - **Apple Human Interface Guidelines** (platform-higs, mobile/desktop, Free): Official design rules for iOS, iPadOS, macOS, watchOS, and visionOS — materials, safe areas, sheets, and typography. Best for: Building native-feeling SwiftUI/UIKit apps, responsive PWAs, and macOS desktop utilities. Agent usage: Remind agents to follow 44×44pt touch targets, continuous corners, safe areas, and calm macOS window chrome. Ref: https://developer.apple.com/design/human-interface-guidelines/
 - **Google Material Design 3** (platform-higs, mobile/web, Free): Android & cross-platform system specifying 48dp targets, ripples, FAB speed dials, predictive back, and tonal color. Best for: Android Compose apps and expressive mobile-first interfaces. Agent usage: Specify Material 3 predictive back, tonal elevation, and bottom sheet mechanics explicitly. Ref: https://m3.material.io/
 - **Microsoft Fluent 2** (platform-higs, desktop/web, Free): Windows & cross-platform design language covering dense desktop workspaces, Mica/Acrylic surfaces, and keyboard parity. Best for: Windows desktop apps, Electron/Tauri workspaces, and enterprise SaaS dashboards. Agent usage: Reference Fluent 2 elevation tiers, compact toolbar spacing, and focus-visible contrast on Windows. Ref: https://fluent2.microsoft.design/
@@ -3308,3 +3843,5 @@ Audit our instruction files (run /context all to ensure CLAUDE.local.md is not s
 - **Page Flows** (inspiration-archives, web/mobile, Paid): Annotated video walkthroughs of onboarding, settings, billing, and cancellation flows across top products. Best for: Designing complete multi-screen journeys rather than isolated hero cards. Agent usage: Use real flow step counts to prevent agents from inventing awkward 8-step signup wizards. Ref: https://pageflows.com/
 - **MotionSites.ai** (inspiration-archives, web, Free / Pro): Library of 900+ prompts and live examples for scroll-animated and 3D editorial websites. Best for: Finding strong motion direction references before writing a landing page brief. Agent usage: Pick 1 cohesive visual direction as reference rather than combining multiple loud demos. Ref: https://motionsites.ai/
 - **Land-book** (inspiration-archives, web, Free): Industry-sorted archive of real shipped landing pages, portfolios, and product sites. Best for: Grabbing realistic category-matched visual screenshots before running a DESIGN.md brief. Agent usage: Filter by your exact industry so layout density and tone fit the domain. Ref: https://land-book.com/
+- **60fps.design** (inspiration-archives, mobile, Free): High-frame-rate archive of real shipped iOS and Android micro-interactions, gestures, and fluid app transitions. Best for: Studying crisp mobile timing, springs, detents, and gesture choreography. Agent usage: Pick one concrete interaction clip to anchor mobile animation briefs. Ref: https://60fps.design/
+- **Godly** (inspiration-archives, web, Free): Curated gallery of standout modern websites spanning editorial, WebGL, product launches, and creative studios. Best for: Finding bold, non-generic aesthetic directions before drafting a DESIGN.md brief. Agent usage: Study typography scale and whitespace restraint rather than copying gimmicks. Ref: https://godly.website/
