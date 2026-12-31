@@ -6,6 +6,7 @@ import { CATEGORIES, PLATFORMS, USE_CASES } from './data/categories';
 import { USE_CASE_CURATED_IDS } from './data/patternEnrichment';
 import { PROMPT_LIBRARY } from './data/prompts';
 import { ECOSYSTEM_RESOURCES } from './data/ecosystem';
+import { WEBSITES_LIBRARY } from './data/websites';
 import type { CatalogItem, CategoryId, Platform, UseCaseId } from './types/catalog';
 import { PatternCard } from './components/PatternCard';
 import { DetailDrawer } from './components/DetailDrawer';
@@ -13,13 +14,14 @@ import { CommandMenuModal } from './components/CommandMenuModal';
 import { PlaybookView } from './components/PlaybookView';
 import { FoundationsView } from './components/FoundationsView';
 import { PromptLibraryView } from './components/PromptLibraryView';
+import { WebsitesView } from './components/WebsitesView';
 import { EcosystemView } from './components/EcosystemView';
 import { PromptPackBar } from './components/PromptPackBar';
 import { UnslopBanner } from './components/UnslopBanner';
 
-type Section = 'patterns' | 'foundations' | 'prompts' | 'ecosystem' | 'playbook';
+type Section = 'patterns' | 'foundations' | 'prompts' | 'websites' | 'ecosystem' | 'playbook';
 
-const VALID_SECTIONS = new Set<Section>(['patterns', 'foundations', 'prompts', 'ecosystem', 'playbook']);
+const VALID_SECTIONS = new Set<Section>(['patterns', 'foundations', 'prompts', 'websites', 'ecosystem', 'playbook']);
 const VALID_CATS = new Set<CategoryId>(CATEGORIES.map((c) => c.id));
 const VALID_USE_CASES = new Set<UseCaseId>(USE_CASES.map((u) => u.id));
 const VALID_PLATFORMS = new Set<Platform>(PLATFORMS.map((p) => p.id));
@@ -28,6 +30,7 @@ const NAV_SECTIONS: [Section, string][] = [
   ['patterns', 'Patterns'],
   ['foundations', 'Foundations'],
   ['prompts', 'Prompts'],
+  ['websites', 'Websites'],
   ['ecosystem', 'Ecosystem'],
   ['playbook', 'Playbook'],
 ];
@@ -531,39 +534,42 @@ export function App() {
               </div>
             </button>
 
-            {/* Tile 4: Ecosystem */}
+            {/* Tile 4: Great Websites */}
             <button
               type="button"
-              onClick={() => navigateSection('ecosystem', true)}
-              aria-pressed={section === 'ecosystem'}
+              onClick={() => navigateSection('websites', true)}
+              aria-pressed={section === 'websites'}
               className={`group rounded-[18px] p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                section === 'ecosystem'
+                section === 'websites'
                   ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
                   : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
               }`}
             >
-              <div className="h-11 flex items-center gap-2" aria-hidden="true">
-                <span className="w-8 h-8 rounded-[8px] bg-[#0071e3] shadow-sm flex items-center justify-center text-[11px] font-semibold text-white group-hover:-translate-y-0.5 transition-transform duration-200">
-                  UI
-                </span>
-                <span className="w-8 h-8 rounded-[8px] bg-[#1d1d1f] dark:bg-[#3a3a3c] shadow-sm flex items-center justify-center text-[11px] font-semibold text-white group-hover:-translate-y-0.5 transition-transform duration-200 delay-[40ms]">
-                  Kit
-                </span>
-                <span className="w-8 h-8 rounded-[8px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--ring)] flex items-center justify-center text-[11px] font-semibold text-[var(--ink)] group-hover:-translate-y-0.5 transition-transform duration-200 delay-[80ms]">
-                  HIG
-                </span>
+              <div className="h-11 flex items-center" aria-hidden="true">
+                <div className="w-full h-9 rounded-[9px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] px-2.5 flex flex-col justify-center gap-1.5 group-hover:-translate-y-0.5 transition-transform duration-200">
+                  <div className="flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff5f57]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#febc2e]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#28c840]" />
+                    <span className="ml-1.5 h-1.5 flex-1 rounded-full bg-[var(--ring-strong)]" />
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-1.5 w-8 rounded-full bg-[var(--accent)]/80" />
+                    <span className="h-1.5 flex-1 rounded-full bg-[var(--ring)]" />
+                  </div>
+                </div>
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                    Ecosystem
+                    Great Websites
                   </span>
                   <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
-                    {ECOSYSTEM_RESOURCES.length}
+                    {WEBSITES_LIBRARY.length}
                   </span>
                 </div>
                 <p className="text-[12px] text-[var(--ink-muted)]">
-                  Libraries, skills &amp; archives
+                  Curated sites &amp; style prompts
                 </p>
               </div>
             </button>
@@ -578,34 +584,36 @@ export function App() {
           <nav
             ref={navRef}
             aria-label="Sections"
-            className="relative inline-flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)] max-w-full overflow-x-auto demo-no-scrollbar"
+            className="max-w-full overflow-x-auto demo-no-scrollbar rounded-full bg-[var(--surface-subtle)] p-[3px]"
           >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-[3px] bottom-[3px] left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-              style={{
-                transform: `translateX(${navThumb.left}px)`,
-                width: navThumb.width,
-                opacity: navThumb.width > 0 ? 1 : 0,
-              }}
-            />
-            {NAV_SECTIONS.map(([id, label]) => (
-              <button
-                key={id}
-                ref={(el) => {
-                  navBtnRefs.current[id] = el;
+            <div className="relative inline-flex items-center">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transform: `translateX(${navThumb.left}px)`,
+                  width: navThumb.width,
+                  opacity: navThumb.width > 0 ? 1 : 0,
                 }}
-                type="button"
-                onClick={() => navigateSection(id)}
-                className={`relative z-10 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[13px] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
-                  section === id
-                    ? 'text-[var(--ink)] font-medium'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
+              />
+              {NAV_SECTIONS.map(([id, label]) => (
+                <button
+                  key={id}
+                  ref={(el) => {
+                    navBtnRefs.current[id] = el;
+                  }}
+                  type="button"
+                  onClick={() => navigateSection(id)}
+                  className={`relative z-10 px-[7px] sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10.5px] sm:text-[13px] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+                    section === id
+                      ? 'text-[var(--ink)] font-medium'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </nav>
         </div>
 
@@ -626,6 +634,16 @@ export function App() {
               selectedPromptIds={packPromptIds}
               onTogglePack={togglePromptPack}
               focusedPromptId={focusedPromptId}
+            />
+          )}
+
+          {section === 'websites' && (
+            <WebsitesView
+              websites={WEBSITES_LIBRARY}
+              onOpenPattern={(id) => {
+                const match = CATALOG.find((item) => item.id === id);
+                if (match) setSelected(match);
+              }}
             />
           )}
 
@@ -1061,6 +1079,7 @@ export function App() {
         items={CATALOG}
         foundations={FOUNDATION_CHAPTERS}
         prompts={PROMPT_LIBRARY}
+        websites={WEBSITES_LIBRARY}
         ecosystem={ECOSYSTEM_RESOURCES}
         onClose={() => setCmdOpen(false)}
         onSelectPattern={(item) => setSelected(item)}
@@ -1074,6 +1093,7 @@ export function App() {
           setFocusedPromptId(null);
           window.setTimeout(() => setFocusedPromptId(p.id), 0);
         }}
+        onSelectWebsite={() => setSection('websites')}
         onSelectEcosystem={() => setSection('ecosystem')}
       />
     </div>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, ChevronUp, Copy, Trash2, X } from 'lucide-react';
+import { Check, ChevronUp, Copy, Link2, Trash2, X } from 'lucide-react';
 import type { CatalogItem, FoundationChapter, PromptEntry } from '../types/catalog';
 
 interface PromptPackBarProps {
@@ -23,6 +23,7 @@ export function PromptPackBar({
 }: PromptPackBarProps) {
   const [expanded, setExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [urlCopied, setUrlCopied] = useState(false);
   const total = selectedPatterns.length + selectedFoundations.length + selectedPrompts.length;
 
   if (total === 0) return null;
@@ -74,6 +75,27 @@ export function PromptPackBar({
     }
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1600);
+  };
+
+  const copyPackUrl = async () => {
+    const allIds = [
+      ...selectedFoundations.map((f) => f.id),
+      ...selectedPatterns.map((p) => p.id),
+      ...selectedPrompts.map((p) => p.id),
+    ];
+    const url = `${window.location.origin}/api/pack?ids=${encodeURIComponent(allIds.join(','))}`;
+    try {
+      await navigator.clipboard.writeText(url);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    setUrlCopied(true);
+    window.setTimeout(() => setUrlCopied(false), 1600);
   };
 
   return (
@@ -143,39 +165,67 @@ export function PromptPackBar({
         </div>
       )}
 
-      <div className="px-3.5 py-2.5 rounded-2xl bg-[#1d1d1f]/95 dark:bg-[#f5f5f7]/95 backdrop-blur-xl text-[#f5f5f7] dark:text-[#1d1d1f] shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_18px_36px_-12px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3 pack-bar-enter">
+      <div className="px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl bg-[#1d1d1f]/95 dark:bg-[#f5f5f7]/95 backdrop-blur-xl text-[#f5f5f7] dark:text-[#1d1d1f] shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_18px_36px_-12px_rgba(0,0,0,0.45)] flex items-center justify-between gap-2 sm:gap-3 pack-bar-enter">
         <button
           type="button"
           onClick={() => setExpanded((e) => !e)}
-          className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer"
+          className="inline-flex items-center gap-1.5 sm:gap-2 text-xs font-medium cursor-pointer whitespace-nowrap shrink-0"
         >
           <ChevronUp className={`w-4 h-4 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
-          <span className="tabular-nums">{total} selected</span>
-          <span className="hidden sm:inline opacity-70">
+          <span className="tabular-nums">
+            {total}
+            <span className="hidden sm:inline"> selected</span>
+          </span>
+          <span className="hidden md:inline opacity-70">
             ({selectedPatterns.length} {selectedPatterns.length === 1 ? 'pattern' : 'patterns'} · {selectedFoundations.length} {selectedFoundations.length === 1 ? 'foundation' : 'foundations'} · {selectedPrompts.length} {selectedPrompts.length === 1 ? 'prompt' : 'prompts'})
           </span>
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={copyPackUrl}
+            className="inline-grid place-items-center h-8 px-2.5 sm:px-3 rounded-full bg-white/12 hover:bg-white/20 dark:bg-black/10 dark:hover:bg-black/16 text-[#f5f5f7] dark:text-[#1d1d1f] text-xs font-medium whitespace-nowrap active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
+          >
+            <span
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-[opacity,filter] duration-150 ${
+                urlCopied ? 'opacity-0 blur-[2px]' : 'opacity-100 blur-0'
+              }`}
+            >
+              <Link2 className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">Live URL</span>
+              <span className="hidden sm:inline">Copy Live URL</span>
+            </span>
+            <span
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-[opacity,filter] duration-150 ${
+                urlCopied ? 'opacity-100 blur-0' : 'opacity-0 blur-[2px]'
+              }`}
+            >
+              <Check className="w-3.5 h-3.5 shrink-0" />
+              URL copied
+            </span>
+          </button>
+
           <button
             type="button"
             onClick={copyBrief}
-            className="inline-grid place-items-center h-8 px-3 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
+            className="inline-grid place-items-center h-8 px-3 sm:px-3.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium whitespace-nowrap active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
           >
             <span
-              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
-                copied ? 'opacity-0' : 'opacity-100'
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-[opacity,filter] duration-150 ${
+                copied ? 'opacity-0 blur-[2px]' : 'opacity-100 blur-0'
               }`}
             >
-              <Copy className="w-3.5 h-3.5" />
-              Copy Combined Agent Brief
+              <Copy className="w-3.5 h-3.5 shrink-0" />
+              <span className="sm:hidden">Copy Brief</span>
+              <span className="hidden sm:inline">Copy Combined Agent Brief</span>
             </span>
             <span
-              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
-                copied ? 'opacity-100' : 'opacity-0'
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-[opacity,filter] duration-150 ${
+                copied ? 'opacity-100 blur-0' : 'opacity-0 blur-[2px]'
               }`}
             >
-              <Check className="w-3.5 h-3.5" />
+              <Check className="w-3.5 h-3.5 shrink-0" />
               Brief copied
             </span>
           </button>

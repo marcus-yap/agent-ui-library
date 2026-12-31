@@ -2,13 +2,28 @@
   "framework": "vite",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "proxy": {
+    "entrypoint": "proxy.ts",
+    "matcher": [
+      "/((?!api/|assets/|skills/|\\.well-known/|.*\\.(?:js|css|json|xml|txt|md|png|jpg|jpeg|svg|webp|ico|woff2?|map)).*)"
+    ]
+  },
+  "functions": {
+    "api/*.ts": {
+      "includeFiles": "public/**"
+    }
+  },
   "headers": [
     {
       "source": "/",
       "headers": [
         {
+          "key": "Vary",
+          "value": "Accept"
+        },
+        {
           "key": "Link",
-          "value": "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\", </llms-full.txt>; rel=\"alternate\"; type=\"text/markdown\", </catalog.json>; rel=\"alternate\"; type=\"application/json\""
+          "value": "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\", </llms-full.txt>; rel=\"alternate\"; type=\"text/markdown\", </catalog.json>; rel=\"alternate\"; type=\"application/json\", </websites.json>; rel=\"alternate\"; type=\"application/json\""
         }
       ]
     },
@@ -79,6 +94,13 @@
     },
     {
       "source": "/ecosystem.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/websites.json",
       "headers": [
         { "key": "Content-Type", "value": "application/json; charset=utf-8" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }

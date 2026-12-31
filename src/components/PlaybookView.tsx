@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check, Copy } from 'lucide-react';
+import { Check, Copy, Download } from 'lucide-react';
 
 const DURATION_TOKENS = [
   { name: 'Press / active', ms: 100, use: 'Pointer-down compression, color tap' },
@@ -31,22 +31,135 @@ const DOGFOOD_ITEMS = [
   { id: 'wcag-22-accessibility', label: 'WCAG 2.2 contrast & focus', note: 'Verified AA+ text/link contrast in light and dark modes with visible focus rings.' },
 ];
 
-const AGENT_SNIPPETS = [
+const TOKEN_PRESETS = [
   {
-    title: 'Universal prompt snippet (any AI coding agent)',
-    code: `Use the agent-ui-library repository as our frontend craft reference:
-- Read AGENTS.md first, then load the matching skill under skills/.
-- Check skills/ui-design-foundations/SKILL.md and foundations.json for HIG, OKLCH, and WCAG 2.2 rules.
-- Prefer live CSS transforms, opacity, and asymmetric ease-out/ease-in timings.
-- Apply all rules in skills/ui-unslop/SKILL.md and write UI copy in ASD-STE100.`,
+    id: 'apple-hig',
+    title: 'Apple HIG Light & Dark',
+    summary: 'SF Pro system stack, white/gray semantic surfaces, and #0071E3 / #2997FF accent pairs.',
+    css: `:root {
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f5f5f7;
+  --surface-hover: #e8e8ed;
+  --ink: #1d1d1f;
+  --ink-muted: #515154;
+  --ink-subtle: #6e6e73;
+  --accent: #0071e3;
+  --accent-hover: #0062c4;
+  --accent-text: #0066cc;
+  --accent-soft: rgba(0, 113, 227, 0.1);
+  --ring: rgba(0, 0, 0, 0.08);
+  --ring-strong: rgba(0, 0, 0, 0.14);
+}
+.dark {
+  --bg: #161617;
+  --surface: #1d1d1f;
+  --surface-subtle: #242426;
+  --surface-hover: #2c2c2e;
+  --ink: #f5f5f7;
+  --ink-muted: #c7c7cc;
+  --ink-subtle: #98989d;
+  --accent: #2997ff;
+  --accent-hover: #47a6ff;
+  --accent-text: #64b5ff;
+  --accent-soft: rgba(41, 151, 255, 0.16);
+  --ring: rgba(255, 255, 255, 0.1);
+  --ring-strong: rgba(255, 255, 255, 0.18);
+}`,
   },
   {
-    title: 'Claude Code / Cursor system instruction',
-    code: `When building or reviewing frontend UI:
-1. Check skills/ui-design-foundations/SKILL.md for Apple HIG, Material 3, Fluent 2, and WCAG 2.2 rules.
-2. Check skills/ui-craft-motion/SKILL.md for exact animation names and curves.
-3. Check skills/ui-product-polish/SKILL.md for UX engineering details (tabular-nums, hit slop, SWR, optimistic UI).
-4. Audit output against skills/ui-unslop/SKILL.md before finalizing.`,
+    id: 'dark-ladder',
+    title: 'Dark Mode Luminance Ladder',
+    summary: '4-step elevation ramp (#121212 -> #383838) with translucent white hairlines and soft off-white ink.',
+    css: `:root.dark {
+  --elev-0: #121212;
+  --elev-1: #1e1e1e;
+  --elev-2: #2d2d2d;
+  --elev-3: #383838;
+  --hairline: rgba(255, 255, 255, 0.09);
+  --hairline-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #e4e4e7;
+  --text-secondary: #a1a1aa;
+  --hover-tint: rgba(255, 255, 255, 0.06);
+}`,
+  },
+  {
+    id: 'motion',
+    title: 'Motion & Easing Scale',
+    summary: 'Asymmetric ease-out/ease-in curves, crisp press timing, and reduced-motion safety baseline.',
+    css: `:root {
+  --dur-press: 100ms;
+  --dur-micro: 180ms;
+  --dur-transition: 240ms;
+  --dur-spatial: 340ms;
+  --dur-hero: 520ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-overshoot: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}`,
+  },
+  {
+    id: 'all',
+    title: 'Complete Starter Tokens',
+    summary: 'All three presets combined — semantic palette, dark luminance ladder, radii, and motion curves.',
+    css: `:root {
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-subtle: #f5f5f7;
+  --ink: #1d1d1f;
+  --ink-muted: #515154;
+  --accent: #0071e3;
+  --ring: rgba(0, 0, 0, 0.08);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 9999px;
+  --dur-press: 100ms;
+  --dur-micro: 180ms;
+  --dur-transition: 240ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+}
+.dark {
+  --bg: #161617;
+  --surface: #1d1d1f;
+  --surface-subtle: #242426;
+  --ink: #f5f5f7;
+  --ink-muted: #c7c7cc;
+  --accent: #2997ff;
+  --ring: rgba(255, 255, 255, 0.1);
+}`,
+  },
+];
+
+const AGENT_SNIPPETS = [
+  {
+    title: 'Self-contained frontend craft system prompt',
+    code: `When building or reviewing frontend UI, apply these concrete standards:
+- Typography: Use crisp optical system/sans fonts with tight display tracking (-0.025em to -0.03em), 1.45-1.5 body leading, balanced headlines, and tabular-nums on numeric columns/badges.
+- Color & Surfaces: Lock one neutral ramp and one primary accent as CSS custom properties. Ensure >=4.5:1 text contrast and >=3:1 UI borders. In dark mode, step surface luminance upward (#121212 -> #1E1E1E -> #2D2D2D) with translucent white hairlines.
+- Layout & Touch: Use 4px spacing increments, concentric border radii (inner = outer - padding), >=44x44px touch targets, 16px+ mobile inputs, and safe-area insets.
+- Motion: Animate transform/opacity/clip-path only. Enter with ease-out from scale(0.95) (never 0), exit ~40% faster with ease-in, stay under 300ms, and honor prefers-reduced-motion.
+- Anti-Slop: Avoid purple/cyan neon glows, fake testimonials, eyebrow pill spam, nested card borders, 3-column icon-box clichés, and buzzword copy ("seamless", "supercharge"). Write copy in ASD-STE100 plain language.`,
+  },
+  {
+    title: 'Live API lookup prompt (web-capable coding agents)',
+    code: `Before building or auditing UI, fetch focused design guidance from Agent UI Library:
+- Search patterns, HIG rules, prompts, or exemplar sites:
+  https://agent-ui-library-three.vercel.app/api/search?q=<topic>&format=md
+- Pull ready-to-paste CSS tokens (apple-hig | dark-ladder | motion | all):
+  https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig&format=css
+Apply the returned timing specs, accessibility rules, and anti-slop constraints directly.`,
   },
   {
     title: 'ASD-STE100 copy instruction',
@@ -107,6 +220,72 @@ function CopyBlock({ title, code }: { title: string; code: string }) {
       <pre className="p-4 rounded-[14px] bg-[#1d1d1f] text-[#f5f5f7] text-[12px] leading-[1.6] whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
         <code>{code}</code>
       </pre>
+    </div>
+  );
+}
+
+function TokenPresetRow({ preset }: { preset: (typeof TOKEN_PRESETS)[number] }) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(preset.css);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = preset.css;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1500);
+  };
+
+  return (
+    <div className="border-t border-[var(--ring)] pt-4 flex flex-col gap-2.5">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="text-[14px] font-semibold tracking-[-0.012em] text-[var(--ink)]">
+            {preset.title}
+          </h3>
+          <p className="text-[12.5px] leading-[1.45] text-[var(--ink-muted)] mt-0.5">
+            {preset.summary}
+          </p>
+        </div>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 pt-0.5">
+        <button
+          type="button"
+          onClick={copy}
+          className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] inline-flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] cursor-pointer"
+        >
+          <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
+            <Copy
+              className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                copied ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
+              }`}
+            />
+            <Check
+              className={`w-3.5 h-3.5 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                copied ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
+              }`}
+            />
+          </span>
+          <span className={copied ? 'text-emerald-700 dark:text-emerald-400' : ''}>
+            {copied ? 'CSS copied' : 'Copy CSS'}
+          </span>
+        </button>
+
+        <a
+          href={`/api/tokens?preset=${encodeURIComponent(preset.id)}&download=1`}
+          download={`${preset.id}-tokens.css`}
+          className="h-8 px-3 rounded-full border border-[var(--ring-strong)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1.5 transition-colors"
+        >
+          <Download className="w-3.5 h-3.5" />
+          Download .css
+        </a>
+      </div>
     </div>
   );
 }
@@ -223,6 +402,22 @@ export function PlaybookView() {
           </div>
         </section>
       </div>
+
+      <section className="space-y-4">
+        <div>
+          <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--ink)]">
+            Starter CSS &amp; token presets
+          </h2>
+          <p className="text-[13.5px] text-[var(--ink-muted)] mt-0.5">
+            Copy semantic light/dark custom properties directly, or download a ready-to-import stylesheet.
+          </p>
+        </div>
+        <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
+          {TOKEN_PRESETS.map((preset) => (
+            <TokenPresetRow key={preset.id} preset={preset} />
+          ))}
+        </div>
+      </section>
 
       <section className="space-y-4">
         <div>

@@ -219,7 +219,7 @@ Do not declare victory without executing the paired check.`,
     origin: 'curated',
     summary: 'Forces the agent to propose palette, fonts, layout concept, and banned clichés BEFORE writing any UI code.',
     whenToUse: 'Starting any new landing page, web app, mobile screen, or major redesign.',
-    prompt: `Read DESIGN.md before touching any UI.
+    prompt: `If DESIGN.md exists, read it first; otherwise draft a concise design brief before touching any UI.
 
 Before writing code, write a short Design Brief and wait for my approval:
 1. Reference & 3-word tone (e.g., "1970s Braun manual — calm, sharp, honest").
@@ -249,7 +249,11 @@ Before writing code, write a short Design Brief and wait for my approval:
     whenToUse: 'Fixing an existing vibecoded site that feels unmistakably AI-generated.',
     prompt: `Let's unslop this interface in 3 steps:
 1. Match the structure, density, spacing rhythm, and restraint of the reference screenshot(s) I provide — do not copy their brand or text.
-2. Audit our current UI against all 29 indicators in skills/ui-unslop/SKILL.md and list every tell you find.
+2. Audit our current UI against this self-contained AI-slop checklist and list every tell you find:
+   - Visual clichés: purple/cyan neon glow, ambient floating orbs, generic gradient backdrops, excessive glass blur with low contrast, cream/terracotta italic-serif templates.
+   - Layout clichés: 3-column icon-box grids, bento overload, nested containers with redundant borders, overuse of divider lines, eyebrow pill spam above every heading.
+   - Type & copy clichés: fake testimonials, generic buzzwords ("seamless", "supercharge", "unlock"), em-dash overload, ALL-CAPS tracked subtitles everywhere, periods in titles, excessive monospace or negative kerning, section numbering spam (01 / 02 / 03).
+   - Surface & motion clichés: over-detailed decorative diagrams, unrequested ASCII/dither effects, autonomous bouncing/pulsing UI, gratuitous squircles, code breadcrumbs, verbose redundant helper text.
 3. Propose 3 calm font + neutral/accent token combinations (as CSS custom properties) so I can pick and lock our design system before you restyle every page.`,
     whyItWorks:
       'Showing concrete visual references collapses vague taste words like "modern" or "clean" into measurable spacing, contrast, and typography decisions.',
@@ -316,7 +320,7 @@ Do NOT blend 3 competing styles on one page.`,
     origin: 'curated',
     summary: 'Systematically audits your app against 20 real-world production polish details one step at a time.',
     whenToUse: 'Hardening an MVP or SaaS app before shipping to real users.',
-    prompt: `Audit this codebase against the 20 production UX details in skills/ui-product-polish/SKILL.md:
+    prompt: `Audit this codebase against 20 high-impact production UX details:
 skeleton loaders, optimistic updates, command menu (⌘K), shortcut hints, undo toasts, stale-while-revalidate, hover prefetch, BlurHash placeholders, view transitions, swipe-to-dismiss sheets, interruptible animations, predictive back, hit slop (>=44px), safe-area insets, OTP autofill, tabular-nums, balanced headlines, continuous corners, idempotency keys, and safe triangle submenus.
 
 Rules:
@@ -343,7 +347,7 @@ Rules:
     origin: 'curated',
     summary: 'Checks contrast math, 320px reflow, text-spacing tolerance, unobscured focus, and dark-mode luminance layering.',
     whenToUse: 'Before launching any dark theme, design system, or public-facing application.',
-    prompt: `Audit light and dark themes against WCAG 2.2 AA and dark-mode elevation physics (skills/ui-design-foundations/SKILL.md):
+    prompt: `Audit light and dark themes against WCAG 2.2 AA and dark-mode elevation physics:
 1. Contrast: >= 4.5:1 normal text (<24px), >= 3:1 large text (>=24px or >=18.66px bold), >= 3:1 non-text UI borders/icons/focus rings.
 2. Dark elevation: higher surfaces are lighter (#121212 -> #1E1E1E -> #2D2D2D -> #383838); avoid pure #000000 canvas and pure #FFFFFF body copy (target #E4E4E7 body, #A1A1AA muted); hover lightens in dark mode; translucent white hairline borders (8–12%).
 3. Layout tolerance: zero horizontal scroll at 320 CSS px; use min-height on text containers so WCAG 1.4.12 spacing overrides never clip; add scroll-padding-top for Focus Not Obscured (2.4.11).
@@ -434,7 +438,7 @@ List every flaw and fix only what you verified.`,
     origin: 'curated',
     summary: 'Hardens responsive web apps or React Native screens with thumb zones, safe areas, sheets, and 44px targets.',
     whenToUse: 'Before launching a mobile web app, PWA, or cross-platform mobile build.',
-    prompt: `Do a mobile ergonomics and physics pass on this app at 390×844 viewport width (referencing skills/ui-mobile-desktop/SKILL.md):
+    prompt: `Do a mobile ergonomics and physics pass on this app at 390×844 viewport width:
 1. Ensure viewport-fit=cover and env(safe-area-inset-*) padding on fixed headers/bars/sheets.
 2. Expand every interactive icon/button target to >= 44×44px (48dp Android) via hit slop/padding without overlap.
 3. Keep primary CTAs inside the lower thumb arc, never stranded in the top-left corner.
@@ -454,7 +458,7 @@ List every flaw and fix only what you verified.`,
     origin: 'curated',
     summary: 'Upgrades SaaS dashboards and tools with keyboard navigation, split panes, scrubbers, and context menus.',
     whenToUse: 'Building productivity software, Electron/Tauri apps, IDEs, or data-dense SaaS apps.',
-    prompt: `Audit this workspace for desktop power-user polish (referencing skills/ui-mobile-desktop/SKILL.md):
+    prompt: `Audit this workspace for desktop power-user polish:
 1. Wire ⌘K / Ctrl+K command palette with persistent action footer and Escape restore focus.
 2. Add j/k + arrow navigation on dense master-detail lists (guarded when inputs are focused).
 3. Use scrollbar-gutter: stable so opening modals causes zero horizontal jump.
@@ -497,7 +501,7 @@ For each match, list file:line, what JS can be removed, fallback risk, and how t
     origin: 'curated',
     summary: 'Audits iOS, macOS, and Apple-inspired web UI against Liquid Glass layering, 44pt targets, Dynamic Type, and Reduce Transparency.',
     whenToUse: 'Reviewing SwiftUI/UIKit screens, responsive PWAs, or macOS desktop tools.',
-    prompt: `Audit this UI against Apple Human Interface Guidelines (skills/ui-design-foundations/SKILL.md):
+    prompt: `Audit this UI against Apple Human Interface Guidelines:
 1. Verify translucent Liquid Glass sits strictly on floating navigation/control chrome (tab bars, toolbars, sidebars, search islands) — NEVER on content cards or list rows.
 2. Confirm solid surface fallbacks exist for prefers-reduced-transparency: reduce.
 3. Check touch targets are >= 44×44pt (with hit slop where visual icons are smaller).
@@ -594,7 +598,7 @@ Wait for my answers, summarize the plan in 10 lines, and only then start coding.
     origin: 'curated',
     summary: 'Audits web forms, hit areas, links, URL state, and Emil Kowalski motion laws before shipping.',
     whenToUse: 'Pre-launch code review for any React, Next.js, or Vite web interface.',
-    prompt: `Audit this frontend code against Vercel Web Interface Guidelines and Emil Kowalski's 7 laws (skills/ui-design-foundations/SKILL.md):
+    prompt: `Audit this frontend code against Vercel Web Interface Guidelines and Emil Kowalski's 7 motion laws:
 1. Hit areas >= 24px desktop / >= 44px touch; zero dead zone between checkbox and label.
 2. Forms: never block onPaste; mobile inputs >= 16px (prevents iOS auto-zoom); Enter submits single-line, Cmd/Ctrl+Enter submits textarea; spellCheck={false} on emails/codes/usernames; focus first invalid field on failed submit; warn on unsaved changes.
 3. State & Links: native <a>/<Link> (no <div onClick>); URL query params hold shareable filter/tab state; loading buttons preserve exact width.

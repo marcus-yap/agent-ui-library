@@ -1,26 +1,36 @@
 # Agent UI Library
 
-> Cross-platform UI craft, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), mobile/desktop patterns, AI coding agent prompts, ecosystem directory, and anti-slop reference.
+> Cross-platform UI craft, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), mobile/desktop patterns, self-contained AI coding agent prompts, curated exemplar websites, ecosystem directory, and anti-slop reference.
 
 - Live Showcase (Vercel): https://agent-ui-library-three.vercel.app/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - License: MIT
-- Totals: 180 patterns | 10 foundation chapters | 36 prompts | 44 ecosystem resources
+- Totals: 180 patterns | 10 foundation chapters | 36 prompts | 28 websites | 44 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
-1. Start with this compact index (`https://agent-ui-library-three.vercel.app/llms.txt`) to discover the right skill or spec.
-2. Load only the targeted skill file (`SKILL.md`) for the task at hand to stay token-efficient.
-3. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, or `/ecosystem.json` for structured machine-readable records.
-4. Fetch `/llms-full.txt` when you need complete prompts, timing specs, accessibility rules, and CSS snippets in a single file.
+1. Start with this compact index (`https://agent-ui-library-three.vercel.app/llms.txt`) or send `Accept: text/markdown` to `https://agent-ui-library-three.vercel.app/`.
+2. Use `https://agent-ui-library-three.vercel.app/api/search?q=<topic>&format=md` to fetch only the patterns, HIG rules, prompts, or reference sites needed.
+3. Use `https://agent-ui-library-three.vercel.app/api/pack?ids=<id1,id2>` to bundle selected IDs into one self-contained Markdown brief.
+4. Use `https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json` for starter tokens.
+5. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.
+
+## Live Vercel API Endpoints
+
+- [Search API](https://agent-ui-library-three.vercel.app/api/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (`q`, `type`, `platform`, `format=json|md`, `limit`).
+- [Prompt Pack API](https://agent-ui-library-three.vercel.app/api/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.
+- [Starter Token API](https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (`css`, `tailwind`, `json`, `download=1`).
+- [Website Preview API](https://agent-ui-library-three.vercel.app/api/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.
+- [OpenGraph Image](https://agent-ui-library-three.vercel.app/api/og): Dynamic 1200×630 showcase social card.
 
 ## Machine-Readable Endpoints
 
 - [LLMs Index](https://agent-ui-library-three.vercel.app/llms.txt): Compact Markdown index following llmstxt.org.
-- [Full LLM Reference](https://agent-ui-library-three.vercel.app/llms-full.txt): Single-file verbose reference with full rules, prompts, and CSS snippets.
+- [Full LLM Reference](https://agent-ui-library-three.vercel.app/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
 - [Pattern Catalog JSON](https://agent-ui-library-three.vercel.app/catalog.json): 180 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
 - [Foundations & HIG JSON](https://agent-ui-library-three.vercel.app/foundations.json): 10 design system and accessibility foundation chapters.
-- [Prompt Library JSON](https://agent-ui-library-three.vercel.app/prompts.json): 36 copy-ready AI coding agent prompts.
+- [Prompt Library JSON](https://agent-ui-library-three.vercel.app/prompts.json): 36 self-contained copy-ready AI coding agent prompts.
+- [Curated Websites JSON](https://agent-ui-library-three.vercel.app/websites.json): 28 exemplar production websites with style prompts and notable pattern IDs.
 - [Ecosystem Directory JSON](https://agent-ui-library-three.vercel.app/ecosystem.json): 44 curated UI libraries, agent skills, motion guides, and HIG references.
 - [Agent Routing Guide](https://agent-ui-library-three.vercel.app/AGENTS.md): Quick task routing table and repo defaults.
 - [Claude Guide](https://agent-ui-library-three.vercel.app/CLAUDE.md): Skill pack index for Claude Code and compatible agents.
@@ -291,3 +301,34 @@
 - **Accepting "should work now" without visual proof** (`prompt-antipattern-no-verify-done`): Skipping real-browser verification lets invisible canvas bugs, Enter focus races, and mobile clipping slip straight to prod.
 - **7 CLAUDE.md & system prompt anti-patterns** (`prompt-antipattern-claude-md-bloat`): ALL-CAPS boosters, redundant reviewer chains, forced sub-agents, rigid negative bans, and tight token caps inflate cost and trigger refusals.
 - **Blanket double-check rules & easy-eval blindness** (`prompt-antipattern-easy-eval-and-rule-bloat`): Adding blanket "always double-check" rules raises token cost ~23% with zero gain on easy evals, while failing to test conflicting edge cases.
+
+## Curated Exemplar Websites (28)
+
+- **Apple Human Interface Guidelines** (`apple-hig`, developer.apple.com): The canonical reference for native hierarchy, materials, optical typography, and cross-device ergonomics.
+- **Apple** (`apple-dot-com`, apple.com): Flagship product storytelling driven by generous negative space, crisp photography, and single-line headlines.
+- **Things 3** (`things-3`, culturedcode.com): Masterclass in calm productivity UI with tactile checkboxes, soft depth, and zero visual shouting.
+- **Craft** (`craft-do`, craft.do): Document editing elevated with tactile card sheets, warm surface layering, and graceful transitions.
+- **Family** (`family-co`, family.co): Consumer mobile craft showcasing joyful spring physics, fluid tray navigation, and crisp number transitions.
+- **Linear** (`linear`, linear.app): The benchmark for keyboard-first dark SaaS craft, disciplined luminance ladders, and razor-sharp micro-density.
+- **Stripe** (`stripe`, stripe.com): Complex financial infrastructure turned crystal-clear through realistic interactive UI demos and balanced grids.
+- **Vercel** (`vercel`, vercel.com): Stark monochrome clarity, subtle architectural hairline grids, and fast accessible web-interface ergonomics.
+- **Raycast** (`raycast`, raycast.com): Fast macOS-inspired dark aesthetic anchored around command-palette ergonomics and tactile keycap affordances.
+- **Resend** (`resend`, resend.com): Minimalist dark developer marketing that mixes restrained serif display accents with surgical code clarity.
+- **Clerk** (`clerk`, clerk.com): Polished authentication components demonstrating crisp micro-states, OTP flows, and reassuring error motion.
+- **Rauno Freiberg** (`rauno-freiberg`, rauno.me): Iconic interaction-design archive exploring physical metaphors, soundless haptics, and dock/lens details.
+- **Emil Kowalski** (`emil-kowalski`, emilkowal.ski): Precision web-animation writing paired with live interactive demos for drawers, toasts, and spring tuning.
+- **Jakub Krehel** (`jakub-krehel`, jakub.kr): Refined design-engineering studies showcasing icon morphs, blur crossfades, and optical micro-details.
+- **Paco Coursey** (`paco-coursey`, paco.me): Ultra-minimal typographic index demonstrating speed, quiet confidence, and keyboard-centric elegance.
+- **Animations on the Web** (`animations-dev`, animations.dev): Interactive curriculum pairing visual easing explanations directly beside live manipulable curves.
+- **Stripe Press** (`stripe-press`, press.stripe.com): Bookish digital editorial design combining classical serif elegance, warm paper neutrals, and restrained pacing.
+- **Panic** (`panic`, panic.com): Playful independent software craft balancing unmistakable personality with crisp usable structure.
+- **Teenage Engineering** (`teenage-engineering`, teenage.engineering): Industrial Braun-inspired digital catalog with strict grid geometry, monochrome restraint, and tiny signal accents.
+- **U.S. Graphics Company** (`us-graphics`, usgraphics.com): High-craft typographic foundry celebrating honest grid rules, technical clarity, and bold specimen layout.
+- **Arc** (`arc-net`, arc.net): Expressive consumer browser identity pairing playful tactile motion with fresh sidebar spatial ergonomics.
+- **Amie** (`amie-so`, amie.so): Joyful calendar-and-email craft combining playful color coding, crisp dragging, and zero-lag optimism.
+- **Notion Calendar** (`notion-calendar`, notion.so): Dense temporal grid rendered razor-sharp with clean light/dark parity and instant keyboard velocity.
+- **Flighty** (`flighty`, flighty.com): Real-time travel telemetry elevated to native iOS excellence with Dynamic Island clarity and scannable hierarchy.
+- **Base UI** (`base-ui`, base-ui.com): Unstyled accessible React primitives presented with calm editorial clarity and sharp interactive demos.
+- **Radix UI** (`radix-ui`, radix-ui.com): Perceptual color ramps and accessible web primitives setting the bar for design-system clarity.
+- **Tailwind CSS** (`tailwind-css`, tailwindcss.com): High-clarity technical docs combining tight visual utility previews with clean responsive code architecture.
+- **Figma** (`figma`, figma.com): Collaborative design-tool precision famous for tactile scrubbers, marquee selection, and direct manipulation.

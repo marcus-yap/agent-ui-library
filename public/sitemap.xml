@@ -3,6 +3,7 @@
   <url><loc>https://agent-ui-library-three.vercel.app/</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/?tab=foundations</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/?tab=prompts</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/?tab=websites</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/?tab=ecosystem</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/?tab=playbook</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/llms.txt</loc><lastmod>2026-12-31</lastmod></url>
@@ -10,6 +11,7 @@
   <url><loc>https://agent-ui-library-three.vercel.app/catalog.json</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/foundations.json</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/prompts.json</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/websites.json</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/ecosystem.json</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/AGENTS.md</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/CLAUDE.md</loc><lastmod>2026-12-31</lastmod></url>
