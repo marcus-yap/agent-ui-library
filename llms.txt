@@ -5,7 +5,7 @@
 - Live Showcase (Vercel): https://agent-ui-library-three.vercel.app/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - License: MIT
-- Totals: 181 patterns | 10 foundation chapters | 36 prompts | 28 websites | 44 ecosystem resources
+- Totals: 181 patterns | 14 UI sounds | 10 style kits | 6 blueprints | 10 guidelines | 38 prompts | 28 websites | 44 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
@@ -35,8 +35,10 @@
 - [Full LLM Reference](https://agent-ui-library-three.vercel.app/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
 - [Pattern Catalog JSON](https://agent-ui-library-three.vercel.app/catalog.json): 181 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
 - [Foundations & HIG JSON](https://agent-ui-library-three.vercel.app/foundations.json): 10 design system and accessibility foundation chapters.
-- [Prompt Library JSON](https://agent-ui-library-three.vercel.app/prompts.json): 36 self-contained copy-ready AI coding agent prompts.
+- [Prompt Library JSON](https://agent-ui-library-three.vercel.app/prompts.json): 38 self-contained copy-ready AI coding agent prompts.
 - [Curated Websites JSON](https://agent-ui-library-three.vercel.app/websites.json): 28 exemplar production websites with style prompts and notable pattern IDs.
+- [UI Sounds JSON](https://agent-ui-library-three.vercel.app/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
+- [Styles & Blueprints JSON](https://agent-ui-library-three.vercel.app/styles.json): 10 brand aesthetic kits and 6 responsive page layout blueprints.
 - [Ecosystem Directory JSON](https://agent-ui-library-three.vercel.app/ecosystem.json): 44 curated UI libraries, agent skills, motion guides, and HIG references.
 - [Agent Routing Guide](https://agent-ui-library-three.vercel.app/AGENTS.md): Quick task routing table and repo defaults.
 - [Claude Guide](https://agent-ui-library-three.vercel.app/CLAUDE.md): Skill pack index for Claude Code and compatible agents.
@@ -270,7 +272,7 @@
 - **Claude slop (cream + terracotta + fake chart)** (`slop-claude-terracotta-template`, web/desktop, css): Replacing purple AI slop often lands in recognizable cream-and-terracotta templates with one italic serif word and fake +12.4% charts.
 - **Autonomous pulsing & bouncing UI** (`slop-autonomous-bouncing-ui`, web/mobile/desktop, css): Badges pulsing, CTAs bobbing, and ambient blobs drifting on their own distract readers; reserve motion strictly for user interaction.
 
-## Prompt Library (36)
+## Prompt Library (38)
 
 - **ASD-STE100 Simplified Technical English** (`asd-ste100-plain-technical-english`): Eliminates vague AI marketing fluff and enforces short, direct, active-voice instructions.
 - **UI microcopy & label clarity pass** (`ui-microcopy-clarity-pass`): Rewrites every button, tooltip, empty state, and error message to say exactly what happens next.
@@ -308,6 +310,8 @@
 - **Accepting "should work now" without visual proof** (`prompt-antipattern-no-verify-done`): Skipping real-browser verification lets invisible canvas bugs, Enter focus races, and mobile clipping slip straight to prod.
 - **7 CLAUDE.md & system prompt anti-patterns** (`prompt-antipattern-claude-md-bloat`): ALL-CAPS boosters, redundant reviewer chains, forced sub-agents, rigid negative bans, and tight token caps inflate cost and trigger refusals.
 - **Blanket double-check rules & easy-eval blindness** (`prompt-antipattern-easy-eval-and-rule-bloat`): Adding blanket "always double-check" rules raises token cost ~23% with zero gain on easy evals, while failing to test conflicting edge cases.
+- **Self-contained frontend craft system prompt** (`self-contained-frontend-craft-system-prompt`): Drop-in zero-dependency instruction block covering optical typography, dark elevation, 4px spacing, compositor motion, and anti-slop copy.
+- **Live API lookup prompt (web-capable agents)** (`live-api-lookup-agent-prompt`): Lets web-capable coding agents fetch focused patterns, sound recipes, style kits, or starter CSS tokens straight from the live API.
 
 ## Curated Exemplar Websites (28)
 
@@ -339,3 +343,33 @@
 - **Radix UI** (`radix-ui`, radix-ui.com): Perceptual color ramps and accessible web primitives setting the bar for design-system clarity.
 - **Tailwind CSS** (`tailwind-css`, tailwindcss.com): High-clarity technical docs combining tight visual utility previews with clean responsive code architecture.
 - **Figma** (`figma`, figma.com): Collaborative design-tool precision famous for tactile scrubbers, marquee selection, and direct manipulation.
+
+## UI Sound Engineering (14)
+
+- **Micro-click (keyboard / tap tick)** (`micro-click`, 1.5ms attack · 18ms decay): Ultra-short bandpass noise transient inspired by native iOS key taps and precision trackpad clicks.
+- **Soft toggle pop (ON vs OFF)** (`soft-toggle-pop`, 3ms attack · 55ms pitch sweep): Directional pitch bend that rises subtly for ON and drops gently for OFF so state is audible with eyes closed.
+- **Wheel / dial detent tick** (`detent-dial-tick`, 1ms attack · 16ms decay): Crisp low-energy triangle tick designed to repeat across scroll wheels, sliders, and scrubber steps.
+- **Mechanical key thock** (`mechanical-key-thock`, 2ms attack · 42ms body + 14ms top): Layered low-end body resonance plus muted bandpass transient recreating a damped tactile key switch.
+- **Task checkbox snap** (`checkbox-snap`, 2ms attack · 48ms decay): Cheerful compact upward micro-chirp that makes completing a list item feel quietly rewarding.
+- **Confirmation fifth chime** (`confirm-chime`, 2 notes · 75ms stagger · 280ms tail): Warm ascending perfect fifth (C5 → G5) signaling trustworthy completion for high-stakes actions.
+- **Damped error double-thud** (`soft-error-thud`, 2 pulses · 90ms gap · 85ms decay): Calm low-pass filtered double pulse that communicates failure politely instead of shaming the user with a harsh buzzer.
+- **Glass notification ping** (`glass-notification-ping`, 4ms attack · 420ms bell decay): Pure sine fundamental kissed with a quiet 2.76× bell overtone for serene ambient arrival cues.
+- **Upload complete triad bloom** (`upload-complete-bloom`, 3 notes · 55ms stagger · 360ms tail): Soft staggered F-major triad with rounded 15ms attacks signaling multi-step background completion.
+- **Pull-to-refresh release pop** (`pull-refresh-pop`, 4ms attack · 85ms decay): Buoyant bubble-like upward pop firing the exact instant a pull gesture crosses its refresh threshold.
+- **Swipe-to-archive soft whoosh** (`swipe-archive-whoosh`, 25ms attack · 170ms sweep): Airy descending filtered noise sweep mimicking a card sliding smoothly off-screen.
+- **Hold-to-confirm tension + snap** (`hold-confirm-tension`, 280ms rise + 110ms commit snap): Gradual ascending hum building anticipation while holding, capped by a crisp high commit snap.
+- **Harsh sawtooth error buzzer** (`slop-harsh-buzzer`, Avoid: 260ms sawtooth · Use: 85ms lowpass): Slop: piercing flat sawtooth buzzer that startles everyone nearby. Crafted: soft low-pass double thud.
+- **Hover-spam UI beeps** (`slop-hover-spam-audio`, Avoid: repetitive 1400 Hz square bursts): Slop: firing high-pitched beeps across every mouse hover. Crafted: silence on hover, quiet jittered click on commit.
+
+## Brand Style Kits (10)
+
+- **Apple HIG Clean** (`apple-hig-clean`, Calm · Optical · Native): Pure system sans typography, white/cool-gray surfaces, translucent floating chrome, and one disciplined blue accent.
+- **Linear Obsidian** (`linear-obsidian`, Sharp · Keyboard-First · Dark): Disciplined dark luminance ladder framed by translucent white hairlines and quiet cool-indigo focus states.
+- **Swiss / Braun Utilitarian** (`swiss-braun`, Matte · Exact · Signal Accent): Industrial matte gray framing stark flat white cards, exact 4px alignment, and one unmistakable safety-orange signal.
+- **Stripe Editorial Press** (`stripe-editorial`, Warm Paper · Literary · Crisp): Bookish pale parchment surfaces, heritage navy ink, classical serif display titles, and unhurried whitespace.
+- **Japandi Warm Stone** (`japandi-warm`, Serene · Natural · Spacious): Soft stone off-whites, muted earthy moss accent, generous margins, and quiet low-contrast calm.
+- **Archival Manual** (`industrial-signal`, Technical · Crisp · Vermilion): High-contrast stone drafting sheet with crisp ledger dividers, tabular columns, and one vermilion stamp accent.
+- **Architectural Monochrome** (`architectural-mono`, Stark · Crisp · Zero-Noise): Pure black-and-white contrast hierarchy where color appears only to encode semantic status or focus.
+- **Expressive Cobalt** (`expressive-consumer`, Friendly · Tactile · Bright): Airy cream-white canvas anchored by one confident cobalt accent and joyful rounded pill ergonomics.
+- **Telemetry Night** (`high-density-terminal`, Glanceable · Crisp · Cabin-Dark): High-contrast dark telemetry surfaces with oversized tabular readouts and semantic emerald live indicators.
+- **Fintech Slate** (`calm-document-paper`, Trustworthy · Crisp · Structured): Cool slate-white trust palette paired with deep navy ink, crisp indigo actions, and hairline proof cards.

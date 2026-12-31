@@ -49,6 +49,7 @@ const categories = catMod.CATEGORIES;
 const promptCategories = catMod.PROMPT_CATEGORIES;
 const ecosystemCategories = catMod.ECOSYSTEM_CATEGORIES;
 const websiteCategories = catMod.WEBSITE_CATEGORIES ?? [];
+const soundCategories = catMod.SOUND_CATEGORIES ?? [];
 
 const itemFiles = [
   'microInteractions.ts',
@@ -90,6 +91,17 @@ const ecosystem = ecoMod.ECOSYSTEM_RESOURCES;
 
 const webMod = await importStripped('src/data/websites.ts', [[/:\s*WebsiteEntry\[\]/g, '']]);
 const websites = webMod.WEBSITES_LIBRARY;
+
+const soundMod = await importStripped('src/data/sounds.ts', [[/:\s*SoundEntry\[\]/g, '']]);
+const sounds = soundMod.SOUND_LIBRARY;
+const soundPrinciples = soundMod.SOUND_PRINCIPLES ?? [];
+
+const styleMod = await importStripped('src/data/styles.ts', [
+  [/:\s*StyleKit\[\]/g, ''],
+  [/:\s*LayoutBlueprint\[\]/g, ''],
+]);
+const styleKits = styleMod.STYLE_KITS;
+const layoutBlueprints = styleMod.LAYOUT_BLUEPRINTS;
 
 const SKILLS = [
   {
@@ -201,11 +213,47 @@ writeBoth(
   JSON.stringify(
     {
       name: 'agent-ui-library-websites',
-      version: '4.0.0',
+      version: '4.1.0',
       homepage: SITE_URL,
       totalWebsites: websites.length,
       categories: websiteCategories,
       websites,
+    },
+    null,
+    2,
+  ) + '\n',
+);
+
+// 4c. sounds.json
+writeBoth(
+  'sounds.json',
+  JSON.stringify(
+    {
+      name: 'agent-ui-library-sounds',
+      version: '4.1.0',
+      homepage: SITE_URL,
+      totalSounds: sounds.length,
+      categories: soundCategories,
+      principles: soundPrinciples,
+      sounds,
+    },
+    null,
+    2,
+  ) + '\n',
+);
+
+// 4d. styles.json
+writeBoth(
+  'styles.json',
+  JSON.stringify(
+    {
+      name: 'agent-ui-library-styles',
+      version: '4.1.0',
+      homepage: SITE_URL,
+      totalStyleKits: styleKits.length,
+      totalBlueprints: layoutBlueprints.length,
+      styleKits,
+      layoutBlueprints,
     },
     null,
     2,
@@ -221,7 +269,7 @@ const llmsLines = [
   `- Live Showcase (Vercel): ${SITE_URL}/`,
   `- Repository: ${REPO_URL}`,
   `- License: MIT`,
-  `- Totals: ${items.length} patterns | ${foundations.length} foundation chapters | ${prompts.length} prompts | ${websites.length} websites | ${ecosystem.length} ecosystem resources`,
+  `- Totals: ${items.length} patterns | ${sounds.length} UI sounds | ${styleKits.length} style kits | ${layoutBlueprints.length} blueprints | ${foundations.length} guidelines | ${prompts.length} prompts | ${websites.length} websites | ${ecosystem.length} ecosystem resources`,
   '',
   '## How Coding Agents Should Use This Site',
   '',
@@ -253,6 +301,8 @@ const llmsLines = [
   `- [Foundations & HIG JSON](${SITE_URL}/foundations.json): ${foundations.length} design system and accessibility foundation chapters.`,
   `- [Prompt Library JSON](${SITE_URL}/prompts.json): ${prompts.length} self-contained copy-ready AI coding agent prompts.`,
   `- [Curated Websites JSON](${SITE_URL}/websites.json): ${websites.length} exemplar production websites with style prompts and notable pattern IDs.`,
+  `- [UI Sounds JSON](${SITE_URL}/sounds.json): ${sounds.length} procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.`,
+  `- [Styles & Blueprints JSON](${SITE_URL}/styles.json): ${styleKits.length} brand aesthetic kits and ${layoutBlueprints.length} responsive page layout blueprints.`,
   `- [Ecosystem Directory JSON](${SITE_URL}/ecosystem.json): ${ecosystem.length} curated UI libraries, agent skills, motion guides, and HIG references.`,
   `- [Agent Routing Guide](${SITE_URL}/AGENTS.md): Quick task routing table and repo defaults.`,
   `- [Claude Guide](${SITE_URL}/CLAUDE.md): Skill pack index for Claude Code and compatible agents.`,
@@ -289,6 +339,18 @@ llmsLines.push(`## Curated Exemplar Websites (${websites.length})`);
 llmsLines.push('');
 for (const w of websites) {
   llmsLines.push(`- **${w.name}** (\`${w.id}\`, ${w.domain}): ${w.summary}`);
+}
+llmsLines.push('');
+llmsLines.push(`## UI Sound Engineering (${sounds.length})`);
+llmsLines.push('');
+for (const s of sounds) {
+  llmsLines.push(`- **${s.title}** (\`${s.id}\`, ${s.timingSpec}): ${s.summary}`);
+}
+llmsLines.push('');
+llmsLines.push(`## Brand Style Kits (${styleKits.length})`);
+llmsLines.push('');
+for (const st of styleKits) {
+  llmsLines.push(`- **${st.name}** (\`${st.id}\`, ${st.vibe}): ${st.summary}`);
 }
 llmsLines.push('');
 writeBoth('llms.txt', llmsLines.join('\n'));
@@ -362,6 +424,25 @@ for (const w of websites) {
   fullLines.push('```', '');
 }
 
+fullLines.push('## UI Sound Engineering (Procedural Web Audio)', '');
+for (const s of sounds) {
+  fullLines.push(`### ${s.title} (\`${s.id}\`)`);
+  fullLines.push(`- Spec: ${s.timingSpec} | ${s.frequencySpec} | Haptics: ${s.hapticPairing}`);
+  fullLines.push(`- Summary: ${s.summary}`);
+  fullLines.push('```text');
+  fullLines.push(s.prompt);
+  fullLines.push('```', '');
+}
+
+fullLines.push('## Brand Style Kits & Layout Blueprints', '');
+for (const st of styleKits) {
+  fullLines.push(`### ${st.name} (\`${st.id}\` · ${st.vibe})`);
+  fullLines.push(`- Fonts: ${st.fontPair} | Radii: ${st.radiusSpec} | Motion: ${st.motionSpec}`);
+  fullLines.push('```text');
+  fullLines.push(st.designMdPrompt);
+  fullLines.push('```', '');
+}
+
 fullLines.push('## Ecosystem & Inspiration Directory', '');
 for (const r of ecosystem) {
   fullLines.push(`- **${r.name}** (${r.category}, ${r.platforms.join('/')}, ${r.pricing}): ${r.summary} Best for: ${r.bestFor} Agent usage: ${r.agentUsage} Ref: ${r.url}`);
@@ -393,6 +474,9 @@ fs.writeFileSync(
       license: 'MIT',
       totals: {
         patterns: items.length,
+        sounds: sounds.length,
+        styleKits: styleKits.length,
+        blueprints: layoutBlueprints.length,
         foundations: foundations.length,
         prompts: prompts.length,
         websites: websites.length,
@@ -403,6 +487,8 @@ fs.writeFileSync(
         llmsTxt: `${SITE_URL}/llms.txt`,
         llmsFullTxt: `${SITE_URL}/llms-full.txt`,
         catalogJson: `${SITE_URL}/catalog.json`,
+        soundsJson: `${SITE_URL}/sounds.json`,
+        stylesJson: `${SITE_URL}/styles.json`,
         foundationsJson: `${SITE_URL}/foundations.json`,
         promptsJson: `${SITE_URL}/prompts.json`,
         websitesJson: `${SITE_URL}/websites.json`,
@@ -852,14 +938,16 @@ const sitemapUrls = [
   `${SITE_URL}/about`,
   `${SITE_URL}/contact`,
   `${SITE_URL}/privacy`,
-  `${SITE_URL}/?tab=foundations`,
+  `${SITE_URL}/?tab=sound`,
+  `${SITE_URL}/?tab=styles`,
+  `${SITE_URL}/?tab=guidelines`,
   `${SITE_URL}/?tab=prompts`,
-  `${SITE_URL}/?tab=websites`,
-  `${SITE_URL}/?tab=ecosystem`,
-  `${SITE_URL}/?tab=playbook`,
+  `${SITE_URL}/?tab=explore`,
   `${SITE_URL}/llms.txt`,
   `${SITE_URL}/llms-full.txt`,
   `${SITE_URL}/catalog.json`,
+  `${SITE_URL}/sounds.json`,
+  `${SITE_URL}/styles.json`,
   `${SITE_URL}/foundations.json`,
   `${SITE_URL}/prompts.json`,
   `${SITE_URL}/websites.json`,

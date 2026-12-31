@@ -23,6 +23,8 @@ try {
   const mod = await import(`file://${tmpFile.replace(/\\/g, '/')}`);
   const catalog = JSON.parse(fs.readFileSync(path.join(publicDir, 'catalog.json'), 'utf8')).items;
   const foundations = JSON.parse(fs.readFileSync(path.join(publicDir, 'foundations.json'), 'utf8')).chapters;
+  const sounds = JSON.parse(fs.readFileSync(path.join(publicDir, 'sounds.json'), 'utf8')).sounds;
+  const styleKits = JSON.parse(fs.readFileSync(path.join(publicDir, 'styles.json'), 'utf8')).styleKits;
 
   const errors = [];
   const check = (name, fn) => {
@@ -96,6 +98,26 @@ try {
   check('Deep-field "scrollbar-gutter" matches scroll-lock-no-shift', () => {
     const hits = mod.rankPatterns(catalog, 'scrollbar-gutter');
     assert.ok(hits.some((h) => h.item.id === 'scroll-lock-no-shift'));
+  });
+
+  check('Sound search "click sound" returns micro-click', () => {
+    const hits = mod.rankSounds(sounds, 'click sound');
+    assert.ok(hits.length > 0 && hits[0].item.id === 'micro-click', `Got: ${hits.slice(0, 4).map((h) => h.item.id).join(', ')}`);
+  });
+
+  check('Sound search "chime" returns confirm-chime', () => {
+    const hits = mod.rankSounds(sounds, 'chime');
+    assert.ok(hits.some((h) => h.item.id === 'confirm-chime'));
+  });
+
+  check('Style kit search "japandi" returns japandi-warm', () => {
+    const hits = mod.rankStyleKits(styleKits, 'japandi');
+    assert.ok(hits.length > 0 && hits[0].item.id === 'japandi-warm');
+  });
+
+  check('Style kit search "braun" returns swiss-braun', () => {
+    const hits = mod.rankStyleKits(styleKits, 'braun');
+    assert.ok(hits.length > 0 && hits[0].item.id === 'swiss-braun');
   });
 
   if (errors.length > 0) {

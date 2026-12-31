@@ -5,6 +5,8 @@ import type {
   EcosystemResource,
   FoundationChapter,
   PromptEntry,
+  SoundEntry,
+  StyleKit,
   WebsiteEntry,
 } from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
@@ -14,13 +16,17 @@ import {
   rankFoundations,
   rankPatterns,
   rankPrompts,
+  rankSounds,
+  rankStyleKits,
   rankWebsites,
 } from '../utils/smartSearch';
 
-type ResultKind = 'all' | 'pattern' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
+type ResultKind = 'all' | 'pattern' | 'sound' | 'style' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
 
 type UnifiedResult =
   | { kind: 'pattern'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: CatalogItem }
+  | { kind: 'sound'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: SoundEntry }
+  | { kind: 'style'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: StyleKit }
   | { kind: 'foundation'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: FoundationChapter }
   | { kind: 'prompt'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: PromptEntry }
   | { kind: 'website'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: WebsiteEntry }
@@ -29,12 +35,16 @@ type UnifiedResult =
 interface CommandMenuModalProps {
   open: boolean;
   items: CatalogItem[];
+  sounds: SoundEntry[];
+  styleKits: StyleKit[];
   foundations: FoundationChapter[];
   prompts: PromptEntry[];
   websites: WebsiteEntry[];
   ecosystem: EcosystemResource[];
   onClose: () => void;
   onSelectPattern: (item: CatalogItem) => void;
+  onSelectSound: () => void;
+  onSelectStyle: () => void;
   onSelectFoundation: (item: FoundationChapter) => void;
   onSelectPrompt: (item: PromptEntry) => void;
   onSelectWebsite: () => void;
@@ -53,21 +63,27 @@ function formatHint(matchedIn: string | null, matchedVia: 'exact' | 'synonym' | 
 const KIND_TABS: { id: ResultKind; label: string }[] = [
   { id: 'all', label: 'All' },
   { id: 'pattern', label: 'Patterns' },
-  { id: 'foundation', label: 'HIG' },
+  { id: 'sound', label: 'Sound' },
+  { id: 'style', label: 'Styles' },
+  { id: 'foundation', label: 'Guides' },
   { id: 'prompt', label: 'Prompts' },
   { id: 'website', label: 'Websites' },
-  { id: 'ecosystem', label: 'Ecosystem' },
+  { id: 'ecosystem', label: 'Tools' },
 ];
 
 export function CommandMenuModal({
   open,
   items,
+  sounds,
+  styleKits,
   foundations,
   prompts,
   websites,
   ecosystem,
   onClose,
   onSelectPattern,
+  onSelectSound,
+  onSelectStyle,
   onSelectFoundation,
   onSelectPrompt,
   onSelectWebsite,
@@ -91,11 +107,31 @@ export function CommandMenuModal({
       item: m.item,
     }));
 
+    const soundMatches = rankSounds(sounds, q).map<UnifiedResult>((m) => ({
+      kind: 'sound',
+      id: `sn-${m.item.id}`,
+      title: m.item.title,
+      subtitle: `Sound · ${m.item.timingSpec} — ${m.item.summary}`,
+      score: m.score,
+      hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
+      item: m.item,
+    }));
+
+    const styleMatches = rankStyleKits(styleKits, q).map<UnifiedResult>((m) => ({
+      kind: 'style',
+      id: `st-${m.item.id}`,
+      title: m.item.name,
+      subtitle: `Style Kit · ${m.item.vibe} — ${m.item.summary}`,
+      score: m.score,
+      hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
+      item: m.item,
+    }));
+
     const foundationMatches = rankFoundations(foundations, q).map<UnifiedResult>((m) => ({
       kind: 'foundation',
       id: `f-${m.item.id}`,
       title: m.item.title,
-      subtitle: `Foundation · ${m.item.summary}`,
+      subtitle: `Guideline · ${m.item.summary}`,
       score: m.score,
       hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
       item: m.item,
@@ -125,7 +161,7 @@ export function CommandMenuModal({
       kind: 'ecosystem',
       id: `e-${m.item.id}`,
       title: m.item.name,
-      subtitle: `Ecosystem · ${m.item.summary}`,
+      subtitle: `Tool · ${m.item.summary}`,
       score: m.score,
       hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
       item: m.item,
@@ -133,6 +169,8 @@ export function CommandMenuModal({
 
     return {
       pattern: patternMatches,
+      sound: soundMatches,
+      style: styleMatches,
       foundation: foundationMatches,
       prompt: promptMatches,
       website: websiteMatches,
@@ -140,18 +178,22 @@ export function CommandMenuModal({
       counts: {
         all:
           patternMatches.length +
+          soundMatches.length +
+          styleMatches.length +
           foundationMatches.length +
           promptMatches.length +
           websiteMatches.length +
           ecoMatches.length,
         pattern: patternMatches.length,
+        sound: soundMatches.length,
+        style: styleMatches.length,
         foundation: foundationMatches.length,
         prompt: promptMatches.length,
         website: websiteMatches.length,
         ecosystem: ecoMatches.length,
       } as Record<ResultKind, number>,
     };
-  }, [items, foundations, prompts, websites, ecosystem, query]);
+  }, [items, sounds, styleKits, foundations, prompts, websites, ecosystem, query]);
 
   const results = useMemo<UnifiedResult[]>(() => {
     const q = query.trim();
@@ -160,13 +202,16 @@ export function CommandMenuModal({
     }
     if (!q) {
       return [
+        ...ranked.pattern.slice(0, 4),
+        ...ranked.sound.slice(0, 2),
+        ...ranked.style.slice(0, 2),
         ...ranked.foundation.slice(0, 2),
-        ...ranked.pattern.slice(0, 5),
         ...ranked.prompt.slice(0, 2),
-        ...ranked.website.slice(0, 2),
       ];
     }
     return [
+      ...ranked.sound,
+      ...ranked.style,
       ...ranked.foundation,
       ...ranked.pattern,
       ...ranked.website,
@@ -203,6 +248,8 @@ export function CommandMenuModal({
   const choose = (r: UnifiedResult) => {
     prevFocusRef.current = null;
     if (r.kind === 'pattern') onSelectPattern(r.item);
+    else if (r.kind === 'sound') onSelectSound();
+    else if (r.kind === 'style') onSelectStyle();
     else if (r.kind === 'foundation') onSelectFoundation(r.item);
     else if (r.kind === 'prompt') onSelectPrompt(r.item);
     else if (r.kind === 'website') onSelectWebsite();
@@ -220,7 +267,7 @@ export function CommandMenuModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl rounded-2xl elevated-surface overflow-hidden modal-enter"
+        className="w-full max-w-2xl rounded-2xl elevated-surface overflow-hidden modal-enter"
       >
         <div className="flex items-center gap-3 px-4 h-12 border-b border-[var(--ring)]">
           <Search className="w-4 h-4 text-[var(--ink-subtle)] shrink-0" />
@@ -248,7 +295,7 @@ export function CommandMenuModal({
                 choose(results[clamped]);
               }
             }}
-            placeholder="Try “dark glass”, “spinner”, “a11y focus”, or a typo…"
+            placeholder="Try “click sound”, “brand kit”, “dark glass”, or a typo…"
             spellCheck={false}
             className="w-full bg-transparent text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
@@ -363,8 +410,8 @@ export function CommandMenuModal({
 
         <div className="px-4 py-2 border-t border-[var(--ring)] flex items-center justify-between text-[11px] text-[var(--ink-subtle)]">
           <span>↑ ↓ navigate · Enter open · Esc close</span>
-          <span className="tabular-nums">
-            {items.length} patterns · {foundations.length} HIG · {prompts.length} prompts · {websites.length} sites · {ecosystem.length} tools
+          <span className="tabular-nums hidden sm:inline">
+            {items.length} patterns · {sounds.length} sounds · {styleKits.length} kits · {foundations.length} guides · {prompts.length} prompts
           </span>
         </div>
       </div>

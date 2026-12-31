@@ -831,4 +831,44 @@ Fix every real gap before writing code.`,
       strongPrompt: 'Require confirmation only before irreversible writes (refunds, deletes, payments). Test prompt changes on 10 conflicting edge-case inputs and compare actual token cost.',
     },
   },
+  {
+    id: 'self-contained-frontend-craft-system-prompt',
+    title: 'Self-contained frontend craft system prompt',
+    category: 'design-anti-slop',
+    origin: 'curated',
+    summary: 'Drop-in zero-dependency instruction block covering optical typography, dark elevation, 4px spacing, compositor motion, and anti-slop copy.',
+    whenToUse: 'System rules or opening prompt for any AI coding agent session without local skill files.',
+    prompt: `When building or reviewing frontend UI, apply these concrete standards:
+- Typography: Use crisp optical system/sans fonts with tight display tracking (-0.025em to -0.03em), 1.45-1.5 body leading, balanced headlines, and tabular-nums on numeric columns/badges.
+- Color & Surfaces: Lock one neutral ramp and one primary accent as CSS custom properties. Ensure >=4.5:1 text contrast and >=3:1 UI borders. In dark mode, step surface luminance upward (#121212 -> #1E1E1E -> #2D2D2D) with translucent white hairlines.
+- Layout & Touch: Use 4px spacing increments, concentric border radii (inner = outer - padding), >=44x44px touch targets, 16px+ mobile inputs, and safe-area insets.
+- Motion: Animate transform/opacity/clip-path only. Enter with ease-out from scale(0.95) (never 0), exit ~40% faster with ease-in, stay under 300ms, and honor prefers-reduced-motion.
+- Anti-Slop: Avoid purple/cyan neon glows, fake testimonials, eyebrow pill spam, nested card borders, 3-column icon-box clichés, and buzzword copy ("seamless", "supercharge"). Write copy in ASD-STE100 plain language.`,
+    whyItWorks:
+      'Bundles typography, color physics, touch ergonomics, motion math, and anti-slop refusals into one self-contained ~160-word prompt with zero broken paths.',
+    pitfalls: [
+      'Avoid piling conflicting aesthetic instructions on top of this baseline.',
+    ],
+    tags: ['system-prompt', 'frontend', 'craft', 'self-contained', 'anti-slop', 'tokens'],
+  },
+  {
+    id: 'live-api-lookup-agent-prompt',
+    title: 'Live API lookup prompt (web-capable agents)',
+    category: 'verification-workflow',
+    origin: 'curated',
+    summary: 'Lets web-capable coding agents fetch focused patterns, sound recipes, style kits, or starter CSS tokens straight from the live API.',
+    whenToUse: 'Web-enabled agents (Claude Code, Codex, Cursor with fetch) needing exact specs without dumping a giant file into context.',
+    prompt: `Before building or auditing UI, fetch focused design guidance from Agent UI Library:
+- Search patterns, sounds, style kits, HIG rules, prompts, or exemplar sites:
+  https://agent-ui-library-three.vercel.app/api/search?q=<topic>&format=md
+- Pull ready-to-paste CSS tokens (apple-hig | dark-ladder | motion | all):
+  https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig&format=css
+Apply the returned timing specs, accessibility rules, and anti-slop constraints directly.`,
+    whyItWorks:
+      'Targeted query retrieval keeps context windows lean while grounding every UI decision in exact timings, accessibility notes, and tested snippets.',
+    pitfalls: [
+      'Do not fetch full JSON dumps when a focused /api/search query returns the exact 2–5 specs you need.',
+    ],
+    tags: ['api', 'search', 'tokens', 'web-agent', 'retrieval', 'workflow'],
+  },
 ];

@@ -3,6 +3,7 @@ import type {
   EcosystemCategoryId,
   Platform,
   PromptCategoryId,
+  SoundCategoryId,
   UseCaseId,
   WebsiteCategoryId,
 } from '../types/catalog';
@@ -110,4 +111,11 @@ export const WEBSITE_CATEGORIES: { id: WebsiteCategoryId; label: string; descrip
   { id: 'editorial-type', label: 'Editorial & Type', description: 'Print-inspired rhythm, bold type pairing, industrial precision, and physical warmth.' },
   { id: 'consumer-mobile', label: 'Consumer & Mobile', description: 'Delightful cross-platform calendars, browsers, and utilities with fluid gestures.' },
   { id: 'design-systems', label: 'Design Systems', description: 'Accessible primitives, clear documentation anatomy, and living token references.' },
+];
+
+export const SOUND_CATEGORIES: { id: SoundCategoryId; label: string; description: string }[] = [
+  { id: 'tactile-controls', label: 'Tactile Controls', description: 'Short micro-clicks, pops, ticks, and snaps under 45ms that make switches and dials feel physical.' },
+  { id: 'state-feedback', label: 'State & Feedback', description: 'Restrained chimes, damped thuds, and gentle pings confirming success, warning, or arrival.' },
+  { id: 'gestures-navigation', label: 'Gestures & Nav', description: 'Filtered noise sweeps and tension ramps synchronized directly to touch drag and hold actions.' },
+  { id: 'sound-anti-patterns', label: 'Audio Anti-Patterns', description: 'Harsh, repetitive, or unrequested UI sounds contrasted side-by-side with crafted replacements.' },
 ];

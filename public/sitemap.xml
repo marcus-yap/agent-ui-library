@@ -4,14 +4,16 @@
   <url><loc>https://agent-ui-library-three.vercel.app/about</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/contact</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/privacy</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://agent-ui-library-three.vercel.app/?tab=foundations</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/?tab=sound</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/?tab=styles</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/?tab=guidelines</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/?tab=prompts</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://agent-ui-library-three.vercel.app/?tab=websites</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://agent-ui-library-three.vercel.app/?tab=ecosystem</loc><lastmod>2026-12-31</lastmod></url>
-  <url><loc>https://agent-ui-library-three.vercel.app/?tab=playbook</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/?tab=explore</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/llms.txt</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/llms-full.txt</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/catalog.json</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/sounds.json</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/styles.json</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/foundations.json</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/prompts.json</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/websites.json</loc><lastmod>2026-12-31</lastmod></url>

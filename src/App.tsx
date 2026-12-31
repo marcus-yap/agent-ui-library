@@ -1,5 +1,18 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, ChevronDown, Moon, Search, Sun, X } from 'lucide-react';
+import {
+  ArrowUp,
+  BookOpen,
+  ChevronDown,
+  Compass,
+  Layers,
+  Moon,
+  Palette,
+  Search,
+  Sun,
+  Terminal,
+  Volume2,
+  X,
+} from 'lucide-react';
 import { CATALOG } from './data/catalog';
 import { FOUNDATION_CHAPTERS } from './data/foundations';
 import { CATEGORIES, PLATFORMS, USE_CASES } from './data/categories';
@@ -7,15 +20,17 @@ import { USE_CASE_CURATED_IDS } from './data/patternEnrichment';
 import { PROMPT_LIBRARY } from './data/prompts';
 import { ECOSYSTEM_RESOURCES } from './data/ecosystem';
 import { WEBSITES_LIBRARY } from './data/websites';
+import { SOUND_LIBRARY } from './data/sounds';
+import { LAYOUT_BLUEPRINTS, STYLE_KITS } from './data/styles';
 import type { CatalogItem, CategoryId, Platform, UseCaseId } from './types/catalog';
 import { PatternCard } from './components/PatternCard';
 import { DetailDrawer } from './components/DetailDrawer';
 import { CommandMenuModal } from './components/CommandMenuModal';
-import { PlaybookView } from './components/PlaybookView';
+import { SoundView } from './components/SoundView';
+import { StylesView } from './components/StylesView';
 import { FoundationsView } from './components/FoundationsView';
 import { PromptLibraryView } from './components/PromptLibraryView';
-import { WebsitesView } from './components/WebsitesView';
-import { EcosystemView } from './components/EcosystemView';
+import { ExploreView, type ExploreSubTab } from './components/ExploreView';
 import { PromptPackBar } from './components/PromptPackBar';
 import { UnslopBanner } from './components/UnslopBanner';
 import { useHeroScrollSnap } from './hooks/useHeroScrollSnap';
@@ -26,11 +41,11 @@ import {
   type QuickTopicId,
 } from './utils/smartSearch';
 
-type Section = 'patterns' | 'foundations' | 'prompts' | 'websites' | 'ecosystem' | 'playbook';
+type Section = 'patterns' | 'sound' | 'styles' | 'guidelines' | 'prompts' | 'explore';
 type RenderFilter = 'all' | 'css' | 'canvas';
 type SortMode = 'default' | 'az';
 
-const VALID_SECTIONS = new Set<Section>(['patterns', 'foundations', 'prompts', 'websites', 'ecosystem', 'playbook']);
+const VALID_SECTIONS = new Set<Section>(['patterns', 'sound', 'styles', 'guidelines', 'prompts', 'explore']);
 const VALID_CATS = new Set<CategoryId>(CATEGORIES.map((c) => c.id));
 const VALID_USE_CASES = new Set<UseCaseId>(USE_CASES.map((u) => u.id));
 const VALID_PLATFORMS = new Set<Platform>(PLATFORMS.map((p) => p.id));
@@ -38,18 +53,39 @@ const VALID_TOPICS = new Set<QuickTopicId>(PATTERN_QUICK_TOPICS.map((t) => t.id)
 const VALID_RENDERS = new Set<RenderFilter>(['all', 'css', 'canvas']);
 const VALID_SORTS = new Set<SortMode>(['default', 'az']);
 
-const NAV_SECTIONS: [Section, string][] = [
-  ['patterns', 'Patterns'],
-  ['foundations', 'Foundations'],
-  ['prompts', 'Prompts'],
-  ['websites', 'Websites'],
-  ['ecosystem', 'Ecosystem'],
-  ['playbook', 'Playbook'],
+const NAV_ITEMS: { id: Section; label: string; mobileLabel: string; Icon: typeof Layers }[] = [
+  { id: 'patterns', label: 'Patterns', mobileLabel: 'Patterns', Icon: Layers },
+  { id: 'sound', label: 'Sound', mobileLabel: 'Sound', Icon: Volume2 },
+  { id: 'styles', label: 'Styles', mobileLabel: 'Styles', Icon: Palette },
+  { id: 'guidelines', label: 'Guidelines', mobileLabel: 'Guides', Icon: BookOpen },
+  { id: 'prompts', label: 'Prompts', mobileLabel: 'Prompts', Icon: Terminal },
+  { id: 'explore', label: 'Explore', mobileLabel: 'Explore', Icon: Compass },
 ];
+
+function readInitialParams() {
+  try {
+    return new URLSearchParams(window.location.search);
+  } catch {
+    return new URLSearchParams();
+  }
+}
+
+function resolveInitialSection(): { section: Section; exploreSub: ExploreSubTab } {
+  const raw = readInitialParams().get('tab');
+  if (raw === 'foundations') return { section: 'guidelines', exploreSub: 'websites' };
+  if (raw === 'playbook') return { section: 'styles', exploreSub: 'websites' };
+  if (raw === 'websites') return { section: 'explore', exploreSub: 'websites' };
+  if (raw === 'ecosystem') return { section: 'explore', exploreSub: 'ecosystem' };
+  if (raw && VALID_SECTIONS.has(raw as Section)) {
+    const sub = readInitialParams().get('sub') === 'ecosystem' ? 'ecosystem' : 'websites';
+    return { section: raw as Section, exploreSub: sub };
+  }
+  return { section: 'patterns', exploreSub: 'websites' };
+}
 
 function hasInitialDeepLink(): boolean {
   const p = readInitialParams();
-  return ['tab', 'cat', 'use', 'platform', 'q', 'render', 'topic', 'sort'].some((k) => p.has(k));
+  return ['tab', 'sub', 'cat', 'use', 'platform', 'q', 'render', 'topic', 'sort'].some((k) => p.has(k));
 }
 
 function formatPatternHint(matchedIn: string | null, matchedVia: 'exact' | 'synonym' | 'fuzzy' | null): string | null {
@@ -61,22 +97,11 @@ function formatPatternHint(matchedIn: string | null, matchedVia: 'exact' | 'syno
   return null;
 }
 
-function readInitialParams() {
-  try {
-    return new URLSearchParams(window.location.search);
-  } catch {
-    return new URLSearchParams();
-  }
-}
-
 export function App() {
-  const [dark, setDark] = useState(() =>
-    document.documentElement.classList.contains('dark'),
-  );
-  const [section, setSection] = useState<Section>(() => {
-    const raw = readInitialParams().get('tab') as Section | null;
-    return raw && VALID_SECTIONS.has(raw) ? raw : 'patterns';
-  });
+  const initialRoute = useMemo(resolveInitialSection, []);
+  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
+  const [section, setSection] = useState<Section>(initialRoute.section);
+  const [exploreSub, setExploreSub] = useState<ExploreSubTab>(initialRoute.exploreSub);
   const [catTab, setCatTab] = useState<'all' | CategoryId>(() => {
     const raw = readInitialParams().get('cat') as CategoryId | null;
     return raw && VALID_CATS.has(raw) ? raw : 'all';
@@ -109,18 +134,18 @@ export function App() {
   const [focusedPromptId, setFocusedPromptId] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
 
-  const { heroPull, upPull, scrollToWorkspace, scrollToHero } = useHeroScrollSnap({
+  const { heroPull, upPull, inWorkspace, scrollToWorkspace, scrollToHero } = useHeroScrollSnap({
     disabled: cmdOpen || selected !== null,
     startAtWorkspace,
-    headerHeight: 48,
+    headerHeight: 0,
   });
 
-  // Sticky below-banner Apple pill segmented nav indicator
-  const navRef = useRef<HTMLElement | null>(null);
+  // Desktop Floating Glass Island sliding active pill
+  const islandInnerRef = useRef<HTMLDivElement | null>(null);
   const navBtnRefs = useRef<Partial<Record<Section, HTMLButtonElement | null>>>({});
   const [navThumb, setNavThumb] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
 
-  // iOS / macOS UISegmentedControl sliding pill thumb for platform filter
+  // Platform segmented control sliding thumb
   const platformRef = useRef<HTMLDivElement | null>(null);
   const platformBtnRefs = useRef<Partial<Record<'all' | Platform, HTMLButtonElement | null>>>({});
   const [platformPill, setPlatformPill] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
@@ -139,25 +164,6 @@ export function App() {
     });
   };
 
-  // Atomic theme switch to eliminate staggered CSS color flashes
-  const toggleTheme = () => {
-    const root = document.documentElement;
-    const next = !dark;
-    root.classList.add('theme-switching');
-    root.classList.toggle('dark', next);
-    setDark(next);
-    try {
-      localStorage.setItem('agent-ui-theme', next ? 'dark' : 'light');
-    } catch {
-      // ignore storage error
-    }
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        root.classList.remove('theme-switching');
-      });
-    });
-  };
-
   const togglePatternPack = (id: string) => {
     setPackPatternIds((prev) => {
       const next = new Set(prev);
@@ -173,6 +179,24 @@ export function App() {
       if (next.has(id)) next.delete(id);
       else next.add(id);
       return next;
+    });
+  };
+
+  const toggleTheme = () => {
+    const root = document.documentElement;
+    const next = !dark;
+    root.classList.add('theme-switching');
+    root.classList.toggle('dark', next);
+    setDark(next);
+    try {
+      localStorage.setItem('agent-ui-theme', next ? 'dark' : 'light');
+    } catch {
+      // ignore
+    }
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        root.classList.remove('theme-switching');
+      });
     });
   };
 
@@ -195,11 +219,12 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  // Sync shareable filter/tab state into URL query params (preserving base path)
+  // Sync shareable filter/tab state into URL query params
   useEffect(() => {
     try {
       const params = new URLSearchParams();
       if (section !== 'patterns') params.set('tab', section);
+      if (section === 'explore' && exploreSub !== 'websites') params.set('sub', exploreSub);
       if (catTab !== 'all') params.set('cat', catTab);
       if (useCase !== 'all') params.set('use', useCase);
       if (platform !== 'all') params.set('platform', platform);
@@ -214,11 +239,11 @@ export function App() {
         window.history.replaceState(null, '', nextUrl);
       }
     } catch {
-      // ignore history errors in restricted environments
+      // ignore
     }
-  }, [section, catTab, useCase, platform, renderModeFilter, topicFilter, sortMode, query]);
+  }, [section, exploreSub, catTab, useCase, platform, renderModeFilter, topicFilter, sortMode, query]);
 
-  // Measure sliding capsule thumb inside sticky below-banner tab bar
+  // Measure sliding capsule thumb inside Desktop Floating Glass Island
   useLayoutEffect(() => {
     const updateThumb = () => {
       const btn = navBtnRefs.current[section];
@@ -230,16 +255,16 @@ export function App() {
     };
     updateThumb();
     const ro = new ResizeObserver(updateThumb);
-    if (navRef.current) ro.observe(navRef.current);
+    if (islandInnerRef.current) ro.observe(islandInnerRef.current);
     window.addEventListener('resize', updateThumb);
     document.fonts?.ready?.then(updateThumb).catch(() => {});
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', updateThumb);
     };
-  }, [section]);
+  }, [section, inWorkspace]);
 
-  // Measure sliding platform segmented control thumb
+  // Measure platform segmented pill thumb
   useLayoutEffect(() => {
     const updatePill = () => {
       const btn = platformBtnRefs.current[platform];
@@ -288,7 +313,7 @@ export function App() {
       catTab === 'all'
         ? scopedByUseCaseAndQuery
         : scopedByUseCaseAndQuery.filter((item) => item.category === catTab);
-    if (query.trim()) return base; // Preserve smart relevance ordering while searching
+    if (query.trim()) return base;
     if (sortMode === 'az') {
       return [...base].sort((a, b) => a.title.localeCompare(b.title));
     }
@@ -318,13 +343,11 @@ export function App() {
     return countsMap;
   }, []);
 
-  const [scrolled, setScrolled] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showTopBtn, setShowTopBtn] = useState(false);
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 12);
       setShowTopBtn(y > 900);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
@@ -390,7 +413,7 @@ export function App() {
 
   const navigateSection = (id: Section, fromBannerTile = false) => {
     setSection(id);
-    if (id !== 'foundations') setFocusedFoundationId(null);
+    if (id !== 'guidelines') setFocusedFoundationId(null);
     if (id !== 'prompts') setFocusedPromptId(null);
     if (fromBannerTile) {
       window.requestAnimationFrame(() => scrollToWorkspace(true));
@@ -398,96 +421,206 @@ export function App() {
     }
     const tabsEl = document.getElementById('workspace-tabs');
     if (tabsEl) {
-      const tabsTop = Math.max(0, Math.round(tabsEl.getBoundingClientRect().top + window.scrollY - 48));
+      const tabsTop = Math.max(0, Math.round(tabsEl.getBoundingClientRect().top + window.scrollY));
       if (window.scrollY > tabsTop + 24) {
         scrollToWorkspace(true);
       }
     }
   };
 
+  const ThemeGlyph = (
+    <>
+      <Sun
+        className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-200 ease-out ${
+          dark ? 'opacity-100 scale-100 rotate-0 blur-0' : 'opacity-0 scale-75 -rotate-45 blur-[3px]'
+        }`}
+      />
+      <Moon
+        className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-200 ease-out ${
+          dark ? 'opacity-0 scale-75 rotate-45 blur-[3px]' : 'opacity-100 scale-100 rotate-0 blur-0'
+        }`}
+      />
+    </>
+  );
+
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Ultra-Clean Slim Apple Top Bar (single row on all viewports) */}
-      <header
-        className={`sticky top-0 z-30 transition-[background-color,box-shadow] duration-200 ${
-          scrolled ? 'glass-header' : 'bg-[var(--bg)]/95 shadow-[0_1px_0_var(--ring)]'
+      {/* Subtle 2px top scroll progress hairline */}
+      <div aria-hidden="true" className="pointer-events-none fixed top-0 inset-x-0 z-40 h-[2px] overflow-hidden">
+        <div
+          className="h-full bg-[var(--accent)] origin-left transition-opacity duration-200"
+          style={{
+            transform: `scaleX(${scrollProgress})`,
+            opacity: inWorkspace ? 1 : 0,
+          }}
+        />
+      </div>
+
+      {/* Borderless Hero Corner Chrome (visible while on full-screen Hero, and minimal top corners on mobile workspace) */}
+      <div
+        className={`fixed top-0 inset-x-0 z-30 h-14 px-4 sm:px-6 lg:px-8 flex items-center justify-between pointer-events-none transition-[opacity,transform] duration-200 ${
+          inWorkspace ? 'md:opacity-0 md:-translate-y-2 md:pointer-events-none' : 'opacity-100 translate-y-0'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              resetAllFilters();
-              scrollToHero(true);
-            }}
-            className="font-display text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)] hover:text-[var(--accent-text)] transition-colors duration-150 cursor-pointer shrink-0 whitespace-nowrap"
-          >
-            Agent UI Library
-          </button>
+        <button
+          type="button"
+          onClick={() => {
+            resetAllFilters();
+            scrollToHero(true);
+          }}
+          className={`pointer-events-auto font-display text-[14.5px] font-semibold tracking-[-0.02em] text-[var(--ink)] hover:text-[var(--accent-text)] transition-all cursor-pointer whitespace-nowrap ${
+            inWorkspace
+              ? 'px-3 py-1.5 rounded-full bg-[var(--header-glass)] backdrop-blur-xl shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
+              : ''
+          }`}
+        >
+          Agent UI Library
+        </button>
 
-          <div className="flex items-center justify-end gap-2 shrink-0">
+        <div className="pointer-events-auto flex items-center gap-1.5">
+          {!inWorkspace && (
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="h-7 px-3 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-2 active:scale-[0.97] transition-[background-color,color,transform] duration-150 cursor-pointer"
+              aria-label="Search library"
+              className="w-8 h-8 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center active:scale-95 transition cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Search</span>
-              <kbd className="font-mono text-[10px] text-[var(--ink-subtle)]">
-                ⌘K
-              </kbd>
             </button>
-
-            <a
-              href="https://github.com/marcus-yap/agent-ui-library"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden sm:inline-flex h-7 px-2 items-center text-[12.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors duration-150"
-            >
-              GitHub
-            </a>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="relative w-7 h-7 rounded-full hover:bg-[var(--surface-hover)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-[0.95] transition-[background-color,color,transform] duration-150 cursor-pointer"
-            >
-              <Sun
-                className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-200 ease-out ${
-                  dark
-                    ? 'opacity-100 scale-100 rotate-0 blur-0'
-                    : 'opacity-0 scale-75 -rotate-45 blur-[3px]'
-                }`}
-              />
-              <Moon
-                className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-200 ease-out ${
-                  dark
-                    ? 'opacity-0 scale-75 rotate-45 blur-[3px]'
-                    : 'opacity-100 scale-100 rotate-0 blur-0'
-                }`}
-              />
-            </button>
-          </div>
+          )}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className={`relative w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition cursor-pointer ${
+              inWorkspace
+                ? 'bg-[var(--header-glass)] backdrop-blur-xl shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
+                : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]'
+            }`}
+          >
+            {ThemeGlyph}
+          </button>
         </div>
+      </div>
 
-        {/* Subtle reading scroll progress hairline */}
-        <div aria-hidden="true" className="pointer-events-none h-[2px] w-full overflow-hidden">
-          <div
-            className="h-full bg-[var(--accent)] origin-left transition-opacity duration-200"
+      {/* Desktop/Tablet Single Floating Glass Island (replaces stacked double bar in Workspace) */}
+      <nav
+        aria-label="Primary sections"
+        className={`hidden md:flex fixed top-3 left-1/2 -translate-x-1/2 z-30 items-center gap-1 pl-3 pr-1.5 py-1 rounded-full backdrop-blur-2xl bg-[var(--header-glass)] shadow-[var(--shadow-elevated)] transition-[opacity,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          inWorkspace
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 -translate-y-4 pointer-events-none'
+        }`}
+      >
+        <button
+          type="button"
+          onClick={() => scrollToHero(true)}
+          title="Back to overview"
+          aria-label="Back to overview"
+          className="pr-2.5 mr-0.5 border-r border-[var(--ring)] text-[14px] font-semibold text-[var(--accent-text)] hover:opacity-75 transition-opacity cursor-pointer"
+        >
+          ◆
+        </button>
+
+        <div ref={islandInnerRef} className="relative flex items-center gap-0.5">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
-              transform: `scaleX(${scrollProgress})`,
-              opacity: scrolled ? 1 : 0,
+              transform: `translateX(${navThumb.left}px)`,
+              width: navThumb.width,
+              opacity: navThumb.width > 0 ? 1 : 0,
             }}
           />
+          {NAV_ITEMS.map(({ id, label }) => (
+            <button
+              key={id}
+              ref={(el) => {
+                navBtnRefs.current[id] = el;
+              }}
+              type="button"
+              onClick={() => navigateSection(id)}
+              className={`relative z-10 px-3.5 py-1.5 rounded-full text-[12.5px] whitespace-nowrap transition-colors duration-150 cursor-pointer ${
+                section === id
+                  ? 'text-[var(--ink)] font-semibold'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)] font-medium'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
-      </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-        {/* Full-Viewport Home Banner (all 6 section cards + scroll-resistance snap) */}
+        <div className="flex items-center gap-1 pl-1.5 ml-0.5 border-l border-[var(--ring)]">
+          <button
+            type="button"
+            onClick={() => setCmdOpen(true)}
+            aria-label="Search library"
+            title="Search (⌘K)"
+            className="w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+            className="relative w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition cursor-pointer"
+          >
+            {ThemeGlyph}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile Floating Bottom Liquid Glass Dock + Detached Search Orb */}
+      <div
+        className={`md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] inset-x-2.5 z-30 flex items-center justify-center gap-2 transition-[opacity,transform] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          inWorkspace
+            ? 'opacity-100 translate-y-0 pointer-events-auto'
+            : 'opacity-0 translate-y-6 pointer-events-none'
+        }`}
+      >
+        <nav
+          aria-label="Mobile sections"
+          className="flex-1 max-w-[322px] flex items-center justify-between px-1 py-1 rounded-full backdrop-blur-2xl bg-[var(--header-glass)] shadow-[var(--shadow-elevated)]"
+        >
+          {NAV_ITEMS.map(({ id, mobileLabel, Icon }) => {
+            const active = section === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => navigateSection(id)}
+                className={`flex-1 min-w-0 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[var(--surface)] dark:bg-[#3a3a3c] text-[var(--accent-text)] shadow-sm'
+                    : 'text-[var(--ink-muted)]'
+                }`}
+              >
+                <Icon className="w-[15px] h-[15px] shrink-0" />
+                <span className="text-[9.5px] font-medium leading-none truncate max-w-full px-0.5">
+                  {mobileLabel}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <button
+          type="button"
+          onClick={() => setCmdOpen(true)}
+          aria-label="Search library"
+          className="w-11 h-11 rounded-full shrink-0 backdrop-blur-2xl bg-[var(--header-glass)] shadow-[var(--shadow-elevated)] flex items-center justify-center text-[var(--ink)] active:scale-95 transition-transform cursor-pointer"
+        >
+          <Search className="w-4 h-4" />
+        </button>
+      </div>
+
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Full-Viewport 6-Card Studio Hero */}
         <section
           id="home-banner"
-          className="min-h-[calc(100dvh-48px)] flex flex-col justify-between py-6 sm:py-10 text-center"
+          className="min-h-[100dvh] flex flex-col justify-between pt-16 pb-8 sm:pb-10 text-center"
         >
           <div
             className="flex-1 flex flex-col justify-center will-change-transform"
@@ -497,19 +630,19 @@ export function App() {
               transition: heroPull === 0 ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out' : 'none',
             }}
           >
-            <h1 className="font-display text-[30px] sm:text-[46px] lg:text-[52px] font-semibold tracking-[-0.036em] leading-[1.05] text-[var(--ink)] max-w-3xl mx-auto text-balance">
-              UI craft, platform HIGs, and anti-slop patterns.
+            <h1 className="font-display text-[30px] sm:text-[48px] lg:text-[56px] font-semibold tracking-[-0.036em] leading-[1.04] text-[var(--ink)] max-w-3xl mx-auto text-balance">
+              UI craft, sound, and platform HIGs.
             </h1>
-            <p className="mt-2.5 sm:mt-3.5 text-[14.5px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[54ch] mx-auto text-pretty">
-              Interactive references for web, mobile, and desktop interfaces — ready to inspect visually or copy into your next agent prompt.
+            <p className="mt-2.5 sm:mt-3.5 text-[14.5px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[56ch] mx-auto text-pretty">
+              Visual, tactile, and audio references for web, mobile, and desktop interfaces — ready to experience live or copy into your next agent prompt.
             </p>
 
-            {/* 6-Card Visual Bento Grid (3×2 desktop, 2×3 compact mobile) */}
+            {/* 6-Card Studio Bento Grid */}
             <div
               aria-label="Library overview"
-              className="mt-6 sm:mt-8 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 max-w-5xl mx-auto w-full text-left"
+              className="mt-7 sm:mt-9 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 max-w-5xl mx-auto w-full text-left"
             >
-              {/* Tile 1: Live Patterns */}
+              {/* 1. Patterns */}
               <button
                 type="button"
                 onClick={() => {
@@ -539,7 +672,7 @@ export function App() {
                 <div className="space-y-0.5">
                   <div className="flex items-baseline justify-between gap-1.5">
                     <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Live Patterns
+                      Patterns
                     </span>
                     <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
                       {CATALOG.length}
@@ -551,13 +684,93 @@ export function App() {
                 </div>
               </button>
 
-              {/* Tile 2: Foundations & HIG */}
+              {/* 2. Sound */}
               <button
                 type="button"
-                onClick={() => navigateSection('foundations', true)}
-                aria-pressed={section === 'foundations'}
+                onClick={() => navigateSection('sound', true)}
+                aria-pressed={section === 'sound'}
                 className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'foundations'
+                  section === 'sound'
+                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+                }`}
+              >
+                <div className="h-9 sm:h-11 flex items-center gap-2.5" aria-hidden="true">
+                  <div className="flex items-center gap-[3px] h-7">
+                    {[40, 82, 56, 100, 62].map((h, i) => (
+                      <span
+                        key={i}
+                        className="w-[3px] rounded-full bg-[var(--accent)] group-hover:scale-y-125 transition-transform duration-200"
+                        style={{ height: `${h}%`, transitionDelay: `${i * 25}ms` }}
+                      />
+                    ))}
+                  </div>
+                  <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_0.5px_var(--ring)] text-[10px] font-mono text-[var(--ink-muted)]">
+                    18ms · Web Audio
+                  </span>
+                </div>
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-1.5">
+                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
+                      Sound
+                    </span>
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                      {SOUND_LIBRARY.length}
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
+                    Clicks, pops, ticks &amp; chimes
+                  </p>
+                </div>
+              </button>
+
+              {/* 3. Styles */}
+              <button
+                type="button"
+                onClick={() => navigateSection('styles', true)}
+                aria-pressed={section === 'styles'}
+                className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                  section === 'styles'
+                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+                }`}
+              >
+                <div className="h-9 sm:h-11 flex items-center gap-2" aria-hidden="true">
+                  <div className="flex items-center -space-x-1">
+                    {['#0071E3', '#1D1D1F', '#FF5500', '#F4F1EA'].map((hex, idx) => (
+                      <span
+                        key={hex}
+                        className="w-5 h-5 sm:w-6 sm:h-6 rounded-full shadow-[0_0_0_1.5px_var(--surface-subtle)] transition-transform duration-200 group-hover:translate-x-0.5"
+                        style={{ backgroundColor: hex, transitionDelay: `${idx * 25}ms` }}
+                      />
+                    ))}
+                  </div>
+                  <svg viewBox="0 0 36 18" className="hidden sm:block w-9 h-4 ml-1 overflow-visible">
+                    <path d="M1,16 C10,16 10,2 35,2" fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-1.5">
+                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
+                      Styles
+                    </span>
+                    <span className="text-[11px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                      {STYLE_KITS.length} Kits
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
+                    Brands, OKLCH, layouts &amp; lab
+                  </p>
+                </div>
+              </button>
+
+              {/* 4. Guidelines */}
+              <button
+                type="button"
+                onClick={() => navigateSection('guidelines', true)}
+                aria-pressed={section === 'guidelines'}
+                className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                  section === 'guidelines'
                     ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
                     : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
                 }`}
@@ -573,7 +786,7 @@ export function App() {
                 <div className="space-y-0.5">
                   <div className="flex items-baseline justify-between gap-1.5">
                     <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Foundations &amp; HIG
+                      Guidelines
                     </span>
                     <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
                       {FOUNDATION_CHAPTERS.length}
@@ -585,7 +798,7 @@ export function App() {
                 </div>
               </button>
 
-              {/* Tile 3: Agent Prompts */}
+              {/* 5. Prompts */}
               <button
                 type="button"
                 onClick={() => navigateSection('prompts', true)}
@@ -605,7 +818,7 @@ export function App() {
                 <div className="space-y-0.5">
                   <div className="flex items-baseline justify-between gap-1.5">
                     <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Agent Prompts
+                      Prompts
                     </span>
                     <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
                       {PROMPT_LIBRARY.length}
@@ -617,13 +830,13 @@ export function App() {
                 </div>
               </button>
 
-              {/* Tile 4: Great Websites */}
+              {/* 6. Explore */}
               <button
                 type="button"
-                onClick={() => navigateSection('websites', true)}
-                aria-pressed={section === 'websites'}
+                onClick={() => navigateSection('explore', true)}
+                aria-pressed={section === 'explore'}
                 className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'websites'
+                  section === 'explore'
                     ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
                     : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
                 }`}
@@ -645,101 +858,20 @@ export function App() {
                 <div className="space-y-0.5">
                   <div className="flex items-baseline justify-between gap-1.5">
                     <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Great Websites
+                      Explore
                     </span>
                     <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
-                      {WEBSITES_LIBRARY.length}
+                      {WEBSITES_LIBRARY.length + ECOSYSTEM_RESOURCES.length}
                     </span>
                   </div>
                   <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    Curated sites &amp; style prompts
-                  </p>
-                </div>
-              </button>
-
-              {/* Tile 5: Ecosystem */}
-              <button
-                type="button"
-                onClick={() => navigateSection('ecosystem', true)}
-                aria-pressed={section === 'ecosystem'}
-                className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'ecosystem'
-                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-                }`}
-              >
-                <div className="h-9 sm:h-11 flex items-center gap-1.5 sm:gap-2" aria-hidden="true">
-                  <span className="w-7 sm:w-8 h-7 sm:h-8 rounded-[7px] sm:rounded-[8px] bg-[#0071e3] shadow-sm flex items-center justify-center text-[10px] sm:text-[11px] font-semibold text-white group-hover:-translate-y-0.5 transition-transform duration-200">
-                    UI
-                  </span>
-                  <span className="w-7 sm:w-8 h-7 sm:h-8 rounded-[7px] sm:rounded-[8px] bg-[#1d1d1f] dark:bg-[#3a3a3c] shadow-sm flex items-center justify-center text-[10px] sm:text-[11px] font-semibold text-white group-hover:-translate-y-0.5 transition-transform duration-200 delay-[40ms]">
-                    Kit
-                  </span>
-                  <span className="w-7 sm:w-8 h-7 sm:h-8 rounded-[7px] sm:rounded-[8px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--ring)] flex items-center justify-center text-[10px] sm:text-[11px] font-semibold text-[var(--ink)] group-hover:-translate-y-0.5 transition-transform duration-200 delay-[80ms]">
-                    HIG
-                  </span>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Ecosystem
-                    </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
-                      {ECOSYSTEM_RESOURCES.length}
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    Libraries, skills &amp; archives
-                  </p>
-                </div>
-              </button>
-
-              {/* Tile 6: Playbook */}
-              <button
-                type="button"
-                onClick={() => navigateSection('playbook', true)}
-                aria-pressed={section === 'playbook'}
-                className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'playbook'
-                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-                }`}
-              >
-                <div className="h-9 sm:h-11 flex items-center gap-2" aria-hidden="true">
-                  <div className="w-14 sm:w-16 h-8 sm:h-9 rounded-[9px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] flex items-center justify-center px-1.5 shrink-0">
-                    <svg viewBox="0 0 48 24" className="w-full h-5 overflow-visible">
-                      <path
-                        d="M2,20 C12,20 12,4 46,4"
-                        fill="none"
-                        stroke="var(--accent)"
-                        strokeWidth="2.2"
-                        strokeLinecap="round"
-                      />
-                      <circle cx="46" cy="4" r="2.5" fill="var(--accent)" />
-                    </svg>
-                  </div>
-                  <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_0.5px_var(--ring)] text-[10px] font-mono text-[var(--ink-muted)] truncate">
-                    ease-out · 240ms
-                  </span>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Playbook
-                    </span>
-                    <span className="text-[11px] sm:text-[11.5px] font-medium text-[var(--accent-text)] shrink-0">
-                      Lab &amp; Tokens
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    Curves, presets &amp; snippets
+                    Great sites &amp; ecosystem tools
                   </p>
                 </div>
               </button>
             </div>
           </div>
 
-          {/* Scroll cue with damped resistance fill bar */}
           <div className="pt-5 sm:pt-7 flex flex-col items-center gap-2">
             <button
               type="button"
@@ -763,58 +895,27 @@ export function App() {
           </div>
         </section>
 
-        {/* Sticky Below-Banner Section Tab Bar */}
+        {/* Workspace Section Container */}
         <div
           id="workspace-tabs"
-          className="relative sticky top-[48px] z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2.5 border-t border-b border-[var(--ring)] backdrop-blur-xl bg-[var(--header-glass)] flex justify-center scroll-mt-12"
+          className="relative pt-16 md:pt-20 pb-28 md:pb-24 border-t border-[var(--ring)] scroll-mt-0"
         >
-          {/* Subtle upward-pull indicator when pushing back to Home Banner */}
+          {/* Subtle upward-pull indicator when pushing back to Hero */}
           {upPull > 0.04 && (
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--accent)] origin-center"
+              className="pointer-events-none fixed top-0 inset-x-0 z-50 h-[3px] bg-[var(--accent)] origin-center"
               style={{ transform: `scaleX(${upPull})`, opacity: Math.min(1, upPull * 1.4) }}
             />
           )}
-          <nav
-            ref={navRef}
-            aria-label="Sections"
-            className="max-w-full overflow-x-auto demo-no-scrollbar rounded-full bg-[var(--surface-subtle)] p-[3px]"
-          >
-            <div className="relative inline-flex items-center">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-                style={{
-                  transform: `translateX(${navThumb.left}px)`,
-                  width: navThumb.width,
-                  opacity: navThumb.width > 0 ? 1 : 0,
-                }}
-              />
-              {NAV_SECTIONS.map(([id, label]) => (
-                <button
-                  key={id}
-                  ref={(el) => {
-                    navBtnRefs.current[id] = el;
-                  }}
-                  type="button"
-                  onClick={() => navigateSection(id)}
-                  className={`relative z-10 px-[7px] sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[10.5px] sm:text-[13px] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
-                    section === id
-                      ? 'text-[var(--ink)] font-medium'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          </nav>
-        </div>
 
-        {/* Active View Content */}
-        <div className="pt-7">
-          {section === 'foundations' && (
+          {section === 'sound' && <SoundView sounds={SOUND_LIBRARY} />}
+
+          {section === 'styles' && (
+            <StylesView styleKits={STYLE_KITS} blueprints={LAYOUT_BLUEPRINTS} />
+          )}
+
+          {section === 'guidelines' && (
             <FoundationsView
               chapters={FOUNDATION_CHAPTERS}
               selectedFoundationIds={packFoundationIds}
@@ -832,9 +933,12 @@ export function App() {
             />
           )}
 
-          {section === 'websites' && (
-            <WebsitesView
+          {section === 'explore' && (
+            <ExploreView
               websites={WEBSITES_LIBRARY}
+              ecosystem={ECOSYSTEM_RESOURCES}
+              initialSubTab={exploreSub}
+              onSubTabChange={setExploreSub}
               onOpenPattern={(id) => {
                 const match = CATALOG.find((item) => item.id === id);
                 if (match) setSelected(match);
@@ -842,21 +946,16 @@ export function App() {
             />
           )}
 
-          {section === 'ecosystem' && <EcosystemView resources={ECOSYSTEM_RESOURCES} />}
-
-          {section === 'playbook' && <PlaybookView />}
-
           {section === 'patterns' && (
             <div
               id="patterns-gallery"
-              className="scroll-mt-32 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-10 xl:gap-12 items-start"
+              className="scroll-mt-24 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-10 xl:gap-12 items-start"
             >
               {/* macOS Source-List Sticky Left Sidebar */}
               <aside
                 aria-label="Pattern index filters"
-                className="hidden lg:block sticky top-[116px] max-h-[calc(100vh-132px)] overflow-y-auto demo-no-scrollbar pr-1 pb-10 space-y-6"
+                className="hidden lg:block sticky top-[76px] max-h-[calc(100vh-96px)] overflow-y-auto demo-no-scrollbar pr-1 pb-10 space-y-6"
               >
-                {/* Recessed Apple rounded search field */}
                 <div className="h-8 px-2.5 rounded-[9px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 transition-shadow duration-150">
                   <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
                   <input
@@ -870,7 +969,6 @@ export function App() {
                   />
                 </div>
 
-                {/* Building a section */}
                 <div>
                   <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
                     Building a
@@ -920,7 +1018,6 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Categories section */}
                 <div>
                   <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
                     Categories
@@ -966,7 +1063,6 @@ export function App() {
                   </nav>
                 </div>
 
-                {/* Render mode filter */}
                 <div>
                   <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
                     Render
@@ -991,7 +1087,6 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Quick focus topics */}
                 <div>
                   <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
                     Focus
@@ -1017,7 +1112,6 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Sort toggle */}
                 <div className="flex items-center justify-between px-2.5 text-[11.5px]">
                   <span className="font-semibold text-[var(--ink-subtle)]">Sort</span>
                   {query.trim() ? (
@@ -1069,7 +1163,6 @@ export function App() {
                   </button>
                 </div>
 
-                {/* Smooth grid-rows disclosure for Building a + Platform */}
                 <div
                   className="grid transition-[grid-template-rows] duration-[220ms] ease-out"
                   style={{ gridTemplateRows: mobileFiltersOpen ? '1fr' : '0fr' }}
@@ -1081,9 +1174,7 @@ export function App() {
                   >
                     <div className="pt-2 pb-1 space-y-4">
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">
-                          Building a
-                        </div>
+                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Building a</div>
                         <div className="flex flex-wrap gap-1.5">
                           <button
                             type="button"
@@ -1091,7 +1182,7 @@ export function App() {
                               setUseCase('all');
                               setCatTab('all');
                             }}
-                            className={`px-3 py-1 rounded-full text-xs transition-colors cursor-pointer ${
+                            className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
                               useCase === 'all'
                                 ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
                                 : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
@@ -1107,7 +1198,7 @@ export function App() {
                                 setUseCase(uc.id);
                                 setCatTab('all');
                               }}
-                              className={`px-3 py-1 rounded-full text-xs transition-colors cursor-pointer ${
+                              className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
                                 useCase === uc.id
                                   ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
                                   : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
@@ -1120,9 +1211,7 @@ export function App() {
                       </div>
 
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">
-                          Platform
-                        </div>
+                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Platform</div>
                         <div className="flex flex-wrap gap-1.5">
                           <button
                             type="button"
@@ -1153,9 +1242,7 @@ export function App() {
                       </div>
 
                       <div className="space-y-1.5">
-                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">
-                          Render &amp; Focus
-                        </div>
+                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Render &amp; Focus</div>
                         <div className="flex flex-wrap gap-1.5">
                           {([['all', 'All render'], ['css', 'CSS'], ['canvas', 'Canvas']] as [RenderFilter, string][]).map(
                             ([id, label]) => (
@@ -1196,7 +1283,6 @@ export function App() {
                   </div>
                 </div>
 
-                {/* Single clean horizontal capsule category strip */}
                 <div className="overflow-x-auto demo-no-scrollbar flex items-center gap-1.5 border-t border-[var(--ring)]/70 pt-2.5">
                   <button
                     type="button"
@@ -1259,7 +1345,6 @@ export function App() {
                     </p>
                   </div>
 
-                  {/* Capsule Platform Segmented Control */}
                   <div
                     ref={platformRef}
                     role="group"
@@ -1336,28 +1421,27 @@ export function App() {
         </div>
       </main>
 
-      <footer className="border-t border-[var(--ring)] py-7 px-4 sm:px-6 lg:px-8">
+      <footer className="border-t border-[var(--ring)] pt-7 pb-24 md:pb-7 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto sm:pr-24 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[var(--ink-subtle)]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
             <span>Agent UI Library · Cross-platform UI craft &amp; HIG reference</span>
             <nav aria-label="Site information" className="inline-flex items-center gap-3.5">
-              <a
-                href={`${import.meta.env.BASE_URL}about`}
-                className="hover:text-[var(--ink)] transition-colors duration-150"
-              >
+              <a href={`${import.meta.env.BASE_URL}about`} className="hover:text-[var(--ink)] transition-colors">
                 About
               </a>
-              <a
-                href={`${import.meta.env.BASE_URL}contact`}
-                className="hover:text-[var(--ink)] transition-colors duration-150"
-              >
+              <a href={`${import.meta.env.BASE_URL}contact`} className="hover:text-[var(--ink)] transition-colors">
                 Contact
               </a>
-              <a
-                href={`${import.meta.env.BASE_URL}privacy`}
-                className="hover:text-[var(--ink)] transition-colors duration-150"
-              >
+              <a href={`${import.meta.env.BASE_URL}privacy`} className="hover:text-[var(--ink)] transition-colors">
                 Privacy
+              </a>
+              <a
+                href="https://github.com/marcus-yap/agent-ui-library"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[var(--ink)] transition-colors"
+              >
+                GitHub
               </a>
             </nav>
           </div>
@@ -1368,14 +1452,14 @@ export function App() {
       {showTopBtn && (
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          aria-label="Back to top"
-          className={`hidden sm:inline-flex fixed right-5 z-30 h-9 px-3 rounded-full elevated-surface text-xs font-medium text-[var(--ink)] items-center gap-1.5 hover:bg-[var(--surface-hover)] active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer pack-bar-enter ${
+          onClick={() => scrollToHero(true)}
+          aria-label="Back to overview"
+          className={`hidden md:inline-flex fixed right-5 z-30 h-9 px-3 rounded-full elevated-surface text-xs font-medium text-[var(--ink)] items-center gap-1.5 hover:bg-[var(--surface-hover)] active:scale-[0.96] transition cursor-pointer pack-bar-enter ${
             totalPack > 0 ? 'bottom-20' : 'bottom-5'
           }`}
         >
           <ArrowUp className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
-          <span>Top</span>
+          <span>Overview</span>
         </button>
       )}
 
@@ -1386,6 +1470,7 @@ export function App() {
         onRemovePattern={togglePatternPack}
         onRemoveFoundation={toggleFoundationPack}
         onRemovePrompt={togglePromptPack}
+        aboveMobileDock={inWorkspace}
         onClearAll={() => {
           setPackPatternIds(new Set());
           setPackFoundationIds(new Set());
@@ -1403,24 +1488,34 @@ export function App() {
       <CommandMenuModal
         open={cmdOpen}
         items={CATALOG}
+        sounds={SOUND_LIBRARY}
+        styleKits={STYLE_KITS}
         foundations={FOUNDATION_CHAPTERS}
         prompts={PROMPT_LIBRARY}
         websites={WEBSITES_LIBRARY}
         ecosystem={ECOSYSTEM_RESOURCES}
         onClose={() => setCmdOpen(false)}
         onSelectPattern={(item) => setSelected(item)}
+        onSelectSound={() => navigateSection('sound', true)}
+        onSelectStyle={() => navigateSection('styles', true)}
         onSelectFoundation={(f) => {
-          setSection('foundations');
+          navigateSection('guidelines', true);
           setFocusedFoundationId(null);
           window.setTimeout(() => setFocusedFoundationId(f.id), 0);
         }}
         onSelectPrompt={(p) => {
-          setSection('prompts');
+          navigateSection('prompts', true);
           setFocusedPromptId(null);
           window.setTimeout(() => setFocusedPromptId(p.id), 0);
         }}
-        onSelectWebsite={() => setSection('websites')}
-        onSelectEcosystem={() => setSection('ecosystem')}
+        onSelectWebsite={() => {
+          setExploreSub('websites');
+          navigateSection('explore', true);
+        }}
+        onSelectEcosystem={() => {
+          setExploreSub('ecosystem');
+          navigateSection('explore', true);
+        }}
       />
     </div>
   );
