@@ -196,7 +196,7 @@ export function CommandMenuModal({
           </kbd>
         </div>
 
-        <div className="max-h-80 overflow-y-auto demo-scroll p-2">
+        <div className="max-h-80 overflow-y-auto overscroll-contain demo-scroll p-2">
           {results.length === 0 ? (
             <div className="py-10 text-center text-xs text-[var(--ink-muted)]">
               No matches for &ldquo;{query}&rdquo;.
@@ -216,16 +216,16 @@ export function CommandMenuModal({
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className={`text-sm font-medium truncate ${isSelected ? 'text-[var(--accent)]' : 'text-[var(--ink)]'}`}>
+                      <span className={`text-sm font-medium truncate ${isSelected ? 'text-[var(--accent-text)]' : 'text-[var(--ink)]'}`}>
                         {res.title}
                       </span>
-                      <span className="text-[10px] uppercase tracking-wide text-[var(--ink-subtle)] shrink-0">
+                      <span className="font-mono text-[10px] uppercase tracking-wide text-[var(--ink-subtle)] shrink-0">
                         {res.kind}
                       </span>
                     </div>
                     <div className="text-xs text-[var(--ink-muted)] truncate">{res.subtitle}</div>
                   </div>
-                  {isSelected && <CornerDownLeft className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />}
+                  {isSelected && <CornerDownLeft className="w-3.5 h-3.5 text-[var(--accent-text)] shrink-0" />}
                 </button>
               );
             })

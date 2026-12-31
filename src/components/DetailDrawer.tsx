@@ -104,7 +104,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
       <aside
         onClick={(e) => e.stopPropagation()}
         onScroll={(e) => setDrawerScrolled(e.currentTarget.scrollTop > 4)}
-        className={`w-full max-w-xl h-full elevated-surface overflow-y-auto demo-scroll flex flex-col ${
+        className={`w-full max-w-xl h-full elevated-surface overflow-y-auto overscroll-contain demo-scroll flex flex-col ${
           closing ? 'drawer-exit' : 'drawer-enter'
         }`}
       >
@@ -116,12 +116,12 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
           }`}
         >
           <div className="min-w-0">
-            <h2 className="text-lg font-semibold tracking-tight text-[var(--ink)]">
+            <h2 className="font-display text-2xl font-normal tracking-[-0.02em] leading-tight text-[var(--ink)]">
               {item.title}
             </h2>
-            <p className="text-xs text-[var(--ink-muted)] mt-0.5 capitalize">
+            <p className="font-mono text-[11px] text-[var(--ink-subtle)] mt-1 lowercase">
               {cat.shortTitle} · {(item.platforms ?? ['web']).join(', ')} ·{' '}
-              {item.renderMode === 'canvas' ? 'Canvas island' : 'Live CSS / JS'}
+              {item.renderMode === 'canvas' ? 'canvas island' : 'live css / js'}
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -130,7 +130,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
               onClick={() => onTogglePack(item.id)}
               className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 active:scale-[0.97] transition-[background-color,color,transform] duration-150 cursor-pointer ${
                 inPack
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/30'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                   : 'bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
               }`}
             >
@@ -201,17 +201,17 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
               <button
                 type="button"
                 onClick={() => copyText(activePrompt, 'prompt')}
-                className="min-w-[66px] text-xs font-medium text-[var(--accent)] inline-flex items-center justify-end gap-1 hover:underline cursor-pointer"
+                className="min-w-[66px] text-xs font-medium text-[var(--accent-text)] inline-flex items-center justify-end gap-1 hover:underline cursor-pointer"
               >
                 <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
                   <Copy
-                    className={`w-3.5 h-3.5 absolute transition-[opacity,transform] duration-[180ms] ease-out ${
-                      copiedField === 'prompt' ? 'opacity-0 scale-50' : 'opacity-100 scale-100'
+                    className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                      copiedField === 'prompt' ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
                     }`}
                   />
                   <Check
-                    className={`w-3.5 h-3.5 absolute text-emerald-600 dark:text-emerald-400 transition-[opacity,transform] duration-[180ms] ease-out ${
-                      copiedField === 'prompt' ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+                    className={`w-3.5 h-3.5 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                      copiedField === 'prompt' ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
                     }`}
                   />
                 </span>
@@ -287,17 +287,17 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
               <button
                 type="button"
                 onClick={() => copyText(item.codeSnippet, 'code')}
-                className="min-w-[88px] text-xs font-medium text-[var(--accent)] inline-flex items-center justify-end gap-1 hover:underline cursor-pointer"
+                className="min-w-[88px] text-xs font-medium text-[var(--accent-text)] inline-flex items-center justify-end gap-1 hover:underline cursor-pointer"
               >
                 <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
                   <Copy
-                    className={`w-3.5 h-3.5 absolute transition-[opacity,transform] duration-[180ms] ease-out ${
-                      copiedField === 'code' ? 'opacity-0 scale-50' : 'opacity-100 scale-100'
+                    className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                      copiedField === 'code' ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
                     }`}
                   />
                   <Check
-                    className={`w-3.5 h-3.5 absolute text-emerald-600 dark:text-emerald-400 transition-[opacity,transform] duration-[180ms] ease-out ${
-                      copiedField === 'code' ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+                    className={`w-3.5 h-3.5 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                      copiedField === 'code' ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
                     }`}
                   />
                 </span>
@@ -306,7 +306,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
                 </span>
               </button>
             </div>
-            <pre className="p-3.5 rounded-xl bg-zinc-950 text-zinc-100 text-[11.5px] leading-relaxed whitespace-pre-wrap break-words font-mono">
+            <pre className="p-3.5 rounded-xl bg-[#141517] text-[#e6e5e0] text-[11.5px] leading-relaxed whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
               <code>{item.codeSnippet}</code>
             </pre>
           </section>

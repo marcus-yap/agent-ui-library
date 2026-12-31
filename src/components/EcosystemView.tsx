@@ -45,69 +45,85 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
   };
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-1">
-        <h2 className="text-xl font-semibold tracking-tight text-[var(--ink)]">
-          Agent UI Ecosystem & Inspiration Directory
-        </h2>
-        <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-2xl text-pretty">
-          Curated copy-paste component libraries, frontend agent skills, motion guides, official mobile/desktop HIGs, and production inspiration archives — with notes on how to pair each with AI coding agents.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-4 sm:pt-8 pb-6">
+        <div className="max-w-2xl space-y-3">
+          <h1 className="font-display text-[34px] sm:text-[44px] font-normal tracking-[-0.025em] leading-[1.07] text-[var(--ink)] text-balance">
+            Agent UI Ecosystem &amp; Archives
+          </h1>
+          <p className="text-[14.5px] leading-[1.6] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
+            Curated copy-paste component libraries, frontend agent skills, motion guides, official mobile and desktop HIGs, and production inspiration archives — with notes on how to pair each with AI coding agents.
+          </p>
+        </div>
 
-      {/* Category pills */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => setCat('all')}
-          className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
-            cat === 'all'
-              ? 'bg-[var(--ink)] text-[var(--bg)]'
-              : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
-          }`}
-        >
-          All <span className="opacity-70 tabular-nums ml-0.5">{resources.length}</span>
-        </button>
-        {ECOSYSTEM_CATEGORIES.map((c) => {
-          const count = resources.filter((r) => r.category === c.id).length;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setCat(c.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
-                cat === c.id
-                  ? 'bg-[var(--ink)] text-[var(--bg)]'
-                  : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
-              }`}
-            >
-              {c.label} <span className="opacity-70 tabular-nums ml-0.5">{count}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Search & Platform filter */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-sm">
-          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="border-b border-[var(--ring-strong)] focus-within:border-[var(--accent)] pb-2 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-colors">
+          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search libraries, skills, or HIGs…"
+            placeholder="Search libraries or HIGs…"
             aria-label="Search ecosystem"
             spellCheck={false}
-            className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+            className="w-full bg-transparent text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
         </div>
+      </section>
 
-        <div className="flex items-center gap-1 text-[11px] font-medium">
+      {/* Underline category tabs */}
+      <div className="border-b border-[var(--ring)] overflow-x-auto demo-no-scrollbar">
+        <div className="flex items-center gap-5 min-w-max">
+          <button
+            type="button"
+            onClick={() => setCat('all')}
+            className={`pb-2.5 border-b-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              cat === 'all'
+                ? 'border-[var(--ink)] text-[var(--ink)] font-medium'
+                : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+            }`}
+          >
+            All{' '}
+            <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums ml-0.5">
+              {resources.length}
+            </span>
+          </button>
+          {ECOSYSTEM_CATEGORIES.map((c) => {
+            const count = resources.filter((r) => r.category === c.id).length;
+            const active = cat === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCat(c.id)}
+                className={`pb-2.5 border-b-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'border-[var(--ink)] text-[var(--ink)] font-medium'
+                    : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {c.label}{' '}
+                <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums ml-0.5">
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Quiet inline platform filter */}
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="font-mono text-[11px] text-[var(--ink-subtle)] tabular-nums">
+          {filtered.length} resources
+        </span>
+        <div className="flex flex-wrap items-center gap-1 text-[11.5px] font-medium">
           <button
             type="button"
             onClick={() => setPlatform('all')}
-            className={`px-2.5 py-1 rounded-md cursor-pointer ${
-              platform === 'all' ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+            className={`px-2 py-1 rounded-md cursor-pointer transition-colors ${
+              platform === 'all'
+                ? 'bg-[var(--surface-subtle)] text-[var(--ink)]'
+                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
             All platforms
@@ -117,8 +133,10 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
               key={p.id}
               type="button"
               onClick={() => setPlatform(p.id)}
-              className={`px-2.5 py-1 rounded-md cursor-pointer ${
-                platform === p.id ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              className={`px-2 py-1 rounded-md cursor-pointer transition-colors ${
+                platform === p.id
+                  ? 'bg-[var(--surface-subtle)] text-[var(--ink)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
               }`}
             >
               {p.label}
@@ -127,63 +145,73 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8 pt-1">
         {filtered.map((r) => (
-          <article key={r.id} className="card-shell card-interactive rounded-[20px] p-4 flex flex-col gap-3">
+          <article key={r.id} className="border-t border-[var(--ring)] pt-4 flex flex-col gap-2.5">
             <div className="space-y-1">
               <div className="flex items-start justify-between gap-2">
-                <h3 className="text-[14px] font-semibold text-[var(--ink)]">{r.name}</h3>
-                <span className="text-[10.5px] text-[var(--ink-subtle)] shrink-0">{r.pricing}</span>
+                <h2 className="text-[15px] font-medium tracking-[-0.01em] text-[var(--ink)]">
+                  {r.name}
+                </h2>
+                <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] shrink-0 mt-0.5">
+                  {r.pricing}
+                </span>
               </div>
-              <p className="text-[12.5px] leading-relaxed text-[var(--ink-muted)] text-pretty">
+              <p className="text-[13px] leading-[1.55] text-[var(--ink-muted)] text-pretty">
                 {r.summary}
               </p>
             </div>
 
-            <div className="space-y-1.5 text-[11.5px] leading-snug text-[var(--ink-muted)] flex-1">
+            <div className="space-y-1 text-[12px] leading-[1.5] text-[var(--ink-muted)] flex-1">
               <div>
                 <strong className="text-[var(--ink)] font-medium">Best for:</strong> {r.bestFor}
               </div>
               <div>
-                <strong className="text-[var(--ink)] font-medium">With AI agents:</strong> {r.agentUsage}
-              </div>
-              <div className="text-[10.5px] text-[var(--ink-subtle)] capitalize">
-                Platforms: {r.platforms.join(' · ')}
+                <strong className="text-[var(--ink)] font-medium">With agents:</strong> {r.agentUsage}
               </div>
             </div>
 
-            <div className="pt-2 border-t border-[var(--ring)] flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => copyRef(r)}
-                title={r.installOrRef}
-                className="flex-1 h-8 px-2.5 rounded-lg bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
-              >
-                <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
-                  <Copy
-                    className={`w-3.5 h-3.5 absolute text-[var(--ink-muted)] transition-[opacity,transform] duration-[180ms] ease-out ${
-                      copiedId === r.id ? 'opacity-0 scale-50' : 'opacity-100 scale-100'
-                    }`}
-                  />
-                  <Check
-                    className={`w-3.5 h-3.5 absolute text-emerald-600 dark:text-emerald-400 transition-[opacity,transform] duration-[180ms] ease-out ${
-                      copiedId === r.id ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
-                    }`}
-                  />
-                </span>
-                <span className={copiedId === r.id ? 'text-emerald-700 dark:text-emerald-400' : ''}>
-                  {copiedId === r.id ? 'Copied' : 'Copy ref'}
-                </span>
-              </button>
-              <a
-                href={r.url}
-                target="_blank"
-                rel="noreferrer"
-                className="h-8 px-2.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] hover:bg-[var(--surface-subtle)] text-[11px] font-medium text-[var(--ink)] inline-flex items-center gap-1 transition"
-              >
-                Visit
-                <ExternalLink className="w-3 h-3 text-[var(--ink-muted)]" />
-              </a>
+            <div className="pt-1 flex items-center justify-between gap-2">
+              <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] lowercase">
+                {r.platforms.join(' · ')}
+              </span>
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => copyRef(r)}
+                  title={r.installOrRef}
+                  className="h-7 px-2 rounded-md hover:bg-[var(--surface-hover)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
+                >
+                  <span className="relative w-3 h-3 flex items-center justify-center shrink-0">
+                    <Copy
+                      className={`w-3 h-3 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                        copiedId === r.id
+                          ? 'opacity-0 scale-75 blur-[3px]'
+                          : 'opacity-100 scale-100 blur-0'
+                      }`}
+                    />
+                    <Check
+                      className={`w-3 h-3 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                        copiedId === r.id
+                          ? 'opacity-100 scale-100 blur-0'
+                          : 'opacity-0 scale-75 blur-[3px]'
+                      }`}
+                    />
+                  </span>
+                  <span className={copiedId === r.id ? 'text-emerald-700 dark:text-emerald-400' : ''}>
+                    {copiedId === r.id ? 'Copied' : 'Copy ref'}
+                  </span>
+                </button>
+                <a
+                  href={r.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="h-7 px-2 rounded-md hover:bg-[var(--surface-hover)] text-[11px] font-medium text-[var(--accent-text)] inline-flex items-center gap-1 transition-colors"
+                >
+                  Visit
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
             </div>
           </article>
         ))}
