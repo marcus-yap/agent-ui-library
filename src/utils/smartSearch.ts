@@ -59,7 +59,7 @@ const SYNONYM_GROUPS: string[][] = [
   ['border', 'radius', 'radii', 'concentric', 'squircle', 'hairline', 'ring', 'corner', 'outline', 'divider'],
   ['icon', 'svg', 'morph', 'chevron', 'crossfade', 'beam', 'swap'],
   ['error', 'shake', 'empty', 'zero-state', 'idempotency', 'retry', 'unsaved'],
-  ['sound', 'audio', 'click', 'tick', 'chime', 'haptic', 'sfx', 'thud', 'whoosh', 'webaudio', 'ping', 'pop'],
+  ['sound', 'audio', 'tick', 'chime', 'haptic', 'sfx', 'thud', 'whoosh', 'webaudio', 'ping', 'pop'],
   ['brand', 'template', 'kit', 'starter', 'theme', 'style', 'aesthetic', 'blueprint', 'layout', 'shell'],
 ];
 
