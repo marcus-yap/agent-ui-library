@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Search, X } from 'lucide-react';
 import type { WebsiteCategoryId, WebsiteEntry } from '../types/catalog';
 import { WEBSITE_CATEGORIES } from '../data/categories';
+import { rankWebsites } from '../utils/smartSearch';
 
 interface WebsitesViewProps {
   websites: WebsiteEntry[];
@@ -152,18 +153,8 @@ export function WebsitesView({ websites, onOpenPattern }: WebsitesViewProps) {
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return websites.filter((site) => {
-      if (cat !== 'all' && site.category !== cat) return false;
-      if (!q) return true;
-      return (
-        site.name.toLowerCase().includes(q) ||
-        site.domain.toLowerCase().includes(q) ||
-        site.summary.toLowerCase().includes(q) ||
-        site.tags.some((t) => t.toLowerCase().includes(q)) ||
-        site.notablePatterns.some((p) => p.toLowerCase().includes(q))
-      );
-    });
+    const scoped = cat === 'all' ? websites : websites.filter((site) => site.category === cat);
+    return rankWebsites(scoped, query).map((m) => m.item);
   }, [websites, cat, query]);
 
   const counts = useMemo(() => {

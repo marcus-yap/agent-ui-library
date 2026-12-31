@@ -7,6 +7,13 @@ import {
   getWebsites,
   prefersMarkdown,
 } from './_data.js';
+import {
+  rankEcosystem,
+  rankFoundations,
+  rankPatterns,
+  rankPrompts,
+  rankWebsites,
+} from '../src/utils/smartSearch.js';
 
 interface SearchResult {
   type: 'pattern' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
@@ -15,32 +22,22 @@ interface SearchResult {
   summary: string;
   category: string;
   platforms?: string[];
+  renderMode?: string;
   spec?: string;
   url?: string;
   prompt?: string;
+  matchedIn: string | null;
+  matchedVia: 'exact' | 'synonym' | 'fuzzy' | null;
   score: number;
-}
-
-function scoreText(query: string, terms: string[], fields: [string, number][]): number {
-  if (!query) return 1;
-  let score = 0;
-  for (const [text, weight] of fields) {
-    const lower = text.toLowerCase();
-    if (lower === query) score += weight * 6;
-    else if (lower.includes(query)) score += weight * 3;
-    for (const term of terms) {
-      if (term.length > 1 && lower.includes(term)) score += weight;
-    }
-  }
-  return score;
 }
 
 export async function GET(request: Request): Promise<Response> {
   try {
     const url = new URL(request.url);
-    const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
+    const q = (url.searchParams.get('q') ?? '').trim();
     const typeFilter = (url.searchParams.get('type') ?? 'all').trim().toLowerCase();
     const platformFilter = (url.searchParams.get('platform') ?? '').trim().toLowerCase();
+    const renderFilter = (url.searchParams.get('render') ?? '').trim().toLowerCase();
     const rawLimit = Number.parseInt(url.searchParams.get('limit') ?? '15', 10);
     const limit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, rawLimit)) : 15;
     const formatParam = (url.searchParams.get('format') ?? '').trim().toLowerCase();
@@ -49,141 +46,110 @@ export async function GET(request: Request): Promise<Response> {
       formatParam === 'markdown' ||
       (formatParam !== 'json' && prefersMarkdown(request.headers.get('accept')));
 
-    const terms = q.split(/\s+/).filter(Boolean);
     const want = (t: string) => typeFilter === 'all' || typeFilter === t;
-
     const results: SearchResult[] = [];
 
     if (want('foundation')) {
-      const foundations = await getFoundations();
-      for (const f of foundations) {
-        if (platformFilter && !f.platforms.includes(platformFilter)) continue;
-        const score = scoreText(q, terms, [
-          [f.id, 4],
-          [f.title, 4],
-          [f.authority, 2],
-          [f.tags.join(' '), 2],
-          [f.summary, 1],
-          [f.agentRules, 0.5],
-        ]);
-        if (score > 0) {
-          results.push({
-            type: 'foundation',
-            id: f.id,
-            title: f.title,
-            summary: f.summary,
-            category: f.category,
-            platforms: f.platforms,
-            prompt: f.agentRules,
-            score,
-          });
-        }
+      const foundations = (await getFoundations()).filter(
+        (f) => !platformFilter || f.platforms.includes(platformFilter),
+      );
+      for (const m of rankFoundations(foundations, q)) {
+        results.push({
+          type: 'foundation',
+          id: m.item.id,
+          title: m.item.title,
+          summary: m.item.summary,
+          category: m.item.category,
+          platforms: m.item.platforms,
+          prompt: m.item.agentRules,
+          matchedIn: m.matchedIn,
+          matchedVia: m.matchedVia,
+          score: m.score,
+        });
       }
     }
 
     if (want('pattern')) {
-      const patterns = await getCatalog();
-      for (const p of patterns) {
+      const patterns = (await getCatalog()).filter((p) => {
         const plats = p.platforms ?? ['web'];
-        if (platformFilter && !plats.includes(platformFilter)) continue;
-        const score = scoreText(q, terms, [
-          [p.id, 4],
-          [p.title, 4],
-          [p.tags.join(' '), 2],
-          [p.summary, 1.5],
-          [p.whenToUse, 1],
-          [p.prompt, 0.5],
-        ]);
-        if (score > 0) {
-          results.push({
-            type: 'pattern',
-            id: p.id,
-            title: p.title,
-            summary: p.summary,
-            category: p.category,
-            platforms: plats,
-            spec: p.timingSpec,
-            prompt: p.prompt,
-            score,
-          });
+        if (platformFilter && !plats.includes(platformFilter)) return false;
+        if ((renderFilter === 'css' || renderFilter === 'canvas') && p.renderMode !== renderFilter) {
+          return false;
         }
+        return true;
+      });
+      for (const m of rankPatterns(patterns, q)) {
+        results.push({
+          type: 'pattern',
+          id: m.item.id,
+          title: m.item.title,
+          summary: m.item.summary,
+          category: m.item.category,
+          platforms: m.item.platforms ?? ['web'],
+          renderMode: m.item.renderMode,
+          spec: m.item.timingSpec,
+          prompt: m.item.prompt,
+          matchedIn: m.matchedIn,
+          matchedVia: m.matchedVia,
+          score: m.score,
+        });
       }
     }
 
     if (want('prompt')) {
-      const prompts = await getPrompts();
-      for (const pr of prompts) {
-        if (platformFilter && !pr.tags.includes(platformFilter)) continue;
-        const score = scoreText(q, terms, [
-          [pr.id, 4],
-          [pr.title, 4],
-          [pr.tags.join(' '), 2],
-          [pr.summary, 1.5],
-          [pr.prompt, 0.6],
-        ]);
-        if (score > 0) {
-          results.push({
-            type: 'prompt',
-            id: pr.id,
-            title: pr.title,
-            summary: pr.summary,
-            category: pr.category,
-            prompt: pr.prompt,
-            score,
-          });
-        }
+      const prompts = (await getPrompts()).filter(
+        (pr) => !platformFilter || pr.tags.includes(platformFilter),
+      );
+      for (const m of rankPrompts(prompts, q)) {
+        results.push({
+          type: 'prompt',
+          id: m.item.id,
+          title: m.item.title,
+          summary: m.item.summary,
+          category: m.item.category,
+          prompt: m.item.prompt,
+          matchedIn: m.matchedIn,
+          matchedVia: m.matchedVia,
+          score: m.score,
+        });
       }
     }
 
     if (want('website')) {
       const websites = await getWebsites();
-      for (const w of websites) {
-        const score = scoreText(q, terms, [
-          [w.id, 4],
-          [w.name, 4],
-          [w.domain, 3],
-          [w.tags.join(' '), 2],
-          [w.notablePatterns.join(' '), 2],
-          [w.summary, 1.5],
-        ]);
-        if (score > 0) {
-          results.push({
-            type: 'website',
-            id: w.id,
-            title: w.name,
-            summary: w.summary,
-            category: w.category,
-            url: w.url,
-            prompt: w.stylePrompt,
-            score,
-          });
-        }
+      for (const m of rankWebsites(websites, q)) {
+        results.push({
+          type: 'website',
+          id: m.item.id,
+          title: m.item.name,
+          summary: m.item.summary,
+          category: m.item.category,
+          url: m.item.url,
+          prompt: m.item.stylePrompt,
+          matchedIn: m.matchedIn,
+          matchedVia: m.matchedVia,
+          score: m.score,
+        });
       }
     }
 
     if (want('ecosystem')) {
-      const ecosystem = await getEcosystem();
-      for (const e of ecosystem) {
-        if (platformFilter && !e.platforms.includes(platformFilter)) continue;
-        const score = scoreText(q, terms, [
-          [e.id, 4],
-          [e.name, 4],
-          [e.tags.join(' '), 2],
-          [e.summary, 1.5],
-          [e.bestFor, 1],
-        ]);
-        if (score > 0) {
-          results.push({
-            type: 'ecosystem',
-            id: e.id,
-            title: e.name,
-            summary: e.summary,
-            category: e.category,
-            platforms: e.platforms,
-            url: e.url,
-            score,
-          });
-        }
+      const ecosystem = (await getEcosystem()).filter(
+        (e) => !platformFilter || e.platforms.includes(platformFilter),
+      );
+      for (const m of rankEcosystem(ecosystem, q)) {
+        results.push({
+          type: 'ecosystem',
+          id: m.item.id,
+          title: m.item.name,
+          summary: m.item.summary,
+          category: m.item.category,
+          platforms: m.item.platforms,
+          url: m.item.url,
+          matchedIn: m.matchedIn,
+          matchedVia: m.matchedVia,
+          score: m.score,
+        });
       }
     }
 
@@ -195,7 +161,7 @@ export async function GET(request: Request): Promise<Response> {
         `# Agent UI Library Search${q ? `: "${q}"` : ''}`,
         '',
         `- Matches returned: ${sliced.length} of ${results.length}`,
-        `- Filter: type=\`${typeFilter}\`${platformFilter ? `, platform=\`${platformFilter}\`` : ''}`,
+        `- Filter: type=\`${typeFilter}\`${platformFilter ? `, platform=\`${platformFilter}\`` : ''}${renderFilter ? `, render=\`${renderFilter}\`` : ''}`,
         '',
       ];
       for (const r of sliced) {
@@ -203,6 +169,10 @@ export async function GET(request: Request): Promise<Response> {
         lines.push(r.summary);
         if (r.spec) lines.push(`- Spec: ${r.spec}`);
         if (r.platforms?.length) lines.push(`- Platforms: ${r.platforms.join(', ')}`);
+        if (r.renderMode) lines.push(`- Render: ${r.renderMode}`);
+        if (r.matchedIn || r.matchedVia) {
+          lines.push(`- Match: ${[r.matchedIn ? `in ${r.matchedIn}` : null, r.matchedVia].filter(Boolean).join(' · ')}`);
+        }
         if (r.url) lines.push(`- URL: ${r.url}`);
         if (r.prompt) {
           lines.push('', '```text', r.prompt, '```');
@@ -230,6 +200,7 @@ export async function GET(request: Request): Promise<Response> {
           query: q,
           type: typeFilter,
           platform: platformFilter || null,
+          render: renderFilter || null,
           totalMatches: results.length,
           returned: sliced.length,
           results: sliced,

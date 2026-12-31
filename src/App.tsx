@@ -18,13 +18,25 @@ import { WebsitesView } from './components/WebsitesView';
 import { EcosystemView } from './components/EcosystemView';
 import { PromptPackBar } from './components/PromptPackBar';
 import { UnslopBanner } from './components/UnslopBanner';
+import { useHeroScrollSnap } from './hooks/useHeroScrollSnap';
+import {
+  PATTERN_QUICK_TOPICS,
+  matchesQuickTopic,
+  rankPatterns,
+  type QuickTopicId,
+} from './utils/smartSearch';
 
 type Section = 'patterns' | 'foundations' | 'prompts' | 'websites' | 'ecosystem' | 'playbook';
+type RenderFilter = 'all' | 'css' | 'canvas';
+type SortMode = 'default' | 'az';
 
 const VALID_SECTIONS = new Set<Section>(['patterns', 'foundations', 'prompts', 'websites', 'ecosystem', 'playbook']);
 const VALID_CATS = new Set<CategoryId>(CATEGORIES.map((c) => c.id));
 const VALID_USE_CASES = new Set<UseCaseId>(USE_CASES.map((u) => u.id));
 const VALID_PLATFORMS = new Set<Platform>(PLATFORMS.map((p) => p.id));
+const VALID_TOPICS = new Set<QuickTopicId>(PATTERN_QUICK_TOPICS.map((t) => t.id));
+const VALID_RENDERS = new Set<RenderFilter>(['all', 'css', 'canvas']);
+const VALID_SORTS = new Set<SortMode>(['default', 'az']);
 
 const NAV_SECTIONS: [Section, string][] = [
   ['patterns', 'Patterns'],
@@ -34,6 +46,20 @@ const NAV_SECTIONS: [Section, string][] = [
   ['ecosystem', 'Ecosystem'],
   ['playbook', 'Playbook'],
 ];
+
+function hasInitialDeepLink(): boolean {
+  const p = readInitialParams();
+  return ['tab', 'cat', 'use', 'platform', 'q', 'render', 'topic', 'sort'].some((k) => p.has(k));
+}
+
+function formatPatternHint(matchedIn: string | null, matchedVia: 'exact' | 'synonym' | 'fuzzy' | null): string | null {
+  if (matchedIn && matchedVia === 'synonym') return `Matched in ${matchedIn} · synonym`;
+  if (matchedIn && matchedVia === 'fuzzy') return `Matched in ${matchedIn} · fuzzy`;
+  if (matchedIn) return `Matched in ${matchedIn}`;
+  if (matchedVia === 'synonym') return 'Synonym match';
+  if (matchedVia === 'fuzzy') return 'Fuzzy match';
+  return null;
+}
 
 function readInitialParams() {
   try {
@@ -63,12 +89,31 @@ export function App() {
     const raw = readInitialParams().get('platform') as Platform | null;
     return raw && VALID_PLATFORMS.has(raw) ? raw : 'all';
   });
+  const [renderModeFilter, setRenderModeFilter] = useState<RenderFilter>(() => {
+    const raw = readInitialParams().get('render') as RenderFilter | null;
+    return raw && VALID_RENDERS.has(raw) ? raw : 'all';
+  });
+  const [topicFilter, setTopicFilter] = useState<'all' | QuickTopicId>(() => {
+    const raw = readInitialParams().get('topic') as QuickTopicId | null;
+    return raw && VALID_TOPICS.has(raw) ? raw : 'all';
+  });
+  const [sortMode, setSortMode] = useState<SortMode>(() => {
+    const raw = readInitialParams().get('sort') as SortMode | null;
+    return raw && VALID_SORTS.has(raw) ? raw : 'default';
+  });
   const [query, setQuery] = useState(() => readInitialParams().get('q') ?? '');
+  const [startAtWorkspace] = useState(() => hasInitialDeepLink());
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [selected, setSelected] = useState<CatalogItem | null>(null);
   const [focusedFoundationId, setFocusedFoundationId] = useState<string | null>(null);
   const [focusedPromptId, setFocusedPromptId] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
+
+  const { heroPull, upPull, scrollToWorkspace, scrollToHero } = useHeroScrollSnap({
+    disabled: cmdOpen || selected !== null,
+    startAtWorkspace,
+    headerHeight: 48,
+  });
 
   // Sticky below-banner Apple pill segmented nav indicator
   const navRef = useRef<HTMLElement | null>(null);
@@ -158,6 +203,9 @@ export function App() {
       if (catTab !== 'all') params.set('cat', catTab);
       if (useCase !== 'all') params.set('use', useCase);
       if (platform !== 'all') params.set('platform', platform);
+      if (renderModeFilter !== 'all') params.set('render', renderModeFilter);
+      if (topicFilter !== 'all') params.set('topic', topicFilter);
+      if (sortMode !== 'default') params.set('sort', sortMode);
       if (query.trim()) params.set('q', query.trim());
       const qs = params.toString();
       const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
@@ -168,7 +216,7 @@ export function App() {
     } catch {
       // ignore history errors in restricted environments
     }
-  }, [section, catTab, useCase, platform, query]);
+  }, [section, catTab, useCase, platform, renderModeFilter, topicFilter, sortMode, query]);
 
   // Measure sliding capsule thumb inside sticky below-banner tab bar
   useLayoutEffect(() => {
@@ -212,27 +260,38 @@ export function App() {
     };
   }, [platform, section]);
 
-  const scopedByUseCaseAndQuery = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return CATALOG.filter((item) => {
+  const scopedRanked = useMemo(() => {
+    const q = query.trim();
+    const prefiltered = CATALOG.filter((item) => {
       if (useCase !== 'all' && !(item.useCases ?? []).includes(useCase)) return false;
       if (platform !== 'all' && !(item.platforms ?? []).includes(platform)) return false;
-      if (!q) return true;
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.summary.toLowerCase().includes(q) ||
-        item.id.toLowerCase().includes(q) ||
-        item.tags.some((tag) => tag.toLowerCase().includes(q)) ||
-        (item.realWorldExamples ?? []).some((ex) => ex.toLowerCase().includes(q))
-      );
+      if (renderModeFilter !== 'all' && item.renderMode !== renderModeFilter) return false;
+      if (topicFilter !== 'all' && !matchesQuickTopic(item, topicFilter)) return false;
+      return true;
     });
-  }, [useCase, platform, query]);
+    return rankPatterns(prefiltered, q);
+  }, [useCase, platform, renderModeFilter, topicFilter, query]);
+
+  const scopedByUseCaseAndQuery = useMemo(() => scopedRanked.map((m) => m.item), [scopedRanked]);
+
+  const matchHintById = useMemo(() => {
+    const map: Record<string, string | null> = {};
+    if (!query.trim()) return map;
+    for (const m of scopedRanked) {
+      map[m.item.id] = formatPatternHint(m.matchedIn, m.matchedVia);
+    }
+    return map;
+  }, [scopedRanked, query]);
 
   const filtered = useMemo(() => {
     const base =
       catTab === 'all'
         ? scopedByUseCaseAndQuery
         : scopedByUseCaseAndQuery.filter((item) => item.category === catTab);
+    if (query.trim()) return base; // Preserve smart relevance ordering while searching
+    if (sortMode === 'az') {
+      return [...base].sort((a, b) => a.title.localeCompare(b.title));
+    }
     if (useCase === 'all') return base;
     const order = USE_CASE_CURATED_IDS[useCase] ?? [];
     const rank = new Map(order.map((id, idx) => [id, idx]));
@@ -241,7 +300,7 @@ export function App() {
       const rb = rank.has(b.id) ? rank.get(b.id)! : order.length + 1000;
       return ra - rb;
     });
-  }, [scopedByUseCaseAndQuery, catTab, useCase]);
+  }, [scopedByUseCaseAndQuery, catTab, useCase, query, sortMode]);
 
   const scopedCategoryCounts = useMemo(() => {
     const byCat: Record<string, number> = {};
@@ -294,12 +353,25 @@ export function App() {
     setCatTab('all');
     setUseCase('all');
     setPlatform('all');
+    setRenderModeFilter('all');
+    setTopicFilter('all');
+    setSortMode('default');
     setQuery('');
   };
 
   const hasActiveFilters =
-    catTab !== 'all' || useCase !== 'all' || platform !== 'all' || query.trim().length > 0;
-  const mobileActiveFilterCount = (useCase !== 'all' ? 1 : 0) + (platform !== 'all' ? 1 : 0);
+    catTab !== 'all' ||
+    useCase !== 'all' ||
+    platform !== 'all' ||
+    renderModeFilter !== 'all' ||
+    topicFilter !== 'all' ||
+    sortMode !== 'default' ||
+    query.trim().length > 0;
+  const mobileActiveFilterCount =
+    (useCase !== 'all' ? 1 : 0) +
+    (platform !== 'all' ? 1 : 0) +
+    (renderModeFilter !== 'all' ? 1 : 0) +
+    (topicFilter !== 'all' ? 1 : 0);
   const totalPack = packPatternIds.size + packFoundationIds.size + packPromptIds.size;
 
   const streamHeading = activeCategoryMeta && activeUseCaseMeta
@@ -321,14 +393,15 @@ export function App() {
     if (id !== 'foundations') setFocusedFoundationId(null);
     if (id !== 'prompts') setFocusedPromptId(null);
     if (fromBannerTile) {
-      window.setTimeout(() => {
-        const tabsEl = document.getElementById('workspace-tabs');
-        if (!tabsEl) return;
-        const rect = tabsEl.getBoundingClientRect();
-        if (rect.top > window.innerHeight * 0.65) {
-          tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 0);
+      window.requestAnimationFrame(() => scrollToWorkspace(true));
+      return;
+    }
+    const tabsEl = document.getElementById('workspace-tabs');
+    if (tabsEl) {
+      const tabsTop = Math.max(0, Math.round(tabsEl.getBoundingClientRect().top + window.scrollY - 48));
+      if (window.scrollY > tabsTop + 24) {
+        scrollToWorkspace(true);
+      }
     }
   };
 
@@ -344,9 +417,8 @@ export function App() {
           <button
             type="button"
             onClick={() => {
-              navigateSection('patterns');
               resetAllFilters();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              scrollToHero(true);
             }}
             className="font-display text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)] hover:text-[var(--accent-text)] transition-colors duration-150 cursor-pointer shrink-0 whitespace-nowrap"
           >
@@ -412,175 +484,298 @@ export function App() {
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-24">
-        {/* Persistent Home Banner Group (always above section tabs) */}
-        <section className="pt-7 sm:pt-9 pb-7 text-center">
-          <h1 className="font-display text-[32px] sm:text-[44px] font-semibold tracking-[-0.034em] leading-[1.06] text-[var(--ink)] max-w-3xl mx-auto text-balance">
-            UI craft, platform HIGs, and anti-slop patterns.
-          </h1>
-          <p className="mt-2.5 text-[15px] sm:text-[16.5px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[54ch] mx-auto text-pretty">
-            Interactive references for web, mobile, and desktop interfaces — ready to inspect visually or copy into your next agent prompt.
-          </p>
-
-          {/* 4-Column Visual Bento Strip */}
+        {/* Full-Viewport Home Banner (all 6 section cards + scroll-resistance snap) */}
+        <section
+          id="home-banner"
+          className="min-h-[calc(100dvh-48px)] flex flex-col justify-between py-6 sm:py-10 text-center"
+        >
           <div
-            aria-label="Library overview"
-            className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left"
+            className="flex-1 flex flex-col justify-center will-change-transform"
+            style={{
+              transform: heroPull > 0 ? `translateY(${-heroPull * 22}px) scale(${1 - heroPull * 0.024})` : undefined,
+              opacity: heroPull > 0 ? 1 - heroPull * 0.14 : undefined,
+              transition: heroPull === 0 ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out' : 'none',
+            }}
           >
-            {/* Tile 1: Live Patterns */}
-            <button
-              type="button"
-              onClick={() => {
-                resetAllFilters();
-                navigateSection('patterns', true);
-              }}
-              aria-pressed={section === 'patterns'}
-              className={`group rounded-[18px] p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                section === 'patterns'
-                  ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-              }`}
-            >
-              <div className="h-11 flex items-center justify-between gap-3" aria-hidden="true">
-                <div className="w-11 h-6 rounded-full bg-[var(--accent)] p-[2px] flex items-center shadow-inner">
-                  <span className="w-5 h-5 rounded-full bg-white shadow-sm translate-x-[18px] group-hover:translate-x-[20px] transition-transform duration-200 ease-out" />
-                </div>
-                <div className="flex-1 space-y-1.5 max-w-[96px]">
-                  <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
-                    <div className="h-full w-3/4 rounded-full bg-[var(--ink)]/65 group-hover:w-full transition-[width] duration-300 ease-out" />
-                  </div>
-                  <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
-                    <div className="h-full w-1/2 rounded-full bg-[var(--accent)]/75 group-hover:w-4/5 transition-[width] duration-300 ease-out" />
-                  </div>
-                </div>
-              </div>
-              <div className="space-y-0.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                    Live Patterns
-                  </span>
-                  <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
-                    {CATALOG.length}
-                  </span>
-                </div>
-                <p className="text-[12px] text-[var(--ink-muted)]">
-                  Controls, motion &amp; anti-slop
-                </p>
-              </div>
-            </button>
+            <h1 className="font-display text-[30px] sm:text-[46px] lg:text-[52px] font-semibold tracking-[-0.036em] leading-[1.05] text-[var(--ink)] max-w-3xl mx-auto text-balance">
+              UI craft, platform HIGs, and anti-slop patterns.
+            </h1>
+            <p className="mt-2.5 sm:mt-3.5 text-[14.5px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[54ch] mx-auto text-pretty">
+              Interactive references for web, mobile, and desktop interfaces — ready to inspect visually or copy into your next agent prompt.
+            </p>
 
-            {/* Tile 2: Foundations & HIG */}
-            <button
-              type="button"
-              onClick={() => navigateSection('foundations', true)}
-              aria-pressed={section === 'foundations'}
-              className={`group rounded-[18px] p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                section === 'foundations'
-                  ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-              }`}
+            {/* 6-Card Visual Bento Grid (3×2 desktop, 2×3 compact mobile) */}
+            <div
+              aria-label="Library overview"
+              className="mt-6 sm:mt-8 grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 max-w-5xl mx-auto w-full text-left"
             >
-              <div className="h-11 flex items-center gap-2.5" aria-hidden="true">
-                <span className="w-11 h-10 rounded-[11px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--ring)] flex items-center justify-center font-display text-[19px] font-semibold tracking-[-0.03em] text-[var(--ink)] group-hover:scale-[1.04] transition-transform duration-200">
-                  Aa
-                </span>
-                <span className="px-2.5 py-1 rounded-full bg-[var(--surface)]/85 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] text-[10.5px] font-medium text-[var(--ink-muted)]">
-                  44×44pt · AA
-                </span>
-              </div>
-              <div className="space-y-0.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                    Foundations &amp; HIG
-                  </span>
-                  <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
-                    {FOUNDATION_CHAPTERS.length}
-                  </span>
-                </div>
-                <p className="text-[12px] text-[var(--ink-muted)]">
-                  Apple HIG, M3, Fluent &amp; WCAG
-                </p>
-              </div>
-            </button>
-
-            {/* Tile 3: Agent Prompts */}
-            <button
-              type="button"
-              onClick={() => navigateSection('prompts', true)}
-              aria-pressed={section === 'prompts'}
-              className={`group rounded-[18px] p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                section === 'prompts'
-                  ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-              }`}
-            >
-              <div className="h-11 flex items-center" aria-hidden="true">
-                <div className="w-full px-3 py-2 rounded-[10px] bg-[#1d1d1f] text-[#f5f5f7] font-mono text-[10.5px] flex items-center gap-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-                  <span className="text-[#2997ff]">›</span>
-                  <span className="truncate">STE100 · Root Bug First</span>
-                </div>
-              </div>
-              <div className="space-y-0.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                    Agent Prompts
-                  </span>
-                  <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
-                    {PROMPT_LIBRARY.length}
-                  </span>
-                </div>
-                <p className="text-[12px] text-[var(--ink-muted)]">
-                  Copy-ready agent workflows
-                </p>
-              </div>
-            </button>
-
-            {/* Tile 4: Great Websites */}
-            <button
-              type="button"
-              onClick={() => navigateSection('websites', true)}
-              aria-pressed={section === 'websites'}
-              className={`group rounded-[18px] p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                section === 'websites'
-                  ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-              }`}
-            >
-              <div className="h-11 flex items-center" aria-hidden="true">
-                <div className="w-full h-9 rounded-[9px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] px-2.5 flex flex-col justify-center gap-1.5 group-hover:-translate-y-0.5 transition-transform duration-200">
-                  <div className="flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#ff5f57]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#febc2e]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#28c840]" />
-                    <span className="ml-1.5 h-1.5 flex-1 rounded-full bg-[var(--ring-strong)]" />
+              {/* Tile 1: Live Patterns */}
+              <button
+                type="button"
+                onClick={() => {
+                  resetAllFilters();
+                  navigateSection('patterns', true);
+                }}
+                aria-pressed={section === 'patterns'}
+                className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                  section === 'patterns'
+                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+                }`}
+              >
+                <div className="h-9 sm:h-11 flex items-center justify-between gap-3" aria-hidden="true">
+                  <div className="w-10 sm:w-11 h-5 sm:h-6 rounded-full bg-[var(--accent)] p-[2px] flex items-center shadow-inner shrink-0">
+                    <span className="w-4 sm:w-5 h-4 sm:h-5 rounded-full bg-white shadow-sm translate-x-[18px] group-hover:translate-x-[20px] transition-transform duration-200 ease-out" />
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="h-1.5 w-8 rounded-full bg-[var(--accent)]/80" />
-                    <span className="h-1.5 flex-1 rounded-full bg-[var(--ring)]" />
+                  <div className="hidden sm:block flex-1 space-y-1.5 max-w-[104px]">
+                    <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
+                      <div className="h-full w-3/4 rounded-full bg-[var(--ink)]/65 group-hover:w-full transition-[width] duration-300 ease-out" />
+                    </div>
+                    <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
+                      <div className="h-full w-1/2 rounded-full bg-[var(--accent)]/75 group-hover:w-4/5 transition-[width] duration-300 ease-out" />
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="space-y-0.5">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                    Great Websites
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-1.5">
+                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
+                      Live Patterns
+                    </span>
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                      {CATALOG.length}
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
+                    Controls, motion &amp; anti-slop
+                  </p>
+                </div>
+              </button>
+
+              {/* Tile 2: Foundations & HIG */}
+              <button
+                type="button"
+                onClick={() => navigateSection('foundations', true)}
+                aria-pressed={section === 'foundations'}
+                className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                  section === 'foundations'
+                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+                }`}
+              >
+                <div className="h-9 sm:h-11 flex items-center gap-2" aria-hidden="true">
+                  <span className="w-9 sm:w-11 h-8 sm:h-10 rounded-[10px] sm:rounded-[11px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--ring)] flex items-center justify-center font-display text-[16px] sm:text-[19px] font-semibold tracking-[-0.03em] text-[var(--ink)] group-hover:scale-[1.04] transition-transform duration-200">
+                    Aa
                   </span>
-                  <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
-                    {WEBSITES_LIBRARY.length}
+                  <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-[var(--surface)]/85 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] text-[10.5px] font-medium text-[var(--ink-muted)]">
+                    44×44pt · AA
                   </span>
                 </div>
-                <p className="text-[12px] text-[var(--ink-muted)]">
-                  Curated sites &amp; style prompts
-                </p>
-              </div>
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-1.5">
+                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
+                      Foundations &amp; HIG
+                    </span>
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                      {FOUNDATION_CHAPTERS.length}
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
+                    Apple HIG, M3, Fluent &amp; WCAG
+                  </p>
+                </div>
+              </button>
+
+              {/* Tile 3: Agent Prompts */}
+              <button
+                type="button"
+                onClick={() => navigateSection('prompts', true)}
+                aria-pressed={section === 'prompts'}
+                className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                  section === 'prompts'
+                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+                }`}
+              >
+                <div className="h-9 sm:h-11 flex items-center" aria-hidden="true">
+                  <div className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[9px] sm:rounded-[10px] bg-[#1d1d1f] text-[#f5f5f7] font-mono text-[9.5px] sm:text-[10.5px] flex items-center gap-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+                    <span className="text-[#2997ff]">›</span>
+                    <span className="truncate">STE100 · Root Bug First</span>
+                  </div>
+                </div>
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-1.5">
+                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
+                      Agent Prompts
+                    </span>
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                      {PROMPT_LIBRARY.length}
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
+                    Self-contained workflows
+                  </p>
+                </div>
+              </button>
+
+              {/* Tile 4: Great Websites */}
+              <button
+                type="button"
+                onClick={() => navigateSection('websites', true)}
+                aria-pressed={section === 'websites'}
+                className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                  section === 'websites'
+                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+                }`}
+              >
+                <div className="h-9 sm:h-11 flex items-center" aria-hidden="true">
+                  <div className="w-full h-8 sm:h-9 rounded-[9px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] px-2 sm:px-2.5 flex flex-col justify-center gap-1.5 group-hover:-translate-y-0.5 transition-transform duration-200">
+                    <div className="flex items-center gap-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#ff5f57]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#febc2e]" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#28c840]" />
+                      <span className="ml-1.5 h-1.5 flex-1 rounded-full bg-[var(--ring-strong)]" />
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <span className="h-1.5 w-8 rounded-full bg-[var(--accent)]/80" />
+                      <span className="h-1.5 flex-1 rounded-full bg-[var(--ring)]" />
+                    </div>
+                  </div>
+                </div>
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-1.5">
+                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
+                      Great Websites
+                    </span>
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                      {WEBSITES_LIBRARY.length}
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
+                    Curated sites &amp; style prompts
+                  </p>
+                </div>
+              </button>
+
+              {/* Tile 5: Ecosystem */}
+              <button
+                type="button"
+                onClick={() => navigateSection('ecosystem', true)}
+                aria-pressed={section === 'ecosystem'}
+                className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                  section === 'ecosystem'
+                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+                }`}
+              >
+                <div className="h-9 sm:h-11 flex items-center gap-1.5 sm:gap-2" aria-hidden="true">
+                  <span className="w-7 sm:w-8 h-7 sm:h-8 rounded-[7px] sm:rounded-[8px] bg-[#0071e3] shadow-sm flex items-center justify-center text-[10px] sm:text-[11px] font-semibold text-white group-hover:-translate-y-0.5 transition-transform duration-200">
+                    UI
+                  </span>
+                  <span className="w-7 sm:w-8 h-7 sm:h-8 rounded-[7px] sm:rounded-[8px] bg-[#1d1d1f] dark:bg-[#3a3a3c] shadow-sm flex items-center justify-center text-[10px] sm:text-[11px] font-semibold text-white group-hover:-translate-y-0.5 transition-transform duration-200 delay-[40ms]">
+                    Kit
+                  </span>
+                  <span className="w-7 sm:w-8 h-7 sm:h-8 rounded-[7px] sm:rounded-[8px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--ring)] flex items-center justify-center text-[10px] sm:text-[11px] font-semibold text-[var(--ink)] group-hover:-translate-y-0.5 transition-transform duration-200 delay-[80ms]">
+                    HIG
+                  </span>
+                </div>
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-1.5">
+                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
+                      Ecosystem
+                    </span>
+                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[var(--accent-text)] shrink-0">
+                      {ECOSYSTEM_RESOURCES.length}
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
+                    Libraries, skills &amp; archives
+                  </p>
+                </div>
+              </button>
+
+              {/* Tile 6: Playbook */}
+              <button
+                type="button"
+                onClick={() => navigateSection('playbook', true)}
+                aria-pressed={section === 'playbook'}
+                className={`group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                  section === 'playbook'
+                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+                }`}
+              >
+                <div className="h-9 sm:h-11 flex items-center gap-2" aria-hidden="true">
+                  <div className="w-14 sm:w-16 h-8 sm:h-9 rounded-[9px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] flex items-center justify-center px-1.5 shrink-0">
+                    <svg viewBox="0 0 48 24" className="w-full h-5 overflow-visible">
+                      <path
+                        d="M2,20 C12,20 12,4 46,4"
+                        fill="none"
+                        stroke="var(--accent)"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                      />
+                      <circle cx="46" cy="4" r="2.5" fill="var(--accent)" />
+                    </svg>
+                  </div>
+                  <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_0.5px_var(--ring)] text-[10px] font-mono text-[var(--ink-muted)] truncate">
+                    ease-out · 240ms
+                  </span>
+                </div>
+                <div className="space-y-0.5">
+                  <div className="flex items-baseline justify-between gap-1.5">
+                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
+                      Playbook
+                    </span>
+                    <span className="text-[11px] sm:text-[11.5px] font-medium text-[var(--accent-text)] shrink-0">
+                      Lab &amp; Tokens
+                    </span>
+                  </div>
+                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
+                    Curves, presets &amp; snippets
+                  </p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Scroll cue with damped resistance fill bar */}
+          <div className="pt-5 sm:pt-7 flex flex-col items-center gap-2">
+            <button
+              type="button"
+              onClick={() => scrollToWorkspace(true)}
+              className="group inline-flex flex-col items-center gap-1.5 text-[12px] font-medium text-[var(--ink-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+            >
+              <span>{heroPull > 0.05 ? 'Keep scrolling to enter' : 'Scroll to explore'}</span>
+              <ChevronDown
+                className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5"
+                style={{
+                  transform: heroPull > 0 ? `translateY(${heroPull * 4}px)` : undefined,
+                }}
+              />
             </button>
+            <div aria-hidden="true" className="w-24 h-[2px] rounded-full bg-[var(--ring)] overflow-hidden">
+              <div
+                className="h-full bg-[var(--accent)] origin-left transition-transform duration-75"
+                style={{ transform: `scaleX(${heroPull})` }}
+              />
+            </div>
           </div>
         </section>
 
         {/* Sticky Below-Banner Section Tab Bar */}
         <div
           id="workspace-tabs"
-          className="sticky top-[48px] z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2.5 border-t border-b border-[var(--ring)] backdrop-blur-xl bg-[var(--header-glass)] flex justify-center scroll-mt-12"
+          className="relative sticky top-[48px] z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2.5 border-t border-b border-[var(--ring)] backdrop-blur-xl bg-[var(--header-glass)] flex justify-center scroll-mt-12"
         >
+          {/* Subtle upward-pull indicator when pushing back to Home Banner */}
+          {upPull > 0.04 && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-[var(--accent)] origin-center"
+              style={{ transform: `scaleX(${upPull})`, opacity: Math.min(1, upPull * 1.4) }}
+            />
+          )}
           <nav
             ref={navRef}
             aria-label="Sections"
@@ -770,6 +965,73 @@ export function App() {
                     })}
                   </nav>
                 </div>
+
+                {/* Render mode filter */}
+                <div>
+                  <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
+                    Render
+                  </div>
+                  <div className="flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)]">
+                    {([['all', 'All'], ['css', 'CSS'], ['canvas', 'Canvas']] as [RenderFilter, string][]).map(
+                      ([id, label]) => (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => setRenderModeFilter(id)}
+                          className={`flex-1 py-1 rounded-full text-[11.5px] font-medium transition-colors cursor-pointer ${
+                            renderModeFilter === id
+                              ? 'bg-[var(--surface)] text-[var(--ink)] shadow-sm'
+                              : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                </div>
+
+                {/* Quick focus topics */}
+                <div>
+                  <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
+                    Focus
+                  </div>
+                  <div className="flex flex-wrap gap-1.5 px-1">
+                    {PATTERN_QUICK_TOPICS.map((t) => {
+                      const active = topicFilter === t.id;
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          onClick={() => setTopicFilter(active ? 'all' : t.id)}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                              : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Sort toggle */}
+                <div className="flex items-center justify-between px-2.5 text-[11.5px]">
+                  <span className="font-semibold text-[var(--ink-subtle)]">Sort</span>
+                  {query.trim() ? (
+                    <span className="text-[var(--accent-text)] font-medium">Relevance</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setSortMode((s) => (s === 'default' ? 'az' : 'default'))}
+                      className="text-[var(--ink-muted)] hover:text-[var(--ink)] font-medium cursor-pointer"
+                    >
+                      {sortMode === 'az' ? 'A–Z' : 'Curated'}
+                    </button>
+                  )}
+                </div>
               </aside>
 
               {/* Mobile & Tablet Compact Filter Controls */}
@@ -887,6 +1149,47 @@ export function App() {
                               {p.label}
                             </button>
                           ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">
+                          Render &amp; Focus
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {([['all', 'All render'], ['css', 'CSS'], ['canvas', 'Canvas']] as [RenderFilter, string][]).map(
+                            ([id, label]) => (
+                              <button
+                                key={id}
+                                type="button"
+                                onClick={() => setRenderModeFilter(id)}
+                                className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
+                                  renderModeFilter === id
+                                    ? 'bg-[var(--ink)] text-[var(--bg)] font-medium'
+                                    : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
+                                }`}
+                              >
+                                {label}
+                              </button>
+                            ),
+                          )}
+                          {PATTERN_QUICK_TOPICS.map((t) => {
+                            const active = topicFilter === t.id;
+                            return (
+                              <button
+                                key={t.id}
+                                type="button"
+                                onClick={() => setTopicFilter(active ? 'all' : t.id)}
+                                className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
+                                  active
+                                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
+                                    : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
+                                }`}
+                              >
+                                {t.label}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
@@ -1022,6 +1325,7 @@ export function App() {
                         inPack={packPatternIds.has(item.id)}
                         onTogglePack={togglePatternPack}
                         onOpenDetail={setSelected}
+                        matchHint={matchHintById[item.id] ?? null}
                       />
                     ))}
                   </div>

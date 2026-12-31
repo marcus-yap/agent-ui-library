@@ -1,0 +1,425 @@
+export interface SearchField {
+  label: string;
+  text: string;
+  weight: number;
+}
+
+export interface SearchMatch<T> {
+  item: T;
+  score: number;
+  matchedIn: string | null;
+  matchedVia: 'exact' | 'synonym' | 'fuzzy' | null;
+}
+
+export type QuickTopicId = 'motion' | 'a11y' | 'css-native' | 'glass-dark' | 'forms';
+
+export const STARTER_SEARCH_CHIPS = [
+  'liquid glass',
+  'dark mode',
+  'form validation',
+  'mobile sheet',
+  'a11y focus',
+  'scroll snap',
+  'anti-slop',
+  'linear',
+] as const;
+
+export const PATTERN_QUICK_TOPICS: { id: QuickTopicId; label: string; query: string }[] = [
+  { id: 'motion', label: 'Motion & springs', query: 'spring motion ease' },
+  { id: 'a11y', label: 'Accessibility', query: 'wcag focus reduced-motion a11y' },
+  { id: 'css-native', label: 'Modern CSS', query: 'css scroll anchor field-sizing popover' },
+  { id: 'glass-dark', label: 'Glass & dark', query: 'glass blur dark oklch luminance' },
+  { id: 'forms', label: 'Forms & inputs', query: 'form input validation otp checkbox' },
+];
+
+const STOPWORDS = new Set([
+  'a', 'an', 'the', 'for', 'of', 'to', 'in', 'on', 'and', 'or', 'is', 'with', 'be', 'by', 'at', 'as', 'it',
+]);
+
+const SYNONYM_GROUPS: string[][] = [
+  ['spinner', 'loader', 'loading', 'skeleton', 'shimmer', 'blurhash', 'placeholder', 'progress', 'dots'],
+  ['modal', 'dialog', 'sheet', 'drawer', 'overlay', 'detent', 'backdrop', 'popup'],
+  ['popover', 'dropdown', 'menu', 'tooltip', 'submenu', 'anchor', 'select', 'context'],
+  ['bounce', 'spring', 'overshoot', 'elastic', 'physics', 'rubber', 'squash', 'stretch', 'inertia'],
+  ['glass', 'frosted', 'blur', 'translucent', 'liquid', 'backdrop-filter', 'fluted', 'reeded', 'acrylic', 'mica'],
+  ['a11y', 'accessibility', 'accessible', 'wcag', 'contrast', 'focus', 'keyboard', 'aria', 'screen-reader', 'reduced-motion'],
+  ['dark', 'darkmode', 'theme', 'night', 'elevation', 'luminance', 'oklch', 'color', 'palette', 'scrim', 'gradient'],
+  ['font', 'typography', 'type', 'serif', 'sans', 'mono', 'kerning', 'tracking', 'tabular', 'numerals', 'headline', 'cap'],
+  ['nav', 'navigation', 'sidebar', 'tabs', 'segmented', 'header', 'rail', 'command', 'cmdk', 'shortcut', 'palette'],
+  ['slop', 'anti-pattern', 'antipattern', 'cliche', 'unslop', 'audit', 'purple', 'terracotta', 'eyebrow', 'bento'],
+  ['mobile', 'ios', 'android', 'touch', 'thumb', 'swipe', 'gesture', 'haptic', 'safe-area', 'dynamic-island', 'fab'],
+  ['desktop', 'macos', 'windows', 'fluent', 'dock', 'split-pane', 'scrubber', 'marquee', 'undo', 'redo', 'vim'],
+  ['form', 'input', 'validation', 'otp', 'autofill', 'checkout', 'paste', 'textarea', 'checkbox', 'toggle', 'switch', 'slider', 'button'],
+  ['scroll', 'snap', 'resistance', 'sticky', 'parallax', 'reveal', 'overscroll', 'smooth', 'chapter', 'hero', 'wheel'],
+  ['toast', 'snackbar', 'banner', 'notification', 'sonner', 'alert', 'undo-toast'],
+  ['copy', 'clipboard', 'ste100', 'plain', 'writing', 'microcopy', 'iso', 'language', 'text', 'rename'],
+  ['perf', 'performance', 'optimistic', 'swr', 'prefetch', 'cache', 'fast', 'speed', 'instant', 'latency', 'rollback'],
+  ['hig', 'apple', 'material', 'm3', 'vercel', 'emil', 'jakub', 'rauno', 'linear', 'stripe', 'raycast', 'figma'],
+  ['hover', 'cursor', 'pointer', 'magnetic', 'tilt', 'spotlight', 'press', 'active', 'ripple'],
+  ['border', 'radius', 'radii', 'concentric', 'squircle', 'hairline', 'ring', 'corner', 'outline', 'divider'],
+  ['icon', 'svg', 'morph', 'chevron', 'crossfade', 'beam', 'swap'],
+  ['error', 'shake', 'empty', 'zero-state', 'idempotency', 'retry', 'unsaved'],
+];
+
+const SYNONYM_MAP: Record<string, string[]> = {};
+for (const group of SYNONYM_GROUPS) {
+  for (const term of group) {
+    const existing = SYNONYM_MAP[term] ?? [];
+    for (const other of group) {
+      if (other !== term && !existing.includes(other)) {
+        existing.push(other);
+      }
+    }
+    SYNONYM_MAP[term] = existing;
+  }
+}
+
+export function tokenize(raw: string): string[] {
+  const normalized = raw
+    .toLowerCase()
+    .replace(/⌘/g, 'cmd')
+    .replace(/[\s/_,.:;()[\]{}|+*?!'"`~\\]+/g, ' ')
+    .trim();
+  if (!normalized) return [];
+  const rawTokens = normalized.split(' ').filter(Boolean);
+  const filtered = rawTokens.filter((t) => t.length >= 2 && !STOPWORDS.has(t));
+  // Preserve single-character hyphen-separated or sole tokens if everything was filtered
+  if (filtered.length > 0) return Array.from(new Set(filtered));
+  return Array.from(new Set(rawTokens));
+}
+
+function splitWords(lower: string): string[] {
+  return lower.split(/[\s/\-_.,:;()[\]{}|+*?!'"`~\\]+/).filter((w) => w.length >= 2);
+}
+
+// Fast Damerau-Levenshtein with early exit threshold
+function damerauLevenshtein(a: string, b: string, maxDist: number): number {
+  const al = a.length;
+  const bl = b.length;
+  if (Math.abs(al - bl) > maxDist) return maxDist + 1;
+  const dp: number[][] = Array.from({ length: al + 1 }, () => new Array<number>(bl + 1).fill(0));
+  for (let i = 0; i <= al; i++) dp[i][0] = i;
+  for (let j = 0; j <= bl; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= al; i++) {
+    let rowMin = maxDist + 1;
+    for (let j = 1; j <= bl; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, dp[i - 2][j - 2] + 1);
+      }
+      dp[i][j] = val;
+      if (val < rowMin) rowMin = val;
+    }
+    if (rowMin > maxDist) return maxDist + 1;
+  }
+  return dp[al][bl];
+}
+
+function isFuzzyMatch(token: string, word: string): boolean {
+  if (token.length < 4 || word.length < 4) return false;
+  const maxDist = token.length >= 7 ? 2 : 1;
+  if (Math.abs(token.length - word.length) > maxDist) return false;
+  if (token[0] !== word[0] && Math.abs(token.length - word.length) > 0) return false;
+  return damerauLevenshtein(token, word, maxDist) <= maxDist;
+}
+
+interface FieldEval {
+  score: number;
+  label: string;
+  via: 'exact' | 'synonym' | 'fuzzy';
+}
+
+function evalTokenInFields(token: string, prepared: { label: string; lower: string; words: string[]; weight: number }[]): FieldEval | null {
+  const synonyms = SYNONYM_MAP[token] ?? [];
+  let best: FieldEval | null = null;
+
+  for (const field of prepared) {
+    let score = 0;
+    let via: 'exact' | 'synonym' | 'fuzzy' = 'exact';
+
+    if (field.lower === token) {
+      score = field.weight * 6;
+    } else if (field.words.includes(token)) {
+      score = field.weight * 3.8;
+    } else if (field.words.some((w) => w.startsWith(token))) {
+      score = field.weight * 3;
+    } else if (field.lower.includes(token)) {
+      score = field.weight * 2.4;
+    } else if (synonyms.length > 0) {
+      const synHit = synonyms.some((syn) => field.lower.includes(syn));
+      if (synHit) {
+        score = field.weight * 1.45;
+        via = 'synonym';
+      }
+    }
+
+    if (score === 0 && token.length >= 4) {
+      const fuzzyHit = field.words.some((w) => isFuzzyMatch(token, w));
+      if (fuzzyHit) {
+        score = field.weight * 1.15;
+        via = 'fuzzy';
+      }
+    }
+
+    if (score > 0 && (!best || score > best.score)) {
+      best = { score, label: field.label, via };
+    }
+  }
+
+  return best;
+}
+
+function evalItem(
+  phrase: string,
+  tokens: string[],
+  fields: SearchField[],
+): { score: number; matchedTokens: number; matchedIn: string | null; matchedVia: 'exact' | 'synonym' | 'fuzzy' | null } {
+  const prepared = fields
+    .filter((f) => f.text && f.text.trim().length > 0)
+    .map((f) => {
+      const lower = f.text.toLowerCase();
+      return {
+        label: f.label,
+        lower,
+        words: splitWords(lower),
+        weight: f.weight,
+      };
+    });
+
+  let score = 0;
+  let matchedTokens = 0;
+  let bestVia: 'exact' | 'synonym' | 'fuzzy' | null = null;
+  let titleExact = false;
+  const fieldTotals: Record<string, number> = {};
+
+  // Phrase match boost
+  if (phrase.length >= 3) {
+    for (const f of prepared) {
+      if (f.lower.includes(phrase)) {
+        score += f.weight * 2.6;
+        if (f.label === 'Title' || f.label === 'Name') titleExact = true;
+      }
+    }
+  }
+
+  for (const token of tokens) {
+    const hit = evalTokenInFields(token, prepared);
+    if (!hit) continue;
+    matchedTokens += 1;
+    score += hit.score;
+    fieldTotals[hit.label] = (fieldTotals[hit.label] ?? 0) + hit.score;
+
+    if (hit.via === 'exact' && (hit.label === 'Title' || hit.label === 'Name')) {
+      titleExact = true;
+    }
+
+    if (bestVia === null) {
+      bestVia = hit.via;
+    } else if (hit.via === 'synonym' && bestVia === 'exact') {
+      bestVia = 'synonym';
+    } else if (hit.via === 'fuzzy' && bestVia !== 'fuzzy') {
+      bestVia = 'fuzzy';
+    }
+  }
+
+  let matchedIn: string | null = null;
+  if (!titleExact) {
+    let topScore = 0;
+    for (const [label, total] of Object.entries(fieldTotals)) {
+      if (label === 'Title' || label === 'Name') continue;
+      if (total > topScore) {
+        topScore = total;
+        matchedIn = label;
+      }
+    }
+  }
+
+  return { score, matchedTokens, matchedIn, matchedVia: matchedTokens > 0 ? bestVia : null };
+}
+
+function rankCollection<T>(
+  items: T[],
+  query: string,
+  getFields: (item: T) => SearchField[],
+): SearchMatch<T>[] {
+  const phrase = query.trim().toLowerCase().replace(/⌘/g, 'cmd');
+  const tokens = tokenize(query);
+
+  if (!phrase || tokens.length === 0) {
+    return items.map((item) => ({ item, score: 1, matchedIn: null, matchedVia: null }));
+  }
+
+  const evaluated = items.map((item) => ({
+    item,
+    ...evalItem(phrase, tokens, getFields(item)),
+  }));
+
+  const strictMatches = evaluated
+    .filter((e) => e.matchedTokens === tokens.length && e.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(({ item, score, matchedIn, matchedVia }) => ({ item, score, matchedIn, matchedVia }));
+
+  if (strictMatches.length > 0 || tokens.length < 2) {
+    return strictMatches;
+  }
+
+  const minTokens = tokens.length === 2 ? 1 : Math.max(1, Math.ceil(tokens.length * 0.6));
+  return evaluated
+    .filter((e) => e.matchedTokens >= minTokens && e.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(({ item, score, matchedIn, matchedVia }) => ({
+      item,
+      score: score * 0.55,
+      matchedIn,
+      matchedVia,
+    }));
+}
+
+export interface SearchablePattern {
+  id: string;
+  title: string;
+  category?: string;
+  summary: string;
+  whenToUse?: string;
+  whyItWorks?: string;
+  accessibilityNotes?: string;
+  implementationGuide?: string;
+  prompt?: string;
+  codeSnippet?: string;
+  tags: string[];
+  realWorldExamples?: string[];
+}
+
+export function rankPatterns<T extends SearchablePattern>(items: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(items, query, (item) => [
+    { label: 'Title', text: item.title, weight: 10 },
+    { label: 'ID', text: item.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'Tags', text: item.tags.join(' '), weight: 7 },
+    { label: 'Apps', text: (item.realWorldExamples ?? []).join(' '), weight: 6 },
+    { label: 'Summary', text: item.summary, weight: 5 },
+    { label: 'When to use', text: item.whenToUse ?? '', weight: 3.5 },
+    { label: 'Why it works', text: item.whyItWorks ?? '', weight: 2.5 },
+    { label: 'Accessibility', text: item.accessibilityNotes ?? '', weight: 2.5 },
+    { label: 'Implementation', text: item.implementationGuide ?? '', weight: 2 },
+    { label: 'Prompt', text: item.prompt ?? '', weight: 2 },
+    { label: 'CSS / Code', text: item.codeSnippet ?? '', weight: 2 },
+  ]);
+}
+
+export interface SearchableFoundation {
+  id: string;
+  title: string;
+  authority: string;
+  summary: string;
+  whenToApply?: string;
+  rules?: { rule: string; rationale: string }[];
+  pitfalls?: string[];
+  agentRules?: string;
+  tags: string[];
+}
+
+export function rankFoundations<T extends SearchableFoundation>(chapters: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(chapters, query, (c) => [
+    { label: 'Title', text: c.title, weight: 10 },
+    { label: 'ID', text: c.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'Authority', text: c.authority, weight: 7 },
+    { label: 'Tags', text: c.tags.join(' '), weight: 7 },
+    { label: 'Summary', text: c.summary, weight: 5 },
+    { label: 'When to apply', text: c.whenToApply ?? '', weight: 3.5 },
+    {
+      label: 'Rules',
+      text: (c.rules ?? []).map((r) => `${r.rule} ${r.rationale}`).join(' '),
+      weight: 2.5,
+    },
+    { label: 'Pitfalls', text: (c.pitfalls ?? []).join(' '), weight: 2 },
+    { label: 'Agent rules', text: c.agentRules ?? '', weight: 2 },
+  ]);
+}
+
+export interface SearchablePrompt {
+  id: string;
+  title: string;
+  summary: string;
+  whenToUse?: string;
+  whyItWorks?: string;
+  prompt?: string;
+  tags: string[];
+}
+
+export function rankPrompts<T extends SearchablePrompt>(prompts: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(prompts, query, (p) => [
+    { label: 'Title', text: p.title, weight: 10 },
+    { label: 'ID', text: p.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'Tags', text: p.tags.join(' '), weight: 7 },
+    { label: 'Summary', text: p.summary, weight: 5 },
+    { label: 'When to use', text: p.whenToUse ?? '', weight: 3.5 },
+    { label: 'Why it works', text: p.whyItWorks ?? '', weight: 2.5 },
+    { label: 'Prompt', text: p.prompt ?? '', weight: 2.5 },
+  ]);
+}
+
+export interface SearchableWebsite {
+  id: string;
+  name: string;
+  domain: string;
+  summary: string;
+  whatToStudy?: string[];
+  notablePatterns?: string[];
+  stylePrompt?: string;
+  tags: string[];
+}
+
+export function rankWebsites<T extends SearchableWebsite>(websites: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(websites, query, (w) => [
+    { label: 'Name', text: w.name, weight: 10 },
+    { label: 'ID', text: w.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'Domain', text: w.domain, weight: 8 },
+    { label: 'Tags', text: w.tags.join(' '), weight: 7 },
+    { label: 'Patterns', text: (w.notablePatterns ?? []).join(' ').replace(/-/g, ' '), weight: 6 },
+    { label: 'Summary', text: w.summary, weight: 5 },
+    { label: 'What to study', text: (w.whatToStudy ?? []).join(' '), weight: 3 },
+    { label: 'Style prompt', text: w.stylePrompt ?? '', weight: 2 },
+  ]);
+}
+
+export interface SearchableEcosystem {
+  id: string;
+  name: string;
+  summary: string;
+  bestFor?: string;
+  agentUsage?: string;
+  tags: string[];
+}
+
+export function rankEcosystem<T extends SearchableEcosystem>(resources: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(resources, query, (r) => [
+    { label: 'Name', text: r.name, weight: 10 },
+    { label: 'ID', text: r.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'Tags', text: r.tags.join(' '), weight: 7 },
+    { label: 'Summary', text: r.summary, weight: 5 },
+    { label: 'Best for', text: r.bestFor ?? '', weight: 4 },
+    { label: 'Agent usage', text: r.agentUsage ?? '', weight: 3 },
+  ]);
+}
+
+export function matchesQuickTopic(item: SearchablePattern, topicId: QuickTopicId): boolean {
+  const hay = `${item.id} ${item.category ?? ''} ${item.tags.join(' ')} ${item.codeSnippet ?? ''}`.toLowerCase();
+  switch (topicId) {
+    case 'motion':
+      return (
+        item.category === 'spatial-motion' ||
+        item.category === 'micro-interactions' ||
+        /\b(spring|overshoot|ease-out|cubic-bezier|flip|stagger|arc|bounce|drag|morph)\b/.test(hay)
+      );
+    case 'a11y':
+      return /\b(a11y|accessibility|wcag|focus|aria|reduced-motion|contrast|hit-slop|roving|keyboard|screen-reader)\b/.test(hay);
+    case 'css-native':
+      return /\b(scroll-timeline|animation-timeline|anchor|position-try|field-sizing|popover|border-area|view-transition|clamp|oklch|text-wrap|scrollbar-gutter|overscroll-behavior)\b/.test(hay);
+    case 'glass-dark':
+      return /\b(glass|frosted|blur|backdrop-filter|dark|dark-mode|luminance|oklch|scrim|translucent|fluted|hairline)\b/.test(hay);
+    case 'forms':
+      return /\b(form|input|validation|otp|autofill|textarea|checkbox|toggle|switch|slider|checkout|idempotency|password|rename)\b/.test(hay);
+  }
+}

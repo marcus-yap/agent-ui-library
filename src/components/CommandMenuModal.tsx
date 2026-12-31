@@ -8,13 +8,23 @@ import type {
   WebsiteEntry,
 } from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
+import {
+  STARTER_SEARCH_CHIPS,
+  rankEcosystem,
+  rankFoundations,
+  rankPatterns,
+  rankPrompts,
+  rankWebsites,
+} from '../utils/smartSearch';
+
+type ResultKind = 'all' | 'pattern' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
 
 type UnifiedResult =
-  | { kind: 'pattern'; id: string; title: string; subtitle: string; item: CatalogItem }
-  | { kind: 'foundation'; id: string; title: string; subtitle: string; item: FoundationChapter }
-  | { kind: 'prompt'; id: string; title: string; subtitle: string; item: PromptEntry }
-  | { kind: 'website'; id: string; title: string; subtitle: string; item: WebsiteEntry }
-  | { kind: 'ecosystem'; id: string; title: string; subtitle: string; item: EcosystemResource };
+  | { kind: 'pattern'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: CatalogItem }
+  | { kind: 'foundation'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: FoundationChapter }
+  | { kind: 'prompt'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: PromptEntry }
+  | { kind: 'website'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: WebsiteEntry }
+  | { kind: 'ecosystem'; id: string; title: string; subtitle: string; score: number; hint: string | null; item: EcosystemResource };
 
 interface CommandMenuModalProps {
   open: boolean;
@@ -31,6 +41,24 @@ interface CommandMenuModalProps {
   onSelectEcosystem: () => void;
 }
 
+function formatHint(matchedIn: string | null, matchedVia: 'exact' | 'synonym' | 'fuzzy' | null): string | null {
+  if (matchedIn && matchedVia === 'synonym') return `in ${matchedIn} · synonym`;
+  if (matchedIn && matchedVia === 'fuzzy') return `in ${matchedIn} · fuzzy`;
+  if (matchedIn) return `in ${matchedIn}`;
+  if (matchedVia === 'synonym') return 'synonym';
+  if (matchedVia === 'fuzzy') return 'fuzzy';
+  return null;
+}
+
+const KIND_TABS: { id: ResultKind; label: string }[] = [
+  { id: 'all', label: 'All' },
+  { id: 'pattern', label: 'Patterns' },
+  { id: 'foundation', label: 'HIG' },
+  { id: 'prompt', label: 'Prompts' },
+  { id: 'website', label: 'Websites' },
+  { id: 'ecosystem', label: 'Ecosystem' },
+];
+
 export function CommandMenuModal({
   open,
   items,
@@ -46,109 +74,114 @@ export function CommandMenuModal({
   onSelectEcosystem,
 }: CommandMenuModalProps) {
   const [query, setQuery] = useState('');
+  const [kindFilter, setKindFilter] = useState<ResultKind>('all');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
-  const results = useMemo<UnifiedResult[]>(() => {
-    const q = query.trim().toLowerCase();
-    const patternHits: UnifiedResult[] = items
-      .filter(
-        (i) =>
-          !q ||
-          i.title.toLowerCase().includes(q) ||
-          i.summary.toLowerCase().includes(q) ||
-          i.id.toLowerCase().includes(q) ||
-          i.tags.some((t) => t.toLowerCase().includes(q)),
-      )
-      .slice(0, q ? 10 : 6)
-      .map((i) => ({
-        kind: 'pattern',
-        id: `p-${i.id}`,
-        title: i.title,
-        subtitle: `${CATEGORY_MAP[i.category].shortTitle} · ${i.summary}`,
-        item: i,
-      }));
+  const ranked = useMemo(() => {
+    const q = query.trim();
+    const patternMatches = rankPatterns(items, q).map<UnifiedResult>((m) => ({
+      kind: 'pattern',
+      id: `p-${m.item.id}`,
+      title: m.item.title,
+      subtitle: `${CATEGORY_MAP[m.item.category].shortTitle} · ${m.item.summary}`,
+      score: m.score,
+      hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
+      item: m.item,
+    }));
 
-    const promptHits: UnifiedResult[] = prompts
-      .filter(
-        (p) =>
-          !q ||
-          p.title.toLowerCase().includes(q) ||
-          p.summary.toLowerCase().includes(q) ||
-          p.tags.some((t) => t.toLowerCase().includes(q)),
-      )
-      .slice(0, q ? 6 : 3)
-      .map((p) => ({
-        kind: 'prompt',
-        id: `pr-${p.id}`,
-        title: p.title,
-        subtitle: `Prompt · ${p.summary}`,
-        item: p,
-      }));
+    const foundationMatches = rankFoundations(foundations, q).map<UnifiedResult>((m) => ({
+      kind: 'foundation',
+      id: `f-${m.item.id}`,
+      title: m.item.title,
+      subtitle: `Foundation · ${m.item.summary}`,
+      score: m.score,
+      hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
+      item: m.item,
+    }));
 
-    const ecoHits: UnifiedResult[] = ecosystem
-      .filter(
-        (e) =>
-          q &&
-          (e.name.toLowerCase().includes(q) ||
-            e.summary.toLowerCase().includes(q) ||
-            e.tags.some((t) => t.toLowerCase().includes(q))),
-      )
-      .slice(0, 4)
-      .map((e) => ({
-        kind: 'ecosystem',
-        id: `e-${e.id}`,
-        title: e.name,
-        subtitle: `Ecosystem · ${e.summary}`,
-        item: e,
-      }));
+    const promptMatches = rankPrompts(prompts, q).map<UnifiedResult>((m) => ({
+      kind: 'prompt',
+      id: `pr-${m.item.id}`,
+      title: m.item.title,
+      subtitle: `Prompt · ${m.item.summary}`,
+      score: m.score,
+      hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
+      item: m.item,
+    }));
 
-    const websiteHits: UnifiedResult[] = websites
-      .filter(
-        (w) =>
-          q
-            ? w.name.toLowerCase().includes(q) ||
-              w.domain.toLowerCase().includes(q) ||
-              w.summary.toLowerCase().includes(q) ||
-              w.tags.some((t) => t.toLowerCase().includes(q)) ||
-              w.notablePatterns.some((p) => p.toLowerCase().includes(q))
-            : false,
-      )
-      .slice(0, 5)
-      .map((w) => ({
-        kind: 'website',
-        id: `w-${w.id}`,
-        title: w.name,
-        subtitle: `Website · ${w.domain} — ${w.summary}`,
-        item: w,
-      }));
+    const websiteMatches = rankWebsites(websites, q).map<UnifiedResult>((m) => ({
+      kind: 'website',
+      id: `w-${m.item.id}`,
+      title: m.item.name,
+      subtitle: `Website · ${m.item.domain} — ${m.item.summary}`,
+      score: m.score,
+      hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
+      item: m.item,
+    }));
 
-    const foundationHits: UnifiedResult[] = foundations
-      .filter(
-        (f) =>
-          !q ||
-          f.title.toLowerCase().includes(q) ||
-          f.summary.toLowerCase().includes(q) ||
-          f.authority.toLowerCase().includes(q) ||
-          f.tags.some((t) => t.toLowerCase().includes(q)),
-      )
-      .slice(0, q ? 6 : 3)
-      .map((f) => ({
-        kind: 'foundation',
-        id: `f-${f.id}`,
-        title: f.title,
-        subtitle: `Foundation · ${f.summary}`,
-        item: f,
-      }));
+    const ecoMatches = rankEcosystem(ecosystem, q).map<UnifiedResult>((m) => ({
+      kind: 'ecosystem',
+      id: `e-${m.item.id}`,
+      title: m.item.name,
+      subtitle: `Ecosystem · ${m.item.summary}`,
+      score: m.score,
+      hint: q ? formatHint(m.matchedIn, m.matchedVia) : null,
+      item: m.item,
+    }));
 
-    return [...foundationHits, ...patternHits, ...websiteHits, ...promptHits, ...ecoHits];
+    return {
+      pattern: patternMatches,
+      foundation: foundationMatches,
+      prompt: promptMatches,
+      website: websiteMatches,
+      ecosystem: ecoMatches,
+      counts: {
+        all:
+          patternMatches.length +
+          foundationMatches.length +
+          promptMatches.length +
+          websiteMatches.length +
+          ecoMatches.length,
+        pattern: patternMatches.length,
+        foundation: foundationMatches.length,
+        prompt: promptMatches.length,
+        website: websiteMatches.length,
+        ecosystem: ecoMatches.length,
+      } as Record<ResultKind, number>,
+    };
   }, [items, foundations, prompts, websites, ecosystem, query]);
+
+  const results = useMemo<UnifiedResult[]>(() => {
+    const q = query.trim();
+    if (kindFilter !== 'all') {
+      return ranked[kindFilter].slice(0, q ? 20 : 12);
+    }
+    if (!q) {
+      return [
+        ...ranked.foundation.slice(0, 2),
+        ...ranked.pattern.slice(0, 5),
+        ...ranked.prompt.slice(0, 2),
+        ...ranked.website.slice(0, 2),
+      ];
+    }
+    return [
+      ...ranked.foundation,
+      ...ranked.pattern,
+      ...ranked.website,
+      ...ranked.prompt,
+      ...ranked.ecosystem,
+    ]
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 24);
+  }, [ranked, kindFilter, query]);
 
   useEffect(() => {
     if (!open) return;
     prevFocusRef.current = document.activeElement as HTMLElement | null;
     setQuery('');
+    setKindFilter('all');
     setActiveIndex(0);
     window.setTimeout(() => inputRef.current?.focus(), 0);
   }, [open]);
@@ -156,6 +189,7 @@ export function CommandMenuModal({
   if (!open) return null;
 
   const clamped = Math.min(activeIndex, Math.max(0, results.length - 1));
+  const hasQuery = query.trim().length > 0;
 
   const dismiss = () => {
     const target = prevFocusRef.current;
@@ -178,7 +212,7 @@ export function CommandMenuModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/35 dark:bg-black/65 backdrop-blur-[2px] backdrop-enter"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[10vh] px-4 bg-black/35 dark:bg-black/65 backdrop-blur-[2px] backdrop-enter"
       onClick={dismiss}
       role="dialog"
       aria-modal="true"
@@ -214,7 +248,7 @@ export function CommandMenuModal({
                 choose(results[clamped]);
               }
             }}
-            placeholder="Search patterns, HIG/WCAG, websites, prompts, or tools…"
+            placeholder="Try “dark glass”, “spinner”, “a11y focus”, or a typo…"
             spellCheck={false}
             className="w-full bg-transparent text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
@@ -223,10 +257,73 @@ export function CommandMenuModal({
           </kbd>
         </div>
 
+        {/* Section filter tabs */}
+        <div className="px-3 py-2 border-b border-[var(--ring)] flex items-center gap-1 overflow-x-auto demo-no-scrollbar">
+          {KIND_TABS.map((tab) => {
+            const active = kindFilter === tab.id;
+            const count = ranked.counts[tab.id];
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  setKindFilter(tab.id);
+                  setActiveIndex(0);
+                }}
+                className={`px-2.5 py-1 rounded-full text-[11.5px] font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[var(--ink)] text-[var(--bg)]'
+                    : hasQuery && count === 0
+                    ? 'text-[var(--ink-subtle)] opacity-45 hover:opacity-80'
+                    : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {tab.label}
+                {hasQuery && (
+                  <span className={`ml-1 text-[10px] tabular-nums ${active ? 'opacity-75' : 'text-[var(--ink-subtle)]'}`}>
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Starter search chips when input is empty */}
+        {!hasQuery && (
+          <div className="px-3.5 py-2.5 border-b border-[var(--ring)] flex flex-wrap items-center gap-1.5 bg-[var(--surface-subtle)]/40">
+            <span className="text-[10.5px] text-[var(--ink-subtle)] mr-1">Try:</span>
+            {STARTER_SEARCH_CHIPS.map((chip) => (
+              <button
+                key={chip}
+                type="button"
+                onClick={() => {
+                  setQuery(chip);
+                  setKindFilter('all');
+                  setActiveIndex(0);
+                  inputRef.current?.focus();
+                }}
+                className="px-2.5 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] text-[11px] text-[var(--ink-muted)] transition-colors cursor-pointer"
+              >
+                {chip}
+              </button>
+            ))}
+          </div>
+        )}
+
         <div className="max-h-80 overflow-y-auto overscroll-contain demo-scroll p-2">
           {results.length === 0 ? (
-            <div className="py-10 text-center text-xs text-[var(--ink-muted)]">
-              No matches for &ldquo;{query}&rdquo;.
+            <div className="py-10 text-center text-xs text-[var(--ink-muted)] space-y-2">
+              <p>No matches for &ldquo;{query}&rdquo;.</p>
+              {kindFilter !== 'all' && (
+                <button
+                  type="button"
+                  onClick={() => setKindFilter('all')}
+                  className="text-[var(--accent-text)] font-medium hover:underline cursor-pointer"
+                >
+                  Search all sections instead
+                </button>
+              )}
             </div>
           ) : (
             results.map((res, i) => {
@@ -249,6 +346,11 @@ export function CommandMenuModal({
                       <span className="font-mono text-[10px] uppercase tracking-wide text-[var(--ink-subtle)] shrink-0">
                         {res.kind}
                       </span>
+                      {res.hint && (
+                        <span className="px-1.5 py-0.5 rounded bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[9.5px] font-medium text-[var(--ink-subtle)] shrink-0">
+                          {res.hint}
+                        </span>
+                      )}
                     </div>
                     <div className="text-xs text-[var(--ink-muted)] truncate">{res.subtitle}</div>
                   </div>

@@ -957,4 +957,32 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
     codeSnippet: `// Track direction (+1 forward, -1 back) and translateX from dir * 18px to 0`,
     tags: ['wizard', 'stepper', 'direction', 'forms', 'mobile'],
   },
+  {
+    id: 'hero-scroll-resistance-snap',
+    title: 'Hero scroll-resistance chapter snap',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Holds a full-viewport hero under light damped resistance on the first scroll nudge, springs back if stopped early, and snaps cleanly into the workspace chapter once the threshold is crossed.',
+    whenToUse: 'Apple-style product launch pages, portfolio cover screens, or flagship libraries separating an overview hero from dense workspace tabs.',
+    prompt: 'Implement a chapter-boundary scroll-resistance snap between the full-viewport hero (100dvh - header) and the main tabs section: accumulate wheel/touch delta up to ~135px (clamping per tick to 75px) to apply damped hero scale/translate resistance and a hairline progress fill. Rebound after ~200ms if released early; once crossed, smoothly scroll to the sticky tab bar. Guard inner scrollable elements, overlays, and prefers-reduced-motion: reduce.',
+    timingSpec: '135px threshold · 200ms rebound · smooth chapter snap',
+    interactionHint: 'Scroll or drag inside frame',
+    dos: [
+      'Clamp per-tick wheel delta so one gentle trackpad flick fills resistance smoothly.',
+      'Exclude overlays, inputs, and nested scrollable containers from interception.',
+      'Add a short momentum guard when scrolling back up from deep inside the workspace.',
+      'Skip resistance cleanly for deep links (?tab=...) and prefers-reduced-motion: reduce.',
+    ],
+    donts: [
+      'Do not hijack scrolling globally inside dense lists, docs, or modals.',
+      'Do not force fixed height overflow: hidden if mobile cards need room to grow.',
+      'Do not trap keyboard users or remove click-to-jump buttons.',
+    ],
+    codeSnippet: `// Clamp tick delta, drive damped transform (heroPull: 0..1), snap at threshold
+const pull = Math.min(1, accum / 135);
+hero.style.transform = \`translateY(\${-pull * 22}px) scale(\${1 - pull * 0.024})\`;
+if (pull >= 1) window.scrollTo({ top: tabsTop, behavior: 'smooth' });`,
+    tags: ['scroll', 'snap', 'hero', 'resistance', 'apple', 'chapter', 'landing'],
+  },
 ];

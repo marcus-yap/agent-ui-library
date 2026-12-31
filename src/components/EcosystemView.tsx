@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, ExternalLink, Search } from 'lucide-react';
 import { ECOSYSTEM_CATEGORIES, PLATFORMS } from '../data/categories';
 import type { EcosystemCategoryId, EcosystemResource, Platform } from '../types/catalog';
+import { rankEcosystem } from '../utils/smartSearch';
 
 interface EcosystemViewProps {
   resources: EcosystemResource[];
@@ -14,19 +15,12 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return resources.filter((r) => {
+    const scoped = resources.filter((r) => {
       if (cat !== 'all' && r.category !== cat) return false;
       if (platform !== 'all' && !r.platforms.includes(platform)) return false;
-      if (!q) return true;
-      return (
-        r.name.toLowerCase().includes(q) ||
-        r.summary.toLowerCase().includes(q) ||
-        r.bestFor.toLowerCase().includes(q) ||
-        r.agentUsage.toLowerCase().includes(q) ||
-        r.tags.some((t) => t.toLowerCase().includes(q))
-      );
+      return true;
     });
+    return rankEcosystem(scoped, query).map((m) => m.item);
   }, [resources, cat, platform, query]);
 
   const copyRef = async (r: EcosystemResource) => {

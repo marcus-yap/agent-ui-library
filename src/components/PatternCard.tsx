@@ -8,9 +8,10 @@ interface PatternCardProps {
   inPack: boolean;
   onTogglePack: (id: string) => void;
   onOpenDetail: (item: CatalogItem) => void;
+  matchHint?: string | null;
 }
 
-export function PatternCard({ item, inPack, onTogglePack, onOpenDetail }: PatternCardProps) {
+export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHint }: PatternCardProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
   const Demo = DEMO_REGISTRY[item.id];
@@ -126,6 +127,14 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail }: Patter
         <p className="text-[13.5px] leading-[1.47] tracking-[-0.006em] text-[var(--ink-muted)] text-pretty">
           {item.summary}
         </p>
+
+        {matchHint && (
+          <div className="pt-0.5">
+            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[10.5px] font-medium text-[var(--accent-text)]">
+              {matchHint}
+            </span>
+          </div>
+        )}
 
         <div className="pt-0.5 flex items-center justify-between gap-2 text-[11.5px] text-[var(--ink-subtle)]">
           <span className="capitalize truncate">

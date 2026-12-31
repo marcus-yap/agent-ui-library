@@ -9,6 +9,7 @@ import {
   User,
 } from 'lucide-react';
 import type { FoundationCategoryId, FoundationChapter } from '../types/catalog';
+import { rankFoundations } from '../utils/smartSearch';
 
 interface FoundationsViewProps {
   chapters: FoundationChapter[];
@@ -1030,17 +1031,8 @@ export function FoundationsView({
   }, [focusedFoundationId]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return chapters.filter((c) => {
-      if (catFilter !== 'all' && c.category !== catFilter) return false;
-      if (!q) return true;
-      return (
-        c.title.toLowerCase().includes(q) ||
-        c.summary.toLowerCase().includes(q) ||
-        c.authority.toLowerCase().includes(q) ||
-        c.tags.some((t) => t.toLowerCase().includes(q))
-      );
-    });
+    const scoped = catFilter === 'all' ? chapters : chapters.filter((c) => c.category === catFilter);
+    return rankFoundations(scoped, query).map((m) => m.item);
   }, [chapters, catFilter, query]);
 
   return (

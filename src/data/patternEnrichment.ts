@@ -394,10 +394,21 @@ const SPECIFIC_OVERRIDES: Record<string, Partial<PatternEnrichment>> = {
       '100dvh adapts live as mobile Safari and Chrome show or collapse address bars, ensuring primary CTAs never get pushed below the fold.',
     realWorldExamples: ['Mobile web auth screens', 'Chat composers', 'Checkout flows'],
   },
+  'hero-scroll-resistance-snap': {
+    platforms: ['web', 'desktop', 'mobile'],
+    whyItWorks:
+      'Damped boundary resistance absorbs accidental micro-scrolls while making intentional transitions feel weighted and physical, like turning a heavy chapter page rather than jittering halfway past a hero.',
+    implementationGuide:
+      'Web: Listen to wheel and touchmove with `{ passive: false }` only at chapter boundaries (`scrollY <= 6` pushing down, or top of workspace pushing up with a ~320ms momentum guard). Clamp delta per tick, drive a compositor transform (`translateY` + `scale`), rebound after ~200ms idle, and bypass completely under `prefers-reduced-motion: reduce`.',
+    accessibilityNotes:
+      'Keep direct jump buttons (card links and "Scroll to explore"), never trap keyboard PageDown/Space/Arrow keys, and use instant scroll under `prefers-reduced-motion: reduce`.',
+    realWorldExamples: ['Apple Product Pages', 'Agent UI Library', 'Stripe Sessions'],
+  },
 };
 
 export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
   'landing-page': [
+    'hero-scroll-resistance-snap',
     'depth-layered-hero-type',
     'concrete-proof-card',
     'balanced-headlines',
