@@ -7,6 +7,8 @@
   "proxy": {
     "entrypoint": "proxy.ts",
     "matcher": [
+      "/api",
+      "/api/:path*",
       "/((?!api/|assets/|skills/|\\.well-known/|.*\\.(?:js|css|json|xml|txt|md|png|jpg|jpeg|svg|webp|ico|woff2?|map)).*)"
     ]
   },
@@ -25,8 +27,20 @@
         },
         {
           "key": "Link",
-          "value": "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\", </llms-full.txt>; rel=\"alternate\"; type=\"text/markdown\", </catalog.json>; rel=\"alternate\"; type=\"application/json\", </websites.json>; rel=\"alternate\"; type=\"application/json\""
+          "value": "</llms.txt>; rel=\"describedby\"; type=\"text/markdown\", </openapi.json>; rel=\"service-desc\"; type=\"application/openapi+json\", </.well-known/api-catalog>; rel=\"api-catalog\"; type=\"application/linkset+json\", </developers>; rel=\"service-doc\"; type=\"text/html\", </llms-full.txt>; rel=\"alternate\"; type=\"text/markdown\", </catalog.json>; rel=\"alternate\"; type=\"application/json\", </websites.json>; rel=\"alternate\"; type=\"application/json\""
         }
+      ]
+    },
+    {
+      "source": "/developers",
+      "headers": [
+        { "key": "Vary", "value": "Accept" }
+      ]
+    },
+    {
+      "source": "/cli",
+      "headers": [
+        { "key": "Vary", "value": "Accept" }
       ]
     },
     {
@@ -141,10 +155,26 @@
       ]
     },
     {
+      "source": "/openapi.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400" }
+      ]
+    },
+    {
       "source": "/.well-known/:path*",
       "headers": [
         { "key": "Content-Type", "value": "application/json; charset=utf-8" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/.well-known/api-catalog",
+      "headers": [
+        { "key": "Content-Type", "value": "application/linkset+json; profile=\"https://www.rfc-editor.org/info/rfc9727\"" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=3600, s-maxage=86400" }
       ]
     }
   ]

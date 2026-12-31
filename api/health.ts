@@ -1,0 +1,80 @@
+import {
+  CORS_HEADERS,
+  getCatalog,
+  getEcosystem,
+  getFonts,
+  getFoundations,
+  getPrompts,
+  getSounds,
+  getStyles,
+  getWebsites,
+} from './_data.js';
+import { SITE_URL, jsonProblemError } from './_errors.js';
+
+export async function GET(): Promise<Response> {
+  try {
+    const [catalog, sounds, styles, fonts, foundations, prompts, websites, ecosystem] =
+      await Promise.all([
+        getCatalog(),
+        getSounds(),
+        getStyles(),
+        getFonts(),
+        getFoundations(),
+        getPrompts(),
+        getWebsites(),
+        getEcosystem(),
+      ]);
+
+    const payload = {
+      status: 'ok',
+      service: 'agent-ui-library',
+      version: '5.0.0',
+      timestamp: new Date().toISOString(),
+      docs_url: `${SITE_URL}/developers`,
+      cli_url: `${SITE_URL}/cli`,
+      openapi_url: `${SITE_URL}/openapi.json`,
+      api_catalog_url: `${SITE_URL}/.well-known/api-catalog`,
+      totals: {
+        patterns: catalog.length,
+        sounds: sounds.length,
+        styleKits: styles.length,
+        fonts: fonts.length,
+        foundations: foundations.length,
+        prompts: prompts.length,
+        websites: websites.length,
+        ecosystem: ecosystem.length,
+      },
+      endpoints: [
+        '/api/health',
+        '/api/search',
+        '/api/pack',
+        '/api/tokens',
+        '/api/preview',
+        '/api/md',
+        '/api/og',
+      ],
+    };
+
+    return new Response(JSON.stringify(payload, null, 2) + '\n', {
+      status: 200,
+      headers: {
+        ...CORS_HEADERS,
+        'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
+      },
+    });
+  } catch (err) {
+    console.error('Error in /api/health:', err);
+    return jsonProblemError({
+      status: 500,
+      code: 'internal_error',
+      title: 'Health Check Failed',
+      detail: 'Unable to load catalog datasets for the health check.',
+      resolution: 'Retry shortly or inspect static JSON feeds such as /catalog.json.',
+    });
+  }
+}
+
+export function OPTIONS(): Response {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}

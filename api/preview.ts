@@ -1,4 +1,5 @@
 import { CORS_HEADERS, getWebsites, type WebsiteData } from './_data.js';
+import { jsonProblemError } from './_errors.js';
 
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB ceiling
 
@@ -102,18 +103,25 @@ export async function GET(request: Request): Promise<Response> {
     const url = new URL(request.url);
     const id = (url.searchParams.get('id') ?? '').trim();
     if (!id) {
-      return new Response('Missing id parameter', {
+      return jsonProblemError({
         status: 400,
-        headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' },
+        code: 'missing_parameter',
+        title: 'Missing Required Parameter',
+        detail: 'Query parameter "id" is required.',
+        resolution: 'Pass an allowlisted website id, e.g. /api/preview?id=linear. List valid IDs at /websites.json.',
       });
     }
 
     const websites = await getWebsites();
     const site = websites.find((w) => w.id === id);
     if (!site) {
-      return new Response('Website id not allowlisted', {
+      return jsonProblemError({
         status: 404,
-        headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' },
+        code: 'website_not_found',
+        title: 'Website Not Found',
+        detail: `Website id "${id}" is not in the allowlist.`,
+        resolution: 'Fetch /websites.json or call /api/search?type=website to find valid website IDs.',
+        extraFields: { requested_id: id },
       });
     }
 
@@ -181,9 +189,12 @@ export async function GET(request: Request): Promise<Response> {
     });
   } catch (err) {
     console.error('Error in /api/preview:', err);
-    return new Response('Preview unavailable', {
+    return jsonProblemError({
       status: 500,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' },
+      code: 'internal_error',
+      title: 'Preview Generation Failed',
+      detail: 'Unable to generate website preview image.',
+      resolution: 'Retry shortly or inspect /api/health.',
     });
   }
 }

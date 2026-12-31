@@ -1,0 +1,33 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://agent-ui-library-three.vercel.app/api",
+      "service-desc": [
+        {
+          "href": "https://agent-ui-library-three.vercel.app/openapi.json",
+          "type": "application/openapi+json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://agent-ui-library-three.vercel.app/developers",
+          "type": "text/html"
+        },
+        {
+          "href": "https://agent-ui-library-three.vercel.app/cli",
+          "type": "text/html"
+        },
+        {
+          "href": "https://agent-ui-library-three.vercel.app/llms.txt",
+          "type": "text/markdown"
+        }
+      ],
+      "status": [
+        {
+          "href": "https://agent-ui-library-three.vercel.app/api/health",
+          "type": "application/json"
+        }
+      ]
+    }
+  ]
+}

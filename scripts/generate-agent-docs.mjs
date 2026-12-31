@@ -278,11 +278,19 @@ const llmsLines = [
   '',
   '## How Coding Agents Should Use This Site',
   '',
-  `1. Start with this compact index (\`${SITE_URL}/llms.txt\`) or send \`Accept: text/markdown\` to \`${SITE_URL}/\`.`,
+  `1. Start with this compact index (\`${SITE_URL}/llms.txt\`), OpenAPI spec (\`${SITE_URL}/openapi.json\`), or send \`Accept: text/markdown\` to \`${SITE_URL}/\`.`,
   `2. Use \`${SITE_URL}/api/search?q=<topic>&format=md\` to fetch only the patterns, HIG rules, prompts, or reference sites needed.`,
   `3. Use \`${SITE_URL}/api/pack?ids=<id1,id2>\` to bundle selected IDs into one self-contained Markdown brief.`,
   `4. Use \`${SITE_URL}/api/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json\` for starter tokens.`,
   '5. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.',
+  '',
+  '## Developer Portal, OpenAPI & CLI',
+  '',
+  `- [Agent UI Library API & Developer Portal](${SITE_URL}/developers): API documentation, auth model, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), error schema, and live interactive API sandbox.`,
+  `- [Agent UI Library CLI](${SITE_URL}/cli): Zero-dependency Node.js CLI (\`npx github:marcus-yap/agent-ui-library\`) for terminal and coding-agent workflows.`,
+  `- [OpenAPI 3.1.0 Specification](${SITE_URL}/openapi.json): Machine-readable API spec with unique \`operationId\`s, typed parameters, response schemas, and RFC 9457 error definitions.`,
+  `- [RFC 9727 API Catalog](${SITE_URL}/.well-known/api-catalog): Linkset JSON linking \`service-desc\`, \`service-doc\`, and \`status\`.`,
+  `- [GitHub Organization](https://github.com/marcus-yap): Maintainer profile and open-source repositories.`,
   '',
   '## Site Information',
   '',
@@ -292,10 +300,12 @@ const llmsLines = [
   '',
   '## Live Vercel API Endpoints',
   '',
-  `- [Search API](${SITE_URL}/api/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (\`q\`, \`type\`, \`platform\`, \`format=json|md\`, \`limit\`).`,
+  `- [Health API](${SITE_URL}/api/health): Service status, version, and live catalog counts.`,
+  `- [Search API](${SITE_URL}/api/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (\`q\`, \`type\`, \`platform\`, \`render\`, \`format=json|md\`, \`limit\`).`,
   `- [Prompt Pack API](${SITE_URL}/api/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.`,
   `- [Starter Token API](${SITE_URL}/api/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (\`css\`, \`tailwind\`, \`json\`, \`download=1\`).`,
   `- [Website Preview API](${SITE_URL}/api/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.`,
+  `- [Markdown Index API](${SITE_URL}/api/md): Serves \`llms.txt\` with \`Content-Type: text/markdown\`.`,
   `- [OpenGraph Image](${SITE_URL}/api/og): Dynamic 1200×630 showcase social card.`,
   '',
   '## Machine-Readable Endpoints',
@@ -365,6 +375,7 @@ const fullLines = [
   '# Agent UI Library — Full Verbose Reference',
   '',
   `Live showcase: ${SITE_URL}/ | Repository: ${REPO_URL}`,
+  `API Portal: ${SITE_URL}/developers | CLI: ${SITE_URL}/cli | OpenAPI 3.1: ${SITE_URL}/openapi.json | API Catalog: ${SITE_URL}/.well-known/api-catalog`,
   `Total patterns: ${items.length} | Foundation chapters: ${foundations.length} | Prompts: ${prompts.length} | Ecosystem resources: ${ecosystem.length}`,
   'All descriptions follow ASD-STE100 Simplified Technical English.',
   '',
@@ -501,6 +512,11 @@ fs.writeFileSync(
       endpoints: {
         llmsTxt: `${SITE_URL}/llms.txt`,
         llmsFullTxt: `${SITE_URL}/llms-full.txt`,
+        openapiJson: `${SITE_URL}/openapi.json`,
+        apiCatalog: `${SITE_URL}/.well-known/api-catalog`,
+        developerPortal: `${SITE_URL}/developers`,
+        cliDocs: `${SITE_URL}/cli`,
+        healthApi: `${SITE_URL}/api/health`,
         catalogJson: `${SITE_URL}/catalog.json`,
         soundsJson: `${SITE_URL}/sounds.json`,
         stylesJson: `${SITE_URL}/styles.json`,
@@ -529,11 +545,908 @@ fs.writeFileSync(
   'utf8',
 );
 
+// 8b. openapi.json & public/openapi.json (OpenAPI 3.1.0)
+const problemResponses = (statuses) => {
+  const map = {};
+  const desc = {
+    400: 'Invalid or missing request parameter (RFC 9457 Problem Details JSON).',
+    404: 'Requested resource or endpoint was not found (RFC 9457 Problem Details JSON).',
+    405: 'HTTP method not allowed; API is public and read-only (RFC 9457 Problem Details JSON).',
+    500: 'Unexpected server error (RFC 9457 Problem Details JSON).',
+  };
+  for (const code of statuses) {
+    map[String(code)] = {
+      description: desc[code],
+      content: {
+        'application/problem+json': {
+          schema: { $ref: '#/components/schemas/ProblemError' },
+        },
+      },
+    };
+  }
+  return map;
+};
+
+const openApiSpec = {
+  openapi: '3.1.0',
+  info: {
+    title: 'Agent UI Library API',
+    version: '5.0.0',
+    summary: 'Read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.',
+    description:
+      'Public, zero-authentication, read-only REST API for humans and AI coding agents. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), enables CORS (`*`), caches edge responses, follows a soft guideline of 120 requests per minute per IP, and returns RFC 9457 `application/problem+json` error payloads with stable `code` and `resolution` fields.',
+    termsOfService: `${SITE_URL}/privacy`,
+    contact: {
+      name: 'Marcus Yap (Agent UI Library)',
+      email: CONTACT_EMAIL,
+      url: `${SITE_URL}/contact`,
+    },
+    license: {
+      name: 'MIT',
+      identifier: 'MIT',
+      url: 'https://opensource.org/licenses/MIT',
+    },
+    'x-rate-limit': {
+      requestsPerMinute: 120,
+      scope: 'ip',
+      authentication: 'none',
+    },
+  },
+  servers: [
+    {
+      url: SITE_URL,
+      description: 'Production Vercel deployment',
+    },
+  ],
+  externalDocs: {
+    description: 'Agent UI Library API Documentation & Developer Portal',
+    url: `${SITE_URL}/developers`,
+  },
+  tags: [
+    { name: 'Discovery', description: 'Service status, OpenAPI metadata, and Markdown index.' },
+    { name: 'Search', description: 'Cross-catalog keyword, synonym, and fuzzy search.' },
+    { name: 'Bundles', description: 'Self-contained prompt pack and AGENTS.md/CLAUDE.md builder.' },
+    { name: 'Tokens', description: 'Downloadable CSS, Tailwind v4, and JSON design tokens.' },
+    { name: 'Media', description: 'Allowlisted website OG previews and OpenGraph social card.' },
+    { name: 'Static Feeds', description: 'Complete cached JSON datasets for offline or bulk ingestion.' },
+  ],
+  paths: {
+    '/api/health': {
+      get: {
+        operationId: 'get_api_health',
+        tags: ['Discovery'],
+        summary: 'Check API health and catalog totals',
+        description: 'Returns service health, API version, discovery URLs, available endpoints, and current record counts across all library collections.',
+        security: [],
+        responses: {
+          '200': {
+            description: 'Service is healthy.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/HealthResponse' },
+              },
+            },
+          },
+          ...problemResponses([405, 500]),
+        },
+      },
+    },
+    '/api/search': {
+      get: {
+        operationId: 'search_ui_library',
+        tags: ['Search'],
+        summary: 'Search patterns, sounds, styles, fonts, guidelines, prompts, websites, and tools',
+        description: 'Runs synonym-aware, fuzzy-ranked search across all Agent UI Library collections. Ideal for LLM function calling when looking up concrete UI patterns, Apple HIG rules, prompts, or design references.',
+        security: [],
+        parameters: [
+          {
+            name: 'q',
+            in: 'query',
+            required: false,
+            description: 'Search query (e.g. "apple hig", "click sound", "liquid glass", "sf pro").',
+            schema: { type: 'string', maxLength: 160, default: '' },
+            example: 'apple hig',
+          },
+          {
+            name: 'type',
+            in: 'query',
+            required: false,
+            description: 'Restrict search to a single collection or search all.',
+            schema: {
+              type: 'string',
+              enum: ['all', 'pattern', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'ecosystem'],
+              default: 'all',
+            },
+            example: 'pattern',
+          },
+          {
+            name: 'platform',
+            in: 'query',
+            required: false,
+            description: 'Filter results that target a specific platform.',
+            schema: { type: 'string', enum: ['web', 'mobile', 'desktop'] },
+            example: 'web',
+          },
+          {
+            name: 'render',
+            in: 'query',
+            required: false,
+            description: 'Filter UI patterns by render mode.',
+            schema: { type: 'string', enum: ['all', 'css', 'canvas'], default: 'all' },
+            example: 'css',
+          },
+          {
+            name: 'limit',
+            in: 'query',
+            required: false,
+            description: 'Maximum number of ranked results to return (1 to 50).',
+            schema: { type: 'integer', minimum: 1, maximum: 50, default: 15 },
+            example: 5,
+          },
+          {
+            name: 'format',
+            in: 'query',
+            required: false,
+            description: 'Output format override (`json` or `md` / `markdown`). Honors `Accept: text/markdown` when omitted.',
+            schema: { type: 'string', enum: ['json', 'md', 'markdown'] },
+            example: 'json',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Ranked search results in JSON or Markdown.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/SearchResponse' },
+              },
+              'text/markdown': {
+                schema: { type: 'string', description: 'Token-efficient Markdown search summary.' },
+              },
+            },
+          },
+          ...problemResponses([400, 405, 500]),
+        },
+      },
+    },
+    '/api/pack': {
+      get: {
+        operationId: 'build_prompt_pack',
+        tags: ['Bundles'],
+        summary: 'Bundle selected IDs into a self-contained spec',
+        description: 'Combines up to 40 IDs from patterns, sounds, style kits, font pairings, blueprints, guidelines, prompts, and websites into one self-contained `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, or JSON bundle. Omit `ids` to receive usage instructions.',
+        security: [],
+        parameters: [
+          {
+            name: 'ids',
+            in: 'query',
+            required: false,
+            description: 'Comma-separated list of up to 40 unique item IDs.',
+            schema: { type: 'string', maxLength: 1600 },
+            example: 'liquid-glass-control-layer,overshoot-toggle',
+          },
+          {
+            name: 'export',
+            in: 'query',
+            required: false,
+            description: 'Markdown heading format preset.',
+            schema: { type: 'string', enum: ['design', 'claude', 'agents', 'cursorrules'], default: 'design' },
+            example: 'design',
+          },
+          {
+            name: 'name',
+            in: 'query',
+            required: false,
+            description: 'Optional project name included in the generated spec title.',
+            schema: { type: 'string', maxLength: 120 },
+            example: 'Acme Workspace',
+          },
+          {
+            name: 'platform',
+            in: 'query',
+            required: false,
+            description: 'Optional target platform metadata label.',
+            schema: { type: 'string', maxLength: 60 },
+            example: 'web',
+          },
+          {
+            name: 'mode',
+            in: 'query',
+            required: false,
+            description: 'Optional color mode metadata label.',
+            schema: { type: 'string', maxLength: 40 },
+            example: 'light-and-dark',
+          },
+          {
+            name: 'accent',
+            in: 'query',
+            required: false,
+            description: 'Optional brand accent hex override metadata label.',
+            schema: { type: 'string', maxLength: 24 },
+            example: '#0071e3',
+          },
+          {
+            name: 'format',
+            in: 'query',
+            required: false,
+            description: 'Output format (`md`, `markdown`, or `json`).',
+            schema: { type: 'string', enum: ['md', 'markdown', 'json'] },
+            example: 'json',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Assembled prompt pack or usage guide when `ids` is omitted.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/PromptPackResponse' },
+              },
+              'text/markdown': {
+                schema: { type: 'string', description: 'Self-contained Markdown build brief.' },
+              },
+            },
+          },
+          ...problemResponses([400, 404, 405, 500]),
+        },
+      },
+    },
+    '/api/tokens': {
+      get: {
+        operationId: 'get_design_tokens',
+        tags: ['Tokens'],
+        summary: 'Export starter design tokens',
+        description: 'Returns Apple HIG surface/ink/accent tokens, dark-mode elevation ladder tokens, compositor-safe motion curves, or all combined in CSS custom properties, Tailwind v4 `@theme`, or JSON.',
+        security: [],
+        parameters: [
+          {
+            name: 'preset',
+            in: 'query',
+            required: false,
+            description: 'Token preset to export.',
+            schema: { type: 'string', enum: ['apple-hig', 'dark-ladder', 'motion', 'all'], default: 'apple-hig' },
+            example: 'apple-hig',
+          },
+          {
+            name: 'format',
+            in: 'query',
+            required: false,
+            description: 'Serialization format.',
+            schema: { type: 'string', enum: ['css', 'tailwind', 'json'], default: 'css' },
+            example: 'json',
+          },
+          {
+            name: 'download',
+            in: 'query',
+            required: false,
+            description: 'Set to `1` or `true` to include `Content-Disposition: attachment`.',
+            schema: { type: 'string', enum: ['0', '1', 'true', 'false'], default: '0' },
+            example: '0',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Design token payload.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/TokenPresetJsonResponse' },
+              },
+              'text/css': {
+                schema: { type: 'string', description: 'CSS custom properties or Tailwind v4 `@theme` block.' },
+              },
+            },
+          },
+          ...problemResponses([400, 405, 500]),
+        },
+      },
+    },
+    '/api/preview': {
+      get: {
+        operationId: 'get_website_preview',
+        tags: ['Media'],
+        summary: 'Fetch allowlisted website OG preview image',
+        description: 'Retrieves the public OpenGraph preview image for an allowlisted website ID from `/websites.json`, falling back to a palette-matched SVG card.',
+        security: [],
+        parameters: [
+          {
+            name: 'id',
+            in: 'query',
+            required: true,
+            description: 'Allowlisted website ID from `/websites.json` (e.g. `linear`, `stripe`, `apple`).',
+            schema: { type: 'string', minLength: 1, maxLength: 80 },
+            example: 'linear',
+          },
+        ],
+        responses: {
+          '200': {
+            description: 'Preview image bytes (PNG, JPEG, WebP, AVIF, or palette SVG fallback).',
+            content: {
+              'image/svg+xml': { schema: { type: 'string' } },
+              'image/png': { schema: { type: 'string', format: 'binary' } },
+              'image/jpeg': { schema: { type: 'string', format: 'binary' } },
+              'image/webp': { schema: { type: 'string', format: 'binary' } },
+            },
+          },
+          ...problemResponses([400, 404, 405, 500]),
+        },
+      },
+    },
+    '/api/md': {
+      get: {
+        operationId: 'get_markdown_index',
+        tags: ['Discovery'],
+        summary: 'Retrieve compact llms.txt Markdown index',
+        description: 'Serves the compact llmstxt.org Markdown index with `Content-Type: text/markdown; charset=utf-8` and `Vary: Accept`.',
+        security: [],
+        responses: {
+          '200': {
+            description: 'Compact Markdown index.',
+            content: {
+              'text/markdown': { schema: { type: 'string' } },
+            },
+          },
+          ...problemResponses([405, 500]),
+        },
+      },
+    },
+    '/api/og': {
+      get: {
+        operationId: 'get_opengraph_card',
+        tags: ['Media'],
+        summary: 'Render showcase OpenGraph social card',
+        description: 'Returns the 1200×630 showcase OpenGraph preview image (PNG, with SVG fallback).',
+        security: [],
+        responses: {
+          '200': {
+            description: 'OpenGraph image.',
+            content: {
+              'image/png': { schema: { type: 'string', format: 'binary' } },
+              'image/svg+xml': { schema: { type: 'string' } },
+            },
+          },
+          ...problemResponses([405, 500]),
+        },
+      },
+    },
+    '/catalog.json': {
+      get: {
+        operationId: 'list_ui_patterns',
+        tags: ['Static Feeds'],
+        summary: 'List all UI craft patterns',
+        description: `Returns the complete static catalog of ${items.length} cross-platform UI patterns, timing specs, accessibility notes, Do/Avoid rules, and code snippets.`,
+        security: [],
+        responses: {
+          '200': {
+            description: 'Complete UI pattern catalog.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/CatalogFeedResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/foundations.json': {
+      get: {
+        operationId: 'list_design_foundations',
+        tags: ['Static Feeds'],
+        summary: 'List all Foundations and HIG chapters',
+        description: `Returns all ${foundations.length} chapters covering Apple HIG, Material 3 Expressive, Fluent 2, Vercel guidelines, motion laws, OKLCH color, typography, WCAG 2.2 AA, and Gestalt.`,
+        security: [],
+        responses: {
+          '200': {
+            description: 'Foundations and HIG JSON feed.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/FoundationsFeedResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/prompts.json': {
+      get: {
+        operationId: 'list_agent_prompts',
+        tags: ['Static Feeds'],
+        summary: 'List all self-contained AI coding agent prompts',
+        description: `Returns all ${prompts.length} copy-ready prompts with zero external local file path dependencies.`,
+        security: [],
+        responses: {
+          '200': {
+            description: 'Agent prompt library JSON feed.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/PromptsFeedResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/websites.json': {
+      get: {
+        operationId: 'list_exemplar_websites',
+        tags: ['Static Feeds'],
+        summary: 'List all curated exemplar websites',
+        description: `Returns all ${websites.length} production websites with study notes, palettes, notable pattern IDs, and style prompts.`,
+        security: [],
+        responses: {
+          '200': {
+            description: 'Curated websites JSON feed.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/WebsitesFeedResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/sounds.json': {
+      get: {
+        operationId: 'list_ui_sounds',
+        tags: ['Static Feeds'],
+        summary: 'List all procedural Web Audio UI sound recipes',
+        description: `Returns all ${sounds.length} UI sound recipes with timing specs, frequencies, haptic pairings, and Web Audio prompts.`,
+        security: [],
+        responses: {
+          '200': {
+            description: 'UI sounds JSON feed.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/SoundsFeedResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/styles.json': {
+      get: {
+        operationId: 'list_styles_and_fonts',
+        tags: ['Static Feeds'],
+        summary: 'List all brand style kits, font pairings, and layout blueprints',
+        description: `Returns ${styleKits.length} brand style kits, ${fontPairings.length} font pairings (including Apple SF SwiftUI pairings), and ${layoutBlueprints.length} responsive layout blueprints.`,
+        security: [],
+        responses: {
+          '200': {
+            description: 'Styles, fonts, and blueprints JSON feed.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/StylesFeedResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
+    '/ecosystem.json': {
+      get: {
+        operationId: 'list_ecosystem_resources',
+        tags: ['Static Feeds'],
+        summary: 'List all curated UI ecosystem resources',
+        description: `Returns ${ecosystem.length} component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.`,
+        security: [],
+        responses: {
+          '200': {
+            description: 'Ecosystem resources JSON feed.',
+            content: {
+              'application/json': {
+                schema: { $ref: '#/components/schemas/EcosystemFeedResponse' },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+  components: {
+    schemas: {
+      ProblemError: {
+        type: 'object',
+        description: 'RFC 9457 Problem Details JSON error returned on all API 4xx and 5xx responses.',
+        required: ['type', 'title', 'status', 'code', 'error', 'message', 'detail', 'resolution'],
+        properties: {
+          type: { type: 'string', format: 'uri', description: 'Stable URI referencing documentation for this error code.' },
+          title: { type: 'string', description: 'Short human-readable summary of the error.' },
+          status: { type: 'integer', description: 'HTTP status code.' },
+          code: {
+            type: 'string',
+            description: 'Stable machine-readable error code.',
+            enum: [
+              'missing_parameter',
+              'invalid_parameter',
+              'too_many_ids',
+              'items_not_found',
+              'website_not_found',
+              'endpoint_not_found',
+              'method_not_allowed',
+              'internal_error',
+            ],
+          },
+          error: { type: 'string', description: 'Alias of `code` for compatibility with simple clients.' },
+          message: { type: 'string', description: 'Alias of `detail` describing what went wrong.' },
+          detail: { type: 'string', description: 'Specific explanation of the failure.' },
+          resolution: { type: 'string', description: 'Actionable instruction for fixing the request.' },
+          docs_url: { type: 'string', format: 'uri', description: 'Developer portal error reference URL.' },
+          openapi_url: { type: 'string', format: 'uri', description: 'OpenAPI 3.1.0 specification URL.' },
+        },
+      },
+      HealthResponse: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['status', 'service', 'version', 'timestamp', 'docs_url', 'cli_url', 'openapi_url', 'api_catalog_url', 'totals', 'endpoints'],
+        properties: {
+          status: { type: 'string', enum: ['ok'] },
+          service: { type: 'string' },
+          version: { type: 'string' },
+          timestamp: { type: 'string', format: 'date-time' },
+          docs_url: { type: 'string', format: 'uri' },
+          cli_url: { type: 'string', format: 'uri' },
+          openapi_url: { type: 'string', format: 'uri' },
+          api_catalog_url: { type: 'string', format: 'uri' },
+          totals: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['patterns', 'sounds', 'styleKits', 'fonts', 'foundations', 'prompts', 'websites', 'ecosystem'],
+            properties: {
+              patterns: { type: 'integer' },
+              sounds: { type: 'integer' },
+              styleKits: { type: 'integer' },
+              fonts: { type: 'integer' },
+              foundations: { type: 'integer' },
+              prompts: { type: 'integer' },
+              websites: { type: 'integer' },
+              ecosystem: { type: 'integer' },
+            },
+          },
+          endpoints: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      SearchResultItem: {
+        type: 'object',
+        required: ['type', 'id', 'title', 'summary', 'category', 'matchedIn', 'matchedVia'],
+        properties: {
+          type: { type: 'string', enum: ['pattern', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'ecosystem'] },
+          id: { type: 'string' },
+          title: { type: 'string' },
+          summary: { type: 'string' },
+          category: { type: 'string' },
+          platforms: { type: 'array', items: { type: 'string' } },
+          renderMode: { type: 'string' },
+          spec: { type: 'string' },
+          url: { type: 'string', format: 'uri' },
+          prompt: { type: 'string' },
+          matchedIn: { type: ['string', 'null'] },
+          matchedVia: { type: ['string', 'null'], enum: ['exact', 'synonym', 'fuzzy', null] },
+        },
+      },
+      SearchResponse: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['query', 'type', 'platform', 'render', 'totalMatches', 'returned', 'results'],
+        properties: {
+          query: { type: 'string' },
+          type: { type: 'string' },
+          platform: { type: ['string', 'null'] },
+          render: { type: ['string', 'null'] },
+          totalMatches: { type: 'integer' },
+          returned: { type: 'integer' },
+          results: { type: 'array', items: { $ref: '#/components/schemas/SearchResultItem' } },
+        },
+      },
+      PromptPackResponse: {
+        type: 'object',
+        required: ['requestedCount', 'matchedCount', 'missingIds', 'exportMode', 'foundations', 'patterns', 'sounds', 'styles', 'fonts', 'blueprints', 'prompts', 'websites'],
+        properties: {
+          requestedCount: { type: 'integer' },
+          matchedCount: { type: 'integer' },
+          missingIds: { type: 'array', items: { type: 'string' } },
+          projectName: { type: ['string', 'null'] },
+          targetPlatform: { type: ['string', 'null'] },
+          colorMode: { type: ['string', 'null'] },
+          accentOverride: { type: ['string', 'null'] },
+          exportMode: { type: 'string', enum: ['design', 'claude', 'agents', 'cursorrules'] },
+          foundations: { type: 'array', items: { $ref: '#/components/schemas/FoundationChapterItem' } },
+          patterns: { type: 'array', items: { $ref: '#/components/schemas/CatalogPatternItem' } },
+          sounds: { type: 'array', items: { $ref: '#/components/schemas/SoundItem' } },
+          styles: { type: 'array', items: { $ref: '#/components/schemas/StyleKitItem' } },
+          fonts: { type: 'array', items: { $ref: '#/components/schemas/FontPairingItem' } },
+          blueprints: { type: 'array', items: { $ref: '#/components/schemas/LayoutBlueprintItem' } },
+          prompts: { type: 'array', items: { $ref: '#/components/schemas/PromptItem' } },
+          websites: { type: 'array', items: { $ref: '#/components/schemas/WebsiteItem' } },
+        },
+      },
+      TokenPresetJsonResponse: {
+        type: 'object',
+        required: ['preset'],
+        properties: {
+          preset: { type: 'string', enum: ['apple-hig', 'dark-ladder', 'motion', 'all'] },
+          tokens: { type: 'object', additionalProperties: true },
+          appleHig: { type: 'object', additionalProperties: true },
+          darkLadder: { type: 'object', additionalProperties: true },
+          motion: { type: 'object', additionalProperties: true },
+        },
+      },
+      CatalogPatternItem: {
+        type: 'object',
+        required: ['id', 'title', 'category', 'renderMode', 'summary', 'timingSpec', 'prompt'],
+        properties: {
+          id: { type: 'string' },
+          title: { type: 'string' },
+          category: { type: 'string' },
+          renderMode: { type: 'string', enum: ['css', 'canvas'] },
+          summary: { type: 'string' },
+          whenToUse: { type: 'string' },
+          timingSpec: { type: 'string' },
+          prompt: { type: 'string' },
+          dos: { type: 'array', items: { type: 'string' } },
+          donts: { type: 'array', items: { type: 'string' } },
+          codeSnippet: { type: 'string' },
+          platforms: { type: 'array', items: { type: 'string' } },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      CatalogFeedResponse: {
+        type: 'object',
+        required: ['name', 'version', 'totalPatterns', 'items'],
+        properties: {
+          name: { type: 'string' },
+          version: { type: 'string' },
+          homepage: { type: 'string', format: 'uri' },
+          totalPatterns: { type: 'integer' },
+          categories: { type: 'array', items: { type: 'object', additionalProperties: true } },
+          items: { type: 'array', items: { $ref: '#/components/schemas/CatalogPatternItem' } },
+        },
+      },
+      FoundationChapterItem: {
+        type: 'object',
+        required: ['id', 'title', 'category', 'platforms', 'summary', 'agentRules'],
+        properties: {
+          id: { type: 'string' },
+          title: { type: 'string' },
+          shortTitle: { type: 'string' },
+          category: { type: 'string' },
+          platforms: { type: 'array', items: { type: 'string' } },
+          authority: { type: 'string' },
+          summary: { type: 'string' },
+          agentRules: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      FoundationsFeedResponse: {
+        type: 'object',
+        required: ['name', 'version', 'totalChapters', 'chapters'],
+        properties: {
+          name: { type: 'string' },
+          version: { type: 'string' },
+          totalChapters: { type: 'integer' },
+          chapters: { type: 'array', items: { $ref: '#/components/schemas/FoundationChapterItem' } },
+        },
+      },
+      PromptItem: {
+        type: 'object',
+        required: ['id', 'title', 'category', 'summary', 'prompt'],
+        properties: {
+          id: { type: 'string' },
+          title: { type: 'string' },
+          category: { type: 'string' },
+          summary: { type: 'string' },
+          whenToUse: { type: 'string' },
+          prompt: { type: 'string' },
+          whyItWorks: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      PromptsFeedResponse: {
+        type: 'object',
+        required: ['name', 'version', 'totalPrompts', 'prompts'],
+        properties: {
+          name: { type: 'string' },
+          version: { type: 'string' },
+          totalPrompts: { type: 'integer' },
+          prompts: { type: 'array', items: { $ref: '#/components/schemas/PromptItem' } },
+        },
+      },
+      WebsiteItem: {
+        type: 'object',
+        required: ['id', 'name', 'domain', 'url', 'category', 'summary', 'stylePrompt'],
+        properties: {
+          id: { type: 'string' },
+          name: { type: 'string' },
+          domain: { type: 'string' },
+          url: { type: 'string', format: 'uri' },
+          category: { type: 'string' },
+          summary: { type: 'string' },
+          whatToStudy: { type: 'array', items: { type: 'string' } },
+          notablePatterns: { type: 'array', items: { type: 'string' } },
+          palette: { type: 'object', additionalProperties: { type: 'string' } },
+          stylePrompt: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      WebsitesFeedResponse: {
+        type: 'object',
+        required: ['name', 'version', 'totalWebsites', 'websites'],
+        properties: {
+          name: { type: 'string' },
+          version: { type: 'string' },
+          totalWebsites: { type: 'integer' },
+          websites: { type: 'array', items: { $ref: '#/components/schemas/WebsiteItem' } },
+        },
+      },
+      SoundItem: {
+        type: 'object',
+        required: ['id', 'title', 'category', 'summary', 'timingSpec', 'frequencySpec', 'prompt'],
+        properties: {
+          id: { type: 'string' },
+          title: { type: 'string' },
+          category: { type: 'string' },
+          preset: { type: 'string' },
+          summary: { type: 'string' },
+          timingSpec: { type: 'string' },
+          frequencySpec: { type: 'string' },
+          hapticPairing: { type: 'string' },
+          prompt: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      SoundsFeedResponse: {
+        type: 'object',
+        required: ['name', 'version', 'totalSounds', 'sounds'],
+        properties: {
+          name: { type: 'string' },
+          version: { type: 'string' },
+          totalSounds: { type: 'integer' },
+          sounds: { type: 'array', items: { $ref: '#/components/schemas/SoundItem' } },
+        },
+      },
+      StyleKitItem: {
+        type: 'object',
+        required: ['id', 'name', 'vibe', 'summary', 'fontPair', 'radiusSpec', 'motionSpec', 'designMdPrompt'],
+        properties: {
+          id: { type: 'string' },
+          name: { type: 'string' },
+          vibe: { type: 'string' },
+          summary: { type: 'string' },
+          fontPair: { type: 'string' },
+          radiusSpec: { type: 'string' },
+          motionSpec: { type: 'string' },
+          designMdPrompt: { type: 'string' },
+          cssTokens: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      FontPairingItem: {
+        type: 'object',
+        required: ['id', 'name', 'category', 'summary', 'displayFont', 'bodyFont', 'prompt'],
+        properties: {
+          id: { type: 'string' },
+          name: { type: 'string' },
+          category: { type: 'string' },
+          summary: { type: 'string' },
+          displayFont: { type: 'string' },
+          bodyFont: { type: 'string' },
+          trackingSpec: { type: 'string' },
+          leadingSpec: { type: 'string' },
+          swiftUiSnippet: { type: 'string' },
+          prompt: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      LayoutBlueprintItem: {
+        type: 'object',
+        required: ['id', 'name', 'bestFor', 'summary', 'gridSpec', 'prompt'],
+        properties: {
+          id: { type: 'string' },
+          name: { type: 'string' },
+          bestFor: { type: 'string' },
+          summary: { type: 'string' },
+          gridSpec: { type: 'string' },
+          kind: { type: 'string' },
+          prompt: { type: 'string' },
+          tailwindSnippet: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      StylesFeedResponse: {
+        type: 'object',
+        required: ['name', 'version', 'totalStyleKits', 'styleKits', 'fontPairings', 'layoutBlueprints'],
+        properties: {
+          name: { type: 'string' },
+          version: { type: 'string' },
+          totalStyleKits: { type: 'integer' },
+          totalFonts: { type: 'integer' },
+          totalBlueprints: { type: 'integer' },
+          styleKits: { type: 'array', items: { $ref: '#/components/schemas/StyleKitItem' } },
+          fontPairings: { type: 'array', items: { $ref: '#/components/schemas/FontPairingItem' } },
+          layoutBlueprints: { type: 'array', items: { $ref: '#/components/schemas/LayoutBlueprintItem' } },
+        },
+      },
+      EcosystemResourceItem: {
+        type: 'object',
+        required: ['id', 'name', 'category', 'platforms', 'summary', 'url'],
+        properties: {
+          id: { type: 'string' },
+          name: { type: 'string' },
+          category: { type: 'string' },
+          platforms: { type: 'array', items: { type: 'string' } },
+          summary: { type: 'string' },
+          bestFor: { type: 'string' },
+          agentUsage: { type: 'string' },
+          url: { type: 'string', format: 'uri' },
+          pricing: { type: 'string' },
+          tags: { type: 'array', items: { type: 'string' } },
+        },
+      },
+      EcosystemFeedResponse: {
+        type: 'object',
+        required: ['name', 'version', 'totalResources', 'resources'],
+        properties: {
+          name: { type: 'string' },
+          version: { type: 'string' },
+          totalResources: { type: 'integer' },
+          resources: { type: 'array', items: { $ref: '#/components/schemas/EcosystemResourceItem' } },
+        },
+      },
+    },
+  },
+};
+
+writeBoth('openapi.json', JSON.stringify(openApiSpec, null, 2) + '\n');
+
+// 8c. public/.well-known/api-catalog (RFC 9727 linkset+json)
+const apiCatalogPath = path.join(publicDir, '.well-known', 'api-catalog');
+fs.mkdirSync(path.dirname(apiCatalogPath), { recursive: true });
+fs.writeFileSync(
+  apiCatalogPath,
+  JSON.stringify(
+    {
+      linkset: [
+        {
+          anchor: `${SITE_URL}/api`,
+          'service-desc': [
+            {
+              href: `${SITE_URL}/openapi.json`,
+              type: 'application/openapi+json',
+            },
+          ],
+          'service-doc': [
+            {
+              href: `${SITE_URL}/developers`,
+              type: 'text/html',
+            },
+            {
+              href: `${SITE_URL}/cli`,
+              type: 'text/html',
+            },
+            {
+              href: `${SITE_URL}/llms.txt`,
+              type: 'text/markdown',
+            },
+          ],
+          status: [
+            {
+              href: `${SITE_URL}/api/health`,
+              type: 'application/json',
+            },
+          ],
+        },
+      ],
+    },
+    null,
+    2,
+  ) + '\n',
+  'utf8',
+);
+
 // 9. public/robots.txt
 const robotsLines = [
   `# Agent UI Library — Open Frontend Craft & HIG Reference`,
   `# LLMs index: ${SITE_URL}/llms.txt`,
   `# Full reference: ${SITE_URL}/llms-full.txt`,
+  `# OpenAPI spec: ${SITE_URL}/openapi.json`,
+  `# API catalog: ${SITE_URL}/.well-known/api-catalog`,
   `# Agent skills manifest: ${SITE_URL}/.well-known/agent-skills/index.json`,
   '',
   'User-agent: *',
@@ -569,25 +1482,28 @@ fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsLines.join('\n'), 'ut
 const escapeAttr = (str) =>
   String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function renderTrustPage({ slug, title, description, heading, lead, sections, jsonLd }) {
+function renderTrustPage({ slug, title, fullTitle, description, heading, lead, sections, jsonLd, maxWidth = 720, extraStyles = '', extraScripts = '' }) {
   const canonicalUrl = `${SITE_URL}/${slug}`;
+  const docTitle = fullTitle || `${title} — Agent UI Library`;
   const navActive = (name) => (name === slug ? ' aria-current="page" class="active"' : '');
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>${escapeAttr(title)} — Agent UI Library</title>
+    <title>${escapeAttr(docTitle)}</title>
     <meta name="description" content="${escapeAttr(description)}" />
     <link rel="canonical" href="${escapeAttr(canonicalUrl)}" />
+    <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
+    <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="${escapeAttr(title)} — Agent UI Library" />
+    <meta property="og:title" content="${escapeAttr(docTitle)}" />
     <meta property="og:description" content="${escapeAttr(description)}" />
     <meta property="og:url" content="${escapeAttr(canonicalUrl)}" />
     <meta property="og:site_name" content="Agent UI Library" />
     <meta property="og:image" content="${SITE_URL}/api/og" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${escapeAttr(title)} — Agent UI Library" />
+    <meta name="twitter:title" content="${escapeAttr(docTitle)}" />
     <meta name="twitter:description" content="${escapeAttr(description)}" />
     <meta name="twitter:image" content="${SITE_URL}/api/og" />
     <script type="application/ld+json">
@@ -674,7 +1590,7 @@ ${JSON.stringify(jsonLd, null, 2)}
       .nav-links a { color: var(--ink-muted); }
       .nav-links a.active { color: var(--ink); font-weight: 600; }
       main {
-        max-width: 720px;
+        max-width: ${maxWidth}px;
         margin: 0 auto;
         padding: 56px 24px 72px;
       }
@@ -747,7 +1663,7 @@ ${JSON.stringify(jsonLd, null, 2)}
         .bar { padding: 0 16px; }
         .nav-links { gap: 12px; font-size: 12px; }
         main { padding: 36px 16px 56px; }
-      }
+      }${extraStyles ? `\n${extraStyles}` : ''}
     </style>
   </head>
   <body>
@@ -755,6 +1671,8 @@ ${JSON.stringify(jsonLd, null, 2)}
       <div class="bar">
         <a href="/" class="brand">Agent UI Library</a>
         <nav class="nav-links" aria-label="Site navigation">
+          <a href="/developers"${navActive('developers')}>Developers</a>
+          <a href="/cli"${navActive('cli')}>CLI</a>
           <a href="/about"${navActive('about')}>About</a>
           <a href="/contact"${navActive('contact')}>Contact</a>
           <a href="/privacy"${navActive('privacy')}>Privacy</a>
@@ -772,13 +1690,15 @@ ${sections}
         <span>Agent UI Library · Open-source MIT reference maintained in Singapore</span>
         <nav class="footer-links" aria-label="Footer links">
           <a href="/">Home</a>
+          <a href="/developers">Developers</a>
+          <a href="/cli">CLI</a>
           <a href="/about">About</a>
           <a href="/contact">Contact</a>
           <a href="/privacy">Privacy</a>
           <a href="${REPO_URL}" target="_blank" rel="noreferrer">GitHub</a>
         </nav>
       </div>
-    </footer>
+    </footer>${extraScripts ? `\n${extraScripts}` : ''}
   </body>
 </html>
 `;
@@ -949,10 +1869,410 @@ fs.writeFileSync(
   'utf8',
 );
 
+// 10b. public/developers.html (Developer Portal with OpenAPI, Quickstarts, Error Reference & Live Sandbox)
+const devExtraStyles = `
+      pre {
+        margin: 10px 0 16px;
+        padding: 14px 16px;
+        border-radius: 12px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--ring);
+        overflow-x: auto;
+        font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12.5px;
+        line-height: 1.5;
+        color: var(--ink);
+      }
+      pre code { padding: 0; background: transparent; font-size: inherit; }
+      table { width: 100%; border-collapse: collapse; margin: 12px 0 16px; font-size: 13.5px; }
+      th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--ring); vertical-align: top; }
+      th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-subtle); }
+      td { color: var(--ink-muted); }
+      .spec-grid {
+        margin-top: 24px;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 10px;
+      }
+      .spec-card {
+        display: block;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--ring);
+        color: var(--ink);
+      }
+      .spec-card:hover { text-decoration: none; border-color: var(--accent); }
+      .spec-kicker { font-size: 11px; color: var(--ink-subtle); }
+      .spec-title { font-size: 14px; font-weight: 600; margin-top: 2px; color: var(--accent-text); }
+      .sandbox {
+        padding: 18px;
+        border-radius: 16px;
+        background: var(--surface-subtle);
+        border: 1px solid var(--ring);
+      }
+      .sandbox-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .sandbox select, .sandbox input {
+        height: 36px;
+        padding: 0 10px;
+        border-radius: 8px;
+        border: 1px solid var(--ring);
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 12.5px;
+      }
+      .sandbox input { flex: 1 1 260px; min-width: 180px; }
+      .sandbox button {
+        height: 36px;
+        padding: 0 16px;
+        border-radius: 8px;
+        border: 0;
+        background: var(--accent);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .sandbox button:hover { opacity: 0.92; }
+      .sandbox-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--ink-subtle);
+        margin-bottom: 8px;
+        font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .status-pill {
+        display: inline-block;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-weight: 600;
+        background: rgba(0, 113, 227, 0.12);
+        color: var(--accent-text);
+      }
+      .status-pill.ok { background: rgba(22, 163, 74, 0.14); color: #15803d; }
+      .status-pill.err { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
+      .sandbox pre { margin: 0; max-height: 340px; background: var(--bg); }
+      .err-list dt { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 12px; }
+      .err-list dd { margin: 2px 0 0; font-size: 14px; color: var(--ink-muted); }
+      .table-wrap { overflow-x: auto; }`;
+
+const devSandboxScript = `    <script>
+      (function () {
+        var presetEl = document.getElementById('sandbox-preset');
+        var pathEl = document.getElementById('sandbox-path');
+        var acceptEl = document.getElementById('sandbox-accept');
+        var runBtn = document.getElementById('sandbox-run');
+        var statusEl = document.getElementById('sandbox-status');
+        var ctEl = document.getElementById('sandbox-ct');
+        var timeEl = document.getElementById('sandbox-time');
+        var outEl = document.getElementById('sandbox-output');
+        if (!presetEl || !pathEl || !acceptEl || !runBtn || !outEl) return;
+
+        presetEl.addEventListener('change', function () {
+          var val = presetEl.value;
+          pathEl.value = val;
+          if (val.indexOf('format=md') !== -1) {
+            acceptEl.value = 'text/markdown';
+          } else {
+            acceptEl.value = 'application/json';
+          }
+        });
+
+        async function runRequest() {
+          var rawPath = (pathEl.value || '/api/health').trim();
+          if (rawPath.charAt(0) !== '/') rawPath = '/' + rawPath;
+          if (rawPath.indexOf('//') === 0) rawPath = '/api/health';
+          runBtn.disabled = true;
+          runBtn.textContent = 'Running...';
+          statusEl.className = 'status-pill';
+          statusEl.textContent = '...';
+          ctEl.textContent = '';
+          timeEl.textContent = '';
+          var t0 = performance.now();
+          try {
+            var res = await fetch(rawPath, {
+              method: 'GET',
+              headers: { Accept: acceptEl.value },
+            });
+            var ms = Math.round(performance.now() - t0);
+            var ct = res.headers.get('content-type') || 'unknown';
+            var text = await res.text();
+            statusEl.textContent = res.status + ' ' + res.statusText;
+            statusEl.className = 'status-pill ' + (res.ok ? 'ok' : 'err');
+            ctEl.textContent = ct;
+            timeEl.textContent = ms + ' ms';
+            if (ct.indexOf('json') !== -1) {
+              try {
+                outEl.textContent = JSON.stringify(JSON.parse(text), null, 2);
+              } catch (e) {
+                outEl.textContent = text;
+              }
+            } else {
+              outEl.textContent = text.slice(0, 8000);
+            }
+          } catch (err) {
+            statusEl.textContent = 'Network Error';
+            statusEl.className = 'status-pill err';
+            outEl.textContent = String(err);
+          } finally {
+            runBtn.disabled = false;
+            runBtn.textContent = 'Run Request';
+          }
+        }
+
+        runBtn.addEventListener('click', runRequest);
+        runRequest();
+      })();
+    </script>`;
+
+fs.writeFileSync(
+  path.join(publicDir, 'developers.html'),
+  renderTrustPage({
+    slug: 'developers',
+    title: 'API & Developer Portal',
+    fullTitle: 'Agent UI Library API Documentation & Developer Portal',
+    description: 'Official Agent UI Library API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, API key policy, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), RFC 9457 errors, and live API sandbox.',
+    heading: 'Agent UI Library API &amp; Developer Portal',
+    lead: 'Public, zero-auth REST API and tooling for searching UI craft patterns, bundling prompt packs, exporting Apple HIG &amp; motion tokens, and integrating Agent UI Library into AI coding agents.',
+    maxWidth: 880,
+    extraStyles: devExtraStyles,
+    extraScripts: devSandboxScript,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebAPI',
+          name: 'Agent UI Library API',
+          url: `${SITE_URL}/api`,
+          documentation: `${SITE_URL}/developers`,
+          description: 'Public read-only REST API with OpenAPI 3.1.0 specification, RFC 9727 API catalog, RFC 9457 JSON errors, and official CLI.',
+          provider: orgSchema,
+        },
+        {
+          '@type': 'TechArticle',
+          headline: 'Agent UI Library API Documentation & Developer Portal',
+          url: `${SITE_URL}/developers`,
+          author: orgSchema,
+          publisher: orgSchema,
+        },
+      ],
+    },
+    sections: `      <div class="spec-grid" aria-label="Developer resources">
+        <a class="spec-card" href="/openapi.json"><div class="spec-kicker">OpenAPI 3.1.0</div><div class="spec-title">/openapi.json</div></a>
+        <a class="spec-card" href="/.well-known/api-catalog"><div class="spec-kicker">RFC 9727 Linkset</div><div class="spec-title">/.well-known/api-catalog</div></a>
+        <a class="spec-card" href="/api/health"><div class="spec-kicker">Health &amp; Totals</div><div class="spec-title">/api/health</div></a>
+        <a class="spec-card" href="/cli"><div class="spec-kicker">Official Tool</div><div class="spec-title">Agent UI Library CLI</div></a>
+        <a class="spec-card" href="/llms.txt"><div class="spec-kicker">LLM Index</div><div class="spec-title">/llms.txt</div></a>
+        <a class="spec-card" href="https://github.com/marcus-yap" target="_blank" rel="noreferrer"><div class="spec-kicker">GitHub Org</div><div class="spec-title">github.com/marcus-yap</div></a>
+      </div>
+      <section id="auth">
+        <h2>API keys and authentication</h2>
+        <p>Agent UI Library requires <strong>no API key, no OAuth token, and no account</strong>. Every endpoint is public, read-only (<code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>), CORS-enabled (<code>Access-Control-Allow-Origin: *</code>), and cached at the Vercel edge.</p>
+        <ul>
+          <li><strong>Rate limit guideline:</strong> 120 requests per minute per IP (soft fair-use limit).</li>
+          <li><strong>Content negotiation:</strong> Request <code>Accept: application/json</code> for typed JSON or <code>Accept: text/markdown</code> for compact Markdown responses.</li>
+          <li><strong>Function calling:</strong> All 14 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and flat JSON schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
+        </ul>
+      </section>
+      <section id="sandbox">
+        <h2>Interactive API sandbox</h2>
+        <p>Run live <code>GET</code> requests directly against this deployment, including structured RFC 9457 error examples.</p>
+        <div class="sandbox">
+          <div class="sandbox-controls">
+            <select id="sandbox-preset" aria-label="Preset API request">
+              <option value="/api/health">Health Check (200 JSON)</option>
+              <option value="/api/search?q=apple+hig&amp;limit=3">Search: apple hig (200 JSON)</option>
+              <option value="/api/search?q=click+sound&amp;limit=2&amp;format=md">Search: click sound (200 Markdown)</option>
+              <option value="/api/pack?ids=liquid-glass-control-layer,overshoot-toggle&amp;format=json">Prompt Pack (200 JSON)</option>
+              <option value="/api/tokens?preset=apple-hig&amp;format=json">Tokens: apple-hig (200 JSON)</option>
+              <option value="/api/search?type=invalid">Error: 400 Invalid Parameter</option>
+              <option value="/api/nonexistent">Error: 404 Unknown Endpoint</option>
+            </select>
+            <input id="sandbox-path" type="text" value="/api/health" aria-label="API path and query" />
+            <select id="sandbox-accept" aria-label="Accept header">
+              <option value="application/json">Accept: application/json</option>
+              <option value="text/markdown">Accept: text/markdown</option>
+            </select>
+            <button id="sandbox-run" type="button">Run Request</button>
+          </div>
+          <div class="sandbox-meta">
+            <span id="sandbox-status" class="status-pill">Ready</span>
+            <span id="sandbox-ct"></span>
+            <span id="sandbox-time"></span>
+          </div>
+          <pre><code id="sandbox-output">Click Run Request to call the live API.</code></pre>
+        </div>
+      </section>
+      <section id="quickstart">
+        <h2>Quickstart guides</h2>
+        <p><strong>curl</strong></p>
+        <pre><code>curl -sS "${SITE_URL}/api/search?q=liquid+glass&amp;limit=3"</code></pre>
+        <p><strong>TypeScript / Node.js 18+</strong></p>
+        <pre><code>const res = await fetch('${SITE_URL}/api/search?q=apple+hig&amp;limit=3');
+const data = await res.json();
+console.log(data.results.map((r) =&gt; r.id));</code></pre>
+        <p><strong>Python</strong></p>
+        <pre><code>import json, urllib.request
+with urllib.request.urlopen('${SITE_URL}/api/tokens?preset=apple-hig&amp;format=json') as resp:
+    tokens = json.loads(resp.read().decode())
+print(tokens['tokens']['light']['--accent'])</code></pre>
+        <p><strong>Official CLI</strong> (see <a href="/cli">/cli</a> for full options)</p>
+        <pre><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json
+npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot-toggle --export design</code></pre>
+      </section>
+      <section id="endpoints">
+        <h2>API endpoints reference</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Method &amp; Path</th><th>operationId</th><th>Key Parameters</th><th>Responses</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>GET /api/health</code></td><td><code>get_api_health</code></td><td>None</td><td><code>200</code> JSON health &amp; counts</td></tr>
+              <tr><td><code>GET /api/search</code></td><td><code>search_ui_library</code></td><td><code>q</code>, <code>type</code>, <code>platform</code>, <code>render</code>, <code>limit</code> (1–50), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code> Problem</td></tr>
+              <tr><td><code>GET /api/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max 40), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code>, <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code> Problem</td></tr>
+              <tr><td><code>GET /api/tokens</code></td><td><code>get_design_tokens</code></td><td><code>preset</code>, <code>format</code> (<code>css</code>/<code>tailwind</code>/<code>json</code>), <code>download</code></td><td><code>200</code> CSS/JSON, <code>400</code> Problem</td></tr>
+              <tr><td><code>GET /api/preview</code></td><td><code>get_website_preview</code></td><td><code>id</code> (required, from <code>/websites.json</code>)</td><td><code>200</code> Image/SVG, <code>400</code>/<code>404</code> Problem</td></tr>
+              <tr><td><code>GET /api/md</code></td><td><code>get_markdown_index</code></td><td>None</td><td><code>200</code> <code>text/markdown</code></td></tr>
+              <tr><td><code>GET /api/og</code></td><td><code>get_opengraph_card</code></td><td>None</td><td><code>200</code> 1200×630 PNG/SVG</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> (${items.length} patterns), <code>/sounds.json</code> (${sounds.length}), <code>/styles.json</code> (${styleKits.length} kits, ${fontPairings.length} fonts), <code>/foundations.json</code> (${foundations.length}), <code>/prompts.json</code> (${prompts.length}), <code>/websites.json</code> (${websites.length}), and <code>/ecosystem.json</code> (${ecosystem.length}).</p>
+      </section>
+      <section id="errors">
+        <h2>Structured JSON error responses (RFC 9457)</h2>
+        <p>Every API <code>4xx</code> and <code>5xx</code> failure — including unknown <code>/api/*</code> paths and unsupported HTTP methods — returns <code>Content-Type: application/problem+json; charset=utf-8</code> with deterministic error codes and remediation hints:</p>
+        <pre><code>{
+  "type": "${SITE_URL}/developers#error-invalid_parameter",
+  "title": "Invalid Query Parameter",
+  "status": 400,
+  "code": "invalid_parameter",
+  "error": "invalid_parameter",
+  "message": "Parameter \\"type\\" value \\"invalid\\" is not supported.",
+  "detail": "Parameter \\"type\\" value \\"invalid\\" is not supported.",
+  "resolution": "Pass one of: all, pattern, sound, style, font, foundation, prompt, website, ecosystem.",
+  "docs_url": "${SITE_URL}/developers#errors",
+  "openapi_url": "${SITE_URL}/openapi.json"
+}</code></pre>
+        <dl class="err-list">
+          <dt id="error-missing_parameter">missing_parameter (400)</dt>
+          <dd>A required query parameter such as <code>id</code> on <code>/api/preview</code> was omitted.</dd>
+          <dt id="error-invalid_parameter">invalid_parameter (400)</dt>
+          <dd>A query parameter value is outside its allowed enum or integer range (<code>allowed</code> field lists valid values).</dd>
+          <dt id="error-too_many_ids">too_many_ids (400)</dt>
+          <dd><code>/api/pack</code> received more than 40 unique comma-separated IDs.</dd>
+          <dt id="error-items_not_found">items_not_found (404)</dt>
+          <dd>None of the IDs passed to <code>/api/pack</code> matched any item in the catalog.</dd>
+          <dt id="error-website_not_found">website_not_found (404)</dt>
+          <dd>The requested website <code>id</code> on <code>/api/preview</code> is not in the curated allowlist.</dd>
+          <dt id="error-endpoint_not_found">endpoint_not_found (404)</dt>
+          <dd>No endpoint exists at the requested <code>/api/*</code> path (<code>available_endpoints</code> lists valid routes).</dd>
+          <dt id="error-method_not_allowed">method_not_allowed (405)</dt>
+          <dd>An unsupported HTTP method was sent to a read-only API endpoint (<code>Allow: GET, HEAD, OPTIONS</code>).</dd>
+          <dt id="error-internal_error">internal_error (500)</dt>
+          <dd>An unexpected runtime failure occurred while loading static data or rendering output.</dd>
+        </dl>
+      </section>`,
+  }),
+  'utf8',
+);
+
+// 10c. public/cli.html (Official CLI Documentation)
+fs.writeFileSync(
+  path.join(publicDir, 'cli.html'),
+  renderTrustPage({
+    slug: 'cli',
+    title: 'CLI',
+    fullTitle: 'Agent UI Library CLI — Official Command-Line Tool',
+    description: 'Official zero-dependency Node.js CLI for Agent UI Library. Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal.',
+    heading: 'Agent UI Library CLI',
+    lead: 'A zero-dependency Node.js 18+ command-line tool for querying patterns, generating self-contained agent specs, and exporting design tokens directly from your terminal or CI pipeline.',
+    maxWidth: 820,
+    extraStyles: devExtraStyles,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'SoftwareApplication',
+          name: 'Agent UI Library CLI',
+          applicationCategory: 'DeveloperApplication',
+          operatingSystem: 'macOS, Linux, Windows',
+          softwareRequirements: 'Node.js 18+',
+          url: `${SITE_URL}/cli`,
+          codeRepository: REPO_URL,
+          license: 'https://opensource.org/licenses/MIT',
+          author: orgSchema,
+          offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+        },
+      ],
+    },
+    sections: `      <section>
+        <h2>Install and run immediately</h2>
+        <p>The CLI ships in the official GitHub repository at <code>bin/agent-ui-library.mjs</code> with zero runtime dependencies. Run it directly via <code>npx</code> without a global install:</p>
+        <pre><code>npx github:marcus-yap/agent-ui-library --help
+npx github:marcus-yap/agent-ui-library health --json
+npx github:marcus-yap/agent-ui-library search "apple hig" --limit 5 --json</code></pre>
+        <p>Or clone the repository locally and link the binary:</p>
+        <pre><code>git clone ${REPO_URL}.git
+cd agent-ui-library
+node bin/agent-ui-library.mjs --version
+npm link</code></pre>
+      </section>
+      <section>
+        <h2>Commands and flags</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Command</th><th>Description</th><th>Key Flags</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>health</code></td><td>Check API availability and live collection totals</td><td><code>--json</code></td></tr>
+              <tr><td><code>search [query]</code></td><td>Search patterns, sounds, styles, fonts, HIGs, prompts, websites, and tools</td><td><code>--type</code>, <code>--platform</code>, <code>--render</code>, <code>--limit</code>, <code>--format</code>, <code>--json</code></td></tr>
+              <tr><td><code>pack &lt;ids&gt;</code></td><td>Bundle up to 40 comma-separated IDs into one spec file</td><td><code>--export</code>, <code>--name</code>, <code>--platform</code>, <code>--mode</code>, <code>--accent</code>, <code>--format</code>, <code>--json</code></td></tr>
+              <tr><td><code>tokens [preset]</code></td><td>Export <code>apple-hig</code>, <code>dark-ladder</code>, <code>motion</code>, or <code>all</code> tokens</td><td><code>--format css|tailwind|json</code>, <code>--json</code></td></tr>
+              <tr><td><code>openapi</code></td><td>Print the live OpenAPI 3.1.0 specification</td><td><code>--base-url</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Global flags: <code>--base-url &lt;url&gt;</code> (or env var <code>AGENT_UI_LIBRARY_URL</code>), <code>--help</code> / <code>-h</code>, <code>--version</code> / <code>-v</code>.</p>
+      </section>
+      <section>
+        <h2>Agent and scripting workflows</h2>
+        <p>Generate a self-contained <code>AGENTS.md</code> or <code>DESIGN.md</code> straight into your repository:</p>
+        <pre><code>npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot-toggle --export agents --name "My App" &gt; AGENTS.md
+npx github:marcus-yap/agent-ui-library tokens all --format tailwind &gt; src/tokens.css</code></pre>
+        <p>Pipe structured JSON into <code>jq</code> or coding-agent scripts:</p>
+        <pre><code>npx github:marcus-yap/agent-ui-library search "micro-click" --type sound --json | jq '.results[0].id'</code></pre>
+      </section>
+      <section>
+        <h2>Exit codes and structured errors</h2>
+        <ul>
+          <li><code>0</code> — Request succeeded and output was written to <code>stdout</code>.</li>
+          <li><code>1</code> — API or network error. When <code>--json</code> is set, the raw RFC 9457 <code>application/problem+json</code> payload is written to <code>stderr</code>.</li>
+          <li><code>2</code> — Invalid subcommand or missing required positional argument.</li>
+        </ul>
+        <p>Return to the <a href="/developers">Developer Portal</a>, inspect <a href="/openapi.json">/openapi.json</a>, or browse the <a href="${REPO_URL}" target="_blank" rel="noreferrer">GitHub repository</a>.</p>
+      </section>`,
+  }),
+  'utf8',
+);
+
 // 11. public/sitemap.xml (HTML pages listed first for crawler sampling)
 const today = new Date().toISOString().slice(0, 10);
 const sitemapUrls = [
   `${SITE_URL}/`,
+  `${SITE_URL}/developers`,
+  `${SITE_URL}/cli`,
   `${SITE_URL}/about`,
   `${SITE_URL}/contact`,
   `${SITE_URL}/privacy`,
@@ -961,6 +2281,8 @@ const sitemapUrls = [
   `${SITE_URL}/?tab=guidelines`,
   `${SITE_URL}/?tab=prompts`,
   `${SITE_URL}/?tab=explore`,
+  `${SITE_URL}/openapi.json`,
+  `${SITE_URL}/.well-known/api-catalog`,
   `${SITE_URL}/llms.txt`,
   `${SITE_URL}/llms-full.txt`,
   `${SITE_URL}/catalog.json`,
@@ -990,5 +2312,5 @@ const sitemapXml = [
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf8');
 
 console.log(
-  `Generated catalog.json (${items.length}), foundations.json (${foundations.length}), prompts.json (${prompts.length}), websites.json (${websites.length}), ecosystem.json (${ecosystem.length}), llms.txt, llms-full.txt, about/contact/privacy HTML pages, public/ mirrors, robots.txt, sitemap.xml, and .well-known/agent-skills/index.json for ${SITE_URL}.`,
+  `Generated catalog.json (${items.length}), foundations.json (${foundations.length}), prompts.json (${prompts.length}), websites.json (${websites.length}), ecosystem.json (${ecosystem.length}), openapi.json (${Object.keys(openApiSpec.paths).length} paths), .well-known/api-catalog, llms.txt, llms-full.txt, developers/cli/about/contact/privacy HTML pages, public/ mirrors, robots.txt, sitemap.xml, and .well-known/agent-skills/index.json for ${SITE_URL}.`,
 );

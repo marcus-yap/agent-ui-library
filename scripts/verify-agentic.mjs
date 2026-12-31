@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import ts from 'typescript';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -12,6 +14,16 @@ const errors = [];
 function check(label, fn) {
   try {
     fn();
+    console.log(`PASS: ${label}`);
+  } catch (err) {
+    errors.push(`${label}: ${err.message}`);
+    console.error(`FAIL: ${label} — ${err.message}`);
+  }
+}
+
+async function checkAsync(label, fn) {
+  try {
+    await fn();
     console.log(`PASS: ${label}`);
   } catch (err) {
     errors.push(`${label}: ${err.message}`);
@@ -32,19 +44,36 @@ function stripHtmlText(html) {
     .trim();
 }
 
-// 1. Validate index.html metadata, pre-rendered #root HTML, and JSON-LD
+function transpileTs(relPath, outPath, transformSource = (s) => s) {
+  const raw = transformSource(fs.readFileSync(path.join(rootDir, relPath), 'utf8'));
+  const result = ts.transpileModule(raw, {
+    compilerOptions: {
+      module: ts.ModuleKind.ESNext,
+      target: ts.ScriptTarget.ES2022,
+      moduleResolution: ts.ModuleResolutionKind.Bundler,
+    },
+    fileName: relPath,
+  });
+  fs.mkdirSync(path.dirname(outPath), { recursive: true });
+  fs.writeFileSync(outPath, result.outputText, 'utf8');
+}
+
+// 1. Validate index.html metadata, pre-rendered #root HTML, discovery links, and JSON-LD
 const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
-check('index.html metadata completeness', () => {
+check('index.html metadata completeness & OpenAPI/API catalog discovery links', () => {
   assert.match(indexHtml, /<html\s+lang="en"/i);
   assert.match(indexHtml, /<link\s+rel="canonical"\s+href="https:\/\/agent-ui-library-three\.vercel\.app\/"/i);
+  assert.match(indexHtml, /<link\s+rel="service-desc"[^>]*href="\/openapi\.json"/i);
+  assert.match(indexHtml, /<link\s+rel="api-catalog"[^>]*href="\/\.well-known\/api-catalog"/i);
   assert.match(indexHtml, /<meta\s+property="og:type"\s+content="website"/i);
   assert.match(indexHtml, /<meta\s+property="og:image"\s+content="https:\/\/agent-ui-library-three\.vercel\.app\/api\/og"/i);
   assert.match(indexHtml, /<meta\s+name="twitter:card"\s+content="summary_large_image"/i);
   assert.match(indexHtml, /<meta\s+name="keywords"[^>]*content="[^"]*Agent UI Library[^"]*"/i);
+  assert.match(indexHtml, /<meta\s+name="keywords"[^>]*content="[^"]*Agent UI Library API[^"]*"/i);
 });
 
-check('index.html non-JS #root content & trust links', () => {
+check('index.html non-JS #root content & trust/dev/org links', () => {
   const rootMatch = indexHtml.match(/<div\s+id="root">([\s\S]*?)<\/div>\s*<script/i);
   assert.ok(rootMatch, 'Missing pre-rendered content inside <div id="root">');
   const inner = rootMatch[1];
@@ -53,12 +82,22 @@ check('index.html non-JS #root content & trust links', () => {
   assert.match(inner, /<h1>[\s\S]+?<\/h1>/i);
   assert.match(inner, /<h2>[\s\S]+?<\/h2>/i);
   assert.doesNotMatch(inner, /<h3>/i, 'Should not skip heading levels before h3');
-  for (const href of ['/about', '/contact', '/privacy']) {
+  for (const href of [
+    '/developers',
+    '/cli',
+    '/openapi.json',
+    '/.well-known/api-catalog',
+    '/api/health',
+    '/about',
+    '/contact',
+    '/privacy',
+    'https://github.com/marcus-yap',
+  ]) {
     assert.ok(inner.includes(`href="${href}"`), `Missing link to ${href} inside #root`);
   }
 });
 
-check('index.html JSON-LD Organization, SoftwareApplication, WebSite, Dataset', () => {
+check('index.html JSON-LD Organization, SoftwareApplication, WebAPI, WebSite, Dataset', () => {
   const ldMatch = indexHtml.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
   assert.ok(ldMatch, 'Missing JSON-LD block');
   const ld = JSON.parse(ldMatch[1]);
@@ -80,12 +119,21 @@ check('index.html JSON-LD Organization, SoftwareApplication, WebSite, Dataset', 
   assert.ok(Array.isArray(app.sameAs) && app.sameAs.length > 0, 'Missing SoftwareApplication.sameAs');
   assert.ok(app.author, 'Missing SoftwareApplication.author');
 
+  const api = byType.get('WebAPI');
+  assert.ok(api, 'Missing WebAPI node');
+  assert.equal(api.documentation, `${SITE_URL}/developers`);
+
   assert.ok(byType.get('WebSite'), 'Missing WebSite node');
-  assert.ok(byType.get('Dataset'), 'Missing Dataset node');
+  const dataset = byType.get('Dataset');
+  assert.ok(dataset, 'Missing Dataset node');
+  assert.ok(
+    dataset.distribution.some((d) => d.contentUrl === `${SITE_URL}/openapi.json`),
+    'Dataset distribution missing openapi.json',
+  );
 });
 
-// 2. Validate trust anchor static HTML pages
-for (const slug of ['about', 'contact', 'privacy']) {
+// 2. Validate trust anchor & developer portal/CLI static HTML pages
+for (const slug of ['about', 'contact', 'privacy', 'developers', 'cli']) {
   check(`public/${slug}.html content & metadata`, () => {
     const htmlPath = path.join(publicDir, `${slug}.html`);
     assert.ok(fs.existsSync(htmlPath), `Missing ${htmlPath}`);
@@ -94,31 +142,117 @@ for (const slug of ['about', 'contact', 'privacy']) {
     assert.ok(html.includes(`rel="canonical" href="${SITE_URL}/${slug}"`), `Bad canonical on ${slug}`);
     assert.match(html, /<meta\s+property="og:type"\s+content="website"/i);
     assert.ok(html.includes(`content="${SITE_URL}/api/og"`), `Missing og:image on ${slug}`);
-    assert.match(html, /<h1>[\s\S]+?<\/h1>/i);
+    const h1Match = html.match(/<h1>([\s\S]+?)<\/h1>/i);
+    assert.ok(h1Match, `Missing h1 on ${slug}`);
     assert.match(html, /<h2>[\s\S]+?<\/h2>/i);
+    const minChars = slug === 'developers' || slug === 'cli' ? 1000 : 800;
     const text = stripHtmlText(html);
-    assert.ok(text.length >= 800, `Expected >= 800 chars in ${slug}.html, got ${text.length}`);
+    assert.ok(text.length >= minChars, `Expected >= ${minChars} chars in ${slug}.html, got ${text.length}`);
     assert.doesNotMatch(html, /yap\.marcus@yahoo\.com\.sg/i, 'Must not expose personal email');
+    if (slug === 'developers') {
+      assert.match(html, /<title>[^<]*Agent UI Library[^<]*API[^<]*<\/title>/i, 'Developers title must include Agent UI Library and API');
+      assert.match(h1Match[1], /API/i, 'Developers h1 must include API');
+      assert.ok(html.includes('id="sandbox-run"'), 'Developers page missing interactive sandbox controls');
+      assert.ok(html.includes('id="error-invalid_parameter"'), 'Developers page missing error anchor docs');
+    }
+    if (slug === 'cli') {
+      assert.match(html, /<title>[^<]*Agent UI Library CLI[^<]*<\/title>/i, 'CLI title must include Agent UI Library CLI');
+      assert.match(h1Match[1], /CLI/i, 'CLI h1 must include CLI');
+    }
   });
 }
 
-// 3. Validate proxy.ts routing and Markdown negotiation
-const proxySrc = fs.readFileSync(path.join(rootDir, 'proxy.ts'), 'utf8');
-const proxyMocked = proxySrc
-  .replace(
-    /import\s*\{\s*next\s*,\s*rewrite\s*\}\s*from\s*'@vercel\/functions';/,
-    `const next = (opts) => new Response('__NEXT__', { status: 200, headers: { 'x-mock': 'next', ...(opts?.headers ?? {}) } });
-const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-mock': 'rewrite', 'x-rewrite-url': String(url) } });`,
-  )
-  .replace(/\(acceptHeader:\s*string\s*\|\s*null\):\s*boolean/, '(acceptHeader)')
-  .replace(/\(request:\s*Request\):\s*Response/, '(request)')
-  .replace(/:\s*Record<string,\s*string>/g, '');
+// 3. Validate OpenAPI 3.1.0 & RFC 9727 api-catalog
+check('openapi.json & public/openapi.json OpenAPI 3.1.0 completeness', () => {
+  const rootRaw = fs.readFileSync(path.join(rootDir, 'openapi.json'), 'utf8');
+  const pubRaw = fs.readFileSync(path.join(publicDir, 'openapi.json'), 'utf8');
+  assert.equal(rootRaw, pubRaw, 'root openapi.json and public/openapi.json must match');
 
-const tmpProxy = path.join(rootDir, '.tmp-verify-proxy.mjs');
-fs.writeFileSync(tmpProxy, proxyMocked, 'utf8');
+  const spec = JSON.parse(pubRaw);
+  assert.equal(spec.openapi, '3.1.0');
+  assert.equal(spec.info?.title, 'Agent UI Library API');
+  assert.ok(spec.info?.version);
+  assert.ok(Array.isArray(spec.servers) && spec.servers.length >= 1);
+  assert.ok(spec.info?.['x-rate-limit']?.requestsPerMinute > 0, 'Missing documented rate limit');
+
+  const problemSchema = spec.components?.schemas?.ProblemError;
+  assert.ok(problemSchema, 'Missing ProblemError schema');
+  for (const field of ['type', 'title', 'status', 'code', 'error', 'message', 'detail', 'resolution']) {
+    assert.ok(problemSchema.required?.includes(field), `ProblemError missing required field "${field}"`);
+  }
+
+  const seenOpIds = new Set();
+  let opCount = 0;
+  for (const [route, pathItem] of Object.entries(spec.paths ?? {})) {
+    for (const [method, op] of Object.entries(pathItem)) {
+      if (!['get', 'post', 'put', 'patch', 'delete'].includes(method)) continue;
+      opCount += 1;
+      assert.match(op.operationId ?? '', /^[a-z][a-z0-9_]{2,63}$/, `Invalid operationId on ${method} ${route}`);
+      assert.ok(!seenOpIds.has(op.operationId), `Duplicate operationId: ${op.operationId}`);
+      seenOpIds.add(op.operationId);
+      assert.ok(op.summary && op.summary.length >= 8, `Missing summary on ${route}`);
+      assert.ok(op.description && op.description.length >= 20, `Missing description on ${route}`);
+      assert.ok(op.responses?.['200'], `Missing 200 response on ${route}`);
+      for (const param of op.parameters ?? []) {
+        assert.ok(param.schema?.type, `Parameter ${param.name} on ${route} missing schema.type`);
+        assert.ok(param.description, `Parameter ${param.name} on ${route} missing description`);
+      }
+      if (route.startsWith('/api/')) {
+        const hasProblemRef = Object.entries(op.responses ?? {}).some(
+          ([st, resp]) =>
+            Number(st) >= 400 &&
+            resp?.content?.['application/problem+json']?.schema?.$ref === '#/components/schemas/ProblemError',
+        );
+        assert.ok(hasProblemRef, `API route ${route} missing application/problem+json ProblemError ref`);
+      }
+    }
+  }
+  assert.ok(opCount >= 14, `Expected >= 14 OpenAPI operations, got ${opCount}`);
+});
+
+check('public/.well-known/api-catalog RFC 9727 validity', () => {
+  const catalogPath = path.join(publicDir, '.well-known', 'api-catalog');
+  assert.ok(fs.existsSync(catalogPath), 'Missing public/.well-known/api-catalog');
+  const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+  const entry = catalog.linkset?.[0];
+  assert.ok(entry?.anchor, 'Missing linkset[0].anchor');
+  assert.ok(entry['service-desc']?.some((l) => l.href === `${SITE_URL}/openapi.json`));
+  assert.ok(entry['service-doc']?.some((l) => l.href === `${SITE_URL}/developers`));
+  assert.ok(entry.status?.some((l) => l.href === `${SITE_URL}/api/health`));
+});
+
+// 4. Transpile proxy.ts + API handlers and test runtime behaviors
+const tmpRuntimeDir = path.join(rootDir, '.tmp-verify-runtime');
+fs.rmSync(tmpRuntimeDir, { recursive: true, force: true });
+fs.mkdirSync(path.join(tmpRuntimeDir, 'api'), { recursive: true });
+fs.mkdirSync(path.join(tmpRuntimeDir, 'src', 'utils'), { recursive: true });
+
 try {
-  const { default: proxy } = await import(`file://${tmpProxy.replace(/\\/g, '/')}`);
+  transpileTs('proxy.ts', path.join(tmpRuntimeDir, 'proxy.mjs'), (src) =>
+    src.replace(
+      /import\s*\{\s*next\s*,\s*rewrite\s*\}\s*from\s*'@vercel\/functions';/,
+      `const next = (opts) => new Response('__NEXT__', { status: 200, headers: { 'x-mock': 'next', ...(opts?.headers ?? {}) } });
+const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-mock': 'rewrite', 'x-rewrite-url': String(url) } });`,
+    ),
+  );
+  transpileTs('api/_data.ts', path.join(tmpRuntimeDir, 'api', '_data.js'));
+  transpileTs('api/_errors.ts', path.join(tmpRuntimeDir, 'api', '_errors.js'));
+  transpileTs('api/health.ts', path.join(tmpRuntimeDir, 'api', 'health.mjs'));
+  transpileTs('api/preview.ts', path.join(tmpRuntimeDir, 'api', 'preview.mjs'));
+  transpileTs('api/search.ts', path.join(tmpRuntimeDir, 'api', 'search.mjs'));
+  transpileTs('api/pack.ts', path.join(tmpRuntimeDir, 'api', 'pack.mjs'));
+  transpileTs('api/tokens.ts', path.join(tmpRuntimeDir, 'api', 'tokens.mjs'));
+  transpileTs('src/utils/smartSearch.ts', path.join(tmpRuntimeDir, 'src', 'utils', 'smartSearch.js'));
 
+  const toFileUrl = (p) => `file://${p.replace(/\\/g, '/')}`;
+  const { default: proxy } = await import(toFileUrl(path.join(tmpRuntimeDir, 'proxy.mjs')));
+  const healthMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'health.mjs')));
+  const previewMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'preview.mjs')));
+  const searchMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'search.mjs')));
+  const packMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'pack.mjs')));
+  const tokensMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'tokens.mjs')));
+
+  // proxy.ts checks
   check('proxy.ts GET / Accept: text/markdown -> rewrite /api/md', () => {
     const res = proxy(new Request(`${SITE_URL}/`, { headers: { Accept: 'text/markdown' } }));
     assert.equal(res.headers.get('x-mock'), 'rewrite');
@@ -131,10 +265,34 @@ try {
     assert.equal(res.headers.get('vary'), 'Accept');
   });
 
-  for (const slug of ['/about', '/contact', '/privacy']) {
-    const mdRes = proxy(new Request(`${SITE_URL}${slug}`, { headers: { Accept: 'text/markdown' } }));
-    const mdBody = await mdRes.text();
-    check(`proxy.ts GET ${slug} Accept: text/markdown -> 200 Markdown`, () => {
+  await checkAsync('proxy.ts GET /api/nonexistent -> 404 application/problem+json', async () => {
+    const res = proxy(new Request(`${SITE_URL}/api/nonexistent`));
+    assert.equal(res.status, 404);
+    assert.match(res.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    const body = await res.json();
+    assert.equal(body.code, 'endpoint_not_found');
+    assert.ok(body.resolution);
+    assert.ok(Array.isArray(body.available_endpoints) && body.available_endpoints.includes('/api/search'));
+  });
+
+  await checkAsync('proxy.ts POST /api/search -> 405 application/problem+json', async () => {
+    const res = proxy(new Request(`${SITE_URL}/api/search`, { method: 'POST' }));
+    assert.equal(res.status, 405);
+    assert.match(res.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    assert.match(res.headers.get('allow') ?? '', /GET/);
+    const body = await res.json();
+    assert.equal(body.code, 'method_not_allowed');
+  });
+
+  check('proxy.ts GET /api/search -> next passthrough', () => {
+    const res = proxy(new Request(`${SITE_URL}/api/search?q=glass`));
+    assert.equal(res.headers.get('x-mock'), 'next');
+  });
+
+  for (const slug of ['/about', '/contact', '/privacy', '/developers', '/cli']) {
+    await checkAsync(`proxy.ts GET ${slug} Accept: text/markdown -> 200 Markdown`, async () => {
+      const mdRes = proxy(new Request(`${SITE_URL}${slug}`, { headers: { Accept: 'text/markdown' } }));
+      const mdBody = await mdRes.text();
       assert.equal(mdRes.status, 200);
       assert.match(mdRes.headers.get('content-type') ?? '', /^text\/markdown/i);
       assert.equal(mdRes.headers.get('vary'), 'Accept');
@@ -149,53 +307,138 @@ try {
     });
   }
 
-  const notFoundMdRes = proxy(
-    new Request(`${SITE_URL}/__ora-404-probe-test`, { headers: { Accept: 'text/markdown' } }),
-  );
-  const notFoundBody = await notFoundMdRes.text();
-  check('proxy.ts GET /__ora-404-probe-test Accept: text/markdown -> 404 Markdown', () => {
+  await checkAsync('proxy.ts GET /__ora-404-probe-test Accept: text/markdown -> 404 Markdown', async () => {
+    const notFoundMdRes = proxy(
+      new Request(`${SITE_URL}/__ora-404-probe-test`, { headers: { Accept: 'text/markdown' } }),
+    );
+    const notFoundBody = await notFoundMdRes.text();
     assert.equal(notFoundMdRes.status, 404);
     assert.match(notFoundMdRes.headers.get('content-type') ?? '', /^text\/markdown/i);
     assert.equal(notFoundMdRes.headers.get('vary'), 'Accept');
-    assert.ok(notFoundBody.length >= 100, `Expected >= 100 chars for 404 md, got ${notFoundBody.length}`);
-    assert.ok(notFoundBody.includes('/llms.txt'), '404 Markdown missing /llms.txt link');
-    assert.ok(notFoundBody.includes('/sitemap.xml'), '404 Markdown missing /sitemap.xml link');
+    assert.ok(notFoundBody.length >= 100);
+    for (const ref of ['/llms.txt', '/sitemap.xml', '/openapi.json', '/developers']) {
+      assert.ok(notFoundBody.includes(ref), `404 Markdown missing ${ref} link`);
+    }
   });
 
-  check('proxy.ts GET /__ora-404-probe-test Accept: text/html -> next with Vary: Accept', () => {
-    const res = proxy(new Request(`${SITE_URL}/__ora-404-probe-test`, { headers: { Accept: 'text/html' } }));
-    assert.equal(res.headers.get('x-mock'), 'next');
-    assert.equal(res.headers.get('vary'), 'Accept');
+  // Direct API handler tests
+  await checkAsync('api/health GET -> 200 ok with totals', async () => {
+    const res = await healthMod.GET();
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.status, 'ok');
+    assert.ok(body.totals.patterns >= 195);
+  });
+
+  await checkAsync('api/preview missing & unknown id -> 400 / 404 problem+json', async () => {
+    const r400 = await previewMod.GET(new Request(`${SITE_URL}/api/preview`));
+    assert.equal(r400.status, 400);
+    assert.match(r400.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    assert.equal((await r400.json()).code, 'missing_parameter');
+
+    const r404 = await previewMod.GET(new Request(`${SITE_URL}/api/preview?id=unknown-xyz`));
+    assert.equal(r404.status, 404);
+    assert.match(r404.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    assert.equal((await r404.json()).code, 'website_not_found');
+  });
+
+  await checkAsync('api/search validation & happy path', async () => {
+    const rBadType = await searchMod.GET(new Request(`${SITE_URL}/api/search?type=bad`));
+    assert.equal(rBadType.status, 400);
+    assert.match(rBadType.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    assert.equal((await rBadType.json()).code, 'invalid_parameter');
+
+    const rBadLimit = await searchMod.GET(new Request(`${SITE_URL}/api/search?limit=999`));
+    assert.equal(rBadLimit.status, 400);
+    assert.equal((await rBadLimit.json()).code, 'invalid_parameter');
+
+    const rOk = await searchMod.GET(new Request(`${SITE_URL}/api/search?q=glass&limit=3`));
+    assert.equal(rOk.status, 200);
+    const okBody = await rOk.json();
+    assert.ok(okBody.returned <= 3 && okBody.returned > 0);
+  });
+
+  await checkAsync('api/tokens validation & happy path', async () => {
+    const rBadPreset = tokensMod.GET(new Request(`${SITE_URL}/api/tokens?preset=bad`));
+    assert.equal(rBadPreset.status, 400);
+    assert.match(rBadPreset.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    assert.equal((await rBadPreset.json()).code, 'invalid_parameter');
+
+    const rBadFormat = tokensMod.GET(new Request(`${SITE_URL}/api/tokens?format=yaml`));
+    assert.equal(rBadFormat.status, 400);
+    assert.equal((await rBadFormat.json()).code, 'invalid_parameter');
+
+    const rOk = tokensMod.GET(new Request(`${SITE_URL}/api/tokens?preset=apple-hig&format=json`));
+    assert.equal(rOk.status, 200);
+    assert.equal((await rOk.json()).preset, 'apple-hig');
+  });
+
+  await checkAsync('api/pack validation, 404 missing IDs & happy path', async () => {
+    const rBadFmt = await packMod.GET(new Request(`${SITE_URL}/api/pack?ids=overshoot-toggle&format=xml`));
+    assert.equal(rBadFmt.status, 400);
+    assert.match(rBadFmt.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    assert.equal((await rBadFmt.json()).code, 'invalid_parameter');
+
+    const r404 = await packMod.GET(new Request(`${SITE_URL}/api/pack?ids=nonexistent-id-xyz`));
+    assert.equal(r404.status, 404);
+    assert.match(r404.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    const errBody = await r404.json();
+    assert.equal(errBody.code, 'items_not_found');
+    assert.deepEqual(errBody.missing_ids, ['nonexistent-id-xyz']);
+
+    const rOk = await packMod.GET(new Request(`${SITE_URL}/api/pack?ids=overshoot-toggle&format=json`));
+    assert.equal(rOk.status, 200);
+    assert.equal((await rOk.json()).matchedCount, 1);
   });
 } finally {
-  fs.rmSync(tmpProxy, { force: true });
+  fs.rmSync(tmpRuntimeDir, { recursive: true, force: true });
 }
 
-// 4. Validate sitemap.xml, robots.txt, llms.txt, llms-full.txt, .well-known
-check('public/sitemap.xml prioritizes HTML trust anchor pages', () => {
+// 5. CLI smoke tests
+check('CLI --help and --version', () => {
+  const cliPath = path.join(rootDir, 'bin', 'agent-ui-library.mjs');
+  const helpOut = execFileSync(process.execPath, [cliPath, '--help'], { encoding: 'utf8' });
+  for (const cmd of ['health', 'search', 'pack', 'tokens', 'openapi']) {
+    assert.ok(helpOut.includes(cmd), `CLI --help missing command "${cmd}"`);
+  }
+  const verOut = execFileSync(process.execPath, [cliPath, '--version'], { encoding: 'utf8' });
+  assert.match(verOut, /^agent-ui-library v\d+\.\d+\.\d+/);
+});
+
+// 6. Validate sitemap.xml, robots.txt, llms.txt, llms-full.txt, .well-known
+check('public/sitemap.xml prioritizes HTML portal, CLI, and trust pages', () => {
   const xml = fs.readFileSync(path.join(publicDir, 'sitemap.xml'), 'utf8');
   const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs.slice(0, 4), [
+  assert.deepEqual(locs.slice(0, 6), [
     `${SITE_URL}/`,
+    `${SITE_URL}/developers`,
+    `${SITE_URL}/cli`,
     `${SITE_URL}/about`,
     `${SITE_URL}/contact`,
     `${SITE_URL}/privacy`,
   ]);
+  assert.ok(locs.includes(`${SITE_URL}/openapi.json`));
+  assert.ok(locs.includes(`${SITE_URL}/.well-known/api-catalog`));
 });
 
-check('public/robots.txt and llms files exist and include key refs', () => {
+check('public/robots.txt, llms files, and agent-skills manifest include API refs', () => {
   const robots = fs.readFileSync(path.join(publicDir, 'robots.txt'), 'utf8');
   assert.ok(robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`));
   const llms = fs.readFileSync(path.join(publicDir, 'llms.txt'), 'utf8');
-  assert.ok(llms.includes(`${SITE_URL}/about`));
-  assert.ok(llms.includes(`${SITE_URL}/contact`));
-  assert.ok(llms.includes(`${SITE_URL}/privacy`));
+  for (const ref of ['/openapi.json', '/.well-known/api-catalog', '/developers', '/cli', '/api/health', '/about', '/contact', '/privacy']) {
+    assert.ok(llms.includes(`${SITE_URL}${ref}`), `llms.txt missing ${ref}`);
+  }
   const llmsFull = fs.readFileSync(path.join(publicDir, 'llms-full.txt'), 'utf8');
   assert.ok(llmsFull.length > 5000);
   const manifest = JSON.parse(
     fs.readFileSync(path.join(publicDir, '.well-known', 'agent-skills', 'index.json'), 'utf8'),
   );
   assert.ok(Array.isArray(manifest.skills) && manifest.skills.length > 0);
+  assert.equal(manifest.endpoints?.openapiJson, `${SITE_URL}/openapi.json`);
+  assert.equal(manifest.endpoints?.apiCatalog, `${SITE_URL}/.well-known/api-catalog`);
+  assert.equal(manifest.endpoints?.developerPortal, `${SITE_URL}/developers`);
+  assert.equal(manifest.endpoints?.cliDocs, `${SITE_URL}/cli`);
+  assert.equal(manifest.endpoints?.healthApi, `${SITE_URL}/api/health`);
 });
 
 if (errors.length > 0) {

@@ -1,6 +1,11 @@
 import { CORS_HEADERS } from './_data.js';
+import { jsonProblemError } from './_errors.js';
 
 type PresetId = 'apple-hig' | 'dark-ladder' | 'motion' | 'all';
+
+const VALID_PRESETS = new Set<string>(['apple-hig', 'dark-ladder', 'motion', 'all']);
+const VALID_FORMATS = new Set<string>(['css', 'tailwind', 'json']);
+const VALID_DOWNLOADS = new Set<string>(['0', '1', 'true', 'false']);
 
 const APPLE_HIG_TOKENS = {
   light: {
@@ -144,13 +149,47 @@ function buildTailwind(preset: PresetId): string {
 export function GET(request: Request): Response {
   try {
     const url = new URL(request.url);
-    const rawPreset = (url.searchParams.get('preset') ?? 'apple-hig').trim().toLowerCase();
-    const preset: PresetId =
-      rawPreset === 'apple-hig' || rawPreset === 'dark-ladder' || rawPreset === 'motion' || rawPreset === 'all'
-        ? rawPreset
-        : 'apple-hig';
-    const format = (url.searchParams.get('format') ?? 'css').trim().toLowerCase();
-    const download = url.searchParams.get('download') === '1';
+    const rawPreset = (url.searchParams.get('preset') ?? '').trim().toLowerCase();
+    const rawFormat = (url.searchParams.get('format') ?? '').trim().toLowerCase();
+    const rawDownload = (url.searchParams.get('download') ?? '').trim().toLowerCase();
+
+    if (rawPreset && !VALID_PRESETS.has(rawPreset)) {
+      const allowed = Array.from(VALID_PRESETS);
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Invalid Query Parameter',
+        detail: `Parameter "preset" value "${rawPreset}" is not supported.`,
+        resolution: `Pass one of: ${allowed.join(', ')}.`,
+        extraFields: { parameter: 'preset', received: rawPreset, allowed },
+      });
+    }
+    if (rawFormat && !VALID_FORMATS.has(rawFormat)) {
+      const allowed = Array.from(VALID_FORMATS);
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Invalid Query Parameter',
+        detail: `Parameter "format" value "${rawFormat}" is not supported.`,
+        resolution: `Pass one of: ${allowed.join(', ')}.`,
+        extraFields: { parameter: 'format', received: rawFormat, allowed },
+      });
+    }
+    if (rawDownload && !VALID_DOWNLOADS.has(rawDownload)) {
+      const allowed = Array.from(VALID_DOWNLOADS);
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Invalid Query Parameter',
+        detail: `Parameter "download" value "${rawDownload}" is not supported.`,
+        resolution: `Pass one of: ${allowed.join(', ')}.`,
+        extraFields: { parameter: 'download', received: rawDownload, allowed },
+      });
+    }
+
+    const preset = (rawPreset || 'apple-hig') as PresetId;
+    const format = rawFormat || 'css';
+    const download = rawDownload === '1' || rawDownload === 'true';
 
     let body = '';
     let contentType = 'text/css; charset=utf-8';
@@ -186,9 +225,12 @@ export function GET(request: Request): Response {
     return new Response(body, { status: 200, headers });
   } catch (err) {
     console.error('Error in /api/tokens:', err);
-    return new Response('Failed to generate tokens.', {
+    return jsonProblemError({
       status: 500,
-      headers: { ...CORS_HEADERS, 'Content-Type': 'text/plain; charset=utf-8' },
+      code: 'internal_error',
+      title: 'Token Generation Failed',
+      detail: 'Unable to generate design tokens.',
+      resolution: 'Retry shortly or inspect /api/health.',
     });
   }
 }
