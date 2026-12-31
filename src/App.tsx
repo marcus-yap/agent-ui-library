@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUp, ChevronDown, ChevronRight, Moon, Search, Sun, X } from 'lucide-react';
+import { ArrowUp, ChevronDown, Moon, Search, Sun, X } from 'lucide-react';
 import { CATALOG } from './data/catalog';
 import { FOUNDATION_CHAPTERS } from './data/foundations';
 import { CATEGORIES, PLATFORMS, USE_CASES } from './data/categories';
@@ -23,6 +23,14 @@ const VALID_SECTIONS = new Set<Section>(['patterns', 'foundations', 'prompts', '
 const VALID_CATS = new Set<CategoryId>(CATEGORIES.map((c) => c.id));
 const VALID_USE_CASES = new Set<UseCaseId>(USE_CASES.map((u) => u.id));
 const VALID_PLATFORMS = new Set<Platform>(PLATFORMS.map((p) => p.id));
+
+const NAV_SECTIONS: [Section, string][] = [
+  ['patterns', 'Patterns'],
+  ['foundations', 'Foundations'],
+  ['prompts', 'Prompts'],
+  ['ecosystem', 'Ecosystem'],
+  ['playbook', 'Playbook'],
+];
 
 function readInitialParams() {
   try {
@@ -59,7 +67,7 @@ export function App() {
   const [focusedPromptId, setFocusedPromptId] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
 
-  // Centered floating Apple capsule segmented nav indicator
+  // Sticky below-banner Apple pill segmented nav indicator
   const navRef = useRef<HTMLElement | null>(null);
   const navBtnRefs = useRef<Partial<Record<Section, HTMLButtonElement | null>>>({});
   const [navThumb, setNavThumb] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
@@ -159,7 +167,7 @@ export function App() {
     }
   }, [section, catTab, useCase, platform, query]);
 
-  // Measure sliding capsule thumb inside centered desktop segmented nav
+  // Measure sliding capsule thumb inside sticky below-banner tab bar
   useLayoutEffect(() => {
     const updateThumb = () => {
       const btn = navBtnRefs.current[section];
@@ -305,86 +313,43 @@ export function App() {
     ? activeUseCaseMeta.description
     : 'Live CSS and canvas references organized across controls, motion, native surfaces, and anti-slop checks.';
 
-  const navigateSection = (id: Section) => {
+  const navigateSection = (id: Section, fromBannerTile = false) => {
     setSection(id);
     if (id !== 'foundations') setFocusedFoundationId(null);
     if (id !== 'prompts') setFocusedPromptId(null);
+    if (fromBannerTile) {
+      window.setTimeout(() => {
+        const tabsEl = document.getElementById('workspace-tabs');
+        if (!tabsEl) return;
+        const rect = tabsEl.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.65) {
+          tabsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 0);
+    }
   };
-
-  const scrollToGallery = () => {
-    resetAllFilters();
-    window.setTimeout(() => {
-      document.getElementById('patterns-gallery')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 0);
-  };
-
-  const NAV_SECTIONS: [Section, string][] = [
-    ['patterns', 'Patterns'],
-    ['foundations', 'Foundations'],
-    ['prompts', 'Prompts'],
-    ['ecosystem', 'Ecosystem'],
-    ['playbook', 'Playbook'],
-  ];
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Centered 3-Column Apple Frosted Navigation Bar */}
+      {/* Ultra-Clean Slim Apple Top Bar (single row on all viewports) */}
       <header
         className={`sticky top-0 z-30 transition-[background-color,box-shadow] duration-200 ${
           scrolled ? 'glass-header' : 'bg-[var(--bg)]/95 shadow-[0_1px_0_var(--ring)]'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 lg:h-[52px] flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-3">
-          {/* Left: Clean SF Pro wordmark */}
-          <div className="flex items-center min-w-0">
-            <button
-              type="button"
-              onClick={() => {
-                navigateSection('patterns');
-                resetAllFilters();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-              }}
-              className="font-display text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)] hover:text-[var(--accent-text)] transition-colors duration-150 cursor-pointer shrink-0 whitespace-nowrap"
-            >
-              Agent UI Library
-            </button>
-          </div>
-
-          {/* Center: Floating Apple Pill Segmented Nav (no badge clutter) */}
-          <nav
-            ref={navRef}
-            aria-label="Sections"
-            className="hidden lg:inline-flex relative items-center p-[3px] rounded-full bg-[var(--surface-subtle)]"
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-12 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => {
+              navigateSection('patterns');
+              resetAllFilters();
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="font-display text-[15px] font-semibold tracking-[-0.02em] text-[var(--ink)] hover:text-[var(--accent-text)] transition-colors duration-150 cursor-pointer shrink-0 whitespace-nowrap"
           >
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-[3px] bottom-[3px] left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-              style={{
-                transform: `translateX(${navThumb.left}px)`,
-                width: navThumb.width,
-                opacity: navThumb.width > 0 ? 1 : 0,
-              }}
-            />
-            {NAV_SECTIONS.map(([id, label]) => (
-              <button
-                key={id}
-                ref={(el) => {
-                  navBtnRefs.current[id] = el;
-                }}
-                type="button"
-                onClick={() => navigateSection(id)}
-                className={`relative z-10 px-3.5 py-1 rounded-full text-[12.5px] transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                  section === id
-                    ? 'text-[var(--ink)] font-medium'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
+            Agent UI Library
+          </button>
 
-          {/* Right: Spotlight search pill, GitHub link, theme toggle */}
           <div className="flex items-center justify-end gap-2 shrink-0">
             <button
               type="button"
@@ -392,7 +357,7 @@ export function App() {
               className="h-7 px-3 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-2 active:scale-[0.97] transition-[background-color,color,transform] duration-150 cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">Search</span>
+              <span className="hidden sm:inline">Search</span>
               <kbd className="font-mono text-[10px] text-[var(--ink-subtle)]">
                 ⌘K
               </kbd>
@@ -431,27 +396,6 @@ export function App() {
           </div>
         </div>
 
-        {/* Mobile / tablet clean scrollable capsule nav strip */}
-        <nav
-          aria-label="Mobile sections"
-          className="lg:hidden flex items-center justify-between sm:justify-start gap-0.5 sm:gap-1.5 px-2.5 sm:px-6 py-2 overflow-x-auto demo-no-scrollbar border-t border-[var(--ring)]/60"
-        >
-          {NAV_SECTIONS.map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => navigateSection(id)}
-              className={`px-2.5 sm:px-3 py-1 rounded-full text-[11.5px] sm:text-[12px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                section === id
-                  ? 'bg-[var(--ink)] text-[var(--bg)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)]'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-
         {/* Subtle reading scroll progress hairline */}
         <div aria-hidden="true" className="pointer-events-none h-[2px] w-full overflow-hidden">
           <div
@@ -464,325 +408,244 @@ export function App() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-4 pb-24">
-        {/* Centered Apple Hero + 4-Tile Visual Bento Strip */}
-        {section === 'patterns' && (
-          <section className="pt-7 sm:pt-10 pb-8 border-b border-[var(--ring)] text-center">
-            <h1 className="font-display text-[34px] sm:text-[46px] font-semibold tracking-[-0.034em] leading-[1.06] text-[var(--ink)] max-w-3xl mx-auto text-balance">
-              UI craft, platform HIGs, and anti-slop patterns.
-            </h1>
-            <p className="mt-3 text-[15px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[54ch] mx-auto text-pretty">
-              Interactive references for web, mobile, and desktop interfaces — ready to inspect visually or copy into your next agent prompt.
-            </p>
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-24">
+        {/* Persistent Home Banner Group (always above section tabs) */}
+        <section className="pt-7 sm:pt-9 pb-7 text-center">
+          <h1 className="font-display text-[32px] sm:text-[44px] font-semibold tracking-[-0.034em] leading-[1.06] text-[var(--ink)] max-w-3xl mx-auto text-balance">
+            UI craft, platform HIGs, and anti-slop patterns.
+          </h1>
+          <p className="mt-2.5 text-[15px] sm:text-[16.5px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[54ch] mx-auto text-pretty">
+            Interactive references for web, mobile, and desktop interfaces — ready to inspect visually or copy into your next agent prompt.
+          </p>
 
-            {/* Centered Apple Capsule CTAs */}
-            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setCmdOpen(true)}
-                className="h-9 px-4 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[13px] font-medium inline-flex items-center gap-2 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
-              >
-                <Search className="w-3.5 h-3.5" />
-                <span>Search library</span>
-                <kbd className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-white/20 text-white/95">
-                  ⌘K
-                </kbd>
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateSection('foundations')}
-                className="h-9 px-4 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[13px] font-medium inline-flex items-center active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
-              >
-                Explore Foundations
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateSection('prompts')}
-                className="h-9 px-2.5 text-[13px] font-medium text-[var(--accent-text)] hover:underline inline-flex items-center gap-0.5 cursor-pointer"
-              >
-                <span>{PROMPT_LIBRARY.length} Agent Prompts</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {/* 4-Column Compact Visual Bento Strip */}
-            <div
-              aria-label="Library overview"
-              className="mt-7 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left"
-            >
-              {/* Tile 1: Live Patterns */}
-              <button
-                type="button"
-                onClick={scrollToGallery}
-                className="group rounded-[18px] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80 p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,transform] duration-200 active:scale-[0.99] cursor-pointer"
-              >
-                <div className="h-11 flex items-center justify-between gap-3" aria-hidden="true">
-                  <div className="w-11 h-6 rounded-full bg-[var(--accent)] p-[2px] flex items-center shadow-inner">
-                    <span className="w-5 h-5 rounded-full bg-white shadow-sm translate-x-[18px] group-hover:translate-x-[20px] transition-transform duration-200 ease-out" />
-                  </div>
-                  <div className="flex-1 space-y-1.5 max-w-[96px]">
-                    <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
-                      <div className="h-full w-3/4 rounded-full bg-[var(--ink)]/65 group-hover:w-full transition-[width] duration-300 ease-out" />
-                    </div>
-                    <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
-                      <div className="h-full w-1/2 rounded-full bg-[var(--accent)]/75 group-hover:w-4/5 transition-[width] duration-300 ease-out" />
-                    </div>
-                  </div>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                      Live Patterns
-                    </span>
-                    <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
-                      {CATALOG.length}
-                    </span>
-                  </div>
-                  <p className="text-[12px] text-[var(--ink-muted)]">
-                    Controls, motion &amp; anti-slop
-                  </p>
-                </div>
-              </button>
-
-              {/* Tile 2: Foundations & HIG */}
-              <button
-                type="button"
-                onClick={() => navigateSection('foundations')}
-                className="group rounded-[18px] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80 p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,transform] duration-200 active:scale-[0.99] cursor-pointer"
-              >
-                <div className="h-11 flex items-center gap-2.5" aria-hidden="true">
-                  <span className="w-11 h-10 rounded-[11px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--ring)] flex items-center justify-center font-display text-[19px] font-semibold tracking-[-0.03em] text-[var(--ink)] group-hover:scale-[1.04] transition-transform duration-200">
-                    Aa
-                  </span>
-                  <span className="px-2.5 py-1 rounded-full bg-[var(--surface)]/80 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] text-[10.5px] font-medium text-[var(--ink-muted)]">
-                    44×44pt · AA
-                  </span>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                      Foundations &amp; HIG
-                    </span>
-                    <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
-                      {FOUNDATION_CHAPTERS.length}
-                    </span>
-                  </div>
-                  <p className="text-[12px] text-[var(--ink-muted)]">
-                    Apple HIG, M3, Fluent &amp; WCAG
-                  </p>
-                </div>
-              </button>
-
-              {/* Tile 3: Agent Prompts */}
-              <button
-                type="button"
-                onClick={() => navigateSection('prompts')}
-                className="group rounded-[18px] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80 p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,transform] duration-200 active:scale-[0.99] cursor-pointer"
-              >
-                <div className="h-11 flex items-center" aria-hidden="true">
-                  <div className="w-full px-3 py-2 rounded-[10px] bg-[#1d1d1f] text-[#f5f5f7] font-mono text-[10.5px] flex items-center gap-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-                    <span className="text-[#2997ff]">›</span>
-                    <span className="truncate">STE100 · Root Bug First</span>
-                  </div>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                      Agent Prompts
-                    </span>
-                    <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
-                      {PROMPT_LIBRARY.length}
-                    </span>
-                  </div>
-                  <p className="text-[12px] text-[var(--ink-muted)]">
-                    Copy-ready agent workflows
-                  </p>
-                </div>
-              </button>
-
-              {/* Tile 4: Ecosystem */}
-              <button
-                type="button"
-                onClick={() => navigateSection('ecosystem')}
-                className="group rounded-[18px] bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80 p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,transform] duration-200 active:scale-[0.99] cursor-pointer"
-              >
-                <div className="h-11 flex items-center gap-2" aria-hidden="true">
-                  <span className="w-8 h-8 rounded-[8px] bg-[#0071e3] shadow-sm flex items-center justify-center text-[11px] font-semibold text-white group-hover:-translate-y-0.5 transition-transform duration-200">
-                    UI
-                  </span>
-                  <span className="w-8 h-8 rounded-[8px] bg-[#1d1d1f] dark:bg-[#3a3a3c] shadow-sm flex items-center justify-center text-[11px] font-semibold text-white group-hover:-translate-y-0.5 transition-transform duration-200 delay-[40ms]">
-                    Kit
-                  </span>
-                  <span className="w-8 h-8 rounded-[8px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--ring)] flex items-center justify-center text-[11px] font-semibold text-[var(--ink)] group-hover:-translate-y-0.5 transition-transform duration-200 delay-[80ms]">
-                    HIG
-                  </span>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
-                      Ecosystem
-                    </span>
-                    <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
-                      {ECOSYSTEM_RESOURCES.length}
-                    </span>
-                  </div>
-                  <p className="text-[12px] text-[var(--ink-muted)]">
-                    Libraries, skills &amp; archives
-                  </p>
-                </div>
-              </button>
-            </div>
-          </section>
-        )}
-
-        {section === 'foundations' && (
-          <FoundationsView
-            chapters={FOUNDATION_CHAPTERS}
-            selectedFoundationIds={packFoundationIds}
-            onTogglePack={toggleFoundationPack}
-            focusedFoundationId={focusedFoundationId}
-          />
-        )}
-
-        {section === 'prompts' && (
-          <PromptLibraryView
-            prompts={PROMPT_LIBRARY}
-            selectedPromptIds={packPromptIds}
-            onTogglePack={togglePromptPack}
-            focusedPromptId={focusedPromptId}
-          />
-        )}
-
-        {section === 'ecosystem' && <EcosystemView resources={ECOSYSTEM_RESOURCES} />}
-
-        {section === 'playbook' && <PlaybookView />}
-
-        {section === 'patterns' && (
+          {/* 4-Column Visual Bento Strip */}
           <div
-            id="patterns-gallery"
-            className="scroll-mt-16 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-10 xl:gap-12 pt-5 lg:pt-8 items-start"
+            aria-label="Library overview"
+            className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-left"
           >
-            {/* macOS Source-List Sticky Left Sidebar */}
-            <aside
-              aria-label="Pattern index filters"
-              className="hidden lg:block sticky top-[72px] max-h-[calc(100vh-92px)] overflow-y-auto demo-no-scrollbar pr-1 pb-10 space-y-6"
+            {/* Tile 1: Live Patterns */}
+            <button
+              type="button"
+              onClick={() => {
+                resetAllFilters();
+                navigateSection('patterns', true);
+              }}
+              aria-pressed={section === 'patterns'}
+              className={`group rounded-[18px] p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                section === 'patterns'
+                  ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+              }`}
             >
-              {/* Recessed Apple rounded search field */}
-              <div className="h-8 px-2.5 rounded-[9px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 transition-shadow duration-150">
-                <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter name, app, tag…"
-                  aria-label="Filter patterns"
-                  spellCheck={false}
-                  className="w-full bg-transparent text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
-                />
-              </div>
-
-              {/* Building a section */}
-              <div>
-                <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
-                  Building a
+              <div className="h-11 flex items-center justify-between gap-3" aria-hidden="true">
+                <div className="w-11 h-6 rounded-full bg-[var(--accent)] p-[2px] flex items-center shadow-inner">
+                  <span className="w-5 h-5 rounded-full bg-white shadow-sm translate-x-[18px] group-hover:translate-x-[20px] transition-transform duration-200 ease-out" />
                 </div>
-                <div className="flex flex-col">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setUseCase('all');
-                      setCatTab('all');
-                    }}
-                    className={`px-2.5 py-[6px] rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
-                      useCase === 'all'
-                        ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                        : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    <span className="truncate">Everything</span>
-                    <span className={`text-[11.5px] tabular-nums ${useCase === 'all' ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`}>
-                      {CATALOG.length}
-                    </span>
-                  </button>
-                  {USE_CASES.map((uc) => {
-                    const active = useCase === uc.id;
-                    return (
-                      <button
-                        key={uc.id}
-                        type="button"
-                        title={uc.description}
-                        onClick={() => {
-                          setUseCase(uc.id);
-                          setCatTab('all');
-                        }}
-                        className={`px-2.5 py-[6px] rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
-                          active
-                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                            : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-                        }`}
-                      >
-                        <span className="truncate">{uc.label}</span>
-                        <span className={`text-[11.5px] tabular-nums ${active ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`}>
-                          {useCaseCounts[uc.id] ?? 0}
-                        </span>
-                      </button>
-                    );
-                  })}
+                <div className="flex-1 space-y-1.5 max-w-[96px]">
+                  <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
+                    <div className="h-full w-3/4 rounded-full bg-[var(--ink)]/65 group-hover:w-full transition-[width] duration-300 ease-out" />
+                  </div>
+                  <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
+                    <div className="h-full w-1/2 rounded-full bg-[var(--accent)]/75 group-hover:w-4/5 transition-[width] duration-300 ease-out" />
+                  </div>
                 </div>
               </div>
-
-              {/* Categories section */}
-              <div>
-                <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
-                  Categories
+              <div className="space-y-0.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                    Live Patterns
+                  </span>
+                  <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
+                    {CATALOG.length}
+                  </span>
                 </div>
-                <nav aria-label="Categories" className="flex flex-col">
-                  <button
-                    type="button"
-                    onClick={() => setCatTab('all')}
-                    className={`px-2.5 py-[6px] rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
-                      catTab === 'all'
-                        ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                        : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    <span className="truncate">All</span>
-                    <span className={`text-[11.5px] tabular-nums ${catTab === 'all' ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`}>
-                      {scopedByUseCaseAndQuery.length}
-                    </span>
-                  </button>
-                  {CATEGORIES.map((cat) => {
-                    const catCount = scopedCategoryCounts[cat.id] ?? 0;
-                    const active = catTab === cat.id;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => setCatTab(cat.id)}
-                        className={`px-2.5 py-[6px] rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] transition-[background-color,color,opacity] duration-150 cursor-pointer ${
-                          active
-                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                            : catCount === 0
-                            ? 'text-[var(--ink-subtle)] opacity-40 hover:opacity-80'
-                            : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-                        }`}
-                      >
-                        <span className="truncate">{cat.shortTitle}</span>
-                        <span className={`text-[11.5px] tabular-nums ${active ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`}>
-                          {catCount}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </nav>
+                <p className="text-[12px] text-[var(--ink-muted)]">
+                  Controls, motion &amp; anti-slop
+                </p>
               </div>
-            </aside>
+            </button>
 
-            {/* Mobile & Tablet Compact Filter Controls */}
-            <div className="lg:hidden pb-4 mb-6 border-b border-[var(--ring)] space-y-3">
-              <div className="flex items-center gap-2.5">
-                <div className="relative flex-1">
-                  <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            {/* Tile 2: Foundations & HIG */}
+            <button
+              type="button"
+              onClick={() => navigateSection('foundations', true)}
+              aria-pressed={section === 'foundations'}
+              className={`group rounded-[18px] p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                section === 'foundations'
+                  ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+              }`}
+            >
+              <div className="h-11 flex items-center gap-2.5" aria-hidden="true">
+                <span className="w-11 h-10 rounded-[11px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--ring)] flex items-center justify-center font-display text-[19px] font-semibold tracking-[-0.03em] text-[var(--ink)] group-hover:scale-[1.04] transition-transform duration-200">
+                  Aa
+                </span>
+                <span className="px-2.5 py-1 rounded-full bg-[var(--surface)]/85 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] text-[10.5px] font-medium text-[var(--ink-muted)]">
+                  44×44pt · AA
+                </span>
+              </div>
+              <div className="space-y-0.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                    Foundations &amp; HIG
+                  </span>
+                  <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
+                    {FOUNDATION_CHAPTERS.length}
+                  </span>
+                </div>
+                <p className="text-[12px] text-[var(--ink-muted)]">
+                  Apple HIG, M3, Fluent &amp; WCAG
+                </p>
+              </div>
+            </button>
+
+            {/* Tile 3: Agent Prompts */}
+            <button
+              type="button"
+              onClick={() => navigateSection('prompts', true)}
+              aria-pressed={section === 'prompts'}
+              className={`group rounded-[18px] p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                section === 'prompts'
+                  ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+              }`}
+            >
+              <div className="h-11 flex items-center" aria-hidden="true">
+                <div className="w-full px-3 py-2 rounded-[10px] bg-[#1d1d1f] text-[#f5f5f7] font-mono text-[10.5px] flex items-center gap-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
+                  <span className="text-[#2997ff]">›</span>
+                  <span className="truncate">STE100 · Root Bug First</span>
+                </div>
+              </div>
+              <div className="space-y-0.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                    Agent Prompts
+                  </span>
+                  <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
+                    {PROMPT_LIBRARY.length}
+                  </span>
+                </div>
+                <p className="text-[12px] text-[var(--ink-muted)]">
+                  Copy-ready agent workflows
+                </p>
+              </div>
+            </button>
+
+            {/* Tile 4: Ecosystem */}
+            <button
+              type="button"
+              onClick={() => navigateSection('ecosystem', true)}
+              aria-pressed={section === 'ecosystem'}
+              className={`group rounded-[18px] p-4 flex flex-col justify-between gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                section === 'ecosystem'
+                  ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
+              }`}
+            >
+              <div className="h-11 flex items-center gap-2" aria-hidden="true">
+                <span className="w-8 h-8 rounded-[8px] bg-[#0071e3] shadow-sm flex items-center justify-center text-[11px] font-semibold text-white group-hover:-translate-y-0.5 transition-transform duration-200">
+                  UI
+                </span>
+                <span className="w-8 h-8 rounded-[8px] bg-[#1d1d1f] dark:bg-[#3a3a3c] shadow-sm flex items-center justify-center text-[11px] font-semibold text-white group-hover:-translate-y-0.5 transition-transform duration-200 delay-[40ms]">
+                  Kit
+                </span>
+                <span className="w-8 h-8 rounded-[8px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--ring)] flex items-center justify-center text-[11px] font-semibold text-[var(--ink)] group-hover:-translate-y-0.5 transition-transform duration-200 delay-[80ms]">
+                  HIG
+                </span>
+              </div>
+              <div className="space-y-0.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="font-display text-[14.5px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                    Ecosystem
+                  </span>
+                  <span className="text-[12px] font-semibold tabular-nums text-[var(--accent-text)]">
+                    {ECOSYSTEM_RESOURCES.length}
+                  </span>
+                </div>
+                <p className="text-[12px] text-[var(--ink-muted)]">
+                  Libraries, skills &amp; archives
+                </p>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        {/* Sticky Below-Banner Section Tab Bar */}
+        <div
+          id="workspace-tabs"
+          className="sticky top-[48px] z-20 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-2.5 border-t border-b border-[var(--ring)] backdrop-blur-xl bg-[var(--header-glass)] flex justify-center scroll-mt-12"
+        >
+          <nav
+            ref={navRef}
+            aria-label="Sections"
+            className="relative inline-flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)] max-w-full overflow-x-auto demo-no-scrollbar"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute top-[3px] bottom-[3px] left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+              style={{
+                transform: `translateX(${navThumb.left}px)`,
+                width: navThumb.width,
+                opacity: navThumb.width > 0 ? 1 : 0,
+              }}
+            />
+            {NAV_SECTIONS.map(([id, label]) => (
+              <button
+                key={id}
+                ref={(el) => {
+                  navBtnRefs.current[id] = el;
+                }}
+                type="button"
+                onClick={() => navigateSection(id)}
+                className={`relative z-10 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full text-[11.5px] sm:text-[13px] transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 ${
+                  section === id
+                    ? 'text-[var(--ink)] font-medium'
+                    : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        {/* Active View Content */}
+        <div className="pt-7">
+          {section === 'foundations' && (
+            <FoundationsView
+              chapters={FOUNDATION_CHAPTERS}
+              selectedFoundationIds={packFoundationIds}
+              onTogglePack={toggleFoundationPack}
+              focusedFoundationId={focusedFoundationId}
+            />
+          )}
+
+          {section === 'prompts' && (
+            <PromptLibraryView
+              prompts={PROMPT_LIBRARY}
+              selectedPromptIds={packPromptIds}
+              onTogglePack={togglePromptPack}
+              focusedPromptId={focusedPromptId}
+            />
+          )}
+
+          {section === 'ecosystem' && <EcosystemView resources={ECOSYSTEM_RESOURCES} />}
+
+          {section === 'playbook' && <PlaybookView />}
+
+          {section === 'patterns' && (
+            <div
+              id="patterns-gallery"
+              className="scroll-mt-32 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-10 xl:gap-12 items-start"
+            >
+              {/* macOS Source-List Sticky Left Sidebar */}
+              <aside
+                aria-label="Pattern index filters"
+                className="hidden lg:block sticky top-[116px] max-h-[calc(100vh-132px)] overflow-y-auto demo-no-scrollbar pr-1 pb-10 space-y-6"
+              >
+                {/* Recessed Apple rounded search field */}
+                <div className="h-8 px-2.5 rounded-[9px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 transition-shadow duration-150">
+                  <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
                   <input
                     type="search"
                     value={query}
@@ -790,251 +653,365 @@ export function App() {
                     placeholder="Filter name, app, tag…"
                     aria-label="Filter patterns"
                     spellCheck={false}
-                    className="w-full h-10 pl-8 pr-3 rounded-[10px] bg-[var(--surface-subtle)] text-base text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
+                    className="w-full bg-transparent text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileFiltersOpen((o) => !o)}
-                  aria-expanded={mobileFiltersOpen}
-                  className="h-10 px-3.5 rounded-full bg-[var(--surface-subtle)] text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-                >
-                  <span>Filters</span>
-                  {mobileActiveFilterCount > 0 && (
-                    <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] tabular-nums">
-                      {mobileActiveFilterCount}
-                    </span>
-                  )}
-                  <ChevronDown
-                    className={`w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform duration-200 ${
-                      mobileFiltersOpen ? 'rotate-180' : ''
-                    }`}
-                  />
-                </button>
-              </div>
 
-              {/* Smooth grid-rows disclosure for Building a + Platform */}
-              <div
-                className="grid transition-[grid-template-rows] duration-[220ms] ease-out"
-                style={{ gridTemplateRows: mobileFiltersOpen ? '1fr' : '0fr' }}
-                aria-hidden={!mobileFiltersOpen}
-              >
-                <div
-                  className="overflow-hidden"
-                  style={{ visibility: mobileFiltersOpen ? 'visible' : 'hidden' }}
-                >
-                  <div className="pt-2 pb-1 space-y-4">
-                    <div className="space-y-1.5">
-                      <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">
-                        Building a
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
+                {/* Building a section */}
+                <div>
+                  <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
+                    Building a
+                  </div>
+                  <div className="flex flex-col">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setUseCase('all');
+                        setCatTab('all');
+                      }}
+                      className={`px-2.5 py-[6px] rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
+                        useCase === 'all'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
+                          : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      <span className="truncate">Everything</span>
+                      <span className={`text-[11.5px] tabular-nums ${useCase === 'all' ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`}>
+                        {CATALOG.length}
+                      </span>
+                    </button>
+                    {USE_CASES.map((uc) => {
+                      const active = useCase === uc.id;
+                      return (
                         <button
+                          key={uc.id}
                           type="button"
+                          title={uc.description}
                           onClick={() => {
-                            setUseCase('all');
+                            setUseCase(uc.id);
                             setCatTab('all');
                           }}
-                          className={`px-3 py-1 rounded-full text-xs transition-colors cursor-pointer ${
-                            useCase === 'all'
+                          className={`px-2.5 py-[6px] rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
+                            active
                               ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                              : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
+                              : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
                           }`}
                         >
-                          Everything
+                          <span className="truncate">{uc.label}</span>
+                          <span className={`text-[11.5px] tabular-nums ${active ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`}>
+                            {useCaseCounts[uc.id] ?? 0}
+                          </span>
                         </button>
-                        {USE_CASES.map((uc) => (
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Categories section */}
+                <div>
+                  <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
+                    Categories
+                  </div>
+                  <nav aria-label="Categories" className="flex flex-col">
+                    <button
+                      type="button"
+                      onClick={() => setCatTab('all')}
+                      className={`px-2.5 py-[6px] rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
+                        catTab === 'all'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
+                          : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      <span className="truncate">All</span>
+                      <span className={`text-[11.5px] tabular-nums ${catTab === 'all' ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`}>
+                        {scopedByUseCaseAndQuery.length}
+                      </span>
+                    </button>
+                    {CATEGORIES.map((cat) => {
+                      const catCount = scopedCategoryCounts[cat.id] ?? 0;
+                      const active = catTab === cat.id;
+                      return (
+                        <button
+                          key={cat.id}
+                          type="button"
+                          onClick={() => setCatTab(cat.id)}
+                          className={`px-2.5 py-[6px] rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] transition-[background-color,color,opacity] duration-150 cursor-pointer ${
+                            active
+                              ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
+                              : catCount === 0
+                              ? 'text-[var(--ink-subtle)] opacity-40 hover:opacity-80'
+                              : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
+                          }`}
+                        >
+                          <span className="truncate">{cat.shortTitle}</span>
+                          <span className={`text-[11.5px] tabular-nums ${active ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`}>
+                            {catCount}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </nav>
+                </div>
+              </aside>
+
+              {/* Mobile & Tablet Compact Filter Controls */}
+              <div className="lg:hidden pb-4 mb-6 border-b border-[var(--ring)] space-y-3">
+                <div className="flex items-center gap-2.5">
+                  <div className="relative flex-1">
+                    <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="search"
+                      value={query}
+                      onChange={(e) => setQuery(e.target.value)}
+                      placeholder="Filter name, app, tag…"
+                      aria-label="Filter patterns"
+                      spellCheck={false}
+                      className="w-full h-10 pl-8 pr-3 rounded-[10px] bg-[var(--surface-subtle)] text-base text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setMobileFiltersOpen((o) => !o)}
+                    aria-expanded={mobileFiltersOpen}
+                    className="h-10 px-3.5 rounded-full bg-[var(--surface-subtle)] text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
+                  >
+                    <span>Filters</span>
+                    {mobileActiveFilterCount > 0 && (
+                      <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] tabular-nums">
+                        {mobileActiveFilterCount}
+                      </span>
+                    )}
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform duration-200 ${
+                        mobileFiltersOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {/* Smooth grid-rows disclosure for Building a + Platform */}
+                <div
+                  className="grid transition-[grid-template-rows] duration-[220ms] ease-out"
+                  style={{ gridTemplateRows: mobileFiltersOpen ? '1fr' : '0fr' }}
+                  aria-hidden={!mobileFiltersOpen}
+                >
+                  <div
+                    className="overflow-hidden"
+                    style={{ visibility: mobileFiltersOpen ? 'visible' : 'hidden' }}
+                  >
+                    <div className="pt-2 pb-1 space-y-4">
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">
+                          Building a
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
                           <button
-                            key={uc.id}
                             type="button"
                             onClick={() => {
-                              setUseCase(uc.id);
+                              setUseCase('all');
                               setCatTab('all');
                             }}
                             className={`px-3 py-1 rounded-full text-xs transition-colors cursor-pointer ${
-                              useCase === uc.id
+                              useCase === 'all'
                                 ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
                                 : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
                             }`}
                           >
-                            {uc.label}
+                            Everything
                           </button>
-                        ))}
+                          {USE_CASES.map((uc) => (
+                            <button
+                              key={uc.id}
+                              type="button"
+                              onClick={() => {
+                                setUseCase(uc.id);
+                                setCatTab('all');
+                              }}
+                              className={`px-3 py-1 rounded-full text-xs transition-colors cursor-pointer ${
+                                useCase === uc.id
+                                  ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
+                                  : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
+                              }`}
+                            >
+                              {uc.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
-                    </div>
 
-                    <div className="space-y-1.5">
-                      <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">
-                        Platform
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setPlatform('all')}
-                          className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
-                            platform === 'all'
-                              ? 'bg-[var(--ink)] text-[var(--bg)] font-medium'
-                              : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                          }`}
-                        >
-                          All
-                        </button>
-                        {PLATFORMS.map((p) => (
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">
+                          Platform
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
                           <button
-                            key={p.id}
                             type="button"
-                            onClick={() => setPlatform(p.id)}
+                            onClick={() => setPlatform('all')}
                             className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
-                              platform === p.id
+                              platform === 'all'
                                 ? 'bg-[var(--ink)] text-[var(--bg)] font-medium'
                                 : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
                             }`}
                           >
-                            {p.label}
+                            All
                           </button>
-                        ))}
+                          {PLATFORMS.map((p) => (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => setPlatform(p.id)}
+                              className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
+                                platform === p.id
+                                  ? 'bg-[var(--ink)] text-[var(--bg)] font-medium'
+                                  : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
+                              }`}
+                            >
+                              {p.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Single clean horizontal capsule category strip */}
-              <div className="overflow-x-auto demo-no-scrollbar flex items-center gap-1.5 border-t border-[var(--ring)]/70 pt-2.5">
-                <button
-                  type="button"
-                  onClick={() => setCatTab('all')}
-                  className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                    catTab === 'all'
-                      ? 'bg-[var(--ink)] text-[var(--bg)]'
-                      : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                  }`}
-                >
-                  All <span className="text-[10.5px] opacity-70 tabular-nums ml-0.5">{scopedByUseCaseAndQuery.length}</span>
-                </button>
-                {CATEGORIES.map((cat) => {
-                  const catCount = scopedCategoryCounts[cat.id] ?? 0;
-                  return (
-                    <button
-                      key={cat.id}
-                      type="button"
-                      onClick={() => setCatTab(cat.id)}
-                      className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                        catTab === cat.id
-                          ? 'bg-[var(--ink)] text-[var(--bg)]'
-                          : catCount === 0
-                          ? 'bg-[var(--surface-subtle)] text-[var(--ink-subtle)] opacity-45'
-                          : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                      }`}
-                    >
-                      {cat.shortTitle}{' '}
-                      <span className="text-[10.5px] opacity-70 tabular-nums ml-0.5">{catCount}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Right Main Specimen Stream */}
-            <div className="min-w-0">
-              <div className="pb-5 mb-7 border-b border-[var(--ring)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1 min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-2.5">
-                    <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-                      {streamHeading}
-                    </h2>
-                    <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
-                      {hasActiveFilters ? `${filtered.length} of ${CATALOG.length}` : CATALOG.length}
-                    </span>
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        onClick={resetAllFilters}
-                        className="inline-flex items-center gap-0.5 text-[12.5px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                        Reset
-                      </button>
-                    )}
-                  </div>
-                  <p className="text-[13.5px] text-[var(--ink-muted)] leading-[1.47] max-w-[60ch]">
-                    {streamDescription}
-                  </p>
-                </div>
-
-                {/* Capsule Platform Segmented Control (harmonized with centered top nav) */}
-                <div
-                  ref={platformRef}
-                  role="group"
-                  aria-label="Filter by platform"
-                  className="hidden sm:inline-flex relative items-center p-[3px] rounded-full bg-[var(--surface-subtle)] shrink-0"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-[3px] bottom-[3px] left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-[transform,width,opacity] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    style={{
-                      transform: `translateX(${platformPill.left}px)`,
-                      width: platformPill.width,
-                      opacity: platformPill.width > 0 ? 1 : 0,
-                    }}
-                  />
-                  {(
-                    [
-                      ['all', 'All'],
-                      ...PLATFORMS.map((p) => [p.id, p.label]),
-                    ] as ['all' | Platform, string][]
-                  ).map(([id, label]) => (
-                    <button
-                      key={id}
-                      ref={(el) => {
-                        platformBtnRefs.current[id] = el;
-                      }}
-                      type="button"
-                      onClick={() => setPlatform(id)}
-                      className={`relative z-10 px-3 py-1 rounded-full text-[12px] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
-                        platform === id
-                          ? 'text-[var(--ink)]'
-                          : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {catTab === 'anti-patterns' && <UnslopBanner />}
-
-              {filtered.length === 0 ? (
-                <div className="rounded-[18px] bg-[var(--surface-subtle)] py-16 text-center space-y-2.5">
-                  <p className="font-display text-lg font-semibold text-[var(--ink)]">No matching patterns</p>
-                  <p className="text-[13px] text-[var(--ink-muted)]">
-                    Clear your search, platform, or preset filter to browse all {CATALOG.length} patterns.
-                  </p>
+                {/* Single clean horizontal capsule category strip */}
+                <div className="overflow-x-auto demo-no-scrollbar flex items-center gap-1.5 border-t border-[var(--ring)]/70 pt-2.5">
                   <button
                     type="button"
-                    onClick={resetAllFilters}
-                    className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
+                    onClick={() => setCatTab('all')}
+                    className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                      catTab === 'all'
+                        ? 'bg-[var(--ink)] text-[var(--bg)]'
+                        : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
+                    }`}
                   >
-                    Reset filters
+                    All <span className="text-[10.5px] opacity-70 tabular-nums ml-0.5">{scopedByUseCaseAndQuery.length}</span>
                   </button>
+                  {CATEGORIES.map((cat) => {
+                    const catCount = scopedCategoryCounts[cat.id] ?? 0;
+                    return (
+                      <button
+                        key={cat.id}
+                        type="button"
+                        onClick={() => setCatTab(cat.id)}
+                        className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                          catTab === cat.id
+                            ? 'bg-[var(--ink)] text-[var(--bg)]'
+                            : catCount === 0
+                            ? 'bg-[var(--surface-subtle)] text-[var(--ink-subtle)] opacity-45'
+                            : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
+                        }`}
+                      >
+                        {cat.shortTitle}{' '}
+                        <span className="text-[10.5px] opacity-70 tabular-nums ml-0.5">{catCount}</span>
+                      </button>
+                    );
+                  })}
                 </div>
-              ) : (
-                <div className="grid sm:grid-cols-2 gap-x-7 gap-y-10">
-                  {filtered.map((item) => (
-                    <PatternCard
-                      key={item.id}
-                      item={item}
-                      inPack={packPatternIds.has(item.id)}
-                      onTogglePack={togglePatternPack}
-                      onOpenDetail={setSelected}
+              </div>
+
+              {/* Right Main Specimen Stream */}
+              <div className="min-w-0">
+                <div className="pb-5 mb-7 border-b border-[var(--ring)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex flex-wrap items-baseline gap-2.5">
+                      <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+                        {streamHeading}
+                      </h2>
+                      <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
+                        {hasActiveFilters ? `${filtered.length} of ${CATALOG.length}` : CATALOG.length}
+                      </span>
+                      {hasActiveFilters && (
+                        <button
+                          type="button"
+                          onClick={resetAllFilters}
+                          className="inline-flex items-center gap-0.5 text-[12.5px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
+                        >
+                          <X className="w-3 h-3" />
+                          Reset
+                        </button>
+                      )}
+                    </div>
+                    <p className="text-[13.5px] text-[var(--ink-muted)] leading-[1.47] max-w-[60ch]">
+                      {streamDescription}
+                    </p>
+                  </div>
+
+                  {/* Capsule Platform Segmented Control */}
+                  <div
+                    ref={platformRef}
+                    role="group"
+                    aria-label="Filter by platform"
+                    className="hidden sm:inline-flex relative items-center p-[3px] rounded-full bg-[var(--surface-subtle)] shrink-0"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-[3px] bottom-[3px] left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-[transform,width,opacity] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      style={{
+                        transform: `translateX(${platformPill.left}px)`,
+                        width: platformPill.width,
+                        opacity: platformPill.width > 0 ? 1 : 0,
+                      }}
                     />
-                  ))}
+                    {(
+                      [
+                        ['all', 'All'],
+                        ...PLATFORMS.map((p) => [p.id, p.label]),
+                      ] as ['all' | Platform, string][]
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        ref={(el) => {
+                          platformBtnRefs.current[id] = el;
+                        }}
+                        type="button"
+                        onClick={() => setPlatform(id)}
+                        className={`relative z-10 px-3 py-1 rounded-full text-[12px] font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                          platform === id
+                            ? 'text-[var(--ink)]'
+                            : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
+
+                {catTab === 'anti-patterns' && <UnslopBanner />}
+
+                {filtered.length === 0 ? (
+                  <div className="rounded-[18px] bg-[var(--surface-subtle)] py-16 text-center space-y-2.5">
+                    <p className="font-display text-lg font-semibold text-[var(--ink)]">No matching patterns</p>
+                    <p className="text-[13px] text-[var(--ink-muted)]">
+                      Clear your search, platform, or preset filter to browse all {CATALOG.length} patterns.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={resetAllFilters}
+                      className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
+                    >
+                      Reset filters
+                    </button>
+                  </div>
+                ) : (
+                  <div className="grid sm:grid-cols-2 gap-x-7 gap-y-10">
+                    {filtered.map((item) => (
+                      <PatternCard
+                        key={item.id}
+                        item={item}
+                        inPack={packPatternIds.has(item.id)}
+                        onTogglePack={togglePatternPack}
+                        onOpenDetail={setSelected}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </main>
 
       <footer className="border-t border-[var(--ring)] py-7 px-4 sm:px-6 lg:px-8">

@@ -35,7 +35,7 @@ export function PromptLibraryView({
     const scrollTarget = () => {
       const el = document.getElementById(`prompt-${focusedPromptId}`);
       if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY - 76;
+      const top = el.getBoundingClientRect().top + window.scrollY - 120;
       window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
     };
     const r1 = window.requestAnimationFrame(() => {
@@ -88,17 +88,22 @@ export function PromptLibraryView({
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-4 sm:pt-8 pb-6">
-        <div className="max-w-2xl space-y-3">
-          <h1 className="font-display text-[32px] sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.07] text-[var(--ink)] text-balance">
-            AI Coding Agent Prompt Library
-          </h1>
-          <p className="text-[15px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
-            Copy-ready prompts for writing clarity (ASD-STE100), root-cause performance debugging, clean rewrites, legacy audits, anti-slop design gates, and prompt anti-patterns.
+      <div className="pb-5 border-b border-[var(--ring)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1 min-w-0">
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+              Agent Prompt Library
+            </h2>
+            <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
+              {prompts.length}
+            </span>
+          </div>
+          <p className="text-[13.5px] leading-[1.47] text-[var(--ink-muted)] max-w-[60ch]">
+            Copy-ready prompts for ASD-STE100 clarity, root-bug debugging, clean rewrites, anti-slop audits, and prompt anti-patterns.
           </p>
         </div>
 
-        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-shadow">
+        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full sm:w-64 shrink-0 transition-shadow">
           <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
           <input
             type="search"
@@ -110,7 +115,7 @@ export function PromptLibraryView({
             className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
         </div>
-      </section>
+      </div>
 
       {/* Apple Filter Capsules */}
       <div className="overflow-x-auto demo-no-scrollbar pb-1">
@@ -167,7 +172,7 @@ export function PromptLibraryView({
               <article
                 key={entry.id}
                 id={`prompt-${entry.id}`}
-                className="py-7 border-b border-[var(--ring)] first:pt-2 space-y-4 scroll-mt-20"
+                className="py-7 border-b border-[var(--ring)] first:pt-2 space-y-4 scroll-mt-32"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0 max-w-2xl">
