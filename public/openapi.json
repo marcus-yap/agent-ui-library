@@ -1,15 +1,15 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Agent UI Library API",
+    "title": "ui.md API",
     "version": "5.0.0",
     "summary": "Read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.",
     "description": "Public, zero-authentication, read-only REST API for humans and AI coding agents. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), enables CORS (`*`), caches edge responses, follows a soft guideline of 120 requests per minute per IP, and returns RFC 9457 `application/problem+json` error payloads with stable `code` and `resolution` fields.",
-    "termsOfService": "https://agent-ui-library-three.vercel.app/privacy",
+    "termsOfService": "https://uimd.dev/privacy",
     "contact": {
-      "name": "Marcus Yap (Agent UI Library)",
+      "name": "Marcus Yap (ui.md)",
       "email": "marcus-yap@users.noreply.github.com",
-      "url": "https://agent-ui-library-three.vercel.app/contact"
+      "url": "https://uimd.dev/contact"
     },
     "license": {
       "name": "MIT",
@@ -24,13 +24,13 @@
   },
   "servers": [
     {
-      "url": "https://agent-ui-library-three.vercel.app",
+      "url": "https://uimd.dev",
       "description": "Production Vercel deployment"
     }
   ],
   "externalDocs": {
-    "description": "Agent UI Library API Documentation & Developer Portal",
-    "url": "https://agent-ui-library-three.vercel.app/developers"
+    "description": "ui.md API Documentation & Developer Portal",
+    "url": "https://uimd.dev/developers"
   },
   "tags": [
     {
@@ -109,7 +109,7 @@
           "Search"
         ],
         "summary": "Search patterns, sounds, styles, fonts, guidelines, prompts, websites, and tools",
-        "description": "Runs synonym-aware, fuzzy-ranked search across all Agent UI Library collections. Ideal for LLM function calling when looking up concrete UI patterns, Apple HIG rules, prompts, or design references.",
+        "description": "Runs synonym-aware, fuzzy-ranked search across all ui.md collections. Ideal for LLM function calling when looking up concrete UI patterns, Apple HIG rules, prompts, or design references.",
         "security": [],
         "parameters": [
           {
@@ -968,6 +968,9 @@
             ]
           },
           "service": {
+            "type": "string"
+          },
+          "brand": {
             "type": "string"
           },
           "version": {

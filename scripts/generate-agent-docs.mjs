@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.join(rootDir, 'public');
-const SITE_URL = (process.env.SITE_URL || 'https://agent-ui-library-three.vercel.app').replace(/\/$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://uimd.dev').replace(/\/$/, '');
 const REPO_URL = 'https://github.com/marcus-yap/agent-ui-library';
 const CONTACT_EMAIL = 'marcus-yap@users.noreply.github.com';
 const ORG_ID = `${SITE_URL}/#organization`;
@@ -135,7 +135,7 @@ const SKILLS = [
   {
     name: 'agent-prompts',
     path: 'skills/agent-prompts/SKILL.md',
-    description: '36 proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.',
+    description: `${prompts.length} proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.`,
   },
 ];
 
@@ -146,9 +146,9 @@ writeBoth(
   'catalog.json',
   JSON.stringify(
     {
-      name: 'agent-ui-library',
-      version: '4.0.0',
-      description: 'Cross-platform interactive UI craft, Foundations & HIGs, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.',
+      name: 'uimd',
+      version: '5.0.0',
+      description: 'ui.md (uimd.dev) — Cross-platform interactive UI craft, Foundations & HIGs, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.',
       homepage: SITE_URL,
       repository: REPO_URL,
       totalPatterns: items.length,
@@ -165,8 +165,8 @@ writeBoth(
   'foundations.json',
   JSON.stringify(
     {
-      name: 'agent-ui-library-foundations',
-      version: '4.0.0',
+      name: 'uimd-foundations',
+      version: '5.0.0',
       homepage: SITE_URL,
       totalChapters: foundations.length,
       chapters: foundations,
@@ -181,8 +181,8 @@ writeBoth(
   'prompts.json',
   JSON.stringify(
     {
-      name: 'agent-ui-library-prompts',
-      version: '4.0.0',
+      name: 'uimd-prompts',
+      version: '5.0.0',
       homepage: SITE_URL,
       totalPrompts: prompts.length,
       categories: promptCategories,
@@ -198,8 +198,8 @@ writeBoth(
   'ecosystem.json',
   JSON.stringify(
     {
-      name: 'agent-ui-library-ecosystem',
-      version: '4.0.0',
+      name: 'uimd-ecosystem',
+      version: '5.0.0',
       homepage: SITE_URL,
       totalResources: ecosystem.length,
       categories: ecosystemCategories,
@@ -215,8 +215,8 @@ writeBoth(
   'websites.json',
   JSON.stringify(
     {
-      name: 'agent-ui-library-websites',
-      version: '4.1.0',
+      name: 'uimd-websites',
+      version: '5.0.0',
       homepage: SITE_URL,
       totalWebsites: websites.length,
       categories: websiteCategories,
@@ -232,8 +232,8 @@ writeBoth(
   'sounds.json',
   JSON.stringify(
     {
-      name: 'agent-ui-library-sounds',
-      version: '4.1.0',
+      name: 'uimd-sounds',
+      version: '5.0.0',
       homepage: SITE_URL,
       totalSounds: sounds.length,
       categories: soundCategories,
@@ -250,7 +250,7 @@ writeBoth(
   'styles.json',
   JSON.stringify(
     {
-      name: 'agent-ui-library-styles',
+      name: 'uimd-styles',
       version: '5.0.0',
       homepage: SITE_URL,
       totalStyleKits: styleKits.length,
@@ -267,13 +267,13 @@ writeBoth(
 
 // 5. llms.txt (llmstxt.org compliant compact cross-agent index)
 const llmsLines = [
-  '# Agent UI Library',
+  '# ui.md',
   '',
-  '> Cross-platform UI craft, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), mobile/desktop patterns, self-contained AI coding agent prompts, curated exemplar websites, ecosystem directory, and anti-slop reference.',
+  '> Cross-platform UI craft, Web Audio sound recipes, brand style kits, font pairings, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), self-contained AI coding agent prompts, curated exemplar websites, and anti-slop reference — curated by Marcus.',
   '',
-  `- Live Showcase (Vercel): ${SITE_URL}/`,
+  `- Live Showcase: ${SITE_URL}/`,
   `- Repository: ${REPO_URL}`,
-  `- License: MIT`,
+  `- Curated by: Marcus Yap · MIT License`,
   `- Totals: ${items.length} patterns | ${sounds.length} UI sounds | ${styleKits.length} style kits | ${fontPairings.length} font pairings | ${layoutBlueprints.length} blueprints | ${foundations.length} guidelines | ${prompts.length} prompts | ${websites.length} websites | ${ecosystem.length} ecosystem resources`,
   '',
   '## How Coding Agents Should Use This Site',
@@ -286,15 +286,15 @@ const llmsLines = [
   '',
   '## Developer Portal, OpenAPI & CLI',
   '',
-  `- [Agent UI Library API & Developer Portal](${SITE_URL}/developers): API documentation, auth model, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), error schema, and live interactive API sandbox.`,
-  `- [Agent UI Library CLI](${SITE_URL}/cli): Zero-dependency Node.js CLI (\`npx github:marcus-yap/agent-ui-library\`) for terminal and coding-agent workflows.`,
+  `- [ui.md API & Developer Portal](${SITE_URL}/developers): API documentation, auth model, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), error schema, and live interactive API sandbox.`,
+  `- [ui.md CLI (\`uimd\`)](${SITE_URL}/cli): Zero-dependency Node.js CLI (\`npx github:marcus-yap/agent-ui-library\`) for terminal and coding-agent workflows.`,
   `- [OpenAPI 3.1.0 Specification](${SITE_URL}/openapi.json): Machine-readable API spec with unique \`operationId\`s, typed parameters, response schemas, and RFC 9457 error definitions.`,
   `- [RFC 9727 API Catalog](${SITE_URL}/.well-known/api-catalog): Linkset JSON linking \`service-desc\`, \`service-doc\`, and \`status\`.`,
   `- [GitHub Organization](https://github.com/marcus-yap): Maintainer profile and open-source repositories.`,
   '',
   '## Site Information',
   '',
-  `- [About Agent UI Library](${SITE_URL}/about): Purpose, craft methodology, MIT maintenance, and catalog totals.`,
+  `- [About ui.md](${SITE_URL}/about): Purpose, craft methodology, MIT maintenance, and catalog totals.`,
   `- [Contact](${SITE_URL}/contact): Maintainer email (${CONTACT_EMAIL}), GitHub Issues, security reports, and content removal requests.`,
   `- [Privacy Policy](${SITE_URL}/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.`,
   '',
@@ -368,15 +368,27 @@ for (const st of styleKits) {
   llmsLines.push(`- **${st.name}** (\`${st.id}\`, ${st.vibe}): ${st.summary}`);
 }
 llmsLines.push('');
+llmsLines.push(`## Font Pairings (${fontPairings.length})`);
+llmsLines.push('');
+for (const fn of fontPairings) {
+  llmsLines.push(`- **${fn.name}** (\`${fn.id}\`, ${fn.category}): ${fn.displayFont} + ${fn.bodyFont}`);
+}
+llmsLines.push('');
+llmsLines.push(`## Layout Blueprints (${layoutBlueprints.length})`);
+llmsLines.push('');
+for (const bp of layoutBlueprints) {
+  llmsLines.push(`- **${bp.name}** (\`${bp.id}\`): ${bp.summary}`);
+}
+llmsLines.push('');
 writeBoth('llms.txt', llmsLines.join('\n'));
 
 // 6. llms-full.txt (complete verbose reference)
 const fullLines = [
-  '# Agent UI Library — Full Verbose Reference',
+  '# ui.md — Full Verbose Reference',
   '',
-  `Live showcase: ${SITE_URL}/ | Repository: ${REPO_URL}`,
+  `Live showcase: ${SITE_URL}/ | Curated by Marcus Yap | Repository: ${REPO_URL}`,
   `API Portal: ${SITE_URL}/developers | CLI: ${SITE_URL}/cli | OpenAPI 3.1: ${SITE_URL}/openapi.json | API Catalog: ${SITE_URL}/.well-known/api-catalog`,
-  `Total patterns: ${items.length} | Foundation chapters: ${foundations.length} | Prompts: ${prompts.length} | Ecosystem resources: ${ecosystem.length}`,
+  `Total patterns: ${items.length} | Sounds: ${sounds.length} | Style kits: ${styleKits.length} | Fonts: ${fontPairings.length} | Blueprints: ${layoutBlueprints.length} | Foundation chapters: ${foundations.length} | Prompts: ${prompts.length} | Websites: ${websites.length} | Ecosystem resources: ${ecosystem.length}`,
   'All descriptions follow ASD-STE100 Simplified Technical English.',
   '',
   '## Design Foundations & Platform HIGs',
@@ -491,8 +503,8 @@ fs.writeFileSync(
   JSON.stringify(
     {
       schemaVersion: '1.0',
-      name: 'agent-ui-library',
-      version: '4.0.0',
+      name: 'uimd',
+      version: '5.0.0',
       description: 'Cross-platform interactive UI craft, Apple HIG & platform guidelines, AI coding agent prompts, ecosystem directory, and anti-slop reference.',
       homepage: `${SITE_URL}/`,
       repository: REPO_URL,
@@ -570,14 +582,14 @@ const problemResponses = (statuses) => {
 const openApiSpec = {
   openapi: '3.1.0',
   info: {
-    title: 'Agent UI Library API',
+    title: 'ui.md API',
     version: '5.0.0',
     summary: 'Read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.',
     description:
       'Public, zero-authentication, read-only REST API for humans and AI coding agents. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), enables CORS (`*`), caches edge responses, follows a soft guideline of 120 requests per minute per IP, and returns RFC 9457 `application/problem+json` error payloads with stable `code` and `resolution` fields.',
     termsOfService: `${SITE_URL}/privacy`,
     contact: {
-      name: 'Marcus Yap (Agent UI Library)',
+      name: 'Marcus Yap (ui.md)',
       email: CONTACT_EMAIL,
       url: `${SITE_URL}/contact`,
     },
@@ -599,7 +611,7 @@ const openApiSpec = {
     },
   ],
   externalDocs: {
-    description: 'Agent UI Library API Documentation & Developer Portal',
+    description: 'ui.md API Documentation & Developer Portal',
     url: `${SITE_URL}/developers`,
   },
   tags: [
@@ -636,7 +648,7 @@ const openApiSpec = {
         operationId: 'search_ui_library',
         tags: ['Search'],
         summary: 'Search patterns, sounds, styles, fonts, guidelines, prompts, websites, and tools',
-        description: 'Runs synonym-aware, fuzzy-ranked search across all Agent UI Library collections. Ideal for LLM function calling when looking up concrete UI patterns, Apple HIG rules, prompts, or design references.',
+        description: 'Runs synonym-aware, fuzzy-ranked search across all ui.md collections. Ideal for LLM function calling when looking up concrete UI patterns, Apple HIG rules, prompts, or design references.',
         security: [],
         parameters: [
           {
@@ -1079,6 +1091,7 @@ const openApiSpec = {
         properties: {
           status: { type: 'string', enum: ['ok'] },
           service: { type: 'string' },
+          brand: { type: 'string' },
           version: { type: 'string' },
           timestamp: { type: 'string', format: 'date-time' },
           docs_url: { type: 'string', format: 'uri' },
@@ -1442,7 +1455,7 @@ fs.writeFileSync(
 
 // 9. public/robots.txt
 const robotsLines = [
-  `# Agent UI Library — Open Frontend Craft & HIG Reference`,
+  `# ui.md (uimd.dev) — Open Frontend Craft & HIG Reference`,
   `# LLMs index: ${SITE_URL}/llms.txt`,
   `# Full reference: ${SITE_URL}/llms-full.txt`,
   `# OpenAPI spec: ${SITE_URL}/openapi.json`,
@@ -1484,7 +1497,7 @@ const escapeAttr = (str) =>
 
 function renderTrustPage({ slug, title, fullTitle, description, heading, lead, sections, jsonLd, maxWidth = 720, extraStyles = '', extraScripts = '' }) {
   const canonicalUrl = `${SITE_URL}/${slug}`;
-  const docTitle = fullTitle || `${title} — Agent UI Library`;
+  const docTitle = fullTitle || `${title} — ui.md`;
   const navActive = (name) => (name === slug ? ' aria-current="page" class="active"' : '');
   return `<!doctype html>
 <html lang="en">
@@ -1500,7 +1513,7 @@ function renderTrustPage({ slug, title, fullTitle, description, heading, lead, s
     <meta property="og:title" content="${escapeAttr(docTitle)}" />
     <meta property="og:description" content="${escapeAttr(description)}" />
     <meta property="og:url" content="${escapeAttr(canonicalUrl)}" />
-    <meta property="og:site_name" content="Agent UI Library" />
+    <meta property="og:site_name" content="ui.md" />
     <meta property="og:image" content="${SITE_URL}/api/og" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${escapeAttr(docTitle)}" />
@@ -1580,7 +1593,8 @@ ${JSON.stringify(jsonLd, null, 2)}
         letter-spacing: -0.02em;
         color: var(--ink);
       }
-      .brand:hover { color: var(--accent-text); text-decoration: none; }
+      .brand:hover { opacity: 0.8; text-decoration: none; }
+      .brand-dot { color: var(--accent-text); }
       .nav-links {
         display: flex;
         align-items: center;
@@ -1669,7 +1683,7 @@ ${JSON.stringify(jsonLd, null, 2)}
   <body>
     <header>
       <div class="bar">
-        <a href="/" class="brand">Agent UI Library</a>
+        <a href="/" class="brand">ui<span class="brand-dot">.md</span></a>
         <nav class="nav-links" aria-label="Site navigation">
           <a href="/developers"${navActive('developers')}>Developers</a>
           <a href="/cli"${navActive('cli')}>CLI</a>
@@ -1687,7 +1701,7 @@ ${sections}
     </main>
     <footer>
       <div class="footer-inner">
-        <span>Agent UI Library · Open-source MIT reference maintained in Singapore</span>
+        <span>ui.md · Curated by Marcus · Open-source MIT reference</span>
         <nav class="footer-links" aria-label="Footer links">
           <a href="/">Home</a>
           <a href="/developers">Developers</a>
@@ -1707,10 +1721,16 @@ ${sections}
 const orgSchema = {
   '@type': 'Organization',
   '@id': ORG_ID,
-  name: 'Agent UI Library',
+  name: 'ui.md',
+  alternateName: 'uimd',
   url: `${SITE_URL}/`,
   logo: `${SITE_URL}/api/og`,
   email: CONTACT_EMAIL,
+  founder: {
+    '@type': 'Person',
+    name: 'Marcus Yap',
+    url: 'https://github.com/marcus-yap',
+  },
   sameAs: [REPO_URL, 'https://github.com/marcus-yap'],
   contactPoint: {
     '@type': 'ContactPoint',
@@ -1731,17 +1751,17 @@ fs.writeFileSync(
   renderTrustPage({
     slug: 'about',
     title: 'About',
-    description: 'About Agent UI Library: open-source cross-platform UI craft patterns, HIG foundations, self-contained agent prompts, and MIT maintenance in Singapore.',
-    heading: 'About Agent UI Library',
-    lead: 'An open-source reference that helps designers, frontend engineers, and AI coding agents build calm, accessible, high-craft interfaces across Web, Mobile, and Desktop.',
+    description: 'About ui.md (uimd.dev): open-source cross-platform UI craft patterns, Web Audio sounds, HIG foundations, self-contained agent prompts, curated by Marcus in Singapore.',
+    heading: 'About ui.md',
+    lead: 'An open-source reference at uimd.dev, curated by Marcus, that helps designers, frontend engineers, and AI coding agents build calm, accessible, high-craft interfaces across Web, Mobile, and Desktop.',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'AboutPage',
-          name: 'About Agent UI Library',
+          name: 'About ui.md',
           url: `${SITE_URL}/about`,
-          description: 'Mission, methodology, catalog coverage, and open-source maintenance for Agent UI Library.',
+          description: 'Mission, methodology, catalog coverage, and open-source maintenance for ui.md.',
           mainEntity: orgSchema,
         },
       ],
@@ -1756,7 +1776,7 @@ fs.writeFileSync(
       </div>
       <section>
         <h2>Why this library exists</h2>
-        <p>Default AI-generated interfaces often converge on the same predictable clichés: purple neon glows, nested borders, vague buzzword copy, and cramped touch targets. Agent UI Library collects concrete, working examples alongside exact timing curves, platform rules, and anti-slop checklists so builders can inspect real behavior and give coding agents precise direction.</p>
+        <p>Default AI-generated interfaces often converge on the same predictable clichés: purple neon glows, nested borders, vague buzzword copy, and cramped touch targets. ui.md collects concrete, working examples alongside exact timing curves, platform rules, and anti-slop checklists so builders can inspect real behavior and give coding agents precise direction.</p>
         <p>Every resource is free to browse and released under the MIT license. The entire site is structured for both human inspection and direct machine consumption through clean semantic HTML, Markdown responses, and structured JSON endpoints.</p>
       </section>
       <section>
@@ -1770,7 +1790,7 @@ fs.writeFileSync(
       </section>
       <section>
         <h2>Maintenance and ownership</h2>
-        <p>Agent UI Library is created and maintained by Marcus Yap in Singapore as an independent open-source project. Source code, catalog updates, and issue tracking live in the public GitHub repository at <a href="${REPO_URL}" target="_blank" rel="noreferrer">github.com/marcus-yap/agent-ui-library</a>.</p>
+        <p>ui.md is created and curated by Marcus Yap in Singapore as an independent open-source project. Source code, catalog updates, and issue tracking live in the public GitHub repository at <a href="${REPO_URL}" target="_blank" rel="noreferrer">github.com/marcus-yap/agent-ui-library</a>.</p>
         <p>For questions, corrections, or site-entry requests, visit the <a href="/contact">Contact page</a>. To understand how the site handles browser storage and server requests, read the <a href="/privacy">Privacy Policy</a>. Return to the <a href="/">main interactive library</a> to explore all patterns and prompts.</p>
       </section>`,
   }),
@@ -1782,17 +1802,17 @@ fs.writeFileSync(
   renderTrustPage({
     slug: 'contact',
     title: 'Contact',
-    description: 'Contact the Agent UI Library maintainer for bug reports, pattern contributions, security disclosures, and content removal requests.',
+    description: 'Contact the ui.md maintainer for bug reports, pattern contributions, security disclosures, and content removal requests.',
     heading: 'Contact',
-    lead: 'Reach the maintainer of Agent UI Library for technical support, pattern submissions, corrections, or removal requests.',
+    lead: 'Reach Marcus, maintainer of ui.md (uimd.dev), for technical support, pattern submissions, corrections, or removal requests.',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'ContactPage',
-          name: 'Contact Agent UI Library',
+          name: 'Contact ui.md',
           url: `${SITE_URL}/contact`,
-          description: 'Maintainer email, GitHub Issues, security disclosure instructions, and location for Agent UI Library.',
+          description: 'Maintainer email, GitHub Issues, security disclosure instructions, and location for ui.md.',
           mainEntity: orgSchema,
         },
       ],
@@ -1800,7 +1820,7 @@ fs.writeFileSync(
     sections: `      <section>
         <h2>Direct maintainer email</h2>
         <p>For general questions, copyright notices, or private inquiries, email the maintainer directly at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
-        <p>Maintainer location: <strong>Singapore (SG)</strong>. Support language: English. Because Agent UI Library is an independent open-source project, expect email replies within a few business days.</p>
+        <p>Maintainer location: <strong>Singapore (SG)</strong>. Support language: English. Because ui.md is an independent open-source project, expect email replies within a few business days.</p>
       </section>
       <section>
         <h2>Bugs, suggestions, and pattern requests</h2>
@@ -1825,25 +1845,25 @@ fs.writeFileSync(
   renderTrustPage({
     slug: 'privacy',
     title: 'Privacy Policy',
-    description: 'Privacy Policy for Agent UI Library: no accounts, no tracking cookies, no analytics scripts, local theme preference only, and transparent hosting disclosures.',
+    description: 'Privacy Policy for ui.md (uimd.dev): no accounts, no tracking cookies, no analytics scripts, local theme preference only, and transparent hosting disclosures.',
     heading: 'Privacy Policy',
-    lead: 'Agent UI Library is built to respect visitor privacy. We do not require accounts, do not run advertising or analytics trackers, and do not sell personal data.',
+    lead: 'ui.md is built to respect visitor privacy. We do not require accounts, do not run advertising or analytics trackers, and do not sell personal data.',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'WebPage',
-          name: 'Privacy Policy — Agent UI Library',
+          name: 'Privacy Policy — ui.md',
           url: `${SITE_URL}/privacy`,
-          description: 'Transparent privacy practices for the Agent UI Library static showcase and API endpoints.',
-          isPartOf: { '@type': 'WebSite', name: 'Agent UI Library', url: `${SITE_URL}/` },
+          description: 'Transparent privacy practices for the ui.md static showcase and API endpoints.',
+          isPartOf: { '@type': 'WebSite', name: 'ui.md', url: `${SITE_URL}/` },
           publisher: orgSchema,
         },
       ],
     },
     sections: `      <section>
         <h2>Information we do not collect</h2>
-        <p>Agent UI Library requires no sign-in, no forms, and no payment details. The site sets zero tracking cookies, uses zero third-party advertising pixels, and loads zero external behavioral analytics or font-tracking scripts.</p>
+        <p>ui.md requires no sign-in, no forms, and no payment details. The site sets zero tracking cookies, uses zero third-party advertising pixels, and loads zero external behavioral analytics or font-tracking scripts.</p>
         <p>All search, filtering, and prompt-pack assembly in the browser run locally on your device using static catalog bundles shipped with the page.</p>
       </section>
       <section>
@@ -2039,10 +2059,10 @@ fs.writeFileSync(
   renderTrustPage({
     slug: 'developers',
     title: 'API & Developer Portal',
-    fullTitle: 'Agent UI Library API Documentation & Developer Portal',
-    description: 'Official Agent UI Library API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, API key policy, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), RFC 9457 errors, and live API sandbox.',
-    heading: 'Agent UI Library API &amp; Developer Portal',
-    lead: 'Public, zero-auth REST API and tooling for searching UI craft patterns, bundling prompt packs, exporting Apple HIG &amp; motion tokens, and integrating Agent UI Library into AI coding agents.',
+    fullTitle: 'ui.md API Documentation & Developer Portal',
+    description: 'Official ui.md API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, API key policy, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), RFC 9457 errors, and live API sandbox.',
+    heading: 'ui.md API &amp; Developer Portal',
+    lead: 'Public, zero-auth REST API and tooling for searching UI craft patterns, bundling prompt packs, exporting Apple HIG &amp; motion tokens, and integrating ui.md into AI coding agents.',
     maxWidth: 880,
     extraStyles: devExtraStyles,
     extraScripts: devSandboxScript,
@@ -2051,15 +2071,15 @@ fs.writeFileSync(
       '@graph': [
         {
           '@type': 'WebAPI',
-          name: 'Agent UI Library API',
+          name: 'ui.md API',
           url: `${SITE_URL}/api`,
           documentation: `${SITE_URL}/developers`,
-          description: 'Public read-only REST API with OpenAPI 3.1.0 specification, RFC 9727 API catalog, RFC 9457 JSON errors, and official CLI.',
+          description: 'Public read-only REST API with OpenAPI 3.1.0 specification, RFC 9727 API catalog, RFC 9457 JSON errors, and official uimd CLI.',
           provider: orgSchema,
         },
         {
           '@type': 'TechArticle',
-          headline: 'Agent UI Library API Documentation & Developer Portal',
+          headline: 'ui.md API Documentation & Developer Portal',
           url: `${SITE_URL}/developers`,
           author: orgSchema,
           publisher: orgSchema,
@@ -2070,13 +2090,13 @@ fs.writeFileSync(
         <a class="spec-card" href="/openapi.json"><div class="spec-kicker">OpenAPI 3.1.0</div><div class="spec-title">/openapi.json</div></a>
         <a class="spec-card" href="/.well-known/api-catalog"><div class="spec-kicker">RFC 9727 Linkset</div><div class="spec-title">/.well-known/api-catalog</div></a>
         <a class="spec-card" href="/api/health"><div class="spec-kicker">Health &amp; Totals</div><div class="spec-title">/api/health</div></a>
-        <a class="spec-card" href="/cli"><div class="spec-kicker">Official Tool</div><div class="spec-title">Agent UI Library CLI</div></a>
+        <a class="spec-card" href="/cli"><div class="spec-kicker">Official Tool</div><div class="spec-title">uimd CLI</div></a>
         <a class="spec-card" href="/llms.txt"><div class="spec-kicker">LLM Index</div><div class="spec-title">/llms.txt</div></a>
         <a class="spec-card" href="https://github.com/marcus-yap" target="_blank" rel="noreferrer"><div class="spec-kicker">GitHub Org</div><div class="spec-title">github.com/marcus-yap</div></a>
       </div>
       <section id="auth">
         <h2>API keys and authentication</h2>
-        <p>Agent UI Library requires <strong>no API key, no OAuth token, and no account</strong>. Every endpoint is public, read-only (<code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>), CORS-enabled (<code>Access-Control-Allow-Origin: *</code>), and cached at the Vercel edge.</p>
+        <p>ui.md requires <strong>no API key, no OAuth token, and no account</strong>. Every endpoint is public, read-only (<code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>), CORS-enabled (<code>Access-Control-Allow-Origin: *</code>), and cached at the Vercel edge.</p>
         <ul>
           <li><strong>Rate limit guideline:</strong> 120 requests per minute per IP (soft fair-use limit).</li>
           <li><strong>Content negotiation:</strong> Request <code>Accept: application/json</code> for typed JSON or <code>Accept: text/markdown</code> for compact Markdown responses.</li>
@@ -2193,10 +2213,10 @@ fs.writeFileSync(
   renderTrustPage({
     slug: 'cli',
     title: 'CLI',
-    fullTitle: 'Agent UI Library CLI — Official Command-Line Tool',
-    description: 'Official zero-dependency Node.js CLI for Agent UI Library. Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal.',
-    heading: 'Agent UI Library CLI',
-    lead: 'A zero-dependency Node.js 18+ command-line tool for querying patterns, generating self-contained agent specs, and exporting design tokens directly from your terminal or CI pipeline.',
+    fullTitle: 'ui.md CLI (uimd) — Official Command-Line Tool',
+    description: 'Official zero-dependency Node.js CLI for ui.md (uimd.dev). Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal.',
+    heading: 'ui.md CLI',
+    lead: 'A zero-dependency Node.js 18+ command-line tool (`uimd`) for querying patterns, generating self-contained agent specs, and exporting design tokens directly from your terminal or CI pipeline.',
     maxWidth: 820,
     extraStyles: devExtraStyles,
     jsonLd: {
@@ -2204,7 +2224,8 @@ fs.writeFileSync(
       '@graph': [
         {
           '@type': 'SoftwareApplication',
-          name: 'Agent UI Library CLI',
+          name: 'ui.md CLI',
+          alternateName: 'uimd',
           applicationCategory: 'DeveloperApplication',
           operatingSystem: 'macOS, Linux, Windows',
           softwareRequirements: 'Node.js 18+',
@@ -2218,15 +2239,16 @@ fs.writeFileSync(
     },
     sections: `      <section>
         <h2>Install and run immediately</h2>
-        <p>The CLI ships in the official GitHub repository at <code>bin/agent-ui-library.mjs</code> with zero runtime dependencies. Run it directly via <code>npx</code> without a global install:</p>
+        <p>The CLI ships in the official GitHub repository at <code>bin/uimd.mjs</code> (with <code>bin/agent-ui-library.mjs</code> as an alias) with zero runtime dependencies. Run it directly via <code>npx</code> without a global install:</p>
         <pre><code>npx github:marcus-yap/agent-ui-library --help
 npx github:marcus-yap/agent-ui-library health --json
 npx github:marcus-yap/agent-ui-library search "apple hig" --limit 5 --json</code></pre>
-        <p>Or clone the repository locally and link the binary:</p>
+        <p>Or clone the repository locally and link the <code>uimd</code> binary:</p>
         <pre><code>git clone ${REPO_URL}.git
 cd agent-ui-library
-node bin/agent-ui-library.mjs --version
-npm link</code></pre>
+node bin/uimd.mjs --version
+npm link
+uimd search "sf pro" --limit 3 --json</code></pre>
       </section>
       <section>
         <h2>Commands and flags</h2>
@@ -2244,7 +2266,7 @@ npm link</code></pre>
             </tbody>
           </table>
         </div>
-        <p>Global flags: <code>--base-url &lt;url&gt;</code> (or env var <code>AGENT_UI_LIBRARY_URL</code>), <code>--help</code> / <code>-h</code>, <code>--version</code> / <code>-v</code>.</p>
+        <p>Global flags: <code>--base-url &lt;url&gt;</code> (or env var <code>UIMD_URL</code> / <code>AGENT_UI_LIBRARY_URL</code>), <code>--help</code> / <code>-h</code>, <code>--version</code> / <code>-v</code>.</p>
       </section>
       <section>
         <h2>Agent and scripting workflows</h2>

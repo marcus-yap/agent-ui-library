@@ -1,8 +1,8 @@
-# Agent UI Library — Full Verbose Reference
+# ui.md — Full Verbose Reference
 
-Live showcase: https://agent-ui-library-three.vercel.app/ | Repository: https://github.com/marcus-yap/agent-ui-library
-API Portal: https://agent-ui-library-three.vercel.app/developers | CLI: https://agent-ui-library-three.vercel.app/cli | OpenAPI 3.1: https://agent-ui-library-three.vercel.app/openapi.json | API Catalog: https://agent-ui-library-three.vercel.app/.well-known/api-catalog
-Total patterns: 195 | Foundation chapters: 10 | Prompts: 38 | Ecosystem resources: 44
+Live showcase: https://uimd.dev/ | Curated by Marcus Yap | Repository: https://github.com/marcus-yap/agent-ui-library
+API Portal: https://uimd.dev/developers | CLI: https://uimd.dev/cli | OpenAPI 3.1: https://uimd.dev/openapi.json | API Catalog: https://uimd.dev/.well-known/api-catalog
+Total patterns: 195 | Sounds: 14 | Style kits: 16 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 10 | Prompts: 38 | Websites: 28 | Ecosystem resources: 44
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -1248,7 +1248,7 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
 - Summary: Holds a full-viewport hero under light damped resistance on the first scroll nudge, springs back if stopped early, and snaps cleanly into the workspace chapter once the threshold is crossed.
 - Use when: Apple-style product launch pages, portfolio cover screens, or flagship libraries separating an overview hero from dense workspace tabs.
 - Why it works: Damped boundary resistance absorbs accidental micro-scrolls while making intentional transitions feel weighted and physical, like turning a heavy chapter page rather than jittering halfway past a hero.
-- Seen in: Apple Product Pages, Agent UI Library, Stripe Sessions
+- Seen in: Apple Product Pages, ui.md, Stripe Sessions
 - Cross-platform implementation: Web: Listen to wheel and touchmove with `{ passive: false }` only at chapter boundaries (`scrollY <= 6` pushing down, or top of workspace pushing up with a ~320ms momentum guard). Clamp delta per tick, drive a compositor transform (`translateY` + `scale`), rebound after ~200ms idle, and bypass completely under `prefers-reduced-motion: reduce`.
 - Accessibility: Keep direct jump buttons (card links and "Scroll to explore"), never trap keyboard PageDown/Space/Arrow keys, and use instant scroll under `prefers-reduced-motion: reduce`.
 - Quick prompt: Implement a chapter-boundary scroll-resistance snap between the full-viewport hero (100dvh - header) and the main tabs section: accumulate wheel/touch delta up to ~135px (clamping per tick to 75px) to apply damped hero scale/translate resistance and a hairline progress fill. Rebound after ~200ms if released early; once crossed, smoothly scroll to the sticky tab bar. Guard inner scrollable elements, overlays, and prefers-reduced-motion: reduce.
@@ -4083,11 +4083,11 @@ When building or reviewing frontend UI, apply these concrete standards:
 - Why it works: Targeted query retrieval keeps context windows lean while grounding every UI decision in exact timings, accessibility notes, and tested snippets.
 - Pitfalls: Do not fetch full JSON dumps when a focused /api/search query returns the exact 2–5 specs you need.
 ```text
-Before building or auditing UI, fetch focused design guidance from Agent UI Library:
+Before building or auditing UI, fetch focused design guidance from ui.md:
 - Search patterns, sounds, style kits, HIG rules, prompts, or exemplar sites:
-  https://agent-ui-library-three.vercel.app/api/search?q=<topic>&format=md
+  https://uimd.dev/api/search?q=<topic>&format=md
 - Pull ready-to-paste CSS tokens (apple-hig | dark-ladder | motion | all):
-  https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig&format=css
+  https://uimd.dev/api/tokens?preset=apple-hig&format=css
 Apply the returned timing specs, accessibility rules, and anti-slop constraints directly.
 ```
 

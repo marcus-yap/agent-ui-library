@@ -858,11 +858,11 @@ Fix every real gap before writing code.`,
     origin: 'curated',
     summary: 'Lets web-capable coding agents fetch focused patterns, sound recipes, style kits, or starter CSS tokens straight from the live API.',
     whenToUse: 'Web-enabled agents (Claude Code, Codex, Cursor with fetch) needing exact specs without dumping a giant file into context.',
-    prompt: `Before building or auditing UI, fetch focused design guidance from Agent UI Library:
+    prompt: `Before building or auditing UI, fetch focused design guidance from ui.md:
 - Search patterns, sounds, style kits, HIG rules, prompts, or exemplar sites:
-  https://agent-ui-library-three.vercel.app/api/search?q=<topic>&format=md
+  https://uimd.dev/api/search?q=<topic>&format=md
 - Pull ready-to-paste CSS tokens (apple-hig | dark-ladder | motion | all):
-  https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig&format=css
+  https://uimd.dev/api/tokens?preset=apple-hig&format=css
 Apply the returned timing specs, accessibility rules, and anti-slop constraints directly.`,
     whyItWorks:
       'Targeted query retrieval keeps context windows lean while grounding every UI decision in exact timings, accessibility notes, and tested snippets.',

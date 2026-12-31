@@ -1,4 +1,4 @@
-# Agent UI Ecosystem & Inspiration Directory
+# ui.md Ecosystem & Inspiration Directory
 
 Machine-readable source: [ecosystem.json](ecosystem.json)
 
@@ -7,8 +7,8 @@ Machine-readable source: [ecosystem.json](ecosystem.json)
 1. **Core foundation:** `shadcn/ui` or `Base UI` so agents own local source code and design tokens.
 2. **Specialized blocks:** `21st.dev`, `Origin UI` (forms), `Sonner` (toasts), `Vaul` (mobile sheets), `Floating UI` (`safePolygon()`).
 3. **Selective motion flourish:** `Motion-Primitives`, `Magic UI`, or `React Bits` — limit to 1–2 moments per page.
-4. **Agent quality guardrails:** `agent-ui-library` skills, `heydamir/unslop`, `pbakaus/impeccable`, `mattpocock/skills`, Lauren Tan `pstack`.
+4. **Agent quality guardrails:** `ui.md` skills (`uimd.dev`), `heydamir/unslop`, `pbakaus/impeccable`, `mattpocock/skills`, Lauren Tan `pstack`.
 5. **Platform truth:** Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2.
 6. **Real-world inspiration:** Mobbin, Ripplix, Page Flows, `animations.dev`, `rauno.me/craft`, `jakub.kr`, `joshwcomeau.com`, Laws of UX.
 
-See the interactive filterable directory inside the **Ecosystem** tab at https://marcus-yap.github.io/agent-ui-library/.
+See the interactive filterable directory inside the **Explore** tab at https://uimd.dev/?tab=explore.

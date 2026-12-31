@@ -1,68 +1,68 @@
-# Agent UI Library
+# ui.md
 
-> Cross-platform UI craft, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), mobile/desktop patterns, self-contained AI coding agent prompts, curated exemplar websites, ecosystem directory, and anti-slop reference.
+> Cross-platform UI craft, Web Audio sound recipes, brand style kits, font pairings, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), self-contained AI coding agent prompts, curated exemplar websites, and anti-slop reference — curated by Marcus.
 
-- Live Showcase (Vercel): https://agent-ui-library-three.vercel.app/
+- Live Showcase: https://uimd.dev/
 - Repository: https://github.com/marcus-yap/agent-ui-library
-- License: MIT
+- Curated by: Marcus Yap · MIT License
 - Totals: 195 patterns | 14 UI sounds | 16 style kits | 12 font pairings | 6 blueprints | 10 guidelines | 38 prompts | 28 websites | 44 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
-1. Start with this compact index (`https://agent-ui-library-three.vercel.app/llms.txt`), OpenAPI spec (`https://agent-ui-library-three.vercel.app/openapi.json`), or send `Accept: text/markdown` to `https://agent-ui-library-three.vercel.app/`.
-2. Use `https://agent-ui-library-three.vercel.app/api/search?q=<topic>&format=md` to fetch only the patterns, HIG rules, prompts, or reference sites needed.
-3. Use `https://agent-ui-library-three.vercel.app/api/pack?ids=<id1,id2>` to bundle selected IDs into one self-contained Markdown brief.
-4. Use `https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json` for starter tokens.
+1. Start with this compact index (`https://uimd.dev/llms.txt`), OpenAPI spec (`https://uimd.dev/openapi.json`), or send `Accept: text/markdown` to `https://uimd.dev/`.
+2. Use `https://uimd.dev/api/search?q=<topic>&format=md` to fetch only the patterns, HIG rules, prompts, or reference sites needed.
+3. Use `https://uimd.dev/api/pack?ids=<id1,id2>` to bundle selected IDs into one self-contained Markdown brief.
+4. Use `https://uimd.dev/api/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json` for starter tokens.
 5. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.
 
 ## Developer Portal, OpenAPI & CLI
 
-- [Agent UI Library API & Developer Portal](https://agent-ui-library-three.vercel.app/developers): API documentation, auth model, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), error schema, and live interactive API sandbox.
-- [Agent UI Library CLI](https://agent-ui-library-three.vercel.app/cli): Zero-dependency Node.js CLI (`npx github:marcus-yap/agent-ui-library`) for terminal and coding-agent workflows.
-- [OpenAPI 3.1.0 Specification](https://agent-ui-library-three.vercel.app/openapi.json): Machine-readable API spec with unique `operationId`s, typed parameters, response schemas, and RFC 9457 error definitions.
-- [RFC 9727 API Catalog](https://agent-ui-library-three.vercel.app/.well-known/api-catalog): Linkset JSON linking `service-desc`, `service-doc`, and `status`.
+- [ui.md API & Developer Portal](https://uimd.dev/developers): API documentation, auth model, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), error schema, and live interactive API sandbox.
+- [ui.md CLI (`uimd`)](https://uimd.dev/cli): Zero-dependency Node.js CLI (`npx github:marcus-yap/agent-ui-library`) for terminal and coding-agent workflows.
+- [OpenAPI 3.1.0 Specification](https://uimd.dev/openapi.json): Machine-readable API spec with unique `operationId`s, typed parameters, response schemas, and RFC 9457 error definitions.
+- [RFC 9727 API Catalog](https://uimd.dev/.well-known/api-catalog): Linkset JSON linking `service-desc`, `service-doc`, and `status`.
 - [GitHub Organization](https://github.com/marcus-yap): Maintainer profile and open-source repositories.
 
 ## Site Information
 
-- [About Agent UI Library](https://agent-ui-library-three.vercel.app/about): Purpose, craft methodology, MIT maintenance, and catalog totals.
-- [Contact](https://agent-ui-library-three.vercel.app/contact): Maintainer email (marcus-yap@users.noreply.github.com), GitHub Issues, security reports, and content removal requests.
-- [Privacy Policy](https://agent-ui-library-three.vercel.app/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.
+- [About ui.md](https://uimd.dev/about): Purpose, craft methodology, MIT maintenance, and catalog totals.
+- [Contact](https://uimd.dev/contact): Maintainer email (marcus-yap@users.noreply.github.com), GitHub Issues, security reports, and content removal requests.
+- [Privacy Policy](https://uimd.dev/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.
 
 ## Live Vercel API Endpoints
 
-- [Health API](https://agent-ui-library-three.vercel.app/api/health): Service status, version, and live catalog counts.
-- [Search API](https://agent-ui-library-three.vercel.app/api/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (`q`, `type`, `platform`, `render`, `format=json|md`, `limit`).
-- [Prompt Pack API](https://agent-ui-library-three.vercel.app/api/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.
-- [Starter Token API](https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (`css`, `tailwind`, `json`, `download=1`).
-- [Website Preview API](https://agent-ui-library-three.vercel.app/api/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.
-- [Markdown Index API](https://agent-ui-library-three.vercel.app/api/md): Serves `llms.txt` with `Content-Type: text/markdown`.
-- [OpenGraph Image](https://agent-ui-library-three.vercel.app/api/og): Dynamic 1200×630 showcase social card.
+- [Health API](https://uimd.dev/api/health): Service status, version, and live catalog counts.
+- [Search API](https://uimd.dev/api/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (`q`, `type`, `platform`, `render`, `format=json|md`, `limit`).
+- [Prompt Pack API](https://uimd.dev/api/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.
+- [Starter Token API](https://uimd.dev/api/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (`css`, `tailwind`, `json`, `download=1`).
+- [Website Preview API](https://uimd.dev/api/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.
+- [Markdown Index API](https://uimd.dev/api/md): Serves `llms.txt` with `Content-Type: text/markdown`.
+- [OpenGraph Image](https://uimd.dev/api/og): Dynamic 1200×630 showcase social card.
 
 ## Machine-Readable Endpoints
 
-- [LLMs Index](https://agent-ui-library-three.vercel.app/llms.txt): Compact Markdown index following llmstxt.org.
-- [Full LLM Reference](https://agent-ui-library-three.vercel.app/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
-- [Pattern Catalog JSON](https://agent-ui-library-three.vercel.app/catalog.json): 195 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
-- [Foundations & HIG JSON](https://agent-ui-library-three.vercel.app/foundations.json): 10 design system and accessibility foundation chapters.
-- [Prompt Library JSON](https://agent-ui-library-three.vercel.app/prompts.json): 38 self-contained copy-ready AI coding agent prompts.
-- [Curated Websites JSON](https://agent-ui-library-three.vercel.app/websites.json): 28 exemplar production websites with style prompts and notable pattern IDs.
-- [UI Sounds JSON](https://agent-ui-library-three.vercel.app/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
-- [Styles & Blueprints JSON](https://agent-ui-library-three.vercel.app/styles.json): 16 brand aesthetic kits and 6 responsive page layout blueprints.
-- [Ecosystem Directory JSON](https://agent-ui-library-three.vercel.app/ecosystem.json): 44 curated UI libraries, agent skills, motion guides, and HIG references.
-- [Agent Routing Guide](https://agent-ui-library-three.vercel.app/AGENTS.md): Quick task routing table and repo defaults.
-- [Claude Guide](https://agent-ui-library-three.vercel.app/CLAUDE.md): Skill pack index for Claude Code and compatible agents.
-- [Ecosystem Guide](https://agent-ui-library-three.vercel.app/ECOSYSTEM.md): Markdown overview of companion libraries and archives.
-- [Agent Skills Manifest](https://agent-ui-library-three.vercel.app/.well-known/agent-skills/index.json): Machine-readable skills discovery manifest.
+- [LLMs Index](https://uimd.dev/llms.txt): Compact Markdown index following llmstxt.org.
+- [Full LLM Reference](https://uimd.dev/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
+- [Pattern Catalog JSON](https://uimd.dev/catalog.json): 195 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
+- [Foundations & HIG JSON](https://uimd.dev/foundations.json): 10 design system and accessibility foundation chapters.
+- [Prompt Library JSON](https://uimd.dev/prompts.json): 38 self-contained copy-ready AI coding agent prompts.
+- [Curated Websites JSON](https://uimd.dev/websites.json): 28 exemplar production websites with style prompts and notable pattern IDs.
+- [UI Sounds JSON](https://uimd.dev/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
+- [Styles & Blueprints JSON](https://uimd.dev/styles.json): 16 brand aesthetic kits and 6 responsive page layout blueprints.
+- [Ecosystem Directory JSON](https://uimd.dev/ecosystem.json): 44 curated UI libraries, agent skills, motion guides, and HIG references.
+- [Agent Routing Guide](https://uimd.dev/AGENTS.md): Quick task routing table and repo defaults.
+- [Claude Guide](https://uimd.dev/CLAUDE.md): Skill pack index for Claude Code and compatible agents.
+- [Ecosystem Guide](https://uimd.dev/ECOSYSTEM.md): Markdown overview of companion libraries and archives.
+- [Agent Skills Manifest](https://uimd.dev/.well-known/agent-skills/index.json): Machine-readable skills discovery manifest.
 
 ## Agent Skills
 
-- [ui-design-foundations](https://agent-ui-library-three.vercel.app/skills/ui-design-foundations/SKILL.md): Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.
-- [ui-craft-motion](https://agent-ui-library-three.vercel.app/skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion patterns.
-- [ui-mobile-desktop](https://agent-ui-library-three.vercel.app/skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns and ergonomics.
-- [ui-product-polish](https://agent-ui-library-three.vercel.app/skills/ui-product-polish/SKILL.md): Perceived performance, SWR, optimistic UI, keyboard ergonomics, hit slop, typography, and forms.
-- [ui-unslop](https://agent-ui-library-three.vercel.app/skills/ui-unslop/SKILL.md): 29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
-- [agent-prompts](https://agent-ui-library-three.vercel.app/skills/agent-prompts/SKILL.md): 36 proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.
+- [ui-design-foundations](https://uimd.dev/skills/ui-design-foundations/SKILL.md): Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.
+- [ui-craft-motion](https://uimd.dev/skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion patterns.
+- [ui-mobile-desktop](https://uimd.dev/skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns and ergonomics.
+- [ui-product-polish](https://uimd.dev/skills/ui-product-polish/SKILL.md): Perceived performance, SWR, optimistic UI, keyboard ergonomics, hit slop, typography, and forms.
+- [ui-unslop](https://uimd.dev/skills/ui-unslop/SKILL.md): 29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
+- [agent-prompts](https://uimd.dev/skills/agent-prompts/SKILL.md): 38 proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.
 
 ## Design Foundations & HIGs (10)
 
@@ -403,3 +403,27 @@
 - **Luxury Maison Editorial** (`luxury-maison`, Ivory · Razor 0px · Haute): Museum-grade ivory parchment, razor 0px corners, ultra-refined serif spacing, and restrained champagne bronze accents.
 - **CRT Phosphor Terminal** (`crt-phosphor`, Console · Amber · Monospace): Deep phosphor obsidian canvas, bracketed monospace readouts, whisper scanlines, and glowing amber status prompts.
 - **Spatial Translucent Glass** (`spatial-glass-os`, Atmospheric · Floating · visionOS): Layered translucent glass panes floating over a deep twilight gradient with crisp specular top edges and capsule chrome.
+
+## Font Pairings (12)
+
+- **SF Pro Native** (`sf-pro-native`, apple-sf): SF Pro Display + SF Pro Text
+- **SF Pro Rounded** (`sf-pro-rounded`, apple-sf): SF Pro Rounded + SF Pro Text
+- **New York + SF Pro** (`apple-new-york-sf`, apple-sf): New York + SF Pro Text
+- **SF Mono + SF Pro** (`sf-mono-developer`, apple-sf): SF Pro Text + SF Pro Text
+- **Inter + JetBrains Mono** (`inter-jetbrains`, sans-saas): Inter + Inter
+- **Helvetica Neue + IBM Plex Mono** (`helvetica-ibm-mono`, sans-saas): Helvetica Neue + Inter
+- **Newsreader + Inter** (`newsreader-inter`, editorial-serif): Newsreader + Inter
+- **Cormorant Garamond + Instrument Sans** (`cormorant-instrument`, editorial-serif): Cormorant Garamond + Instrument Sans
+- **Plus Jakarta Sans + Inter** (`plus-jakarta-inter`, expressive-brand): Plus Jakarta Sans + Inter
+- **Space Grotesk + IBM Plex Mono** (`space-grotesk-ibm-mono`, expressive-brand): Space Grotesk + Inter
+- **Bricolage Grotesque + Inter** (`bricolage-inter`, expressive-brand): Bricolage Grotesque + Inter
+- **IBM Plex Mono Ledger** (`ibm-plex-mono-only`, technical-mono): IBM Plex Mono + IBM Plex Mono
+
+## Layout Blueprints (6)
+
+- **Source-List Workspace** (`source-list-workspace`): Sticky 224px left navigation rail with recessed search paired against a generous unboxed reading/specimen canvas.
+- **Full-Viewport Bento Hero** (`full-viewport-bento-hero`): Centered optical headline filling 100dvh with a compact 3×2 desktop / 2×3 mobile grid of visual section portals and scroll cue.
+- **Three-Pane Inspector IDE** (`split-pane-ide`): Slim file/nav rail, fluid central canvas or feed, and crisp right-hand property inspector with quiet footer status bar.
+- **Grouped Settings Sheet** (`settings-sheet`): Single narrow column grouping related rows inside soft elevated surfaces with hairline inner dividers and aligned right controls.
+- **Editorial Reading Column** (`editorial-reader`): Optimal 62–68ch reading width with generous vertical cadence, floating side outline on wide screens, and crisp footnotes.
+- **Adaptive Glass Island + Mobile Dock** (`mobile-bottom-dock`): Top centered floating glass pill on desktop (≥768px) switching smoothly into a thumb-zone bottom frosted dock + detached search orb on phones.

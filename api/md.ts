@@ -25,7 +25,7 @@ export async function GET(request?: Request): Promise<Response> {
         resolution: 'Retry shortly or inspect /api/health.',
       });
     }
-    return new Response('# Agent UI Library\n\nMarkdown index temporarily unavailable.\n', {
+    return new Response('# ui.md\n\nMarkdown index temporarily unavailable.\n', {
       status: 500,
       headers: {
         ...CORS_HEADERS,

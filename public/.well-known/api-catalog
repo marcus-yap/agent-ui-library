@@ -1,30 +1,30 @@
 {
   "linkset": [
     {
-      "anchor": "https://agent-ui-library-three.vercel.app/api",
+      "anchor": "https://uimd.dev/api",
       "service-desc": [
         {
-          "href": "https://agent-ui-library-three.vercel.app/openapi.json",
+          "href": "https://uimd.dev/openapi.json",
           "type": "application/openapi+json"
         }
       ],
       "service-doc": [
         {
-          "href": "https://agent-ui-library-three.vercel.app/developers",
+          "href": "https://uimd.dev/developers",
           "type": "text/html"
         },
         {
-          "href": "https://agent-ui-library-three.vercel.app/cli",
+          "href": "https://uimd.dev/cli",
           "type": "text/html"
         },
         {
-          "href": "https://agent-ui-library-three.vercel.app/llms.txt",
+          "href": "https://uimd.dev/llms.txt",
           "type": "text/markdown"
         }
       ],
       "status": [
         {
-          "href": "https://agent-ui-library-three.vercel.app/api/health",
+          "href": "https://uimd.dev/api/health",
           "type": "application/json"
         }
       ]

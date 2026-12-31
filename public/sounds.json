@@ -1,7 +1,7 @@
 {
-  "name": "agent-ui-library-sounds",
-  "version": "4.1.0",
-  "homepage": "https://agent-ui-library-three.vercel.app",
+  "name": "uimd-sounds",
+  "version": "5.0.0",
+  "homepage": "https://uimd.dev",
   "totalSounds": 14,
   "categories": [
     {

@@ -309,7 +309,7 @@ export async function GET(request: Request): Promise<Response> {
 
     if (asMarkdown) {
       const lines = [
-        `# Agent UI Library Search${q ? `: "${q}"` : ''}`,
+        `# ui.md Search${q ? `: "${q}"` : ''}`,
         '',
         `- Matches returned: ${sliced.length} of ${results.length}`,
         `- Filter: type=\`${typeFilter}\`${platformFilter ? `, platform=\`${platformFilter}\`` : ''}${renderFilter ? `, render=\`${renderFilter}\`` : ''}`,

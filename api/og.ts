@@ -4,12 +4,12 @@ import { CORS_HEADERS } from './_data.js';
 const FALLBACK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#F5F5F7"/>
   <rect x="64" y="64" width="1072" height="502" rx="32" fill="#FFFFFF" stroke="rgba(0,0,0,0.08)" stroke-width="2"/>
-  <text x="120" y="160" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="600" fill="#0071E3">Agent UI Library</text>
+  <text x="120" y="160" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="700" fill="#0071E3">ui.md</text>
   <text x="120" y="268" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.4" fill="#1D1D1F">UI craft, platform HIGs,</text>
   <text x="120" y="346" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.4" fill="#1D1D1F">and anti-slop patterns.</text>
   <text x="120" y="424" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="28" fill="#515154">195 Patterns · 14 Sounds · 16 Style Kits · 12 Fonts</text>
-  <rect x="120" y="468" width="440" height="44" rx="22" fill="#F5F5F7"/>
-  <text x="148" y="497" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" fill="#1D1D1F">agent-ui-library-three.vercel.app</text>
+  <rect x="120" y="468" width="380" height="44" rx="22" fill="#F5F5F7"/>
+  <text x="148" y="497" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" fill="#1D1D1F">uimd.dev · Curated by Marcus</text>
 </svg>`;
 
 export async function GET(): Promise<Response> {
@@ -57,12 +57,35 @@ export async function GET(): Promise<Response> {
                       type: 'div',
                       props: {
                         style: {
-                          fontSize: '26px',
-                          fontWeight: 600,
-                          color: '#0071E3',
-                          letterSpacing: '-0.02em',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '12px',
                         },
-                        children: 'Agent UI Library',
+                        children: [
+                          {
+                            type: 'div',
+                            props: {
+                              style: {
+                                fontSize: '30px',
+                                fontWeight: 700,
+                                color: '#0071E3',
+                                letterSpacing: '-0.03em',
+                              },
+                              children: 'ui.md',
+                            },
+                          },
+                          {
+                            type: 'div',
+                            props: {
+                              style: {
+                                fontSize: '20px',
+                                fontWeight: 500,
+                                color: '#6E6E73',
+                              },
+                              children: 'uimd.dev · Curated by Marcus',
+                            },
+                          },
+                        ],
                       },
                     },
                     {

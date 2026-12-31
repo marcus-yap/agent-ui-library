@@ -1,9 +1,9 @@
-# Agent UI Library — Open Frontend Craft & HIG Reference
-# LLMs index: https://agent-ui-library-three.vercel.app/llms.txt
-# Full reference: https://agent-ui-library-three.vercel.app/llms-full.txt
-# OpenAPI spec: https://agent-ui-library-three.vercel.app/openapi.json
-# API catalog: https://agent-ui-library-three.vercel.app/.well-known/api-catalog
-# Agent skills manifest: https://agent-ui-library-three.vercel.app/.well-known/agent-skills/index.json
+# ui.md (uimd.dev) — Open Frontend Craft & HIG Reference
+# LLMs index: https://uimd.dev/llms.txt
+# Full reference: https://uimd.dev/llms-full.txt
+# OpenAPI spec: https://uimd.dev/openapi.json
+# API catalog: https://uimd.dev/.well-known/api-catalog
+# Agent skills manifest: https://uimd.dev/.well-known/agent-skills/index.json
 
 User-agent: *
 Allow: /
@@ -29,4 +29,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://agent-ui-library-three.vercel.app/sitemap.xml
+Sitemap: https://uimd.dev/sitemap.xml

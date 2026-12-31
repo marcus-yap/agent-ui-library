@@ -1,7 +1,7 @@
 {
-  "name": "agent-ui-library-prompts",
-  "version": "4.0.0",
-  "homepage": "https://agent-ui-library-three.vercel.app",
+  "name": "uimd-prompts",
+  "version": "5.0.0",
+  "homepage": "https://uimd.dev",
   "totalPrompts": 38,
   "categories": [
     {
@@ -903,7 +903,7 @@
       "origin": "curated",
       "summary": "Lets web-capable coding agents fetch focused patterns, sound recipes, style kits, or starter CSS tokens straight from the live API.",
       "whenToUse": "Web-enabled agents (Claude Code, Codex, Cursor with fetch) needing exact specs without dumping a giant file into context.",
-      "prompt": "Before building or auditing UI, fetch focused design guidance from Agent UI Library:\n- Search patterns, sounds, style kits, HIG rules, prompts, or exemplar sites:\n  https://agent-ui-library-three.vercel.app/api/search?q=<topic>&format=md\n- Pull ready-to-paste CSS tokens (apple-hig | dark-ladder | motion | all):\n  https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig&format=css\nApply the returned timing specs, accessibility rules, and anti-slop constraints directly.",
+      "prompt": "Before building or auditing UI, fetch focused design guidance from ui.md:\n- Search patterns, sounds, style kits, HIG rules, prompts, or exemplar sites:\n  https://uimd.dev/api/search?q=<topic>&format=md\n- Pull ready-to-paste CSS tokens (apple-hig | dark-ladder | motion | all):\n  https://uimd.dev/api/tokens?preset=apple-hig&format=css\nApply the returned timing specs, accessibility rules, and anti-slop constraints directly.",
       "whyItWorks": "Targeted query retrieval keeps context windows lean while grounding every UI decision in exact timings, accessibility notes, and tested snippets.",
       "pitfalls": [
         "Do not fetch full JSON dumps when a focused /api/search query returns the exact 2–5 specs you need."

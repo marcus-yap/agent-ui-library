@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0",
-  "name": "agent-ui-library",
-  "version": "4.0.0",
+  "name": "uimd",
+  "version": "5.0.0",
   "description": "Cross-platform interactive UI craft, Apple HIG & platform guidelines, AI coding agent prompts, ecosystem directory, and anti-slop reference.",
-  "homepage": "https://agent-ui-library-three.vercel.app/",
+  "homepage": "https://uimd.dev/",
   "repository": "https://github.com/marcus-yap/agent-ui-library",
   "license": "MIT",
   "totals": {
@@ -19,59 +19,59 @@
     "skills": 6
   },
   "endpoints": {
-    "llmsTxt": "https://agent-ui-library-three.vercel.app/llms.txt",
-    "llmsFullTxt": "https://agent-ui-library-three.vercel.app/llms-full.txt",
-    "openapiJson": "https://agent-ui-library-three.vercel.app/openapi.json",
-    "apiCatalog": "https://agent-ui-library-three.vercel.app/.well-known/api-catalog",
-    "developerPortal": "https://agent-ui-library-three.vercel.app/developers",
-    "cliDocs": "https://agent-ui-library-three.vercel.app/cli",
-    "healthApi": "https://agent-ui-library-three.vercel.app/api/health",
-    "catalogJson": "https://agent-ui-library-three.vercel.app/catalog.json",
-    "soundsJson": "https://agent-ui-library-three.vercel.app/sounds.json",
-    "stylesJson": "https://agent-ui-library-three.vercel.app/styles.json",
-    "foundationsJson": "https://agent-ui-library-three.vercel.app/foundations.json",
-    "promptsJson": "https://agent-ui-library-three.vercel.app/prompts.json",
-    "websitesJson": "https://agent-ui-library-three.vercel.app/websites.json",
-    "ecosystemJson": "https://agent-ui-library-three.vercel.app/ecosystem.json",
-    "searchApi": "https://agent-ui-library-three.vercel.app/api/search?q=<topic>&format=md",
-    "packApi": "https://agent-ui-library-three.vercel.app/api/pack?ids=<id1,id2>",
-    "tokensApi": "https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig&format=css",
-    "ogImage": "https://agent-ui-library-three.vercel.app/api/og",
-    "agentsMd": "https://agent-ui-library-three.vercel.app/AGENTS.md",
-    "claudeMd": "https://agent-ui-library-three.vercel.app/CLAUDE.md",
-    "ecosystemMd": "https://agent-ui-library-three.vercel.app/ECOSYSTEM.md",
-    "sitemapXml": "https://agent-ui-library-three.vercel.app/sitemap.xml"
+    "llmsTxt": "https://uimd.dev/llms.txt",
+    "llmsFullTxt": "https://uimd.dev/llms-full.txt",
+    "openapiJson": "https://uimd.dev/openapi.json",
+    "apiCatalog": "https://uimd.dev/.well-known/api-catalog",
+    "developerPortal": "https://uimd.dev/developers",
+    "cliDocs": "https://uimd.dev/cli",
+    "healthApi": "https://uimd.dev/api/health",
+    "catalogJson": "https://uimd.dev/catalog.json",
+    "soundsJson": "https://uimd.dev/sounds.json",
+    "stylesJson": "https://uimd.dev/styles.json",
+    "foundationsJson": "https://uimd.dev/foundations.json",
+    "promptsJson": "https://uimd.dev/prompts.json",
+    "websitesJson": "https://uimd.dev/websites.json",
+    "ecosystemJson": "https://uimd.dev/ecosystem.json",
+    "searchApi": "https://uimd.dev/api/search?q=<topic>&format=md",
+    "packApi": "https://uimd.dev/api/pack?ids=<id1,id2>",
+    "tokensApi": "https://uimd.dev/api/tokens?preset=apple-hig&format=css",
+    "ogImage": "https://uimd.dev/api/og",
+    "agentsMd": "https://uimd.dev/AGENTS.md",
+    "claudeMd": "https://uimd.dev/CLAUDE.md",
+    "ecosystemMd": "https://uimd.dev/ECOSYSTEM.md",
+    "sitemapXml": "https://uimd.dev/sitemap.xml"
   },
   "skills": [
     {
       "name": "ui-design-foundations",
       "description": "Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.",
-      "url": "https://agent-ui-library-three.vercel.app/skills/ui-design-foundations/SKILL.md"
+      "url": "https://uimd.dev/skills/ui-design-foundations/SKILL.md"
     },
     {
       "name": "ui-craft-motion",
       "description": "Web micro-interactions, easing curves, springs, and spatial motion patterns.",
-      "url": "https://agent-ui-library-three.vercel.app/skills/ui-craft-motion/SKILL.md"
+      "url": "https://uimd.dev/skills/ui-craft-motion/SKILL.md"
     },
     {
       "name": "ui-mobile-desktop",
       "description": "iOS, Android, macOS, and Windows native-feel patterns and ergonomics.",
-      "url": "https://agent-ui-library-three.vercel.app/skills/ui-mobile-desktop/SKILL.md"
+      "url": "https://uimd.dev/skills/ui-mobile-desktop/SKILL.md"
     },
     {
       "name": "ui-product-polish",
       "description": "Perceived performance, SWR, optimistic UI, keyboard ergonomics, hit slop, typography, and forms.",
-      "url": "https://agent-ui-library-three.vercel.app/skills/ui-product-polish/SKILL.md"
+      "url": "https://uimd.dev/skills/ui-product-polish/SKILL.md"
     },
     {
       "name": "ui-unslop",
       "description": "29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.",
-      "url": "https://agent-ui-library-three.vercel.app/skills/ui-unslop/SKILL.md"
+      "url": "https://uimd.dev/skills/ui-unslop/SKILL.md"
     },
     {
       "name": "agent-prompts",
-      "description": "36 proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.",
-      "url": "https://agent-ui-library-three.vercel.app/skills/agent-prompts/SKILL.md"
+      "description": "38 proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.",
+      "url": "https://uimd.dev/skills/agent-prompts/SKILL.md"
     }
   ]
 }
