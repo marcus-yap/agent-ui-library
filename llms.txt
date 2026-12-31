@@ -1,23 +1,43 @@
-# Agent UI Library (v3)
+# Agent UI Library
 
-> Cross-platform UI craft, Foundations & HIGs (Apple Liquid Glass, Material 3, Fluent 2, WCAG 2.2, OKLCH, Gestalt), mobile/desktop patterns, AI coding agent prompts, ecosystem directory, and anti-slop reference.
+> Cross-platform UI craft, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), mobile/desktop patterns, AI coding agent prompts, ecosystem directory, and anti-slop reference.
 
-- Live Showcase: https://marcus-yap.github.io/agent-ui-library/
+- Live Showcase (Vercel): https://agent-ui-library.vercel.app/
 - Repository: https://github.com/marcus-yap/agent-ui-library
+- License: MIT
 - Totals: 180 patterns | 10 foundation chapters | 36 prompts | 44 ecosystem resources
-- Machine-Readable Indexes: [catalog.json](catalog.json) | [foundations.json](foundations.json) | [prompts.json](prompts.json) | [ecosystem.json](ecosystem.json)
-- Verbose Single-File Reference: [llms-full.txt](llms-full.txt)
-- Ecosystem Guide: [ECOSYSTEM.md](ECOSYSTEM.md)
 
-## Skills
-- [ui-design-foundations](skills/ui-design-foundations/SKILL.md): Apple HIG/Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, typography math, WCAG 2.2 AA, and Gestalt.
-- [ui-craft-motion](skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion.
-- [ui-mobile-desktop](skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns.
-- [ui-product-polish](skills/ui-product-polish/SKILL.md): Perceived performance, keyboard ergonomics, typography, forms, and surface craft.
-- [ui-unslop](skills/ui-unslop/SKILL.md): 29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
-- [agent-prompts](skills/agent-prompts/SKILL.md): 36 proven prompts including ASD-STE100, ISO 24495-1, implicit state machines, "100x, Prove It" vs Root Bug First, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.
+## How Coding Agents Should Use This Site
+
+1. Start with this compact index (`https://agent-ui-library.vercel.app/llms.txt`) to discover the right skill or spec.
+2. Load only the targeted skill file (`SKILL.md`) for the task at hand to stay token-efficient.
+3. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, or `/ecosystem.json` for structured machine-readable records.
+4. Fetch `/llms-full.txt` when you need complete prompts, timing specs, accessibility rules, and CSS snippets in a single file.
+
+## Machine-Readable Endpoints
+
+- [LLMs Index](https://agent-ui-library.vercel.app/llms.txt): Compact Markdown index following llmstxt.org.
+- [Full LLM Reference](https://agent-ui-library.vercel.app/llms-full.txt): Single-file verbose reference with full rules, prompts, and CSS snippets.
+- [Pattern Catalog JSON](https://agent-ui-library.vercel.app/catalog.json): 180 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
+- [Foundations & HIG JSON](https://agent-ui-library.vercel.app/foundations.json): 10 design system and accessibility foundation chapters.
+- [Prompt Library JSON](https://agent-ui-library.vercel.app/prompts.json): 36 copy-ready AI coding agent prompts.
+- [Ecosystem Directory JSON](https://agent-ui-library.vercel.app/ecosystem.json): 44 curated UI libraries, agent skills, motion guides, and HIG references.
+- [Agent Routing Guide](https://agent-ui-library.vercel.app/AGENTS.md): Quick task routing table and repo defaults.
+- [Claude Guide](https://agent-ui-library.vercel.app/CLAUDE.md): Skill pack index for Claude Code and compatible agents.
+- [Ecosystem Guide](https://agent-ui-library.vercel.app/ECOSYSTEM.md): Markdown overview of companion libraries and archives.
+- [Agent Skills Manifest](https://agent-ui-library.vercel.app/.well-known/agent-skills/index.json): Machine-readable skills discovery manifest.
+
+## Agent Skills
+
+- [ui-design-foundations](https://agent-ui-library.vercel.app/skills/ui-design-foundations/SKILL.md): Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.
+- [ui-craft-motion](https://agent-ui-library.vercel.app/skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion patterns.
+- [ui-mobile-desktop](https://agent-ui-library.vercel.app/skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns and ergonomics.
+- [ui-product-polish](https://agent-ui-library.vercel.app/skills/ui-product-polish/SKILL.md): Perceived performance, SWR, optimistic UI, keyboard ergonomics, hit slop, typography, and forms.
+- [ui-unslop](https://agent-ui-library.vercel.app/skills/ui-unslop/SKILL.md): 29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
+- [agent-prompts](https://agent-ui-library.vercel.app/skills/agent-prompts/SKILL.md): 36 proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.
 
 ## Design Foundations & HIGs (10)
+
 - **Apple HIG & Liquid Glass** (`apple-hig-liquid-glass`, mobile/desktop): Translucent Liquid Glass belongs strictly on the floating control layer — never content cards. Enforce 44×44pt targets, SF Pro Dynamic Type, and Reduce Transparency fallbacks.
 - **Material Design 3 & M3 Expressive** (`material-design-3-expressive`, mobile/web): Use spring physics tokens (spatial vs. critically damped effects), 48×48dp touch targets, and adaptive Window Size Classes to reshape navigation cleanly from phone to desktop.
 - **Microsoft Fluent 2 & Desktop OS** (`fluent-2-desktop-conventions`, desktop/web): Match native desktop conventions: one primary action per view, platform-correct dialog button order (Windows left vs. macOS right), system fonts, sentence case, and strict modal focus trapping.
@@ -30,6 +50,7 @@
 - **Motion Vocabulary & Sync/Focus Choreography** (`motion-vocabulary-and-sync-rules`, web/mobile/desktop): Replace vague "add cool animation" prompts with exact motion names, enforce Sync & Focus choreography (one target at a time), and lock the mobile web CSS floor.
 
 ## Micro-Interactions & Tactile Controls (22)
+
 - **Squash and stretch** (`squash-and-stretch-toggle`, web/mobile, css): The toggle thumb stretches along the axis of travel, then compresses back into a circle at rest.
 - **Overshoot toggle** (`overshoot-toggle`, web/mobile/desktop, css): The switch knob travels slightly past its resting point and pulls back using an overshoot curve.
 - **Ring to checkbox** (`ring-to-checkbox`, web/mobile/desktop, css): An empty ring fills with solid color while an SVG checkmark draws across in one sequence.
@@ -54,6 +75,7 @@
 - **Blur-assisted icon crossfade** (`blur-crossfade-icon-swap`, web/mobile/desktop, css): Adds 4px of blur to the outgoing icon while fading out so swaps melt cleanly instead of briefly double-exposing.
 
 ## Spatial Motion, Transitions & Physics (37)
+
 - **Arc paths** (`arc-paths`, web/desktop, css): Elements fly along a curved arc by giving X and Y different easing curves.
 - **Stagger** (`stagger`, web/desktop, css): Group items fan out sequentially with a short per-item delay so the eye follows direction.
 - **Staggered fade-in** (`staggered-fade-in`, web/desktop, css): Words reveal progressively with a soft upward shift and blur-to-sharp opacity fade.
@@ -93,6 +115,7 @@
 - **Directional stepper slide** (`step-directional-slide`, web/desktop/mobile, css): Slides multi-step content in from the right on Next and from the left on Back so users keep a clear mental map of progress.
 
 ## Loading, Perceived Performance & Feedback (19)
+
 - **Edge glow** (`edge-glow`, web/mobile/desktop, css): A rotating luminous aura hugs the perimeter of a frame while AI processing or voice capture is active.
 - **Dot field reveal** (`dot-field-reveal`, web/mobile/desktop, canvas): A canvas grid of asynchronously blinking dots acts as a calm placeholder before dissolving into the photo.
 - **Dot matrix loaders** (`dot-matrix-loaders`, web/mobile/desktop, css): One compact 4x4 grid of dots powers four distinct spinners (wave, pulse, spiral, corners).
@@ -114,6 +137,7 @@
 - **Pause-on-hover toast countdown** (`toast-pause-on-hover`, web/mobile/desktop, css): Freezes an auto-dismiss toast timer the instant the user hovers or focuses it, then resumes smoothly on leave.
 
 ## Navigation, Menus & Ergonomics (18)
+
 - **Command menu (⌘K)** (`command-menu`, web/desktop, css): A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.
 - **Shortcut hints** (`shortcut-hints`, web/desktop, css): Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.
 - **Traveling tooltip** (`traveling-tooltip`, web/desktop, css): One shared tooltip glides smoothly between hovered icons instead of popping out and back in.
@@ -134,6 +158,7 @@
 - **Brushing & linking across panels** (`brushing-and-linking`, web/desktop, css): Hovering a chart bar highlights its matching table row at 0ms — and vice versa — linking visual summaries to exact records.
 
 ## Typography, Forms & Surface Details (22)
+
 - **Tabular numbers** (`tabular-numbers`, web/mobile/desktop, css): Locks every digit to the same advance width so live timers, counts, and prices never jitter.
 - **Balanced headlines** (`balanced-headlines`, web/mobile/desktop, css): Distributes wrapped heading words evenly across lines to eliminate awkward single-word orphans.
 - **Continuous corners** (`continuous-corners`, web/mobile/desktop, css): Smooth superellipse corners transition gradually from straight edges to curves without a sharp tangent snap.
@@ -158,6 +183,7 @@
 - **Rounded gradient border (border-area)** (`rounded-gradient-border-area`, web/mobile/desktop, css): Paints a smooth rounded gradient outline directly on the element without wrapper divs or broken square border-image corners.
 
 ## Mobile Craft (iOS & Android) (18)
+
 - **iOS rubber-band overscroll** (`ios-rubber-band-overscroll`, mobile, css): Dragging past the end of a list stretches smoothly with damped resistance and springs back on release.
 - **Pull-to-refresh spring** (`pull-to-refresh-spring`, mobile, css): Pulling a feed down past the threshold fills a progress ring, refreshes items, and springs cleanly back.
 - **Dynamic Island morph** (`dynamic-island-morph`, mobile, css): A compact capsule expands and contracts between live activity states with spring overshoot.
@@ -178,6 +204,7 @@
 - **Dynamic viewport height (100dvh)** (`dvh-mobile-viewport`, mobile/web, css): Uses 100dvh instead of 100vh on mobile browsers so expanding URL bars never push bottom CTAs off-screen.
 
 ## Desktop Craft (macOS & Windows) (15)
+
 - **Resizable split pane** (`resizable-split-pane`, desktop/web, css): A draggable vertical divider resizes neighboring panes smoothly with min/max clamps and double-click reset.
 - **Scrubbable numeric input** (`figma-number-scrubber`, desktop/web, css): Dragging horizontally across the input label adjusts numeric values continuously (Shift for 10× step).
 - **Right-click context menu** (`desktop-context-menu`, desktop/web, css): Right-clicking opens a pointer-anchored menu with keyboard shortcuts, separators, and edge clamping.
@@ -195,6 +222,7 @@
 - **Instant theme swap (no lag flash)** (`theme-switch-no-transition-flash`, desktop/web, css): Temporarily suppresses CSS transitions during light/dark toggling so cards, headers, and borders flip in one crisp frame.
 
 ## AI Design Slop Anti-Patterns (29)
+
 - **Tags & pills overuse** (`slop-tags-and-pills`, web/mobile/desktop, css): AI covers cards in 5-8 bright pill badges that compete for attention and obscure the real data.
 - **Excessive italics** (`slop-excessive-italics`, web/mobile/desktop, css): Over-italicizing words inside headlines and subheads looks forced and hurts scanning speed.
 - **Instrument Serif cliché** (`slop-instrument-serif`, web/mobile/desktop, css): Dropping generic editorial display serifs onto utilitarian SaaS tools has become an instant AI-template tell.
@@ -226,6 +254,7 @@
 - **Autonomous pulsing & bouncing UI** (`slop-autonomous-bouncing-ui`, web/mobile/desktop, css): Badges pulsing, CTAs bobbing, and ambient blobs drifting on their own distract readers; reserve motion strictly for user interaction.
 
 ## Prompt Library (36)
+
 - **ASD-STE100 Simplified Technical English** (`asd-ste100-plain-technical-english`): Eliminates vague AI marketing fluff and enforces short, direct, active-voice instructions.
 - **UI microcopy & label clarity pass** (`ui-microcopy-clarity-pass`): Rewrites every button, tooltip, empty state, and error message to say exactly what happens next.
 - **ISO 24495-1:2023 Plain Language Rule** (`iso-24495-plain-language`): One concise AGENTS.md instruction that produces shorter, clearer replies without stripping essential technical detail.

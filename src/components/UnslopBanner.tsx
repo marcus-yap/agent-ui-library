@@ -18,12 +18,16 @@ export function UnslopBanner() {
   ];
 
   return (
-    <div className="border-b border-[var(--ring)] pb-6 mb-7 grid md:grid-cols-3 gap-6">
+    <div className="rounded-[16px] bg-[var(--surface-subtle)] p-5 grid md:grid-cols-3 gap-6 mb-7">
       {steps.map((step) => (
         <div key={step.num} className="space-y-1.5">
-          <div className="font-mono text-[10.5px] text-[var(--accent-text)]">{step.num}</div>
-          <h3 className="text-[13.5px] font-medium text-[var(--ink)]">{step.title}</h3>
-          <p className="text-[12.5px] leading-[1.55] text-[var(--ink-muted)] text-pretty">
+          <div className="text-[11.5px] font-semibold tabular-nums text-[var(--accent-text)]">
+            {step.num}
+          </div>
+          <h3 className="text-[14px] font-semibold tracking-[-0.012em] text-[var(--ink)]">
+            {step.title}
+          </h3>
+          <p className="text-[13px] leading-[1.48] text-[var(--ink-muted)] text-pretty">
             {step.detail}
           </p>
         </div>

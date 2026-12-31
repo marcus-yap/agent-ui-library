@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://agent-ui-library.vercel.app/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/?tab=foundations</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/?tab=prompts</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/?tab=ecosystem</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/?tab=playbook</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/llms.txt</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/llms-full.txt</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/catalog.json</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/foundations.json</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/prompts.json</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/ecosystem.json</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/AGENTS.md</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/CLAUDE.md</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/ECOSYSTEM.md</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/.well-known/agent-skills/index.json</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/skills/ui-design-foundations/SKILL.md</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/skills/ui-craft-motion/SKILL.md</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/skills/ui-mobile-desktop/SKILL.md</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/skills/ui-product-polish/SKILL.md</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/skills/ui-unslop/SKILL.md</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library.vercel.app/skills/agent-prompts/SKILL.md</loc><lastmod>2026-12-31</lastmod></url>
+</urlset>

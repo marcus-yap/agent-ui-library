@@ -143,7 +143,7 @@ export function PromptPackBar({
         </div>
       )}
 
-      <div className="px-3.5 py-2.5 rounded-2xl bg-[#171614]/95 dark:bg-[#eceae3]/95 backdrop-blur-xl text-[#f6f5f1] dark:text-[#171614] shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_18px_36px_-12px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3 pack-bar-enter">
+      <div className="px-3.5 py-2.5 rounded-2xl bg-[#1d1d1f]/95 dark:bg-[#f5f5f7]/95 backdrop-blur-xl text-[#f5f5f7] dark:text-[#1d1d1f] shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_18px_36px_-12px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3 pack-bar-enter">
         <button
           type="button"
           onClick={() => setExpanded((e) => !e)}

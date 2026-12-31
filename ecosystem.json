@@ -1,6 +1,7 @@
 {
   "name": "agent-ui-library-ecosystem",
-  "version": "3.0.0",
+  "version": "4.0.0",
+  "homepage": "https://agent-ui-library.vercel.app",
   "totalResources": 44,
   "categories": [
     {

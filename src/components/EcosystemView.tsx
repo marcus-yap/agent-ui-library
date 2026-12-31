@@ -48,15 +48,15 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
     <div className="space-y-6">
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-4 sm:pt-8 pb-6">
         <div className="max-w-2xl space-y-3">
-          <h1 className="font-display text-[34px] sm:text-[44px] font-normal tracking-[-0.025em] leading-[1.07] text-[var(--ink)] text-balance">
+          <h1 className="font-display text-[32px] sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.07] text-[var(--ink)] text-balance">
             Agent UI Ecosystem &amp; Archives
           </h1>
-          <p className="text-[14.5px] leading-[1.6] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
+          <p className="text-[15px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
             Curated copy-paste component libraries, frontend agent skills, motion guides, official mobile and desktop HIGs, and production inspiration archives — with notes on how to pair each with AI coding agents.
           </p>
         </div>
 
-        <div className="border-b border-[var(--ring-strong)] focus-within:border-[var(--accent)] pb-2 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-colors">
+        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-shadow">
           <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
           <input
             type="search"
@@ -65,25 +65,25 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
             placeholder="Search libraries or HIGs…"
             aria-label="Search ecosystem"
             spellCheck={false}
-            className="w-full bg-transparent text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
+            className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
         </div>
       </section>
 
-      {/* Underline category tabs */}
-      <div className="border-b border-[var(--ring)] overflow-x-auto demo-no-scrollbar">
-        <div className="flex items-center gap-5 min-w-max">
+      {/* Apple Filter Capsules */}
+      <div className="overflow-x-auto demo-no-scrollbar pb-1">
+        <div className="flex items-center gap-1.5 min-w-max">
           <button
             type="button"
             onClick={() => setCat('all')}
-            className={`pb-2.5 border-b-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               cat === 'all'
-                ? 'border-[var(--ink)] text-[var(--ink)] font-medium'
-                : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                ? 'bg-[var(--ink)] text-[var(--bg)]'
+                : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
             All{' '}
-            <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums ml-0.5">
+            <span className={`text-[11px] tabular-nums ml-0.5 ${cat === 'all' ? 'opacity-75' : 'text-[var(--ink-subtle)]'}`}>
               {resources.length}
             </span>
           </button>
@@ -95,14 +95,14 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
                 key={c.id}
                 type="button"
                 onClick={() => setCat(c.id)}
-                className={`pb-2.5 border-b-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-[var(--ink)] text-[var(--ink)] font-medium'
-                    : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--ink)] text-[var(--bg)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 {c.label}{' '}
-                <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums ml-0.5">
+                <span className={`text-[11px] tabular-nums ml-0.5 ${active ? 'opacity-75' : 'text-[var(--ink-subtle)]'}`}>
                   {count}
                 </span>
               </button>
@@ -111,7 +111,7 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
         </div>
       </div>
 
-      {/* Quiet inline platform filter */}
+      {/* Inline platform capsules */}
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="font-mono text-[11px] text-[var(--ink-subtle)] tabular-nums">
           {filtered.length} resources
@@ -120,10 +120,10 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
           <button
             type="button"
             onClick={() => setPlatform('all')}
-            className={`px-2 py-1 rounded-md cursor-pointer transition-colors ${
+            className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors ${
               platform === 'all'
-                ? 'bg-[var(--surface-subtle)] text-[var(--ink)]'
-                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                ? 'bg-[var(--ink)] text-[var(--bg)]'
+                : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
             }`}
           >
             All platforms
@@ -133,10 +133,10 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
               key={p.id}
               type="button"
               onClick={() => setPlatform(p.id)}
-              className={`px-2 py-1 rounded-md cursor-pointer transition-colors ${
+              className={`px-2.5 py-1 rounded-full cursor-pointer transition-colors ${
                 platform === p.id
-                  ? 'bg-[var(--surface-subtle)] text-[var(--ink)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  ? 'bg-[var(--ink)] text-[var(--bg)]'
+                  : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
               }`}
             >
               {p.label}
@@ -150,7 +150,7 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
           <article key={r.id} className="border-t border-[var(--ring)] pt-4 flex flex-col gap-2.5">
             <div className="space-y-1">
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-[15px] font-medium tracking-[-0.01em] text-[var(--ink)]">
+                <h2 className="font-display text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
                   {r.name}
                 </h2>
                 <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] shrink-0 mt-0.5">
