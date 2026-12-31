@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://agent-ui-library-three.vercel.app/</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/about</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/contact</loc><lastmod>2026-12-31</lastmod></url>
+  <url><loc>https://agent-ui-library-three.vercel.app/privacy</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/?tab=foundations</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/?tab=prompts</loc><lastmod>2026-12-31</lastmod></url>
   <url><loc>https://agent-ui-library-three.vercel.app/?tab=websites</loc><lastmod>2026-12-31</lastmod></url>

@@ -1034,7 +1034,29 @@ export function App() {
 
       <footer className="border-t border-[var(--ring)] py-7 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto sm:pr-24 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[var(--ink-subtle)]">
-          <span>Agent UI Library · Cross-platform UI craft &amp; HIG reference</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span>Agent UI Library · Cross-platform UI craft &amp; HIG reference</span>
+            <nav aria-label="Site information" className="inline-flex items-center gap-3.5">
+              <a
+                href={`${import.meta.env.BASE_URL}about`}
+                className="hover:text-[var(--ink)] transition-colors duration-150"
+              >
+                About
+              </a>
+              <a
+                href={`${import.meta.env.BASE_URL}contact`}
+                className="hover:text-[var(--ink)] transition-colors duration-150"
+              >
+                Contact
+              </a>
+              <a
+                href={`${import.meta.env.BASE_URL}privacy`}
+                className="hover:text-[var(--ink)] transition-colors duration-150"
+              >
+                Privacy
+              </a>
+            </nav>
+          </div>
           <span>Press ⌘K or / to search · Respects reduced motion</span>
         </div>
       </footer>
