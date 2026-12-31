@@ -105,6 +105,14 @@ try {
     assert.ok(hits.length > 0 && hits[0].item.id === 'micro-click', `Got: ${hits.slice(0, 4).map((h) => h.item.id).join(', ')}`);
   });
 
+  check('Cross-domain "click sound" ranks micro-click #1 above patterns', () => {
+    const combined = [
+      ...mod.rankPatterns(catalog, 'click sound').map((r) => ({ id: r.item.id, score: r.score })),
+      ...mod.rankSounds(sounds, 'click sound').map((r) => ({ id: r.item.id, score: r.score })),
+    ].sort((a, b) => b.score - a.score);
+    assert.equal(combined[0]?.id, 'micro-click', `Top hits: ${combined.slice(0, 4).map((c) => `${c.id}:${c.score}`).join(', ')}`);
+  });
+
   check('Sound search "chime" returns confirm-chime', () => {
     const hits = mod.rankSounds(sounds, 'chime');
     assert.ok(hits.some((h) => h.item.id === 'confirm-chime'));
