@@ -95,9 +95,10 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search libraries, skills, or HIGs..."
+            placeholder="Search libraries, skills, or HIGs…"
             aria-label="Search ecosystem"
-            className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+            spellCheck={false}
+            className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
           />
         </div>
 
@@ -128,7 +129,7 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {filtered.map((r) => (
-          <article key={r.id} className="card-shell rounded-2xl p-4 flex flex-col gap-3">
+          <article key={r.id} className="card-shell card-interactive rounded-[20px] p-4 flex flex-col gap-3">
             <div className="space-y-1">
               <div className="flex items-start justify-between gap-2">
                 <h3 className="text-[14px] font-semibold text-[var(--ink)]">{r.name}</h3>
@@ -156,19 +157,23 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
                 type="button"
                 onClick={() => copyRef(r)}
                 title={r.installOrRef}
-                className="flex-1 h-8 px-2.5 rounded-lg bg-[var(--surface-subtle)] hover:bg-zinc-200/80 dark:hover:bg-zinc-800 text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1.5 active:scale-[0.97] transition cursor-pointer"
+                className="flex-1 h-8 px-2.5 rounded-lg bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[11px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
               >
-                {copiedId === r.id ? (
-                  <>
-                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span className="text-emerald-700 dark:text-emerald-400">Copied</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
-                    <span>Copy ref</span>
-                  </>
-                )}
+                <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
+                  <Copy
+                    className={`w-3.5 h-3.5 absolute text-[var(--ink-muted)] transition-[opacity,transform] duration-[180ms] ease-out ${
+                      copiedId === r.id ? 'opacity-0 scale-50' : 'opacity-100 scale-100'
+                    }`}
+                  />
+                  <Check
+                    className={`w-3.5 h-3.5 absolute text-emerald-600 dark:text-emerald-400 transition-[opacity,transform] duration-[180ms] ease-out ${
+                      copiedId === r.id ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+                    }`}
+                  />
+                </span>
+                <span className={copiedId === r.id ? 'text-emerald-700 dark:text-emerald-400' : ''}>
+                  {copiedId === r.id ? 'Copied' : 'Copy ref'}
+                </span>
               </button>
               <a
                 href={r.url}

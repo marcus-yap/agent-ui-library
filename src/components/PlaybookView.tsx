@@ -16,20 +16,37 @@ const CURVES = [
   { name: 'linear', value: 'linear', note: 'Only for spinners, progress bars, color cycles', color: 'bg-zinc-500' },
 ];
 
+const DOGFOOD_ITEMS = [
+  { id: 'liquid-glass-control-layer', label: 'Apple Liquid Glass header', note: 'Blurred floating chrome with prefers-reduced-transparency solid fallback.' },
+  { id: 'sliding-segmented-control', label: 'Sliding segmented nav & toggle', note: 'Shared pill indicator glides across header tabs and Quick/Verbose switch.' },
+  { id: 'dark-mode-elevation-ladder', label: 'Dark mode luminance ladder', note: '#121212 canvas -> #1b1b1f cards -> #25252b modals with #e4e4e7 ink.' },
+  { id: 'concentric-border-radii', label: 'Concentric border radii', note: 'PatternCard uses 20px outer radius, 10px padding, and 10px inner stage.' },
+  { id: 'url-synced-filter-state', label: 'URL-synced filter state', note: 'Tab, category, platform, source, and query stay synced in search params.' },
+  { id: 'scroll-shadow-sticky-header', label: 'Scroll-shadow drawer header', note: 'DetailDrawer header stays flush at scrollTop=0 and gains depth on scroll.' },
+  { id: 'icon-swap', label: 'Icon swap micro-transitions', note: 'Stacked opacity/scale/rotate swaps for Sun/Moon and Copy/Check states.' },
+  { id: 'loading-button-width-lock', label: 'Width-locked copy buttons', note: 'CSS grid stacking keeps button widths stable when labels switch to Copied.' },
+  { id: 'flipping-chevron', label: 'Smooth grid-rows disclosures', note: 'Prompt guide accordions animate 0fr -> 1fr with zero layout jitter.' },
+  { id: 'mobile-16px-no-zoom-input', label: '16px mobile search inputs', note: 'All filter and modal search fields use 16px on mobile to avoid iOS zoom.' },
+  { id: 'never-scale-from-zero', label: 'Grounded entrance scaling', note: 'Modals and Prompt Pack bar enter from scale(0.95) with opacity fade.' },
+  { id: 'wcag-22-accessibility', label: 'WCAG 2.4.11 & safe-area insets', note: 'scroll-padding-top clears sticky headers; Pack bar respects home bars.' },
+];
+
 const AGENT_SNIPPETS = [
   {
     title: 'Universal prompt snippet (any AI coding agent)',
     code: `Use the agent-ui-library repository as our frontend craft reference:
 - Read AGENTS.md first, then load the matching skill under skills/.
+- Check skills/ui-design-foundations/SKILL.md and foundations.json for HIG, OKLCH, and WCAG 2.2 rules.
 - Prefer live CSS transforms, opacity, and asymmetric ease-out/ease-in timings.
 - Apply all rules in skills/ui-unslop/SKILL.md and write UI copy in ASD-STE100.`,
   },
   {
     title: 'Claude Code / Cursor system instruction',
     code: `When building or reviewing frontend UI:
-1. Check skills/ui-craft-motion/SKILL.md for exact animation names and curves.
-2. Check skills/ui-product-polish/SKILL.md for UX engineering details (tabular-nums, hit slop, SWR, optimistic UI).
-3. Audit output against skills/ui-unslop/SKILL.md before finalizing.`,
+1. Check skills/ui-design-foundations/SKILL.md for Apple HIG, Material 3, Fluent 2, and WCAG 2.2 rules.
+2. Check skills/ui-craft-motion/SKILL.md for exact animation names and curves.
+3. Check skills/ui-product-polish/SKILL.md for UX engineering details (tabular-nums, hit slop, SWR, optimistic UI).
+4. Audit output against skills/ui-unslop/SKILL.md before finalizing.`,
   },
   {
     title: 'ASD-STE100 copy instruction (TikTok #10)',
@@ -189,6 +206,28 @@ export function PlaybookView() {
         <div className="grid md:grid-cols-2 gap-4">
           {AGENT_SNIPPETS.map((snippet) => (
             <CopyBlock key={snippet.title} title={snippet.title} code={snippet.code} />
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <div>
+          <h2 className="text-base font-semibold text-[var(--ink)]">Crafted with this library (dogfooding checklist)</h2>
+          <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+            Twelve patterns from this catalog actively running on the showcase interface itself.
+          </p>
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          {DOGFOOD_ITEMS.map((item) => (
+            <div key={item.id} className="card-shell rounded-[18px] p-3.5 space-y-1">
+              <div className="flex items-start justify-between gap-2">
+                <h3 className="text-xs font-semibold text-[var(--ink)]">{item.label}</h3>
+              </div>
+              <p className="text-[11.5px] leading-relaxed text-[var(--ink-muted)]">{item.note}</p>
+              <code className="block pt-0.5 text-[10.5px] font-mono text-[var(--ink-subtle)]">
+                {item.id}
+              </code>
+            </div>
           ))}
         </div>
       </section>

@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Moon, Search, Sun } from 'lucide-react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUp, Moon, Search, Sun } from 'lucide-react';
 import { CATALOG } from './data/catalog';
 import { FOUNDATION_CHAPTERS } from './data/foundations';
 import { CATEGORIES, PLATFORMS, USE_CASES } from './data/categories';
@@ -19,20 +19,54 @@ import { UnslopBanner } from './components/UnslopBanner';
 type Section = 'patterns' | 'foundations' | 'prompts' | 'ecosystem' | 'playbook';
 type SourceFilter = 'all' | 'tiktok' | 'curated' | 'canvas';
 
+const VALID_SECTIONS = new Set<Section>(['patterns', 'foundations', 'prompts', 'ecosystem', 'playbook']);
+const VALID_CATS = new Set<CategoryId>(CATEGORIES.map((c) => c.id));
+const VALID_USE_CASES = new Set<UseCaseId>(USE_CASES.map((u) => u.id));
+const VALID_PLATFORMS = new Set<Platform>(PLATFORMS.map((p) => p.id));
+const VALID_SOURCES = new Set<SourceFilter>(['all', 'tiktok', 'curated', 'canvas']);
+
+function readInitialParams() {
+  try {
+    return new URLSearchParams(window.location.search);
+  } catch {
+    return new URLSearchParams();
+  }
+}
+
 export function App() {
   const [dark, setDark] = useState(() =>
     document.documentElement.classList.contains('dark'),
   );
-  const [section, setSection] = useState<Section>('patterns');
-  const [catTab, setCatTab] = useState<'all' | CategoryId>('all');
-  const [useCase, setUseCase] = useState<'all' | UseCaseId>('all');
-  const [platform, setPlatform] = useState<'all' | Platform>('all');
-  const [sourceFilter, setSourceFilter] = useState<SourceFilter>('all');
-  const [query, setQuery] = useState('');
+  const [section, setSection] = useState<Section>(() => {
+    const raw = readInitialParams().get('tab') as Section | null;
+    return raw && VALID_SECTIONS.has(raw) ? raw : 'patterns';
+  });
+  const [catTab, setCatTab] = useState<'all' | CategoryId>(() => {
+    const raw = readInitialParams().get('cat') as CategoryId | null;
+    return raw && VALID_CATS.has(raw) ? raw : 'all';
+  });
+  const [useCase, setUseCase] = useState<'all' | UseCaseId>(() => {
+    const raw = readInitialParams().get('use') as UseCaseId | null;
+    return raw && VALID_USE_CASES.has(raw) ? raw : 'all';
+  });
+  const [platform, setPlatform] = useState<'all' | Platform>(() => {
+    const raw = readInitialParams().get('platform') as Platform | null;
+    return raw && VALID_PLATFORMS.has(raw) ? raw : 'all';
+  });
+  const [sourceFilter, setSourceFilter] = useState<SourceFilter>(() => {
+    const raw = readInitialParams().get('source') as SourceFilter | null;
+    return raw && VALID_SOURCES.has(raw) ? raw : 'all';
+  });
+  const [query, setQuery] = useState(() => readInitialParams().get('q') ?? '');
   const [selected, setSelected] = useState<CatalogItem | null>(null);
   const [focusedFoundationId, setFocusedFoundationId] = useState<string | null>(null);
   const [focusedPromptId, setFocusedPromptId] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
+
+  // Desktop sliding segmented nav indicator
+  const navRef = useRef<HTMLElement | null>(null);
+  const navBtnRefs = useRef<Partial<Record<Section, HTMLButtonElement | null>>>({});
+  const [navPill, setNavPill] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
 
   // Prompt Pack builder state
   const [packPatternIds, setPackPatternIds] = useState<Set<string>>(new Set());
@@ -82,11 +116,61 @@ export function App() {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setCmdOpen((open) => !open);
+        return;
+      }
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const el = e.target as HTMLElement | null;
+        const tag = el?.tagName?.toLowerCase();
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || el?.isContentEditable) return;
+        e.preventDefault();
+        setCmdOpen(true);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
+
+  // Sync shareable filter/tab state into URL query params (preserving base path)
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams();
+      if (section !== 'patterns') params.set('tab', section);
+      if (catTab !== 'all') params.set('cat', catTab);
+      if (useCase !== 'all') params.set('use', useCase);
+      if (platform !== 'all') params.set('platform', platform);
+      if (sourceFilter !== 'all') params.set('source', sourceFilter);
+      if (query.trim()) params.set('q', query.trim());
+      const qs = params.toString();
+      const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+      const currUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (nextUrl !== currUrl) {
+        window.history.replaceState(null, '', nextUrl);
+      }
+    } catch {
+      // ignore history errors in restricted environments
+    }
+  }, [section, catTab, useCase, platform, sourceFilter, query]);
+
+  // Measure sliding segmented nav pill cleanly on section/resize/font load
+  useLayoutEffect(() => {
+    const updatePill = () => {
+      const btn = navBtnRefs.current[section];
+      if (!btn || btn.offsetWidth === 0) {
+        setNavPill({ left: 0, width: 0 });
+        return;
+      }
+      setNavPill({ left: btn.offsetLeft, width: btn.offsetWidth });
+    };
+    updatePill();
+    const ro = new ResizeObserver(updatePill);
+    if (navRef.current) ro.observe(navRef.current);
+    window.addEventListener('resize', updatePill);
+    document.fonts?.ready?.then(updatePill).catch(() => {});
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updatePill);
+    };
+  }, [section]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -122,11 +206,20 @@ export function App() {
   }, []);
 
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [showTopBtn, setShowTopBtn] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 12);
+      setShowTopBtn(y > 900);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
+    };
+    onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  }, [section]);
 
   const activeCategoryMeta = catTab !== 'all' ? CATEGORIES.find((c) => c.id === catTab) : null;
   const selectedPackPatterns = useMemo(
@@ -150,14 +243,14 @@ export function App() {
     setQuery('');
   };
 
+  const totalPack = packPatternIds.size + packFoundationIds.size + packPromptIds.size;
+
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Sticky frosted header */}
+      {/* Sticky Apple Liquid Glass header */}
       <header
-        className={`sticky top-0 z-30 transition-all duration-200 ${
-          scrolled
-            ? 'bg-[var(--bg)]/84 backdrop-blur-md shadow-[0_1px_0_var(--ring)]'
-            : 'bg-[var(--bg)]'
+        className={`sticky top-0 z-30 transition-[background-color,box-shadow] duration-200 ${
+          scrolled ? 'glass-header' : 'bg-[var(--bg)]'
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
@@ -166,10 +259,12 @@ export function App() {
               type="button"
               onClick={() => {
                 setSection('patterns');
+                setFocusedFoundationId(null);
+                setFocusedPromptId(null);
                 resetAllFilters();
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
+              className="flex items-center gap-2.5 text-left cursor-pointer shrink-0 active:scale-[0.98] transition-transform duration-100"
             >
               <span className="w-6 h-6 rounded-md bg-[var(--ink)] text-[var(--bg)] text-[11px] font-bold flex items-center justify-center">
                 UI
@@ -179,7 +274,20 @@ export function App() {
               </span>
             </button>
 
-            <nav aria-label="Sections" className="hidden lg:flex items-center gap-1">
+            <nav
+              ref={navRef}
+              aria-label="Sections"
+              className="hidden lg:flex relative items-center p-1 rounded-xl bg-[var(--surface-subtle)]/80 shadow-[inset_0_0_0_1px_var(--ring)]"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-lg bg-[var(--surface)] dark:bg-[var(--surface-elevated)] shadow-[0_0_0_1px_var(--ring),0_1px_2px_rgba(0,0,0,0.06)] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transform: `translateX(${navPill.left}px)`,
+                  width: navPill.width,
+                  opacity: navPill.width > 0 ? 1 : 0,
+                }}
+              />
               {(
                 [
                   ['patterns', `Patterns`, CATALOG.length],
@@ -191,11 +299,18 @@ export function App() {
               ).map(([id, label, count]) => (
                 <button
                   key={id}
+                  ref={(el) => {
+                    navBtnRefs.current[id] = el;
+                  }}
                   type="button"
-                  onClick={() => setSection(id)}
-                  className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer inline-flex items-center gap-1 whitespace-nowrap ${
+                  onClick={() => {
+                    setSection(id);
+                    if (id !== 'foundations') setFocusedFoundationId(null);
+                    if (id !== 'prompts') setFocusedPromptId(null);
+                  }}
+                  className={`relative z-10 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors duration-150 cursor-pointer inline-flex items-center gap-1 whitespace-nowrap ${
                     section === id
-                      ? 'bg-[var(--surface-subtle)] text-[var(--ink)]'
+                      ? 'text-[var(--ink)]'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                   }`}
                 >
@@ -214,7 +329,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
-              className="h-8 px-2.5 sm:px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] hover:bg-[var(--surface-subtle)] text-xs text-[var(--ink-muted)] inline-flex items-center gap-2 cursor-pointer transition"
+              className="h-8 px-2.5 sm:px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] hover:bg-[var(--surface-hover)] text-xs text-[var(--ink-muted)] inline-flex items-center gap-2 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Search all</span>
@@ -227,7 +342,7 @@ export function App() {
               href="https://github.com/marcus-yap/agent-ui-library"
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:inline-flex h-8 px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--surface-subtle)] text-xs font-medium text-[var(--ink)] items-center transition"
+              className="hidden sm:inline-flex h-8 px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--surface-hover)] text-xs font-medium text-[var(--ink)] items-center active:scale-[0.97] transition-[background-color,transform] duration-150"
             >
               GitHub
             </a>
@@ -236,9 +351,18 @@ export function App() {
               type="button"
               onClick={toggleTheme}
               aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="w-8 h-8 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink)] active:scale-95 transition cursor-pointer"
+              className="relative w-8 h-8 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--surface-hover)] flex items-center justify-center text-[var(--ink)] active:scale-[0.95] transition-[background-color,transform] duration-150 cursor-pointer"
             >
-              {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              <Sun
+                className={`w-4 h-4 absolute transition-[opacity,transform] duration-200 ease-out ${
+                  dark ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 -rotate-45'
+                }`}
+              />
+              <Moon
+                className={`w-4 h-4 absolute transition-[opacity,transform] duration-200 ease-out ${
+                  dark ? 'opacity-0 scale-50 rotate-45' : 'opacity-100 scale-100 rotate-0'
+                }`}
+              />
             </button>
           </div>
         </div>
@@ -273,6 +397,19 @@ export function App() {
             </button>
           ))}
         </nav>
+        {/* Reading scroll progress hairline */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none h-[2px] w-full overflow-hidden"
+        >
+          <div
+            className="h-full bg-[var(--accent)]/85 origin-left transition-opacity duration-200"
+            style={{
+              transform: `scaleX(${scrollProgress})`,
+              opacity: scrolled ? 1 : 0,
+            }}
+          />
+        </div>
       </header>
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 pt-8 pb-24">
@@ -286,11 +423,46 @@ export function App() {
               Live CSS and canvas examples across web, mobile (iOS & Android), and desktop (macOS & Windows), paired with 8 interactive Foundations & HIG chapters, {PROMPT_LIBRARY.length} agent prompts, {ECOSYSTEM_RESOURCES.length} tools & archives, and a 1-click Prompt Pack builder.
             </p>
             <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--ink-subtle)] tabular-nums">
-              <span>{CATALOG.length} live patterns</span>
-              <span>{FOUNDATION_CHAPTERS.length} HIG & foundation chapters</span>
-              <span>{PROMPT_LIBRARY.length} agent prompts</span>
-              <span>{ECOSYSTEM_RESOURCES.length} tools & archives</span>
-              <span>{counts.canvas} canvas islands</span>
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="hover:text-[var(--ink)] transition-colors cursor-pointer"
+              >
+                {CATALOG.length} live patterns
+              </button>
+              <button
+                type="button"
+                onClick={() => setSection('foundations')}
+                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
+              >
+                {FOUNDATION_CHAPTERS.length} HIG & foundation chapters
+              </button>
+              <button
+                type="button"
+                onClick={() => setSection('prompts')}
+                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
+              >
+                {PROMPT_LIBRARY.length} agent prompts
+              </button>
+              <button
+                type="button"
+                onClick={() => setSection('ecosystem')}
+                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
+              >
+                {ECOSYSTEM_RESOURCES.length} tools & archives
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCatTab('all');
+                  setUseCase('all');
+                  setPlatform('all');
+                  setSourceFilter('canvas');
+                }}
+                className="hover:text-[var(--accent)] transition-colors cursor-pointer"
+              >
+                {counts.canvas} canvas islands
+              </button>
             </div>
           </section>
         )}
@@ -402,9 +574,10 @@ export function App() {
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder="Filter by name, app (Figma, iOS), or tag..."
+                  placeholder="Filter by name, app (Figma, iOS), or tag…"
                   aria-label="Filter patterns"
-                  className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+                  spellCheck={false}
+                  className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
                 />
               </div>
 
@@ -511,9 +684,23 @@ export function App() {
       <footer className="border-t border-[var(--ring)] py-6 px-4 sm:px-6">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-subtle)]">
           <span>Agent UI Library · Open cross-platform reference for humans and AI coding agents</span>
-          <span>Live CSS + targeted canvas · Respects prefers-reduced-motion</span>
+          <span>Live CSS + targeted canvas · Press / to search · Respects prefers-reduced-motion</span>
         </div>
       </footer>
+
+      {showTopBtn && (
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          aria-label="Back to top"
+          className={`hidden sm:inline-flex fixed right-5 z-30 h-9 px-3 rounded-full elevated-surface text-xs font-medium text-[var(--ink)] items-center gap-1.5 hover:bg-[var(--surface-hover)] active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer pack-bar-enter ${
+            totalPack > 0 ? 'bottom-20' : 'bottom-5'
+          }`}
+        >
+          <ArrowUp className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
+          <span>Top</span>
+        </button>
+      )}
 
       <PromptPackBar
         selectedPatterns={selectedPackPatterns}
@@ -551,7 +738,8 @@ export function App() {
         }}
         onSelectPrompt={(p) => {
           setSection('prompts');
-          setFocusedPromptId(p.id);
+          setFocusedPromptId(null);
+          window.setTimeout(() => setFocusedPromptId(p.id), 0);
         }}
         onSelectEcosystem={() => setSection('ecosystem')}
       />

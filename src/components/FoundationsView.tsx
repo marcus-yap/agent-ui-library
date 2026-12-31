@@ -7,7 +7,6 @@ import {
   Inbox,
   Plus,
   Search,
-  Sparkles,
   User,
 } from 'lucide-react';
 import type { FoundationCategoryId, FoundationChapter } from '../types/catalog';
@@ -650,7 +649,7 @@ function FoundationCard({
   return (
     <article
       id={`foundation-${chapter.id}`}
-      className="card-shell rounded-2xl p-4 sm:p-5 space-y-4 scroll-mt-20"
+      className="card-shell rounded-[20px] p-4 sm:p-5 space-y-4 scroll-mt-20"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1 max-w-2xl">
@@ -691,10 +690,24 @@ function FoundationCard({
           <button
             type="button"
             onClick={copyRules}
-            className="h-8 px-3 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+            className="inline-grid place-items-center h-8 px-3 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
           >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            {copied ? 'Copied' : 'Copy Rules for Agent'}
+            <span
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
+                copied ? 'opacity-0' : 'opacity-100'
+              }`}
+            >
+              <Copy className="w-3.5 h-3.5" />
+              Copy Rules for Agent
+            </span>
+            <span
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
+                copied ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <Check className="w-3.5 h-3.5" />
+              Copied
+            </span>
           </button>
         </div>
       </div>
@@ -815,10 +828,9 @@ export function FoundationsView({
   return (
     <div className="space-y-6">
       <section className="max-w-3xl space-y-3">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)] text-[11px] font-medium">
-          <Sparkles className="w-3.5 h-3.5" />
-          Authoritative Design Foundations & HIGs
-        </div>
+        <p className="text-xs font-medium text-[var(--accent)]">
+          Authoritative design foundations & platform HIGs
+        </p>
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)] text-balance">
           Platform rules, accessibility math, and motion laws for coding agents
         </h1>
@@ -857,9 +869,10 @@ export function FoundationsView({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter chapters (HIG, WCAG, OKLCH)..."
+            placeholder="Filter chapters (HIG, WCAG, OKLCH)…"
             aria-label="Filter foundations"
-            className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+            spellCheck={false}
+            className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
           />
         </div>
       </div>

@@ -77,9 +77,9 @@ export function PromptPackBar({
   };
 
   return (
-    <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl">
+    <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-40 w-[calc(100%-2rem)] max-w-2xl">
       {expanded && (
-        <div className="mb-2 p-3 rounded-2xl elevated-surface max-h-60 overflow-y-auto demo-scroll space-y-2 demo-fade-in">
+        <div className="mb-2 p-3 rounded-2xl elevated-surface max-h-60 overflow-y-auto demo-scroll space-y-2 pack-bar-enter">
           <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">
             <span>Selected brief items ({total})</span>
             <button
@@ -143,13 +143,13 @@ export function PromptPackBar({
         </div>
       )}
 
-      <div className="px-3.5 py-2.5 rounded-2xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-2xl flex items-center justify-between gap-3">
+      <div className="px-3.5 py-2.5 rounded-2xl bg-zinc-900/95 dark:bg-zinc-100/95 backdrop-blur-xl text-white dark:text-zinc-900 shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_18px_36px_-12px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3 pack-bar-enter">
         <button
           type="button"
           onClick={() => setExpanded((e) => !e)}
           className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer"
         >
-          <ChevronUp className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+          <ChevronUp className={`w-4 h-4 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`} />
           <span className="tabular-nums">{total} selected</span>
           <span className="hidden sm:inline opacity-70">
             ({selectedPatterns.length} {selectedPatterns.length === 1 ? 'pattern' : 'patterns'} · {selectedFoundations.length} {selectedFoundations.length === 1 ? 'foundation' : 'foundations'} · {selectedPrompts.length} {selectedPrompts.length === 1 ? 'prompt' : 'prompts'})
@@ -160,10 +160,24 @@ export function PromptPackBar({
           <button
             type="button"
             onClick={copyBrief}
-            className="h-8 px-3 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+            className="inline-grid place-items-center h-8 px-3 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
           >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            {copied ? 'Brief copied' : 'Copy Combined Agent Brief'}
+            <span
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
+                copied ? 'opacity-0' : 'opacity-100'
+              }`}
+            >
+              <Copy className="w-3.5 h-3.5" />
+              Copy Combined Agent Brief
+            </span>
+            <span
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
+                copied ? 'opacity-100' : 'opacity-0'
+              }`}
+            >
+              <Check className="w-3.5 h-3.5" />
+              Brief copied
+            </span>
           </button>
         </div>
       </div>
