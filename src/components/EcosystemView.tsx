@@ -46,17 +46,22 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-4 sm:pt-8 pb-6">
-        <div className="max-w-2xl space-y-3">
-          <h1 className="font-display text-[32px] sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.07] text-[var(--ink)] text-balance">
-            Agent UI Ecosystem &amp; Archives
-          </h1>
-          <p className="text-[15px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
-            Curated copy-paste component libraries, frontend agent skills, motion guides, official mobile and desktop HIGs, and production inspiration archives — with notes on how to pair each with AI coding agents.
+      <div className="pb-5 border-b border-[var(--ring)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="space-y-1 min-w-0">
+          <div className="flex flex-wrap items-baseline gap-2.5">
+            <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+              Ecosystem &amp; Archives
+            </h2>
+            <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
+              {resources.length}
+            </span>
+          </div>
+          <p className="text-[13.5px] leading-[1.47] text-[var(--ink-muted)] max-w-[60ch]">
+            Curated component libraries, frontend agent skills, motion guides, official HIGs, and inspiration archives.
           </p>
         </div>
 
-        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-shadow">
+        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full sm:w-64 shrink-0 transition-shadow">
           <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
           <input
             type="search"
@@ -68,7 +73,7 @@ export function EcosystemView({ resources }: EcosystemViewProps) {
             className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
         </div>
-      </section>
+      </div>
 
       {/* Apple Filter Capsules */}
       <div className="overflow-x-auto demo-no-scrollbar pb-1">

@@ -118,16 +118,14 @@ export function PlaybookView() {
 
   return (
     <div className="space-y-10">
-      <section className="pt-4 sm:pt-8 pb-6 border-b border-[var(--ring)]">
-        <div className="max-w-3xl space-y-3">
-          <h1 className="font-display text-[32px] sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.07] text-[var(--ink)] text-balance">
-            Motion Lab &amp; Integration Playbook
-          </h1>
-          <p className="text-[15px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
-            Interactive timing curves, duration tokens, agent integration snippets, and the twelve HIG &amp; craft patterns running on this site.
-          </p>
-        </div>
-      </section>
+      <div className="pb-5 border-b border-[var(--ring)] space-y-1">
+        <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+          Motion Lab &amp; Playbook
+        </h2>
+        <p className="text-[13.5px] leading-[1.47] text-[var(--ink-muted)] max-w-[60ch]">
+          Interactive timing curves, duration tokens, agent integration snippets, and the twelve HIG patterns running on this site.
+        </p>
+      </div>
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Interactive Curve Racer */}
