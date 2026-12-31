@@ -2,7 +2,7 @@
 
 Read [AGENTS.md](AGENTS.md) first for repository routing, timing defaults, and verification commands.
 
-- **Live Showcase (Vercel):** https://agent-ui-library.vercel.app/
+- **Live Showcase (Vercel):** https://agent-ui-library-three.vercel.app/
 - **GitHub Pages Mirror:** https://marcus-yap.github.io/agent-ui-library/
 
 ## Skill Packs

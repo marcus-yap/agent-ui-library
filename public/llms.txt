@@ -2,39 +2,39 @@
 
 > Cross-platform UI craft, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), mobile/desktop patterns, AI coding agent prompts, ecosystem directory, and anti-slop reference.
 
-- Live Showcase (Vercel): https://agent-ui-library.vercel.app/
+- Live Showcase (Vercel): https://agent-ui-library-three.vercel.app/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - License: MIT
 - Totals: 180 patterns | 10 foundation chapters | 36 prompts | 44 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
-1. Start with this compact index (`https://agent-ui-library.vercel.app/llms.txt`) to discover the right skill or spec.
+1. Start with this compact index (`https://agent-ui-library-three.vercel.app/llms.txt`) to discover the right skill or spec.
 2. Load only the targeted skill file (`SKILL.md`) for the task at hand to stay token-efficient.
 3. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, or `/ecosystem.json` for structured machine-readable records.
 4. Fetch `/llms-full.txt` when you need complete prompts, timing specs, accessibility rules, and CSS snippets in a single file.
 
 ## Machine-Readable Endpoints
 
-- [LLMs Index](https://agent-ui-library.vercel.app/llms.txt): Compact Markdown index following llmstxt.org.
-- [Full LLM Reference](https://agent-ui-library.vercel.app/llms-full.txt): Single-file verbose reference with full rules, prompts, and CSS snippets.
-- [Pattern Catalog JSON](https://agent-ui-library.vercel.app/catalog.json): 180 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
-- [Foundations & HIG JSON](https://agent-ui-library.vercel.app/foundations.json): 10 design system and accessibility foundation chapters.
-- [Prompt Library JSON](https://agent-ui-library.vercel.app/prompts.json): 36 copy-ready AI coding agent prompts.
-- [Ecosystem Directory JSON](https://agent-ui-library.vercel.app/ecosystem.json): 44 curated UI libraries, agent skills, motion guides, and HIG references.
-- [Agent Routing Guide](https://agent-ui-library.vercel.app/AGENTS.md): Quick task routing table and repo defaults.
-- [Claude Guide](https://agent-ui-library.vercel.app/CLAUDE.md): Skill pack index for Claude Code and compatible agents.
-- [Ecosystem Guide](https://agent-ui-library.vercel.app/ECOSYSTEM.md): Markdown overview of companion libraries and archives.
-- [Agent Skills Manifest](https://agent-ui-library.vercel.app/.well-known/agent-skills/index.json): Machine-readable skills discovery manifest.
+- [LLMs Index](https://agent-ui-library-three.vercel.app/llms.txt): Compact Markdown index following llmstxt.org.
+- [Full LLM Reference](https://agent-ui-library-three.vercel.app/llms-full.txt): Single-file verbose reference with full rules, prompts, and CSS snippets.
+- [Pattern Catalog JSON](https://agent-ui-library-three.vercel.app/catalog.json): 180 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
+- [Foundations & HIG JSON](https://agent-ui-library-three.vercel.app/foundations.json): 10 design system and accessibility foundation chapters.
+- [Prompt Library JSON](https://agent-ui-library-three.vercel.app/prompts.json): 36 copy-ready AI coding agent prompts.
+- [Ecosystem Directory JSON](https://agent-ui-library-three.vercel.app/ecosystem.json): 44 curated UI libraries, agent skills, motion guides, and HIG references.
+- [Agent Routing Guide](https://agent-ui-library-three.vercel.app/AGENTS.md): Quick task routing table and repo defaults.
+- [Claude Guide](https://agent-ui-library-three.vercel.app/CLAUDE.md): Skill pack index for Claude Code and compatible agents.
+- [Ecosystem Guide](https://agent-ui-library-three.vercel.app/ECOSYSTEM.md): Markdown overview of companion libraries and archives.
+- [Agent Skills Manifest](https://agent-ui-library-three.vercel.app/.well-known/agent-skills/index.json): Machine-readable skills discovery manifest.
 
 ## Agent Skills
 
-- [ui-design-foundations](https://agent-ui-library.vercel.app/skills/ui-design-foundations/SKILL.md): Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.
-- [ui-craft-motion](https://agent-ui-library.vercel.app/skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion patterns.
-- [ui-mobile-desktop](https://agent-ui-library.vercel.app/skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns and ergonomics.
-- [ui-product-polish](https://agent-ui-library.vercel.app/skills/ui-product-polish/SKILL.md): Perceived performance, SWR, optimistic UI, keyboard ergonomics, hit slop, typography, and forms.
-- [ui-unslop](https://agent-ui-library.vercel.app/skills/ui-unslop/SKILL.md): 29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
-- [agent-prompts](https://agent-ui-library.vercel.app/skills/agent-prompts/SKILL.md): 36 proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.
+- [ui-design-foundations](https://agent-ui-library-three.vercel.app/skills/ui-design-foundations/SKILL.md): Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.
+- [ui-craft-motion](https://agent-ui-library-three.vercel.app/skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion patterns.
+- [ui-mobile-desktop](https://agent-ui-library-three.vercel.app/skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns and ergonomics.
+- [ui-product-polish](https://agent-ui-library-three.vercel.app/skills/ui-product-polish/SKILL.md): Perceived performance, SWR, optimistic UI, keyboard ergonomics, hit slop, typography, and forms.
+- [ui-unslop](https://agent-ui-library-three.vercel.app/skills/ui-unslop/SKILL.md): 29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
+- [agent-prompts](https://agent-ui-library-three.vercel.app/skills/agent-prompts/SKILL.md): 36 proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.
 
 ## Design Foundations & HIGs (10)
 

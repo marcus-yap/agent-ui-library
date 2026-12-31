@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.join(rootDir, 'public');
-const SITE_URL = (process.env.SITE_URL || 'https://agent-ui-library.vercel.app').replace(/\/$/, '');
+const SITE_URL = (process.env.SITE_URL || 'https://agent-ui-library-three.vercel.app').replace(/\/$/, '');
 const REPO_URL = 'https://github.com/marcus-yap/agent-ui-library';
 
 async function importStripped(relPath, replacements = []) {

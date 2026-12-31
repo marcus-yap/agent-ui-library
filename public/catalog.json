@@ -2,7 +2,7 @@
   "name": "agent-ui-library",
   "version": "4.0.0",
   "description": "Cross-platform interactive UI craft, Foundations & HIGs, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.",
-  "homepage": "https://agent-ui-library.vercel.app",
+  "homepage": "https://agent-ui-library-three.vercel.app",
   "repository": "https://github.com/marcus-yap/agent-ui-library",
   "totalPatterns": 180,
   "categories": [

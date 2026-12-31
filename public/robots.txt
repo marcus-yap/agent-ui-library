@@ -1,7 +1,7 @@
 # Agent UI Library — Open Frontend Craft & HIG Reference
-# LLMs index: https://agent-ui-library.vercel.app/llms.txt
-# Full reference: https://agent-ui-library.vercel.app/llms-full.txt
-# Agent skills manifest: https://agent-ui-library.vercel.app/.well-known/agent-skills/index.json
+# LLMs index: https://agent-ui-library-three.vercel.app/llms.txt
+# Full reference: https://agent-ui-library-three.vercel.app/llms-full.txt
+# Agent skills manifest: https://agent-ui-library-three.vercel.app/.well-known/agent-skills/index.json
 
 User-agent: *
 Allow: /
@@ -27,4 +27,4 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-Sitemap: https://agent-ui-library.vercel.app/sitemap.xml
+Sitemap: https://agent-ui-library-three.vercel.app/sitemap.xml
