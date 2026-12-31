@@ -192,3 +192,14 @@ export async function GET(): Promise<Response> {
     });
   }
 }
+
+export function HEAD(): Response {
+  return new Response(null, {
+    status: 200,
+    headers: {
+      ...CORS_HEADERS,
+      'Content-Type': 'image/png',
+      'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
+    },
+  });
+}
