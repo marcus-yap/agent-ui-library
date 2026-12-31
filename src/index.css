@@ -435,32 +435,28 @@
 
 @keyframes ui-drawer-in {
   from {
-    opacity: 0;
-    transform: translateX(24px);
+    transform: translateX(100%);
   }
   to {
-    opacity: 1;
     transform: translateX(0);
   }
 }
 
 @keyframes ui-drawer-out {
   from {
-    opacity: 1;
     transform: translateX(0);
   }
   to {
-    opacity: 0;
-    transform: translateX(20px);
+    transform: translateX(100%);
   }
 }
 
 .drawer-enter {
-  animation: ui-drawer-in 210ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: ui-drawer-in 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .drawer-exit {
-  animation: ui-drawer-out 140ms ease-in forwards;
+  animation: ui-drawer-out 160ms ease-in forwards;
 }
 
 @keyframes ui-modal-in {
