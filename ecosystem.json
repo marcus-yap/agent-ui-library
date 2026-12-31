@@ -1,7 +1,7 @@
 {
   "name": "agent-ui-library-ecosystem",
   "version": "3.0.0",
-  "totalResources": 30,
+  "totalResources": 36,
   "categories": [
     {
       "id": "component-libraries",
@@ -233,6 +233,26 @@
       ]
     },
     {
+      "id": "transitions-dev",
+      "name": "transitions.dev",
+      "category": "component-libraries",
+      "platforms": [
+        "web"
+      ],
+      "summary": "Focused catalog of crisp copy-paste CSS and view transitions ready to drop into modern React and HTML apps.",
+      "bestFor": "Finding clean page, panel, and state transition recipes without installing heavy runtime animation libraries.",
+      "agentUsage": "Pick one named transition pattern here and pair with `prefers-reduced-motion` fallbacks.",
+      "installOrRef": "https://transitions.dev",
+      "url": "https://transitions.dev/",
+      "pricing": "Free",
+      "tags": [
+        "css",
+        "transitions",
+        "motion",
+        "view-transitions"
+      ]
+    },
+    {
       "id": "aceternity-ui",
       "name": "Aceternity UI",
       "category": "component-libraries",
@@ -261,7 +281,7 @@
         "mobile",
         "desktop"
       ],
-      "summary": "153 live CSS/canvas demos, 8 interactive Foundations & HIG chapters, 24 prompts, and 6 SKILL.md packs.",
+      "summary": "159 live CSS/canvas demos, 8 interactive Foundations & HIG chapters, 28 prompts, and 6 SKILL.md packs.",
       "bestFor": "Cross-agent frontend craft reference usable by Claude Code, Cursor, Codex, Antigravity, and Copilot.",
       "agentUsage": "Reference `AGENTS.md`, `llms.txt`, `catalog.json`, `foundations.json`, `prompts.json`, or load files under `skills/`.",
       "installOrRef": "https://github.com/marcus-yap/agent-ui-library",
@@ -400,6 +420,49 @@
       ]
     },
     {
+      "id": "emilkowalski-skills",
+      "name": "Emil Kowalski Agent Skills",
+      "category": "agent-skills",
+      "platforms": [
+        "web",
+        "mobile"
+      ],
+      "summary": "Design-engineering agent skills featuring `ui-research`, `prototype`, and `break-ui` edge-case stress testing.",
+      "bestFor": "Stress-testing UI ambiguity (duplicate names, long labels, awkward states) before shipping.",
+      "agentUsage": "Run `break-ui` after building components to expose visual and state edge cases automatically.",
+      "installOrRef": "https://github.com/emilkowalski/skills",
+      "url": "https://github.com/emilkowalski/skills",
+      "pricing": "Free",
+      "tags": [
+        "skill",
+        "emil-kowalski",
+        "prototype",
+        "break-ui",
+        "qa"
+      ]
+    },
+    {
+      "id": "janestreet-socratic-tutor",
+      "name": "Socratic Tutor (Jane Street)",
+      "category": "agent-skills",
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "summary": "Open-source agent skill that quizzes you on what the coding agent just built to prevent passive blind approvals.",
+      "bestFor": "Verifying you actually understand complex agent-generated frontend state, auth, or performance logic.",
+      "agentUsage": "Install the skill and ask \"quiz me on what you just built\" after big PRs.",
+      "installOrRef": "https://github.com/janestreet/agent_skills",
+      "url": "https://github.com/janestreet/agent_skills",
+      "pricing": "Free",
+      "tags": [
+        "skill",
+        "learning",
+        "comprehension",
+        "review"
+      ]
+    },
+    {
       "id": "animations-dev",
       "name": "animations.dev (Emil Kowalski)",
       "category": "motion-guides",
@@ -528,6 +591,27 @@
       ]
     },
     {
+      "id": "gsap-scroll-skills",
+      "name": "GSAP & ScrollTrigger",
+      "category": "motion-guides",
+      "platforms": [
+        "web"
+      ],
+      "summary": "Free core GSAP animation engine and ScrollTrigger plugins for pinned sections and letter-by-letter scrubbed headlines.",
+      "bestFor": "Editorial storytelling pages that need precise timeline choreography tied to scroll position.",
+      "agentUsage": "Reserve GSAP for 1-2 signature scroll moments; use CSS transitions for standard controls.",
+      "installOrRef": "npm install gsap",
+      "url": "https://gsap.com/",
+      "pricing": "Free",
+      "tags": [
+        "gsap",
+        "scroll",
+        "timeline",
+        "motion",
+        "landing"
+      ]
+    },
+    {
       "id": "apple-hig",
       "name": "Apple Human Interface Guidelines",
       "category": "platform-higs",
@@ -652,6 +736,47 @@
         "flows",
         "onboarding",
         "ux"
+      ]
+    },
+    {
+      "id": "motionsites-ai",
+      "name": "MotionSites.ai",
+      "category": "inspiration-archives",
+      "platforms": [
+        "web"
+      ],
+      "summary": "Library of 900+ prompts and live examples for scroll-animated and 3D editorial websites.",
+      "bestFor": "Finding strong motion direction references before writing a landing page brief.",
+      "agentUsage": "Pick 1 cohesive visual direction as reference rather than combining multiple loud demos.",
+      "installOrRef": "https://motionsites.ai",
+      "url": "https://motionsites.ai/",
+      "pricing": "Free / Pro",
+      "tags": [
+        "inspiration",
+        "motion",
+        "3d",
+        "prompts",
+        "landing"
+      ]
+    },
+    {
+      "id": "land-book",
+      "name": "Land-book",
+      "category": "inspiration-archives",
+      "platforms": [
+        "web"
+      ],
+      "summary": "Industry-sorted archive of real shipped landing pages, portfolios, and product sites.",
+      "bestFor": "Grabbing realistic category-matched visual screenshots before running a DESIGN.md brief.",
+      "agentUsage": "Filter by your exact industry so layout density and tone fit the domain.",
+      "installOrRef": "https://land-book.com",
+      "url": "https://land-book.com/",
+      "pricing": "Free",
+      "tags": [
+        "inspiration",
+        "landing",
+        "gallery",
+        "reference"
       ]
     }
   ]

@@ -529,6 +529,97 @@ function DarkModeElevationLadderDemo() {
   );
 }
 
+function ConcreteProofCardDemo() {
+  const [concrete, setConcrete] = useState(true);
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      {concrete ? (
+        <div className="w-full p-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] space-y-2">
+          <div className="grid grid-cols-2 gap-x-2 gap-y-1 text-[10.5px] tabular-nums">
+            <div><span className="font-semibold text-[var(--ink)]">74 km</span> <span className="text-[var(--ink-subtle)]">trail</span></div>
+            <div><span className="font-semibold text-[var(--ink)]">5,210 m</span> <span className="text-[var(--ink-subtle)]">gain</span></div>
+            <div><span className="font-semibold text-[var(--ink)]">CHF 2,350</span></div>
+            <div className="text-emerald-700 dark:text-emerald-400 font-medium">8 spots left</div>
+          </div>
+          <div className="flex items-center gap-2.5">
+            <span className="px-2.5 py-1 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-[10.5px] font-medium">
+              See summer dates
+            </span>
+            <span className="text-[10.5px] text-[var(--ink-muted)] underline underline-offset-2">
+              Route map
+            </span>
+          </div>
+        </div>
+      ) : (
+        <div className="w-full p-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex flex-col items-center gap-2 text-[10.5px] text-[var(--ink-muted)]">
+          <div className="flex gap-2">
+            <span>Fast</span><span>·</span><span>Secure</span><span>·</span><span>Easy</span>
+          </div>
+          <span className="px-3 py-1 rounded-lg bg-[var(--accent)] text-white font-medium">
+            Get Started
+          </span>
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={() => setConcrete((c) => !c)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {concrete ? 'Compare vague emoji claims' : 'Show concrete proof card'}
+      </button>
+    </div>
+  );
+}
+
+function EmotionDrivenCaptionsDemo() {
+  type Tone = 'neutral' | 'sarcastic' | 'excited' | 'whisper';
+  const [tone, setTone] = useState<Tone>('excited');
+  const styles: Record<Tone, { wow: string; okay: string }> = {
+    neutral: {
+      wow: 'text-sm font-medium text-[var(--ink)]',
+      okay: 'text-sm font-medium text-[var(--ink)]',
+    },
+    sarcastic: {
+      wow: 'text-base italic tracking-wide font-semibold text-amber-600 dark:text-amber-400',
+      okay: 'text-xs font-normal tracking-[0.14em] text-[var(--ink-muted)]',
+    },
+    excited: {
+      wow: 'text-2xl font-bold tracking-[-0.04em] text-[var(--accent)] inline-block -rotate-2',
+      okay: 'text-base font-semibold text-[var(--ink)]',
+    },
+    whisper: {
+      wow: 'text-xs font-normal tracking-[0.12em] text-[var(--ink-subtle)]',
+      okay: 'text-[11px] italic font-normal text-[var(--ink-subtle)]',
+    },
+  };
+
+  return (
+    <div className="w-56 flex flex-col items-center gap-3">
+      <div className="w-full h-14 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center gap-1.5">
+        <span className={`transition-all duration-200 ease-out ${styles[tone].wow}`}>wow,</span>
+        <span className={`transition-all duration-200 ease-out ${styles[tone].okay}`}>okay</span>
+      </div>
+      <div className="flex flex-wrap justify-center gap-1">
+        {(['neutral', 'sarcastic', 'excited', 'whisper'] as Tone[]).map((t) => (
+          <button
+            key={t}
+            type="button"
+            aria-pressed={tone === t}
+            onClick={() => setTone(t)}
+            className={`px-2 py-0.5 rounded-full text-[10.5px] font-medium capitalize cursor-pointer ${
+              tone === t
+                ? 'bg-[var(--ink)] text-[var(--bg)]'
+                : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
+            }`}
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export const TYPOGRAPHY_FORMS_DEMOS = {
   'tabular-numbers': TabularNumbersDemo,
   'balanced-headlines': BalancedHeadlinesDemo,
@@ -545,4 +636,6 @@ export const TYPOGRAPHY_FORMS_DEMOS = {
   'cmd-enter-textarea-submit': CmdEnterTextareaSubmitDemo,
   'mobile-16px-no-zoom-input': Mobile16pxNoZoomInputDemo,
   'dark-mode-elevation-ladder': DarkModeElevationLadderDemo,
+  'concrete-proof-card': ConcreteProofCardDemo,
+  'emotion-driven-captions': EmotionDrivenCaptionsDemo,
 };

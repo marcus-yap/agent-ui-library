@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, ExternalLink, Plus, X } from 'lucide-react';
+import { Check, Copy, Plus, X } from 'lucide-react';
 import type { CatalogItem } from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
 import { DEMO_REGISTRY } from '../demos/registry';
@@ -297,19 +297,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
 
           <section className="pt-2 border-t border-[var(--ring)] flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-subtle)]">
             <span className="font-mono">id: {item.id}</span>
-            {item.source ? (
-              <a
-                href={item.source.url}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline"
-              >
-                {item.source.creator} · {item.source.label}
-                <ExternalLink className="w-3 h-3" />
-              </a>
-            ) : (
-              <span>Curated frontend craft addition</span>
-            )}
+            <span className="font-mono">{cat.skillPath}</span>
           </section>
         </div>
       </aside>

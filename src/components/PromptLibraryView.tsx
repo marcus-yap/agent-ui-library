@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, Copy, ExternalLink, Plus, Search } from 'lucide-react';
+import { Check, ChevronDown, Copy, Plus, Search } from 'lucide-react';
 import { PROMPT_CATEGORIES } from '../data/categories';
 import type { PromptCategoryId, PromptEntry } from '../types/catalog';
 
@@ -250,17 +250,6 @@ export function PromptLibraryView({
                     />
                     {isExpanded ? 'Hide guide & case study' : 'Why it works, case study & pitfalls'}
                   </button>
-                  {entry.source && (
-                    <a
-                      href={entry.source.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs text-[var(--ink-subtle)] hover:text-[var(--accent)]"
-                    >
-                      {entry.source.creator} · {entry.source.label}
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  )}
                 </div>
 
                 <div

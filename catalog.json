@@ -4,7 +4,7 @@
   "description": "Cross-platform interactive UI craft, Foundations & HIGs, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.",
   "homepage": "https://marcus-yap.github.io/agent-ui-library/",
   "repository": "https://github.com/marcus-yap/agent-ui-library",
-  "totalPatterns": 153,
+  "totalPatterns": 159,
   "categories": [
     {
       "id": "micro-interactions",
@@ -100,10 +100,7 @@
         "mobile"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
+        "forms-checkout"
       ],
       "whyItWorks": "Disney’s first animation principle gives abstract digital pills perceived mass and elasticity. Stretching along the axis of motion while compressing orthogonally preserves visual area so the switch feels physical instead of stiff.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
@@ -152,10 +149,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
+        "forms-checkout"
       ],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
@@ -205,10 +199,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
+        "forms-checkout"
       ],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
@@ -257,12 +248,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
-      ],
+      "useCases": [],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
       "accessibilityNotes": "Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.",
@@ -310,12 +296,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
-      ],
+      "useCases": [],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
       "accessibilityNotes": "Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.",
@@ -363,12 +344,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
-      ],
+      "useCases": [],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
       "accessibilityNotes": "Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.",
@@ -416,12 +392,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
-      ],
+      "useCases": [],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
       "accessibilityNotes": "Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.",
@@ -470,10 +441,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
+        "landing-page"
       ],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
@@ -523,10 +491,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
+        "landing-page"
       ],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
@@ -575,12 +540,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
-      ],
+      "useCases": [],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
       "accessibilityNotes": "Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.",
@@ -628,12 +588,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
-      ],
+      "useCases": [],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
       "accessibilityNotes": "Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.",
@@ -681,12 +636,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
-      ],
+      "useCases": [],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
       "accessibilityNotes": "Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.",
@@ -734,12 +684,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
-      ],
+      "useCases": [],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
       "accessibilityNotes": "Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.",
@@ -783,10 +728,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
+        "forms-checkout"
       ],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
@@ -831,10 +773,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
+        "saas-dashboard"
       ],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
@@ -879,10 +818,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
+        "ai-app"
       ],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
@@ -927,10 +863,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "mobile-app",
-        "desktop-tool"
+        "forms-checkout"
       ],
       "whyItWorks": "Small tactile responses confirm user input in under 200ms without adding cognitive load. Mapping control physics to real-world inertia helps users trust that an action registered before any network response arrives.",
       "implementationGuide": "Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.",
@@ -1072,11 +1005,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1123,11 +1052,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1174,11 +1099,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1225,11 +1146,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1276,11 +1193,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1327,11 +1240,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1378,11 +1287,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1429,11 +1334,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1480,11 +1381,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1531,11 +1428,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1582,11 +1475,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1682,11 +1571,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1735,9 +1620,6 @@
         "mobile"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app",
         "mobile-app"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
@@ -1786,11 +1668,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -1839,9 +1717,6 @@
         "mobile"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app",
         "mobile-app"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
@@ -1891,9 +1766,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
@@ -1942,9 +1815,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
@@ -1993,9 +1864,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
@@ -2044,9 +1913,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
@@ -2095,9 +1962,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
@@ -2146,9 +2011,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
@@ -2196,11 +2059,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -2242,11 +2101,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -2288,11 +2143,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -2334,11 +2185,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -2380,11 +2227,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
       "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
@@ -2427,9 +2270,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
@@ -2474,9 +2315,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
@@ -2520,9 +2359,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
@@ -2567,8 +2404,6 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
         "ai-app"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
@@ -2613,9 +2448,7 @@
         "desktop"
       ],
       "useCases": [
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.",
       "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
@@ -2627,6 +2460,50 @@
         "Emil Kowalski / animations.dev"
       ],
       "verbosePrompt": "Implement \"Infinite ticker with edge fade\" (marquee-edge-fade) for web/desktop:\n- Behavior: Smooth horizontal loop with soft transparent edge masks that pauses cleanly on hover.\n- Use case: Partner logo strips, short testimonial quotes, or supported integration bars.\n- Timing/Spec: 12s linear infinite · pause on hover\n- Exact instruction: Build a seamless CSS marquee: duplicate the track items once, animate translateX(0 -> -50%) linearly, apply horizontal mask-image edge fades, and pause on hover and reduced-motion.\n- Must do: Always pause on hover/focus and stop under prefers-reduced-motion. Fade both left and right edges with CSS mask-image.\n- Avoid: Do not put critical instructions or long sentences inside a moving ticker. Do not run high-speed marquees under 8s.\n- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`."
+    },
+    {
+      "id": "depth-layered-hero-type",
+      "title": "3-layer depth hero typography",
+      "category": "spatial-motion",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Sandwiches oversized display lettering (-4% tracking) between a scenic background and a foreground ridge cutout for editorial depth.",
+      "whenToUse": "Flagship landing heroes, travel/outdoor showcases, and editorial launches with crisp photography.",
+      "prompt": "Build a 3-layer depth hero: Layer 1 scenic backdrop, Layer 2 oversized display wordmark with -0.04em tracking across the upper sky, and Layer 3 sky-removed foreground silhouette overlapping the lower half of the letters.",
+      "timingSpec": "Subtle pointer parallax · compositor transform only",
+      "interactionHint": "Hover & toggle depth",
+      "dos": [
+        "Eyedropper 1 accent color from the hero photo for the single primary CTA.",
+        "Keep headline contrast high against the quiet sky zone behind it."
+      ],
+      "donts": [
+        "Do not hide key body copy behind foreground cutouts.",
+        "Do not stack noisy blurred pills over the wordmark."
+      ],
+      "codeSnippet": ".hero { position: relative; overflow: hidden; }\n.hero-wordmark { position: relative; z-index: 10; letter-spacing: -0.04em; }\n.hero-foreground { position: absolute; inset: 0; z-index: 20; pointer-events: none; }",
+      "tags": [
+        "hero",
+        "parallax",
+        "typography",
+        "depth",
+        "landing"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "landing-page"
+      ],
+      "whyItWorks": "Sandwiching tight display lettering (-4% tracking) between background sky and foreground ridge silhouette produces editorial magazine depth using pure CSS stacking instead of heavy WebGL.",
+      "implementationGuide": "Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.",
+      "accessibilityNotes": "Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.",
+      "realWorldExamples": [
+        "Editorial travel launches",
+        "Apple Watch Ultra hero",
+        "Swiss alpine guides"
+      ],
+      "verbosePrompt": "Implement \"3-layer depth hero typography\" (depth-layered-hero-type) for web/desktop:\n- Behavior: Sandwiches oversized display lettering (-4% tracking) between a scenic background and a foreground ridge cutout for editorial depth.\n- Use case: Flagship landing heroes, travel/outdoor showcases, and editorial launches with crisp photography.\n- Timing/Spec: Subtle pointer parallax · compositor transform only\n- Exact instruction: Build a 3-layer depth hero: Layer 1 scenic backdrop, Layer 2 oversized display wordmark with -0.04em tracking across the upper sky, and Layer 3 sky-removed foreground silhouette overlapping the lower half of the letters.\n- Must do: Eyedropper 1 accent color from the hero photo for the single primary CTA. Keep headline contrast high against the quiet sky zone behind it.\n- Avoid: Do not hide key body copy behind foreground cutouts. Do not stack noisy blurred pills over the wordmark.\n- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`."
     },
     {
       "id": "edge-glow",
@@ -2665,10 +2542,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "ai-app"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -2718,10 +2592,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "ai-app"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -2771,10 +2642,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "ai-app"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -2824,10 +2692,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "ai-app"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -2877,10 +2742,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "ai-app"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -2930,10 +2792,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "saas-dashboard"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -2983,10 +2842,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "saas-dashboard"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -3035,12 +2891,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
-      ],
+      "useCases": [],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
       "accessibilityNotes": "Announce state changes concisely using `role=\"status\"` or `aria-live=\"polite\"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.",
@@ -3090,9 +2941,7 @@
       ],
       "useCases": [
         "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "ai-app"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -3142,10 +2991,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "saas-dashboard"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -3195,10 +3041,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "saas-dashboard"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -3248,10 +3091,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "saas-dashboard"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -3296,10 +3136,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "saas-dashboard"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -3345,9 +3182,7 @@
       ],
       "useCases": [
         "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "ai-app"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -3393,9 +3228,7 @@
       ],
       "useCases": [
         "saas-dashboard",
-        "ai-app",
-        "mobile-app",
-        "forms-checkout"
+        "ai-app"
       ],
       "whyItWorks": "Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.",
       "implementationGuide": "Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.",
@@ -3491,7 +3324,6 @@
       ],
       "useCases": [
         "saas-dashboard",
-        "desktop-tool",
         "ai-app"
       ],
       "whyItWorks": "Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.",
@@ -3541,9 +3373,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "desktop-tool",
-        "ai-app"
+        "desktop-tool"
       ],
       "whyItWorks": "Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.",
       "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
@@ -3592,9 +3422,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "desktop-tool",
-        "ai-app"
+        "desktop-tool"
       ],
       "whyItWorks": "Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.",
       "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
@@ -3642,11 +3470,7 @@
         "web",
         "desktop"
       ],
-      "useCases": [
-        "saas-dashboard",
-        "desktop-tool",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.",
       "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
       "accessibilityNotes": "Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.",
@@ -3746,10 +3570,8 @@
         "mobile"
       ],
       "useCases": [
-        "saas-dashboard",
-        "desktop-tool",
-        "ai-app",
-        "mobile-app"
+        "mobile-app",
+        "design-audit"
       ],
       "whyItWorks": "Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.",
       "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
@@ -3799,9 +3621,6 @@
         "mobile"
       ],
       "useCases": [
-        "saas-dashboard",
-        "desktop-tool",
-        "ai-app",
         "mobile-app"
       ],
       "whyItWorks": "Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.",
@@ -3846,9 +3665,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "desktop-tool",
-        "ai-app"
+        "desktop-tool"
       ],
       "whyItWorks": "Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.",
       "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
@@ -3892,9 +3709,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "desktop-tool",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.",
       "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
@@ -3938,9 +3753,8 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
         "desktop-tool",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.",
       "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
@@ -3984,9 +3798,7 @@
         "desktop"
       ],
       "useCases": [
-        "saas-dashboard",
-        "desktop-tool",
-        "ai-app"
+        "saas-dashboard"
       ],
       "whyItWorks": "Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.",
       "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
@@ -4140,6 +3952,53 @@
       "verbosePrompt": "Implement \"URL-synced filter state\" (url-synced-filter-state) for web/desktop:\n- Behavior: Mirrors active tabs, search queries, and sort options into URL query params so reload and sharing keep the exact view.\n- Use case: Directories, dashboards, documentation search, tables, and multi-tab settings.\n- Timing/Spec: 0ms replaceState · zero scroll jump\n- Exact instruction: Store shareable filter, tab, and sort state inside URL search params (URLSearchParams / history.replaceState) so copying the URL or refreshing restores the identical view.\n- Must do: Use replaceState for keystrokes so browser Back does not step through every letter. Omit default values to keep shared URLs short and clean.\n- Avoid: Do not keep critical list filters exclusively inside ephemeral React useState. Do not push a new history entry on every search character.\n- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast."
     },
     {
+      "id": "alignment-line-reduction",
+      "title": "Alignment-line reduction",
+      "category": "navigation-ergonomics",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Snaps icons, titles, subtitles, and badges onto 3 shared vertical rails instead of 6 scattered offsets so sidebars read calmly.",
+      "whenToUse": "Sidebars, settings pages, dropdown panels, and dense toolbars that feel noisy despite being aligned.",
+      "prompt": "Count the distinct vertical alignment rails in this sidebar or settings screen and snap icons, headings, body copy, and trailing badges onto at most 3 shared rails without deleting any content.",
+      "timingSpec": "Static grid · 6 rails → 3 shared rails",
+      "interactionHint": "Toggle 6 rails vs 3 rails",
+      "dos": [
+        "Share identical left padding tokens across section headers and list rows.",
+        "Align trailing badges and counters flush to one consistent right rail."
+      ],
+      "donts": [
+        "Do not indent subtitles slightly differently from their section titles.",
+        "Do not add extra divider lines to compensate for messy horizontal alignment."
+      ],
+      "codeSnippet": "/* Snap icons, labels, and badges to 3 shared rails */\n.nav-row {\n  display: grid;\n  grid-template-columns: 20px 1fr auto;\n  gap: 10px;\n  align-items: center;\n}",
+      "tags": [
+        "sidebar",
+        "alignment",
+        "grid",
+        "hierarchy",
+        "layout"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "mobile"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "desktop-tool",
+        "design-audit"
+      ],
+      "whyItWorks": "Scattered horizontal indents create subtle visual static even when every element looks individually neat. Snapping existing icons, text, and counters onto 3 shared rails restores calm scanning without deleting content.",
+      "implementationGuide": "Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).",
+      "accessibilityNotes": "Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.",
+      "realWorldExamples": [
+        "Linear Sidebar",
+        "Raycast Settings",
+        "macOS System Settings"
+      ],
+      "verbosePrompt": "Implement \"Alignment-line reduction\" (alignment-line-reduction) for web/desktop/mobile:\n- Behavior: Snaps icons, titles, subtitles, and badges onto 3 shared vertical rails instead of 6 scattered offsets so sidebars read calmly.\n- Use case: Sidebars, settings pages, dropdown panels, and dense toolbars that feel noisy despite being aligned.\n- Timing/Spec: Static grid · 6 rails → 3 shared rails\n- Exact instruction: Count the distinct vertical alignment rails in this sidebar or settings screen and snap icons, headings, body copy, and trailing badges onto at most 3 shared rails without deleting any content.\n- Must do: Share identical left padding tokens across section headers and list rows. Align trailing badges and counters flush to one consistent right rail.\n- Avoid: Do not indent subtitles slightly differently from their section titles. Do not add extra divider lines to compensate for messy horizontal alignment.\n- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast."
+    },
+    {
       "id": "tabular-numbers",
       "title": "Tabular numbers",
       "category": "typography-forms",
@@ -4176,10 +4035,8 @@
         "desktop"
       ],
       "useCases": [
-        "forms-checkout",
         "saas-dashboard",
-        "landing-page",
-        "ai-app"
+        "forms-checkout"
       ],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
@@ -4229,10 +4086,7 @@
         "desktop"
       ],
       "useCases": [
-        "forms-checkout",
-        "saas-dashboard",
-        "landing-page",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
@@ -4281,12 +4135,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "forms-checkout",
-        "saas-dashboard",
-        "landing-page",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
       "accessibilityNotes": "Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.",
@@ -4335,11 +4184,7 @@
         "desktop"
       ],
       "useCases": [
-        "forms-checkout",
-        "saas-dashboard",
-        "landing-page",
-        "ai-app",
-        "mobile-app"
+        "forms-checkout"
       ],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
@@ -4389,10 +4234,7 @@
         "desktop"
       ],
       "useCases": [
-        "forms-checkout",
-        "saas-dashboard",
-        "landing-page",
-        "ai-app"
+        "forms-checkout"
       ],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
@@ -4437,10 +4279,7 @@
         "desktop"
       ],
       "useCases": [
-        "forms-checkout",
-        "saas-dashboard",
-        "landing-page",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
@@ -4484,12 +4323,7 @@
         "mobile",
         "desktop"
       ],
-      "useCases": [
-        "forms-checkout",
-        "saas-dashboard",
-        "landing-page",
-        "ai-app"
-      ],
+      "useCases": [],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
       "accessibilityNotes": "Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.",
@@ -4533,10 +4367,7 @@
         "desktop"
       ],
       "useCases": [
-        "forms-checkout",
-        "saas-dashboard",
-        "landing-page",
-        "ai-app"
+        "landing-page"
       ],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
@@ -4581,10 +4412,7 @@
         "desktop"
       ],
       "useCases": [
-        "forms-checkout",
-        "saas-dashboard",
-        "landing-page",
-        "ai-app"
+        "forms-checkout"
       ],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
@@ -4629,10 +4457,8 @@
         "desktop"
       ],
       "useCases": [
-        "forms-checkout",
-        "saas-dashboard",
-        "landing-page",
-        "ai-app"
+        "ai-app",
+        "forms-checkout"
       ],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
@@ -4730,10 +4556,8 @@
         "desktop"
       ],
       "useCases": [
-        "forms-checkout",
         "saas-dashboard",
-        "landing-page",
-        "ai-app"
+        "forms-checkout"
       ],
       "whyItWorks": "Refined typography and forgiving form behavior communicate reliability subconsciously. Preventing digit jitter, awkward orphan wraps, double charges, and premature errors removes friction right where users commit.",
       "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
@@ -4889,6 +4713,95 @@
       "verbosePrompt": "Implement \"Dark mode luminance ladder\" (dark-mode-elevation-ladder) for web/mobile/desktop:\n- Behavior: Signals depth in dark UI by stepping higher surfaces lighter (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings.\n- Use case: Dark themes, dashboards, modals, command palettes, and developer tools.\n- Timing/Spec: 4 stepped luminance tiers\n- Exact instruction: Build dark-mode elevation by stepping surface lightness upward (Level 0 #121212, Level 1 #1E1E1E, Level 2 #2D2D2D, Level 3 #383838) with rgba(255,255,255,0.08-0.12) borders and #E4E4E7 body text.\n- Must do: Lighten surfaces on hover in dark mode instead of darkening. Keep body text around 87% brightness (#E4E4E7) to prevent halation.\n- Avoid: Do not rely on black drop-shadows against pure #000000 canvases. Do not ship glaring #FFFFFF paragraphs across dark gray walls.\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters."
     },
     {
+      "id": "concrete-proof-card",
+      "title": "Concrete proof card (vs. emoji claims)",
+      "category": "typography-forms",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Replaces vague emoji bullet claims with one tight proof card of real tabular numbers, one specific CTA, and a quiet underlined link.",
+      "whenToUse": "Hero trust modules, booking cards, pricing headers, and landing page summary blocks.",
+      "prompt": "Replace generic emoji bullet claims (\"Fast\", \"Secure\", \"Easy\") with one compact proof card showing real tabular numbers, one concrete primary CTA label (44-48px tall), and at most one quiet underlined secondary link.",
+      "timingSpec": "Static layout · tabular-nums metrics",
+      "interactionHint": "Toggle Proof vs Emoji claims",
+      "dos": [
+        "Use concrete verifiable figures (distance, price, capacity, dates).",
+        "Name the exact action on the CTA (\"See summer dates\", not \"Get Started\")."
+      ],
+      "donts": [
+        "Do not list three emoji badges saying \"10x faster · 99.9% · 24/7\".",
+        "Do not place two equally loud primary buttons inside the same proof card."
+      ],
+      "codeSnippet": "<div className=\"grid grid-cols-2 gap-3 tabular-nums\">\n  <div><strong>74 km</strong><span>Route</span></div>\n  <div><strong>8 left</strong><span>Summer</span></div>\n</div>",
+      "tags": [
+        "landing",
+        "copy",
+        "proof",
+        "cta",
+        "forms"
+      ],
+      "platforms": [
+        "web",
+        "mobile"
+      ],
+      "useCases": [
+        "landing-page",
+        "forms-checkout"
+      ],
+      "whyItWorks": "Visitors tune out generic emoji claims (\"Fast · Secure · Easy\") instantly. One compact card of real tabular numbers paired with a specific CTA label builds immediate credibility.",
+      "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
+      "accessibilityNotes": "Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.",
+      "realWorldExamples": [
+        "Stripe Pricing",
+        "Alpine expedition booking cards",
+        "Flighty stats"
+      ],
+      "verbosePrompt": "Implement \"Concrete proof card (vs. emoji claims)\" (concrete-proof-card) for web/mobile:\n- Behavior: Replaces vague emoji bullet claims with one tight proof card of real tabular numbers, one specific CTA, and a quiet underlined link.\n- Use case: Hero trust modules, booking cards, pricing headers, and landing page summary blocks.\n- Timing/Spec: Static layout · tabular-nums metrics\n- Exact instruction: Replace generic emoji bullet claims (\"Fast\", \"Secure\", \"Easy\") with one compact proof card showing real tabular numbers, one concrete primary CTA label (44-48px tall), and at most one quiet underlined secondary link.\n- Must do: Use concrete verifiable figures (distance, price, capacity, dates). Name the exact action on the CTA (\"See summer dates\", not \"Get Started\").\n- Avoid: Do not list three emoji badges saying \"10x faster · 99.9% · 24/7\". Do not place two equally loud primary buttons inside the same proof card.\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters."
+    },
+    {
+      "id": "emotion-driven-captions",
+      "title": "Emotion-driven kinetic captions",
+      "category": "typography-forms",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Shifts typography weight, scale, color, and cadence to mirror vocal stress instead of rendering flat monochrome subtitles.",
+      "whenToUse": "Voice AI assistants, video editors, podcast clips, and expressive onboarding demos.",
+      "prompt": "Style spoken captions dynamically from vocal delivery (pitch, emphasis, pacing): enlarge and weight stressed words, mute quiet words, and adapt tracking and tint per emotional tone rather than flat subtitles.",
+      "timingSpec": "180ms ease-out typographic shifts",
+      "interactionHint": "Click tone pills",
+      "dos": [
+        "Preserve high WCAG contrast even on whispered or muted caption words.",
+        "Respect prefers-reduced-motion by disabling kinetic scaling/bounce."
+      ],
+      "donts": [
+        "Do not shake or flash entire paragraphs continuously during playback.",
+        "Do not rely solely on color tint to convey tone without scale/weight contrast."
+      ],
+      "codeSnippet": "/* Vary scale, weight, tracking, and tint by vocal emphasis */\n.caption-stressed { font-weight: 700; transform: scale(1.12); letter-spacing: -0.02em; }",
+      "tags": [
+        "ai",
+        "typography",
+        "captions",
+        "voice",
+        "motion"
+      ],
+      "platforms": [
+        "web",
+        "mobile"
+      ],
+      "useCases": [
+        "ai-app"
+      ],
+      "whyItWorks": "Flat monochrome subtitles discard vocal inflection and pacing. Scaling and weighting stressed words to mirror tone lets viewers read sarcasm, urgency, or whisper even with sound muted.",
+      "implementationGuide": "Web: Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), and `inputMode`/`autoComplete` HTML hints. Backend/Forms: Pair checkout submits with a stable `Idempotency-Key` UUID per attempt.",
+      "accessibilityNotes": "Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.",
+      "realWorldExamples": [
+        "Voice AI companions",
+        "Modern short-form caption tools",
+        "Apple Live Captions"
+      ],
+      "verbosePrompt": "Implement \"Emotion-driven kinetic captions\" (emotion-driven-captions) for web/mobile:\n- Behavior: Shifts typography weight, scale, color, and cadence to mirror vocal stress instead of rendering flat monochrome subtitles.\n- Use case: Voice AI assistants, video editors, podcast clips, and expressive onboarding demos.\n- Timing/Spec: 180ms ease-out typographic shifts\n- Exact instruction: Style spoken captions dynamically from vocal delivery (pitch, emphasis, pacing): enlarge and weight stressed words, mute quiet words, and adapt tracking and tint per emotional tone rather than flat subtitles.\n- Must do: Preserve high WCAG contrast even on whispered or muted caption words. Respect prefers-reduced-motion by disabling kinetic scaling/bounce.\n- Avoid: Do not shake or flash entire paragraphs continuously during playback. Do not rely solely on color tint to convey tone without scale/weight contrast.\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters."
+    },
+    {
       "id": "ios-rubber-band-overscroll",
       "title": "iOS rubber-band overscroll",
       "category": "mobile-patterns",
@@ -4924,8 +4837,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Invented by Bas Ording for the original iPhone, logarithmic overscroll resistance (`~0.5×` travel) communicates list boundaries instantaneously without harsh dead stops or confusing error states.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -4973,8 +4885,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "First popularized by Loren Brichter in Tweetie, pull-to-refresh turns an instinctive overscroll tug into an intuitive command — hiding refresh chrome when unneeded while keeping it reachable with one thumb.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5018,8 +4929,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Rather than interrupting users with modal banners, one persistent capsule expands smoothly to surface live timers, uploads, or deliveries while preserving context on the active screen.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5062,8 +4972,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5107,8 +5016,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5152,8 +5060,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5197,8 +5104,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5241,8 +5147,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5286,8 +5191,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5331,8 +5235,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5375,8 +5278,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5419,8 +5321,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5509,8 +5410,7 @@
         "mobile"
       ],
       "useCases": [
-        "mobile-app",
-        "forms-checkout"
+        "mobile-app"
       ],
       "whyItWorks": "Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.",
       "implementationGuide": "Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.",
@@ -5649,8 +5549,8 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "saas-dashboard",
+        "desktop-tool"
       ],
       "whyItWorks": "Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -5697,8 +5597,7 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "desktop-tool"
       ],
       "whyItWorks": "Scrubbing bridges continuous exploration and exact numeric typing in one control. Designers adjust values visually at 60fps by dragging the label, hold `Shift` for `10×` jumps, and click inside to enter exact integers.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -5743,8 +5642,7 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "desktop-tool"
       ],
       "whyItWorks": "Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -5791,8 +5689,7 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "desktop-tool"
       ],
       "whyItWorks": "Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -5839,8 +5736,7 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "desktop-tool"
       ],
       "whyItWorks": "Separating primary selection (`Enter`) from contextual secondary actions (`⌘K`) keeps every search result row ultra-scannable while exposing dozens of power actions without clutter.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -5885,8 +5781,7 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "desktop-tool"
       ],
       "whyItWorks": "Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -5933,8 +5828,7 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "desktop-tool"
       ],
       "whyItWorks": "Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -5981,8 +5875,8 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "saas-dashboard",
+        "desktop-tool"
       ],
       "whyItWorks": "Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -6029,8 +5923,7 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "desktop-tool"
       ],
       "whyItWorks": "Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -6077,8 +5970,7 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "desktop-tool"
       ],
       "whyItWorks": "Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -6125,8 +6017,7 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "desktop-tool"
       ],
       "whyItWorks": "Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -6173,8 +6064,8 @@
         "web"
       ],
       "useCases": [
-        "desktop-tool",
-        "saas-dashboard"
+        "saas-dashboard",
+        "desktop-tool"
       ],
       "whyItWorks": "Desktop power users spend hours inside dense workspaces with a mouse and keyboard. Direct-manipulation chrome (split panes, scrubbers, lasso selection, `j`/`k` lists, undo stacks) compounds speed every single minute.",
       "implementationGuide": "Web/Electron/Tauri: Guard global shortcuts when focus is inside `<input>`/`<textarea>`, clamp floating menus inside viewport bounds, persist split-pane ratios in storage, and keep pointer-drag hit rails wider than 1px visual lines.",
@@ -6317,10 +6208,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6368,10 +6256,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6419,10 +6304,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6470,10 +6352,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6521,10 +6400,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6572,10 +6448,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6623,10 +6496,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6674,10 +6544,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6725,10 +6592,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6776,10 +6640,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6827,10 +6688,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6878,10 +6736,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6929,10 +6784,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -6980,10 +6832,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7031,10 +6880,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7082,10 +6928,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7133,10 +6976,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7184,10 +7024,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7235,10 +7072,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7286,10 +7120,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7332,10 +7163,8 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
         "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7378,10 +7207,8 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
         "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7424,10 +7251,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7470,10 +7294,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7521,10 +7342,7 @@
         "desktop"
       ],
       "useCases": [
-        "design-audit",
-        "landing-page",
-        "saas-dashboard",
-        "ai-app"
+        "design-audit"
       ],
       "whyItWorks": "LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.",
       "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
@@ -7631,6 +7449,93 @@
         "Stripe Pricing"
       ],
       "verbosePrompt": "Implement \"Fake testimonials & glowing pricing tier\" (slop-fake-testimonials-and-pricing-glow) for web:\n- Behavior: Placeholder quotes (\"Sarah, Head of Growth\") beside a scaled-up neon \"MOST POPULAR\" pricing card erode trust.\n- Use case: Use equal-height honest comparison cards and real attributed quotes (or omit until real).\n- Timing/Spec: Anti-pattern · toggle Slop / Crafted\n- Exact instruction: Do not invent fake testimonials (\"Sarah, Head of Growth\") or scale up a glowing \"MOST POPULAR\" pricing card. Use equal-height pricing tiers with calm hairline rings and one crisp highlight label.\n- Must do: Highlight the recommended plan quietly with one subtle border ring or badge.\n- Avoid: Do not fabricate quotes or inflate card height with glowing shadows.\n- Accessibility: Many AI-slop tells (low-contrast glassmorphism, noisy dithering, harsh ALL-CAPS tracking, muddy pastel alpha tints) directly harm legibility and WCAG AA contrast compliance."
+    },
+    {
+      "id": "slop-claude-terracotta-template",
+      "title": "Claude slop (cream + terracotta + fake chart)",
+      "category": "anti-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Replacing purple AI slop often lands in recognizable cream-and-terracotta templates with one italic serif word and fake +12.4% charts.",
+      "whenToUse": "Sample a fresh 3-color palette directly from real subject photography and keep one disciplined font family.",
+      "prompt": "Avoid the cream/terracotta \"Claude slop\" default (#FAF6F0 + #C96442 button + headline with 1 italic serif word + fake 1,284 +12.4% chart). Sample a 3-color palette from real photography and tighten display tracking (-4% at >=100px).",
+      "timingSpec": "Anti-pattern · toggle Slop / Crafted",
+      "interactionHint": "Toggle Slop vs Crafted",
+      "dos": [
+        "Use real photography or concrete domain metrics instead of mock KPI dashboards."
+      ],
+      "donts": [
+        "Do not put one italic serif word inside every sans-serif hero headline."
+      ],
+      "codeSnippet": "/* Crafted: palette sampled from real photography */",
+      "tags": [
+        "anti-pattern",
+        "slop",
+        "palette",
+        "typography",
+        "dashboard"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "design-audit",
+        "landing-page"
+      ],
+      "whyItWorks": "Moving away from purple SaaS templates often lands in a second recognizable AI cliché: cream canvas, terracotta CTA, one italic serif word, and fake KPI charts. Sampling real photography breaks the pattern immediately.",
+      "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
+      "accessibilityNotes": "Many AI-slop tells (low-contrast glassmorphism, noisy dithering, harsh ALL-CAPS tracking, muddy pastel alpha tints) directly harm legibility and WCAG AA contrast compliance.",
+      "realWorldExamples": [
+        "Photo-derived editorial palettes",
+        "Stripe Press",
+        "Independent studio sites"
+      ],
+      "verbosePrompt": "Implement \"Claude slop (cream + terracotta + fake chart)\" (slop-claude-terracotta-template) for web/desktop:\n- Behavior: Replacing purple AI slop often lands in recognizable cream-and-terracotta templates with one italic serif word and fake +12.4% charts.\n- Use case: Sample a fresh 3-color palette directly from real subject photography and keep one disciplined font family.\n- Timing/Spec: Anti-pattern · toggle Slop / Crafted\n- Exact instruction: Avoid the cream/terracotta \"Claude slop\" default (#FAF6F0 + #C96442 button + headline with 1 italic serif word + fake 1,284 +12.4% chart). Sample a 3-color palette from real photography and tighten display tracking (-4% at >=100px).\n- Must do: Use real photography or concrete domain metrics instead of mock KPI dashboards.\n- Avoid: Do not put one italic serif word inside every sans-serif hero headline.\n- Accessibility: Many AI-slop tells (low-contrast glassmorphism, noisy dithering, harsh ALL-CAPS tracking, muddy pastel alpha tints) directly harm legibility and WCAG AA contrast compliance."
+    },
+    {
+      "id": "slop-autonomous-bouncing-ui",
+      "title": "Autonomous pulsing & bouncing UI",
+      "category": "anti-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Badges pulsing, CTAs bobbing, and ambient blobs drifting on their own distract readers; reserve motion strictly for user interaction.",
+      "whenToUse": "Keep resting interfaces calm and trigger crisp 120-180ms cubic-bezier(0.22, 1, 0.36, 1) motion only on interaction.",
+      "prompt": "Remove autonomous pulsing badges, bouncing CTA buttons, and drifting blobs. Trigger UI motion strictly on user interaction (120-180ms hover/press, 300-500ms entrances) using cubic-bezier(0.22, 1, 0.36, 1).",
+      "timingSpec": "Anti-pattern · toggle Slop / Crafted",
+      "interactionHint": "Toggle Slop vs Crafted",
+      "dos": [
+        "Reserve expressive animation for 1-2 intentional user-driven moments."
+      ],
+      "donts": [
+        "Do not attach animate-bounce or animate-pulse to static landing buttons."
+      ],
+      "codeSnippet": "/* Motion responds to user intent, never idle distraction */",
+      "tags": [
+        "anti-pattern",
+        "slop",
+        "motion",
+        "distraction",
+        "pulse"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "design-audit",
+        "landing-page"
+      ],
+      "whyItWorks": "Elements that bounce, pulse, or ping without user action compete against reading flow. Triggering fast cubic-bezier(0.22, 1, 0.36, 1) motion strictly on interaction makes products feel calm and intentional.",
+      "implementationGuide": "Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.",
+      "accessibilityNotes": "Many AI-slop tells (low-contrast glassmorphism, noisy dithering, harsh ALL-CAPS tracking, muddy pastel alpha tints) directly harm legibility and WCAG AA contrast compliance.",
+      "realWorldExamples": [
+        "Linear",
+        "Vercel",
+        "Braun digital interfaces"
+      ],
+      "verbosePrompt": "Implement \"Autonomous pulsing & bouncing UI\" (slop-autonomous-bouncing-ui) for web/mobile/desktop:\n- Behavior: Badges pulsing, CTAs bobbing, and ambient blobs drifting on their own distract readers; reserve motion strictly for user interaction.\n- Use case: Keep resting interfaces calm and trigger crisp 120-180ms cubic-bezier(0.22, 1, 0.36, 1) motion only on interaction.\n- Timing/Spec: Anti-pattern · toggle Slop / Crafted\n- Exact instruction: Remove autonomous pulsing badges, bouncing CTA buttons, and drifting blobs. Trigger UI motion strictly on user interaction (120-180ms hover/press, 300-500ms entrances) using cubic-bezier(0.22, 1, 0.36, 1).\n- Must do: Reserve expressive animation for 1-2 intentional user-driven moments.\n- Avoid: Do not attach animate-bounce or animate-pulse to static landing buttons.\n- Accessibility: Many AI-slop tells (low-contrast glassmorphism, noisy dithering, harsh ALL-CAPS tracking, muddy pastel alpha tints) directly harm legibility and WCAG AA contrast compliance."
     }
   ]
 }

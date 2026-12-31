@@ -125,7 +125,6 @@ if (errors.length > 0) {
 }
 
 const canvasCount = items.filter((i) => i.renderMode === 'canvas').length;
-const tiktokCount = items.filter((i) => i.origin === 'tiktok').length;
 console.log(
-  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${tiktokCount} from TikTok, ${canvasCount} canvas), ${foundations.length} foundations, ${prompts.length} prompts, ${ecosystem.length} ecosystem resources.`,
+  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas), ${foundations.length} foundations, ${prompts.length} prompts, ${ecosystem.length} ecosystem resources.`,
 );

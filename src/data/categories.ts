@@ -82,7 +82,7 @@ export const USE_CASES: { id: UseCaseId; label: string; description: string }[] 
   { id: 'desktop-tool', label: 'Desktop Tool', description: 'Keyboard-first workflows, split panes, scrubbers, and context menus.' },
   { id: 'ai-app', label: 'AI / Agent App', description: 'Edge glow, reasoning scroll, dot loaders, optimistic state, and STE copy.' },
   { id: 'forms-checkout', label: 'Forms & Checkout', description: 'OTP autofill, idempotency keys, blur validation, and hold-to-confirm.' },
-  { id: 'design-audit', label: 'Design Audit', description: '27 AI-slop comparisons plus reduced-motion and accessibility checks.' },
+  { id: 'design-audit', label: 'Design Audit', description: '29 AI-slop comparisons plus reduced-motion and accessibility checks.' },
 ];
 
 export const PROMPT_CATEGORIES: { id: PromptCategoryId; label: string; description: string }[] = [

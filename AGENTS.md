@@ -1,4 +1,4 @@
-# AGENTS.md — Agent UI Library (v3)
+# AGENTS.md — Agent UI Library (v4)
 
 Use this repository as a compact, cross-platform frontend reference for any AI coding agent (Claude Code, Cursor, Codex, Antigravity, GitHub Copilot).
 
@@ -11,7 +11,7 @@ Use this repository as a compact, cross-platform frontend reference for any AI c
 | iOS, Android, macOS, Windows native-feel patterns & ergonomics | `skills/ui-mobile-desktop/SKILL.md` |
 | Loading states, SWR, optimistic UI, ⌘K menus, hit slop, forms, typography | `skills/ui-product-polish/SKILL.md` |
 | Visual review, removing AI-generated slop, `DESIGN.md` gate, UI copy | `skills/ui-unslop/SKILL.md` |
-| Copy-ready prompts (ASD-STE100, root-bug-first, Boris Cherny rewrite, HIG/WCAG/Vercel audits) | `skills/agent-prompts/SKILL.md` |
+| Copy-ready prompts (ASD-STE100, root-bug-first, Boris Cherny rewrite, Verify-Loop, Elephant-Goldfish, audits) | `skills/agent-prompts/SKILL.md` |
 | Libraries, skills, platform HIGs & inspiration archives | `ECOSYSTEM.md` or `ecosystem.json` |
 | Machine-readable indexes | `catalog.json`, `foundations.json`, `prompts.json`, `llms.txt` |
 | Complete verbose reference (single file) | `llms-full.txt` |
@@ -35,5 +35,5 @@ Use this repository as a compact, cross-platform frontend reference for any AI c
 ## Repo Commands
 
 - `npm run generate:docs` — regenerates `catalog.json`, `foundations.json`, `prompts.json`, `ecosystem.json`, `llms.txt`, and `llms-full.txt`.
-- `npm run verify:catalog` — verifies 1-to-1 match for all 153 patterns, 8 foundation chapters, 24 prompts, and 30 ecosystem resources.
+- `npm run verify:catalog` — verifies 1-to-1 match for all 159 patterns, 8 foundation chapters, 28 prompts, and 36 ecosystem resources.
 - `npm run check` — verify + TypeScript check + production build.

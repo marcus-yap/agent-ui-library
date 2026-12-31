@@ -262,6 +262,199 @@ const SPECIFIC_OVERRIDES: Record<string, Partial<PatternEnrichment>> = {
       'A subtle dirty indicator plus guarded close dialog protects users from losing careful edits on accidental backdrop clicks or tab refreshes without nagging on clean forms.',
     realWorldExamples: ['Notion', 'Linear', 'GitHub', 'Vercel Project Settings'],
   },
+  'alignment-line-reduction': {
+    platforms: ['web', 'desktop', 'mobile'],
+    useCases: ['saas-dashboard', 'desktop-tool', 'design-audit'],
+    whyItWorks:
+      'Scattered horizontal indents create subtle visual static even when every element looks individually neat. Snapping existing icons, text, and counters onto 3 shared rails restores calm scanning without deleting content.',
+    realWorldExamples: ['Linear Sidebar', 'Raycast Settings', 'macOS System Settings'],
+  },
+  'depth-layered-hero-type': {
+    platforms: ['web', 'desktop'],
+    useCases: ['landing-page'],
+    whyItWorks:
+      'Sandwiching tight display lettering (-4% tracking) between background sky and foreground ridge silhouette produces editorial magazine depth using pure CSS stacking instead of heavy WebGL.',
+    realWorldExamples: ['Editorial travel launches', 'Apple Watch Ultra hero', 'Swiss alpine guides'],
+  },
+  'concrete-proof-card': {
+    platforms: ['web', 'mobile'],
+    useCases: ['landing-page', 'forms-checkout'],
+    whyItWorks:
+      'Visitors tune out generic emoji claims ("Fast · Secure · Easy") instantly. One compact card of real tabular numbers paired with a specific CTA label builds immediate credibility.',
+    realWorldExamples: ['Stripe Pricing', 'Alpine expedition booking cards', 'Flighty stats'],
+  },
+  'emotion-driven-captions': {
+    platforms: ['web', 'mobile'],
+    useCases: ['ai-app'],
+    whyItWorks:
+      'Flat monochrome subtitles discard vocal inflection and pacing. Scaling and weighting stressed words to mirror tone lets viewers read sarcasm, urgency, or whisper even with sound muted.',
+    realWorldExamples: ['Voice AI companions', 'Modern short-form caption tools', 'Apple Live Captions'],
+  },
+  'slop-claude-terracotta-template': {
+    platforms: ['web', 'desktop'],
+    useCases: ['design-audit', 'landing-page'],
+    whyItWorks:
+      'Moving away from purple SaaS templates often lands in a second recognizable AI cliché: cream canvas, terracotta CTA, one italic serif word, and fake KPI charts. Sampling real photography breaks the pattern immediately.',
+    realWorldExamples: ['Photo-derived editorial palettes', 'Stripe Press', 'Independent studio sites'],
+  },
+  'slop-autonomous-bouncing-ui': {
+    platforms: ['web', 'mobile', 'desktop'],
+    useCases: ['design-audit', 'landing-page'],
+    whyItWorks:
+      'Elements that bounce, pulse, or ping without user action compete against reading flow. Triggering fast cubic-bezier(0.22, 1, 0.36, 1) motion strictly on interaction makes products feel calm and intentional.',
+    realWorldExamples: ['Linear', 'Vercel', 'Braun digital interfaces'],
+  },
+};
+
+export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
+  'landing-page': [
+    'depth-layered-hero-type',
+    'concrete-proof-card',
+    'balanced-headlines',
+    'before-after-slider',
+    'progressive-blur-header',
+    'marquee-edge-fade',
+    'scroll-reveal',
+    'sticky-frosted-nav',
+    'magnetic-button',
+    'rim-glow-button',
+    'tilt-card',
+    'cursor-spotlight',
+    'concentric-border-radii',
+    'hairline-translucent-borders',
+    'slop-claude-terracotta-template',
+    'slop-autonomous-bouncing-ui',
+    'slop-fake-testimonials-and-pricing-glow',
+    'slop-bento-and-em-dash-overload',
+    'slop-three-column-icon-grid',
+    'slop-purple-cyan-glow',
+    'back-to-top-button',
+    'smooth-scrolling',
+  ],
+  'saas-dashboard': [
+    'command-menu',
+    'alignment-line-reduction',
+    'stale-while-revalidate',
+    'skeleton-loaders',
+    'optimistic-updates',
+    'optimistic-error-rollback',
+    'tabular-numbers',
+    'url-synced-filter-state',
+    'scroll-shadow-sticky-header',
+    'dark-mode-elevation-ladder',
+    'sonner-stacked-toasts',
+    'undo-toasts',
+    'pre-rendering',
+    'instant-subsequent-tooltips',
+    'sliding-segmented-control',
+    'inline-click-to-rename',
+    'actionable-empty-state',
+    'delayed-spinner-threshold',
+    'odometer',
+    'status-bar-background-sync',
+    'resizable-split-pane',
+    'collapsible-sidebar-rail',
+  ],
+  'mobile-app': [
+    'ios-rubber-band-overscroll',
+    'pull-to-refresh-spring',
+    'liquid-glass-control-layer',
+    'dynamic-island-morph',
+    'bottom-sheet-detents',
+    'swipe-row-actions',
+    'floating-tab-bar',
+    'thumb-zone-ergonomics',
+    'adaptive-nav-breakpoints',
+    'mobile-16px-no-zoom-input',
+    'safe-area-insets',
+    'hit-slop',
+    'material-ripple-feedback',
+    'fab-speed-dial',
+    'long-press-context-peek',
+    'double-tap-zoom-media',
+    'haptic-tick-wheel-picker',
+    'biometric-auth-sheet',
+    'mobile-snackbar-vs-banner',
+    'swipe-to-dismiss-sheets',
+    'predictive-back',
+  ],
+  'desktop-tool': [
+    'resizable-split-pane',
+    'figma-number-scrubber',
+    'desktop-context-menu',
+    'vim-master-detail-list',
+    'raycast-action-bar',
+    'desktop-marquee-selection',
+    'platform-dialog-button-order',
+    'alignment-line-reduction',
+    'collapsible-sidebar-rail',
+    'window-file-dropzone',
+    'undo-redo-history-stack',
+    'inactive-window-dimming',
+    'status-bar-background-sync',
+    'macos-dock-magnification',
+    'amazon-safe-triangle',
+    'shortcut-hints',
+    'traveling-tooltip',
+    'instant-subsequent-tooltips',
+    'roving-tabindex',
+    'unsaved-changes-guard',
+    'scroll-lock-no-shift',
+  ],
+  'ai-app': [
+    'reasoning-scroll',
+    'edge-glow',
+    'dot-field-reveal',
+    'dot-matrix-loaders',
+    'emotion-driven-captions',
+    'pretty-wrap-and-ste-copy',
+    'cmd-enter-textarea-submit',
+    'auto-growing-textarea',
+    'animated-beam-flow',
+    'text-morph',
+    'optimistic-updates',
+    'optimistic-error-rollback',
+    'loading-button-width-lock',
+    'copy-to-clipboard-morph',
+    'command-menu',
+    'actionable-empty-state',
+    'never-scale-from-zero',
+    'sonner-stacked-toasts',
+  ],
+  'forms-checkout': [
+    'one-time-code-autofill',
+    'idempotency-keys',
+    'blur-time-validation',
+    'checkbox-no-dead-zone',
+    'loading-button-width-lock',
+    'mobile-16px-no-zoom-input',
+    'unsaved-changes-guard',
+    'cmd-enter-textarea-submit',
+    'auto-growing-textarea',
+    'hold-to-confirm',
+    'inline-click-to-rename',
+    'biometric-auth-sheet',
+    'concrete-proof-card',
+    'tabular-numbers',
+    'active-press-scale',
+    'ring-to-checkbox',
+    'squash-and-stretch-toggle',
+    'overshoot-toggle',
+  ],
+  'design-audit': [
+    'slop-claude-terracotta-template',
+    'slop-autonomous-bouncing-ui',
+    'alignment-line-reduction',
+    'dark-mode-elevation-ladder',
+    'never-scale-from-zero',
+    'hit-slop',
+    'focus-visible-polish',
+    'reduced-motion-fallback',
+    'scroll-lock-no-shift',
+    'checkbox-no-dead-zone',
+    'mobile-16px-no-zoom-input',
+    'pretty-wrap-and-ste-copy',
+  ],
 };
 
 function inferPlatforms(item: CatalogItem): Platform[] {
@@ -277,14 +470,11 @@ function inferPlatforms(item: CatalogItem): Platform[] {
 }
 
 function inferUseCases(item: CatalogItem): UseCaseId[] {
-  const tags = new Set(item.tags);
-  const set = new Set<UseCaseId>(CATEGORY_DEFAULTS[item.category].useCases);
-  if (tags.has('ai') || tags.has('stream') || tags.has('ste100')) set.add('ai-app');
-  if (tags.has('forms') || tags.has('payments') || tags.has('otp') || tags.has('validation') || tags.has('auth')) set.add('forms-checkout');
-  if (tags.has('landing') || tags.has('hero') || tags.has('cta') || tags.has('marquee') || tags.has('showcase')) set.add('landing-page');
-  if (tags.has('mobile') || tags.has('ios') || tags.has('android')) set.add('mobile-app');
-  if (tags.has('desktop') || tags.has('macos') || tags.has('ide') || tags.has('figma') || tags.has('raycast')) set.add('desktop-tool');
-  if (tags.has('slop') || tags.has('anti-pattern')) set.add('design-audit');
+  const set = new Set<UseCaseId>();
+  for (const [uc, ids] of Object.entries(USE_CASE_CURATED_IDS) as [UseCaseId, string[]][]) {
+    if (ids.includes(item.id)) set.add(uc);
+  }
+  if (item.category === 'anti-patterns') set.add('design-audit');
   return Array.from(set);
 }
 

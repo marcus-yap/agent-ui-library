@@ -527,7 +527,7 @@ function StatusBarBackgroundSyncDemo() {
       {open && (
         <div className="absolute right-2 bottom-7 w-44 p-2 rounded-lg bg-[var(--surface)] shadow-xl ring-1 ring-black/10 dark:ring-white/15 text-[10.5px] space-y-1 demo-fade-in">
           <div className="flex justify-between"><span className="text-[var(--ink)]">Typecheck</span><span className="text-emerald-600 dark:text-emerald-400">OK</span></div>
-          <div className="flex justify-between"><span className="text-[var(--ink)]">Index</span><span className="tabular-nums text-[var(--ink-subtle)]">153 items</span></div>
+          <div className="flex justify-between"><span className="text-[var(--ink)]">Index</span><span className="tabular-nums text-[var(--ink-subtle)]">159 items</span></div>
         </div>
       )}
       <button
