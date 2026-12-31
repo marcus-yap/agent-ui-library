@@ -1,9 +1,11 @@
 {
   "name": "uimd",
   "version": "1.0.0",
-  "private": true,
   "type": "module",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "homepage": "https://uimd.dev/",
   "repository": {
     "type": "git",

@@ -2216,7 +2216,7 @@ fs.writeFileSync(
     fullTitle: 'ui.md CLI (uimd) — Official Command-Line Tool',
     description: 'Official zero-dependency Node.js CLI for ui.md (uimd.dev). Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal.',
     heading: 'ui.md CLI',
-    lead: 'A zero-dependency Node.js 18+ command-line tool (`uimd`) for querying patterns, generating self-contained agent specs, and exporting design tokens directly from your terminal or CI pipeline.',
+    lead: 'A zero-dependency Node.js 18+ command-line tool (<code>uimd</code>) for querying patterns, generating self-contained agent specs, and exporting design tokens directly from your terminal or CI pipeline.',
     maxWidth: 820,
     extraStyles: devExtraStyles,
     jsonLd: {
