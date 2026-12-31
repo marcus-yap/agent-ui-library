@@ -13,22 +13,31 @@ interface DetailDrawerProps {
 
 export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDrawerProps) {
   const [closing, setClosing] = useState(false);
+  const [drawerScrolled, setDrawerScrolled] = useState(false);
   const [promptMode, setPromptMode] = useState<'quick' | 'verbose'>('quick');
   const [copiedField, setCopiedField] = useState<'prompt' | 'code' | null>(null);
   const timerRef = useRef<number | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const handleClose = () => {
     setClosing(true);
     window.setTimeout(() => {
       setClosing(false);
       onClose();
+      const target = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (target && target.isConnected) {
+        window.setTimeout(() => target.focus(), 0);
+      }
     }, 135);
   };
 
   useEffect(() => {
     if (!item) return;
+    prevFocusRef.current = document.activeElement as HTMLElement | null;
     setClosing(false);
+    setDrawerScrolled(false);
     setPromptMode('quick');
     const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
     const onKey = (e: KeyboardEvent) => {
@@ -70,7 +79,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/30 dark:bg-black/60 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-black/30 dark:bg-black/60 backdrop-blur-[2px] backdrop-enter"
       onClick={handleClose}
       role="dialog"
       aria-modal="true"
@@ -78,11 +87,18 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
     >
       <aside
         onClick={(e) => e.stopPropagation()}
+        onScroll={(e) => setDrawerScrolled(e.currentTarget.scrollTop > 4)}
         className={`w-full max-w-xl h-full elevated-surface overflow-y-auto demo-scroll flex flex-col ${
           closing ? 'drawer-exit' : 'drawer-enter'
         }`}
       >
-        <div className="sticky top-0 z-20 px-5 py-4 bg-[var(--surface)]/92 backdrop-blur-md shadow-[0_1px_0_var(--ring)] flex items-start justify-between gap-4">
+        <div
+          className={`sticky top-0 z-20 px-5 py-4 bg-[var(--surface-elevated)]/92 backdrop-blur-md transition-shadow duration-150 flex items-start justify-between gap-4 ${
+            drawerScrolled
+              ? 'shadow-[0_1px_0_var(--ring-strong),0_8px_18px_-10px_rgba(0,0,0,0.18)]'
+              : 'shadow-[0_1px_0_var(--ring)]'
+          }`}
+        >
           <div className="min-w-0">
             <h2 className="text-lg font-semibold tracking-tight text-[var(--ink)]">
               {item.title}
@@ -96,10 +112,10 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
             <button
               type="button"
               onClick={() => onTogglePack(item.id)}
-              className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 cursor-pointer ${
+              className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 active:scale-[0.97] transition-[background-color,color,transform] duration-150 cursor-pointer ${
                 inPack
                   ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/30'
-                  : 'bg-[var(--surface-subtle)] text-[var(--ink)] hover:opacity-90'
+                  : 'bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
               }`}
             >
               {inPack ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -110,7 +126,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
               type="button"
               onClick={handleClose}
               aria-label="Close detail drawer"
-              className="w-8 h-8 rounded-lg hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition cursor-pointer"
+              className="w-8 h-8 rounded-lg hover:bg-[var(--surface-hover)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-[0.95] transition-[background-color,transform] duration-150 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -140,12 +156,17 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-xs font-semibold text-[var(--ink)]">AI agent prompt</h3>
-                <div className="inline-flex rounded-md p-0.5 bg-[var(--surface-subtle)] text-[10.5px] font-medium">
+                <div className="relative inline-grid grid-cols-2 p-0.5 rounded-lg bg-[var(--surface-subtle)] shadow-[inset_0_0_0_1px_var(--ring)] text-[10.5px] font-medium">
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc((100%-4px)/2)] rounded-md bg-[var(--surface)] shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    style={{ transform: `translateX(${promptMode === 'verbose' ? '100%' : '0%'})` }}
+                  />
                   <button
                     type="button"
                     onClick={() => setPromptMode('quick')}
-                    className={`px-2 py-0.5 rounded cursor-pointer ${
-                      promptMode === 'quick' ? 'bg-[var(--surface)] text-[var(--ink)] shadow-sm' : 'text-[var(--ink-muted)]'
+                    className={`relative z-10 px-2.5 py-0.5 rounded-md transition-colors cursor-pointer ${
+                      promptMode === 'quick' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                     }`}
                   >
                     Quick
@@ -153,8 +174,8 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
                   <button
                     type="button"
                     onClick={() => setPromptMode('verbose')}
-                    className={`px-2 py-0.5 rounded cursor-pointer ${
-                      promptMode === 'verbose' ? 'bg-[var(--surface)] text-[var(--ink)] shadow-sm' : 'text-[var(--ink-muted)]'
+                    className={`relative z-10 px-2.5 py-0.5 rounded-md transition-colors cursor-pointer ${
+                      promptMode === 'verbose' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                     }`}
                   >
                     Verbose spec
@@ -164,10 +185,23 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
               <button
                 type="button"
                 onClick={() => copyText(activePrompt, 'prompt')}
-                className="text-xs font-medium text-[var(--accent)] inline-flex items-center gap-1 hover:underline cursor-pointer"
+                className="min-w-[66px] text-xs font-medium text-[var(--accent)] inline-flex items-center justify-end gap-1 hover:underline cursor-pointer"
               >
-                {copiedField === 'prompt' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedField === 'prompt' ? 'Copied' : 'Copy'}
+                <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
+                  <Copy
+                    className={`w-3.5 h-3.5 absolute transition-[opacity,transform] duration-[180ms] ease-out ${
+                      copiedField === 'prompt' ? 'opacity-0 scale-50' : 'opacity-100 scale-100'
+                    }`}
+                  />
+                  <Check
+                    className={`w-3.5 h-3.5 absolute text-emerald-600 dark:text-emerald-400 transition-[opacity,transform] duration-[180ms] ease-out ${
+                      copiedField === 'prompt' ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+                    }`}
+                  />
+                </span>
+                <span className={copiedField === 'prompt' ? 'text-emerald-700 dark:text-emerald-400' : ''}>
+                  {copiedField === 'prompt' ? 'Copied' : 'Copy'}
+                </span>
               </button>
             </div>
             <pre className="p-3 rounded-xl bg-[var(--surface-subtle)] shadow-[inset_0_0_0_1px_var(--ring)] text-xs leading-relaxed text-[var(--ink)] whitespace-pre-wrap break-words font-sans">
@@ -237,10 +271,23 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
               <button
                 type="button"
                 onClick={() => copyText(item.codeSnippet, 'code')}
-                className="text-xs font-medium text-[var(--accent)] inline-flex items-center gap-1 hover:underline cursor-pointer"
+                className="min-w-[88px] text-xs font-medium text-[var(--accent)] inline-flex items-center justify-end gap-1 hover:underline cursor-pointer"
               >
-                {copiedField === 'code' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedField === 'code' ? 'Copied' : 'Copy code'}
+                <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
+                  <Copy
+                    className={`w-3.5 h-3.5 absolute transition-[opacity,transform] duration-[180ms] ease-out ${
+                      copiedField === 'code' ? 'opacity-0 scale-50' : 'opacity-100 scale-100'
+                    }`}
+                  />
+                  <Check
+                    className={`w-3.5 h-3.5 absolute text-emerald-600 dark:text-emerald-400 transition-[opacity,transform] duration-[180ms] ease-out ${
+                      copiedField === 'code' ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
+                    }`}
+                  />
+                </span>
+                <span className={copiedField === 'code' ? 'text-emerald-700 dark:text-emerald-400' : ''}>
+                  {copiedField === 'code' ? 'Copied' : 'Copy code'}
+                </span>
               </button>
             </div>
             <pre className="p-3.5 rounded-xl bg-zinc-950 text-zinc-100 text-[11.5px] leading-relaxed whitespace-pre-wrap break-words font-mono">

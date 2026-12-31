@@ -42,6 +42,7 @@ export function CommandMenuModal({
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const results = useMemo<UnifiedResult[]>(() => {
     const q = query.trim().toLowerCase();
@@ -120,6 +121,7 @@ export function CommandMenuModal({
 
   useEffect(() => {
     if (!open) return;
+    prevFocusRef.current = document.activeElement as HTMLElement | null;
     setQuery('');
     setActiveIndex(0);
     window.setTimeout(() => inputRef.current?.focus(), 0);
@@ -129,7 +131,17 @@ export function CommandMenuModal({
 
   const clamped = Math.min(activeIndex, Math.max(0, results.length - 1));
 
+  const dismiss = () => {
+    const target = prevFocusRef.current;
+    prevFocusRef.current = null;
+    onClose();
+    if (target && target.isConnected) {
+      window.setTimeout(() => target.focus(), 0);
+    }
+  };
+
   const choose = (r: UnifiedResult) => {
+    prevFocusRef.current = null;
     if (r.kind === 'pattern') onSelectPattern(r.item);
     else if (r.kind === 'foundation') onSelectFoundation(r.item);
     else if (r.kind === 'prompt') onSelectPrompt(r.item);
@@ -139,8 +151,8 @@ export function CommandMenuModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/35 dark:bg-black/65 backdrop-blur-[2px]"
-      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-start justify-center pt-[12vh] px-4 bg-black/35 dark:bg-black/65 backdrop-blur-[2px] backdrop-enter"
+      onClick={dismiss}
       role="dialog"
       aria-modal="true"
       aria-label="Search library"
@@ -162,7 +174,7 @@ export function CommandMenuModal({
             onKeyDown={(e) => {
               if (e.key === 'Escape') {
                 e.preventDefault();
-                onClose();
+                dismiss();
               } else if (e.key === 'ArrowDown') {
                 e.preventDefault();
                 setActiveIndex((i) => (results.length ? (i + 1) % results.length : 0));
@@ -175,8 +187,9 @@ export function CommandMenuModal({
                 choose(results[clamped]);
               }
             }}
-            placeholder="Search patterns, HIG/WCAG, prompts (STE100, Boris), or tools..."
-            className="w-full bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
+            placeholder="Search patterns, HIG/WCAG, prompts (STE100, Boris), or tools…"
+            spellCheck={false}
+            className="w-full bg-transparent text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
           <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[10px] font-mono text-[var(--ink-subtle)]">
             Esc

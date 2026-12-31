@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, Copy, ExternalLink, Plus, Search } from 'lucide-react';
 import { PROMPT_CATEGORIES } from '../data/categories';
 import type { PromptCategoryId, PromptEntry } from '../types/catalog';
@@ -22,6 +22,31 @@ export function PromptLibraryView({
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() =>
     focusedPromptId ? new Set([focusedPromptId]) : new Set(['root-bug-first-vs-100x-prove-it']),
   );
+
+  useEffect(() => {
+    if (!focusedPromptId) return;
+    setCat('all');
+    setQuery('');
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      next.add(focusedPromptId);
+      return next;
+    });
+    const scrollTarget = () => {
+      const el = document.getElementById(`prompt-${focusedPromptId}`);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 76;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    };
+    const r1 = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(scrollTarget);
+    });
+    const t1 = window.setTimeout(scrollTarget, 180);
+    return () => {
+      window.cancelAnimationFrame(r1);
+      window.clearTimeout(t1);
+    };
+  }, [focusedPromptId]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -111,9 +136,10 @@ export function PromptLibraryView({
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search prompts (e.g., STE100, Boris, 100x)..."
+          placeholder="Search prompts (e.g., STE100, Boris, 100x)…"
           aria-label="Search prompts"
-          className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
+          spellCheck={false}
+          className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
         />
       </div>
 
@@ -131,7 +157,7 @@ export function PromptLibraryView({
               <article
                 key={entry.id}
                 id={`prompt-${entry.id}`}
-                className="card-shell rounded-2xl p-4 sm:p-5 space-y-3"
+                className="card-shell rounded-[20px] p-4 sm:p-5 space-y-3 scroll-mt-20"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0">
@@ -164,19 +190,24 @@ export function PromptLibraryView({
                     <button
                       type="button"
                       onClick={() => copyPrompt(entry)}
-                      className="h-8 px-3 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium inline-flex items-center gap-1.5 active:scale-[0.97] transition cursor-pointer"
+                      className="inline-grid place-items-center min-w-[118px] h-8 px-3 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
                     >
-                      {copiedId === entry.id ? (
-                        <>
-                          <Check className="w-3.5 h-3.5" />
-                          Copied
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          Copy prompt
-                        </>
-                      )}
+                      <span
+                        className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
+                          copiedId === entry.id ? 'opacity-0' : 'opacity-100'
+                        }`}
+                      >
+                        <Copy className="w-3.5 h-3.5" />
+                        Copy prompt
+                      </span>
+                      <span
+                        className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
+                          copiedId === entry.id ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        Copied
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -232,39 +263,48 @@ export function PromptLibraryView({
                   )}
                 </div>
 
-                {isExpanded && (
-                  <div className="pt-3 border-t border-[var(--ring)] space-y-3 text-xs leading-relaxed text-[var(--ink-muted)] demo-fade-in">
-                    <div>
-                      <strong className="text-[var(--ink)] font-semibold">When to use:</strong> {entry.whenToUse}
-                    </div>
-                    <div>
-                      <strong className="text-[var(--ink)] font-semibold">Why it works:</strong> {entry.whyItWorks}
-                    </div>
-                    {entry.caseStudy && (
-                      <div className="p-3 rounded-xl bg-[var(--surface-subtle)] shadow-[inset_0_0_0_1px_var(--ring)] text-[var(--ink)]">
-                        <strong className="font-semibold">Benchmark / Case study:</strong> {entry.caseStudy}
+                <div
+                  className="grid transition-[grid-template-rows] duration-[220ms] ease-out"
+                  style={{ gridTemplateRows: isExpanded ? '1fr' : '0fr' }}
+                  aria-hidden={!isExpanded}
+                >
+                  <div
+                    className="overflow-hidden"
+                    style={{ visibility: isExpanded ? 'visible' : 'hidden' }}
+                  >
+                    <div className="pt-3 mt-1 border-t border-[var(--ring)] space-y-3 text-xs leading-relaxed text-[var(--ink-muted)]">
+                      <div>
+                        <strong className="text-[var(--ink)] font-semibold">When to use:</strong> {entry.whenToUse}
                       </div>
-                    )}
-                    {entry.recommendedSkills && (
+                      <div>
+                        <strong className="text-[var(--ink)] font-semibold">Why it works:</strong> {entry.whyItWorks}
+                      </div>
+                      {entry.caseStudy && (
+                        <div className="p-3 rounded-xl bg-[var(--surface-subtle)] shadow-[inset_0_0_0_1px_var(--ring)] text-[var(--ink)]">
+                          <strong className="font-semibold">Benchmark / Case study:</strong> {entry.caseStudy}
+                        </div>
+                      )}
+                      {entry.recommendedSkills && (
+                        <div className="space-y-1">
+                          <strong className="text-[var(--ink)] font-semibold">Recommended skills:</strong>
+                          <ul className="space-y-0.5 pl-4 list-disc">
+                            {entry.recommendedSkills.map((s) => (
+                              <li key={s}>{s}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                       <div className="space-y-1">
-                        <strong className="text-[var(--ink)] font-semibold">Recommended skills:</strong>
+                        <strong className="text-[var(--ink)] font-semibold">Pitfalls to avoid:</strong>
                         <ul className="space-y-0.5 pl-4 list-disc">
-                          {entry.recommendedSkills.map((s) => (
-                            <li key={s}>{s}</li>
+                          {entry.pitfalls.map((p) => (
+                            <li key={p}>{p}</li>
                           ))}
                         </ul>
                       </div>
-                    )}
-                    <div className="space-y-1">
-                      <strong className="text-[var(--ink)] font-semibold">Pitfalls to avoid:</strong>
-                      <ul className="space-y-0.5 pl-4 list-disc">
-                        {entry.pitfalls.map((p) => (
-                          <li key={p}>{p}</li>
-                        ))}
-                      </ul>
                     </div>
                   </div>
-                )}
+                </div>
               </article>
             );
           })}
