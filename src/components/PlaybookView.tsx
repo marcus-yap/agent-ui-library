@@ -29,6 +29,7 @@ const DOGFOOD_ITEMS = [
   { id: 'mobile-16px-no-zoom-input', label: '16px mobile search inputs', note: 'All filter and modal search fields use 16px on mobile to prevent iOS auto-zoom.' },
   { id: 'flipping-chevron', label: 'Smooth grid-rows disclosures', note: 'Mobile filters and prompt guide accordions animate 0fr -> 1fr without jitter.' },
   { id: 'wcag-22-accessibility', label: 'WCAG 2.2 contrast & focus', note: 'Verified AA+ text/link contrast in light and dark modes with visible focus rings.' },
+  { id: 'hero-scroll-resistance-snap', label: 'Hero scroll-resistance snap', note: 'Damped full-viewport chapter boundary separating the 6-card overview from workspace tabs.' },
 ];
 
 const TOKEN_PRESETS = [
@@ -302,7 +303,7 @@ export function PlaybookView() {
           Motion Lab &amp; Playbook
         </h2>
         <p className="text-[13.5px] leading-[1.47] text-[var(--ink-muted)] max-w-[60ch]">
-          Interactive timing curves, duration tokens, agent integration snippets, and the twelve HIG patterns running on this site.
+          Interactive timing curves, duration tokens, agent integration snippets, and the thirteen HIG patterns running on this site.
         </p>
       </div>
 
@@ -441,7 +442,7 @@ export function PlaybookView() {
             Crafted with this library
           </h2>
           <p className="text-[13.5px] text-[var(--ink-muted)] mt-0.5">
-            Twelve Apple HIG and interaction patterns actively running on the showcase interface itself.
+            Thirteen Apple HIG and interaction patterns actively running on the showcase interface itself.
           </p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">

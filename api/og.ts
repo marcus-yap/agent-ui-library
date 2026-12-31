@@ -7,7 +7,7 @@ const FALLBACK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" heigh
   <text x="120" y="160" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="22" font-weight="600" fill="#0071E3">Agent UI Library</text>
   <text x="120" y="268" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.4" fill="#1D1D1F">UI craft, platform HIGs,</text>
   <text x="120" y="346" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.4" fill="#1D1D1F">and anti-slop patterns.</text>
-  <text x="120" y="424" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="28" fill="#515154">180 Live Patterns · 10 HIG Chapters · 36 Prompts · 28 Websites</text>
+  <text x="120" y="424" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="28" fill="#515154">181 Live Patterns · 10 HIG Chapters · 36 Prompts · 28 Websites</text>
   <rect x="120" y="468" width="440" height="44" rx="22" fill="#F5F5F7"/>
   <text x="148" y="497" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" fill="#1D1D1F">agent-ui-library-three.vercel.app</text>
 </svg>`;
@@ -126,7 +126,7 @@ export async function GET(): Promise<Response> {
                     alignItems: 'center',
                     gap: '14px',
                   },
-                  children: ['180 Patterns', '10 HIG Chapters', '36 Prompts', '28 Websites'].map((label) => ({
+                  children: ['181 Patterns', '10 HIG Chapters', '36 Prompts', '28 Websites'].map((label) => ({
                     type: 'div',
                     props: {
                       style: {

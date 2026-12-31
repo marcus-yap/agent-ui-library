@@ -5,7 +5,7 @@
 - Live Showcase (Vercel): https://agent-ui-library-three.vercel.app/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - License: MIT
-- Totals: 180 patterns | 10 foundation chapters | 36 prompts | 28 websites | 44 ecosystem resources
+- Totals: 181 patterns | 10 foundation chapters | 36 prompts | 28 websites | 44 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
@@ -33,7 +33,7 @@
 
 - [LLMs Index](https://agent-ui-library-three.vercel.app/llms.txt): Compact Markdown index following llmstxt.org.
 - [Full LLM Reference](https://agent-ui-library-three.vercel.app/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
-- [Pattern Catalog JSON](https://agent-ui-library-three.vercel.app/catalog.json): 180 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
+- [Pattern Catalog JSON](https://agent-ui-library-three.vercel.app/catalog.json): 181 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
 - [Foundations & HIG JSON](https://agent-ui-library-three.vercel.app/foundations.json): 10 design system and accessibility foundation chapters.
 - [Prompt Library JSON](https://agent-ui-library-three.vercel.app/prompts.json): 36 self-contained copy-ready AI coding agent prompts.
 - [Curated Websites JSON](https://agent-ui-library-three.vercel.app/websites.json): 28 exemplar production websites with style prompts and notable pattern IDs.
@@ -90,7 +90,7 @@
 - **Zero-shift bold tabs (inline-grid)** (`zero-shift-bold-tabs`, web/desktop, css): Reserves bold text width using a hidden inline-grid ::after copy so active tab weight changes cause 0px layout shift.
 - **Blur-assisted icon crossfade** (`blur-crossfade-icon-swap`, web/mobile/desktop, css): Adds 4px of blur to the outgoing icon while fading out so swaps melt cleanly instead of briefly double-exposing.
 
-## Spatial Motion, Transitions & Physics (37)
+## Spatial Motion, Transitions & Physics (38)
 
 - **Arc paths** (`arc-paths`, web/desktop, css): Elements fly along a curved arc by giving X and Y different easing curves.
 - **Stagger** (`stagger`, web/desktop, css): Group items fan out sequentially with a short per-item delay so the eye follows direction.
@@ -129,6 +129,7 @@
 - **CSS anchor flip popover (flip-block)** (`css-anchor-flip-popover`, web/desktop, css): Automatically flips a menu above or below its trigger near viewport edges using CSS position-try: flip-block instead of manual getBoundingClientRect JS.
 - **Fluted / reeded glass lens layering** (`fluted-glass-refraction`, web/desktop, css): Places vertical ribbed refraction strips over rich color art while keeping headline typography cleanly above the glass so letters stay razor-sharp.
 - **Directional stepper slide** (`step-directional-slide`, web/desktop/mobile, css): Slides multi-step content in from the right on Next and from the left on Back so users keep a clear mental map of progress.
+- **Hero scroll-resistance chapter snap** (`hero-scroll-resistance-snap`, web/desktop/mobile, css): Holds a full-viewport hero under light damped resistance on the first scroll nudge, springs back if stopped early, and snaps cleanly into the workspace chapter once the threshold is crossed.
 
 ## Loading, Perceived Performance & Feedback (19)
 

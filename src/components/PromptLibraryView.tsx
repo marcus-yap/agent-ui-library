@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, ChevronDown, Copy, Plus, Search } from 'lucide-react';
 import { PROMPT_CATEGORIES } from '../data/categories';
 import type { PromptCategoryId, PromptEntry } from '../types/catalog';
+import { rankPrompts } from '../utils/smartSearch';
 
 interface PromptLibraryViewProps {
   prompts: PromptEntry[];
@@ -49,17 +50,8 @@ export function PromptLibraryView({
   }, [focusedPromptId]);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return prompts.filter((p) => {
-      if (cat !== 'all' && p.category !== cat) return false;
-      if (!q) return true;
-      return (
-        p.title.toLowerCase().includes(q) ||
-        p.summary.toLowerCase().includes(q) ||
-        p.prompt.toLowerCase().includes(q) ||
-        p.tags.some((t) => t.toLowerCase().includes(q))
-      );
-    });
+    const scoped = cat === 'all' ? prompts : prompts.filter((p) => p.category === cat);
+    return rankPrompts(scoped, query).map((m) => m.item);
   }, [prompts, cat, query]);
 
   const copyPrompt = async (entry: PromptEntry) => {
