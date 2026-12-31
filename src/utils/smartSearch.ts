@@ -297,7 +297,7 @@ export interface SearchablePattern {
 export function rankPatterns<T extends SearchablePattern>(items: T[], query: string): SearchMatch<T>[] {
   return rankCollection(items, query, (item) => [
     { label: 'Title', text: item.title, weight: 10 },
-    { label: 'ID', text: item.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'ID', text: `${item.id} ${item.id.replace(/-/g, ' ')}`, weight: 8 },
     { label: 'Tags', text: item.tags.join(' '), weight: 7 },
     { label: 'Apps', text: (item.realWorldExamples ?? []).join(' '), weight: 6 },
     { label: 'Summary', text: item.summary, weight: 5 },
@@ -325,7 +325,7 @@ export interface SearchableFoundation {
 export function rankFoundations<T extends SearchableFoundation>(chapters: T[], query: string): SearchMatch<T>[] {
   return rankCollection(chapters, query, (c) => [
     { label: 'Title', text: c.title, weight: 10 },
-    { label: 'ID', text: c.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'ID', text: `${c.id} ${c.id.replace(/-/g, ' ')}`, weight: 8 },
     { label: 'Authority', text: c.authority, weight: 7 },
     { label: 'Tags', text: c.tags.join(' '), weight: 7 },
     { label: 'Summary', text: c.summary, weight: 5 },
@@ -353,7 +353,7 @@ export interface SearchablePrompt {
 export function rankPrompts<T extends SearchablePrompt>(prompts: T[], query: string): SearchMatch<T>[] {
   return rankCollection(prompts, query, (p) => [
     { label: 'Title', text: p.title, weight: 10 },
-    { label: 'ID', text: p.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'ID', text: `${p.id} ${p.id.replace(/-/g, ' ')}`, weight: 8 },
     { label: 'Tags', text: p.tags.join(' '), weight: 7 },
     { label: 'Summary', text: p.summary, weight: 5 },
     { label: 'When to use', text: p.whenToUse ?? '', weight: 3.5 },
@@ -376,7 +376,7 @@ export interface SearchableWebsite {
 export function rankWebsites<T extends SearchableWebsite>(websites: T[], query: string): SearchMatch<T>[] {
   return rankCollection(websites, query, (w) => [
     { label: 'Name', text: w.name, weight: 10 },
-    { label: 'ID', text: w.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'ID', text: `${w.id} ${w.id.replace(/-/g, ' ')}`, weight: 8 },
     { label: 'Domain', text: w.domain, weight: 8 },
     { label: 'Tags', text: w.tags.join(' '), weight: 7 },
     { label: 'Patterns', text: (w.notablePatterns ?? []).join(' ').replace(/-/g, ' '), weight: 6 },
@@ -398,7 +398,7 @@ export interface SearchableEcosystem {
 export function rankEcosystem<T extends SearchableEcosystem>(resources: T[], query: string): SearchMatch<T>[] {
   return rankCollection(resources, query, (r) => [
     { label: 'Name', text: r.name, weight: 10 },
-    { label: 'ID', text: r.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'ID', text: `${r.id} ${r.id.replace(/-/g, ' ')}`, weight: 8 },
     { label: 'Tags', text: r.tags.join(' '), weight: 7 },
     { label: 'Summary', text: r.summary, weight: 5 },
     { label: 'Best for', text: r.bestFor ?? '', weight: 4 },
@@ -421,7 +421,7 @@ export interface SearchableSound {
 export function rankSounds<T extends SearchableSound>(sounds: T[], query: string): SearchMatch<T>[] {
   return rankCollection(sounds, query, (s) => [
     { label: 'Title', text: s.title, weight: 10 },
-    { label: 'ID', text: s.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'ID', text: `${s.id} ${s.id.replace(/-/g, ' ')}`, weight: 8 },
     { label: 'Tags', text: s.tags.join(' '), weight: 7 },
     { label: 'Summary', text: s.summary, weight: 5 },
     { label: 'When to use', text: s.whenToUse ?? '', weight: 3.5 },
@@ -444,7 +444,7 @@ export interface SearchableStyleKit {
 export function rankStyleKits<T extends SearchableStyleKit>(kits: T[], query: string): SearchMatch<T>[] {
   return rankCollection(kits, query, (k) => [
     { label: 'Name', text: k.name, weight: 10 },
-    { label: 'ID', text: k.id.replace(/-/g, ' '), weight: 8 },
+    { label: 'ID', text: `${k.id} ${k.id.replace(/-/g, ' ')}`, weight: 8 },
     { label: 'Vibe', text: k.vibe, weight: 7 },
     { label: 'Tags', text: k.tags.join(' '), weight: 7 },
     { label: 'Summary', text: k.summary, weight: 5 },

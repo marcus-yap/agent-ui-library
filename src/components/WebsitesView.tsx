@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Search, X } from 'lucide-react';
 import type { WebsiteCategoryId, WebsiteEntry } from '../types/catalog';
 import { WEBSITE_CATEGORIES } from '../data/categories';
@@ -6,6 +6,7 @@ import { rankWebsites } from '../utils/smartSearch';
 
 interface WebsitesViewProps {
   websites: WebsiteEntry[];
+  focusedWebsiteId?: string | null;
   onOpenPattern: (id: string) => void;
 }
 
@@ -148,9 +149,34 @@ function WebsitePreviewStage({ site }: { site: WebsiteEntry }) {
   );
 }
 
-export function WebsitesView({ websites, onOpenPattern }: WebsitesViewProps) {
+export function WebsitesView({ websites, focusedWebsiteId, onOpenPattern }: WebsitesViewProps) {
   const [cat, setCat] = useState<'all' | WebsiteCategoryId>('all');
   const [query, setQuery] = useState('');
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!focusedWebsiteId) return;
+    setCat('all');
+    setQuery('');
+    setHighlightedId(focusedWebsiteId);
+    const scrollTarget = () => {
+      const el = document.getElementById(`website-${focusedWebsiteId}`);
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY - 96;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    };
+    const r1 = window.requestAnimationFrame(() => window.requestAnimationFrame(scrollTarget));
+    const t1 = window.setTimeout(scrollTarget, 180);
+    const tClear = window.setTimeout(
+      () => setHighlightedId((curr) => (curr === focusedWebsiteId ? null : curr)),
+      1400,
+    );
+    return () => {
+      window.cancelAnimationFrame(r1);
+      window.clearTimeout(t1);
+      window.clearTimeout(tClear);
+    };
+  }, [focusedWebsiteId]);
 
   const filtered = useMemo(() => {
     const scoped = cat === 'all' ? websites : websites.filter((site) => site.category === cat);
@@ -259,7 +285,13 @@ export function WebsitesView({ websites, onOpenPattern }: WebsitesViewProps) {
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-11">
           {filtered.map((site) => (
-            <article key={site.id} className="group flex flex-col gap-3.5 min-w-0">
+            <article
+              key={site.id}
+              id={`website-${site.id}`}
+              className={`group flex flex-col gap-3.5 min-w-0 rounded-[16px] ${
+                highlightedId === site.id ? 'focus-highlight' : ''
+              }`}
+            >
               <a
                 href={site.url}
                 target="_blank"

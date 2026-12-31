@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MutableRefObject } from 'react';
 import {
   ArrowUp,
   BookOpen,
@@ -27,7 +27,7 @@ import { PatternCard } from './components/PatternCard';
 import { DetailDrawer } from './components/DetailDrawer';
 import { CommandMenuModal } from './components/CommandMenuModal';
 import { SoundView } from './components/SoundView';
-import { StylesView } from './components/StylesView';
+import { StylesView, type StylesSubView } from './components/StylesView';
 import { FoundationsView } from './components/FoundationsView';
 import { PromptLibraryView } from './components/PromptLibraryView';
 import { ExploreView, type ExploreSubTab } from './components/ExploreView';
@@ -45,7 +45,9 @@ type Section = 'patterns' | 'sound' | 'styles' | 'guidelines' | 'prompts' | 'exp
 type RenderFilter = 'all' | 'css' | 'canvas';
 type SortMode = 'default' | 'az';
 
-const VALID_SECTIONS = new Set<Section>(['patterns', 'sound', 'styles', 'guidelines', 'prompts', 'explore']);
+const SECTION_ORDER: Section[] = ['patterns', 'sound', 'styles', 'guidelines', 'prompts', 'explore'];
+const VALID_SECTIONS = new Set<Section>(SECTION_ORDER);
+const VALID_STYLES_SUBS = new Set<StylesSubView>(['kits', 'colors', 'blueprints', 'motion']);
 const VALID_CATS = new Set<CategoryId>(CATEGORIES.map((c) => c.id));
 const VALID_USE_CASES = new Set<UseCaseId>(USE_CASES.map((u) => u.id));
 const VALID_PLATFORMS = new Set<Platform>(PLATFORMS.map((p) => p.id));
@@ -70,17 +72,23 @@ function readInitialParams() {
   }
 }
 
-function resolveInitialSection(): { section: Section; exploreSub: ExploreSubTab } {
-  const raw = readInitialParams().get('tab');
-  if (raw === 'foundations') return { section: 'guidelines', exploreSub: 'websites' };
-  if (raw === 'playbook') return { section: 'styles', exploreSub: 'websites' };
-  if (raw === 'websites') return { section: 'explore', exploreSub: 'websites' };
-  if (raw === 'ecosystem') return { section: 'explore', exploreSub: 'ecosystem' };
+function resolveInitialSection(): { section: Section; exploreSub: ExploreSubTab; stylesSub: StylesSubView } {
+  const params = readInitialParams();
+  const raw = params.get('tab');
+  const rawSub = params.get('sub');
+  if (raw === 'foundations') return { section: 'guidelines', exploreSub: 'websites', stylesSub: 'kits' };
+  if (raw === 'playbook') return { section: 'styles', exploreSub: 'websites', stylesSub: 'motion' };
+  if (raw === 'websites') return { section: 'explore', exploreSub: 'websites', stylesSub: 'kits' };
+  if (raw === 'ecosystem') return { section: 'explore', exploreSub: 'ecosystem', stylesSub: 'kits' };
   if (raw && VALID_SECTIONS.has(raw as Section)) {
-    const sub = readInitialParams().get('sub') === 'ecosystem' ? 'ecosystem' : 'websites';
-    return { section: raw as Section, exploreSub: sub };
+    const exploreSub: ExploreSubTab = rawSub === 'ecosystem' ? 'ecosystem' : 'websites';
+    const stylesSub: StylesSubView =
+      raw === 'styles' && rawSub && VALID_STYLES_SUBS.has(rawSub as StylesSubView)
+        ? (rawSub as StylesSubView)
+        : 'kits';
+    return { section: raw as Section, exploreSub, stylesSub };
   }
-  return { section: 'patterns', exploreSub: 'websites' };
+  return { section: 'patterns', exploreSub: 'websites', stylesSub: 'kits' };
 }
 
 function hasInitialDeepLink(): boolean {
@@ -102,6 +110,8 @@ export function App() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const [section, setSection] = useState<Section>(initialRoute.section);
   const [exploreSub, setExploreSub] = useState<ExploreSubTab>(initialRoute.exploreSub);
+  const [stylesSub, setStylesSub] = useState<StylesSubView>(initialRoute.stylesSub);
+  const [tabMotion, setTabMotion] = useState<{ dir: -1 | 0 | 1; seq: number }>({ dir: 0, seq: 0 });
   const [catTab, setCatTab] = useState<'all' | CategoryId>(() => {
     const raw = readInitialParams().get('cat') as CategoryId | null;
     return raw && VALID_CATS.has(raw) ? raw : 'all';
@@ -130,8 +140,12 @@ export function App() {
   const [startAtWorkspace] = useState(() => hasInitialDeepLink());
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [selected, setSelected] = useState<CatalogItem | null>(null);
+  const [focusedSoundId, setFocusedSoundId] = useState<string | null>(null);
+  const [focusedStyleId, setFocusedStyleId] = useState<string | null>(null);
   const [focusedFoundationId, setFocusedFoundationId] = useState<string | null>(null);
   const [focusedPromptId, setFocusedPromptId] = useState<string | null>(null);
+  const [focusedWebsiteId, setFocusedWebsiteId] = useState<string | null>(null);
+  const [focusedEcosystemId, setFocusedEcosystemId] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
 
   const { heroPull, upPull, inWorkspace, scrollToWorkspace, scrollToHero } = useHeroScrollSnap({
@@ -144,6 +158,11 @@ export function App() {
   const islandInnerRef = useRef<HTMLDivElement | null>(null);
   const navBtnRefs = useRef<Partial<Record<Section, HTMLButtonElement | null>>>({});
   const [navThumb, setNavThumb] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+
+  // Mobile Bottom Liquid Glass Dock sliding active pill
+  const mobileDockRef = useRef<HTMLElement | null>(null);
+  const mobileNavBtnRefs = useRef<Partial<Record<Section, HTMLButtonElement | null>>>({});
+  const [mobileNavThumb, setMobileNavThumb] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
 
   // Platform segmented control sliding thumb
   const platformRef = useRef<HTMLDivElement | null>(null);
@@ -224,6 +243,7 @@ export function App() {
     try {
       const params = new URLSearchParams();
       if (section !== 'patterns') params.set('tab', section);
+      if (section === 'styles' && stylesSub !== 'kits') params.set('sub', stylesSub);
       if (section === 'explore' && exploreSub !== 'websites') params.set('sub', exploreSub);
       if (catTab !== 'all') params.set('cat', catTab);
       if (useCase !== 'all') params.set('use', useCase);
@@ -241,7 +261,7 @@ export function App() {
     } catch {
       // ignore
     }
-  }, [section, exploreSub, catTab, useCase, platform, renderModeFilter, topicFilter, sortMode, query]);
+  }, [section, stylesSub, exploreSub, catTab, useCase, platform, renderModeFilter, topicFilter, sortMode, query]);
 
   // Measure sliding capsule thumb inside Desktop Floating Glass Island
   useLayoutEffect(() => {
@@ -261,6 +281,27 @@ export function App() {
     return () => {
       ro.disconnect();
       window.removeEventListener('resize', updateThumb);
+    };
+  }, [section, inWorkspace]);
+
+  // Measure sliding capsule thumb inside Mobile Bottom Liquid Glass Dock
+  useLayoutEffect(() => {
+    const updateMobileThumb = () => {
+      const btn = mobileNavBtnRefs.current[section];
+      if (!btn || btn.offsetWidth === 0) {
+        setMobileNavThumb({ left: 0, width: 0 });
+        return;
+      }
+      setMobileNavThumb({ left: btn.offsetLeft, width: btn.offsetWidth });
+    };
+    updateMobileThumb();
+    const ro = new ResizeObserver(updateMobileThumb);
+    if (mobileDockRef.current) ro.observe(mobileDockRef.current);
+    window.addEventListener('resize', updateMobileThumb);
+    document.fonts?.ready?.then(updateMobileThumb).catch(() => {});
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', updateMobileThumb);
     };
   }, [section, inWorkspace]);
 
@@ -412,9 +453,35 @@ export function App() {
     : 'Live CSS and canvas references organized across controls, motion, native surfaces, and anti-slop checks.';
 
   const navigateSection = (id: Section, fromBannerTile = false) => {
+    if (id === section) {
+      if (fromBannerTile) {
+        window.requestAnimationFrame(() => scrollToWorkspace(true));
+        return;
+      }
+      const tabsEl = document.getElementById('workspace-tabs');
+      if (tabsEl) {
+        const tabsTop = Math.max(0, Math.round(tabsEl.getBoundingClientRect().top + window.scrollY));
+        if (window.scrollY > tabsTop + 24) {
+          scrollToWorkspace(true);
+        }
+      }
+      return;
+    }
+
+    const prevIdx = SECTION_ORDER.indexOf(section);
+    const nextIdx = SECTION_ORDER.indexOf(id);
+    const dir: -1 | 0 | 1 = fromBannerTile ? 0 : nextIdx > prevIdx ? 1 : -1;
+    setTabMotion((m) => ({ dir, seq: m.seq + 1 }));
     setSection(id);
+    if (id !== 'sound') setFocusedSoundId(null);
+    if (id !== 'styles') setFocusedStyleId(null);
     if (id !== 'guidelines') setFocusedFoundationId(null);
     if (id !== 'prompts') setFocusedPromptId(null);
+    if (id !== 'explore') {
+      setFocusedWebsiteId(null);
+      setFocusedEcosystemId(null);
+    }
+
     if (fromBannerTile) {
       window.requestAnimationFrame(() => scrollToWorkspace(true));
       return;
@@ -423,9 +490,29 @@ export function App() {
     if (tabsEl) {
       const tabsTop = Math.max(0, Math.round(tabsEl.getBoundingClientRect().top + window.scrollY));
       if (window.scrollY > tabsTop + 24) {
+        window.scrollTo({ top: tabsTop, behavior: 'auto' });
+      } else if (window.scrollY < tabsTop - 24) {
         scrollToWorkspace(true);
       }
     }
+  };
+
+  const handleTabKeyDown = (
+    e: ReactKeyboardEvent<HTMLButtonElement>,
+    currentId: Section,
+    focusRefs: MutableRefObject<Partial<Record<Section, HTMLButtonElement | null>>>,
+  ) => {
+    const idx = SECTION_ORDER.indexOf(currentId);
+    let nextIdx = -1;
+    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % SECTION_ORDER.length;
+    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + SECTION_ORDER.length) % SECTION_ORDER.length;
+    else if (e.key === 'Home') nextIdx = 0;
+    else if (e.key === 'End') nextIdx = SECTION_ORDER.length - 1;
+    if (nextIdx === -1) return;
+    e.preventDefault();
+    const nextId = SECTION_ORDER[nextIdx];
+    navigateSection(nextId);
+    focusRefs.current[nextId]?.focus();
   };
 
   const ThemeGlyph = (
@@ -470,7 +557,7 @@ export function App() {
           }}
           className={`pointer-events-auto font-display text-[14.5px] font-semibold tracking-[-0.02em] text-[var(--ink)] hover:text-[var(--accent-text)] transition-all cursor-pointer whitespace-nowrap ${
             inWorkspace
-              ? 'px-3 py-1.5 rounded-full bg-[var(--header-glass)] backdrop-blur-xl shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
+              ? 'px-3 py-1.5 rounded-full glass-chrome shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
               : ''
           }`}
         >
@@ -494,7 +581,7 @@ export function App() {
             aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
             className={`relative w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition cursor-pointer ${
               inWorkspace
-                ? 'bg-[var(--header-glass)] backdrop-blur-xl shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
+                ? 'glass-chrome shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
                 : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]'
             }`}
           >
@@ -506,7 +593,7 @@ export function App() {
       {/* Desktop/Tablet Single Floating Glass Island (replaces stacked double bar in Workspace) */}
       <nav
         aria-label="Primary sections"
-        className={`hidden md:flex fixed top-3 left-1/2 -translate-x-1/2 z-30 items-center gap-1 pl-3 pr-1.5 py-1 rounded-full backdrop-blur-2xl bg-[var(--header-glass)] shadow-[var(--shadow-elevated)] transition-[opacity,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`hidden md:flex fixed top-3 left-1/2 -translate-x-1/2 z-30 items-center gap-1 pl-3 pr-1.5 py-1 rounded-full glass-chrome shadow-[var(--shadow-elevated)] transition-[opacity,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
           inWorkspace
             ? 'opacity-100 translate-y-0 pointer-events-auto'
             : 'opacity-0 -translate-y-4 pointer-events-none'
@@ -522,10 +609,10 @@ export function App() {
           ◆
         </button>
 
-        <div ref={islandInnerRef} className="relative flex items-center gap-0.5">
+        <div ref={islandInnerRef} role="tablist" aria-label="Primary sections" className="relative flex items-center gap-0.5">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-[transform,width,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
               transform: `translateX(${navThumb.left}px)`,
               width: navThumb.width,
@@ -539,7 +626,11 @@ export function App() {
                 navBtnRefs.current[id] = el;
               }}
               type="button"
+              role="tab"
+              aria-selected={section === id}
+              tabIndex={section === id ? 0 : -1}
               onClick={() => navigateSection(id)}
+              onKeyDown={(e) => handleTabKeyDown(e, id, navBtnRefs)}
               className={`relative z-10 px-3.5 py-1.5 rounded-full text-[12.5px] whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                 section === id
                   ? 'text-[var(--ink)] font-semibold'
@@ -581,19 +672,37 @@ export function App() {
         }`}
       >
         <nav
+          ref={mobileDockRef}
+          role="tablist"
           aria-label="Mobile sections"
-          className="flex-1 max-w-[322px] flex items-center justify-between px-1 py-1 rounded-full backdrop-blur-2xl bg-[var(--header-glass)] shadow-[var(--shadow-elevated)]"
+          className="relative flex-1 max-w-[322px] flex items-center justify-between px-1 py-1 rounded-full glass-chrome shadow-[var(--shadow-elevated)]"
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-sm transition-[transform,width,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style={{
+              transform: `translateX(${mobileNavThumb.left}px)`,
+              width: mobileNavThumb.width,
+              opacity: mobileNavThumb.width > 0 ? 1 : 0,
+            }}
+          />
           {NAV_ITEMS.map(({ id, mobileLabel, Icon }) => {
             const active = section === id;
             return (
               <button
                 key={id}
+                ref={(el) => {
+                  mobileNavBtnRefs.current[id] = el;
+                }}
                 type="button"
+                role="tab"
+                aria-selected={active}
+                tabIndex={active ? 0 : -1}
                 onClick={() => navigateSection(id)}
-                className={`flex-1 min-w-0 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
+                onKeyDown={(e) => handleTabKeyDown(e, id, mobileNavBtnRefs)}
+                className={`relative z-10 flex-1 min-w-0 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 cursor-pointer ${
                   active
-                    ? 'bg-[var(--surface)] dark:bg-[#3a3a3c] text-[var(--accent-text)] shadow-sm'
+                    ? 'text-[var(--accent-text)]'
                     : 'text-[var(--ink-muted)]'
                 }`}
               >
@@ -610,7 +719,7 @@ export function App() {
           type="button"
           onClick={() => setCmdOpen(true)}
           aria-label="Search library"
-          className="w-11 h-11 rounded-full shrink-0 backdrop-blur-2xl bg-[var(--header-glass)] shadow-[var(--shadow-elevated)] flex items-center justify-center text-[var(--ink)] active:scale-95 transition-transform cursor-pointer"
+          className="w-11 h-11 rounded-full shrink-0 glass-chrome shadow-[var(--shadow-elevated)] flex items-center justify-center text-[var(--ink)] active:scale-95 transition-transform cursor-pointer"
         >
           <Search className="w-4 h-4" />
         </button>
@@ -898,7 +1007,7 @@ export function App() {
         {/* Workspace Section Container */}
         <div
           id="workspace-tabs"
-          className="relative pt-16 md:pt-20 pb-28 md:pb-24 border-t border-[var(--ring)] scroll-mt-0"
+          className="relative pt-16 md:pt-20 pb-28 md:pb-24 border-t border-[var(--ring)] scroll-mt-0 overflow-x-clip"
         >
           {/* Subtle upward-pull indicator when pushing back to Hero */}
           {upPull > 0.04 && (
@@ -909,10 +1018,30 @@ export function App() {
             />
           )}
 
-          {section === 'sound' && <SoundView sounds={SOUND_LIBRARY} />}
+          <div
+            key={`${section}-${tabMotion.seq}`}
+            className={
+              tabMotion.seq === 0
+                ? undefined
+                : tabMotion.dir > 0
+                ? 'page-scroll-next'
+                : tabMotion.dir < 0
+                ? 'page-scroll-prev'
+                : 'page-scroll-enter'
+            }
+          >
+          {section === 'sound' && (
+            <SoundView sounds={SOUND_LIBRARY} focusedSoundId={focusedSoundId} />
+          )}
 
           {section === 'styles' && (
-            <StylesView styleKits={STYLE_KITS} blueprints={LAYOUT_BLUEPRINTS} />
+            <StylesView
+              styleKits={STYLE_KITS}
+              blueprints={LAYOUT_BLUEPRINTS}
+              initialSubView={stylesSub}
+              onSubViewChange={setStylesSub}
+              focusedStyleId={focusedStyleId}
+            />
           )}
 
           {section === 'guidelines' && (
@@ -939,6 +1068,8 @@ export function App() {
               ecosystem={ECOSYSTEM_RESOURCES}
               initialSubTab={exploreSub}
               onSubTabChange={setExploreSub}
+              focusedWebsiteId={focusedWebsiteId}
+              focusedEcosystemId={focusedEcosystemId}
               onOpenPattern={(id) => {
                 const match = CATALOG.find((item) => item.id === id);
                 if (match) setSelected(match);
@@ -1418,6 +1549,7 @@ export function App() {
               </div>
             </div>
           )}
+          </div>
         </div>
       </main>
 
@@ -1496,25 +1628,38 @@ export function App() {
         ecosystem={ECOSYSTEM_RESOURCES}
         onClose={() => setCmdOpen(false)}
         onSelectPattern={(item) => setSelected(item)}
-        onSelectSound={() => navigateSection('sound', true)}
-        onSelectStyle={() => navigateSection('styles', true)}
+        onSelectSound={(s) => {
+          navigateSection('sound', !inWorkspace);
+          setFocusedSoundId(null);
+          window.setTimeout(() => setFocusedSoundId(s.id), 0);
+        }}
+        onSelectStyle={(kit) => {
+          setStylesSub('kits');
+          navigateSection('styles', !inWorkspace);
+          setFocusedStyleId(null);
+          window.setTimeout(() => setFocusedStyleId(kit.id), 0);
+        }}
         onSelectFoundation={(f) => {
-          navigateSection('guidelines', true);
+          navigateSection('guidelines', !inWorkspace);
           setFocusedFoundationId(null);
           window.setTimeout(() => setFocusedFoundationId(f.id), 0);
         }}
         onSelectPrompt={(p) => {
-          navigateSection('prompts', true);
+          navigateSection('prompts', !inWorkspace);
           setFocusedPromptId(null);
           window.setTimeout(() => setFocusedPromptId(p.id), 0);
         }}
-        onSelectWebsite={() => {
+        onSelectWebsite={(w) => {
           setExploreSub('websites');
-          navigateSection('explore', true);
+          navigateSection('explore', !inWorkspace);
+          setFocusedWebsiteId(null);
+          window.setTimeout(() => setFocusedWebsiteId(w.id), 0);
         }}
-        onSelectEcosystem={() => {
+        onSelectEcosystem={(e) => {
           setExploreSub('ecosystem');
-          navigateSection('explore', true);
+          navigateSection('explore', !inWorkspace);
+          setFocusedEcosystemId(null);
+          window.setTimeout(() => setFocusedEcosystemId(e.id), 0);
         }}
       />
     </div>

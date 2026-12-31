@@ -43,12 +43,12 @@ interface CommandMenuModalProps {
   ecosystem: EcosystemResource[];
   onClose: () => void;
   onSelectPattern: (item: CatalogItem) => void;
-  onSelectSound: () => void;
-  onSelectStyle: () => void;
+  onSelectSound: (item: SoundEntry) => void;
+  onSelectStyle: (item: StyleKit) => void;
   onSelectFoundation: (item: FoundationChapter) => void;
   onSelectPrompt: (item: PromptEntry) => void;
-  onSelectWebsite: () => void;
-  onSelectEcosystem: () => void;
+  onSelectWebsite: (item: WebsiteEntry) => void;
+  onSelectEcosystem: (item: EcosystemResource) => void;
 }
 
 function formatHint(matchedIn: string | null, matchedVia: 'exact' | 'synonym' | 'fuzzy' | null): string | null {
@@ -248,12 +248,12 @@ export function CommandMenuModal({
   const choose = (r: UnifiedResult) => {
     prevFocusRef.current = null;
     if (r.kind === 'pattern') onSelectPattern(r.item);
-    else if (r.kind === 'sound') onSelectSound();
-    else if (r.kind === 'style') onSelectStyle();
+    else if (r.kind === 'sound') onSelectSound(r.item);
+    else if (r.kind === 'style') onSelectStyle(r.item);
     else if (r.kind === 'foundation') onSelectFoundation(r.item);
     else if (r.kind === 'prompt') onSelectPrompt(r.item);
-    else if (r.kind === 'website') onSelectWebsite();
-    else onSelectEcosystem();
+    else if (r.kind === 'website') onSelectWebsite(r.item);
+    else onSelectEcosystem(r.item);
     onClose();
   };
 

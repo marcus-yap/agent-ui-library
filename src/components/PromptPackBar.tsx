@@ -185,7 +185,7 @@ export function PromptPackBar({
             <span className="hidden sm:inline"> selected</span>
           </span>
           <span className="hidden md:inline opacity-70">
-            ({selectedPatterns.length} {selectedPatterns.length === 1 ? 'pattern' : 'patterns'} · {selectedFoundations.length} {selectedFoundations.length === 1 ? 'foundation' : 'foundations'} · {selectedPrompts.length} {selectedPrompts.length === 1 ? 'prompt' : 'prompts'})
+            ({selectedPatterns.length} {selectedPatterns.length === 1 ? 'pattern' : 'patterns'} · {selectedFoundations.length} {selectedFoundations.length === 1 ? 'guide' : 'guides'} · {selectedPrompts.length} {selectedPrompts.length === 1 ? 'prompt' : 'prompts'})
           </span>
         </button>
 
