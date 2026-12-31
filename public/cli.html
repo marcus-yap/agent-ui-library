@@ -344,16 +344,13 @@
       <p class="lead">A zero-dependency Node.js 18+ command-line tool (<code>uimd</code>) for querying patterns, generating self-contained agent specs, and exporting design tokens directly from your terminal or CI pipeline.</p>
       <section>
         <h2>Install and run immediately</h2>
-        <p>The CLI ships in the official GitHub repository at <code>bin/uimd.mjs</code> (with <code>bin/agent-ui-library.mjs</code> as an alias) with zero runtime dependencies. Run it directly via <code>npx</code> without a global install:</p>
-        <pre><code>npx github:marcus-yap/agent-ui-library --help
-npx github:marcus-yap/agent-ui-library health --json
-npx github:marcus-yap/agent-ui-library search "apple hig" --limit 5 --json</code></pre>
-        <p>Or clone the repository locally and link the <code>uimd</code> binary:</p>
-        <pre><code>git clone https://github.com/marcus-yap/agent-ui-library.git
-cd agent-ui-library
-node bin/uimd.mjs --version
-npm link
-uimd search "sf pro" --limit 3 --json</code></pre>
+        <p>The CLI ships in the official npm package <code>uimd-dev</code> and GitHub repository at <code>bin/uimd.mjs</code> (with <code>bin/agent-ui-library.mjs</code> as an alias) with zero runtime dependencies. Run it directly via <code>npx</code> or install globally to use the <code>uimd</code> command:</p>
+        <pre><code>npx uimd-dev --help
+npm install -g uimd-dev
+uimd health --json
+uimd search "apple hig" --limit 5 --json</code></pre>
+        <p>Or run straight from GitHub without npm:</p>
+        <pre><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json</code></pre>
       </section>
       <section>
         <h2>Commands and flags</h2>
@@ -376,10 +373,10 @@ uimd search "sf pro" --limit 3 --json</code></pre>
       <section>
         <h2>Agent and scripting workflows</h2>
         <p>Generate a self-contained <code>AGENTS.md</code> or <code>DESIGN.md</code> straight into your repository:</p>
-        <pre><code>npx github:marcus-yap/agent-ui-library pack liquid-glass-control-layer,overshoot-toggle --export agents --name "My App" &gt; AGENTS.md
-npx github:marcus-yap/agent-ui-library tokens all --format tailwind &gt; src/tokens.css</code></pre>
+        <pre><code>npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export agents --name "My App" &gt; AGENTS.md
+npx uimd-dev tokens all --format tailwind &gt; src/tokens.css</code></pre>
         <p>Pipe structured JSON into <code>jq</code> or coding-agent scripts:</p>
-        <pre><code>npx github:marcus-yap/agent-ui-library search "micro-click" --type sound --json | jq '.results[0].id'</code></pre>
+        <pre><code>npx uimd-dev search "micro-click" --type sound --json | jq '.results[0].id'</code></pre>
       </section>
       <section>
         <h2>Exit codes and structured errors</h2>

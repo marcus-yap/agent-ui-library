@@ -72,6 +72,21 @@
   --studio-wash: rgba(59, 158, 255, 0.10);
 }
 
+[data-section="dictionary"] {
+  --accent: #c23850;
+  --accent-hover: #a92e44;
+  --accent-text: #a92c43;
+  --accent-soft: rgba(194, 56, 80, 0.10);
+  --studio-wash: rgba(194, 56, 80, 0.065);
+}
+.dark [data-section="dictionary"] {
+  --accent: #ff6b86;
+  --accent-hover: #ff859b;
+  --accent-text: #ff7e96;
+  --accent-soft: rgba(255, 107, 134, 0.16);
+  --studio-wash: rgba(255, 107, 134, 0.10);
+}
+
 [data-section="sound"] {
   --accent: #c85a17;
   --accent-hover: #b34f12;

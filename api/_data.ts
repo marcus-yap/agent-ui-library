@@ -95,6 +95,20 @@ export interface EcosystemData {
   tags: string[];
 }
 
+export interface DictionaryData {
+  id: string;
+  term: string;
+  category: string;
+  vaguePrompt: string;
+  shortDef: string;
+  prompt: string;
+  badLabel: string;
+  goodLabel: string;
+  relatedPatternId?: string;
+  relatedFoundationId?: string;
+  tags: string[];
+}
+
 export interface SoundData {
   id: string;
   title: string;
@@ -162,6 +176,7 @@ let foundationsMemo: Promise<FoundationData[]> | null = null;
 let promptsMemo: Promise<PromptData[]> | null = null;
 let websitesMemo: Promise<WebsiteData[]> | null = null;
 let ecosystemMemo: Promise<EcosystemData[]> | null = null;
+let dictionaryMemo: Promise<DictionaryData[]> | null = null;
 let soundsMemo: Promise<SoundData[]> | null = null;
 let stylesMemo: Promise<StyleKitData[]> | null = null;
 let fontsMemo: Promise<FontPairingData[]> | null = null;
@@ -216,6 +231,16 @@ export function getEcosystem(): Promise<EcosystemData[]> {
     });
   }
   return ecosystemMemo;
+}
+
+export function getDictionary(): Promise<DictionaryData[]> {
+  if (!dictionaryMemo) {
+    dictionaryMemo = readPublicText('dictionary.json').then((raw) => {
+      const parsed = JSON.parse(raw) as { terms?: DictionaryData[] };
+      return parsed.terms ?? [];
+    });
+  }
+  return dictionaryMemo;
 }
 
 export function getSounds(): Promise<SoundData[]> {

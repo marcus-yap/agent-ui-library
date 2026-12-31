@@ -84,14 +84,14 @@ export function PromptLibraryView({
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-              Agent Prompt Library
+              Prompts
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
               {prompts.length}
             </span>
           </div>
-          <p className="text-[13.5px] leading-[1.47] text-[var(--ink-muted)] max-w-[60ch]">
-            Copy-ready prompts for ASD-STE100 clarity, root-bug debugging, clean rewrites, anti-slop audits, and prompt anti-patterns.
+          <p className="text-[13.5px] text-[var(--ink-muted)]">
+            Self-contained workflows. One click to copy.
           </p>
         </div>
 

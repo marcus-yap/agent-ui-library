@@ -7,7 +7,7 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 - **CLI (`uimd`):** https://uimd.dev/cli (`node bin/uimd.mjs`)
 - **OpenAPI 3.1.0 Spec:** https://uimd.dev/openapi.json
 - **RFC 9727 API Catalog:** https://uimd.dev/.well-known/api-catalog
-- **HTTP Discovery Endpoints:** `/llms.txt` · `/llms-full.txt` · `/api/health` · `/api/search` · `/api/pack` · `/api/tokens` · `/catalog.json` · `/sounds.json` · `/styles.json` · `/foundations.json` · `/prompts.json` · `/websites.json` · `/ecosystem.json` · `/.well-known/agent-skills/index.json` · `/skills/*/SKILL.md`
+- **HTTP Discovery Endpoints:** `/llms.txt` · `/llms-full.txt` · `/api/health` · `/api/search` · `/api/pack` · `/api/tokens` · `/catalog.json` · `/dictionary.json` · `/sounds.json` · `/styles.json` · `/foundations.json` · `/prompts.json` · `/websites.json` · `/ecosystem.json` · `/.well-known/agent-skills/index.json` · `/skills/*/SKILL.md`
 
 ## Quick Routing
 
@@ -19,6 +19,7 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 | Loading states, SWR, optimistic UI, ⌘K menus, hit slop, forms, typography | `skills/ui-product-polish/SKILL.md` |
 | Visual review, removing AI-generated slop, `DESIGN.md` gate, UI copy | `skills/ui-unslop/SKILL.md` |
 | Copy-ready prompts (ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit) | `skills/agent-prompts/SKILL.md` |
+| UI/UX dictionary terms (`"make it pop"` → exact term) | `dictionary.json` |
 | Procedural Web Audio sounds, style kits, font pairings, blueprints, websites | `sounds.json`, `styles.json`, `websites.json` |
 | Libraries, skills, platform HIGs & inspiration archives | `ECOSYSTEM.md` or `ecosystem.json` |
 | Targeted low-token retrieval | `GET https://uimd.dev/api/search?q=<topic>&format=md` |
@@ -43,7 +44,7 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 ## Repo Commands
 
 - `npm run generate:docs` — regenerates all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, static HTML pages (`/developers`, `/cli`, `/about`, `/contact`, `/privacy`), `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
-- `npm run verify:catalog` — verifies 1-to-1 match for all 195 patterns, 14 sounds, 16 style kits, 12 fonts, 6 blueprints, 10 guidelines, 38 self-contained prompts, 28 websites, and 44 ecosystem resources.
+- `npm run verify:catalog` — verifies 1-to-1 match for all 195 patterns, 28 dictionary terms, 14 sounds, 16 style kits, 12 fonts, 6 blueprints, 10 guidelines, 38 self-contained prompts, 28 websites, and 44 ecosystem resources.
 - `npm run verify:agentic` — validates OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.
 - `npm run check` — runs all verification scripts, TypeScript check, and production build.

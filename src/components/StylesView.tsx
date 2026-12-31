@@ -13,9 +13,9 @@ import { CONTRAST_PRESET_PAIRS, OKLCH_HUE_PRESETS } from '../data/styles';
 import { oklchToHex } from '../utils/brandExport';
 import { rankFonts, rankStyleKits } from '../utils/smartSearch';
 
-export type StylesSubView = 'kits' | 'fonts' | 'colors' | 'blueprints' | 'motion';
+export type StylesSubView = 'kits' | 'fonts' | 'colors' | 'blueprints';
 
-const STYLES_SUB_ORDER: StylesSubView[] = ['kits', 'fonts', 'colors', 'blueprints', 'motion'];
+const STYLES_SUB_ORDER: StylesSubView[] = ['kits', 'fonts', 'colors', 'blueprints'];
 
 interface StylesViewProps {
   styleKits: StyleKit[];
@@ -35,44 +35,11 @@ interface StylesViewProps {
   onSaveAccent?: (accent: CustomAccentSelection) => void;
 }
 
-const DURATION_TOKENS = [
-  { name: 'Press / active', ms: 100, use: 'Pointer-down compression, color tap' },
-  { name: 'Micro swap', ms: 180, use: 'Icon swaps, hover lifts, exit fades' },
-  { name: 'Transition', ms: 240, use: 'Tabs, chevrons, dropdowns, modals in' },
-  { name: 'Spatial morph', ms: 340, use: 'Drawer slides, FLIP cards, overshoot toggles' },
-  { name: 'Arc / hero', ms: 520, use: 'Add-to-cart arcs, BlurHash crossfades' },
-];
-
-const CURVES = [
-  { name: 'ease-out', value: 'cubic-bezier(0.16, 1, 0.3, 1)', note: 'Default for entrances and state changes', color: 'bg-[var(--accent)]' },
-  { name: 'ease-in', value: 'cubic-bezier(0.7, 0, 0.84, 0)', note: 'Fast exits (~40% shorter than enter)', color: 'bg-amber-600 dark:bg-amber-500' },
-  { name: 'overshoot', value: 'cubic-bezier(0.34, 1.56, 0.64, 1)', note: 'Sparingly on toggles and badge pops', color: 'bg-emerald-600 dark:bg-emerald-500' },
-  { name: 'linear', value: 'linear', note: 'Only for spinners, progress bars, color cycles', color: 'bg-stone-500' },
-];
-
 const TOKEN_PRESETS = [
-  { id: 'apple-hig', title: 'Apple HIG Light & Dark', summary: 'SF Pro system stack, soft neutral surfaces, and disciplined blue accent pairs.', css: `:root {\n  --bg: #f7f7f9;\n  --surface: #ffffff;\n  --ink: #242428;\n  --accent: #0071e3;\n}\n.dark {\n  --bg: #18181b;\n  --surface: #202024;\n  --ink: #ececf0;\n  --accent: #3b9eff;\n}` },
-  { id: 'dark-ladder', title: 'Dark Mode Luminance Ladder', summary: '4-step elevation ramp (#121212 -> #383838) with translucent white hairlines.', css: `:root.dark {\n  --elev-0: #121212;\n  --elev-1: #1e1e1e;\n  --elev-2: #2d2d2d;\n  --elev-3: #383838;\n}` },
-  { id: 'motion', title: 'Motion & Easing Scale', summary: 'Asymmetric ease-out/ease-in curves, crisp press timing, and reduced-motion baseline.', css: `:root {\n  --dur-press: 100ms;\n  --dur-micro: 180ms;\n  --dur-transition: 240ms;\n  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n}` },
-  { id: 'all', title: 'Complete Starter Tokens', summary: 'Semantic palette, dark luminance ladder, radii, and motion curves combined.', css: `:root {\n  --bg: #f7f7f9;\n  --surface: #ffffff;\n  --ink: #242428;\n  --accent: #0071e3;\n  --radius-md: 12px;\n  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n}` },
-];
-
-const DOGFOOD_ITEMS = [
-  { id: 'adaptive-glass-island-dock', label: 'Glass Island + Mobile Dock', note: 'Top floating pill on desktop (≥768px) switching into a thumb-zone bottom frosted dock + detached Search orb on phones.' },
-  { id: 'soft-studio-color-system', label: 'Softer contrast + studio tints', note: 'Alabaster/slate tonal surfaces with restrained per-studio accents and optional live Brand Bag site tint preview.' },
-  { id: 'apple-hig-system-type', label: 'SF Pro optical system type', note: 'Zero-FOUT system font stack: SF Pro Display/Text and SF Mono.' },
-  { id: 'liquid-glass-control-layer', label: 'Frosted translucent chrome', note: 'Saturate(180%) blur(22px) floating controls with prefers-reduced-transparency solid fallback.' },
-  { id: 'web-audio-sound-studio', label: 'Procedural Web Audio Studio', note: '14 zero-asset synthesized UI sounds with 1–3ms attacks and ±4% detent pitch variance.' },
-  { id: 'macos-source-list-rail', label: 'macOS source-list sidebar', note: 'Sticky left rail with recessed search, tinted active rows, and contiguous zero-gap rows.' },
-  { id: 'sliding-segmented-control', label: 'Capsule segmented controls', note: 'Elevated sliding thumb glides cleanly across top island tabs, mobile dock, and sub-view bars.' },
-  { id: 'directional-page-scroll-tabs', label: 'Directional page-scroll tabs', note: 'Horizontal slide transitions aligned with tab index order and reduced-motion fallbacks.' },
-  { id: 'spotlight-two-pane-search', label: 'Spotlight 2-pane live search', note: 'Persistent last query with auto-select, interactive right preview pane, and jump-to-card Enter behavior.' },
-  { id: 'theme-switch-no-transition-flash', label: 'Atomic theme swap', note: 'Locks transitions with .theme-switching across double rAF during light/dark toggles.' },
-  { id: 'blur-crossfade-icon-swap', label: 'Blur-crossfade icon swaps', note: 'Sun/Moon and Copy/Check transitions combine opacity, scale, and subtle blur(3px).' },
-  { id: 'overscroll-contain-modal', label: 'Contained overlay scroll', note: 'Drawers, Spotlight search, and inner scroll demos isolate chaining via overscroll-contain.' },
-  { id: 'url-synced-filter-state', label: 'URL-synced filter state', note: 'Tab, sub-view, render, topic, category, platform, and query stay synced in search params.' },
-  { id: 'mobile-16px-no-zoom-input', label: '16px mobile search inputs', note: 'All filter and modal search fields use 16px on mobile to prevent iOS auto-zoom.' },
-  { id: 'hero-scroll-resistance-snap', label: 'Hero scroll-resistance snap', note: 'Damped full-viewport chapter boundary separating the 6-card overview from workspace tabs.' },
+  { id: 'apple-hig', title: 'Apple HIG Light & Dark', summary: 'SF Pro system stack, soft neutral surfaces, and blue accent pairs.', css: `:root {\n  --bg: #f7f7f9;\n  --surface: #ffffff;\n  --ink: #242428;\n  --accent: #0071e3;\n}\n.dark {\n  --bg: #18181b;\n  --surface: #202024;\n  --ink: #ececf0;\n  --accent: #3b9eff;\n}` },
+  { id: 'dark-ladder', title: 'Dark Mode Elevation Ladder', summary: '4-step luminance ramp (#121212 → #383838) with alpha hairlines.', css: `:root.dark {\n  --elev-0: #121212;\n  --elev-1: #1e1e1e;\n  --elev-2: #2d2d2d;\n  --elev-3: #383838;\n}` },
+  { id: 'motion', title: 'Motion & Easing Scale', summary: 'ease-out/ease-in curves, press timing, and reduced-motion baseline.', css: `:root {\n  --dur-press: 100ms;\n  --dur-micro: 180ms;\n  --dur-transition: 240ms;\n  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n}` },
+  { id: 'all', title: 'Complete Starter Tokens', summary: 'Palette, dark elevation ladder, radii, and motion curves combined.', css: `:root {\n  --bg: #f7f7f9;\n  --surface: #ffffff;\n  --ink: #242428;\n  --accent: #0071e3;\n  --radius-md: 12px;\n  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n}` },
 ];
 
 function CopyButton({ text, label, doneLabel }: { text: string; label: string; doneLabel: string }) {
@@ -683,11 +650,6 @@ export function StylesView({
   // Blueprints viewport toggle
   const [bpMobile, setBpMobile] = useState(false);
 
-  // Motion & Tokens state
-  const [raced, setRaced] = useState(false);
-  const [testMs, setTestMs] = useState(240);
-  const [pulse, setPulse] = useState(false);
-
   const subPillRef = useRef<HTMLDivElement | null>(null);
   const subBtnRefs = useRef<Partial<Record<StylesSubView, HTMLButtonElement | null>>>({});
   const [subThumb, setSubThumb] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
@@ -821,10 +783,10 @@ export function StylesView({
       <div className="pb-5 border-b border-[var(--ring)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1 min-w-0">
           <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-            Styles, Fonts &amp; Token Studio
+            Styles
           </h2>
-          <p className="text-[13.5px] leading-[1.47] text-[var(--ink-muted)] max-w-[62ch]">
-            Distinct brand aesthetics, Apple SF &amp; editorial font pairings, OKLCH color calibration, layout blueprints, and motion/token labs.
+          <p className="text-[13.5px] text-[var(--ink-muted)]">
+            Kits, fonts, color, and layouts.
           </p>
         </div>
 
@@ -865,9 +827,8 @@ export function StylesView({
             [
               ['kits', `Brand Kits ${styleKits.length}`],
               ['fonts', `Fonts ${fontPairings.length}`],
-              ['colors', 'Colors & OKLCH'],
-              ['blueprints', `Page Blueprints ${blueprints.length}`],
-              ['motion', 'Motion & Tokens'],
+              ['colors', 'Colors'],
+              ['blueprints', `Layouts ${blueprints.length}`],
             ] as [StylesSubView, string][]
           ).map(([id, label]) => (
             <button
@@ -921,56 +882,47 @@ export function StylesView({
             )
           )}
 
-          {/* 2. Fonts Studio */}
+          {/* 2. Fonts Studio (inline Family dropdown — max 2 nav levels) */}
           {subView === 'fonts' && (
             <div className="space-y-6">
-              <div className="rounded-[18px] bg-[var(--surface-subtle)] p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+              <div className="rounded-[18px] bg-[var(--surface-subtle)] p-3.5 flex flex-col sm:flex-row sm:items-center gap-2.5 justify-between">
                 <input
                   type="text"
                   value={sampleText}
                   onChange={(e) => setSampleText(e.target.value)}
-                  placeholder="Type your headline to preview all fonts…"
+                  placeholder="Type headline to preview…"
                   aria-label="Live font specimen text"
                   className="flex-1 h-9 px-3 rounded-[10px] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-base sm:text-[13.5px] text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
                 />
-                <div className="inline-flex items-center p-[3px] rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] shrink-0">
-                  {([['display', 'Display'], ['ui', 'UI'], ['compact', 'Compact']] as const).map(([id, label]) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => setFontScale(id)}
-                      className={`px-3 py-1 rounded-full text-[11.5px] font-medium cursor-pointer ${
-                        fontScale === id ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter fonts by family">
-                <button
-                  type="button"
-                  onClick={() => setFontCat('all')}
-                  className={`px-3.5 py-1.5 rounded-full text-[12px] font-medium cursor-pointer ${
-                    fontCat === 'all' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  All <span className="opacity-70 tabular-nums ml-0.5">{fontPairings.length}</span>
-                </button>
-                {FONT_CATEGORIES.map((c) => (
-                  <button
-                    key={c.id}
-                    type="button"
-                    onClick={() => setFontCat(c.id as FontCategoryId)}
-                    className={`px-3.5 py-1.5 rounded-full text-[12px] font-medium cursor-pointer ${
-                      fontCat === c.id ? 'bg-[var(--ink)] text-[var(--bg)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                    }`}
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <select
+                    aria-label="Filter fonts by family"
+                    value={fontCat}
+                    onChange={(e) => setFontCat(e.target.value as 'all' | FontCategoryId)}
+                    className="h-9 px-3 rounded-[10px] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[12px] font-medium text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer"
                   >
-                    {c.label}
-                  </button>
-                ))}
+                    <option value="all">All families ({fontPairings.length})</option>
+                    {FONT_CATEGORIES.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.label}
+                      </option>
+                    ))}
+                  </select>
+                  <div className="inline-flex items-center p-[3px] rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] shrink-0">
+                    {([['display', 'Display'], ['ui', 'UI'], ['compact', 'Compact']] as const).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setFontScale(id)}
+                        className={`px-3 py-1 rounded-full text-[11.5px] font-medium cursor-pointer ${
+                          fontScale === id ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
 
               <div className="grid sm:grid-cols-2 gap-x-7 gap-y-9">
@@ -1260,6 +1212,31 @@ export function StylesView({
                   </div>
                 </div>
               </section>
+
+              {/* Starter CSS Token Presets (consolidated into Colors) */}
+              <section className="space-y-4">
+                <div>
+                  <h3 className="font-display text-[19px] font-semibold text-[var(--ink)]">Starter token presets</h3>
+                  <p className="text-[12.5px] text-[var(--ink-muted)] mt-0.5">Copy or download ready-to-import CSS tokens.</p>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-x-8 gap-y-5">
+                  {TOKEN_PRESETS.map((preset) => (
+                    <div key={preset.id} className="border-t border-[var(--ring)] pt-3.5 flex flex-col gap-2">
+                      <div>
+                        <h4 className="text-[13.5px] font-semibold text-[var(--ink)]">{preset.title}</h4>
+                        <p className="text-[12px] text-[var(--ink-muted)] mt-0.5">{preset.summary}</p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <CopyButton text={preset.css} label="Copy CSS" doneLabel="Copied" />
+                        <a href={`/api/tokens?preset=${encodeURIComponent(preset.id)}&download=1`} download={`${preset.id}-tokens.css`} className="h-8 px-3 rounded-full border border-[var(--ring-strong)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1.5 transition-colors">
+                          <Download className="w-3.5 h-3.5" />
+                          .css
+                        </a>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
             </div>
           )}
 
@@ -1268,7 +1245,7 @@ export function StylesView({
             <div className="space-y-5">
               <div className="flex items-center justify-between">
                 <p className="text-[13px] text-[var(--ink-muted)]">
-                  Copy-ready application shells tested for web and mobile proportions.
+                  Tested web and mobile app shells.
                 </p>
                 <div className="inline-flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)]">
                   <button type="button" onClick={() => setBpMobile(false)} className={`h-7 px-2.5 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer ${!bpMobile ? 'bg-[var(--surface)] text-[var(--ink)] shadow-sm' : 'text-[var(--ink-muted)]'}`}>
@@ -1288,8 +1265,7 @@ export function StylesView({
                     </div>
                     <div className="space-y-1.5 px-0.5">
                       <h3 className="font-display text-[15px] font-semibold text-[var(--ink)]">{bp.name}</h3>
-                      <p className="text-[12.5px] leading-[1.45] text-[var(--ink-muted)]">{bp.summary}</p>
-                      <div className="text-[11px] font-mono text-[var(--ink-subtle)]">{bp.gridSpec}</div>
+                      <p className="text-[12.5px] leading-[1.45] text-[var(--ink-muted)] line-clamp-1">{bp.summary}</p>
                       <div className="flex flex-wrap gap-1.5 pt-1">
                         <CopyButton text={bp.prompt} label="Copy prompt" doneLabel="Copied" />
                         <CopyButton text={bp.tailwindSnippet} label="Copy shell" doneLabel="Copied" />
@@ -1304,112 +1280,6 @@ export function StylesView({
                   </article>
                 ))}
               </div>
-            </div>
-          )}
-
-          {/* 5. Motion & Tokens */}
-          {subView === 'motion' && (
-            <div className="space-y-10">
-              <div className="grid lg:grid-cols-2 gap-6">
-                <section className="rounded-[18px] bg-[var(--surface-subtle)] p-5 space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <h3 className="font-display text-[16px] font-semibold text-[var(--ink)]">Easing curve racer</h3>
-                      <p className="text-[12.5px] text-[var(--ink-muted)] mt-0.5">Compare how four timing curves travel over 650ms.</p>
-                    </div>
-                    <button type="button" onClick={() => setRaced((r) => !r)} className="px-3.5 py-1.5 rounded-full bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-95 transition cursor-pointer">
-                      Race
-                    </button>
-                  </div>
-                  <div className="space-y-3">
-                    {CURVES.map((c) => (
-                      <div key={c.name} className="space-y-1">
-                        <div className="flex items-baseline justify-between text-xs gap-2">
-                          <span className="font-mono font-medium text-[var(--ink)]">{c.name}</span>
-                          <span className="text-[11px] text-[var(--ink-subtle)] text-right">{c.note}</span>
-                        </div>
-                        <div className="h-6 rounded-full bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--ring)] relative flex items-center overflow-hidden">
-                          <span className={`absolute top-1 w-4 h-4 rounded-full ${c.color} transition-[left] duration-[650ms]`} style={{ transitionTimingFunction: c.value, left: raced ? 'calc(100% - 20px)' : '4px' }} />
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-
-                <section className="rounded-[18px] bg-[var(--surface-subtle)] p-5 space-y-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <div>
-                      <h3 className="font-display text-[16px] font-semibold text-[var(--ink)]">Duration scale tester</h3>
-                      <p className="text-[12.5px] text-[var(--ink-muted)] mt-0.5">Select a token and trigger the bar to feel the speed.</p>
-                    </div>
-                    <button type="button" onClick={() => setPulse((p) => !p)} className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium active:scale-95 transition cursor-pointer">
-                      Test {testMs}ms
-                    </button>
-                  </div>
-                  <div className="h-12 rounded-[12px] bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--ring)] px-3 flex items-center overflow-hidden">
-                    <div className="h-5 w-16 rounded-md bg-[var(--ink)] transition-transform" style={{ transitionDuration: `${testMs}ms`, transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)', transform: pulse ? 'translateX(220px)' : 'translateX(0px)' }} />
-                  </div>
-                  <div className="flex flex-col">
-                    {DURATION_TOKENS.map((token) => (
-                      <button
-                        key={token.name}
-                        type="button"
-                        onClick={() => {
-                          setTestMs(token.ms);
-                          setPulse((p) => !p);
-                        }}
-                        className={`w-full px-3 py-2 rounded-[9px] flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${testMs === token.ms ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium' : 'hover:bg-[var(--surface-hover)] text-[var(--ink)]'}`}
-                      >
-                        <span>{token.name} — <span className="text-[var(--ink-muted)] font-normal">{token.use}</span></span>
-                        <span className="font-mono tabular-nums shrink-0 ml-2">{token.ms}ms</span>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              </div>
-
-              <section className="space-y-4">
-                <div>
-                  <h3 className="font-display text-[20px] font-semibold text-[var(--ink)]">Starter CSS &amp; token presets</h3>
-                  <p className="text-[13px] text-[var(--ink-muted)] mt-0.5">Copy semantic custom properties directly or download a ready-to-import stylesheet.</p>
-                </div>
-                <div className="grid sm:grid-cols-2 gap-x-8 gap-y-6">
-                  {TOKEN_PRESETS.map((preset) => (
-                    <div key={preset.id} className="border-t border-[var(--ring)] pt-4 flex flex-col gap-2.5">
-                      <div>
-                        <h4 className="text-[14px] font-semibold text-[var(--ink)]">{preset.title}</h4>
-                        <p className="text-[12.5px] text-[var(--ink-muted)] mt-0.5">{preset.summary}</p>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <CopyButton text={preset.css} label="Copy CSS" doneLabel="CSS copied" />
-                        <a href={`/api/tokens?preset=${encodeURIComponent(preset.id)}&download=1`} download={`${preset.id}-tokens.css`} className="h-8 px-3 rounded-full border border-[var(--ring-strong)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1.5 transition-colors">
-                          <Download className="w-3.5 h-3.5" />
-                          Download .css
-                        </a>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="space-y-4">
-                <div>
-                  <h3 className="font-display text-[20px] font-semibold text-[var(--ink)]">Crafted with this library</h3>
-                  <p className="text-[13px] text-[var(--ink-muted)] mt-0.5">{DOGFOOD_ITEMS.length} Apple HIG, audio, and interaction patterns running on this site itself.</p>
-                </div>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
-                  {DOGFOOD_ITEMS.map((item, idx) => (
-                    <div key={item.id} className="border-t border-[var(--ring)] pt-3.5 space-y-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <h4 className="text-[13.5px] font-semibold text-[var(--ink)]">{item.label}</h4>
-                        <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums">{String(idx + 1).padStart(2, '0')}</span>
-                      </div>
-                      <p className="text-[12.5px] leading-[1.5] text-[var(--ink-muted)]">{item.note}</p>
-                      <code className="block pt-0.5 text-[10.5px] font-mono text-[var(--accent-text)]">{item.id}</code>
-                    </div>
-                  ))}
-                </div>
-              </section>
             </div>
           )}
         </div>

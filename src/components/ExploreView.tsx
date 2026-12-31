@@ -103,7 +103,7 @@ export function ExploreView({
                 : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
-            Great Websites <span className="opacity-65 tabular-nums ml-0.5">{websites.length}</span>
+            Websites <span className="opacity-65 tabular-nums ml-0.5">{websites.length}</span>
           </button>
           <button
             ref={(el) => {
@@ -119,7 +119,7 @@ export function ExploreView({
                 : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
-            Tools &amp; Skills <span className="opacity-65 tabular-nums ml-0.5">{ecosystem.length}</span>
+            Tools <span className="opacity-65 tabular-nums ml-0.5">{ecosystem.length}</span>
           </button>
         </div>
       </div>

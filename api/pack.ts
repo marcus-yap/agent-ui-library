@@ -2,6 +2,7 @@ import {
   CORS_HEADERS,
   getBlueprints,
   getCatalog,
+  getDictionary,
   getFonts,
   getFoundations,
   getPrompts,
@@ -121,8 +122,9 @@ export async function GET(request: Request): Promise<Response> {
       });
     }
 
-    const [catalog, foundations, prompts, websites, sounds, styles, fonts, blueprints] = await Promise.all([
+    const [catalog, dictionary, foundations, prompts, websites, sounds, styles, fonts, blueprints] = await Promise.all([
       getCatalog(),
+      getDictionary(),
       getFoundations(),
       getPrompts(),
       getWebsites(),
@@ -141,6 +143,7 @@ export async function GET(request: Request): Promise<Response> {
     const idSet = new Set(ids);
     const matchedFoundations = foundations.filter((f) => idSet.has(f.id));
     const matchedPatterns = catalog.filter((p) => idSet.has(p.id));
+    const matchedDictionary = dictionary.filter((d) => idSet.has(d.id));
     const matchedPrompts = prompts.filter((pr) => idSet.has(pr.id));
     const matchedWebsites = websites.filter((w) => idSet.has(w.id));
     const matchedSounds = sounds.filter((s) => idSet.has(s.id));
@@ -151,6 +154,7 @@ export async function GET(request: Request): Promise<Response> {
     const foundSet = new Set([
       ...matchedFoundations.map((f) => f.id),
       ...matchedPatterns.map((p) => p.id),
+      ...matchedDictionary.map((d) => d.id),
       ...matchedPrompts.map((p) => p.id),
       ...matchedWebsites.map((w) => w.id),
       ...matchedSounds.map((s) => s.id),
@@ -185,6 +189,7 @@ export async function GET(request: Request): Promise<Response> {
             exportMode,
             foundations: matchedFoundations,
             patterns: matchedPatterns,
+            dictionary: matchedDictionary,
             sounds: matchedSounds,
             styles: matchedStyles,
             fonts: matchedFonts,
@@ -246,6 +251,16 @@ export async function GET(request: Request): Promise<Response> {
         lines.push(`- Avoid: ${p.donts.join(' ')}`);
         if (p.accessibilityNotes) lines.push(`- Accessibility: ${p.accessibilityNotes}`);
         lines.push('');
+      }
+    }
+
+    if (matchedDictionary.length > 0) {
+      lines.push(`## UI/UX Dictionary Terms (${matchedDictionary.length})`, '');
+      for (const d of matchedDictionary) {
+        lines.push(`### ${d.term} (\`${d.id}\`)`);
+        lines.push(`- Instead of: "${d.vaguePrompt}"`);
+        lines.push(`- Avoid: ${d.badLabel} · Use: ${d.goodLabel}`);
+        lines.push('', d.prompt, '');
       }
     }
 

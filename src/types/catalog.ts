@@ -352,3 +352,23 @@ export interface LayoutBlueprint {
   tailwindSnippet: string;
   tags: string[];
 }
+
+export type DictionaryCategoryId =
+  | 'visual-layout'
+  | 'behavior-feedback'
+  | 'performance-media'
+  | 'systems-copy';
+
+export interface DictionaryEntry {
+  id: string;
+  term: string;
+  category: DictionaryCategoryId;
+  vaguePrompt: string;
+  shortDef: string;
+  prompt: string;
+  badLabel: string;
+  goodLabel: string;
+  relatedPatternId?: string;
+  relatedFoundationId?: string;
+  tags: string[];
+}

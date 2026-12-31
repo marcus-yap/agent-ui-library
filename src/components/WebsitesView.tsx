@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Plus, Search, X } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, Copy, Plus, Search, X } from 'lucide-react';
 import type { WebsiteCategoryId, WebsiteEntry } from '../types/catalog';
 import { WEBSITE_CATEGORIES } from '../data/categories';
 import { rankWebsites } from '../utils/smartSearch';
@@ -204,7 +204,7 @@ export function WebsitesView({
         <div className="space-y-1 min-w-0">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-              Great Websites
+              Websites
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
               {cat !== 'all' || query.trim() ? `${filtered.length} of ${websites.length}` : websites.length}
@@ -223,8 +223,8 @@ export function WebsitesView({
               </button>
             )}
           </div>
-          <p className="text-[13.5px] leading-[1.47] text-[var(--ink-muted)] max-w-[62ch]">
-            Real production sites worth studying — click any notable pattern to inspect its live demo, or copy a self-contained style prompt.
+          <p className="text-[13.5px] text-[var(--ink-muted)]">
+            Real sites to study and reference.
           </p>
         </div>
 
@@ -345,21 +345,9 @@ export function WebsitesView({
                   </a>
                 </div>
 
-                <p className="text-[13px] leading-[1.48] text-[var(--ink-muted)] text-pretty">
+                <p className="text-[13px] leading-[1.45] text-[var(--ink-muted)] line-clamp-1">
                   {site.summary}
                 </p>
-
-                <ul className="space-y-1 text-[12.25px] leading-[1.45] text-[var(--ink-muted)]">
-                  {site.whatToStudy.map((point) => (
-                    <li key={point} className="flex items-start gap-2">
-                      <span
-                        aria-hidden="true"
-                        className="mt-[7px] w-1 h-1 rounded-full bg-[var(--ink-subtle)] shrink-0"
-                      />
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
 
                 {/* Clickable Notable Pattern Chips */}
                 <div className="flex flex-wrap gap-1.5 pt-0.5">
@@ -374,6 +362,24 @@ export function WebsitesView({
                     </button>
                   ))}
                 </div>
+
+                <details className="group/notes pt-0.5 text-[12px] text-[var(--ink-muted)]">
+                  <summary className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--ink-subtle)] hover:text-[var(--ink)] cursor-pointer list-none select-none">
+                    <span>Notes ({site.whatToStudy.length})</span>
+                    <ChevronDown className="w-3 h-3 transition-transform duration-150 group-open/notes:rotate-180" />
+                  </summary>
+                  <ul className="mt-2 space-y-1 text-[12px] leading-[1.45]">
+                    {site.whatToStudy.map((point) => (
+                      <li key={point} className="flex items-start gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="mt-[7px] w-1 h-1 rounded-full bg-[var(--ink-subtle)] shrink-0"
+                        />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
 
                 <div className="pt-1.5 mt-auto flex flex-wrap items-center gap-1.5">
                   <CopyStylePromptButton prompt={site.stylePrompt} />

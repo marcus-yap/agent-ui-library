@@ -1,5 +1,5 @@
 {
-  "name": "uimd",
+  "name": "uimd-dev",
   "version": "1.0.0",
   "type": "module",
   "license": "MIT",
@@ -9,11 +9,12 @@
   "homepage": "https://uimd.dev/",
   "repository": {
     "type": "git",
-    "url": "https://github.com/marcus-yap/agent-ui-library.git"
+    "url": "git+https://github.com/marcus-yap/agent-ui-library.git"
   },
   "bin": {
-    "uimd": "./bin/uimd.mjs",
-    "agent-ui-library": "./bin/agent-ui-library.mjs"
+    "uimd": "bin/uimd.mjs",
+    "uimd-dev": "bin/uimd.mjs",
+    "agent-ui-library": "bin/agent-ui-library.mjs"
   },
   "files": [
     "bin/",
