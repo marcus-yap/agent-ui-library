@@ -87,68 +87,78 @@ export function PromptLibraryView({
   };
 
   return (
-    <div className="space-y-5">
-      <div className="space-y-1">
-        <h2 className="text-xl font-semibold tracking-tight text-[var(--ink)]">
-          AI Coding Agent Prompt Library
-        </h2>
-        <p className="text-xs sm:text-sm text-[var(--ink-muted)] max-w-2xl text-pretty">
-          Copy-ready prompts for writing clarity (ASD-STE100), root-cause performance debugging, clean rewrites (Boris Cherny), legacy audits, anti-slop design gates, and prompt anti-patterns.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-4 sm:pt-8 pb-6">
+        <div className="max-w-2xl space-y-3">
+          <h1 className="font-display text-[34px] sm:text-[44px] font-normal tracking-[-0.025em] leading-[1.07] text-[var(--ink)] text-balance">
+            AI Coding Agent Prompt Library
+          </h1>
+          <p className="text-[14.5px] leading-[1.6] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
+            Copy-ready prompts for writing clarity (ASD-STE100), root-cause performance debugging, clean rewrites, legacy audits, anti-slop design gates, and prompt anti-patterns.
+          </p>
+        </div>
 
-      {/* Category pills */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <button
-          type="button"
-          onClick={() => setCat('all')}
-          className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
-            cat === 'all'
-              ? 'bg-[var(--ink)] text-[var(--bg)]'
-              : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
-          }`}
-        >
-          All <span className="opacity-70 tabular-nums ml-0.5">{prompts.length}</span>
-        </button>
-        {PROMPT_CATEGORIES.map((c) => {
-          const count = prompts.filter((p) => p.category === c.id).length;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              onClick={() => setCat(c.id)}
-              className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
-                cat === c.id
-                  ? 'bg-[var(--ink)] text-[var(--bg)]'
-                  : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
-              }`}
-            >
-              {c.label} <span className="opacity-70 tabular-nums ml-0.5">{count}</span>
-            </button>
-          );
-        })}
-      </div>
+        <div className="border-b border-[var(--ring-strong)] focus-within:border-[var(--accent)] pb-2 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-colors">
+          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search prompts…"
+            aria-label="Search prompts"
+            spellCheck={false}
+            className="w-full bg-transparent text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
+          />
+        </div>
+      </section>
 
-      {/* Search */}
-      <div className="relative max-w-sm">
-        <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search prompts (e.g., STE100, Boris, 100x)…"
-          aria-label="Search prompts"
-          spellCheck={false}
-          className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
-        />
+      {/* Editorial underline category tabs */}
+      <div className="border-b border-[var(--ring)] overflow-x-auto demo-no-scrollbar">
+        <div className="flex items-center gap-5 min-w-max">
+          <button
+            type="button"
+            onClick={() => setCat('all')}
+            className={`pb-2.5 border-b-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+              cat === 'all'
+                ? 'border-[var(--ink)] text-[var(--ink)] font-medium'
+                : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+            }`}
+          >
+            All{' '}
+            <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums ml-0.5">
+              {prompts.length}
+            </span>
+          </button>
+          {PROMPT_CATEGORIES.map((c) => {
+            const count = prompts.filter((p) => p.category === c.id).length;
+            const active = cat === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                onClick={() => setCat(c.id)}
+                className={`pb-2.5 border-b-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'border-[var(--ink)] text-[var(--ink)] font-medium'
+                    : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {c.label}{' '}
+                <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums ml-0.5">
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {filtered.length === 0 ? (
-        <div className="card-shell rounded-2xl py-12 text-center text-xs text-[var(--ink-muted)]">
+        <div className="border-b border-[var(--ring)] py-12 text-center text-xs text-[var(--ink-muted)]">
           No prompts match &ldquo;{query}&rdquo;.
         </div>
       ) : (
-        <div className="grid gap-4">
+        <div>
           {filtered.map((entry) => {
             const isExpanded = expandedIds.has(entry.id) || focusedPromptId === entry.id;
             const inPack = selectedPromptIds.has(entry.id);
@@ -157,19 +167,19 @@ export function PromptLibraryView({
               <article
                 key={entry.id}
                 id={`prompt-${entry.id}`}
-                className="card-shell rounded-[20px] p-4 sm:p-5 space-y-3 scroll-mt-20"
+                className="py-7 border-b border-[var(--ring)] first:pt-2 space-y-4 scroll-mt-20"
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-[15px] font-semibold text-[var(--ink)]">
-                        {entry.title}
-                      </h3>
-                      <span className="text-[11px] text-[var(--ink-subtle)]">
-                        {catMeta?.label}
-                      </span>
+                  <div className="space-y-1 min-w-0 max-w-2xl">
+                    <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] text-[var(--ink-subtle)]">
+                      <span>{catMeta?.label}</span>
+                      <span>·</span>
+                      <span className="opacity-75">{entry.id}</span>
                     </div>
-                    <p className="text-xs sm:text-[13px] text-[var(--ink-muted)] text-pretty">
+                    <h2 className="text-[17px] font-medium tracking-[-0.012em] text-[var(--ink)]">
+                      {entry.title}
+                    </h2>
+                    <p className="text-[13px] leading-[1.55] text-[var(--ink-muted)] text-pretty">
                       {entry.summary}
                     </p>
                   </div>
@@ -178,10 +188,10 @@ export function PromptLibraryView({
                     <button
                       type="button"
                       onClick={() => onTogglePack(entry.id)}
-                      className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition active:scale-[0.97] cursor-pointer ${
+                      className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors active:scale-[0.97] cursor-pointer ${
                         inPack
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/30'
-                          : 'bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                          : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)]'
                       }`}
                     >
                       {inPack ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -193,16 +203,20 @@ export function PromptLibraryView({
                       className="inline-grid place-items-center min-w-[118px] h-8 px-3 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
                     >
                       <span
-                        className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
-                          copiedId === entry.id ? 'opacity-0' : 'opacity-100'
+                        className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-[opacity,transform,filter] duration-150 ${
+                          copiedId === entry.id
+                            ? 'opacity-0 scale-95 blur-[2px]'
+                            : 'opacity-100 scale-100 blur-0'
                         }`}
                       >
                         <Copy className="w-3.5 h-3.5" />
                         Copy prompt
                       </span>
                       <span
-                        className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
-                          copiedId === entry.id ? 'opacity-100' : 'opacity-0'
+                        className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-[opacity,transform,filter] duration-150 ${
+                          copiedId === entry.id
+                            ? 'opacity-100 scale-100 blur-0'
+                            : 'opacity-0 scale-95 blur-[2px]'
                         }`}
                       >
                         <Check className="w-3.5 h-3.5" />
@@ -214,26 +228,26 @@ export function PromptLibraryView({
 
                 {/* Bad vs Good side-by-side comparison for Prompt Anti-Patterns */}
                 {entry.comparison ? (
-                  <div className="grid md:grid-cols-2 gap-3">
-                    <div className="p-3 rounded-xl bg-red-500/8 shadow-[inset_0_0_0_1px_rgba(220,38,38,0.18)] space-y-1">
-                      <div className="text-[11px] font-semibold text-red-700 dark:text-red-400">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    <div className="p-3.5 rounded-xl bg-red-500/7 shadow-[inset_0_0_0_1px_rgba(185,28,28,0.16)] space-y-1">
+                      <div className="text-[11px] font-medium text-red-700 dark:text-red-400">
                         {entry.comparison.weakLabel}
                       </div>
-                      <p className="text-xs leading-relaxed text-[var(--ink)]">
+                      <p className="text-[12.5px] leading-relaxed text-[var(--ink)]">
                         {entry.comparison.weakPrompt}
                       </p>
                     </div>
-                    <div className="p-3 rounded-xl bg-emerald-500/8 shadow-[inset_0_0_0_1px_rgba(22,163,74,0.2)] space-y-1">
-                      <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                    <div className="p-3.5 rounded-xl bg-emerald-500/7 shadow-[inset_0_0_0_1px_rgba(21,128,61,0.18)] space-y-1">
+                      <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
                         {entry.comparison.strongLabel}
                       </div>
-                      <p className="text-xs leading-relaxed text-[var(--ink)]">
+                      <p className="text-[12.5px] leading-relaxed text-[var(--ink)]">
                         {entry.comparison.strongPrompt}
                       </p>
                     </div>
                   </div>
                 ) : (
-                  <pre className="p-3.5 rounded-xl bg-zinc-950 text-zinc-100 text-xs leading-relaxed whitespace-pre-wrap break-words font-mono">
+                  <pre className="p-4 rounded-xl bg-[#141517] text-[#e6e5e0] text-[12px] leading-[1.6] whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
                     <code>{entry.prompt}</code>
                   </pre>
                 )}
@@ -243,7 +257,7 @@ export function PromptLibraryView({
                     type="button"
                     onClick={() => toggleExpand(entry.id)}
                     aria-expanded={isExpanded}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent)] hover:underline cursor-pointer"
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
                   >
                     <ChevronDown
                       className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`}
@@ -261,21 +275,21 @@ export function PromptLibraryView({
                     className="overflow-hidden"
                     style={{ visibility: isExpanded ? 'visible' : 'hidden' }}
                   >
-                    <div className="pt-3 mt-1 border-t border-[var(--ring)] space-y-3 text-xs leading-relaxed text-[var(--ink-muted)]">
+                    <div className="pt-3 mt-1 border-t border-[var(--ring)]/70 space-y-3 text-[12.5px] leading-[1.6] text-[var(--ink-muted)] max-w-3xl">
                       <div>
-                        <strong className="text-[var(--ink)] font-semibold">When to use:</strong> {entry.whenToUse}
+                        <strong className="text-[var(--ink)] font-medium">When to use:</strong> {entry.whenToUse}
                       </div>
                       <div>
-                        <strong className="text-[var(--ink)] font-semibold">Why it works:</strong> {entry.whyItWorks}
+                        <strong className="text-[var(--ink)] font-medium">Why it works:</strong> {entry.whyItWorks}
                       </div>
                       {entry.caseStudy && (
-                        <div className="p-3 rounded-xl bg-[var(--surface-subtle)] shadow-[inset_0_0_0_1px_var(--ring)] text-[var(--ink)]">
-                          <strong className="font-semibold">Benchmark / Case study:</strong> {entry.caseStudy}
+                        <div className="pl-3.5 border-l-2 border-[var(--accent)] text-[var(--ink)]">
+                          <strong className="font-medium">Benchmark / Case study:</strong> {entry.caseStudy}
                         </div>
                       )}
                       {entry.recommendedSkills && (
                         <div className="space-y-1">
-                          <strong className="text-[var(--ink)] font-semibold">Recommended skills:</strong>
+                          <strong className="text-[var(--ink)] font-medium">Recommended skills:</strong>
                           <ul className="space-y-0.5 pl-4 list-disc">
                             {entry.recommendedSkills.map((s) => (
                               <li key={s}>{s}</li>
@@ -284,7 +298,7 @@ export function PromptLibraryView({
                         </div>
                       )}
                       <div className="space-y-1">
-                        <strong className="text-[var(--ink)] font-semibold">Pitfalls to avoid:</strong>
+                        <strong className="text-[var(--ink)] font-medium">Pitfalls to avoid:</strong>
                         <ul className="space-y-0.5 pl-4 list-disc">
                           {entry.pitfalls.map((p) => (
                             <li key={p}>{p}</li>

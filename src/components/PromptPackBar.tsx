@@ -126,7 +126,7 @@ export function PromptPackBar({
             {selectedPrompts.map((p) => (
               <span
                 key={p.id}
-                className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[var(--accent-soft)] text-[11px] text-[var(--accent)]"
+                className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[var(--accent-soft)] text-[11px] text-[var(--accent-text)]"
               >
                 Prompt: {p.title}
                 <button
@@ -143,7 +143,7 @@ export function PromptPackBar({
         </div>
       )}
 
-      <div className="px-3.5 py-2.5 rounded-2xl bg-zinc-900/95 dark:bg-zinc-100/95 backdrop-blur-xl text-white dark:text-zinc-900 shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_18px_36px_-12px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3 pack-bar-enter">
+      <div className="px-3.5 py-2.5 rounded-2xl bg-[#171614]/95 dark:bg-[#eceae3]/95 backdrop-blur-xl text-[#f6f5f1] dark:text-[#171614] shadow-[0_0_0_1px_rgba(255,255,255,0.12),0_18px_36px_-12px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3 pack-bar-enter">
         <button
           type="button"
           onClick={() => setExpanded((e) => !e)}

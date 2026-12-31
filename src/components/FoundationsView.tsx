@@ -60,7 +60,7 @@ function AppleHigWidget() {
       {/* Simulated iOS scrolling screen */}
       <div className="relative h-40 rounded-2xl overflow-hidden bg-gradient-to-br from-blue-500/20 via-slate-200/60 to-amber-500/20 dark:from-blue-950/60 dark:via-zinc-900 dark:to-indigo-950/40 p-3 flex flex-col gap-2">
         <div className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-2.5">
-          <div className="text-[10px] font-medium text-[var(--accent)]">Content Layer · Solid surface</div>
+          <div className="text-[10px] font-medium text-[var(--accent-text)]">Content Layer · Solid surface</div>
           <div className={`text-[var(--ink)] mt-0.5 truncate ${specs[typeScale].cls}`}>
             Inbox summary
           </div>
@@ -99,7 +99,7 @@ function AppleHigWidget() {
             onClick={() => setTypeScale(t)}
             className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer transition ${
               typeScale === t
-                ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                 : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
             }`}
           >
@@ -155,14 +155,14 @@ function Material3Widget() {
         <div className="flex-1 flex min-h-0">
           {sizeClass === 'medium' && (
             <div className="w-11 border-r border-[var(--ring)] bg-[var(--surface-subtle)] flex flex-col items-center justify-center gap-2 text-[var(--ink-muted)]">
-              <Home className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <Home className="w-3.5 h-3.5 text-[var(--accent-text)]" />
               <Search className="w-3.5 h-3.5" />
               <User className="w-3.5 h-3.5" />
             </div>
           )}
           {sizeClass === 'expanded' && (
             <div className="w-28 border-r border-[var(--ring)] bg-[var(--surface-subtle)] p-2 space-y-1 text-[10.5px]">
-              <div className="px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">Home</div>
+              <div className="px-2 py-1 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium">Home</div>
               <div className="px-2 py-1 text-[var(--ink-muted)]">Search</div>
               <div className="px-2 py-1 text-[var(--ink-muted)]">Profile</div>
             </div>
@@ -205,7 +205,7 @@ function Material3Widget() {
         </div>
         {sizeClass === 'compact' && (
           <div className="h-8 border-t border-[var(--ring)] bg-[var(--surface-subtle)] flex items-center justify-around text-[var(--ink-muted)]">
-            <Home className="w-3.5 h-3.5 text-[var(--accent)]" />
+            <Home className="w-3.5 h-3.5 text-[var(--accent-text)]" />
             <Search className="w-3.5 h-3.5" />
             <User className="w-3.5 h-3.5" />
           </div>
@@ -308,7 +308,7 @@ function VercelEmilWidget() {
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-[11px]">
             <span className="font-semibold text-[var(--ink)]">Release QA checklist</span>
-            <span className="tabular-nums font-medium text-[var(--accent)]">
+            <span className="tabular-nums font-medium text-[var(--accent-text)]">
               {score}/{checks.length} passed
             </span>
           </div>
@@ -464,7 +464,7 @@ function TypographyZIndexWidget() {
             className="px-2 py-1 rounded-md bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10.5px] inline-flex items-center gap-1.5"
             style={{ opacity: 0.72 + idx * 0.055 }}
           >
-            <span className="font-mono font-semibold text-[var(--accent)] tabular-nums">z-{tier.z}</span>
+            <span className="font-mono font-semibold text-[var(--accent-text)] tabular-nums">z-{tier.z}</span>
             <span className="text-[var(--ink-muted)]">{tier.label}</span>
           </div>
         ))}
@@ -547,7 +547,7 @@ function Wcag22Widget() {
           className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-2.5 flex items-center gap-2.5 cursor-pointer"
         >
           <span
-            className={`rounded-lg bg-[var(--accent-soft)] ring-1 ring-dashed ring-[var(--accent)] flex items-center justify-center text-[var(--accent)] transition-all ${
+            className={`rounded-lg bg-[var(--accent-soft)] ring-1 ring-dashed ring-[var(--accent)] flex items-center justify-center text-[var(--accent-text)] transition-all ${
               enhancedTarget ? 'w-11 h-11' : 'w-6 h-6'
             }`}
           >
@@ -794,7 +794,7 @@ function MotionVocabWidget() {
             type="button"
             onClick={() => copyTerm(item.term, item.cue)}
             title={item.cue}
-            className="px-2.5 py-1 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] text-[11px] font-medium text-[var(--ink)] transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] text-[11px] font-medium text-[var(--ink)] transition-colors cursor-pointer"
           >
             {copiedTerm === item.term ? `Copied "${item.term}"` : item.term}
           </button>
@@ -812,7 +812,7 @@ function MotionVocabWidget() {
                 onClick={() => setActiveStep(i)}
                 className={`px-2.5 py-1 rounded-lg text-[10.5px] font-medium transition-all cursor-pointer ${
                   lit
-                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/35'
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] ring-1 ring-[var(--accent)]/35'
                     : 'bg-[var(--surface)] text-[var(--ink-subtle)] opacity-55'
                 }`}
               >
@@ -824,7 +824,7 @@ function MotionVocabWidget() {
         <button
           type="button"
           onClick={() => setFocusMode((f) => !f)}
-          className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+          className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
         >
           {focusMode ? 'Focus rule: 1 target' : 'All at once (noisy)'}
         </button>
@@ -848,10 +848,12 @@ const WIDGET_MAP: Record<string, () => React.JSX.Element> = {
 
 function FoundationCard({
   chapter,
+  index,
   inPack,
   onTogglePack,
 }: {
   chapter: FoundationChapter;
+  index: number;
   inPack: boolean;
   onTogglePack: (id: string) => void;
 }) {
@@ -873,30 +875,26 @@ function FoundationCard({
     window.setTimeout(() => setCopied(false), 1500);
   };
 
+  const chapterNum = String(index + 1).padStart(2, '0');
+
   return (
     <article
       id={`foundation-${chapter.id}`}
-      className="card-shell rounded-[20px] p-4 sm:p-5 space-y-4 scroll-mt-20"
+      className="py-9 border-b border-[var(--ring)] first:pt-2 space-y-6 scroll-mt-20"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2">
-            <h2 className="text-base sm:text-lg font-semibold tracking-tight text-[var(--ink)]">
-              {chapter.title}
-            </h2>
-            <div className="flex items-center gap-1">
-              {chapter.platforms.map((p) => (
-                <span
-                  key={p}
-                  className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] text-[var(--ink-subtle)] capitalize"
-                >
-                  {p}
-                </span>
-              ))}
-            </div>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-1.5 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-[var(--ink-subtle)]">
+            <span className="text-[var(--accent-text)] tabular-nums">{chapterNum}</span>
+            <span>·</span>
+            <span>{chapter.authority}</span>
+            <span>·</span>
+            <span className="lowercase">{chapter.platforms.join(', ')}</span>
           </div>
-          <p className="text-xs text-[var(--ink-subtle)]">{chapter.authority}</p>
-          <p className="text-xs sm:text-[13px] leading-relaxed text-[var(--ink-muted)] pt-0.5">
+          <h2 className="font-display text-2xl sm:text-[28px] font-normal tracking-[-0.02em] leading-tight text-[var(--ink)]">
+            {chapter.title}
+          </h2>
+          <p className="text-[13.5px] leading-[1.6] text-[var(--ink-muted)] pt-0.5 text-pretty">
             {chapter.summary}
           </p>
         </div>
@@ -905,10 +903,10 @@ function FoundationCard({
           <button
             type="button"
             onClick={() => onTogglePack(chapter.id)}
-            className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition cursor-pointer ${
+            className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
               inPack
-                ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/30'
-                : 'bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                : 'bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
             }`}
           >
             {inPack ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
@@ -920,16 +918,16 @@ function FoundationCard({
             className="inline-grid place-items-center h-8 px-3 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
           >
             <span
-              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
-                copied ? 'opacity-0' : 'opacity-100'
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-[opacity,transform,filter] duration-150 ${
+                copied ? 'opacity-0 scale-95 blur-[2px]' : 'opacity-100 scale-100 blur-0'
               }`}
             >
               <Copy className="w-3.5 h-3.5" />
               Copy Rules for Agent
             </span>
             <span
-              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity duration-150 ${
-                copied ? 'opacity-100' : 'opacity-0'
+              className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-[opacity,transform,filter] duration-150 ${
+                copied ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-95 blur-[2px]'
               }`}
             >
               <Check className="w-3.5 h-3.5" />
@@ -942,40 +940,42 @@ function FoundationCard({
       {/* Live interactive sandbox widget */}
       {Widget && <Widget />}
 
-      {/* Authoritative metrics table */}
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2">
+      {/* Hairline-ruled authoritative metrics (no orphan box holes) */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
         {chapter.metrics.map((m) => (
           <div
             key={m.label}
-            className="rounded-xl bg-[var(--surface-subtle)]/70 px-3 py-2 flex flex-col gap-0.5"
+            className="border-t border-[var(--ring)] pt-2.5 flex flex-col gap-0.5"
           >
-            <span className="text-[10.5px] text-[var(--ink-subtle)]">{m.label}</span>
-            <span className="text-xs font-semibold font-mono tabular-nums text-[var(--ink)]">
+            <span className="text-[11px] text-[var(--ink-subtle)]">{m.label}</span>
+            <span className="text-[12.5px] font-medium font-mono tabular-nums text-[var(--ink)]">
               {m.value}
             </span>
-            {m.note && <span className="text-[10.5px] text-[var(--ink-muted)]">{m.note}</span>}
+            {m.note && <span className="text-[11px] text-[var(--ink-muted)]">{m.note}</span>}
           </div>
         ))}
       </div>
 
-      {/* Core engineering rules */}
-      <div className="space-y-2">
-        <div className="text-[11px] font-semibold text-[var(--ink)]">Engineering rules</div>
-        <div className="grid md:grid-cols-2 gap-2.5">
+      {/* Core engineering rules (unboxed, top hairline separation) */}
+      <div className="space-y-3">
+        <div className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-[var(--ink-subtle)]">
+          Engineering rules
+        </div>
+        <div className="grid md:grid-cols-2 gap-x-8 gap-y-5">
           {chapter.rules.map((r) => (
-            <div key={r.rule} className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-3 space-y-1">
-              <div className="text-xs font-semibold text-[var(--ink)]">{r.rule}</div>
-              <p className="text-[11.5px] leading-relaxed text-[var(--ink-muted)]">{r.rationale}</p>
+            <div key={r.rule} className="border-t border-[var(--ring)] pt-3 space-y-1.5">
+              <div className="text-[13px] font-medium text-[var(--ink)]">{r.rule}</div>
+              <p className="text-[12.5px] leading-[1.55] text-[var(--ink-muted)]">{r.rationale}</p>
               {(r.bad || r.good) && (
-                <div className="pt-1.5 space-y-1 text-[10.5px]">
+                <div className="pt-1 space-y-1 text-[11.5px]">
                   {r.bad && (
-                    <div className="text-red-600 dark:text-red-400">
-                      <span className="font-semibold">Avoid:</span> {r.bad}
+                    <div className="text-red-700 dark:text-red-400">
+                      <span className="font-medium">Avoid:</span> {r.bad}
                     </div>
                   )}
                   {r.good && (
                     <div className="text-emerald-700 dark:text-emerald-400">
-                      <span className="font-semibold">Use:</span> {r.good}
+                      <span className="font-medium">Use:</span> {r.good}
                     </div>
                   )}
                 </div>
@@ -986,9 +986,11 @@ function FoundationCard({
       </div>
 
       {/* Pitfalls */}
-      <div className="pt-2 border-t border-[var(--ring)] space-y-1">
-        <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">Common pitfalls</div>
-        <ul className="list-disc list-inside text-[11px] text-[var(--ink-muted)] space-y-0.5">
+      <div className="pt-2 space-y-1.5">
+        <div className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-amber-700 dark:text-amber-400">
+          Common pitfalls
+        </div>
+        <ul className="list-disc list-inside text-[12px] leading-relaxed text-[var(--ink-muted)] space-y-0.5">
           {chapter.pitfalls.map((p) => (
             <li key={p}>{p}</li>
           ))}
@@ -1043,59 +1045,62 @@ export function FoundationsView({
 
   return (
     <div className="space-y-6">
-      <section className="max-w-3xl space-y-3">
-        <p className="text-xs font-medium text-[var(--accent)]">
-          Authoritative design foundations & platform HIGs
-        </p>
-        <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)] text-balance">
-          Platform rules, accessibility math, and motion laws for coding agents
-        </h1>
-        <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--ink-muted)] text-pretty">
-          Eight + two = 10 interactive reference chapters distilling Apple HIG (Liquid Glass), Material 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski&apos;s laws, OKLCH dark mode physics, typography math, WCAG 2.2 AA, Gestalt principles, accent color polarity, and motion choreography vocabulary. Copy exact rules straight into your prompt or pack.
-        </p>
+      <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-4 sm:pt-8 pb-6">
+        <div className="max-w-2xl space-y-3">
+          <h1 className="font-display text-[34px] sm:text-[44px] font-normal tracking-[-0.025em] leading-[1.07] text-[var(--ink)] text-balance">
+            Platform rules, accessibility math, and motion laws
+          </h1>
+          <p className="text-[14.5px] leading-[1.6] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
+            Ten interactive reference chapters distilling Apple HIG (Liquid Glass), Material 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski&apos;s laws, OKLCH dark mode physics, typography math, WCAG 2.2 AA, Gestalt principles, accent color polarity, and motion choreography vocabulary.
+          </p>
+        </div>
+
+        <div className="border-b border-[var(--ring-strong)] focus-within:border-[var(--accent)] pb-2 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-colors">
+          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter chapters…"
+            aria-label="Filter foundations"
+            spellCheck={false}
+            className="w-full bg-transparent text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
+          />
+        </div>
       </section>
 
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-1.5">
+      <div className="border-b border-[var(--ring)] overflow-x-auto demo-no-scrollbar">
+        <div className="flex items-center gap-5 min-w-max">
           {FOUNDATION_FILTER_TABS.map((tab) => {
             const count =
               tab.id === 'all'
                 ? chapters.length
                 : chapters.filter((c) => c.category === tab.id).length;
+            const active = catFilter === tab.id;
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setCatFilter(tab.id)}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium transition cursor-pointer ${
-                  catFilter === tab.id
-                    ? 'bg-[var(--ink)] text-[var(--bg)]'
-                    : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
+                className={`pb-2.5 border-b-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                  active
+                    ? 'border-[var(--ink)] text-[var(--ink)] font-medium'
+                    : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
-                {tab.label} <span className="opacity-70 tabular-nums ml-0.5">{count}</span>
+                {tab.label}{' '}
+                <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums ml-0.5">
+                  {count}
+                </span>
               </button>
             );
           })}
         </div>
-
-        <div className="relative w-full md:max-w-xs">
-          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter chapters (HIG, WCAG, OKLCH)…"
-            aria-label="Filter foundations"
-            spellCheck={false}
-            className="w-full h-9 pl-8 pr-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[0_0_0_2px_var(--accent)]"
-          />
-        </div>
       </div>
 
-      <div className="space-y-5">
+      <div>
         {filtered.length === 0 ? (
-          <div className="card-shell rounded-2xl py-12 text-center text-xs text-[var(--ink-muted)]">
+          <div className="border-b border-[var(--ring)] py-12 text-center text-xs text-[var(--ink-muted)]">
             No matching chapters. Clear your filter to browse all {chapters.length} foundations.
           </div>
         ) : (
@@ -1103,6 +1108,7 @@ export function FoundationsView({
             <FoundationCard
               key={chapter.id}
               chapter={chapter}
+              index={chapters.findIndex((c) => c.id === chapter.id)}
               inPack={selectedFoundationIds.has(chapter.id)}
               onTogglePack={onTogglePack}
             />
