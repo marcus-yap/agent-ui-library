@@ -2,7 +2,7 @@
 
 Use this repository and live site as a compact, cross-platform frontend reference for any AI coding agent (Claude Code, Cursor, Codex, Antigravity, GitHub Copilot).
 
-- **Live Showcase (Vercel):** https://agent-ui-library.vercel.app/
+- **Live Showcase (Vercel):** https://agent-ui-library-three.vercel.app/
 - **GitHub Pages Mirror:** https://marcus-yap.github.io/agent-ui-library/
 - **HTTP Discovery Endpoints:** `/llms.txt` · `/llms-full.txt` · `/catalog.json` · `/foundations.json` · `/prompts.json` · `/ecosystem.json` · `/.well-known/agent-skills/index.json` · `/skills/*/SKILL.md`
 

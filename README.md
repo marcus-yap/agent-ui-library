@@ -2,7 +2,7 @@
 
 A cross-platform interactive UI craft showcase aligned to **Apple HIG & SF Pro system aesthetics**, paired with a **Foundations & HIG guide**, AI coding agent prompt library, ecosystem directory, and anti-slop reference — built for both **humans browsing visually** and **AI coding agents** (Claude Code, Cursor, Codex, Antigravity, Copilot).
 
-- **Live showcase (Vercel):** https://agent-ui-library.vercel.app/
+- **Live showcase (Vercel):** https://agent-ui-library-three.vercel.app/
 - **GitHub Pages mirror:** https://marcus-yap.github.io/agent-ui-library/
 - **Agent entry points:** [AGENTS.md](AGENTS.md) · [CLAUDE.md](CLAUDE.md) · [/llms.txt](llms.txt) · [/llms-full.txt](llms-full.txt) · [/.well-known/agent-skills/index.json](public/.well-known/agent-skills/index.json)
 - **Structured JSON:** [/catalog.json](catalog.json) · [/foundations.json](foundations.json) · [/prompts.json](prompts.json) · [/ecosystem.json](ecosystem.json) · [ECOSYSTEM.md](ECOSYSTEM.md)
@@ -42,7 +42,7 @@ Press `⌘K` (or `Ctrl+K` or `/`) to search all **180 patterns**, **10 foundatio
 ## Reference From Any AI Coding Agent
 
 ```text
-Use https://agent-ui-library.vercel.app/llms.txt (or https://github.com/marcus-yap/agent-ui-library) as our frontend craft reference:
+Use https://agent-ui-library-three.vercel.app/llms.txt (or https://github.com/marcus-yap/agent-ui-library) as our frontend craft reference:
 - Read /AGENTS.md first and load the matching skill under /skills/.
 - Follow /skills/ui-unslop/SKILL.md and write UI copy in ASD-STE100 or ISO 24495-1:2023.
 - For performance tasks, diagnose the root bug first before writing large rewrites.
