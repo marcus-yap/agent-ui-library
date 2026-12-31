@@ -8,6 +8,10 @@
       name="description"
       content="180 interactive UI patterns, 10 Foundations & HIG chapters, 36 self-contained AI coding agent prompts, 28 curated exemplar websites, and 44 ecosystem resources across Web, Mobile, and Desktop."
     />
+    <meta
+      name="keywords"
+      content="Agent UI Library, UI craft patterns, Apple HIG, Material Design 3, Fluent 2, anti-slop UI, AI coding agent prompts"
+    />
     <link rel="canonical" href="https://agent-ui-library-three.vercel.app/" />
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent UI Library — LLMs.txt Index" />
     <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Agent UI Library — Full LLM Reference" />
@@ -43,20 +47,75 @@
         "@context": "https://schema.org",
         "@graph": [
           {
+            "@type": "Organization",
+            "@id": "https://agent-ui-library-three.vercel.app/#organization",
+            "name": "Agent UI Library",
+            "url": "https://agent-ui-library-three.vercel.app/",
+            "logo": "https://agent-ui-library-three.vercel.app/api/og",
+            "description": "Open-source cross-platform UI craft, Human Interface Guidelines, and AI coding agent reference maintained by Marcus Yap.",
+            "email": "marcus-yap@users.noreply.github.com",
+            "sameAs": [
+              "https://github.com/marcus-yap/agent-ui-library",
+              "https://github.com/marcus-yap"
+            ],
+            "knowsAbout": [
+              "UI patterns",
+              "Apple Human Interface Guidelines",
+              "Material Design 3",
+              "Fluent 2",
+              "WCAG 2.2",
+              "Motion design",
+              "AI coding agent prompts",
+              "Anti-slop web design"
+            ],
+            "contactPoint": {
+              "@type": "ContactPoint",
+              "contactType": "technical support",
+              "email": "marcus-yap@users.noreply.github.com",
+              "url": "https://agent-ui-library-three.vercel.app/contact",
+              "availableLanguage": ["English"]
+            },
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Singapore",
+              "addressCountry": "SG"
+            }
+          },
+          {
             "@type": "WebSite",
             "name": "Agent UI Library",
             "url": "https://agent-ui-library-three.vercel.app/",
+            "publisher": {
+              "@id": "https://agent-ui-library-three.vercel.app/#organization"
+            },
             "description": "Cross-platform interactive UI craft showcase, Foundations & HIG guide, self-contained AI coding agent prompt library, curated exemplar websites, ecosystem directory, and anti-slop reference."
           },
           {
             "@type": "SoftwareApplication",
+            "@id": "https://agent-ui-library-three.vercel.app/#app",
             "name": "Agent UI Library",
+            "softwareVersion": "4.1.0",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Web",
             "url": "https://agent-ui-library-three.vercel.app/",
             "codeRepository": "https://github.com/marcus-yap/agent-ui-library",
+            "sameAs": [
+              "https://github.com/marcus-yap/agent-ui-library"
+            ],
+            "author": {
+              "@id": "https://agent-ui-library-three.vercel.app/#organization"
+            },
+            "publisher": {
+              "@id": "https://agent-ui-library-three.vercel.app/#organization"
+            },
             "license": "https://opensource.org/licenses/MIT",
             "isAccessibleForFree": true,
+            "keywords": [
+              "UI craft patterns",
+              "Apple HIG",
+              "anti-slop UI",
+              "AI coding agent prompts"
+            ],
             "offers": {
               "@type": "Offer",
               "price": "0",
@@ -67,6 +126,12 @@
           {
             "@type": "Dataset",
             "name": "Agent UI Library Catalog",
+            "creator": {
+              "@id": "https://agent-ui-library-three.vercel.app/#organization"
+            },
+            "publisher": {
+              "@id": "https://agent-ui-library-three.vercel.app/#organization"
+            },
             "description": "Machine-readable catalog of 180 cross-platform UI patterns, 10 Foundations & HIG chapters (Apple HIG, Material 3, Fluent 2, WCAG 2.2, OKLCH), 36 self-contained AI coding agent prompts, 28 exemplar websites, and 44 frontend ecosystem resources.",
             "url": "https://agent-ui-library-three.vercel.app/",
             "license": "https://opensource.org/licenses/MIT",
@@ -169,6 +234,14 @@
           <li><a href="/websites.json">/websites.json</a> — 28 curated exemplar websites JSON</li>
           <li><a href="/ecosystem.json">/ecosystem.json</a> — 44 ecosystem resources JSON</li>
         </ul>
+        <h2>About, Contact, and Privacy</h2>
+        <nav aria-label="Site information">
+          <ul>
+            <li><a href="/about">About Agent UI Library</a> — Mission, methodology, open-source MIT maintenance, and catalog totals</li>
+            <li><a href="/contact">Contact</a> — Maintainer email, GitHub Issues, security disclosures, and removal requests</li>
+            <li><a href="/privacy">Privacy Policy</a> — Zero tracking cookies, local theme storage only, and server-side preview handling</li>
+          </ul>
+        </nav>
       </main>
     </div>
     <script type="module" src="/src/main.tsx"></script>

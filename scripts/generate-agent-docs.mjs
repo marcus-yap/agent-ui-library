@@ -7,6 +7,8 @@ const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.join(rootDir, 'public');
 const SITE_URL = (process.env.SITE_URL || 'https://agent-ui-library-three.vercel.app').replace(/\/$/, '');
 const REPO_URL = 'https://github.com/marcus-yap/agent-ui-library';
+const CONTACT_EMAIL = 'marcus-yap@users.noreply.github.com';
+const ORG_ID = `${SITE_URL}/#organization`;
 
 async function importStripped(relPath, replacements = []) {
   const raw = fs.readFileSync(path.join(rootDir, relPath), 'utf8');
@@ -228,6 +230,12 @@ const llmsLines = [
   `3. Use \`${SITE_URL}/api/pack?ids=<id1,id2>\` to bundle selected IDs into one self-contained Markdown brief.`,
   `4. Use \`${SITE_URL}/api/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json\` for starter tokens.`,
   '5. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.',
+  '',
+  '## Site Information',
+  '',
+  `- [About Agent UI Library](${SITE_URL}/about): Purpose, craft methodology, MIT maintenance, and catalog totals.`,
+  `- [Contact](${SITE_URL}/contact): Maintainer email (${CONTACT_EMAIL}), GitHub Issues, security reports, and content removal requests.`,
+  `- [Privacy Policy](${SITE_URL}/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.`,
   '',
   '## Live Vercel API Endpoints',
   '',
@@ -456,10 +464,394 @@ const robotsLines = [
 ];
 fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsLines.join('\n'), 'utf8');
 
-// 10. public/sitemap.xml
+// 10. Static trust anchor HTML pages (public/about.html, public/contact.html, public/privacy.html)
+const escapeAttr = (str) =>
+  String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function renderTrustPage({ slug, title, description, heading, lead, sections, jsonLd }) {
+  const canonicalUrl = `${SITE_URL}/${slug}`;
+  const navActive = (name) => (name === slug ? ' aria-current="page" class="active"' : '');
+  return `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>${escapeAttr(title)} — Agent UI Library</title>
+    <meta name="description" content="${escapeAttr(description)}" />
+    <link rel="canonical" href="${escapeAttr(canonicalUrl)}" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="${escapeAttr(title)} — Agent UI Library" />
+    <meta property="og:description" content="${escapeAttr(description)}" />
+    <meta property="og:url" content="${escapeAttr(canonicalUrl)}" />
+    <meta property="og:site_name" content="Agent UI Library" />
+    <meta property="og:image" content="${SITE_URL}/api/og" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeAttr(title)} — Agent UI Library" />
+    <meta name="twitter:description" content="${escapeAttr(description)}" />
+    <meta name="twitter:image" content="${SITE_URL}/api/og" />
+    <script type="application/ld+json">
+${JSON.stringify(jsonLd, null, 2)}
+    </script>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('agent-ui-theme');
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface-subtle: #f5f5f7;
+        --ink: #1d1d1f;
+        --ink-muted: #515154;
+        --ink-subtle: #6e6e73;
+        --accent: #0071e3;
+        --accent-text: #0066cc;
+        --ring: rgba(0, 0, 0, 0.08);
+      }
+      html.dark {
+        --bg: #161617;
+        --surface-subtle: #1d1d1f;
+        --ink: #f5f5f7;
+        --ink-muted: #c7c7cc;
+        --ink-subtle: #98989d;
+        --accent: #2997ff;
+        --accent-text: #64b5ff;
+        --ring: rgba(255, 255, 255, 0.1);
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        line-height: 1.55;
+      }
+      a { color: var(--accent-text); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        height: 48px;
+        border-bottom: 1px solid var(--ring);
+        background: color-mix(in srgb, var(--bg) 90%, transparent);
+        backdrop-filter: saturate(180%) blur(20px);
+        -webkit-backdrop-filter: saturate(180%) blur(20px);
+      }
+      .bar {
+        max-width: 960px;
+        margin: 0 auto;
+        height: 100%;
+        padding: 0 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      .brand {
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+      .brand:hover { color: var(--accent-text); text-decoration: none; }
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 13px;
+      }
+      .nav-links a { color: var(--ink-muted); }
+      .nav-links a.active { color: var(--ink); font-weight: 600; }
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 56px 24px 72px;
+      }
+      h1 {
+        margin: 0;
+        font-size: clamp(30px, 4vw, 40px);
+        font-weight: 600;
+        letter-spacing: -0.032em;
+        line-height: 1.1;
+      }
+      .lead {
+        margin: 14px 0 0;
+        font-size: 17px;
+        color: var(--ink-muted);
+        line-height: 1.47;
+      }
+      .meta-strip {
+        margin-top: 28px;
+        padding: 18px 20px;
+        border-radius: 16px;
+        background: var(--surface-subtle);
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 12px;
+      }
+      .meta-label { font-size: 11px; color: var(--ink-subtle); }
+      .meta-value { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; margin-top: 2px; }
+      section {
+        margin-top: 36px;
+        padding-top: 24px;
+        border-top: 1px solid var(--ring);
+      }
+      h2 {
+        margin: 0 0 10px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1.25;
+      }
+      p { margin: 0 0 12px; font-size: 15px; color: var(--ink-muted); }
+      ul { margin: 0 0 12px; padding-left: 20px; color: var(--ink-muted); font-size: 15px; }
+      li { margin-bottom: 6px; }
+      code {
+        font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 13px;
+        padding: 2px 6px;
+        border-radius: 6px;
+        background: var(--surface-subtle);
+        color: var(--ink);
+      }
+      footer {
+        border-top: 1px solid var(--ring);
+        padding: 28px 24px;
+        font-size: 12.5px;
+        color: var(--ink-subtle);
+      }
+      .footer-inner {
+        max-width: 960px;
+        margin: 0 auto;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 16px; }
+      .footer-links a { color: var(--ink-subtle); }
+      .footer-links a:hover { color: var(--ink); }
+      @media (max-width: 520px) {
+        .bar { padding: 0 16px; }
+        .nav-links { gap: 12px; font-size: 12px; }
+        main { padding: 36px 16px 56px; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <a href="/" class="brand">Agent UI Library</a>
+        <nav class="nav-links" aria-label="Site navigation">
+          <a href="/about"${navActive('about')}>About</a>
+          <a href="/contact"${navActive('contact')}>Contact</a>
+          <a href="/privacy"${navActive('privacy')}>Privacy</a>
+          <a href="${REPO_URL}" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <h1>${heading}</h1>
+      <p class="lead">${lead}</p>
+${sections}
+    </main>
+    <footer>
+      <div class="footer-inner">
+        <span>Agent UI Library · Open-source MIT reference maintained in Singapore</span>
+        <nav class="footer-links" aria-label="Footer links">
+          <a href="/">Home</a>
+          <a href="/about">About</a>
+          <a href="/contact">Contact</a>
+          <a href="/privacy">Privacy</a>
+          <a href="${REPO_URL}" target="_blank" rel="noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
+`;
+}
+
+const orgSchema = {
+  '@type': 'Organization',
+  '@id': ORG_ID,
+  name: 'Agent UI Library',
+  url: `${SITE_URL}/`,
+  logo: `${SITE_URL}/api/og`,
+  email: CONTACT_EMAIL,
+  sameAs: [REPO_URL, 'https://github.com/marcus-yap'],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'technical support',
+    email: CONTACT_EMAIL,
+    url: `${SITE_URL}/contact`,
+    availableLanguage: ['English'],
+  },
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: 'Singapore',
+    addressCountry: 'SG',
+  },
+};
+
+fs.writeFileSync(
+  path.join(publicDir, 'about.html'),
+  renderTrustPage({
+    slug: 'about',
+    title: 'About',
+    description: 'About Agent UI Library: open-source cross-platform UI craft patterns, HIG foundations, self-contained agent prompts, and MIT maintenance in Singapore.',
+    heading: 'About Agent UI Library',
+    lead: 'An open-source reference that helps designers, frontend engineers, and AI coding agents build calm, accessible, high-craft interfaces across Web, Mobile, and Desktop.',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'AboutPage',
+          name: 'About Agent UI Library',
+          url: `${SITE_URL}/about`,
+          description: 'Mission, methodology, catalog coverage, and open-source maintenance for Agent UI Library.',
+          mainEntity: orgSchema,
+        },
+      ],
+    },
+    sections: `      <div class="meta-strip" aria-label="Catalog summary">
+        <div><div class="meta-label">Live Patterns</div><div class="meta-value">${items.length}</div></div>
+        <div><div class="meta-label">HIG Chapters</div><div class="meta-value">${foundations.length}</div></div>
+        <div><div class="meta-label">Agent Prompts</div><div class="meta-value">${prompts.length}</div></div>
+        <div><div class="meta-label">Websites</div><div class="meta-value">${websites.length}</div></div>
+        <div><div class="meta-label">Ecosystem Tools</div><div class="meta-value">${ecosystem.length}</div></div>
+      </div>
+      <section>
+        <h2>Why this library exists</h2>
+        <p>Default AI-generated interfaces often converge on the same predictable clichés: purple neon glows, nested borders, vague buzzword copy, and cramped touch targets. Agent UI Library collects concrete, working examples alongside exact timing curves, platform rules, and anti-slop checklists so builders can inspect real behavior and give coding agents precise direction.</p>
+        <p>Every resource is free to browse and released under the MIT license. The entire site is structured for both human inspection and direct machine consumption through clean semantic HTML, Markdown responses, and structured JSON endpoints.</p>
+      </section>
+      <section>
+        <h2>Craft methodology</h2>
+        <ul>
+          <li><strong>Live code over static video:</strong> Almost every pattern ships as live HTML, CSS, and minimal JavaScript so developers and agents can inspect and adapt real compositor-safe motion.</li>
+          <li><strong>Cross-platform foundations:</strong> Guidance spans Apple Human Interface Guidelines and Liquid Glass, Google Material 3 Expressive, Microsoft Fluent 2, Vercel Web Interface Guidelines, OKLCH color physics, and WCAG 2.2 AA accessibility.</li>
+          <li><strong>Self-contained copy-ready prompts:</strong> Every prompt works cleanly when pasted into Claude Code, Cursor, Codex, Antigravity, or Copilot with zero broken local file paths.</li>
+          <li><strong>Clear plain language:</strong> Documentation follows ASD-STE100 and ISO 24495-1 plain-language principles for short, direct instructions.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Maintenance and ownership</h2>
+        <p>Agent UI Library is created and maintained by Marcus Yap in Singapore as an independent open-source project. Source code, catalog updates, and issue tracking live in the public GitHub repository at <a href="${REPO_URL}" target="_blank" rel="noreferrer">github.com/marcus-yap/agent-ui-library</a>.</p>
+        <p>For questions, corrections, or site-entry requests, visit the <a href="/contact">Contact page</a>. To understand how the site handles browser storage and server requests, read the <a href="/privacy">Privacy Policy</a>. Return to the <a href="/">main interactive library</a> to explore all patterns and prompts.</p>
+      </section>`,
+  }),
+  'utf8',
+);
+
+fs.writeFileSync(
+  path.join(publicDir, 'contact.html'),
+  renderTrustPage({
+    slug: 'contact',
+    title: 'Contact',
+    description: 'Contact the Agent UI Library maintainer for bug reports, pattern contributions, security disclosures, and content removal requests.',
+    heading: 'Contact',
+    lead: 'Reach the maintainer of Agent UI Library for technical support, pattern submissions, corrections, or removal requests.',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'ContactPage',
+          name: 'Contact Agent UI Library',
+          url: `${SITE_URL}/contact`,
+          description: 'Maintainer email, GitHub Issues, security disclosure instructions, and location for Agent UI Library.',
+          mainEntity: orgSchema,
+        },
+      ],
+    },
+    sections: `      <section>
+        <h2>Direct maintainer email</h2>
+        <p>For general questions, copyright notices, or private inquiries, email the maintainer directly at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
+        <p>Maintainer location: <strong>Singapore (SG)</strong>. Support language: English. Because Agent UI Library is an independent open-source project, expect email replies within a few business days.</p>
+      </section>
+      <section>
+        <h2>Bugs, suggestions, and pattern requests</h2>
+        <p>The fastest way to report a broken demo, propose a new UI pattern, suggest a website for the Great Websites directory, or submit an accessibility fix is through public GitHub Issues:</p>
+        <ul>
+          <li><strong>GitHub Issues:</strong> <a href="${REPO_URL}/issues" target="_blank" rel="noreferrer">github.com/marcus-yap/agent-ui-library/issues</a></li>
+          <li><strong>Source repository:</strong> <a href="${REPO_URL}" target="_blank" rel="noreferrer">github.com/marcus-yap/agent-ui-library</a></li>
+          <li><strong>Pull requests:</strong> Run <code>npm run check</code> locally to validate catalog entries, TypeScript types, agent docs, and the production build before opening a pull request.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Security disclosures and removal requests</h2>
+        <p>If you find a security issue in any hosted endpoint or preview handler, or if you represent a website listed in the Great Websites directory and want its entry or preview image updated or removed, email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> with the relevant URL and details. Verified removal requests are processed promptly.</p>
+        <p>Learn more about the project on the <a href="/about">About page</a> or review data handling on the <a href="/privacy">Privacy Policy</a>.</p>
+      </section>`,
+  }),
+  'utf8',
+);
+
+fs.writeFileSync(
+  path.join(publicDir, 'privacy.html'),
+  renderTrustPage({
+    slug: 'privacy',
+    title: 'Privacy Policy',
+    description: 'Privacy Policy for Agent UI Library: no accounts, no tracking cookies, no analytics scripts, local theme preference only, and transparent hosting disclosures.',
+    heading: 'Privacy Policy',
+    lead: 'Agent UI Library is built to respect visitor privacy. We do not require accounts, do not run advertising or analytics trackers, and do not sell personal data.',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          name: 'Privacy Policy — Agent UI Library',
+          url: `${SITE_URL}/privacy`,
+          description: 'Transparent privacy practices for the Agent UI Library static showcase and API endpoints.',
+          isPartOf: { '@type': 'WebSite', name: 'Agent UI Library', url: `${SITE_URL}/` },
+          publisher: orgSchema,
+        },
+      ],
+    },
+    sections: `      <section>
+        <h2>Information we do not collect</h2>
+        <p>Agent UI Library requires no sign-in, no forms, and no payment details. The site sets zero tracking cookies, uses zero third-party advertising pixels, and loads zero external behavioral analytics or font-tracking scripts.</p>
+        <p>All search, filtering, and prompt-pack assembly in the browser run locally on your device using static catalog bundles shipped with the page.</p>
+      </section>
+      <section>
+        <h2>Browser local storage</h2>
+        <p>The interface stores exactly one optional key in your browser's <code>localStorage</code>:</p>
+        <ul>
+          <li><code>agent-ui-theme</code> — Remembers whether you prefer <code>light</code> or <code>dark</code> appearance across visits. You can clear this key at any time through your browser settings.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>Hosting logs and preview requests</h2>
+        <p>This site is hosted on Vercel. Like any public web host, Vercel may temporarily process standard HTTP request metadata (such as IP address, user agent, timestamp, and requested path) strictly to serve content, protect against abuse, and maintain reliability.</p>
+        <p>When viewing the Great Websites tab, our <code>/api/preview</code> endpoint fetches public <code>og:image</code> metadata from a strict allowlist of curated websites on the server side. Visitor IP addresses, cookies, and personal headers are never forwarded to those upstream sites.</p>
+      </section>
+      <section>
+        <h2>External links and contact</h2>
+        <p>Pages in this library link out to external resources including GitHub, official platform documentation, and curated exemplar websites. Those sites maintain their own privacy policies and data practices outside our control.</p>
+        <p>If you have questions about this policy or want to request removal of a listed entry, email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> or visit the <a href="/contact">Contact page</a>. Effective date: December 31, 2026.</p>
+      </section>`,
+  }),
+  'utf8',
+);
+
+// 11. public/sitemap.xml (HTML pages listed first for crawler sampling)
 const today = new Date().toISOString().slice(0, 10);
 const sitemapUrls = [
   `${SITE_URL}/`,
+  `${SITE_URL}/about`,
+  `${SITE_URL}/contact`,
+  `${SITE_URL}/privacy`,
   `${SITE_URL}/?tab=foundations`,
   `${SITE_URL}/?tab=prompts`,
   `${SITE_URL}/?tab=websites`,
@@ -492,5 +884,5 @@ const sitemapXml = [
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf8');
 
 console.log(
-  `Generated catalog.json (${items.length}), foundations.json (${foundations.length}), prompts.json (${prompts.length}), websites.json (${websites.length}), ecosystem.json (${ecosystem.length}), llms.txt, llms-full.txt, public/ mirrors, robots.txt, sitemap.xml, and .well-known/agent-skills/index.json for ${SITE_URL}.`,
+  `Generated catalog.json (${items.length}), foundations.json (${foundations.length}), prompts.json (${prompts.length}), websites.json (${websites.length}), ecosystem.json (${ecosystem.length}), llms.txt, llms-full.txt, about/contact/privacy HTML pages, public/ mirrors, robots.txt, sitemap.xml, and .well-known/agent-skills/index.json for ${SITE_URL}.`,
 );

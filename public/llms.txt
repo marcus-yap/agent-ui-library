@@ -15,6 +15,12 @@
 4. Use `https://agent-ui-library-three.vercel.app/api/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json` for starter tokens.
 5. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.
 
+## Site Information
+
+- [About Agent UI Library](https://agent-ui-library-three.vercel.app/about): Purpose, craft methodology, MIT maintenance, and catalog totals.
+- [Contact](https://agent-ui-library-three.vercel.app/contact): Maintainer email (marcus-yap@users.noreply.github.com), GitHub Issues, security reports, and content removal requests.
+- [Privacy Policy](https://agent-ui-library-three.vercel.app/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.
+
 ## Live Vercel API Endpoints
 
 - [Search API](https://agent-ui-library-three.vercel.app/api/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (`q`, `type`, `platform`, `format=json|md`, `limit`).
