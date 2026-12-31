@@ -6,30 +6,36 @@
     <title>Agent UI Library — Apple HIG, Motion &amp; Anti-Slop Reference</title>
     <meta
       name="description"
-      content="180 interactive UI patterns, 10 Foundations & HIG chapters, 36 AI coding agent prompts, and 44 ecosystem resources across Web, Mobile, and Desktop. Machine-readable via /llms.txt and /catalog.json."
+      content="180 interactive UI patterns, 10 Foundations & HIG chapters, 36 self-contained AI coding agent prompts, 28 curated exemplar websites, and 44 ecosystem resources across Web, Mobile, and Desktop."
     />
     <link rel="canonical" href="https://agent-ui-library-three.vercel.app/" />
     <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent UI Library — LLMs.txt Index" />
     <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="Agent UI Library — Full LLM Reference" />
     <link rel="alternate" type="application/json" href="/catalog.json" title="Agent UI Library — Pattern Catalog JSON" />
+    <link rel="alternate" type="application/json" href="/websites.json" title="Agent UI Library — Curated Websites JSON" />
 
     <!-- OpenGraph -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Agent UI Library — Interactive UI Craft, HIG &amp; Anti-Slop Reference" />
     <meta
       property="og:description"
-      content="180 live UI patterns, 10 Foundations & HIG chapters (Apple Liquid Glass, Material 3, Fluent 2, WCAG 2.2), 36 agent prompts, and 44 ecosystem resources with machine-readable /llms.txt and JSON indexes."
+      content="180 live UI patterns, 10 Foundations & HIG chapters (Apple Liquid Glass, Material 3, Fluent 2, WCAG 2.2), 36 self-contained prompts, 28 exemplar websites, and live search/pack/token APIs."
     />
     <meta property="og:url" content="https://agent-ui-library-three.vercel.app/" />
     <meta property="og:site_name" content="Agent UI Library" />
+    <meta property="og:image" content="https://agent-ui-library-three.vercel.app/api/og" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Agent UI Library — UI craft, platform HIGs, and anti-slop patterns." />
 
     <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Agent UI Library — UI Craft, HIG &amp; Anti-Slop Reference" />
     <meta
       name="twitter:description"
-      content="180 live UI patterns, 10 HIG foundation chapters, 36 agent prompts, and 44 tools for humans and AI coding agents."
+      content="180 live UI patterns, 10 HIG foundation chapters, 36 self-contained agent prompts, 28 exemplar websites, and 44 tools."
     />
+    <meta name="twitter:image" content="https://agent-ui-library-three.vercel.app/api/og" />
 
     <!-- Structured JSON-LD for search engines & AI agents -->
     <script type="application/ld+json">
@@ -40,12 +46,28 @@
             "@type": "WebSite",
             "name": "Agent UI Library",
             "url": "https://agent-ui-library-three.vercel.app/",
-            "description": "Cross-platform interactive UI craft showcase, Foundations & HIG guide, AI coding agent prompt library, ecosystem directory, and anti-slop reference."
+            "description": "Cross-platform interactive UI craft showcase, Foundations & HIG guide, self-contained AI coding agent prompt library, curated exemplar websites, ecosystem directory, and anti-slop reference."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "Agent UI Library",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "url": "https://agent-ui-library-three.vercel.app/",
+            "codeRepository": "https://github.com/marcus-yap/agent-ui-library",
+            "license": "https://opensource.org/licenses/MIT",
+            "isAccessibleForFree": true,
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "description": "Interactive UI pattern catalog, Apple HIG / Material 3 / Fluent 2 reference, copy-ready self-contained agent prompts, curated websites, and live API endpoints (/api/search, /api/pack, /api/tokens)."
           },
           {
             "@type": "Dataset",
             "name": "Agent UI Library Catalog",
-            "description": "Machine-readable catalog of 180 cross-platform UI patterns, 10 Foundations & HIG chapters (Apple HIG, Material 3, Fluent 2, WCAG 2.2, OKLCH), 36 AI coding agent prompts, and 44 frontend ecosystem resources.",
+            "description": "Machine-readable catalog of 180 cross-platform UI patterns, 10 Foundations & HIG chapters (Apple HIG, Material 3, Fluent 2, WCAG 2.2, OKLCH), 36 self-contained AI coding agent prompts, 28 exemplar websites, and 44 frontend ecosystem resources.",
             "url": "https://agent-ui-library-three.vercel.app/",
             "license": "https://opensource.org/licenses/MIT",
             "isAccessibleForFree": true,
@@ -58,7 +80,8 @@
               "motion design",
               "anti-slop",
               "AI coding agents",
-              "llms.txt"
+              "llms.txt",
+              "exemplar websites"
             ],
             "codeRepository": "https://github.com/marcus-yap/agent-ui-library",
             "distribution": [
@@ -95,6 +118,12 @@
               {
                 "@type": "DataDownload",
                 "encodingFormat": "application/json",
+                "contentUrl": "https://agent-ui-library-three.vercel.app/websites.json",
+                "name": "Curated exemplar websites JSON"
+              },
+              {
+                "@type": "DataDownload",
+                "encodingFormat": "application/json",
                 "contentUrl": "https://agent-ui-library-three.vercel.app/ecosystem.json",
                 "name": "Frontend ecosystem directory JSON"
               }
@@ -117,24 +146,31 @@
     </script>
   </head>
   <body>
-    <div id="root"></div>
-    <noscript>
-      <main style="max-width: 720px; margin: 40px auto; padding: 0 20px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #1d1d1f; line-height: 1.6;">
-        <h1>Agent UI Library</h1>
-        <p>Cross-platform interactive UI craft showcase with 180 live UI patterns, 10 Foundations &amp; HIG chapters, 36 AI coding agent prompts, and 44 ecosystem resources.</p>
-        <h2>Machine-Readable Endpoints for AI Agents</h2>
+    <div id="root">
+      <main style="max-width: 760px; margin: 48px auto; padding: 0 24px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #1d1d1f; line-height: 1.55;">
+        <h1>Agent UI Library — UI craft, platform HIGs, and anti-slop patterns</h1>
+        <p>Cross-platform interactive UI craft showcase for humans and AI coding agents. Contains 180 live UI patterns across Web, Mobile, and Desktop, 10 Foundations and Human Interface Guidelines chapters, 36 self-contained copy-ready agent prompts, 28 curated exemplar websites, and 44 ecosystem tools.</p>
+        <h2>Live UI Pattern Catalog (180 Patterns)</h2>
+        <p>Explore tactile micro-interactions, spatial transitions, perceived-performance loaders, keyboard navigation ergonomics, typography and form polish, native iOS/Android mobile gestures, macOS/Windows desktop patterns, and 29 side-by-side AI design slop anti-patterns. Every pattern includes timing specifications, accessibility notes, Do/Avoid rules, and CSS snippets.</p>
+        <h2>Foundations and Human Interface Guidelines (10 Chapters)</h2>
+        <p>Structured reference rules covering Apple HIG and Liquid Glass, Google Material 3 Expressive, Microsoft Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA contrast, and Gestalt layout principles.</p>
+        <h2>Self-Contained Agent Prompts and Great Websites</h2>
+        <p>Every prompt copies completely self-contained with zero broken local file paths, including ASD-STE100 plain technical English, root-bug-first debugging, Boris Cherny rewrites, the 3-step unslop audit, and WCAG/HIG reviews. Browse 28 real exemplar websites with clickable notable pattern tags and original style prompts.</p>
+        <h2>Live Agent APIs and Machine-Readable Indexes</h2>
         <ul>
-          <li><a href="/llms.txt">/llms.txt</a> — Compact index following llmstxt.org</li>
+          <li><a href="/llms.txt">/llms.txt</a> — Compact llmstxt.org Markdown index</li>
           <li><a href="/llms-full.txt">/llms-full.txt</a> — Complete single-file reference</li>
-          <li><a href="/catalog.json">/catalog.json</a> — 180 UI patterns in JSON</li>
-          <li><a href="/foundations.json">/foundations.json</a> — 10 Foundations &amp; HIG chapters in JSON</li>
-          <li><a href="/prompts.json">/prompts.json</a> — 36 AI coding agent prompts in JSON</li>
-          <li><a href="/ecosystem.json">/ecosystem.json</a> — 44 ecosystem resources in JSON</li>
-          <li><a href="/AGENTS.md">/AGENTS.md</a> — Agent routing guide</li>
-          <li><a href="/.well-known/agent-skills/index.json">/.well-known/agent-skills/index.json</a> — Skills discovery manifest</li>
+          <li><a href="/api/search?q=glass&amp;format=md">/api/search</a> — Search patterns, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
+          <li><a href="/api/pack?ids=liquid-glass-control-layer,overshoot-toggle">/api/pack</a> — Shareable Markdown/JSON prompt pack builder</li>
+          <li><a href="/api/tokens?preset=apple-hig">/api/tokens</a> — Downloadable Apple HIG, dark ladder, and motion CSS/Tailwind token presets</li>
+          <li><a href="/catalog.json">/catalog.json</a> — 180 UI patterns JSON</li>
+          <li><a href="/foundations.json">/foundations.json</a> — 10 Foundations &amp; HIG chapters JSON</li>
+          <li><a href="/prompts.json">/prompts.json</a> — 36 self-contained agent prompts JSON</li>
+          <li><a href="/websites.json">/websites.json</a> — 28 curated exemplar websites JSON</li>
+          <li><a href="/ecosystem.json">/ecosystem.json</a> — 44 ecosystem resources JSON</li>
         </ul>
       </main>
-    </noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

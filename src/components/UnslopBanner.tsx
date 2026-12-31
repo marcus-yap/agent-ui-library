@@ -7,8 +7,8 @@ export function UnslopBanner() {
     },
     {
       num: '02',
-      title: 'Load the unslop skill',
-      detail: 'Point your agent at skills/ui-unslop/SKILL.md so it audits its own output against all 29 tells.',
+      title: 'Run the 3-step unslop audit',
+      detail: 'Copy the self-contained 3-step unslop prompt from the Prompts tab so your agent audits itself against every tell.',
     },
     {
       num: '03',

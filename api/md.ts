@@ -1,0 +1,30 @@
+import { CORS_HEADERS, getLlmsTxt } from './_data.js';
+
+export async function GET(): Promise<Response> {
+  try {
+    const markdown = await getLlmsTxt();
+    return new Response(markdown, {
+      status: 200,
+      headers: {
+        ...CORS_HEADERS,
+        'Content-Type': 'text/markdown; charset=utf-8',
+        'Vary': 'Accept',
+        'Cache-Control': 'public, max-age=3600, s-maxage=86400',
+      },
+    });
+  } catch (err) {
+    console.error('Error in /api/md:', err);
+    return new Response('# Agent UI Library\n\nMarkdown index temporarily unavailable.\n', {
+      status: 500,
+      headers: {
+        ...CORS_HEADERS,
+        'Content-Type': 'text/markdown; charset=utf-8',
+        'Vary': 'Accept',
+      },
+    });
+  }
+}
+
+export function OPTIONS(): Response {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}

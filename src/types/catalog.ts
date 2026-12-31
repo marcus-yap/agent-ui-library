@@ -164,3 +164,32 @@ export interface FoundationChapter {
   sourceLabel: string;
   tags: string[];
 }
+
+export type WebsiteCategoryId =
+  | 'apple-native'
+  | 'dev-tools'
+  | 'craft-labs'
+  | 'editorial-type'
+  | 'consumer-mobile'
+  | 'design-systems';
+
+export interface WebsitePalette {
+  bg: string;
+  surface: string;
+  accent: string;
+  ink: string;
+}
+
+export interface WebsiteEntry {
+  id: string;
+  name: string;
+  domain: string;
+  url: string;
+  category: WebsiteCategoryId;
+  summary: string;
+  whatToStudy: string[];
+  notablePatterns: string[];
+  palette: WebsitePalette;
+  stylePrompt: string;
+  tags: string[];
+}

@@ -71,6 +71,9 @@ const prompts = promptMod.PROMPT_LIBRARY ?? [];
 const ecoMod = await importStripped('src/data/ecosystem.ts', [[/:\s*EcosystemResource\[\]/g, '']]);
 const ecosystem = ecoMod.ECOSYSTEM_RESOURCES ?? [];
 
+const webMod = await importStripped('src/data/websites.ts', [[/:\s*WebsiteEntry\[\]/g, '']]);
+const websites = webMod.WEBSITES_LIBRARY ?? [];
+
 const errors = [];
 const seenItems = new Set();
 for (const item of items) {
@@ -107,6 +110,44 @@ for (const p of prompts) {
     if (!p[field] || String(p[field]).trim() === '') errors.push(`Missing "${field}" on prompt ${p.id}`);
   }
   if (!Array.isArray(p.pitfalls) || p.pitfalls.length === 0) errors.push(`Empty pitfalls on prompt ${p.id}`);
+  if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(p.prompt)) {
+    errors.push(`Prompt "${p.id}" still references local skills/*.md path`);
+  }
+}
+
+const VALID_WEBSITE_CATS = new Set([
+  'apple-native',
+  'dev-tools',
+  'craft-labs',
+  'editorial-type',
+  'consumer-mobile',
+  'design-systems',
+]);
+const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+const seenWebsites = new Set();
+for (const w of websites) {
+  if (seenWebsites.has(w.id)) errors.push(`Duplicate website id: ${w.id}`);
+  seenWebsites.add(w.id);
+  for (const field of ['id', 'name', 'domain', 'url', 'category', 'summary', 'stylePrompt']) {
+    if (!w[field] || String(w[field]).trim() === '') errors.push(`Missing "${field}" on website ${w.id}`);
+  }
+  if (!VALID_WEBSITE_CATS.has(w.category)) errors.push(`Invalid website category "${w.category}" on ${w.id}`);
+  if (!Array.isArray(w.whatToStudy) || w.whatToStudy.length === 0) errors.push(`Empty whatToStudy on website ${w.id}`);
+  if (!Array.isArray(w.notablePatterns) || w.notablePatterns.length === 0) {
+    errors.push(`Empty notablePatterns on website ${w.id}`);
+  } else {
+    for (const patId of w.notablePatterns) {
+      if (!seenItems.has(patId)) errors.push(`Website "${w.id}" references unknown pattern "${patId}"`);
+    }
+  }
+  for (const key of ['bg', 'surface', 'accent', 'ink']) {
+    if (!w.palette || !HEX_RE.test(w.palette[key] ?? '')) {
+      errors.push(`Invalid palette.${key} hex on website ${w.id}`);
+    }
+  }
+  if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(w.stylePrompt ?? '')) {
+    errors.push(`Website "${w.id}" stylePrompt references local skills/*.md path`);
+  }
 }
 
 const seenEco = new Set();
@@ -126,5 +167,5 @@ if (errors.length > 0) {
 
 const canvasCount = items.filter((i) => i.renderMode === 'canvas').length;
 console.log(
-  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas), ${foundations.length} foundations, ${prompts.length} prompts, ${ecosystem.length} ecosystem resources.`,
+  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas), ${foundations.length} foundations, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
 );

@@ -4,6 +4,7 @@ import type {
   Platform,
   PromptCategoryId,
   UseCaseId,
+  WebsiteCategoryId,
 } from '../types/catalog';
 
 export const CATEGORIES: CategoryMeta[] = [
@@ -100,4 +101,13 @@ export const ECOSYSTEM_CATEGORIES: { id: EcosystemCategoryId; label: string; des
   { id: 'motion-guides', label: 'Motion & Craft Guides', description: 'Authoritative design-engineering references on easing, springs, and polish.' },
   { id: 'platform-higs', label: 'Mobile & Desktop HIGs', description: 'Official guidelines for Apple iOS/macOS, Google Material 3, and Microsoft Fluent 2.' },
   { id: 'inspiration-archives', label: 'Inspiration Archives', description: 'Real-world production UI screenshots, flows, and interaction video libraries.' },
+];
+
+export const WEBSITE_CATEGORIES: { id: WebsiteCategoryId; label: string; description: string }[] = [
+  { id: 'apple-native', label: 'Apple & Native', description: 'System-first typography, calm hierarchy, materials, and native spatial precision.' },
+  { id: 'dev-tools', label: 'Dev Tools & SaaS', description: 'High-contrast dark/light craft, keyboard velocity, and restrained product chrome.' },
+  { id: 'craft-labs', label: 'Motion & Craft Labs', description: 'Design-engineer portfolios and interactive playgrounds demonstrating tactile motion.' },
+  { id: 'editorial-type', label: 'Editorial & Type', description: 'Print-inspired rhythm, bold type pairing, industrial precision, and physical warmth.' },
+  { id: 'consumer-mobile', label: 'Consumer & Mobile', description: 'Delightful cross-platform calendars, browsers, and utilities with fluid gestures.' },
+  { id: 'design-systems', label: 'Design Systems', description: 'Accessible primitives, clear documentation anatomy, and living token references.' },
 ];

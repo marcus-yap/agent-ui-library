@@ -5,6 +5,7 @@ import type {
   EcosystemResource,
   FoundationChapter,
   PromptEntry,
+  WebsiteEntry,
 } from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
 
@@ -12,6 +13,7 @@ type UnifiedResult =
   | { kind: 'pattern'; id: string; title: string; subtitle: string; item: CatalogItem }
   | { kind: 'foundation'; id: string; title: string; subtitle: string; item: FoundationChapter }
   | { kind: 'prompt'; id: string; title: string; subtitle: string; item: PromptEntry }
+  | { kind: 'website'; id: string; title: string; subtitle: string; item: WebsiteEntry }
   | { kind: 'ecosystem'; id: string; title: string; subtitle: string; item: EcosystemResource };
 
 interface CommandMenuModalProps {
@@ -19,11 +21,13 @@ interface CommandMenuModalProps {
   items: CatalogItem[];
   foundations: FoundationChapter[];
   prompts: PromptEntry[];
+  websites: WebsiteEntry[];
   ecosystem: EcosystemResource[];
   onClose: () => void;
   onSelectPattern: (item: CatalogItem) => void;
   onSelectFoundation: (item: FoundationChapter) => void;
   onSelectPrompt: (item: PromptEntry) => void;
+  onSelectWebsite: () => void;
   onSelectEcosystem: () => void;
 }
 
@@ -32,11 +36,13 @@ export function CommandMenuModal({
   items,
   foundations,
   prompts,
+  websites,
   ecosystem,
   onClose,
   onSelectPattern,
   onSelectFoundation,
   onSelectPrompt,
+  onSelectWebsite,
   onSelectEcosystem,
 }: CommandMenuModalProps) {
   const [query, setQuery] = useState('');
@@ -98,6 +104,26 @@ export function CommandMenuModal({
         item: e,
       }));
 
+    const websiteHits: UnifiedResult[] = websites
+      .filter(
+        (w) =>
+          q
+            ? w.name.toLowerCase().includes(q) ||
+              w.domain.toLowerCase().includes(q) ||
+              w.summary.toLowerCase().includes(q) ||
+              w.tags.some((t) => t.toLowerCase().includes(q)) ||
+              w.notablePatterns.some((p) => p.toLowerCase().includes(q))
+            : false,
+      )
+      .slice(0, 5)
+      .map((w) => ({
+        kind: 'website',
+        id: `w-${w.id}`,
+        title: w.name,
+        subtitle: `Website · ${w.domain} — ${w.summary}`,
+        item: w,
+      }));
+
     const foundationHits: UnifiedResult[] = foundations
       .filter(
         (f) =>
@@ -116,8 +142,8 @@ export function CommandMenuModal({
         item: f,
       }));
 
-    return [...foundationHits, ...patternHits, ...promptHits, ...ecoHits];
-  }, [items, foundations, prompts, ecosystem, query]);
+    return [...foundationHits, ...patternHits, ...websiteHits, ...promptHits, ...ecoHits];
+  }, [items, foundations, prompts, websites, ecosystem, query]);
 
   useEffect(() => {
     if (!open) return;
@@ -145,6 +171,7 @@ export function CommandMenuModal({
     if (r.kind === 'pattern') onSelectPattern(r.item);
     else if (r.kind === 'foundation') onSelectFoundation(r.item);
     else if (r.kind === 'prompt') onSelectPrompt(r.item);
+    else if (r.kind === 'website') onSelectWebsite();
     else onSelectEcosystem();
     onClose();
   };
@@ -187,7 +214,7 @@ export function CommandMenuModal({
                 choose(results[clamped]);
               }
             }}
-            placeholder="Search patterns, HIG/WCAG, prompts (STE100, Boris), or tools…"
+            placeholder="Search patterns, HIG/WCAG, websites, prompts, or tools…"
             spellCheck={false}
             className="w-full bg-transparent text-base sm:text-sm text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
@@ -235,7 +262,7 @@ export function CommandMenuModal({
         <div className="px-4 py-2 border-t border-[var(--ring)] flex items-center justify-between text-[11px] text-[var(--ink-subtle)]">
           <span>↑ ↓ navigate · Enter open · Esc close</span>
           <span className="tabular-nums">
-            {items.length} patterns · {foundations.length} foundations · {prompts.length} prompts · {ecosystem.length} tools
+            {items.length} patterns · {foundations.length} HIG · {prompts.length} prompts · {websites.length} sites · {ecosystem.length} tools
           </span>
         </div>
       </div>

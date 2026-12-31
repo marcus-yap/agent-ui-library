@@ -14,12 +14,15 @@
     "check": "npm run verify:catalog && npm run typecheck && npm run build"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.10",
+    "@vercel/og": "^1.4.0",
     "lucide-react": "^1.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.0",
+    "@types/node": "^26.6.12",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^4.4.0",
