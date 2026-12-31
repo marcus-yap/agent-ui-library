@@ -13,16 +13,22 @@ interface DetailDrawerProps {
 
 export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDrawerProps) {
   const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
   const [drawerScrolled, setDrawerScrolled] = useState(false);
   const [promptMode, setPromptMode] = useState<'quick' | 'verbose'>('quick');
   const [copiedField, setCopiedField] = useState<'prompt' | 'code' | null>(null);
   const timerRef = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
   const handleClose = () => {
+    if (closingRef.current) return;
+    closingRef.current = true;
     setClosing(true);
-    window.setTimeout(() => {
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      closingRef.current = false;
       setClosing(false);
       onClose();
       const target = prevFocusRef.current;
@@ -36,12 +42,21 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
   useEffect(() => {
     if (!item) return;
     prevFocusRef.current = document.activeElement as HTMLElement | null;
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    closingRef.current = false;
     setClosing(false);
     setDrawerScrolled(false);
     setPromptMode('quick');
     const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') handleClose();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        handleClose();
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => {
@@ -53,6 +68,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
 
   useEffect(() => () => {
     if (timerRef.current !== null) clearTimeout(timerRef.current);
+    if (closeTimerRef.current !== null) clearTimeout(closeTimerRef.current);
   }, []);
 
   if (!item) return null;

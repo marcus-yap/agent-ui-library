@@ -853,4 +853,108 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
 .hero-foreground { position: absolute; inset: 0; z-index: 20; pointer-events: none; }`,
     tags: ['hero', 'parallax', 'typography', 'depth', 'landing'],
   },
+  {
+    id: 'css-scroll-timeline-progress',
+    title: 'Pure CSS scroll-driven progress (scroll())',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Drives a bidirectional horizontal or vertical progress bar directly on the compositor using animation-timeline: scroll(x) with zero JS listeners.',
+    whenToUse: 'Horizontal card rails, reading progress bars, carousels, and galleries.',
+    prompt: 'Replace JS scrollLeft/scrollTop progress listeners with CSS animation-timeline: scroll(x) (or scroll(root)) scaling a progress bar via transform: scaleX(). Keep reduced-motion safe.',
+    timingSpec: 'Compositor scroll-linked · 0ms JS overhead',
+    interactionHint: 'Scroll cards horizontally',
+    dos: [
+      'Attach animation-timeline to the actual scrollable container axis.',
+      'Use transform: scaleX() with transform-origin: left for GPU execution.',
+    ],
+    donts: [
+      'Do not run React setState inside raw scroll events for simple visual bars.',
+      'Do not drive pagination logic purely from CSS scroll progress.',
+    ],
+    codeSnippet: `.progress-bar {
+  transform-origin: left;
+  animation: grow linear both;
+  animation-timeline: scroll(x);
+}
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }`,
+    tags: ['scroll', 'css', 'progress', 'baseline', 'performance'],
+  },
+  {
+    id: 'css-anchor-flip-popover',
+    title: 'CSS anchor flip popover (flip-block)',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Automatically flips a menu above or below its trigger near viewport edges using CSS position-try: flip-block instead of manual getBoundingClientRect JS.',
+    whenToUse: 'Dropdown menus, row overflow actions, tooltips, and date pickers near screen edges.',
+    prompt: 'Use CSS Anchor Positioning (popovertarget + position-try: flip-block) so menus flip above or below their trigger automatically when hitting viewport bounds without clipping.',
+    timingSpec: 'Native CSS edge-collision flip',
+    interactionHint: 'Move trigger Top vs Bottom',
+    dos: [
+      'Check ancestor overflow: hidden does not clip non-popover absolute menus.',
+      'Keep keyboard Escape dismissal and focus return intact.',
+    ],
+    donts: [
+      'Do not ship downward-only menus that clip off the bottom of short laptops.',
+      'Do not write fragile hardcoded pixel offsets for menu flip thresholds.',
+    ],
+    codeSnippet: `.menu[popover] {
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block;
+}`,
+    tags: ['popover', 'css', 'anchor', 'menu', 'navigation'],
+  },
+  {
+    id: 'fluted-glass-refraction',
+    title: 'Fluted / reeded glass lens layering',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Places vertical ribbed refraction strips over rich color art while keeping headline typography cleanly above the glass so letters stay razor-sharp.',
+    whenToUse: 'Editorial covers, hero visual frames, and restrained showcase banners.',
+    prompt: 'Build a fluted/reeded glass visual panel using repeating linear-gradient vertical ribs + backdrop-filter blur behind the text layer, placing headlines cleanly on top so copy remains sharp.',
+    timingSpec: 'Static compositor ribs + crisp top type',
+    interactionHint: 'Toggle Type above vs below',
+    dos: [
+      'Always layer text above the fluted glass ribs, never blurred behind them.',
+      'Keep ribbed refraction subtle and confined to one focal frame.',
+    ],
+    donts: [
+      'Do not put dense body paragraphs or form controls behind ribbed glass.',
+      'Do not blur navigation links underneath translucent lens strips.',
+    ],
+    codeSnippet: `.fluted-ribs {
+  background: repeating-linear-gradient(
+    90deg,
+    rgba(255,255,255,0.22) 0px,
+    rgba(255,255,255,0.03) 6px,
+    rgba(0,0,0,0.12) 12px
+  );
+  backdrop-filter: blur(8px);
+}`,
+    tags: ['glass', 'optical', 'hero', 'editorial', 'landing'],
+  },
+  {
+    id: 'step-directional-slide',
+    title: 'Directional stepper slide',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Slides multi-step content in from the right on Next and from the left on Back so users keep a clear mental map of progress.',
+    whenToUse: 'Onboarding wizards, checkout flows, multi-page forms, and setup dialogs.',
+    prompt: 'In multi-step flows, track travel direction (+1 forward, -1 back) and slide incoming content from ±18px with opacity fade over 220ms ease-out instead of a flat crossfade.',
+    timingSpec: '220ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    interactionHint: 'Click Back / Next',
+    dos: [
+      'Pair slide direction with clear step progress readout (1 / 3).',
+      'Honor prefers-reduced-motion with a simple opacity fade.',
+    ],
+    donts: [
+      'Do not slide every step leftward even when the user clicks Back.',
+      'Do not animate massive 400px slides on small modal cards.',
+    ],
+    codeSnippet: `// Track direction (+1 forward, -1 back) and translateX from dir * 18px to 0`,
+    tags: ['wizard', 'stepper', 'direction', 'forms', 'mobile'],
+  },
 ];

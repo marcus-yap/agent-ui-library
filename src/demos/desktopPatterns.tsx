@@ -527,7 +527,7 @@ function StatusBarBackgroundSyncDemo() {
       {open && (
         <div className="absolute right-2 bottom-7 w-44 p-2 rounded-lg bg-[var(--surface)] shadow-xl ring-1 ring-black/10 dark:ring-white/15 text-[10.5px] space-y-1 demo-fade-in">
           <div className="flex justify-between"><span className="text-[var(--ink)]">Typecheck</span><span className="text-emerald-600 dark:text-emerald-400">OK</span></div>
-          <div className="flex justify-between"><span className="text-[var(--ink)]">Index</span><span className="tabular-nums text-[var(--ink-subtle)]">159 items</span></div>
+          <div className="flex justify-between"><span className="text-[var(--ink)]">Index</span><span className="tabular-nums text-[var(--ink-subtle)]">180 items</span></div>
         </div>
       )}
       <button
@@ -626,6 +626,49 @@ function UnsavedChangesGuardDemo() {
   );
 }
 
+function ThemeSwitchNoTransitionFlashDemo() {
+  const [darkCard, setDarkCard] = useState(false);
+  const [atomic, setAtomic] = useState(true);
+
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      <div
+        className="w-full p-2.5 rounded-xl flex items-center justify-between"
+        style={{
+          backgroundColor: darkCard ? '#121212' : '#fafafa',
+          boxShadow: darkCard ? '0 0 0 1px rgba(255,255,255,0.12)' : '0 0 0 1px rgba(0,0,0,0.08)',
+          transition: atomic ? 'none' : 'background-color 650ms ease',
+        }}
+      >
+        <div
+          className="px-2 py-1 rounded-lg text-[10.5px] font-medium"
+          style={{
+            backgroundColor: darkCard ? '#25252b' : '#ffffff',
+            color: darkCard ? '#e4e4e7' : '#111113',
+            transition: atomic ? 'none' : 'background-color 140ms ease, color 500ms ease',
+          }}
+        >
+          Nested card
+        </div>
+        <button
+          type="button"
+          onClick={() => setDarkCard((d) => !d)}
+          className="px-2 py-0.5 rounded bg-[var(--accent)] text-white text-[10px] font-medium cursor-pointer"
+        >
+          Flip
+        </button>
+      </div>
+      <button
+        type="button"
+        onClick={() => setAtomic((a) => !a)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {atomic ? 'Atomic swap (0ms)' : 'Laggy mismatched fades'}
+      </button>
+    </div>
+  );
+}
+
 export const DESKTOP_PATTERN_DEMOS = {
   'resizable-split-pane': ResizableSplitPaneDemo,
   'figma-number-scrubber': FigmaNumberScrubberDemo,
@@ -641,4 +684,5 @@ export const DESKTOP_PATTERN_DEMOS = {
   'status-bar-background-sync': StatusBarBackgroundSyncDemo,
   'platform-dialog-button-order': PlatformDialogButtonOrderDemo,
   'unsaved-changes-guard': UnsavedChangesGuardDemo,
+  'theme-switch-no-transition-flash': ThemeSwitchNoTransitionFlashDemo,
 };

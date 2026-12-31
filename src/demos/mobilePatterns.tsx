@@ -783,6 +783,75 @@ function AdaptiveNavBreakpointsDemo() {
   );
 }
 
+function OverscrollContainModalDemo() {
+  const [contain, setContain] = useState(true);
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      <div
+        className="w-full h-24 rounded-xl bg-[var(--surface-subtle)] shadow-[0_0_0_1px_var(--ring-strong)] p-2 overflow-y-auto demo-no-scrollbar"
+      >
+        <div
+          className="h-20 rounded-lg bg-[var(--surface)] shadow-sm p-2 overflow-y-auto demo-no-scrollbar space-y-1"
+          style={{ overscrollBehavior: contain ? 'contain' : 'auto' }}
+        >
+          {['Sheet item 1', 'Sheet item 2', 'Sheet item 3', 'Sheet item 4'].map((r) => (
+            <div key={r} className="text-[10.5px] text-[var(--ink)] py-0.5">{r}</div>
+          ))}
+        </div>
+        <div className="mt-2 h-8 rounded-lg bg-zinc-300/40 dark:bg-zinc-800/60 px-2 flex items-center text-[10px] text-[var(--ink-subtle)]">
+          Background feed row
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => setContain((c) => !c)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        overscroll-behavior: {contain ? 'contain (locked)' : 'auto (chains)'}
+      </button>
+    </div>
+  );
+}
+
+function DvhMobileViewportDemo() {
+  const [toolbarOpen, setToolbarOpen] = useState(true);
+  const [useDvh, setUseDvh] = useState(true);
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <div className="relative w-36 h-28 rounded-2xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden flex flex-col">
+        <div
+          className="relative flex-1 p-2 flex flex-col justify-between transition-all duration-200"
+          style={{
+            paddingBottom: useDvh ? 8 : 0,
+            marginBottom: !useDvh && toolbarOpen ? -16 : 0,
+          }}
+        >
+          <span className="text-[9.5px] font-medium text-[var(--ink-muted)]">
+            {useDvh ? '100dvh' : '100vh'}
+          </span>
+          <span className={`px-2 py-1 rounded-md text-white text-[10px] font-medium text-center ${useDvh ? 'bg-emerald-600' : 'bg-red-600'}`}>
+            {useDvh || !toolbarOpen ? 'Continue' : 'Clipped!'}
+          </span>
+        </div>
+        {toolbarOpen && (
+          <div className="h-5 bg-zinc-200/90 dark:bg-zinc-800 border-t border-[var(--ring)] flex items-center justify-center text-[8.5px] text-[var(--ink-subtle)] shrink-0">
+            Safari URL bar
+          </div>
+        )}
+      </div>
+      <div className="flex gap-1.5 text-[10.5px]">
+        <button type="button" onClick={() => setUseDvh((u) => !u)} className="px-2 py-0.5 rounded-full bg-[var(--ink)] text-[var(--bg)] font-medium cursor-pointer">
+          {useDvh ? '100dvh' : '100vh'}
+        </button>
+        <button type="button" onClick={() => setToolbarOpen((t) => !t)} className="px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[var(--ink-muted)] cursor-pointer">
+          {toolbarOpen ? 'Hide bar' : 'Show bar'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export const MOBILE_PATTERN_DEMOS = {
   'ios-rubber-band-overscroll': IosRubberBandOverscrollDemo,
   'pull-to-refresh-spring': PullToRefreshSpringDemo,
@@ -800,4 +869,6 @@ export const MOBILE_PATTERN_DEMOS = {
   'mobile-snackbar-vs-banner': MobileSnackbarVsBannerDemo,
   'liquid-glass-control-layer': LiquidGlassControlLayerDemo,
   'adaptive-nav-breakpoints': AdaptiveNavBreakpointsDemo,
+  'overscroll-contain-modal': OverscrollContainModalDemo,
+  'dvh-mobile-viewport': DvhMobileViewportDemo,
 };

@@ -430,4 +430,135 @@ el.style.height = Math.min(el.scrollHeight, 140) + 'px';`,
 .caption-stressed { font-weight: 700; transform: scale(1.12); letter-spacing: -0.02em; }`,
     tags: ['ai', 'typography', 'captions', 'voice', 'motion'],
   },
+  {
+    id: 'middle-truncation-filenames',
+    title: 'Middle truncation for filenames & IDs',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Keeps file extensions and version suffixes (-v2.pdf) visible via flex-shrink: 0 while ellipsizing only the middle stem.',
+    whenToUse: 'File pickers, download lists, Git branch names, API keys, and artifact cards.',
+    prompt: 'For filenames, paths, and IDs, use middle truncation (flex row with .stem { overflow: hidden; text-overflow: ellipsis; white-space: nowrap } and .ext { flex-shrink: 0 }) so version suffixes and extensions never vanish.',
+    timingSpec: 'CSS flexbox · 0ms resize reflow',
+    interactionHint: 'Drag width slider',
+    dos: [
+      'Use middle truncation for filenames, links, paths, and versioned IDs.',
+      'Keep standard end truncation for normal prose titles and summaries.',
+    ],
+    donts: [
+      'Do not turn "report-final-v2.pdf" and "report-final-v3.pdf" into identical "report-fi…".',
+      'Do not omit a tooltip or expandable view for the full string.',
+    ],
+    codeSnippet: `<div className="flex min-w-0">
+  <span className="truncate">{stem}</span>
+  <span className="shrink-0">{suffix}</span>
+</div>`,
+    tags: ['typography', 'truncation', 'files', 'css', 'desktop'],
+  },
+  {
+    id: 'eased-scrim-gradient',
+    title: 'Eased scrim gradients over photos',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Uses a multi-stop eased alpha ramp instead of a blunt 2-stop linear fade so dark text protection melts cleanly into photography.',
+    whenToUse: 'Hero photos, media cards, story thumbnails, and captions over imagery.',
+    prompt: 'Replace 2-stop linear scrims (transparent -> rgba(0,0,0,0.7)) with a 6-stop eased gradient curve so alpha tapers softly with no visible seam line behind text.',
+    timingSpec: '6-stop eased alpha ramp',
+    interactionHint: 'Toggle Eased vs 2-stop',
+    dos: [
+      'Concentrate higher opacity strictly behind the caption baseline.',
+      'Verify >= 4.5:1 text contrast over the brightest photo corner.',
+    ],
+    donts: [
+      'Do not slap an opaque black rectangle behind headlines when a scrim works.',
+      'Do not leave a hard horizontal band where a 2-stop gradient begins.',
+    ],
+    codeSnippet: `background: linear-gradient(
+  to top,
+  rgba(0,0,0,0.76) 0%,
+  rgba(0,0,0,0.52) 22%,
+  rgba(0,0,0,0.28) 44%,
+  rgba(0,0,0,0.10) 68%,
+  rgba(0,0,0,0.02) 86%,
+  transparent 100%
+);`,
+    tags: ['gradient', 'scrim', 'photography', 'contrast', 'landing'],
+  },
+  {
+    id: 'oklch-vs-rgb-gradient',
+    title: 'OKLCH vs. RGB gradient interpolation',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Interpolates color stops in OKLCH (in oklch) so complementary gradients stay vivid instead of passing through muddy gray.',
+    whenToUse: 'Accent strips, brand visuals, status meters, and subtle UI highlights.',
+    prompt: 'Specify perceptual OKLCH interpolation (linear-gradient(90deg in oklch, ...)) whenever blending two hues across opposite sides of the color wheel to eliminate dead gray midpoints.',
+    timingSpec: 'CSS Color 4 · perceptual midpoint',
+    interactionHint: 'Switch color pair',
+    dos: [
+      'Lower chroma subtly on long UI bars so gradients feel refined.',
+      'Always provide an sRGB hex stop fallback automatically handled by modern engines.',
+    ],
+    donts: [
+      'Do not blend pure blue to pure orange in default sRGB without checking the midpoint.',
+      'Do not plaster loud rainbows across productivity screens.',
+    ],
+    codeSnippet: `.grad-vivid {
+  background: linear-gradient(90deg in oklch, #2563eb, #f59e0b);
+}`,
+    tags: ['oklch', 'color', 'gradient', 'css', 'polish'],
+  },
+  {
+    id: 'optical-cap-height-trim',
+    title: 'Optical label centering (text-box-trim)',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Trims invisible top/bottom font leading inside buttons and badges using text-box-trim so labels align on true cap-height.',
+    whenToUse: 'Pill badges, buttons with icons, status tags, and compact toolbar labels.',
+    prompt: 'Use CSS text-box-trim: trim-both; text-box-edge: cap alphabetic; on compact badges and buttons to remove unequal font leading and optically center text with icons.',
+    timingSpec: 'CSS Inline Layout L3',
+    interactionHint: 'Toggle Trim vs Default',
+    dos: [
+      'Test across both macOS and Windows system fonts to confirm balanced cap height.',
+      'Apply on single-line badges/buttons rather than multi-line paragraphs.',
+    ],
+    donts: [
+      'Do not add fragile negative margin hacks on every individual badge.',
+    ],
+    codeSnippet: `.badge {
+  text-box-trim: trim-both;
+  text-box-edge: cap alphabetic;
+}`,
+    tags: ['typography', 'alignment', 'optical', 'css', 'buttons'],
+  },
+  {
+    id: 'rounded-gradient-border-area',
+    title: 'Rounded gradient border (border-area)',
+    category: 'typography-forms',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Paints a smooth rounded gradient outline directly on the element without wrapper divs or broken square border-image corners.',
+    whenToUse: 'Selected plan cards, single highlighted actions, and active input frames.',
+    prompt: 'Avoid border-image (which breaks border-radius) and extra wrapper divs. Paint rounded gradient borders cleanly using background-clip: padding-box, border-box (or progressive background-clip: border-area).',
+    timingSpec: 'Zero extra wrapper DOM',
+    interactionHint: 'Toggle border-area vs border-image',
+    dos: [
+      'Keep the solid inner fill opaque so label contrast never drops.',
+      'Include a crisp solid border fallback when gradients are unavailable.',
+    ],
+    donts: [
+      'Do not use border-image on rounded cards; it renders harsh square corners.',
+      'Do not put animated gradient borders on every card in a grid.',
+    ],
+    codeSnippet: `.ring-card {
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(120deg in oklch, #2563eb, #0ea5e9) border-box;
+}`,
+    tags: ['borders', 'gradient', 'css', 'radius', 'polish'],
+  },
 ];

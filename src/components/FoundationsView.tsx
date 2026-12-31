@@ -607,6 +607,232 @@ function GestaltWidget() {
   );
 }
 
+// 9. Accent Color Polarity, Chroma & Non-AI Typography widget
+function AccentAndTypeWidget() {
+  const [surface, setSurface] = useState<'warm' | 'cool'>('cool');
+  const [polarity, setPolarity] = useState<'light' | 'dark'>('light');
+  const [chroma, setChroma] = useState(0.18);
+  const [typeDir, setTypeDir] = useState<'swiss' | 'editorial' | 'utilitarian' | 'japandi'>('swiss');
+
+  const hue = surface === 'cool' ? 28 : 252;
+  const accentL = polarity === 'dark' ? 72 : 52;
+  const bgHex =
+    polarity === 'light'
+      ? surface === 'warm'
+        ? '#f5f2eb'
+        : '#f4f6fa'
+      : surface === 'warm'
+      ? '#171512'
+      : '#12151a';
+  const cardHex =
+    polarity === 'light'
+      ? '#ffffff'
+      : surface === 'warm'
+      ? '#211e1a'
+      : '#1b1f27';
+  const inkHex = polarity === 'light' ? '#141416' : '#e4e4e7';
+  const mutedHex = polarity === 'light' ? '#52525b' : '#a1a1aa';
+  const accentOklch = `oklch(${accentL}% ${chroma.toFixed(2)} ${hue})`;
+
+  const fonts: Record<typeof typeDir, { pair: string; sample: string; cls: string }> = {
+    swiss: { pair: 'Switzer / ABC Diatype', sample: 'Calm technical precision.', cls: 'font-sans tracking-[-0.02em]' },
+    editorial: { pair: 'Tiempos / EB Garamond', sample: 'Stories built to breathe.', cls: 'font-serif tracking-[-0.01em]' },
+    utilitarian: { pair: 'IBM Plex Mono / Commit Mono', sample: 'SPEC 04 · 12.4 MS', cls: 'font-mono text-xs tracking-wide' },
+    japandi: { pair: 'Cormorant Garamond / Mulish', sample: 'Quiet space, warm tone.', cls: 'font-serif tracking-normal font-normal' },
+  };
+
+  return (
+    <div className="rounded-xl bg-[var(--stage)] p-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+        <div className="flex flex-wrap gap-1.5">
+          <button
+            type="button"
+            onClick={() => setSurface((s) => (s === 'cool' ? 'warm' : 'cool'))}
+            className="px-2.5 py-1 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] font-medium text-[var(--ink)] cursor-pointer capitalize"
+          >
+            Canvas: {surface}
+          </button>
+          <button
+            type="button"
+            onClick={() => setPolarity((p) => (p === 'light' ? 'dark' : 'light'))}
+            className="px-2.5 py-1 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] font-medium text-[var(--ink)] cursor-pointer capitalize"
+          >
+            Mode: {polarity}
+          </button>
+        </div>
+        <label className="flex items-center gap-2">
+          <span className="text-[var(--ink-muted)]">Chroma:</span>
+          <input
+            type="range"
+            min={0.06}
+            max={0.24}
+            step={0.01}
+            value={chroma}
+            onChange={(e) => setChroma(Number(e.target.value))}
+            className="w-20 accent-[var(--accent)]"
+          />
+          <span className="font-mono tabular-nums text-[var(--ink)]">{chroma.toFixed(2)}</span>
+        </label>
+      </div>
+
+      <div
+        style={{ backgroundColor: bgHex, color: inkHex }}
+        className="rounded-xl p-3.5 shadow-[0_0_0_1px_var(--ring)] grid sm:grid-cols-[1fr_auto] gap-3 items-center"
+      >
+        <div style={{ backgroundColor: cardHex }} className="rounded-lg p-3 space-y-1 shadow-[0_0_0_1px_rgba(128,128,128,0.18)]">
+          <div className={`text-sm font-semibold leading-[1.1] ${fonts[typeDir].cls}`}>
+            {fonts[typeDir].sample}
+          </div>
+          <div style={{ color: mutedHex }} className="text-[11px] leading-[1.6]">
+            60% canvas · 30% surface · 10% accent · {fonts[typeDir].pair}
+          </div>
+        </div>
+        <div className="flex flex-col items-start sm:items-end gap-1">
+          <span
+            style={{ backgroundColor: accentOklch, color: polarity === 'dark' ? '#111113' : '#ffffff' }}
+            className="px-3 py-1.5 rounded-lg text-xs font-semibold"
+          >
+            Focal CTA
+          </span>
+          <span style={{ color: mutedHex }} className="font-mono text-[10px]">
+            {accentOklch}
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {(['swiss', 'editorial', 'utilitarian', 'japandi'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setTypeDir(k)}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-medium capitalize cursor-pointer ${
+              typeDir === k
+                ? 'bg-[var(--ink)] text-[var(--bg)]'
+                : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
+            }`}
+          >
+            {k}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// 10. Motion Vocabulary & Sync/Focus Choreography widget
+function MotionVocabWidget() {
+  const groups: Record<string, { term: string; cue: string }[]> = {
+    Entrances: [
+      { term: 'Pop-in', cue: 'scale(0.94 -> 1) + opacity 180ms ease-out' },
+      { term: 'Stagger', cue: '30-70ms delay per sibling row' },
+      { term: 'Mask transition', cue: 'clip-path inset reveal along motion axis' },
+      { term: 'Line draw', cue: 'SVG stroke-dashoffset to 0' },
+      { term: 'Exploded view', cue: 'separate stacked Z layers smoothly on scroll' },
+    ],
+    Transitions: [
+      { term: 'Shape morph', cue: 'shared SVG path or FLIP layout morph' },
+      { term: 'Arc path', cue: 'curved trajectory with slight peak scale 1.25' },
+      { term: 'Push transition', cue: 'directional horizontal slide + push' },
+      { term: 'Blinds transition', cue: 'slatted clip-path curtain reveal' },
+      { term: 'Zoom through', cue: 'scale camera into focal frame' },
+    ],
+    'Kinetic Type': [
+      { term: 'Text scramble', cue: 'cycle random glyphs left-to-right into word' },
+      { term: 'Odometer', cue: 'vertical digit reel with tabular-nums' },
+      { term: 'Typewriter', cue: 'character reveal with calm blinking caret' },
+      { term: 'Wave text', cue: 'phase-shifted baseline sine offset' },
+      { term: 'Variable font shift', cue: 'animate font-variation-settings weight/width' },
+    ],
+    'Tactile & Physics': [
+      { term: 'Overshoot', cue: 'cubic-bezier(0.34, 1.56, 0.64, 1)' },
+      { term: 'Impact shake', cue: 'damped translateX 360ms on rejection' },
+      { term: 'Rubber-band', cue: 'logarithmic damping past scroll bounds' },
+      { term: 'Stop-motion', cue: 'steps() timing at ~8fps' },
+      { term: 'Light sweep', cue: 'diagonal sheen across focal CTA once' },
+    ],
+  };
+  const [group, setGroup] = useState<string>('Entrances');
+  const [copiedTerm, setCopiedTerm] = useState<string | null>(null);
+  const [focusMode, setFocusMode] = useState(true);
+  const [activeStep, setActiveStep] = useState(0);
+
+  const copyTerm = async (term: string, cue: string) => {
+    const text = `Use "${term}" (${cue}).`;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      // ignore fallback
+    }
+    setCopiedTerm(term);
+    window.setTimeout(() => setCopiedTerm((c) => (c === term ? null : c)), 1400);
+  };
+
+  return (
+    <div className="rounded-xl bg-[var(--stage)] p-4 space-y-3">
+      <div className="flex flex-wrap gap-1.5">
+        {Object.keys(groups).map((g) => (
+          <button
+            key={g}
+            type="button"
+            onClick={() => setGroup(g)}
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-medium cursor-pointer ${
+              group === g
+                ? 'bg-[var(--ink)] text-[var(--bg)]'
+                : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
+            }`}
+          >
+            {g}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap gap-1.5">
+        {groups[group].map((item) => (
+          <button
+            key={item.term}
+            type="button"
+            onClick={() => copyTerm(item.term, item.cue)}
+            title={item.cue}
+            className="px-2.5 py-1 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] text-[11px] font-medium text-[var(--ink)] transition-colors cursor-pointer"
+          >
+            {copiedTerm === item.term ? `Copied "${item.term}"` : item.term}
+          </button>
+        ))}
+      </div>
+
+      <div className="pt-2 border-t border-[var(--ring)] flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          {['1. Hook', '2. Demo', '3. Proof'].map((step, i) => {
+            const lit = focusMode ? activeStep === i : true;
+            return (
+              <button
+                key={step}
+                type="button"
+                onClick={() => setActiveStep(i)}
+                className={`px-2.5 py-1 rounded-lg text-[10.5px] font-medium transition-all cursor-pointer ${
+                  lit
+                    ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]/35'
+                    : 'bg-[var(--surface)] text-[var(--ink-subtle)] opacity-55'
+                }`}
+              >
+                {step}
+              </button>
+            );
+          })}
+        </div>
+        <button
+          type="button"
+          onClick={() => setFocusMode((f) => !f)}
+          className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        >
+          {focusMode ? 'Focus rule: 1 target' : 'All at once (noisy)'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 const WIDGET_MAP: Record<string, () => React.JSX.Element> = {
   'apple-hig-liquid-glass': AppleHigWidget,
   'material-design-3-expressive': Material3Widget,
@@ -616,6 +842,8 @@ const WIDGET_MAP: Record<string, () => React.JSX.Element> = {
   'typography-spacing-zindex': TypographyZIndexWidget,
   'wcag-22-accessibility': Wcag22Widget,
   'gestalt-laws-of-ux': GestaltWidget,
+  'accent-color-and-non-ai-typography': AccentAndTypeWidget,
+  'motion-vocabulary-and-sync-rules': MotionVocabWidget,
 };
 
 function FoundationCard({
@@ -823,7 +1051,7 @@ export function FoundationsView({
           Platform rules, accessibility math, and motion laws for coding agents
         </h1>
         <p className="text-sm sm:text-[15px] leading-relaxed text-[var(--ink-muted)] text-pretty">
-          Eight interactive reference chapters distilling Apple HIG (Liquid Glass), Material 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski&apos;s laws, OKLCH dark mode physics, typography math, WCAG 2.2 AA, and Gestalt principles. Copy exact rules straight into your prompt or pack.
+          Eight + two = 10 interactive reference chapters distilling Apple HIG (Liquid Glass), Material 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski&apos;s laws, OKLCH dark mode physics, typography math, WCAG 2.2 AA, Gestalt principles, accent color polarity, and motion choreography vocabulary. Copy exact rules straight into your prompt or pack.
         </p>
       </section>
 

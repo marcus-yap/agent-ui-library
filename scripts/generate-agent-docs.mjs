@@ -156,7 +156,7 @@ const llmsLines = [
   '- [ui-mobile-desktop](skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns.',
   '- [ui-product-polish](skills/ui-product-polish/SKILL.md): Perceived performance, keyboard ergonomics, typography, forms, and surface craft.',
   '- [ui-unslop](skills/ui-unslop/SKILL.md): 29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.',
-  '- [agent-prompts](skills/agent-prompts/SKILL.md): 28 proven prompts including ASD-STE100, "100x, Prove It" vs Root Bug First, Boris Cherny rewrite, Verify-Loop, Elephant-Goldfish, and HIG/WCAG/Vercel audits.',
+  '- [agent-prompts](skills/agent-prompts/SKILL.md): 36 proven prompts including ASD-STE100, ISO 24495-1, implicit state machines, "100x, Prove It" vs Root Bug First, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.',
   '',
   `## Design Foundations & HIGs (${foundations.length})`,
   ...foundations.map((f) => `- **${f.title}** (\`${f.id}\`, ${f.platforms.join('/')}): ${f.summary}`),

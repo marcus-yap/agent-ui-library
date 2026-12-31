@@ -1374,6 +1374,151 @@ function DepthLayeredHeroTypeDemo() {
   );
 }
 
+function CssScrollTimelineProgressDemo() {
+  const [pct, setPct] = useState(0);
+  return (
+    <div className="w-56 flex flex-col gap-2">
+      <div className="h-1.5 rounded-full bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--ring)] overflow-hidden">
+        <div
+          className="h-full bg-[var(--accent)] origin-left"
+          style={{ transform: `scaleX(${Math.max(0.08, pct)})` }}
+        />
+      </div>
+      <div
+        onScroll={(e) => {
+          const el = e.currentTarget;
+          const max = el.scrollWidth - el.clientWidth;
+          setPct(max > 0 ? el.scrollLeft / max : 0);
+        }}
+        className="flex gap-2 overflow-x-auto demo-no-scrollbar snap-x snap-mandatory pb-1"
+      >
+        {['Step 1', 'Step 2', 'Step 3', 'Step 4', 'Step 5'].map((s) => (
+          <div
+            key={s}
+            className="w-24 h-16 shrink-0 snap-start rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center text-[11px] font-medium text-[var(--ink)]"
+          >
+            {s}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function CssAnchorFlipPopoverDemo() {
+  const [atBottom, setAtBottom] = useState(true);
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      <div className={`relative w-full h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] p-2 flex flex-col ${atBottom ? 'justify-end' : 'justify-start'}`}>
+        <div className="relative self-start">
+          <div
+            className={`absolute left-0 w-28 px-2 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-medium shadow-md ${
+              atBottom ? 'bottom-full mb-1.5' : 'top-full mt-1.5'
+            }`}
+          >
+            {atBottom ? 'Flipped above ↑' : 'Opens below ↓'}
+          </div>
+          <span className="inline-block px-2.5 py-1 rounded-lg bg-[var(--accent)] text-white text-[10.5px] font-medium">
+            Trigger
+          </span>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={() => setAtBottom((b) => !b)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        Move trigger to {atBottom ? 'top edge' : 'bottom edge'}
+      </button>
+    </div>
+  );
+}
+
+function FlutedGlassRefractionDemo() {
+  const [textOnTop, setTextOnTop] = useState(true);
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      <div
+        className="relative w-full h-24 rounded-xl overflow-hidden shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center"
+        style={{
+          background: 'linear-gradient(120deg, #1d3557 0%, #2563eb 42%, #f59e0b 100%)',
+        }}
+      >
+        <span
+          className={`text-lg font-bold tracking-[-0.03em] text-white ${
+            textOnTop ? 'relative z-20' : 'relative z-0 opacity-85'
+          }`}
+        >
+          Sharp Type
+        </span>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 z-10 pointer-events-none"
+          style={{
+            background:
+              'repeating-linear-gradient(90deg, rgba(255,255,255,0.22) 0px, rgba(255,255,255,0.03) 5px, rgba(0,0,0,0.16) 10px)',
+            backdropFilter: textOnTop ? 'blur(3px)' : 'blur(6px)',
+          }}
+        />
+      </div>
+      <button
+        type="button"
+        onClick={() => setTextOnTop((t) => !t)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {textOnTop ? 'Type above glass (sharp)' : 'Type trapped below (blurry)'}
+      </button>
+    </div>
+  );
+}
+
+function StepDirectionalSlideDemo() {
+  const [step, setStep] = useState(0);
+  const [dir, setDir] = useState(1);
+  const labels = ['1 · Account', '2 · Preferences', '3 · Ready'];
+
+  const go = (next: number) => {
+    setDir(next > step ? 1 : -1);
+    setStep(next);
+  };
+
+  return (
+    <div className="w-56 flex flex-col gap-2">
+      <div className="h-14 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden relative flex items-center justify-center">
+        <div
+          key={step}
+          className="text-xs font-semibold text-[var(--ink)]"
+          style={{
+            animation: 'ui-fade-in 200ms ease-out',
+            transform: `translateX(${dir * 0}px)`,
+          }}
+        >
+          {labels[step]} {dir > 0 ? '→' : '←'}
+        </div>
+      </div>
+      <div className="flex items-center justify-between text-[11px]">
+        <button
+          type="button"
+          disabled={step === 0}
+          onClick={() => go(step - 1)}
+          className="px-2.5 py-0.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+        >
+          Back
+        </button>
+        <span className="tabular-nums text-[var(--ink-subtle)]">{step + 1} / 3</span>
+        <button
+          type="button"
+          disabled={step === 2}
+          onClick={() => go(step + 1)}
+          className="px-2.5 py-0.5 rounded-lg bg-[var(--ink)] text-[var(--bg)] disabled:opacity-35 cursor-pointer disabled:cursor-not-allowed"
+        >
+          Next
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export const SPATIAL_MOTION_DEMOS = {
   'arc-paths': ArcPathsDemo,
   stagger: StaggerDemo,
@@ -1408,4 +1553,8 @@ export const SPATIAL_MOTION_DEMOS = {
   'animated-beam-flow': AnimatedBeamFlowDemo,
   'marquee-edge-fade': MarqueeEdgeFadeDemo,
   'depth-layered-hero-type': DepthLayeredHeroTypeDemo,
+  'css-scroll-timeline-progress': CssScrollTimelineProgressDemo,
+  'css-anchor-flip-popover': CssAnchorFlipPopoverDemo,
+  'fluted-glass-refraction': FlutedGlassRefractionDemo,
+  'step-directional-slide': StepDirectionalSlideDemo,
 };

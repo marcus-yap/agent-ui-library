@@ -586,6 +586,132 @@ function AlignmentLineReductionDemo() {
   );
 }
 
+function ZeroFlickerHoverGapsDemo() {
+  const rows = ['General', 'Billing', 'Members'];
+  const [hovered, setHovered] = useState<number | null>(null);
+  const [bridged, setBridged] = useState(true);
+
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      <div
+        onPointerLeave={() => setHovered(null)}
+        className={`w-full p-1.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex flex-col ${
+          bridged ? 'gap-0' : 'gap-2.5'
+        }`}
+      >
+        {rows.map((label, i) => (
+          <div
+            key={label}
+            onPointerEnter={() => setHovered(i)}
+            className={`${bridged ? 'py-1' : 'py-0'} cursor-pointer`}
+          >
+            <div
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
+                hovered === i
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  : 'text-[var(--ink-muted)]'
+              }`}
+            >
+              {label}
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center justify-between w-full text-[10.5px]">
+        <span className="text-[var(--ink-subtle)]">
+          Hover: <strong className="text-[var(--ink)]">{hovered !== null ? rows[hovered] : 'gap/none'}</strong>
+        </span>
+        <button
+          type="button"
+          onClick={() => setBridged((b) => !b)}
+          className="text-[var(--accent)] font-medium cursor-pointer"
+        >
+          {bridged ? 'Zero-gap (show gap)' : 'Gapped (fix)'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function DetailsFragmentDeepLinkDemo() {
+  const [opened, setOpened] = useState(false);
+
+  return (
+    <div className="w-56 flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={() => setOpened(true)}
+        className="self-start text-[11px] font-medium text-[var(--accent)] underline underline-offset-2 cursor-pointer"
+      >
+        Jump to #refund-answer
+      </button>
+      <details
+        open={opened}
+        onToggle={(e) => setOpened(e.currentTarget.open)}
+        className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] px-3 py-2 text-[11px]"
+      >
+        <summary className="font-medium text-[var(--ink)] cursor-pointer select-none">
+          Refund policy
+        </summary>
+        <p
+          id="demo-refund-answer"
+          className={`mt-1.5 text-[10.5px] leading-snug text-[var(--ink-muted)] ${
+            opened ? 'bg-[var(--accent-soft)]/70 rounded px-1.5 py-1 text-[var(--ink)]' : ''
+          }`}
+        >
+          Full refund within 30 days.
+        </p>
+      </details>
+    </div>
+  );
+}
+
+function BrushingAndLinkingDemo() {
+  const items = [
+    { id: 'web', label: 'Web', val: 82 },
+    { id: 'ios', label: 'iOS', val: 56 },
+    { id: 'desk', label: 'Desktop', val: 38 },
+  ];
+  const [active, setActive] = useState<string | null>('web');
+
+  return (
+    <div
+      onPointerLeave={() => setActive(null)}
+      className="w-56 p-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] grid grid-cols-2 gap-3 items-end"
+    >
+      <div className="h-16 flex items-end gap-2">
+        {items.map((it) => (
+          <button
+            key={it.id}
+            type="button"
+            aria-label={`${it.label} ${it.val}%`}
+            onPointerEnter={() => setActive(it.id)}
+            onFocus={() => setActive(it.id)}
+            style={{ height: `${it.val}%` }}
+            className={`flex-1 rounded-t-md transition-opacity cursor-pointer ${
+              active === it.id ? 'bg-[var(--accent)] opacity-100' : active ? 'bg-zinc-400 opacity-35' : 'bg-zinc-400/70'
+            }`}
+          />
+        ))}
+      </div>
+      <div className="space-y-1">
+        {items.map((it) => (
+          <div
+            key={it.id}
+            onPointerEnter={() => setActive(it.id)}
+            className={`px-1.5 py-0.5 rounded flex justify-between text-[10.5px] cursor-pointer ${
+              active === it.id ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold' : 'text-[var(--ink-muted)]'
+            }`}
+          >
+            <span>{it.label}</span>
+            <span className="tabular-nums">{it.val}%</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export const NAVIGATION_ERGONOMICS_DEMOS = {
   'command-menu': CommandMenuDemo,
   'shortcut-hints': ShortcutHintsDemo,
@@ -602,4 +728,7 @@ export const NAVIGATION_ERGONOMICS_DEMOS = {
   'checkbox-no-dead-zone': CheckboxNoDeadZoneDemo,
   'url-synced-filter-state': UrlSyncedFilterStateDemo,
   'alignment-line-reduction': AlignmentLineReductionDemo,
+  'zero-flicker-hover-gaps': ZeroFlickerHoverGapsDemo,
+  'details-fragment-deep-link': DetailsFragmentDeepLinkDemo,
+  'brushing-and-linking': BrushingAndLinkingDemo,
 };

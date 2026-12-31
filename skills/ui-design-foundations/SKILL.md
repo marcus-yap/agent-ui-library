@@ -64,3 +64,15 @@ Use this skill alongside `skills/ui-craft-motion/SKILL.md`, `skills/ui-mobile-de
 - **Doherty Threshold:** Respond in `< 400ms` (optimistic UI / skeletons when network is slower).
 - **Jakob's Law:** Respect familiar nav, search, and shortcut conventions.
 - Apply Similarity, Common Region, Continuity, and Figure-Ground consistently.
+
+## 9. Accent Color Systems & Non-AI Typography
+- **60-30-10 surface balance:** Keep one restrained accent as the brightest focal point on the screen.
+- **Accent polarity:** Warm canvas → cool accent, cool canvas → warm accent; dark page → bright accent, bright page → deep accent. Lower chroma to fix garish palettes.
+- **OKLCH everywhere:** Build single-hue shades and `linear-gradient(... in oklch, ...)` so midpoints never turn muddy gray; use 6-stop eased alpha scrims over photography.
+- **Non-AI typography:** Avoid overused defaults (`Inter`, `Roboto`, `Space Grotesk`, `Geist`, `Instrument Serif`, `Playfair Display`) on brand sites. Pick domain-fit Swiss (`Switzer`, `ABC Diatype`, `TWK Lausanne`), Editorial (`Tiempos`, `EB Garamond`, `Newsreader`), Friendly (`DM Sans`, `Nunito`), or Utilitarian (`IBM Plex Mono`, `Commit Mono`) families (`max 2`).
+- **Proportional line-height:** Headlines `110%`, subheads `130%`, body `160%`; curly quotes; `text-underline-offset: 0.2em`; `sup { line-height: 0 }`; `text-box-trim` on badges/buttons; middle truncation for filenames.
+
+## 10. Motion Vocabulary & Sync/Focus Choreography
+- Always name the exact motion effect (e.g., `Pop-in`, `Stagger`, `Mask transition`, `Line draw`, `Arc path`, `Odometer`, `Text scramble`, `Light sweep`, `Impact shake`, `Exploded view`) + timing (`<300ms` controls, `150–250ms` dropdowns, `30ms` stagger).
+- **4 Choreography Pillars:** `Hold`, `Story`, `Sync` (reveal steps on trigger — never all 5 at once), and `Focus` (one highlight/target at a time; clear old focus before moving).
+- **Mobile web CSS floor:** `>=16px` inputs, `-webkit-tap-highlight-color: transparent`, `touch-action: manipulation`, `overscroll-behavior: contain`, `enterkeyhint="send"`, `inputmode="numeric"`, `scroll-snap-type: x mandatory`, and `100dvh` (with `100vh` fallback).

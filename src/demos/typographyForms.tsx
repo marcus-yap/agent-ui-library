@@ -620,6 +620,156 @@ function EmotionDrivenCaptionsDemo() {
   );
 }
 
+function MiddleTruncationFilenamesDemo() {
+  const [width, setWidth] = useState(148);
+  const stem = 'quarterly-product-review-final';
+  const suffix = '-v2.pdf';
+
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      <div className="space-y-1.5 flex flex-col items-center w-full">
+        <div style={{ width }} className="px-2 py-1 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10.5px] font-mono text-[var(--ink-muted)] truncate">
+          {stem}{suffix}
+        </div>
+        <div style={{ width }} className="px-2 py-1 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--accent)] text-[10.5px] font-mono text-[var(--ink)] flex min-w-0">
+          <span className="truncate">{stem}</span>
+          <span className="shrink-0 font-semibold text-[var(--accent)]">{suffix}</span>
+        </div>
+      </div>
+      <input
+        type="range"
+        min={96}
+        max={220}
+        value={width}
+        onChange={(e) => setWidth(Number(e.target.value))}
+        aria-label="Filename container width"
+        className="w-full accent-[var(--accent)] cursor-pointer"
+      />
+    </div>
+  );
+}
+
+function EasedScrimGradientDemo() {
+  const [eased, setEased] = useState(true);
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      <div
+        className="relative w-full h-24 rounded-xl overflow-hidden shadow-[0_0_0_1px_var(--ring-strong)] flex items-end p-2.5"
+        style={{
+          background: 'linear-gradient(145deg, #60a5fa 0%, #fbbf24 55%, #f472b6 100%)',
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: eased
+              ? 'linear-gradient(to top, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.52) 22%, rgba(0,0,0,0.28) 44%, rgba(0,0,0,0.10) 68%, rgba(0,0,0,0.02) 86%, transparent 100%)'
+              : 'linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 55%)',
+          }}
+        />
+        <span className="relative z-10 text-xs font-semibold text-white">
+          Alpine summer guide
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={() => setEased((e) => !e)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {eased ? '6-stop eased scrim' : 'Harsh 2-stop fade'}
+      </button>
+    </div>
+  );
+}
+
+function OklchVsRgbGradientDemo() {
+  const [pair, setPair] = useState<'bo' | 'pg'>('bo');
+  const from = pair === 'bo' ? '#2563eb' : '#7c3aed';
+  const to = pair === 'bo' ? '#f59e0b' : '#22c55e';
+
+  return (
+    <div className="w-56 flex flex-col gap-2">
+      <div className="space-y-1">
+        <div className="text-[10px] text-[var(--ink-subtle)]">Default sRGB (muddy center)</div>
+        <div className="h-6 rounded-lg" style={{ background: `linear-gradient(90deg, ${from}, ${to})` }} />
+      </div>
+      <div className="space-y-1">
+        <div className="text-[10px] font-medium text-[var(--accent)]">in oklch (vivid midpoint)</div>
+        <div className="h-6 rounded-lg" style={{ background: `linear-gradient(90deg in oklch, ${from}, ${to})` }} />
+      </div>
+      <button
+        type="button"
+        onClick={() => setPair((p) => (p === 'bo' ? 'pg' : 'bo'))}
+        className="self-center text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        Switch: {pair === 'bo' ? 'Purple → Green' : 'Blue → Orange'}
+      </button>
+    </div>
+  );
+}
+
+function OpticalCapHeightTrimDemo() {
+  const [trimmed, setTrimmed] = useState(true);
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="relative px-4 h-10 rounded-full bg-[var(--ink)] text-[var(--bg)] inline-flex items-center justify-center">
+        <span aria-hidden="true" className="absolute inset-x-0 top-1/2 h-px bg-red-400/55 pointer-events-none" />
+        <span
+          className="text-sm font-semibold tracking-tight leading-none transition-transform duration-150"
+          style={{ transform: trimmed ? 'translateY(0px)' : 'translateY(2.5px)' }}
+        >
+          UPGRADE
+        </span>
+      </div>
+      <button
+        type="button"
+        onClick={() => setTrimmed((t) => !t)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {trimmed ? 'text-box-trim (centered)' : 'Default line-box (low)'}
+      </button>
+    </div>
+  );
+}
+
+function RoundedGradientBorderAreaDemo() {
+  const [clean, setClean] = useState(true);
+  return (
+    <div className="w-56 flex flex-col items-center gap-2.5">
+      {clean ? (
+        <div
+          className="w-44 h-16 rounded-2xl flex items-center justify-center text-xs font-semibold text-[var(--ink)]"
+          style={{
+            border: '2px solid transparent',
+            background:
+              'linear-gradient(var(--surface), var(--surface)) padding-box, linear-gradient(120deg in oklch, #2563eb, #06b6d4) border-box',
+          }}
+        >
+          Rounded border-area
+        </div>
+      ) : (
+        <div
+          className="w-44 h-16 rounded-2xl bg-[var(--surface)] flex items-center justify-center text-xs font-semibold text-[var(--ink)]"
+          style={{
+            border: '2px solid',
+            borderImage: 'linear-gradient(120deg, #2563eb, #06b6d4) 1',
+          }}
+        >
+          border-image (broken)
+        </div>
+      )}
+      <button
+        type="button"
+        onClick={() => setClean((c) => !c)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {clean ? 'Compare broken border-image' : 'Fix with rounded border-area'}
+      </button>
+    </div>
+  );
+}
+
 export const TYPOGRAPHY_FORMS_DEMOS = {
   'tabular-numbers': TabularNumbersDemo,
   'balanced-headlines': BalancedHeadlinesDemo,
@@ -638,4 +788,9 @@ export const TYPOGRAPHY_FORMS_DEMOS = {
   'dark-mode-elevation-ladder': DarkModeElevationLadderDemo,
   'concrete-proof-card': ConcreteProofCardDemo,
   'emotion-driven-captions': EmotionDrivenCaptionsDemo,
+  'middle-truncation-filenames': MiddleTruncationFilenamesDemo,
+  'eased-scrim-gradient': EasedScrimGradientDemo,
+  'oklch-vs-rgb-gradient': OklchVsRgbGradientDemo,
+  'optical-cap-height-trim': OpticalCapHeightTrimDemo,
+  'rounded-gradient-border-area': RoundedGradientBorderAreaDemo,
 };

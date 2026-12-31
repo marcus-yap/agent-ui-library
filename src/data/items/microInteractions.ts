@@ -530,4 +530,83 @@ thumb.style.left = \`\${snap * 100}%\`;`,
 </button>`,
     tags: ['button', 'loading', 'cls', 'vercel', 'layout-shift'],
   },
+  {
+    id: 'wrong-password-shake',
+    title: 'Wrong-password horizontal shake',
+    category: 'micro-interactions',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Triggers a damped horizontal shake (360ms) alongside red border focus and clear inline text when validation rejects input.',
+    whenToUse: 'Passcode inputs, login forms, confirmation codes, and inline PIN dialogs.',
+    prompt: 'When a passcode or login submit fails, pair the red ring and inline error text with a damped horizontal shake keyframe (0, -10, 10, -6, 6, -3, 0px over 360ms ease-out). Disable motion under prefers-reduced-motion.',
+    timingSpec: '360ms · ease-out damped shake',
+    interactionHint: 'Click Submit wrong code',
+    dos: [
+      'Always pair motion with color and text error messaging for accessibility.',
+      'Re-trigger cleanly on repeated failed attempts by keying the animation class.',
+    ],
+    donts: [
+      'Do not shake the entire page or modal card aggressively.',
+      'Do not wipe the user typed input immediately during the shake.',
+    ],
+    codeSnippet: `@keyframes error-shake {
+  0%, 100% { transform: translateX(0); }
+  16% { transform: translateX(-10px); }
+  33% { transform: translateX(10px); }
+  50% { transform: translateX(-6px); }
+  66% { transform: translateX(6px); }
+  83% { transform: translateX(-3px); }
+}`,
+    tags: ['forms', 'error', 'shake', 'validation', 'auth'],
+  },
+  {
+    id: 'zero-shift-bold-tabs',
+    title: 'Zero-shift bold tabs (inline-grid)',
+    category: 'micro-interactions',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Reserves bold text width using a hidden inline-grid ::after copy so active tab weight changes cause 0px layout shift.',
+    whenToUse: 'Horizontal navigation bars, filter tabs, and segmented buttons that bold the active label.',
+    prompt: 'Prevent bold active tabs from shifting neighbors: use display: inline-grid on each tab and render an invisible bold ::after pseudo-element using content: attr(data-text) in grid-area: 1 / 1.',
+    timingSpec: '0px horizontal jitter',
+    interactionHint: 'Click tabs & toggle fix',
+    dos: [
+      'Keep data-text synchronized with the visible button label.',
+      'Use aria-hidden semantics implicitly (pseudo-elements are hidden from most readers, verify voiceover if duplicated).',
+    ],
+    donts: [
+      'Do not leave neighboring buttons jumping sideways by 2-4px every tab switch.',
+      'Do not hardcode brittle fixed pixel widths when text length varies.',
+    ],
+    codeSnippet: `.tab { display: inline-grid; }
+.tab::after {
+  content: attr(data-text);
+  font-weight: 700; height: 0; overflow: hidden; visibility: hidden;
+  grid-area: 1 / 1;
+}`,
+    tags: ['tabs', 'typography', 'cls', 'css', 'navigation'],
+  },
+  {
+    id: 'blur-crossfade-icon-swap',
+    title: 'Blur-assisted icon crossfade',
+    category: 'micro-interactions',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Adds 4px of blur to the outgoing icon while fading out so swaps melt cleanly instead of briefly double-exposing.',
+    whenToUse: 'Copy checks, theme toggles, audio play/pause buttons, and inline state badges.',
+    prompt: 'Enhance icon and text crossfades with subtle filter: blur(4px) on the exiting element alongside opacity: 0 and scale(0.85) over 180ms ease-out.',
+    timingSpec: '180ms · opacity + blur(4px) + scale',
+    interactionHint: 'Click button & compare',
+    dos: [
+      'Keep blur subtle (2–4px) and transition duration under 200ms.',
+      'Disable blur under prefers-reduced-motion.',
+    ],
+    donts: [
+      'Do not blur large cards or long body paragraphs during route switches.',
+      'Do not mix slow 600ms blur fades on high-frequency toolbar clicks.',
+    ],
+    codeSnippet: `.icon-exit { opacity: 0; filter: blur(4px); transform: scale(0.85); }
+.icon-enter { opacity: 1; filter: blur(0); transform: scale(1); }`,
+    tags: ['icon', 'blur', 'crossfade', 'polish', 'micro'],
+  },
 ];

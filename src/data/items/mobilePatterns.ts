@@ -389,4 +389,54 @@ img.style.transformOrigin = \`\${ox}% \${oy}%\`;`,
     codeSnippet: `/* Compact: bottom bar | Medium (600px): rail | Expanded (840px): drawer */`,
     tags: ['android', 'material', 'm3', 'responsive', 'mobile', 'navigation'],
   },
+  {
+    id: 'overscroll-contain-modal',
+    title: 'Scroll-contained sheets (overscroll)',
+    category: 'mobile-patterns',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Prevents mobile sheets and modals from chaining scroll momentum into the background page via overscroll-behavior: contain.',
+    whenToUse: 'Bottom sheets, filter drawers, modals, chat panels, and sidebars.',
+    prompt: 'Add overscroll-behavior: contain to every scrollable modal, bottom sheet, and drawer body so reaching the end never scrolls the page underneath.',
+    timingSpec: 'CSS overscroll-behavior: contain',
+    interactionHint: 'Scroll inside inner box',
+    dos: [
+      'Apply contain on scrollable inner panels inside fixed overlays.',
+      'Combine with touch-action: pan-y where horizontal gestures also live.',
+    ],
+    donts: [
+      'Do not leave nested lists pulling the entire feed downward on mobile Safari.',
+      'Do not forget keyboard focus locks inside full modal sheets.',
+    ],
+    codeSnippet: `.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}`,
+    tags: ['mobile', 'scroll', 'modal', 'sheet', 'css'],
+  },
+  {
+    id: 'dvh-mobile-viewport',
+    title: 'Dynamic viewport height (100dvh)',
+    category: 'mobile-patterns',
+    renderMode: 'css',
+    origin: 'curated',
+    summary: 'Uses 100dvh instead of 100vh on mobile browsers so expanding URL bars never push bottom CTAs off-screen.',
+    whenToUse: 'Full-screen onboarding steps, mobile chat composers, hero frames, and auth views.',
+    prompt: 'Replace min-h-screen / 100vh on full-height mobile layouts with 100dvh (with 100vh fallback above) so bottom actions stay visible above mobile Safari and Chrome address bars.',
+    timingSpec: 'Native CSS dynamic viewport unit',
+    interactionHint: 'Toggle Safari toolbar',
+    dos: [
+      'Keep a 100vh fallback line immediately above 100dvh for legacy browsers.',
+      'Pair cleanly with env(safe-area-inset-bottom) padding.',
+    ],
+    donts: [
+      'Do not rely on bare 100vh for sticky mobile checkout or chat screens.',
+      'Do not clip primary buttons beneath collapsing mobile toolbars.',
+    ],
+    codeSnippet: `.full-screen {
+  min-height: 100vh;
+  min-height: 100dvh;
+}`,
+    tags: ['mobile', 'ios', 'viewport', 'dvh', 'css'],
+  },
 ];

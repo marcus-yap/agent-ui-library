@@ -708,6 +708,125 @@ function LoadingButtonWidthLockDemo() {
   );
 }
 
+function WrongPasswordShakeDemo() {
+  const [shakeKey, setShakeKey] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  const submitWrong = () => {
+    setFailed(true);
+    setShakeKey((k) => k + 1);
+  };
+
+  return (
+    <div className="w-56 flex flex-col items-center gap-2">
+      <div
+        key={shakeKey}
+        className={`w-full px-3 py-1.5 rounded-lg bg-[var(--surface)] text-xs font-mono text-[var(--ink)] flex items-center justify-between ${
+          failed
+            ? 'shadow-[0_0_0_1.5px_#dc2626] demo-error-shake'
+            : 'shadow-[0_0_0_1px_var(--ring-strong)]'
+        }`}
+      >
+        <span>••••••••</span>
+        <span className="text-[10px] text-[var(--ink-subtle)]">PIN</span>
+      </div>
+      <div className="h-3.5 text-[10.5px] text-red-600 dark:text-red-400">
+        {failed ? 'Incorrect code. Try again.' : ''}
+      </div>
+      <button
+        type="button"
+        onClick={submitWrong}
+        className="px-3 py-1 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-[11px] font-medium active:scale-[0.97] transition-transform cursor-pointer"
+      >
+        Submit wrong code
+      </button>
+    </div>
+  );
+}
+
+function ZeroShiftBoldTabsDemo() {
+  const tabs = ['Overview', 'Metrics', 'Settings'];
+  const [active, setActive] = useState(0);
+  const [fixed, setFixed] = useState(true);
+
+  return (
+    <div className="w-56 flex flex-col items-center gap-2.5">
+      <div className="inline-flex gap-1 p-1 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)]">
+        {tabs.map((label, i) => (
+          <button
+            key={label}
+            type="button"
+            onClick={() => setActive(i)}
+            className={`px-2 py-1 rounded-lg text-[11px] cursor-pointer ${
+              active === i ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--ink-muted)]'
+            }`}
+          >
+            {fixed ? (
+              <span className="inline-grid text-center">
+                <span className={`col-start-1 row-start-1 ${active === i ? 'font-bold' : 'font-normal'}`}>
+                  {label}
+                </span>
+                <span aria-hidden="true" className="col-start-1 row-start-1 font-bold invisible h-0 overflow-hidden">
+                  {label}
+                </span>
+              </span>
+            ) : (
+              <span className={active === i ? 'font-bold' : 'font-normal'}>{label}</span>
+            )}
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => setFixed((f) => !f)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {fixed ? 'Zero-shift: ON (inline-grid)' : 'Jittery mode (width jumps)'}
+      </button>
+    </div>
+  );
+}
+
+function BlurCrossfadeIconSwapDemo() {
+  const [saved, setSaved] = useState(false);
+  const [useBlur, setUseBlur] = useState(true);
+
+  return (
+    <div className="flex flex-col items-center gap-2.5">
+      <button
+        type="button"
+        onClick={() => setSaved((s) => !s)}
+        aria-label={saved ? 'Saved' : 'Save'}
+        className="relative w-12 h-12 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+      >
+        <Bookmark
+          className="w-5 h-5 text-[var(--ink)] absolute transition-[opacity,transform,filter] duration-[220ms] ease-out"
+          style={{
+            opacity: saved ? 0 : 1,
+            transform: saved ? 'scale(0.8)' : 'scale(1)',
+            filter: saved && useBlur ? 'blur(4px)' : 'blur(0px)',
+          }}
+        />
+        <Check
+          className="w-5 h-5 text-emerald-600 dark:text-emerald-400 absolute transition-[opacity,transform,filter] duration-[220ms] ease-out"
+          style={{
+            opacity: saved ? 1 : 0,
+            transform: saved ? 'scale(1)' : 'scale(0.8)',
+            filter: !saved && useBlur ? 'blur(4px)' : 'blur(0px)',
+          }}
+        />
+      </button>
+      <button
+        type="button"
+        onClick={() => setUseBlur((b) => !b)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+      >
+        {useBlur ? 'Blur 4px crossfade' : 'Plain opacity fade'}
+      </button>
+    </div>
+  );
+}
+
 export const MICRO_INTERACTION_DEMOS = {
   'squash-and-stretch-toggle': SquashAndStretchToggleDemo,
   'overshoot-toggle': OvershootToggleDemo,
@@ -728,4 +847,7 @@ export const MICRO_INTERACTION_DEMOS = {
   'hold-to-confirm': HoldToConfirmDemo,
   'never-scale-from-zero': NeverScaleFromZeroDemo,
   'loading-button-width-lock': LoadingButtonWidthLockDemo,
+  'wrong-password-shake': WrongPasswordShakeDemo,
+  'zero-shift-bold-tabs': ZeroShiftBoldTabsDemo,
+  'blur-crossfade-icon-swap': BlurCrossfadeIconSwapDemo,
 };
