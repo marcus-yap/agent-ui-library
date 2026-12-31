@@ -37,8 +37,8 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail }: Patter
 
   return (
     <article className="group flex flex-col gap-3">
-      {/* Unboxed specimen stage floating cleanly on warm paper canvas */}
-      <div className="relative h-52 rounded-[14px] specimen-stage overflow-hidden flex items-center justify-center">
+      {/* Smooth satin Apple HIG showcase stage */}
+      <div className="relative h-52 rounded-[18px] specimen-stage overflow-hidden flex items-center justify-center">
         {Demo ? (
           <Demo />
         ) : (
@@ -46,24 +46,24 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail }: Patter
         )}
 
         {item.renderMode === 'canvas' && (
-          <span className="absolute top-2.5 left-2.5 px-1.5 py-0.5 rounded bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] font-mono text-[10px] text-[var(--ink-muted)] pointer-events-none">
-            canvas
+          <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] text-[10.5px] font-medium text-[var(--ink-muted)] pointer-events-none">
+            Canvas
           </span>
         )}
         {item.category !== 'anti-patterns' && (
-          <span className="absolute bottom-2.5 right-2.5 px-1.5 py-0.5 rounded bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] text-[10px] text-[var(--ink-subtle)] opacity-60 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none">
+          <span className="absolute bottom-3 right-3 px-2 py-0.5 rounded-full bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] text-[10.5px] text-[var(--ink-subtle)] opacity-65 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none">
             {item.interactionHint}
           </span>
         )}
       </div>
 
-      {/* Editorial caption block directly on canvas (no nested card border soup) */}
+      {/* Unboxed SF Pro editorial caption */}
       <div className="flex flex-col gap-1.5 px-0.5">
         <div className="flex items-start justify-between gap-2 pt-0.5">
           <button
             type="button"
             onClick={() => onOpenDetail(item)}
-            className="text-left text-[15px] font-medium tracking-[-0.012em] text-[var(--ink)] hover:text-[var(--accent-text)] transition-colors duration-150 leading-snug cursor-pointer"
+            className="font-display text-left text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] hover:text-[var(--accent-text)] transition-colors duration-150 leading-snug cursor-pointer"
           >
             {item.title}
           </button>
@@ -73,7 +73,7 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail }: Patter
               type="button"
               onClick={copyPrompt}
               title="Copy agent prompt"
-              className="h-7 px-2 rounded-md hover:bg-[var(--surface-hover)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
+              className="h-7 px-2 rounded-full hover:bg-[var(--surface-subtle)] text-[11.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
             >
               <span className="relative w-3 h-3 flex items-center justify-center shrink-0">
                 <Copy
@@ -101,10 +101,10 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail }: Patter
               onClick={() => onTogglePack(item.id)}
               aria-pressed={inPack}
               title={inPack ? 'Remove from prompt pack' : 'Add to prompt pack'}
-              className={`h-7 px-2 rounded-md text-[11px] font-medium inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer ${
+              className={`h-7 px-2 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer ${
                 inPack
                   ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
-                  : 'text-[var(--ink-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--ink)]'
+                  : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
               }`}
             >
               {inPack ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
@@ -116,24 +116,24 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail }: Patter
               onClick={() => onOpenDetail(item)}
               aria-label={`Inspect ${item.title}`}
               title="Open details & code"
-              className="w-7 h-7 rounded-md hover:bg-[var(--surface-hover)] text-[var(--ink-subtle)] hover:text-[var(--ink)] inline-flex items-center justify-center active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
+              className="w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] text-[var(--ink-subtle)] hover:text-[var(--ink)] inline-flex items-center justify-center active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
             >
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        <p className="text-[13px] leading-[1.55] text-[var(--ink-muted)] text-pretty">
+        <p className="text-[13.5px] leading-[1.47] tracking-[-0.006em] text-[var(--ink-muted)] text-pretty">
           {item.summary}
         </p>
 
-        <div className="pt-0.5 flex items-center justify-between gap-2 font-mono text-[11px] text-[var(--ink-subtle)]">
-          <span className="lowercase truncate">
+        <div className="pt-0.5 flex items-center justify-between gap-2 text-[11.5px] text-[var(--ink-subtle)]">
+          <span className="capitalize truncate">
             {item.platforms && item.platforms.length > 0
               ? item.platforms.slice(0, 3).join(' · ')
-              : 'web'}
+              : 'Web'}
           </span>
-          <span className="truncate max-w-[55%] opacity-75">{item.id}</span>
+          <span className="font-mono text-[10.5px] truncate max-w-[55%] opacity-75">{item.id}</span>
         </div>
       </div>
     </article>

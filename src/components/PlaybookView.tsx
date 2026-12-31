@@ -17,18 +17,18 @@ const CURVES = [
 ];
 
 const DOGFOOD_ITEMS = [
-  { id: 'slop-default-inter-font', label: 'Non-AI font pairing', note: 'Replaces Inter and JetBrains Mono with Newsreader, DM Sans, and IBM Plex Mono.' },
-  { id: 'accent-color-and-non-ai-typography', label: 'Warm canvas / cool accent polarity', note: '60% alabaster paper (#F6F5F1), 30% porcelain surface, 10% mineral pine (#146352).' },
-  { id: 'dark-mode-elevation-ladder', label: 'Dark mode luminance ladder', note: '#111214 canvas -> #181a1d surface -> #22252a modals with #e6e5e0 ink.' },
-  { id: 'theme-switch-no-transition-flash', label: 'Atomic theme swap', note: 'Locks transitions with .theme-switching across double rAF during theme toggles.' },
-  { id: 'alignment-line-reduction', label: 'Alignment-line reduction', note: 'Sticky left rail and unboxed 2-column gallery eliminate pill walls and card soup.' },
-  { id: 'zero-flicker-hover-gaps', label: 'Zero-flicker hover rows', note: 'Left index lists pack contiguous button hitboxes with zero dead gap between rows.' },
-  { id: 'concrete-proof-card', label: 'Editorial inventory ledger', note: 'Hairline-divided 4-row masthead ledger replaces generic metric badges.' },
-  { id: 'sliding-segmented-control', label: 'Sliding underline & toggle', note: 'Shared bottom hairline glides across header nav; pill glides across platform toggle.' },
+  { id: 'apple-hig-system-type', label: 'SF Pro optical system type', note: 'Pure zero-FOUT system font stack: SF Pro Display/Text and SF Mono.' },
+  { id: 'apple-semantic-palette', label: 'Apple semantic system colors', note: '#FFFFFF / #F5F5F7 / #1D1D1F with #0071E3 blue in light; #161617 / #1D1D1F / #2997FF in dark.' },
+  { id: 'liquid-glass-control-layer', label: 'Frosted translucent chrome', note: 'Saturate(180%) blur(20px) navigation bar with prefers-reduced-transparency solid fallback.' },
+  { id: 'macos-source-list-rail', label: 'macOS source-list sidebar', note: 'Sticky left rail with recessed search, blue selection tint, and contiguous zero-gap rows.' },
+  { id: 'sliding-segmented-control', label: 'Capsule segmented controls', note: 'Elevated white sliding thumb glides cleanly across top nav sections and platform filters.' },
+  { id: 'theme-switch-no-transition-flash', label: 'Atomic theme swap', note: 'Locks transitions with .theme-switching across double rAF during light/dark toggles.' },
   { id: 'blur-crossfade-icon-swap', label: 'Blur-crossfade icon swaps', note: 'Sun/Moon and Copy/Check transitions combine opacity, scale, and subtle blur(3px).' },
   { id: 'overscroll-contain-modal', label: 'Contained overlay scroll', note: 'DetailDrawer and CommandMenuModal isolate scroll chaining via overscroll-contain.' },
-  { id: 'liquid-glass-control-layer', label: 'Apple Liquid Glass header', note: 'Blurred floating chrome with prefers-reduced-transparency solid fallback.' },
   { id: 'url-synced-filter-state', label: 'URL-synced filter state', note: 'Tab, preset, category, platform, and query stay synced in search params.' },
+  { id: 'mobile-16px-no-zoom-input', label: '16px mobile search inputs', note: 'All filter and modal search fields use 16px on mobile to prevent iOS auto-zoom.' },
+  { id: 'flipping-chevron', label: 'Smooth grid-rows disclosures', note: 'Mobile filters and prompt guide accordions animate 0fr -> 1fr without jitter.' },
+  { id: 'wcag-22-accessibility', label: 'WCAG 2.2 contrast & focus', note: 'Verified AA+ text/link contrast in light and dark modes with visible focus rings.' },
 ];
 
 const AGENT_SNIPPETS = [
@@ -54,8 +54,8 @@ const AGENT_SNIPPETS = [
   },
   {
     title: 'Approach guide: Live CSS vs Canvas vs Video',
-    code: `- Live HTML/CSS + minimal JS (default, ~95%): crisp, accessible, interactive, directly copyable by AI agents.
-- HTML5 <canvas> islands (~4%): use only for pixel/particle effects DOM handles poorly (Gravity dissolve, Dot field reveal, BlurHash, Dithering).
+    code: `- Live HTML/CSS + minimal JS (default, ~97%): crisp, accessible, interactive, directly copyable by AI agents.
+- HTML5 <canvas> islands (~2%): use only for pixel/particle effects DOM handles poorly (Gravity dissolve, Dot field reveal, BlurHash, Dithering).
 - Recorded video/GIF (avoid in git): heavy, non-interactive, gives agents zero reusable code.`,
   },
 ];
@@ -81,11 +81,11 @@ function CopyBlock({ title, code }: { title: string; code: string }) {
   return (
     <div className="space-y-2.5 border-t border-[var(--ring)] pt-4">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[13.5px] font-medium text-[var(--ink)]">{title}</h3>
+        <h3 className="text-[14px] font-semibold tracking-[-0.012em] text-[var(--ink)]">{title}</h3>
         <button
           type="button"
           onClick={copy}
-          className="h-7 px-2.5 rounded-md hover:bg-[var(--surface-hover)] text-[11.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1.5 active:scale-95 transition-[background-color,color,transform] cursor-pointer shrink-0"
+          className="h-7 px-2.5 rounded-full hover:bg-[var(--surface-subtle)] text-[11.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1.5 active:scale-95 transition-[background-color,color,transform] cursor-pointer shrink-0"
         >
           <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
             <Copy
@@ -104,7 +104,7 @@ function CopyBlock({ title, code }: { title: string; code: string }) {
           </span>
         </button>
       </div>
-      <pre className="p-3.5 rounded-xl bg-[#141517] text-[#e6e5e0] text-[12px] leading-[1.6] whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
+      <pre className="p-4 rounded-[14px] bg-[#1d1d1f] text-[#f5f5f7] text-[12px] leading-[1.6] whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
         <code>{code}</code>
       </pre>
     </div>
@@ -120,29 +120,31 @@ export function PlaybookView() {
     <div className="space-y-10">
       <section className="pt-4 sm:pt-8 pb-6 border-b border-[var(--ring)]">
         <div className="max-w-3xl space-y-3">
-          <h1 className="font-display text-[34px] sm:text-[44px] font-normal tracking-[-0.025em] leading-[1.07] text-[var(--ink)] text-balance">
+          <h1 className="font-display text-[32px] sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.07] text-[var(--ink)] text-balance">
             Motion Lab &amp; Integration Playbook
           </h1>
-          <p className="text-[14.5px] leading-[1.6] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
-            Interactive timing curves, duration tokens, agent instruction snippets, and the twelve anti-AI craft patterns actively running on this site.
+          <p className="text-[15px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
+            Interactive timing curves, duration tokens, agent integration snippets, and the twelve HIG &amp; craft patterns running on this site.
           </p>
         </div>
       </section>
 
       <div className="grid lg:grid-cols-2 gap-6">
         {/* Interactive Curve Racer */}
-        <section className="rounded-[14px] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-5 space-y-4">
+        <section className="rounded-[18px] bg-[var(--surface-subtle)] p-5 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-[15px] font-medium text-[var(--ink)]">Easing curve racer</h2>
-              <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+              <h2 className="font-display text-[16px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                Easing curve racer
+              </h2>
+              <p className="text-[12.5px] text-[var(--ink-muted)] mt-0.5">
                 Compare how four timing curves travel over 650ms.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setRaced((r) => !r)}
-              className="px-3.5 py-1.5 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-95 transition cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-95 transition cursor-pointer"
             >
               Race
             </button>
@@ -154,7 +156,7 @@ export function PlaybookView() {
                   <span className="font-mono font-medium text-[var(--ink)]">{c.name}</span>
                   <span className="text-[11px] text-[var(--ink-subtle)] text-right">{c.note}</span>
                 </div>
-                <div className="h-6 rounded-full stage-surface relative flex items-center overflow-hidden">
+                <div className="h-6 rounded-full bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--ring)] relative flex items-center overflow-hidden">
                   <span
                     className={`absolute top-1 w-4 h-4 rounded-full ${c.color} transition-[left] duration-[650ms]`}
                     style={{
@@ -169,24 +171,26 @@ export function PlaybookView() {
         </section>
 
         {/* Interactive Duration Token Tester */}
-        <section className="rounded-[14px] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-5 space-y-4">
+        <section className="rounded-[18px] bg-[var(--surface-subtle)] p-5 space-y-4">
           <div className="flex items-center justify-between gap-3">
             <div>
-              <h2 className="text-[15px] font-medium text-[var(--ink)]">Duration scale tester</h2>
-              <p className="text-xs text-[var(--ink-muted)] mt-0.5">
+              <h2 className="font-display text-[16px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                Duration scale tester
+              </h2>
+              <p className="text-[12.5px] text-[var(--ink-muted)] mt-0.5">
                 Select a token and trigger the bar to feel the speed.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setPulse((p) => !p)}
-              className="px-3.5 py-1.5 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium active:scale-95 transition cursor-pointer"
+              className="px-3.5 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium active:scale-95 transition cursor-pointer"
             >
               Test {testMs}ms
             </button>
           </div>
 
-          <div className="h-12 rounded-xl stage-surface px-3 flex items-center overflow-hidden">
+          <div className="h-12 rounded-[12px] bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--ring)] px-3 flex items-center overflow-hidden">
             <div
               className="h-5 w-16 rounded-md bg-[var(--ink)] transition-transform"
               style={{
@@ -206,10 +210,10 @@ export function PlaybookView() {
                   setTestMs(token.ms);
                   setPulse((p) => !p);
                 }}
-                className={`w-full px-3 py-2 rounded-lg flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
+                className={`w-full px-3 py-2 rounded-[9px] flex items-center justify-between text-left text-xs transition-colors cursor-pointer ${
                   testMs === token.ms
                     ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                    : 'hover:bg-[var(--surface-subtle)] text-[var(--ink)]'
+                    : 'hover:bg-[var(--surface-hover)] text-[var(--ink)]'
                 }`}
               >
                 <span>
@@ -224,10 +228,10 @@ export function PlaybookView() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink)]">
+          <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--ink)]">
             Agent integration snippets
           </h2>
-          <p className="text-[13px] text-[var(--ink-muted)] mt-0.5">
+          <p className="text-[13.5px] text-[var(--ink-muted)] mt-0.5">
             Paste any snippet into Claude Code, Cursor, Codex, Antigravity, or Copilot.
           </p>
         </div>
@@ -240,23 +244,25 @@ export function PlaybookView() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="font-display text-2xl font-normal tracking-[-0.02em] text-[var(--ink)]">
+          <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] text-[var(--ink)]">
             Crafted with this library
           </h2>
-          <p className="text-[13px] text-[var(--ink-muted)] mt-0.5">
-            Twelve anti-AI and interaction patterns from this catalog actively running on the showcase interface itself.
+          <p className="text-[13.5px] text-[var(--ink-muted)] mt-0.5">
+            Twelve Apple HIG and interaction patterns actively running on the showcase interface itself.
           </p>
         </div>
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
           {DOGFOOD_ITEMS.map((item, idx) => (
             <div key={item.id} className="border-t border-[var(--ring)] pt-3.5 space-y-1">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-[13px] font-medium text-[var(--ink)]">{item.label}</h3>
+                <h3 className="text-[13.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">
+                  {item.label}
+                </h3>
                 <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
               </div>
-              <p className="text-[12px] leading-[1.55] text-[var(--ink-muted)]">{item.note}</p>
+              <p className="text-[12.5px] leading-[1.5] text-[var(--ink-muted)]">{item.note}</p>
               <code className="block pt-0.5 text-[10.5px] font-mono text-[var(--accent-text)]">
                 {item.id}
               </code>

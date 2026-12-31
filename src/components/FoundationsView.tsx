@@ -884,17 +884,17 @@ function FoundationCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1.5 max-w-2xl">
-          <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px] text-[var(--ink-subtle)]">
-            <span className="text-[var(--accent-text)] tabular-nums">{chapterNum}</span>
+          <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-subtle)]">
+            <span className="font-semibold text-[var(--accent-text)] tabular-nums">{chapterNum}</span>
             <span>·</span>
             <span>{chapter.authority}</span>
             <span>·</span>
-            <span className="lowercase">{chapter.platforms.join(', ')}</span>
+            <span className="capitalize">{chapter.platforms.join(', ')}</span>
           </div>
-          <h2 className="font-display text-2xl sm:text-[28px] font-normal tracking-[-0.02em] leading-tight text-[var(--ink)]">
+          <h2 className="font-display text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
             {chapter.title}
           </h2>
-          <p className="text-[13.5px] leading-[1.6] text-[var(--ink-muted)] pt-0.5 text-pretty">
+          <p className="text-[14px] sm:text-[15px] leading-[1.52] text-[var(--ink-muted)] pt-0.5 text-pretty">
             {chapter.summary}
           </p>
         </div>
@@ -903,7 +903,7 @@ function FoundationCard({
           <button
             type="button"
             onClick={() => onTogglePack(chapter.id)}
-            className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
+            className={`h-8 px-3 rounded-full text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer ${
               inPack
                 ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                 : 'bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
@@ -915,7 +915,7 @@ function FoundationCard({
           <button
             type="button"
             onClick={copyRules}
-            className="inline-grid place-items-center h-8 px-3 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+            className="inline-grid place-items-center h-8 px-3.5 rounded-full bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
           >
             <span
               className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-[opacity,transform,filter] duration-150 ${
@@ -958,24 +958,24 @@ function FoundationCard({
 
       {/* Core engineering rules (unboxed, top hairline separation) */}
       <div className="space-y-3">
-        <div className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-[var(--ink-subtle)]">
-          Engineering rules
+        <div className="text-[12px] font-semibold text-[var(--ink)]">
+          Engineering Rules
         </div>
         <div className="grid md:grid-cols-2 gap-x-8 gap-y-5">
           {chapter.rules.map((r) => (
             <div key={r.rule} className="border-t border-[var(--ring)] pt-3 space-y-1.5">
-              <div className="text-[13px] font-medium text-[var(--ink)]">{r.rule}</div>
-              <p className="text-[12.5px] leading-[1.55] text-[var(--ink-muted)]">{r.rationale}</p>
+              <div className="text-[13.5px] font-semibold tracking-[-0.01em] text-[var(--ink)]">{r.rule}</div>
+              <p className="text-[13px] leading-[1.5] text-[var(--ink-muted)]">{r.rationale}</p>
               {(r.bad || r.good) && (
-                <div className="pt-1 space-y-1 text-[11.5px]">
+                <div className="pt-1 space-y-1 text-[12px]">
                   {r.bad && (
                     <div className="text-red-700 dark:text-red-400">
-                      <span className="font-medium">Avoid:</span> {r.bad}
+                      <span className="font-semibold">Avoid:</span> {r.bad}
                     </div>
                   )}
                   {r.good && (
                     <div className="text-emerald-700 dark:text-emerald-400">
-                      <span className="font-medium">Use:</span> {r.good}
+                      <span className="font-semibold">Use:</span> {r.good}
                     </div>
                   )}
                 </div>
@@ -987,8 +987,8 @@ function FoundationCard({
 
       {/* Pitfalls */}
       <div className="pt-2 space-y-1.5">
-        <div className="font-mono text-[10.5px] uppercase tracking-[0.09em] text-amber-700 dark:text-amber-400">
-          Common pitfalls
+        <div className="text-[12px] font-semibold text-amber-700 dark:text-amber-400">
+          Common Pitfalls
         </div>
         <ul className="list-disc list-inside text-[12px] leading-relaxed text-[var(--ink-muted)] space-y-0.5">
           {chapter.pitfalls.map((p) => (
@@ -1047,15 +1047,15 @@ export function FoundationsView({
     <div className="space-y-6">
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-4 sm:pt-8 pb-6">
         <div className="max-w-2xl space-y-3">
-          <h1 className="font-display text-[34px] sm:text-[44px] font-normal tracking-[-0.025em] leading-[1.07] text-[var(--ink)] text-balance">
+          <h1 className="font-display text-[32px] sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.07] text-[var(--ink)] text-balance">
             Platform rules, accessibility math, and motion laws
           </h1>
-          <p className="text-[14.5px] leading-[1.6] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
+          <p className="text-[15px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
             Ten interactive reference chapters distilling Apple HIG (Liquid Glass), Material 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski&apos;s laws, OKLCH dark mode physics, typography math, WCAG 2.2 AA, Gestalt principles, accent color polarity, and motion choreography vocabulary.
           </p>
         </div>
 
-        <div className="border-b border-[var(--ring-strong)] focus-within:border-[var(--accent)] pb-2 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-colors">
+        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-shadow">
           <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
           <input
             type="search"
@@ -1064,13 +1064,13 @@ export function FoundationsView({
             placeholder="Filter chapters…"
             aria-label="Filter foundations"
             spellCheck={false}
-            className="w-full bg-transparent text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
+            className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
         </div>
       </section>
 
-      <div className="border-b border-[var(--ring)] overflow-x-auto demo-no-scrollbar">
-        <div className="flex items-center gap-5 min-w-max">
+      <div className="overflow-x-auto demo-no-scrollbar pb-1">
+        <div className="flex items-center gap-1.5 min-w-max">
           {FOUNDATION_FILTER_TABS.map((tab) => {
             const count =
               tab.id === 'all'
@@ -1082,14 +1082,14 @@ export function FoundationsView({
                 key={tab.id}
                 type="button"
                 onClick={() => setCatFilter(tab.id)}
-                className={`pb-2.5 border-b-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-[var(--ink)] text-[var(--ink)] font-medium'
-                    : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--ink)] text-[var(--bg)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 {tab.label}{' '}
-                <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums ml-0.5">
+                <span className={`text-[11px] tabular-nums ml-0.5 ${active ? 'opacity-75' : 'text-[var(--ink-subtle)]'}`}>
                   {count}
                 </span>
               </button>

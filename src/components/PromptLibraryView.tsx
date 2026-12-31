@@ -90,15 +90,15 @@ export function PromptLibraryView({
     <div className="space-y-6">
       <section className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pt-4 sm:pt-8 pb-6">
         <div className="max-w-2xl space-y-3">
-          <h1 className="font-display text-[34px] sm:text-[44px] font-normal tracking-[-0.025em] leading-[1.07] text-[var(--ink)] text-balance">
+          <h1 className="font-display text-[32px] sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.07] text-[var(--ink)] text-balance">
             AI Coding Agent Prompt Library
           </h1>
-          <p className="text-[14.5px] leading-[1.6] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
+          <p className="text-[15px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[60ch] text-pretty">
             Copy-ready prompts for writing clarity (ASD-STE100), root-cause performance debugging, clean rewrites, legacy audits, anti-slop design gates, and prompt anti-patterns.
           </p>
         </div>
 
-        <div className="border-b border-[var(--ring-strong)] focus-within:border-[var(--accent)] pb-2 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-colors">
+        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full lg:w-64 shrink-0 transition-shadow">
           <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
           <input
             type="search"
@@ -107,25 +107,25 @@ export function PromptLibraryView({
             placeholder="Search prompts…"
             aria-label="Search prompts"
             spellCheck={false}
-            className="w-full bg-transparent text-base sm:text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
+            className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
           />
         </div>
       </section>
 
-      {/* Editorial underline category tabs */}
-      <div className="border-b border-[var(--ring)] overflow-x-auto demo-no-scrollbar">
-        <div className="flex items-center gap-5 min-w-max">
+      {/* Apple Filter Capsules */}
+      <div className="overflow-x-auto demo-no-scrollbar pb-1">
+        <div className="flex items-center gap-1.5 min-w-max">
           <button
             type="button"
             onClick={() => setCat('all')}
-            className={`pb-2.5 border-b-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+            className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
               cat === 'all'
-                ? 'border-[var(--ink)] text-[var(--ink)] font-medium'
-                : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                ? 'bg-[var(--ink)] text-[var(--bg)]'
+                : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
             All{' '}
-            <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums ml-0.5">
+            <span className={`text-[11px] tabular-nums ml-0.5 ${cat === 'all' ? 'opacity-75' : 'text-[var(--ink-subtle)]'}`}>
               {prompts.length}
             </span>
           </button>
@@ -137,14 +137,14 @@ export function PromptLibraryView({
                 key={c.id}
                 type="button"
                 onClick={() => setCat(c.id)}
-                className={`pb-2.5 border-b-2 text-[13px] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                   active
-                    ? 'border-[var(--ink)] text-[var(--ink)] font-medium'
-                    : 'border-transparent text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                    ? 'bg-[var(--ink)] text-[var(--bg)]'
+                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
                 }`}
               >
                 {c.label}{' '}
-                <span className="font-mono text-[10.5px] text-[var(--ink-subtle)] tabular-nums ml-0.5">
+                <span className={`text-[11px] tabular-nums ml-0.5 ${active ? 'opacity-75' : 'text-[var(--ink-subtle)]'}`}>
                   {count}
                 </span>
               </button>
@@ -176,7 +176,7 @@ export function PromptLibraryView({
                       <span>·</span>
                       <span className="opacity-75">{entry.id}</span>
                     </div>
-                    <h2 className="text-[17px] font-medium tracking-[-0.012em] text-[var(--ink)]">
+                    <h2 className="font-display text-[17px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
                       {entry.title}
                     </h2>
                     <p className="text-[13px] leading-[1.55] text-[var(--ink-muted)] text-pretty">
@@ -188,7 +188,7 @@ export function PromptLibraryView({
                     <button
                       type="button"
                       onClick={() => onTogglePack(entry.id)}
-                      className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 transition-colors active:scale-[0.97] cursor-pointer ${
+                      className={`h-8 px-3 rounded-full text-xs font-medium inline-flex items-center gap-1 transition-colors active:scale-[0.97] cursor-pointer ${
                         inPack
                           ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                           : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)]'
@@ -200,7 +200,7 @@ export function PromptLibraryView({
                     <button
                       type="button"
                       onClick={() => copyPrompt(entry)}
-                      className="inline-grid place-items-center min-w-[118px] h-8 px-3 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
+                      className="inline-grid place-items-center min-w-[118px] h-8 px-3.5 rounded-full bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-[0.97] transition-transform duration-150 cursor-pointer"
                     >
                       <span
                         className={`col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-[opacity,transform,filter] duration-150 ${
@@ -247,7 +247,7 @@ export function PromptLibraryView({
                     </div>
                   </div>
                 ) : (
-                  <pre className="p-4 rounded-xl bg-[#141517] text-[#e6e5e0] text-[12px] leading-[1.6] whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
+                  <pre className="p-4 rounded-[14px] bg-[#1d1d1f] text-[#f5f5f7] text-[12px] leading-[1.6] whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
                     <code>{entry.prompt}</code>
                   </pre>
                 )}

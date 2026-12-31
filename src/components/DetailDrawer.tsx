@@ -116,19 +116,19 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
           }`}
         >
           <div className="min-w-0">
-            <h2 className="font-display text-2xl font-normal tracking-[-0.02em] leading-tight text-[var(--ink)]">
+            <h2 className="font-display text-[22px] sm:text-[24px] font-semibold tracking-[-0.022em] leading-tight text-[var(--ink)]">
               {item.title}
             </h2>
-            <p className="font-mono text-[11px] text-[var(--ink-subtle)] mt-1 lowercase">
+            <p className="text-[12px] text-[var(--ink-subtle)] mt-1 capitalize">
               {cat.shortTitle} · {(item.platforms ?? ['web']).join(', ')} ·{' '}
-              {item.renderMode === 'canvas' ? 'canvas island' : 'live css / js'}
+              {item.renderMode === 'canvas' ? 'Canvas island' : 'Live CSS / JS'}
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => onTogglePack(item.id)}
-              className={`h-8 px-2.5 rounded-lg text-xs font-medium inline-flex items-center gap-1 active:scale-[0.97] transition-[background-color,color,transform] duration-150 cursor-pointer ${
+              className={`h-8 px-3 rounded-full text-xs font-medium inline-flex items-center gap-1 active:scale-[0.97] transition-[background-color,color,transform] duration-150 cursor-pointer ${
                 inPack
                   ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                   : 'bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
@@ -142,7 +142,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
               type="button"
               onClick={handleClose}
               aria-label="Close detail drawer"
-              className="w-8 h-8 rounded-lg hover:bg-[var(--surface-hover)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-[0.95] transition-[background-color,transform] duration-150 cursor-pointer"
+              className="w-8 h-8 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-[0.95] transition-[background-color,transform] duration-150 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -172,16 +172,16 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-xs font-semibold text-[var(--ink)]">AI agent prompt</h3>
-                <div className="relative inline-grid grid-cols-2 p-0.5 rounded-lg bg-[var(--surface-subtle)] shadow-[inset_0_0_0_1px_var(--ring)] text-[10.5px] font-medium">
+                <div className="relative inline-grid grid-cols-2 p-[2px] rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium">
                   <span
                     aria-hidden="true"
-                    className="pointer-events-none absolute top-0.5 bottom-0.5 left-0.5 w-[calc((100%-4px)/2)] rounded-md bg-[var(--surface)] shadow-sm transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                    className="pointer-events-none absolute top-[2px] bottom-[2px] left-[2px] w-[calc((100%-4px)/2)] rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
                     style={{ transform: `translateX(${promptMode === 'verbose' ? '100%' : '0%'})` }}
                   />
                   <button
                     type="button"
                     onClick={() => setPromptMode('quick')}
-                    className={`relative z-10 px-2.5 py-0.5 rounded-md transition-colors cursor-pointer ${
+                    className={`relative z-10 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
                       promptMode === 'quick' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                     }`}
                   >
@@ -190,7 +190,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
                   <button
                     type="button"
                     onClick={() => setPromptMode('verbose')}
-                    className={`relative z-10 px-2.5 py-0.5 rounded-md transition-colors cursor-pointer ${
+                    className={`relative z-10 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
                       promptMode === 'verbose' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
                     }`}
                   >
@@ -306,7 +306,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
                 </span>
               </button>
             </div>
-            <pre className="p-3.5 rounded-xl bg-[#141517] text-[#e6e5e0] text-[11.5px] leading-relaxed whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]">
+            <pre className="p-3.5 rounded-[14px] bg-[#1d1d1f] text-[#f5f5f7] text-[11.5px] leading-relaxed whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
               <code>{item.codeSnippet}</code>
             </pre>
           </section>

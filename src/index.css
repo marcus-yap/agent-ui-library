@@ -3,60 +3,60 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --bg: #f6f5f1;
-  --surface: #fdfcfa;
+  --bg: #ffffff;
+  --surface: #ffffff;
   --surface-elevated: #ffffff;
-  --surface-subtle: #eceae3;
-  --surface-hover: #e5e2d9;
-  --stage: #efece5;
-  --header-glass: rgba(246, 245, 241, 0.94);
-  --ink: #171614;
-  --ink-muted: #58554e;
-  --ink-subtle: #6d6960;
-  --ring: rgba(23, 22, 20, 0.09);
-  --ring-strong: rgba(23, 22, 20, 0.16);
-  --stage-dot: rgba(23, 22, 20, 0.06);
-  --accent: #146352;
-  --accent-hover: #0f4e40;
-  --accent-text: #146352;
-  --accent-soft: rgba(20, 99, 82, 0.09);
-  --danger: #b91c1c;
-  --success: #15803d;
-  --shadow-card: 0 0 0 1px rgba(23, 22, 20, 0.08), 0 1px 2px rgba(23, 22, 20, 0.03);
-  --shadow-card-hover: 0 0 0 1px rgba(23, 22, 20, 0.15), 0 10px 24px -14px rgba(23, 22, 20, 0.16);
-  --shadow-elevated: 0 0 0 1px rgba(23, 22, 20, 0.1), 0 20px 44px -14px rgba(23, 22, 20, 0.2);
+  --surface-subtle: #f5f5f7;
+  --surface-hover: #ebebf0;
+  --stage: #f5f5f7;
+  --header-glass: rgba(255, 255, 255, 0.84);
+  --ink: #1d1d1f;
+  --ink-muted: #6e6e73;
+  --ink-subtle: #86868b;
+  --ring: rgba(0, 0, 0, 0.08);
+  --ring-strong: rgba(0, 0, 0, 0.14);
+  --stage-dot: rgba(0, 0, 0, 0.045);
+  --accent: #0071e3;
+  --accent-hover: #0077ed;
+  --accent-text: #0066cc;
+  --accent-soft: rgba(0, 113, 227, 0.10);
+  --danger: #d70015;
+  --success: #248a3d;
+  --shadow-card: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.03);
+  --shadow-card-hover: 0 0 0 1px rgba(0, 0, 0, 0.11), 0 10px 24px -14px rgba(0, 0, 0, 0.14);
+  --shadow-elevated: 0 0 0 1px rgba(0, 0, 0, 0.08), 0 20px 48px -16px rgba(0, 0, 0, 0.18);
 }
 
 .dark {
-  --bg: #111214;
-  --surface: #181a1d;
-  --surface-elevated: #22252a;
-  --surface-subtle: #1f2226;
-  --surface-hover: #282c32;
-  --stage: #15171a;
-  --header-glass: rgba(17, 18, 20, 0.92);
-  --ink: #e6e5e0;
-  --ink-muted: #9e9d96;
-  --ink-subtle: #7f7e78;
-  --ring: rgba(255, 255, 255, 0.09);
-  --ring-strong: rgba(255, 255, 255, 0.16);
-  --stage-dot: rgba(255, 255, 255, 0.05);
-  --accent: #218870;
-  --accent-hover: #289e83;
-  --accent-text: #54c9a6;
-  --accent-soft: rgba(84, 201, 166, 0.13);
-  --danger: #f87171;
-  --success: #4ade80;
+  --bg: #161617;
+  --surface: #1d1d1f;
+  --surface-elevated: #2c2c2e;
+  --surface-subtle: #242426;
+  --surface-hover: #323236;
+  --stage: #1d1d1f;
+  --header-glass: rgba(22, 22, 23, 0.84);
+  --ink: #f5f5f7;
+  --ink-muted: #a1a1a6;
+  --ink-subtle: #86868b;
+  --ring: rgba(255, 255, 255, 0.10);
+  --ring-strong: rgba(255, 255, 255, 0.18);
+  --stage-dot: rgba(255, 255, 255, 0.045);
+  --accent: #0071e3;
+  --accent-hover: #0a84ff;
+  --accent-text: #2997ff;
+  --accent-soft: rgba(10, 132, 255, 0.16);
+  --danger: #ff453a;
+  --success: #30d158;
   --shadow-card: 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 12px 28px -12px rgba(0, 0, 0, 0.55);
-  --shadow-elevated: 0 0 0 1px rgba(255, 255, 255, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 22px 52px -12px rgba(0, 0, 0, 0.72);
+  --shadow-card-hover: 0 0 0 1px rgba(255, 255, 255, 0.16), 0 14px 30px -14px rgba(0, 0, 0, 0.6);
+  --shadow-elevated: 0 0 0 1px rgba(255, 255, 255, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 54px -14px rgba(0, 0, 0, 0.72);
 }
 
 @layer base {
   html {
     background-color: var(--bg);
     color: var(--ink);
-    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Helvetica Neue", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scrollbar-gutter: stable;
@@ -65,7 +65,7 @@
 
   @media (min-width: 1024px) {
     html {
-      scroll-padding-top: 72px;
+      scroll-padding-top: 68px;
     }
   }
 
@@ -77,7 +77,7 @@
   }
 
   code, pre, kbd, .font-mono {
-    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   }
 
   :focus-visible {
@@ -95,8 +95,7 @@
 }
 
 .font-display {
-  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
-  font-optical-sizing: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
 }
 
 /* Custom utility surfaces */
@@ -125,19 +124,21 @@
 
 .specimen-stage {
   background-color: var(--stage);
-  background-image: radial-gradient(var(--stage-dot) 1px, transparent 1px);
-  background-size: 18px 18px;
-  box-shadow: 0 0 0 1px var(--ring);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
   transition: box-shadow 180ms ease-out;
+}
+
+.dark .specimen-stage {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
 @media (hover: hover) {
   .group:hover .specimen-stage {
-    box-shadow: 0 0 0 1px var(--ring-strong), 0 12px 26px -18px rgba(23, 22, 20, 0.22);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.09), 0 10px 24px -18px rgba(0, 0, 0, 0.18);
   }
 
   .dark .group:hover .specimen-stage {
-    box-shadow: 0 0 0 1px var(--ring-strong), 0 14px 28px -18px rgba(0, 0, 0, 0.65);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 0 14px 28px -18px rgba(0, 0, 0, 0.65);
   }
 }
 
@@ -148,8 +149,8 @@
 
 .glass-header {
   background-color: var(--header-glass);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
   box-shadow: 0 1px 0 var(--ring);
 }
 
