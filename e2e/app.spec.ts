@@ -61,11 +61,39 @@ test('accent buttons use dark text in dark mode', async ({ page }) => {
   await expect.poll(onAccent).toBe('#18181b');
 });
 
+test('a pattern page runs its live demo', async ({ page }) => {
+  await page.goto('/patterns/overshoot-toggle.html');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overshoot toggle');
+  const toggle = page.locator('[data-demo]').getByRole('switch').first();
+  const before = await toggle.getAttribute('aria-checked');
+  await toggle.click();
+  await expect(toggle).not.toHaveAttribute('aria-checked', before!);
+});
+
+test('entry pages are readable without JavaScript', async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  for (const path of ['/patterns/overshoot-toggle', '/dictionary/visual-hierarchy', '/hig/apple-hig-liquid-glass']) {
+    await page.goto(`${path}.html`);
+    await expect(page.getByRole('heading', { name: /coding agent/ })).toBeVisible();
+    await expect(page.locator('.copy-block pre').first()).not.toBeEmpty();
+  }
+});
+
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
   for (const tab of TABS) {
     test(`${tab} tab fits the screen width`, async ({ page }) => {
       await openTab(page, tab);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow).toBeLessThanOrEqual(0);
+    });
+  }
+  for (const path of ['patterns', 'patterns/overshoot-toggle', 'dictionary/visual-hierarchy', 'hig/apple-hig-liquid-glass', 'developers']) {
+    test(`/${path} page fits the screen width`, async ({ page }) => {
+      await page.route('**/api/v1/**', (route) => route.fulfill({ json: { status: 'ok' } }));
+      await page.goto(`/${path}.html`);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );

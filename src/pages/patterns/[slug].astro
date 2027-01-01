@@ -1,0 +1,71 @@
+---
+import '../../index.css';
+import type { InferGetStaticPropsType } from 'astro';
+import CopyBlock from '../../layouts/CopyBlock.astro';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import { COLLECTIONS } from '../../collections';
+import { CATALOG } from '../../data/catalog';
+import { CATEGORY_MAP } from '../../data/categories';
+
+export function getStaticPaths() {
+  return CATALOG.map((item) => ({ params: { slug: item.id }, props: { item } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { item } = Astro.props;
+const category = CATEGORY_MAP[item.category];
+// Neighbours in catalog order, so every page is linked from several others.
+const siblings = CATALOG.filter((other) => other.category === item.category);
+const at = siblings.indexOf(item);
+const related = Array.from({ length: Math.min(6, siblings.length - 1) }, (_, i) => siblings[(at + i + 1) % siblings.length]);
+---
+
+<EntryLayout
+  collection={COLLECTIONS.patterns}
+  id={item.id}
+  title={item.title}
+  titleSuffix="UI pattern, code, and agent prompt"
+  description={`${item.summary} Includes a live demo, timing spec, accessibility notes, code, and a copy-ready prompt.`}
+  lead={item.summary}
+  meta={[category.title, item.timingSpec, ...(item.platforms ?? [])]}
+  keywords={item.tags}
+>
+  <div slot="stage" class="entry-stage specimen-stage" data-demo={item.id} data-category={item.category}>
+    <noscript>This demo needs JavaScript.</noscript>
+  </div>
+  <section>
+    <h2>When to use it</h2>
+    <p>{item.whenToUse}</p>
+    <p>{item.whyItWorks}</p>
+  </section>
+  <section>
+    <h2>Prompt for your coding agent</h2>
+    <CopyBlock text={item.prompt} label="prompt" />
+  </section>
+  <section>
+    <h2>Code</h2>
+    <CopyBlock text={item.codeSnippet} label="code" />
+    {item.swiftUiSnippet && <h3>SwiftUI</h3>}
+    {item.swiftUiSnippet && <CopyBlock text={item.swiftUiSnippet} label="SwiftUI code" />}
+  </section>
+  <section>
+    <h2>Do</h2>
+    <ul>{item.dos.map((text) => <li>{text}</li>)}</ul>
+    <h2>Avoid</h2>
+    <ul>{item.donts.map((text) => <li>{text}</li>)}</ul>
+  </section>
+  <section>
+    <h2>Accessibility</h2>
+    <p>{item.accessibilityNotes}</p>
+    <h2>Implementation notes</h2>
+    <p>{item.implementationGuide}</p>
+  </section>
+  <section>
+    <h2>Related patterns</h2>
+    <ul>{related.map((other) => <li><a href={`/patterns/${other.id}`}>{other.title}</a>: {other.summary}</li>)}</ul>
+    <p><a href={`/?q=${encodeURIComponent(item.title)}`}>Open this pattern in the library</a> to compare it with others or add it to a brand kit.</p>
+  </section>
+  <script>
+    import '../../scripts/mountDemo';
+  </script>
+</EntryLayout>

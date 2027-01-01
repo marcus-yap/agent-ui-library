@@ -62,7 +62,20 @@ for (const theme of THEMES) {
       expect(await auditA11y(page, dialog)).toEqual([]);
     });
 
-    for (const slug of ['about', 'cli', 'contact', 'developers', 'privacy', '404']) {
+    for (const slug of [
+      'about',
+      'cli',
+      'contact',
+      'developers',
+      'privacy',
+      '404',
+      'patterns',
+      'dictionary',
+      'hig',
+      'patterns/overshoot-toggle',
+      'dictionary/visual-hierarchy',
+      'hig/apple-hig-liquid-glass',
+    ]) {
       test(`/${slug} page has no WCAG A or AA failures`, async ({ page }) => {
         await page.route('**/api/v1/**', (route) => route.fulfill({ json: { status: 'ok' } }));
         await page.goto(`/${slug}.html`);

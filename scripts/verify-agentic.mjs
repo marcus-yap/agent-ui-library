@@ -9,6 +9,11 @@ import { loadTs } from './_loadTs.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.join(rootDir, 'public');
+const distDir = path.join(rootDir, 'dist');
+if (!fs.existsSync(path.join(distDir, 'index.html'))) {
+  console.error('No build found in dist/. Run npm run build first.');
+  process.exit(1);
+}
 const SITE_URL = 'https://uimd.dev';
 
 const errors = [];
@@ -46,7 +51,7 @@ function stripHtmlText(html) {
 }
 
 // 1. Validate index.html metadata, pre-rendered #root HTML, discovery links, and JSON-LD
-const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+const indexHtml = fs.readFileSync(path.join(distDir, 'index.html'), 'utf8');
 
 check('index.html metadata completeness & OpenAPI/API catalog discovery links', () => {
   assert.match(indexHtml, /<html\s+lang="en"/i);
@@ -61,7 +66,7 @@ check('index.html metadata completeness & OpenAPI/API catalog discovery links', 
 });
 
 check('index.html non-JS #root content & trust/dev/org links', () => {
-  const rootMatch = indexHtml.match(/<div\s+id="root">([\s\S]*?)<\/div>\s*<script/i);
+  const rootMatch = indexHtml.match(/<div\s+id="root">([\s\S]*?)<\/main>/i);
   assert.ok(rootMatch, 'Missing pre-rendered content inside <div id="root">');
   const inner = rootMatch[1];
   const text = stripHtmlText(inner);
@@ -85,7 +90,7 @@ check('index.html non-JS #root content & trust/dev/org links', () => {
 });
 
 check('contact routes do not use a GitHub no-reply address, which cannot receive mail', () => {
-  for (const rel of ['SECURITY.md', 'index.html', 'proxy.ts', 'public/llms.txt', 'public/openapi.json', 'public/contact.html', 'public/privacy.html', 'public/about.html']) {
+  for (const rel of ['SECURITY.md', 'dist/index.html', 'proxy.ts', 'public/llms.txt', 'public/openapi.json', 'dist/contact.html', 'dist/privacy.html', 'dist/about.html']) {
     assert.doesNotMatch(fs.readFileSync(path.join(rootDir, rel), 'utf8'), /users\.noreply\.github\.com/i, `${rel} lists a no-reply address`);
   }
 });
@@ -127,8 +132,8 @@ check('index.html JSON-LD Organization, SoftwareApplication, WebAPI, WebSite, Da
 
 // 2. Validate trust anchor & developer portal/CLI static HTML pages
 for (const slug of ['about', 'contact', 'privacy', 'developers', 'cli']) {
-  check(`public/${slug}.html content & metadata`, () => {
-    const htmlPath = path.join(publicDir, `${slug}.html`);
+  check(`/${slug} content & metadata`, () => {
+    const htmlPath = path.join(distDir, `${slug}.html`);
     assert.ok(fs.existsSync(htmlPath), `Missing ${htmlPath}`);
     const html = fs.readFileSync(htmlPath, 'utf8');
     assert.match(html, /<html\s+lang="en"/i);
@@ -278,6 +283,27 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
     const res = proxy(new Request(`${SITE_URL}/`, { headers: { Accept: 'text/html' } }));
     assert.equal(res.headers.get('x-middleware-next'), '1');
     assert.equal(res.headers.get('vary'), 'Accept');
+  });
+
+  await checkAsync('entry pages have a Markdown version for every pattern, term, and guideline', async () => {
+    const read = (name) => JSON.parse(fs.readFileSync(path.join(publicDir, name), 'utf8'));
+    const routes = [
+      ...read('catalog.json').items.map((e) => `/patterns/${e.id}`),
+      ...read('dictionary.json').terms.map((e) => `/dictionary/${e.id}`),
+      ...read('foundations.json').chapters.map((e) => `/hig/${e.id}`),
+    ];
+    for (const route of routes) {
+      const res = proxy(new Request(`${SITE_URL}${route}`, { headers: { Accept: 'text/markdown' } }));
+      const target = res.headers.get('x-middleware-rewrite');
+      assert.ok(target, `${route} does not rewrite for Accept: text/markdown`);
+      const md = await packMod.GET(new Request(target));
+      assert.equal(md.status, 200, `${route} Markdown returned ${md.status}`);
+      assert.ok((await md.text()).includes(route.split('/')[2]), `${route} Markdown does not contain the entry`);
+    }
+    for (const index of ['/patterns', '/dictionary', '/hig']) {
+      const res = proxy(new Request(`${SITE_URL}${index}`, { headers: { Accept: 'text/markdown' } }));
+      assert.equal(res.headers.get('x-middleware-rewrite'), `${SITE_URL}/api/md`);
+    }
   });
 
   await checkAsync('proxy.ts GET /api/nonexistent -> 404 application/problem+json', async () => {
@@ -567,7 +593,7 @@ check('published CLI package has zero dependencies', () => {
 
 check('no stale agent-ui-library-three.vercel.app references in public docs or metadata', () => {
   const relFiles = [
-    'index.html',
+    'dist/index.html',
     'public/openapi.json',
     'public/.well-known/api-catalog',
     'public/.well-known/agent-skills/index.json',
@@ -575,11 +601,11 @@ check('no stale agent-ui-library-three.vercel.app references in public docs or m
     'public/llms-full.txt',
     'public/sitemap.xml',
     'public/robots.txt',
-    'public/developers.html',
-    'public/cli.html',
-    'public/about.html',
-    'public/contact.html',
-    'public/privacy.html',
+    'dist/developers.html',
+    'dist/cli.html',
+    'dist/about.html',
+    'dist/contact.html',
+    'dist/privacy.html',
     'README.md',
     'AGENTS.md',
     'CLAUDE.md',
@@ -639,6 +665,8 @@ check('public/robots.txt, llms files, and agent-skills manifest include API refs
 
 check('vercel.json security headers, enforced CSP, and API maxDuration', () => {
   const vc = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
+  // Vercel rejects a custom proxy next to a framework preset that builds its own middleware, such as Astro's.
+  assert.equal(vc.framework, null, 'framework must stay null while vercel.json sets proxy');
   const maxDur = vc.functions?.['api/*.ts']?.maxDuration;
   assert.ok(typeof maxDur === 'number' && maxDur > 0 && maxDur <= 30, `Expected maxDuration <= 30, got ${maxDur}`);
   const globalHeaders = vc.headers?.find((h) => h.source === '/(.*)')?.headers ?? [];
@@ -661,11 +689,30 @@ check('vercel.json security headers, enforced CSP, and API maxDuration', () => {
   }
 });
 
-check('HTML pages contain zero executable inline script tags', () => {
-  const htmlFiles = [
-    path.join(rootDir, 'index.html'),
-    ...['about', 'contact', 'privacy', 'developers', 'cli', '404'].map((slug) => path.join(publicDir, `${slug}.html`)),
+check('every pattern, dictionary term, and guideline has an indexable page in the sitemap', () => {
+  const sitemap = fs.readFileSync(path.join(publicDir, 'sitemap.xml'), 'utf8');
+  const read = (name) => JSON.parse(fs.readFileSync(path.join(publicDir, name), 'utf8'));
+  const entries = [
+    ...read('catalog.json').items.map((e) => [`/patterns/${e.id}`, e.title]),
+    ...read('dictionary.json').terms.map((e) => [`/dictionary/${e.id}`, e.term]),
+    ...read('foundations.json').chapters.map((e) => [`/hig/${e.id}`, e.title]),
   ];
+  const titles = new Set();
+  for (const [route, name] of entries) {
+    const html = fs.readFileSync(path.join(distDir, `${route}.html`), 'utf8');
+    assert.ok(html.includes(`<link rel="canonical" href="${SITE_URL}${route}"`), `${route} has no canonical link`);
+    assert.ok(sitemap.includes(`<loc>${SITE_URL}${route}</loc>`), `${route} is missing from the sitemap`);
+    assert.ok(stripHtmlText(html).length > 600, `${route} (${name}) has too little text`);
+    titles.add(html.match(/<title>([^<]*)<\/title>/)?.[1]);
+  }
+  assert.equal(titles.size, entries.length, 'Page titles must be unique');
+});
+
+check('HTML pages contain zero executable inline script tags', () => {
+  const htmlFiles = fs
+    .readdirSync(distDir, { recursive: true })
+    .filter((file) => file.endsWith('.html'))
+    .map((file) => path.join(distDir, file));
   for (const fp of htmlFiles) {
     const html = fs.readFileSync(fp, 'utf8');
     const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
@@ -696,7 +743,7 @@ check('favicon assets exist and HTML pages declare icon links', () => {
     assert.ok(fs.existsSync(fp), `Missing public/${name}`);
     assert.ok(fs.statSync(fp).size > 0, `Empty public/${name}`);
   }
-  for (const fp of [path.join(rootDir, 'index.html'), path.join(publicDir, 'developers.html')]) {
+  for (const fp of [path.join(distDir, 'index.html'), path.join(distDir, 'developers.html')]) {
     const html = fs.readFileSync(fp, 'utf8');
     assert.ok(html.includes('href="/favicon.svg"'), `${path.basename(fp)} missing /favicon.svg`);
     assert.ok(html.includes('href="/favicon.ico"'), `${path.basename(fp)} missing /favicon.ico`);

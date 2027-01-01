@@ -458,6 +458,12 @@ export default function proxy(request: Request): Response {
     return next({ headers: { Vary: 'Accept' } });
   }
 
+  // Entry pages (/patterns/<id>) have a Markdown form in the pack API; index pages use the llms.txt index.
+  const entryPage = normPath.match(/^\/(?:patterns|dictionary|hig)(?:\/([a-z0-9-]+))?$/);
+  if (wantsMd && entryPage) {
+    return rewrite(new URL(entryPage[1] ? `/api/pack?ids=${entryPage[1]}&format=md` : '/api/md', request.url));
+  }
+
   if (wantsMd) {
     const md404 = [
       '# 404 — Not Found',

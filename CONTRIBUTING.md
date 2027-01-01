@@ -24,6 +24,10 @@ Requires **Node.js 22+** (the published CLI in `packages/cli` supports Node.js 1
 - **Agent prompts:** Add under `src/data/prompts.ts`. Every prompt must be **100% self-contained** — do not reference local `skills/*.md` file paths inside copyable prompt text.
 - **Exemplar websites:** Add under `src/data/websites.ts` using valid pattern IDs in `notablePatterns` and 6-digit hex palette colors.
 
+## Pages
+
+Astro builds the site from `src/pages/`. Pattern, dictionary, and guideline pages come from `src/data/` automatically. All pages share `src/styles/tokens.css` and the layouts in `src/layouts/`. The production CSP blocks inline scripts, so put page scripts in a file and import it from a `<script>` tag.
+
 ## Before Opening a Pull Request
 
 Regenerate derived docs and run the full verification suite. Generated files live only in `public/`; commit them with your change, because CI fails when they are stale:
