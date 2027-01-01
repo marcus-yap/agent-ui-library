@@ -1,59 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Check, Copy } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import type { DictionaryCategoryId, DictionaryEntry } from '../types/catalog';
 import { DICTIONARY_CATEGORIES } from '../data/dictionary';
 import { rankDictionary } from '../utils/smartSearch';
+import { useFocusedEntry } from '../hooks/useFocusedEntry';
+import { CategoryStrip } from './CategoryFilter';
 import { ClearableSearchInput } from './ClearableSearchInput';
+import { CopyButton } from './CopyButton';
 import { DictionaryVisual } from './DictionaryVisual';
+import { EmptyResults } from './EmptyResults';
+import { ViewHeader } from './ViewHeader';
 
 interface DictionaryViewProps {
   entries: DictionaryEntry[];
   focusedTermId?: string | null;
   onOpenPattern?: (id: string) => void;
   onOpenFoundation?: (id: string) => void;
-}
-
-function CopyPromptPill({ text }: { text: string }) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
-  };
-
-  return (
-    <button
-      type="button"
-      onClick={copy}
-      className="h-7 px-2.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[11.5px] font-medium text-[var(--ink)] inline-flex items-center gap-1.5 active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer shrink-0"
-    >
-      <span className="relative w-3 h-3 flex items-center justify-center shrink-0">
-        <Copy
-          className={`w-3 h-3 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-            copied ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
-          }`}
-        />
-        <Check
-          className={`w-3 h-3 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-            copied ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
-          }`}
-        />
-      </span>
-      <span className={copied ? 'text-emerald-700 dark:text-emerald-400' : ''}>
-        {copied ? 'Copied' : 'Copy prompt'}
-      </span>
-    </button>
-  );
 }
 
 function DictionaryCard({
@@ -130,7 +92,7 @@ function DictionaryCard({
         </p>
 
         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-          <CopyPromptPill text={entry.prompt} />
+          <CopyButton text={entry.prompt} label="Copy prompt" size="sm" />
           {entry.relatedPatternId && onOpenPattern && (
             <button
               type="button"
@@ -165,37 +127,11 @@ export function DictionaryView({
 }: DictionaryViewProps) {
   const [cat, setCat] = useState<'all' | DictionaryCategoryId>('all');
   const [query, setQuery] = useState('');
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!focusedTermId) return;
+  const clearFilters = () => {
     setCat('all');
     setQuery('');
-    setHighlightedId(focusedTermId);
-    const scrollTarget = () => {
-      const el = document.getElementById(`dict-${focusedTermId}`);
-      if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY - 96;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-    };
-    const r1 = window.requestAnimationFrame(() => window.requestAnimationFrame(scrollTarget));
-    const t1 = window.setTimeout(scrollTarget, 180);
-    const tClear = window.setTimeout(
-      () => setHighlightedId((curr) => (curr === focusedTermId ? null : curr)),
-      1400,
-    );
-    return () => {
-      window.cancelAnimationFrame(r1);
-      window.clearTimeout(t1);
-      window.clearTimeout(tClear);
-    };
-  }, [focusedTermId]);
-
-  const counts = useMemo(() => {
-    const map: Record<string, number> = {};
-    for (const e of entries) map[e.category] = (map[e.category] ?? 0) + 1;
-    return map;
-  }, [entries]);
+  };
+  const highlightedId = useFocusedEntry(focusedTermId, 'dict-', clearFilters);
 
   const filtered = useMemo(() => {
     const scoped = cat === 'all' ? entries : entries.filter((e) => e.category === cat);
@@ -204,21 +140,11 @@ export function DictionaryView({
 
   return (
     <div className="space-y-6">
-      <div className="pb-5 border-b border-[var(--ring)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-baseline gap-2.5">
-            <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-              UI/UX Dictionary
-            </h2>
-            <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
-              {cat !== 'all' || query.trim() ? `${filtered.length} of ${entries.length}` : entries.length}
-            </span>
-          </div>
-          <p className="text-[13.5px] text-[var(--ink-muted)]">
-            Use the exact word, not &ldquo;make it pop&rdquo;.
-          </p>
-        </div>
-
+      <ViewHeader
+        title="UI/UX Dictionary"
+        subtitle={<>Use the exact word, not &ldquo;make it pop&rdquo;.</>}
+        count={{ shown: filtered.length, total: entries.length, filtered: cat !== 'all' || query.trim() !== '' }}
+      >
         <ClearableSearchInput
           value={query}
           onChange={setQuery}
@@ -226,60 +152,16 @@ export function DictionaryView({
           ariaLabel="Search dictionary"
           className="h-9 w-full sm:w-64 shrink-0"
         />
-      </div>
+      </ViewHeader>
 
-      {/* Single Level-2 category strip */}
-      <div className="overflow-x-auto demo-no-scrollbar pb-1">
-        <div className="flex items-center gap-1.5 min-w-max">
-          <button
-            type="button"
-            onClick={() => setCat('all')}
-            className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              cat === 'all'
-                ? 'bg-[var(--ink)] text-[var(--bg)]'
-                : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-            }`}
-          >
-            All <span className={`text-[11px] tabular-nums ml-0.5 ${cat === 'all' ? 'opacity-75' : 'text-[var(--ink-subtle)]'}`}>{entries.length}</span>
-          </button>
-          {DICTIONARY_CATEGORIES.map((c) => {
-            const active = cat === c.id;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setCat(c.id)}
-                className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  active
-                    ? 'bg-[var(--ink)] text-[var(--bg)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {c.label}{' '}
-                <span className={`text-[11px] tabular-nums ml-0.5 ${active ? 'opacity-75' : 'text-[var(--ink-subtle)]'}`}>
-                  {counts[c.id] ?? 0}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
+      <CategoryStrip categories={DICTIONARY_CATEGORIES} entries={entries} value={cat} onChange={setCat} />
 
       {filtered.length === 0 ? (
-        <div className="rounded-[18px] bg-[var(--surface-subtle)] py-16 text-center space-y-2.5">
-          <p className="font-display text-lg font-semibold text-[var(--ink)]">No matching terms</p>
-          <p className="text-[13px] text-[var(--ink-muted)]">Try searching &ldquo;optical&rdquo; or &ldquo;make it pop&rdquo;.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setCat('all');
-              setQuery('');
-            }}
-            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-medium cursor-pointer"
-          >
-            Clear filters
-          </button>
-        </div>
+        <EmptyResults
+          title="No matching terms"
+          hint={<>Try searching &ldquo;optical&rdquo; or &ldquo;make it pop&rdquo;.</>}
+          onClear={clearFilters}
+        />
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-9">
           {filtered.map((entry) => (

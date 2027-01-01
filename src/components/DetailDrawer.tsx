@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Plus, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import type { CatalogItem } from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
+import { useCopy } from '../hooks/useCopy';
+import { useDialog } from '../hooks/useDialog';
+import { CopyStatus } from './CopyButton';
 import { PatternDemo } from './PatternDemo';
 
 interface DetailDrawerProps {
@@ -11,67 +14,50 @@ interface DetailDrawerProps {
   onClose: () => void;
 }
 
+interface TwoWaySwitchProps<Id extends string> {
+  value: Id;
+  options: [first: [id: Id, label: string], second: [id: Id, label: string]];
+  onChange: (next: Id) => void;
+}
+
+function TwoWaySwitch<Id extends string>({ value, options, onChange }: TwoWaySwitchProps<Id>) {
+  return (
+    <div className="relative inline-grid grid-cols-2 p-[2px] rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[2px] bottom-[2px] left-[2px] w-[calc((100%-4px)/2)] rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+        style={{ transform: `translateX(${value === options[1][0] ? '100%' : '0%'})` }}
+      />
+      {options.map(([id, label]) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => onChange(id)}
+          className={`relative z-10 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+            value === id ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDrawerProps) {
-  const [closing, setClosing] = useState(false);
-  const closingRef = useRef(false);
   const [drawerScrolled, setDrawerScrolled] = useState(false);
   const [promptMode, setPromptMode] = useState<'quick' | 'verbose'>('quick');
   const [codeLang, setCodeLang] = useState<'web' | 'swiftui'>('web');
-  const [copiedField, setCopiedField] = useState<'prompt' | 'code' | null>(null);
-  const timerRef = useRef<number | null>(null);
-  const closeTimerRef = useRef<number | null>(null);
+  const { copiedKey, copy } = useCopy();
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const prevFocusRef = useRef<HTMLElement | null>(null);
-
-  const handleClose = () => {
-    if (closingRef.current) return;
-    closingRef.current = true;
-    setClosing(true);
-    closeTimerRef.current = window.setTimeout(() => {
-      closeTimerRef.current = null;
-      closingRef.current = false;
-      setClosing(false);
-      onClose();
-      const target = prevFocusRef.current;
-      prevFocusRef.current = null;
-      if (target && target.isConnected) {
-        window.setTimeout(() => target.focus(), 0);
-      }
-    }, 135);
-  };
+  const { dialogRef, closing, close } = useDialog({ open: item, exitMs: 135, initialFocusRef: closeBtnRef, onClose });
 
   useEffect(() => {
     if (!item) return;
-    prevFocusRef.current = document.activeElement as HTMLElement | null;
-    if (closeTimerRef.current !== null) {
-      clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-    closingRef.current = false;
-    setClosing(false);
     setDrawerScrolled(false);
     setPromptMode('quick');
     setCodeLang('web');
-    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        handleClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      clearTimeout(focusTimer);
-      window.removeEventListener('keydown', onKey);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item]);
-
-  useEffect(() => () => {
-    if (timerRef.current !== null) clearTimeout(timerRef.current);
-    if (closeTimerRef.current !== null) clearTimeout(closeTimerRef.current);
-  }, []);
 
   if (!item) return null;
 
@@ -80,26 +66,11 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
   const hasSwiftUi = Boolean(item.swiftUiSnippet);
   const activeCode = codeLang === 'swiftui' && item.swiftUiSnippet ? item.swiftUiSnippet : item.codeSnippet;
 
-  const copyText = async (text: string, field: 'prompt' | 'code') => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    setCopiedField(field);
-    if (timerRef.current !== null) clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setCopiedField(null), 1500);
-  };
-
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 flex justify-end bg-black/30 dark:bg-black/60 backdrop-blur-[2px] backdrop-enter"
-      onClick={handleClose}
+      onClick={close}
       role="dialog"
       aria-modal="true"
       aria-label={item.title}
@@ -143,7 +114,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
             <button
               ref={closeBtnRef}
               type="button"
-              onClick={handleClose}
+              onClick={close}
               aria-label="Close detail drawer"
               className="w-8 h-8 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-[0.95] transition-[background-color,transform] duration-150 cursor-pointer"
             >
@@ -175,52 +146,21 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <h3 className="text-xs font-semibold text-[var(--ink)]">AI agent prompt</h3>
-                <div className="relative inline-grid grid-cols-2 p-[2px] rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-[2px] bottom-[2px] left-[2px] w-[calc((100%-4px)/2)] rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    style={{ transform: `translateX(${promptMode === 'verbose' ? '100%' : '0%'})` }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setPromptMode('quick')}
-                    className={`relative z-10 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                      promptMode === 'quick' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    Quick
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setPromptMode('verbose')}
-                    className={`relative z-10 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                      promptMode === 'verbose' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    Verbose spec
-                  </button>
-                </div>
+                <TwoWaySwitch
+                  value={promptMode}
+                  options={[
+                    ['quick', 'Quick'],
+                    ['verbose', 'Verbose spec'],
+                  ]}
+                  onChange={setPromptMode}
+                />
               </div>
               <button
                 type="button"
-                onClick={() => copyText(activePrompt, 'prompt')}
+                onClick={() => copy(activePrompt, 'prompt')}
                 className="min-w-[66px] text-xs font-medium text-[var(--accent-text)] inline-flex items-center justify-end gap-1 hover:underline cursor-pointer"
               >
-                <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
-                  <Copy
-                    className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                      copiedField === 'prompt' ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
-                    }`}
-                  />
-                  <Check
-                    className={`w-3.5 h-3.5 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                      copiedField === 'prompt' ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
-                    }`}
-                  />
-                </span>
-                <span className={copiedField === 'prompt' ? 'text-emerald-700 dark:text-emerald-400' : ''}>
-                  {copiedField === 'prompt' ? 'Copied' : 'Copy'}
-                </span>
+                <CopyStatus copied={copiedKey === 'prompt'} label="Copy" />
               </button>
             </div>
             <pre className="p-3 rounded-xl bg-[var(--surface-subtle)] shadow-[inset_0_0_0_1px_var(--ring)] text-xs leading-relaxed text-[var(--ink)] whitespace-pre-wrap break-words font-sans">
@@ -289,53 +229,22 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
               <div className="flex items-center gap-2">
                 <h3 className="text-xs font-semibold text-[var(--ink)]">Reference snippet</h3>
                 {hasSwiftUi && (
-                  <div className="relative inline-grid grid-cols-2 p-[2px] rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium">
-                    <span
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-[2px] bottom-[2px] left-[2px] w-[calc((100%-4px)/2)] rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                      style={{ transform: `translateX(${codeLang === 'swiftui' ? '100%' : '0%'})` }}
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setCodeLang('web')}
-                      className={`relative z-10 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                        codeLang === 'web' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      Web
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCodeLang('swiftui')}
-                      className={`relative z-10 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
-                        codeLang === 'swiftui' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      SwiftUI
-                    </button>
-                  </div>
+                  <TwoWaySwitch
+                    value={codeLang}
+                    options={[
+                      ['web', 'Web'],
+                      ['swiftui', 'SwiftUI'],
+                    ]}
+                    onChange={setCodeLang}
+                  />
                 )}
               </div>
               <button
                 type="button"
-                onClick={() => copyText(activeCode, 'code')}
+                onClick={() => copy(activeCode, 'code')}
                 className="min-w-[88px] text-xs font-medium text-[var(--accent-text)] inline-flex items-center justify-end gap-1 hover:underline cursor-pointer"
               >
-                <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
-                  <Copy
-                    className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                      copiedField === 'code' ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
-                    }`}
-                  />
-                  <Check
-                    className={`w-3.5 h-3.5 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                      copiedField === 'code' ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
-                    }`}
-                  />
-                </span>
-                <span className={copiedField === 'code' ? 'text-emerald-700 dark:text-emerald-400' : ''}>
-                  {copiedField === 'code' ? 'Copied' : 'Copy code'}
-                </span>
+                <CopyStatus copied={copiedKey === 'code'} label="Copy code" />
               </button>
             </div>
             <pre className="p-3.5 rounded-[14px] bg-[#1d1d1f] text-[#f5f5f7] text-[11.5px] leading-relaxed whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">

@@ -1,7 +1,8 @@
-import { ArrowUpRight, Check, Copy, Plus } from 'lucide-react';
+import { ArrowUpRight, Check, Plus } from 'lucide-react';
 import type { CatalogItem } from '../types/catalog';
 import { useCopy } from '../hooks/useCopy';
 import { useNearViewport } from '../hooks/useNearViewport';
+import { CopyStatus } from './CopyButton';
 import { PatternDemo } from './PatternDemo';
 
 interface PatternCardProps {
@@ -56,25 +57,7 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
               title="Copy agent prompt"
               className="hit-slop-touch h-7 px-2 rounded-full hover:bg-[var(--surface-subtle)] text-[11.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
             >
-              <span className="relative w-3 h-3 flex items-center justify-center shrink-0">
-                <Copy
-                  className={`w-3 h-3 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                    copied
-                      ? 'opacity-0 scale-75 blur-[3px]'
-                      : 'opacity-100 scale-100 blur-0'
-                  }`}
-                />
-                <Check
-                  className={`w-3 h-3 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                    copied
-                      ? 'opacity-100 scale-100 blur-0'
-                      : 'opacity-0 scale-75 blur-[3px]'
-                  }`}
-                />
-              </span>
-              <span className={copied ? 'text-emerald-700 dark:text-emerald-400' : ''}>
-                {copied ? 'Copied' : 'Copy'}
-              </span>
+              <CopyStatus copied={copied} label="Copy" iconSize="w-3 h-3" />
             </button>
 
             <button
