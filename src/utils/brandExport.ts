@@ -1,3 +1,4 @@
+import { onColor } from './contrast';
 import type { CSSProperties } from 'react';
 import type {
   BrandBagState,
@@ -124,6 +125,7 @@ export function computeBrandTintVars(
     '--accent': rawAccent,
     '--accent-hover': shiftBrightness(rawAccent, dark ? 1.15 : 0.88),
     '--accent-text': accentText,
+    '--on-accent': onColor(rawAccent),
     '--accent-soft': `rgba(${r}, ${g}, ${b}, ${dark ? 0.18 : 0.11})`,
     '--studio-wash': `rgba(${r}, ${g}, ${b}, ${dark ? 0.14 : 0.09})`,
   } as CSSProperties;

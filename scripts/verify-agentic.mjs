@@ -265,6 +265,7 @@ const rewrite = (url, opts) => new Response(String(url), { status: 200, headers:
   );
   transpileTs('api/_data.ts', path.join(tmpRuntimeDir, 'api', '_data.js'));
   transpileTs('api/_errors.ts', path.join(tmpRuntimeDir, 'api', '_errors.js'));
+  transpileTs('api/_version.ts', path.join(tmpRuntimeDir, 'api', '_version.js'));
   transpileTs('api/health.ts', path.join(tmpRuntimeDir, 'api', 'health.mjs'));
   transpileTs('api/md.ts', path.join(tmpRuntimeDir, 'api', 'md.mjs'));
   transpileTs('api/preview.ts', path.join(tmpRuntimeDir, 'api', 'preview.mjs'));
@@ -545,6 +546,11 @@ const rewrite = (url, opts) => new Response(String(url), { status: 200, headers:
     assert.equal(rBadAccent.status, 400);
     assert.equal((await rBadAccent.json()).code, 'invalid_parameter');
 
+    for (const [hex, status] of [['#07e', 200], ['#07ef', 200], ['#0071e3', 200], ['#0071e3ff', 200], ['#12345', 400], ['#1234567', 400]]) {
+      const res = await packMod.GET(new Request(`${SITE_URL}/api/pack?ids=overshoot-toggle&accent=${encodeURIComponent(hex)}`));
+      assert.equal(res.status, status, `accent ${hex} returned ${res.status}`);
+    }
+
     const r404 = await packMod.GET(new Request(`${SITE_URL}/api/pack?ids=nonexistent-id-xyz`));
     assert.equal(r404.status, 404);
     assert.match(r404.headers.get('content-type') ?? '', /^application\/problem\+json/i);
@@ -659,7 +665,7 @@ check('public/robots.txt, llms files, and agent-skills manifest include API refs
   }
 });
 
-check('vercel.json security headers, CSP report-only, and API maxDuration', () => {
+check('vercel.json security headers, enforced CSP, and API maxDuration', () => {
   const vc = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
   const maxDur = vc.functions?.['api/*.ts']?.maxDuration;
   assert.ok(typeof maxDur === 'number' && maxDur > 0 && maxDur <= 30, `Expected maxDuration <= 30, got ${maxDur}`);
@@ -669,7 +675,10 @@ check('vercel.json security headers, CSP report-only, and API maxDuration', () =
   assert.equal(headerMap.get('x-frame-options'), 'DENY');
   assert.ok(headerMap.get('referrer-policy'), 'Missing Referrer-Policy');
   assert.ok(headerMap.get('permissions-policy'), 'Missing Permissions-Policy');
-  assert.ok(headerMap.get('content-security-policy-report-only'), 'Missing Content-Security-Policy-Report-Only');
+  const cspRule = vc.headers?.find((h) => h.headers.some((x) => x.key === 'Content-Security-Policy'));
+  const csp = cspRule?.headers.find((x) => x.key === 'Content-Security-Policy')?.value ?? '';
+  assert.match(csp, /script-src 'self'(;|$)/, 'CSP must allow scripts from this origin only');
+  assert.deepEqual(cspRule?.has, [{ type: 'host', value: new URL(SITE_URL).host }], 'CSP must be enforced on the production host');
   const apiHeaders = vc.headers?.find((h) => h.source === '/api/:path*')?.headers ?? [];
   const apiHeaderMap = new Map(apiHeaders.map((h) => [h.key.toLowerCase(), h.value]));
   for (const k of ['api-version', 'x-api-version', 'ratelimit-policy', 'x-ratelimit-limit']) {
@@ -683,7 +692,7 @@ check('vercel.json security headers, CSP report-only, and API maxDuration', () =
 check('HTML pages contain zero executable inline script tags', () => {
   const htmlFiles = [
     path.join(rootDir, 'index.html'),
-    ...['about', 'contact', 'privacy', 'developers', 'cli'].map((slug) => path.join(publicDir, `${slug}.html`)),
+    ...['about', 'contact', 'privacy', 'developers', 'cli', '404'].map((slug) => path.join(publicDir, `${slug}.html`)),
   ];
   for (const fp of htmlFiles) {
     const html = fs.readFileSync(fp, 'utf8');
@@ -695,6 +704,16 @@ check('HTML pages contain zero executable inline script tags', () => {
       assert.ok(isJsonLd || isExternal, `Unexpected executable inline <script> in ${path.basename(fp)}: <script${attrs}>`);
     }
   }
+});
+
+check('one version number across package.json, package-lock.json, OpenAPI, JSON-LD, and the API', () => {
+  const { version } = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+  const lock = JSON.parse(fs.readFileSync(path.join(rootDir, 'package-lock.json'), 'utf8'));
+  assert.equal(lock.version, version);
+  assert.equal(lock.packages[''].version, version);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(rootDir, 'openapi.json'), 'utf8')).info.version, version);
+  assert.ok(indexHtml.includes(`"softwareVersion": "${version}"`), 'index.html softwareVersion differs');
+  assert.ok(fs.readFileSync(path.join(rootDir, 'api', '_version.ts'), 'utf8').includes(`'${version}'`), 'api/_version.ts differs');
 });
 
 check('favicon assets exist and HTML pages declare icon links', () => {

@@ -1,0 +1,136 @@
+import { lazy, type ComponentProps, type ComponentType } from 'react';
+import { loadLibrary } from '../data/library';
+import { loadSpecimenFonts } from '../utils/specimenFonts';
+
+// Each tab and overlay is its own chunk, fetched with the data it shows.
+// Call preload on hover or focus to start the download before the click.
+function lazyView<P extends object>(load: () => Promise<ComponentType<P>>) {
+  let pending: Promise<{ default: ComponentType<P> }> | null = null;
+  const fetchOnce = () => {
+    pending ??= load().then(
+      (component) => ({ default: component }),
+      (err) => {
+        pending = null;
+        throw err;
+      },
+    );
+    return pending;
+  };
+  const preload = () => {
+    fetchOnce().catch(() => {}); // the render path reports the failure
+  };
+  return { View: lazy(fetchOnce), preload };
+}
+
+const patterns = lazyView(() => import('./PatternsView').then((m) => m.PatternsView));
+
+const dictionary = lazyView(async () => {
+  const [{ DictionaryView }, { DICTIONARY_ENTRIES }] = await Promise.all([
+    import('./DictionaryView'),
+    import('../data/dictionary'),
+  ]);
+  return (props: Omit<ComponentProps<typeof DictionaryView>, 'entries'>) => (
+    <DictionaryView {...props} entries={DICTIONARY_ENTRIES} />
+  );
+});
+
+const sound = lazyView(async () => {
+  const [{ SoundView }, { SOUND_LIBRARY }] = await Promise.all([import('./SoundView'), import('../data/sounds')]);
+  return (props: Omit<ComponentProps<typeof SoundView>, 'sounds'>) => <SoundView {...props} sounds={SOUND_LIBRARY} />;
+});
+
+const styles = lazyView(async () => {
+  loadSpecimenFonts();
+  const [{ StylesView }, { STYLE_KITS, LAYOUT_BLUEPRINTS }, { FONT_PAIRINGS }] = await Promise.all([
+    import('./StylesView'),
+    import('../data/styles'),
+    import('../data/fonts'),
+  ]);
+  return (props: Omit<ComponentProps<typeof StylesView>, 'styleKits' | 'fontPairings' | 'blueprints'>) => (
+    <StylesView {...props} styleKits={STYLE_KITS} fontPairings={FONT_PAIRINGS} blueprints={LAYOUT_BLUEPRINTS} />
+  );
+});
+
+const guidelines = lazyView(async () => {
+  const [{ FoundationsView }, { FOUNDATION_CHAPTERS }] = await Promise.all([
+    import('./FoundationsView'),
+    import('../data/foundations'),
+  ]);
+  return (props: Omit<ComponentProps<typeof FoundationsView>, 'chapters'>) => (
+    <FoundationsView {...props} chapters={FOUNDATION_CHAPTERS} />
+  );
+});
+
+const prompts = lazyView(async () => {
+  const [{ PromptLibraryView }, { PROMPT_LIBRARY }] = await Promise.all([
+    import('./PromptLibraryView'),
+    import('../data/prompts'),
+  ]);
+  return (props: Omit<ComponentProps<typeof PromptLibraryView>, 'prompts'>) => (
+    <PromptLibraryView {...props} prompts={PROMPT_LIBRARY} />
+  );
+});
+
+const explore = lazyView(async () => {
+  const [{ ExploreView }, { WEBSITES_LIBRARY }, { ECOSYSTEM_RESOURCES }] = await Promise.all([
+    import('./ExploreView'),
+    import('../data/websites'),
+    import('../data/ecosystem'),
+  ]);
+  return (props: Omit<ComponentProps<typeof ExploreView>, 'websites' | 'ecosystem'>) => (
+    <ExploreView {...props} websites={WEBSITES_LIBRARY} ecosystem={ECOSYSTEM_RESOURCES} />
+  );
+});
+
+const commandMenu = lazyView(async () => {
+  loadSpecimenFonts();
+  const [{ CommandMenuModal }, library] = await Promise.all([import('./CommandMenuModal'), loadLibrary()]);
+  return (
+    props: Omit<
+      ComponentProps<typeof CommandMenuModal>,
+      'items' | 'dictionary' | 'sounds' | 'styleKits' | 'fonts' | 'foundations' | 'prompts' | 'websites' | 'ecosystem'
+    >,
+  ) => (
+    <CommandMenuModal
+      {...props}
+      items={library.patterns}
+      dictionary={library.dictionary}
+      sounds={library.sounds}
+      styleKits={library.styleKits}
+      fonts={library.fonts}
+      foundations={library.foundations}
+      prompts={library.prompts}
+      websites={library.websites}
+      ecosystem={library.ecosystem}
+    />
+  );
+});
+
+const checkout = lazyView(() => {
+  loadSpecimenFonts();
+  return import('./BrandCheckoutDrawer').then((m) => m.BrandCheckoutDrawer);
+});
+
+const detail = lazyView(() => import('./DetailDrawer').then((m) => m.DetailDrawer));
+
+export const LazyPatternsView = patterns.View;
+export const LazyDictionaryView = dictionary.View;
+export const LazySoundView = sound.View;
+export const LazyStylesView = styles.View;
+export const LazyFoundationsView = guidelines.View;
+export const LazyPromptLibraryView = prompts.View;
+export const LazyExploreView = explore.View;
+export const LazyCommandMenu = commandMenu.View;
+export const LazyBrandCheckoutDrawer = checkout.View;
+export const LazyDetailDrawer = detail.View;
+
+export const preloadSection = {
+  patterns: patterns.preload,
+  dictionary: dictionary.preload,
+  sound: sound.preload,
+  styles: styles.preload,
+  guidelines: guidelines.preload,
+  prompts: prompts.preload,
+  explore: explore.preload,
+};
+export const preloadCommandMenu = commandMenu.preload;

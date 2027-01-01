@@ -12,6 +12,7 @@ import {
 import type { FoundationCategoryId, FoundationChapter } from '../types/catalog';
 import { rankFoundations } from '../utils/smartSearch';
 import { ClearableSearchInput } from './ClearableSearchInput';
+import { contrastRatio } from '../utils/contrast';
 
 interface FoundationsViewProps {
   chapters: FoundationChapter[];
@@ -84,7 +85,7 @@ function AppleHigWidget() {
             <span
               key={i}
               className={`w-9 h-7 rounded-full flex items-center justify-center ${
-                i === 0 ? 'bg-[var(--accent)] text-white' : 'text-[var(--ink)]'
+                i === 0 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'text-[var(--ink)]'
               }`}
             >
               <Icon className="w-3.5 h-3.5" />
@@ -147,7 +148,7 @@ function Material3Widget() {
         <button
           type="button"
           onClick={() => setPulse((p) => !p)}
-          className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--accent)] text-white cursor-pointer"
+          className="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[var(--accent)] text-[var(--on-accent)] cursor-pointer"
         >
           Compare springs
         </button>
@@ -271,14 +272,14 @@ function Fluent2Widget() {
               <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-subtle)] text-[var(--ink)]">
                 Cancel
               </button>
-              <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-white inline-flex items-center gap-1.5">
-                Save <kbd className="text-[10px] opacity-80 font-mono">⌘S</kbd>
+              <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-[var(--on-accent)] inline-flex items-center gap-1.5">
+                Save <kbd className="text-[10px] font-mono">⌘S</kbd>
               </button>
             </>
           ) : (
             <>
-              <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-white inline-flex items-center gap-1.5">
-                Save <kbd className="text-[10px] opacity-80 font-mono">Ctrl+S</kbd>
+              <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--accent)] text-[var(--on-accent)] inline-flex items-center gap-1.5">
+                Save <kbd className="text-[10px] font-mono">Ctrl+S</kbd>
               </button>
               <button type="button" className="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--surface-subtle)] text-[var(--ink)]">
                 Cancel
@@ -316,12 +317,12 @@ function VercelEmilWidget() {
             </span>
           </div>
           {checks.map((label, i) => (
-            <label key={label} className="flex items-center gap-2 text-[11px] text-[var(--ink)] cursor-pointer select-none">
+            <label key={label} className="flex min-h-6 items-center gap-2 text-[11px] text-[var(--ink)] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={checked[i]}
                 onChange={() => setChecked((prev) => prev.map((v, idx) => (idx === i ? !v : v)))}
-                className="accent-[var(--accent)] cursor-pointer"
+                className="size-4 accent-[var(--accent)] cursor-pointer"
               />
               <span className={checked[i] ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)]'}>{label}</span>
             </label>
@@ -334,7 +335,7 @@ function VercelEmilWidget() {
             <button
               type="button"
               onClick={() => setOpenPop((o) => !o)}
-              className="px-2 py-0.5 rounded-md bg-[var(--accent)] text-white text-[10.5px] font-medium cursor-pointer"
+              className="px-2 py-0.5 rounded-md bg-[var(--accent)] text-[var(--on-accent)] text-[10.5px] font-medium cursor-pointer"
             >
               {openPop ? 'Close' : 'Pop'}
             </button>
@@ -350,7 +351,7 @@ function VercelEmilWidget() {
             </div>
             <div className="h-14 rounded-lg bg-[var(--surface-subtle)] flex flex-col items-center justify-center overflow-hidden">
               <span
-                className="px-2 py-1 rounded bg-emerald-600 text-white font-medium transition-[transform,opacity] duration-200 ease-out"
+                className="px-2 py-1 rounded bg-emerald-700 text-white font-medium transition-[transform,opacity] duration-200 ease-out"
                 style={{ transform: openPop ? 'scale(1)' : 'scale(0.94)', opacity: openPop ? 1 : 0 }}
               >
                 From 0.94
@@ -432,7 +433,7 @@ function TypographyZIndexWidget() {
             onChange={(e) => setMeasure(Number(e.target.value))}
             className="w-24 accent-[var(--accent)]"
           />
-          <span className={`font-mono font-semibold tabular-nums ${inSweetSpot ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
+          <span className={`font-mono font-semibold tabular-nums ${inSweetSpot ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`}>
             {measure}ch {inSweetSpot ? '✓' : ''}
           </span>
         </label>
@@ -461,11 +462,10 @@ function TypographyZIndexWidget() {
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {zTiers.map((tier, idx) => (
+        {zTiers.map((tier) => (
           <div
             key={tier.z}
             className="px-2 py-1 rounded-md bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10.5px] inline-flex items-center gap-1.5"
-            style={{ opacity: 0.72 + idx * 0.055 }}
           >
             <span className="font-mono font-semibold text-[var(--accent-text)] tabular-nums">z-{tier.z}</span>
             <span className="text-[var(--ink-muted)]">{tier.label}</span>
@@ -477,23 +477,6 @@ function TypographyZIndexWidget() {
 }
 
 // 7. WCAG 2.2 real luminance contrast ratio & target size checker
-function hexToLuminance(hex: string): number {
-  const clean = hex.replace('#', '');
-  const r = parseInt(clean.slice(0, 2), 16) / 255;
-  const g = parseInt(clean.slice(2, 4), 16) / 255;
-  const b = parseInt(clean.slice(4, 6), 16) / 255;
-  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
-function getContrastRatio(fg: string, bg: string): number {
-  const l1 = hexToLuminance(fg);
-  const l2 = hexToLuminance(bg);
-  const bright = Math.max(l1, l2);
-  const dark = Math.min(l1, l2);
-  return (bright + 0.05) / (dark + 0.05);
-}
-
 function Wcag22Widget() {
   const pairs = [
     { label: 'Body AA', fg: '#111113', bg: '#FFFFFF' },
@@ -504,7 +487,7 @@ function Wcag22Widget() {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [enhancedTarget, setEnhancedTarget] = useState(true);
   const active = pairs[selectedIdx];
-  const ratio = getContrastRatio(active.fg, active.bg);
+  const ratio = contrastRatio(active.fg, active.bg) ?? 1;
   const passNormal = ratio >= 4.5;
   const passLarge = ratio >= 3.0;
 
@@ -583,7 +566,7 @@ function GestaltWidget() {
         <button
           type="button"
           onClick={() => setGrouped((g) => !g)}
-          className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[var(--accent)] text-white cursor-pointer"
+          className="px-2.5 py-1 rounded-full text-[11px] font-medium bg-[var(--accent)] text-[var(--on-accent)] cursor-pointer"
         >
           {grouped ? 'Show flat spacing' : 'Fix with proximity'}
         </button>
@@ -816,7 +799,7 @@ function MotionVocabWidget() {
                 className={`px-2.5 py-1 rounded-lg text-[10.5px] font-medium transition-[background-color,color,opacity,box-shadow] duration-150 cursor-pointer ${
                   lit
                     ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] ring-1 ring-[var(--accent)]/35'
-                    : 'bg-[var(--surface)] text-[var(--ink-subtle)] opacity-55'
+                    : 'bg-[var(--surface)] text-[var(--ink-subtle)]'
                 }`}
               >
                 {step}
@@ -910,7 +893,7 @@ function ProductionBaselineWidget() {
             >
               <span
                 className={`w-3.5 h-3.5 rounded flex items-center justify-center shrink-0 ${
-                  on ? 'bg-[var(--accent)] text-white' : 'bg-[var(--ring-strong)]'
+                  on ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--ring-strong)]'
                 }`}
               >
                 {on && <Check className="w-2.5 h-2.5" />}

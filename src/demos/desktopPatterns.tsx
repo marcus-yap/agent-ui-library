@@ -553,11 +553,11 @@ function PlatformDialogButtonOrderDemo() {
           {os === 'macos' ? (
             <>
               <span className="px-2.5 py-1 rounded-md bg-[var(--surface-subtle)] text-[var(--ink)]">Cancel</span>
-              <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-white">Save</span>
+              <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-[var(--on-accent)]">Save</span>
             </>
           ) : (
             <>
-              <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-white">Save</span>
+              <span className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-[var(--on-accent)]">Save</span>
               <span className="px-2.5 py-1 rounded-md bg-[var(--surface-subtle)] text-[var(--ink)]">Cancel</span>
             </>
           )}
@@ -655,7 +655,7 @@ function ThemeSwitchNoTransitionFlashDemo() {
         <button
           type="button"
           onClick={() => setDarkCard((d) => !d)}
-          className="px-2 py-0.5 rounded bg-[var(--accent)] text-white text-[10px] font-medium cursor-pointer"
+          className="px-2 py-0.5 rounded bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-medium cursor-pointer"
         >
           Flip
         </button>
@@ -776,7 +776,7 @@ function RadialPieMenuDemo() {
                 setLast(`Picked ${it.label}`);
                 setOpen(false);
               }}
-              className="absolute px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--accent)] hover:text-white text-[10px] font-medium text-[var(--ink)] shadow-sm transition-colors cursor-pointer"
+              className="absolute px-2 py-0.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] text-[10px] font-medium text-[var(--ink)] shadow-sm transition-colors cursor-pointer"
               style={{ transform: `translate(${it.x}px, ${it.y}px)` }}
             >
               {it.label}

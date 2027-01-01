@@ -178,7 +178,7 @@ function SoundCard({
                 }}
                 className={`w-8 h-8 rounded-full text-[11px] font-mono tabular-nums transition-[background-color,color,box-shadow,transform] duration-150 cursor-pointer active:scale-95 ${
                   activeTick === step
-                    ? 'bg-[var(--accent)] text-white shadow-sm'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
                     : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
                 }`}
               >
@@ -199,7 +199,7 @@ function SoundCard({
             <button
               type="button"
               onClick={() => trigger('crafted', true)}
-              className="h-8 px-3 rounded-full bg-emerald-500/12 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/20 text-[12px] font-medium inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
+              className="h-8 px-3 rounded-full bg-emerald-500/12 text-emerald-800 dark:text-emerald-400 hover:bg-emerald-500/20 text-[12px] font-medium inline-flex items-center gap-1.5 active:scale-95 transition cursor-pointer"
             >
               <Play className="w-3 h-3 fill-current" />
               Play Crafted
@@ -286,7 +286,7 @@ function SoundCard({
                 ))}
               </ul>
             </div>
-            <pre className="p-3 rounded-xl bg-[#1d1d1f] text-[#f5f5f7] font-mono text-[11px] leading-[1.55] overflow-x-auto">
+            <pre tabIndex={0} className="p-3 rounded-xl bg-[#1d1d1f] text-[#f5f5f7] font-mono text-[11px] leading-[1.55] overflow-x-auto">
               <code>{entry.codeSnippet}</code>
             </pre>
           </div>
@@ -414,7 +414,7 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
             Click or slide across ticks to hear natural ±4% pitch variance in action.
           </p>
         </div>
-        <div className="flex items-center gap-1.5" role="group" aria-label="Rapid detent scrubber">
+        <div className="flex items-center" role="group" aria-label="Rapid detent scrubber">
           {Array.from({ length: 12 }, (_, idx) => (
             <button
               key={idx}
@@ -426,13 +426,18 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
               onPointerEnter={(e) => {
                 if (e.buttons === 1) fireScrubTick(idx);
               }}
-              className={`w-2.5 sm:w-3 rounded-full transition-[height,background-color] duration-100 cursor-pointer ${
-                scrubIdx === idx
-                  ? 'h-8 bg-[var(--accent)]'
-                  : 'h-5 bg-[var(--ring-strong)] hover:bg-[var(--ink-subtle)]'
-              }`}
+              className="group/tick flex h-8 w-6 items-center justify-center cursor-pointer"
               aria-label={`Tick ${idx + 1}`}
-            />
+              aria-pressed={scrubIdx === idx}
+            >
+              <span
+                className={`w-2.5 sm:w-3 rounded-full transition-[height,background-color] duration-100 ${
+                  scrubIdx === idx
+                    ? 'h-8 bg-[var(--accent)]'
+                    : 'h-5 bg-[var(--ring-strong)] group-hover/tick:bg-[var(--ink-subtle)]'
+                }`}
+              />
+            </button>
           ))}
         </div>
       </div>
@@ -477,7 +482,7 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
               setCat('all');
               setQuery('');
             }}
-            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
+            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-medium cursor-pointer"
           >
             Clear filters
           </button>

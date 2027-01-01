@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Plus, X } from 'lucide-react';
 import type { CatalogItem } from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
-import { DEMO_REGISTRY } from '../demos/registry';
+import { PatternDemo } from './PatternDemo';
 
 interface DetailDrawerProps {
   item: CatalogItem | null;
@@ -75,7 +75,6 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
 
   if (!item) return null;
 
-  const Demo = DEMO_REGISTRY[item.id];
   const cat = CATEGORY_MAP[item.category];
   const activePrompt = promptMode === 'verbose' && item.verbosePrompt ? item.verbosePrompt : item.prompt;
   const hasSwiftUi = Boolean(item.swiftUiSnippet);
@@ -155,7 +154,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
 
         <div className="p-5 space-y-5 flex-1">
           <div className="h-56 rounded-xl stage-surface flex items-center justify-center relative overflow-hidden">
-            {Demo && <Demo />}
+            <PatternDemo id={item.id} category={item.category} />
           </div>
 
           <section className="space-y-1.5">

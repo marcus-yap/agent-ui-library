@@ -13,6 +13,7 @@ import { CONTRAST_PRESET_PAIRS, OKLCH_HUE_PRESETS } from '../data/styles';
 import { oklchToHex } from '../utils/brandExport';
 import { rankFonts, rankStyleKits } from '../utils/smartSearch';
 import { ClearableSearchInput } from './ClearableSearchInput';
+import { contrastRatio, onColor, readableOn } from '../utils/contrast';
 
 export type StylesSubView = 'kits' | 'fonts' | 'colors' | 'blueprints';
 
@@ -106,27 +107,10 @@ function BrandSelectButton({
   );
 }
 
-function hexToLuminance(hex: string): number | null {
-  const clean = hex.trim().replace(/^#/, '');
-  if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
-  const r = Number.parseInt(clean.slice(0, 2), 16) / 255;
-  const g = Number.parseInt(clean.slice(2, 4), 16) / 255;
-  const b = Number.parseInt(clean.slice(4, 6), 16) / 255;
-  const toLinear = (c: number) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-  return 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-}
-
-function contrastRatio(fg: string, bg: string): number | null {
-  const l1 = hexToLuminance(fg);
-  const l2 = hexToLuminance(bg);
-  if (l1 === null || l2 === null) return null;
-  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-}
-
 function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; palette: StylePalette; onToggleDark: () => void; darkVariant: boolean }) {
   const kind = kit.previewKind ?? 'apple-hig';
-  const accentIsLight = (hexToLuminance(palette.accent) ?? 0) > 0.42;
-  const accentInk = accentIsLight ? '#111111' : '#FFFFFF';
+  const accentInk = onColor(palette.accent);
+  const accentText = readableOn(palette.accent, palette.bg);
   const displayFont = kit.displayFontCss;
   const bodyFont = kit.bodyFontCss;
 
@@ -191,7 +175,7 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
         }}
       >
         <div className="flex items-center justify-between">
-          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#1CA39A]/15 text-[#147972]">
+          <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#1CA39A]/15 text-[#0f5f59]">
             Streak · 12 days
           </span>
           <span className="w-6 h-6 rounded-full bg-[#FF6B4A]/20 flex items-center justify-center text-[11px]">★</span>
@@ -202,8 +186,8 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
             <div className="text-[10px] opacity-65 mt-0.5">3 quick rounds left</div>
           </div>
           <span
-            className="px-3 py-1.5 rounded-[14px] text-[11px] font-bold text-white"
-            style={{ backgroundColor: palette.accent, boxShadow: '0 4px 0 #d94b2d' }}
+            className="px-3 py-1.5 rounded-[14px] text-[11px] font-bold"
+            style={{ backgroundColor: palette.accent, color: accentInk, boxShadow: '0 4px 0 #d94b2d' }}
           >
             Start
           </span>
@@ -224,21 +208,21 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
           fontFamily: bodyFont,
         }}
       >
-        <div className="flex items-center justify-between text-[9px] tracking-[0.22em] uppercase opacity-70">
-          <span>Collection VIII</span>
-          {DarkBtn ?? <span>Paris</span>}
+        <div className="flex items-center justify-between text-[9px] tracking-[0.22em] uppercase">
+          <span className="opacity-70">Collection VIII</span>
+          {DarkBtn ?? <span className="opacity-70">Paris</span>}
         </div>
         <div className="text-center space-y-1">
           <div className="text-[24px] font-medium tracking-[0.06em] uppercase leading-none" style={{ fontFamily: displayFont }}>
             Maison Sol
           </div>
-          <div className="text-[10px] tracking-[0.16em] uppercase" style={{ color: palette.accent }}>
+          <div className="text-[10px] tracking-[0.16em] uppercase" style={{ color: accentText }}>
             Autumn / Winter
           </div>
         </div>
         <div className="flex items-center justify-between pt-2" style={{ borderTop: `1px solid ${palette.border}` }}>
           <span className="text-[9.5px] tracking-[0.12em] uppercase opacity-70">0px Geometry</span>
-          <span className="text-[9.5px] tracking-[0.14em] uppercase" style={{ color: palette.accent }}>Explore →</span>
+          <span className="text-[9.5px] tracking-[0.14em] uppercase" style={{ color: accentText }}>Explore →</span>
         </div>
       </div>
     );
@@ -261,18 +245,18 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
           className="pointer-events-none absolute inset-0 opacity-[0.06]"
           style={{ backgroundImage: 'repeating-linear-gradient(0deg, #FFB000 0px, #FFB000 1px, transparent 1px, transparent 3px)' }}
         />
-        <div className="relative flex justify-between text-[10px]" style={{ color: palette.accent }}>
+        <div className="relative flex justify-between text-[10px]" style={{ color: accentText }}>
           <span>[SYS:ONLINE]</span>
           <span>tty0 · 9600bps</span>
         </div>
         <div className="relative space-y-1 text-[11px] leading-snug">
-          <div><span style={{ color: palette.accent }}>&gt;</span> mount --tokens --amber</div>
+          <div><span style={{ color: accentText }}>&gt;</span> mount --tokens --amber</div>
           <div className="opacity-75">OK: 12 kits loaded in 4ms</div>
-          <div><span style={{ color: palette.accent }}>&gt;</span> status _</div>
+          <div><span style={{ color: accentText }}>&gt;</span> status _</div>
         </div>
         <div className="relative text-[9.5px] flex justify-between opacity-75">
           <span>MEM 64KB FREE</span>
-          <span style={{ color: palette.accent }}>READY</span>
+          <span style={{ color: accentText }}>READY</span>
         </div>
       </div>
     );
@@ -325,7 +309,7 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
       >
         <div className="flex items-center justify-between pb-2 text-[9.5px]" style={{ borderBottom: `1px solid ${palette.border}`, color: palette.muted }}>
           <span>{kind === 'editorial-press' ? 'QUARTERLY REVIEW' : 'Studio Journal'}</span>
-          {DarkBtn ?? <span style={{ color: palette.accent }}>{kind === 'editorial-press' ? 'Vol. 12' : 'No. 04'}</span>}
+          {DarkBtn ?? <span style={{ color: accentText }}>{kind === 'editorial-press' ? 'Vol. 12' : 'No. 04'}</span>}
         </div>
         <div className="space-y-1.5">
           <div className="text-[20px] font-semibold leading-[1.1] tracking-[-0.02em]" style={{ fontFamily: displayFont }}>
@@ -335,7 +319,7 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
             {kind === 'editorial-press' ? 'Unhurried serif rhythm framed by crisp hairline rules.' : 'Double whitespace and low-contrast natural stone.'}
           </p>
         </div>
-        <span className="text-[10px] font-medium" style={{ color: palette.accent }}>Read chapter →</span>
+        <span className="text-[10px] font-medium" style={{ color: accentText }}>Read chapter →</span>
       </div>
     );
   }
@@ -355,7 +339,7 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
         <div className="grid grid-cols-3 text-[9px] font-mono pb-1.5" style={{ borderBottom: `1px solid ${palette.border}` }}>
           <span>REF 04-B</span>
           <span className="text-center">GRID 4PX</span>
-          <span className="text-right font-semibold" style={{ color: palette.accent }}>ACTIVE</span>
+          <span className="text-right font-semibold" style={{ color: accentText }}>ACTIVE</span>
         </div>
         <div className="flex items-end justify-between gap-2">
           <div className="text-[19px] font-semibold leading-none tracking-[-0.03em]" style={{ fontFamily: displayFont }}>
@@ -885,7 +869,7 @@ export function StylesView({
                         {font.summary}
                       </p>
                       {font.swiftUiSnippet && (
-                        <pre className="p-2.5 rounded-lg bg-[#18181b] text-[#ececf0] font-mono text-[10px] leading-[1.45] overflow-x-auto">
+                        <pre tabIndex={0} className="p-2.5 rounded-lg bg-[#18181b] text-[#ececf0] font-mono text-[10px] leading-[1.45] overflow-x-auto">
                           <code>{font.swiftUiSnippet}</code>
                         </pre>
                       )}
@@ -940,7 +924,7 @@ export function StylesView({
                           setAccentSavedFlash(true);
                           window.setTimeout(() => setAccentSavedFlash(false), 1500);
                         }}
-                        className="h-8 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[12px] font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition cursor-pointer"
+                        className="h-8 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-[12px] font-semibold inline-flex items-center gap-1.5 active:scale-[0.97] transition cursor-pointer"
                       >
                         {accentSavedFlash ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
                         <span>{accentSavedFlash ? 'Saved to Brand' : 'Save accent to Brand'}</span>

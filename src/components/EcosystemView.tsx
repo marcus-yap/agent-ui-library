@@ -166,7 +166,7 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
               setPlatform('all');
               setQuery('');
             }}
-            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
+            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-medium cursor-pointer"
           >
             Clear filters
           </button>

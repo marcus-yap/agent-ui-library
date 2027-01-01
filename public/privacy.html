@@ -82,6 +82,9 @@
         --ink-subtle: #6e6e73;
         --accent: #0071e3;
         --accent-text: #0066cc;
+        --on-accent: #ffffff;
+        --ok: #166534;
+        --err: #991b1b;
         --ring: rgba(0, 0, 0, 0.08);
       }
       html.dark {
@@ -92,6 +95,9 @@
         --ink-subtle: #98989d;
         --accent: #2997ff;
         --accent-text: #64b5ff;
+        --on-accent: #18181b;
+        --ok: #86efac;
+        --err: #fca5a5;
         --ring: rgba(255, 255, 255, 0.1);
       }
       * { box-sizing: border-box; }
@@ -105,7 +111,7 @@
         line-height: 1.55;
       }
       a { color: var(--accent-text); text-decoration: none; }
-      a:hover { text-decoration: underline; }
+      a:hover, main :is(p, li, td, dd) a { text-decoration: underline; text-underline-offset: 2px; }
       a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
       header {
         position: sticky;
@@ -246,7 +252,7 @@
         <h2>Analytics and fonts</h2>
         <ul>
           <li><strong>Vercel Web Analytics:</strong> Cookieless aggregate pageview metrics may be collected on <code>uimd.dev</code> via <code>/_vercel/insights</code> without cookies or personal identifiers.</li>
-          <li><strong>Google Fonts CDN:</strong> Font specimen previews request selected open-source typefaces from <code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>.</li>
+          <li><strong>Google Fonts CDN:</strong> Font specimen previews (the Styles tab, search, and the brand bag) request selected open-source typefaces when you open them, from <code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>.</li>
         </ul>
       </section>
       <section>

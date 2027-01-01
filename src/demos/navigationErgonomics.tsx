@@ -53,7 +53,7 @@ function CommandMenuDemo() {
               }`}
             >
               <span>{item.name}</span>
-              <kbd className="text-[10px] font-mono text-[var(--ink-subtle)]">{item.hint}</kbd>
+              <kbd className="text-[10px] font-mono text-[var(--ink-muted)]">{item.hint}</kbd>
             </button>
           ))
         )}
@@ -135,7 +135,7 @@ function TravelingTooltipDemo() {
     <div className="flex flex-col items-center gap-1.5">
       <div className="relative pt-8">
         <div
-          role="tooltip"
+          aria-hidden="true"
           className="pointer-events-none absolute top-0 left-0 px-2 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-medium whitespace-nowrap transition-[opacity,transform] duration-200 ease-out"
           style={{
             opacity: hovered !== null ? 1 : 0,
@@ -187,7 +187,7 @@ function DropdownMenusDemo() {
         <DemoModeToggle crafted={crafted} onChange={setCrafted} />
       </div>
       <div
-        role="menu"
+        inert={!open}
         className={`w-40 p-1 rounded-xl bg-[var(--surface)] shadow-lg ring-1 ring-black/10 dark:ring-white/10 transition-[opacity,transform] ${
           crafted ? 'origin-top-left' : 'origin-center'
         }`}
@@ -361,7 +361,7 @@ function FocusVisiblePolishDemo() {
         </button>
         <button
           type="button"
-          className="px-3.5 py-1.5 rounded-lg bg-[var(--accent)] text-white text-xs font-medium cursor-pointer"
+          className="px-3.5 py-1.5 rounded-lg bg-[var(--accent)] text-[var(--on-accent)] text-xs font-medium cursor-pointer"
         >
           Or click
         </button>
@@ -376,6 +376,9 @@ function ScrollShadowStickyHeaderDemo() {
   return (
     <div
       onScroll={(e) => setStuck(e.currentTarget.scrollTop > 2)}
+      tabIndex={0}
+      role="group"
+      aria-label="Scrollable example"
       className="w-56 h-32 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto demo-scroll"
     >
       <div

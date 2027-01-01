@@ -69,6 +69,7 @@ Verify catalog integrity, OpenAPI/agentic endpoints, search ranking, TypeScript 
 
 ```bash
 npm run check
+npm run test:e2e
 ```
 
 ## Contributing & Security

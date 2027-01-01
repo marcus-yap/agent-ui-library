@@ -94,7 +94,7 @@ export function PromptPackBar({
           <button
             type="button"
             onClick={onOpenCheckout}
-            className="h-8 px-3 sm:px-3.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold whitespace-nowrap active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
+            className="h-8 px-3 sm:px-3.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-semibold whitespace-nowrap active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
           >
             Checkout
           </button>

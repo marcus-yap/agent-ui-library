@@ -1,6 +1,6 @@
 {
   "name": "uimd-dev",
-  "version": "1.0.0",
+  "version": "5.1.0",
   "type": "module",
   "license": "MIT",
   "publishConfig": {
@@ -50,7 +50,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "cli": "node bin/uimd.mjs",
-    "typecheck": "tsc --noEmit && tsc -p tsconfig.api.json --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.api.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
+    "test:e2e": "playwright test",
     "generate:docs": "node scripts/generate-agent-docs.mjs",
     "verify:catalog": "node scripts/verify-catalog.mjs",
     "verify:agentic": "node scripts/verify-agentic.mjs",
@@ -62,11 +63,13 @@
     "@vercel/og": "^1.4.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/vite": "^4.1.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "axe-core": "^4.14.1",
     "lucide-react": "^1.0.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

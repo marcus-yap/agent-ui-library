@@ -292,7 +292,7 @@ const TRUST_MARKDOWN: Record<string, string> = {
     '## Analytics and Fonts',
     '',
     '- **Vercel Web Analytics:** Cookieless aggregate pageview metrics may be collected on `uimd.dev` via `/_vercel/insights` without cookies or personal identifiers.',
-    '- **Google Fonts CDN:** Font specimen previews request selected open-source typefaces from `fonts.googleapis.com` and `fonts.gstatic.com`.',
+    '- **Google Fonts CDN:** Font specimen previews (the Styles tab, search, and the brand bag) request selected open-source typefaces when you open them, from `fonts.googleapis.com` and `fonts.gstatic.com`.',
     '',
     '## Browser Local Storage',
     '',

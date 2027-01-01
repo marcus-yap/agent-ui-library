@@ -105,7 +105,7 @@ function ArcPathsDemo() {
             <ShoppingBag className="w-3.5 h-3.5" />
             <span
               key={count}
-              className={`min-w-4 h-4 px-1 rounded-full bg-[var(--accent)] text-white text-[10px] tabular-nums flex items-center justify-center ${
+              className={`min-w-4 h-4 px-1 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-[10px] tabular-nums flex items-center justify-center ${
                 count > 0 && target === 'cart' ? 'demo-badge-pop' : ''
               }`}
             >
@@ -275,7 +275,7 @@ function GenieEffectDemo() {
         aria-label="Restore note from dock"
         className={`absolute right-0 bottom-0 px-2.5 h-8 rounded-lg text-[11px] font-medium transition-[background-color,color,box-shadow,scale] cursor-pointer ${
           minimized
-            ? 'bg-[var(--accent)] text-white shadow-md scale-105'
+            ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-md scale-105'
             : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
         }`}
       >
@@ -469,7 +469,7 @@ function BendingPhotoZoomDemo() {
     <button
       type="button"
       onClick={() => setZoomed((z) => !z)}
-      aria-label="Toggle bending photo zoom"
+      aria-pressed={zoomed}
       className="cursor-pointer"
     >
       <div
@@ -893,7 +893,7 @@ function ScrollRevealDemo() {
         </button>
       </div>
       <div className="relative w-56 h-[118px] rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
-        <div ref={scrollRef} className="h-full overflow-y-auto demo-scroll p-2.5 space-y-2">
+        <div tabIndex={0} role="group" aria-label="Scrollable example" ref={scrollRef} className="h-full overflow-y-auto demo-scroll p-2.5 space-y-2">
           {['Intro block', 'Layout rhythm', 'Typography scale', 'Motion curve'].map((label, i) => {
             const shown = visible.includes(i);
             const hidden = getHiddenStyle();
@@ -971,6 +971,9 @@ function StickyFrostedNavDemo() {
       />
       <div
         onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 14)}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="relative w-56 h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto demo-scroll"
       >
         <div
@@ -1008,6 +1011,9 @@ function BackToTopButtonDemo() {
       <div
         ref={ref}
         onScroll={(e) => setShow(e.currentTarget.scrollTop > 70)}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="h-full overflow-y-auto demo-scroll p-3 space-y-2"
       >
         {Array.from({ length: 7 }).map((_, i) => (
@@ -1224,7 +1230,7 @@ function ReducedMotionFallbackDemo() {
     <div className="w-56 flex flex-col items-center gap-3">
       <div className="w-full h-14 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center overflow-hidden px-3">
         <div
-          className="px-3 py-1 rounded-lg bg-[var(--accent)] text-white text-xs font-medium"
+          className="px-3 py-1 rounded-lg bg-[var(--accent)] text-[var(--on-accent)] text-xs font-medium"
           style={{
             opacity: moved ? 1 : 0.35,
             transform: reduced ? 'none' : moved ? 'translateX(36px)' : 'translateX(-36px)',
@@ -1275,7 +1281,7 @@ function ProgressiveBlurHeaderDemo() {
       <div className="pointer-events-none absolute top-2 left-3 z-20 text-xs font-semibold text-[var(--ink)]">
         Scroll underneath
       </div>
-      <div className="h-full overflow-y-auto demo-scroll pt-9 px-3 pb-3 space-y-2">
+      <div tabIndex={0} role="group" aria-label="Scrollable example" className="h-full overflow-y-auto demo-scroll pt-9 px-3 pb-3 space-y-2">
         {['from-blue-500 to-indigo-600', 'from-amber-400 to-rose-500', 'from-emerald-500 to-teal-600'].map((g, i) => (
           <div key={i} className={`h-14 rounded-lg bg-gradient-to-r ${g} opacity-90 flex items-center px-3 text-[11px] font-medium text-white`}>
             Card {i + 1}
@@ -1539,6 +1545,9 @@ function CssScrollTimelineProgressDemo() {
           const max = el.scrollWidth - el.clientWidth;
           setPct(max > 0 ? el.scrollLeft / max : 0);
         }}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="flex gap-2 overflow-x-auto demo-no-scrollbar snap-x snap-mandatory pb-1"
       >
         {['Step 1', 'Step 2', 'Step 3', 'Step 4', 'Step 5'].map((s) => (
@@ -1567,7 +1576,7 @@ function CssAnchorFlipPopoverDemo() {
           >
             {atBottom ? 'Flipped above ↑' : 'Opens below ↓'}
           </div>
-          <span className="inline-block px-2.5 py-1 rounded-lg bg-[var(--accent)] text-white text-[10.5px] font-medium">
+          <span className="inline-block px-2.5 py-1 rounded-lg bg-[var(--accent)] text-[var(--on-accent)] text-[10.5px] font-medium">
             Trigger
           </span>
         </div>
@@ -1823,6 +1832,9 @@ function AppleStickyScrollScrubDemo() {
           const max = Math.max(1, el.scrollHeight - el.clientHeight);
           setP(Math.min(1, Math.max(0, el.scrollTop / max)));
         }}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="relative h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-scroll overscroll-contain"
       >
         <div className="h-[340px] relative">
@@ -1859,6 +1871,9 @@ function ScrollTextHighlightRevealDemo() {
           const max = Math.max(1, el.scrollHeight - el.clientHeight);
           setP(Math.min(1, Math.max(0, el.scrollTop / max)));
         }}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="relative h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-scroll overscroll-contain"
       >
         <div className="h-[300px] relative">
@@ -1891,7 +1906,7 @@ function ScrollTextHighlightRevealDemo() {
 function ScrollCardDepthStackDemo() {
   const [p, setP] = useState(0.3);
   const cards = [
-    { label: '01 · Overview', bg: 'bg-[#0071e3] text-white' },
+    { label: '01 · Overview', bg: 'bg-[#0058b0] text-white' },
     { label: '02 · Optics', bg: 'bg-[#1d1d1f] text-white' },
     { label: '03 · Battery', bg: 'bg-[#3f5e4d] text-white' },
   ];
@@ -1903,6 +1918,9 @@ function ScrollCardDepthStackDemo() {
           const max = Math.max(1, el.scrollHeight - el.clientHeight);
           setP(Math.min(1, Math.max(0, el.scrollTop / max)));
         }}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="relative h-28 rounded-xl bg-[var(--surface-subtle)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-scroll overscroll-contain p-2"
       >
         <div className="h-[300px] space-y-6">
@@ -1941,6 +1959,9 @@ function ScrollHorizontalParallaxDemo() {
           const max = Math.max(1, el.scrollHeight - el.clientHeight);
           setP(Math.min(1, Math.max(0, el.scrollTop / max)));
         }}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="relative h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-scroll overscroll-contain"
       >
         <div className="h-[300px] relative">
@@ -2039,15 +2060,19 @@ function AppleCarouselProgressPillDemo() {
                   setIdx(i);
                   setProg(0);
                 }}
-                className="relative h-2 rounded-full bg-[var(--ring-strong)] overflow-hidden transition-[width] duration-200 cursor-pointer"
-                style={{ width: active ? 32 : 8 }}
+                className="flex h-6 min-w-6 items-center justify-center cursor-pointer"
               >
-                {active && (
-                  <span
-                    className="absolute inset-0 bg-[var(--accent)] origin-left"
-                    style={{ transform: `scaleX(${prog})` }}
-                  />
-                )}
+                <span
+                  className="relative h-2 rounded-full bg-[var(--ring-strong)] overflow-hidden transition-[width] duration-200"
+                  style={{ width: active ? 32 : 8 }}
+                >
+                  {active && (
+                    <span
+                      className="absolute inset-0 bg-[var(--accent)] origin-left"
+                      style={{ transform: `scaleX(${prog})` }}
+                    />
+                  )}
+                </span>
               </button>
             );
           })}
@@ -2068,6 +2093,9 @@ function AppleFloatingCloserLookBarDemo() {
           setInChapter(t >= 0 && t < 115);
           if (t >= 115) setOpen(false);
         }}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="relative h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-scroll overscroll-contain"
       >
         <div className="h-[260px] p-3 space-y-6">

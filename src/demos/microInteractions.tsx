@@ -531,7 +531,7 @@ function DiagonalBadgePopDemo() {
       <button
         type="button"
         onClick={() => setCount((c) => (c >= 9 ? 0 : c + 1))}
-        aria-label="Trigger notification badge"
+        aria-label={`Add a notification, ${count} now`}
         className="relative w-12 h-12 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center active:scale-95 transition cursor-pointer"
       >
         <Bell className="w-5 h-5 text-[var(--ink)]" />
@@ -740,7 +740,7 @@ function NeverScaleFromZeroDemo() {
         </div>
         <div className="h-14 rounded-xl bg-[var(--surface-subtle)] flex flex-col items-center justify-center overflow-hidden">
           <span
-            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10.5px] font-medium transition-[opacity,transform] duration-180 ease-out"
+            className="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-[10.5px] font-medium transition-[opacity,transform] duration-180 ease-out"
             style={{ transform: open ? 'scale(1)' : 'scale(0.94)', opacity: open ? 1 : 0 }}
           >
             From 0.94
@@ -771,7 +771,7 @@ function LoadingButtonWidthLockDemo() {
         type="button"
         aria-busy={loading}
         onClick={trigger}
-        className="inline-grid place-items-center h-9 px-4 rounded-lg bg-[var(--accent)] text-white text-xs font-medium active:scale-95 transition cursor-pointer"
+        className="inline-grid place-items-center h-9 px-4 rounded-lg bg-[var(--accent)] text-[var(--on-accent)] text-xs font-medium active:scale-95 transition cursor-pointer"
       >
         <span className={`col-start-1 row-start-1 transition-opacity duration-150 ${loading ? 'opacity-0' : 'opacity-100'}`}>
           Save changes
