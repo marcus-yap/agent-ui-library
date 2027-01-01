@@ -593,7 +593,7 @@ It is done when a user can:
 
 Also:
 - Render Markdown safely: sanitize HTML, and do not load remote images from model output automatically.
-- Give the thread role="log" and a label. Announce "Generating" and then the finished answer, not each token. Keep focus in the input.
+- Give the thread role="log" and a label. Set aria-live="off" on the message that is streaming, and use a separate role="status" element to announce "Generating" and then the finished answer, not each token. Keep focus in the input.
 - The first screen shows 3 or 4 example prompts that fit this product, not a generic greeting.
 
 Verify with the running app at 390px and 1280px, in light and dark: a 2,000-word answer with code and a wide table, scroll up during the stream, Stop during a tool call, reject an approval, cut the network during an answer, and use the keyboard only. Report each test as pass or fail, with a screenshot of the approval and error states.`,

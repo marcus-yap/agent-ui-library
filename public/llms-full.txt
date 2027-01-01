@@ -245,7 +245,7 @@ Also include `viewport-fit=cover` in `<meta name="viewport">` and attach a per-i
 - Put citations next to the claim and link to the exact passage. Show only sources that were used.
 - Ask for approval before an action that deletes, pays, sends, publishes, shares data, or changes access. Show the exact action, target, and scope, with Approve, Edit, and Reject. Do not ask for reads or drafts.
 - Show a diff for edits. Save a restore point before the first change. Offer undo for one step and for the whole run.
-- Accessibility: give the thread role="log" and an accessible name. Do not announce each token: announce "Generating", then the finished answer, through a polite live region. Keep focus in the input. Respect reduced motion.
+- Accessibility: give the thread role="log" and an accessible name. Keep text that is still streaming out of the live region (for example aria-live="off" on that message), so that tokens are not read one by one. Announce "Generating", then the finished answer, in a separate role="status" element. Keep focus in the input. Respect reduced motion.
 - Treat model output as untrusted: sanitize HTML, and do not load remote images or run links from it automatically.
 - Verify these cases: very long answer, scroll up during the stream, Stop in the middle of a tool call, network loss, empty result, rejected approval, keyboard-only use.
 ```
@@ -4083,7 +4083,7 @@ Limit the measure of body text to 45 to 75 characters per line: set max-width: 6
 ### Vertical rhythm (`vertical-rhythm`)
 - Replaces vague prompt: "spacing feels off" | Category: visual-layout
 - Summary: Vertical gaps come from one scale, and related items sit closer.
-- Avoid: 7, 19, 11px | Use: 8, 16px steps
+- Avoid: 19, 11, 3px | Use: 8, 24, 8px
 ```text
 Rebuild the vertical spacing on one scale (4, 8, 12, 16, 24, 32, 48, 64px). Make the space above a heading larger than the space below it, so the heading belongs to the text that follows. Use the smallest step inside a group and a clearly larger step between groups. Replace every one-off value, and list the gaps you changed.
 ```
@@ -4379,7 +4379,7 @@ Always wrap spatial transforms and bounce springs inside @media (prefers-reduced
 ### Design token (`design-token`)
 - Replaces vague prompt: "make the buttons consistent" | Category: systems-copy
 - Summary: A named value for spacing, radius, type, color, or motion.
-- Avoid: 13 / 15 / 12px | Use: --space-3
+- Avoid: 13 / 17 / 9px | Use: --space-3
 ```text
 Find every hardcoded spacing, radius, font size, shadow, and duration in these components. Group the near-duplicates (13px, 14px, 15px), and replace each group with one token from a short scale, such as --space-3 or --radius-2. Define the tokens in one file. Components read tokens and never raw values. Report how many unique values there were before and after, and flag any value you could not map.
 ```
@@ -4806,7 +4806,7 @@ It is done when a user can:
 
 Also:
 - Render Markdown safely: sanitize HTML, and do not load remote images from model output automatically.
-- Give the thread role="log" and a label. Announce "Generating" and then the finished answer, not each token. Keep focus in the input.
+- Give the thread role="log" and a label. Set aria-live="off" on the message that is streaming, and use a separate role="status" element to announce "Generating" and then the finished answer, not each token. Keep focus in the input.
 - The first screen shows 3 or 4 example prompts that fit this product, not a generic greeting.
 
 Verify with the running app at 390px and 1280px, in light and dark: a 2,000-word answer with code and a wide table, scroll up during the stream, Stop during a tool call, reject an approval, cut the network during an answer, and use the keyboard only. Report each test as pass or fail, with a screenshot of the approval and error states.

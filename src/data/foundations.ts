@@ -691,6 +691,8 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'Choose dvh, svh, or lvh on purpose.',
         rationale:
           'svh assumes the browser toolbars are showing, lvh assumes they are hidden, and dvh changes as they move. Use 100dvh for an app shell. Use svh for a hero, so that the content does not resize during scroll. None of these units react to the on-screen keyboard by default.',
+        bad: 'height: 100vh on every full-screen view',
+        good: 'App shell: 100dvh. Hero: min-height: 100svh',
       },
       {
         rule: 'Reflow at 320 CSS px with no sideways scrolling.',
@@ -710,11 +712,15 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'Support both orientations and any window size.',
         rationale:
           'WCAG 1.3.4 (Level AA) does not allow a lock to portrait or landscape unless it is essential. Foldables and split windows also change size while the app is open, so keep scroll position, focus, and typed text through the change.',
+        bad: '"Please rotate your device"',
+        good: 'The layout changes shape and keeps the half-filled form',
       },
       {
         rule: 'Treat a fold as an improvement on a layout that already works.',
         rationale:
           'The horizontal-viewport-segments media feature and the env(viewport-segment-*) values have limited support. First make a list and detail layout that works at any width. Then use segments to keep text and controls off the hinge.',
+        bad: 'A separate page for one named foldable',
+        good: 'Two panes at any width that fits them, then aligned to the fold',
       },
     ],
     pitfalls: [
@@ -767,6 +773,8 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'Do not show an error before the user finishes the field.',
         rationale:
           'An error on the first keystroke calls a correct answer wrong. Check on submit, and add a check on blur for formats the user can fix at once. Once an error shows, clear it as soon as the value is valid. The :user-invalid selector waits for interaction in the same way. GOV.UK checks only on submit, which is the safer default for long or unfamiliar forms.',
+        bad: '"Invalid email" after the first letter',
+        good: 'A check on submit or blur, cleared as soon as it is fixed',
       },
       {
         rule: 'Say what is wrong and how to fix it, next to the field.',
@@ -779,6 +787,8 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'On a failed submit, move focus and keep every value.',
         rationale:
           'In a short form, focus the first invalid field. In a long form, show a summary at the top with a link to each problem, and move focus to the summary. Never clear the form, including after a server error.',
+        bad: 'The page reloads with empty fields',
+        good: '"2 problems": a linked list at the top, and all values kept',
       },
       {
         rule: 'Keep the submit button active.',
@@ -791,11 +801,15 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'Match the type, inputmode, and autocomplete to the data.',
         rationale:
           'They choose the phone keyboard and let the browser fill the field. Use inputmode="numeric" for codes and card numbers. type="number" is for amounts: it adds step controls, and a code that is read as a number loses its leading zeros. Use autocomplete values such as name, email, tel, postal-code, new-password, and one-time-code.',
+        bad: '<input type="number"> for a card number',
+        good: '<input inputmode="numeric" autocomplete="cc-number">',
       },
       {
         rule: 'Ask for less, in one column.',
         rationale:
           'Remove each field you cannot explain. A single column gives one clear path down the page. Put short related fields, such as city and postal code, on one row only when there is space for both.',
+        bad: 'Title, middle name, and fax number in a two-column grid',
+        good: 'Only the fields this step needs, one below the other',
       },
     ],
     pitfalls: [
@@ -849,6 +863,8 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'Put Stop where Send was, and make it work at once.',
         rationale:
           'The user knows first when an answer is going wrong. Stop must cancel the request and any running tool, keep the partial answer, and return the prompt for editing. Say which steps had already finished.',
+        bad: 'Stop hides the text, but the agent keeps working',
+        good: '"Stopped. 2 of 5 files were changed." Undo or Continue',
       },
       {
         rule: 'Show tool activity as short, true steps.',
@@ -868,6 +884,8 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'Link each claim to its source.',
         rationale:
           'Put the citation next to the sentence it supports, and open the exact passage. Show a source only if the system really used it. If there is no source, say so and do not show an empty citation.',
+        bad: 'A list of 10 links at the end',
+        good: 'A numbered citation after the sentence that opens the quoted passage',
       },
       {
         rule: 'Match the approval to the risk.',
@@ -880,6 +898,8 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'Make changes easy to review and reverse.',
         rationale:
           'Show a diff for edits, and save a restore point before the agent changes anything. Offer undo for one step and for the whole run. If a step cannot be undone, say so before it runs.',
+        bad: '"Done. I updated your files."',
+        good: '4 files changed, with a diff for each one and "Undo all"',
       },
     ],
     pitfalls: [
@@ -896,7 +916,7 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
 - Put citations next to the claim and link to the exact passage. Show only sources that were used.
 - Ask for approval before an action that deletes, pays, sends, publishes, shares data, or changes access. Show the exact action, target, and scope, with Approve, Edit, and Reject. Do not ask for reads or drafts.
 - Show a diff for edits. Save a restore point before the first change. Offer undo for one step and for the whole run.
-- Accessibility: give the thread role="log" and an accessible name. Do not announce each token: announce "Generating", then the finished answer, through a polite live region. Keep focus in the input. Respect reduced motion.
+- Accessibility: give the thread role="log" and an accessible name. Keep text that is still streaming out of the live region (for example aria-live="off" on that message), so that tokens are not read one by one. Announce "Generating", then the finished answer, in a separate role="status" element. Keep focus in the input. Respect reduced motion.
 - Treat model output as untrusted: sanitize HTML, and do not load remote images or run links from it automatically.
 - Verify these cases: very long answer, scroll up during the stream, Stop in the middle of a tool call, network loss, empty result, rejected approval, keyboard-only use.`,
     sourceUrl: 'https://pair.withgoogle.com/guidebook/',
@@ -940,6 +960,8 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'Keep the header in view, and the first column when it scrolls sideways.',
         rationale:
           'Use position: sticky on the header cells inside the scroll container, with a solid background. A wide table also needs its row label in view, because a number without its name means nothing.',
+        bad: 'A transparent sticky header with rows showing through',
+        good: 'th { position: sticky; top: 0; background: var(--surface) }',
       },
       {
         rule: 'Make sorting a button, and show the state.',
@@ -952,6 +974,8 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'Plan the small screen by task.',
         rationale:
           'To compare rows, keep the table and let it scroll inside a labeled region that the keyboard can focus. To find one record, show each row as a card with its two or three key values. Do not shrink the text to make every column fit.',
+        bad: 'Nine columns squeezed to 10px text',
+        good: 'Compare: a scrolling table. Look up: cards with 2 or 3 values',
       },
       {
         rule: 'Show the difference between empty, zero, loading, and failed.',
@@ -964,6 +988,8 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
         rule: 'Choose pages, scrolling, or virtual rows by the amount of data.',
         rationale:
           'Pages give a place to return to and a clear total. Virtual rows keep very long lists fast, but they remove rows from the page, so set aria-rowcount and aria-rowindex, and check browser find and keyboard movement.',
+        bad: 'Endless scrolling with no total and no way back',
+        good: '"51 to 100 of 1,240", with the page number in the URL',
       },
     ],
     pitfalls: [

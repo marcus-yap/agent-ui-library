@@ -464,9 +464,8 @@ export function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
       return (
         <div className={`${PANEL} w-52 p-3 space-y-2.5 text-left text-[11.5px] leading-snug text-[var(--ink)]`}>
           <div className={`font-medium ${good ? '' : 'truncate'}`}>Payment failed because your card has expired</div>
-          <div className="flex font-mono text-[10.5px] text-[var(--ink-muted)]">
-            <span className="min-w-0 truncate">team-budget-2026-draft{good ? '' : '-final.xlsx'}</span>
-            {good && <span className="shrink-0">-final.xlsx</span>}
+          <div className="truncate font-mono text-[10.5px] text-[var(--ink-muted)]">
+            {good ? 'team-budget…-final.xlsx' : 'team-budget-2026-draft-final.xlsx'}
           </div>
         </div>
       );
@@ -980,14 +979,16 @@ export function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
     case 'contrast-ratio':
       return (
         <div className={`${PANEL} w-52 px-3.5 py-3 flex items-center justify-between gap-3`}>
-          {/* The weak sample is the subject here, so it is hidden from assistive technology. */}
-          <div
-            className={`text-left leading-snug ${good ? 'text-[var(--ink-muted)]' : 'text-[#a8a8b0] dark:text-[#5b5b64]'}`}
-            aria-hidden={!good}
+          {/* A picture of text: the weak sample is the subject here, not content to read. */}
+          <svg
+            role="img"
+            aria-label={good ? 'Text that is easy to read' : 'Text that is hard to read'}
+            viewBox="0 0 92 34"
+            className={`w-[92px] h-[34px] ${good ? 'fill-[var(--ink-muted)]' : 'fill-[#a8a8b0] dark:fill-[#5b5b64]'}`}
           >
-            <div className="text-[13px] font-medium">Due 14 March</div>
-            <div className="text-[11.5px]">Invoice 104</div>
-          </div>
+            <text y="13" fontSize="13" fontWeight="500">Due 14 March</text>
+            <text y="30" fontSize="11.5">Invoice 104</text>
+          </svg>
           <span className={`text-[13px] font-mono font-semibold tabular-nums ${good ? 'text-[var(--ok)]' : 'text-[var(--err)]'}`}>
             {good ? '6.7:1' : '2.4:1'}
           </span>
