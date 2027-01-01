@@ -5,12 +5,14 @@ import { buildDesignMd, countBrandBagItems, type ResolvedBrandBag } from '../uti
 interface PromptPackBarProps {
   resolved: ResolvedBrandBag;
   onOpenCheckout: () => void;
+  onCopySound?: () => void;
   aboveMobileDock?: boolean;
 }
 
 export function PromptPackBar({
   resolved,
   onOpenCheckout,
+  onCopySound,
   aboveMobileDock = false,
 }: PromptPackBarProps) {
   const [copied, setCopied] = useState(false);
@@ -35,6 +37,7 @@ export function PromptPackBar({
       ta.remove();
     }
     setCopied(true);
+    onCopySound?.();
     window.setTimeout(() => setCopied(false), 1600);
   };
 
@@ -69,16 +72,29 @@ export function PromptPackBar({
           <button
             type="button"
             onClick={copyDesignMd}
-            className="h-8 px-2.5 sm:px-3 rounded-full bg-white/12 hover:bg-white/20 dark:bg-black/10 dark:hover:bg-black/16 text-[#f5f5f7] dark:text-[#18181b] text-xs font-medium whitespace-nowrap inline-flex items-center gap-1.5 active:scale-[0.97] transition cursor-pointer"
+            className="min-w-[108px] h-8 px-2.5 sm:px-3 rounded-full bg-white/12 hover:bg-white/20 dark:bg-black/10 dark:hover:bg-black/16 text-[#f5f5f7] dark:text-[#18181b] text-xs font-medium whitespace-nowrap inline-flex items-center justify-center gap-1.5 active:scale-[0.97] transition-[background-color,color,transform] duration-150 cursor-pointer"
           >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? 'Copied' : 'DESIGN.md'}</span>
+            <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
+              <Copy
+                className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                  copied ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
+                }`}
+              />
+              <Check
+                className={`w-3.5 h-3.5 absolute text-emerald-400 dark:text-emerald-700 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                  copied ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
+                }`}
+              />
+            </span>
+            <span className={copied ? 'text-emerald-300 dark:text-emerald-800' : ''}>
+              {copied ? 'Copied' : 'DESIGN.md'}
+            </span>
           </button>
 
           <button
             type="button"
             onClick={onOpenCheckout}
-            className="h-8 px-3 sm:px-3.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold whitespace-nowrap active:scale-[0.97] transition cursor-pointer"
+            className="h-8 px-3 sm:px-3.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-semibold whitespace-nowrap active:scale-[0.97] transition-[background-color,transform] duration-150 cursor-pointer"
           >
             Checkout
           </button>

@@ -141,6 +141,9 @@ export function CommandMenuModal({
   const [kindFilter, setKindFilter] = useState<ResultKind>('all');
   const [activeIndex, setActiveIndex] = useState(0);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
@@ -304,12 +307,23 @@ export function CommandMenuModal({
   useEffect(() => {
     if (!open) return;
     prevFocusRef.current = document.activeElement as HTMLElement | null;
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    closingRef.current = false;
+    setClosing(false);
     // Preserve last query and auto-select so typing starts fresh while arrows browse previous results
-    window.setTimeout(() => {
+    const focusTimer = window.setTimeout(() => {
       inputRef.current?.focus();
       inputRef.current?.select();
     }, 0);
+    return () => clearTimeout(focusTimer);
   }, [open]);
+
+  useEffect(() => () => {
+    if (closeTimerRef.current !== null) clearTimeout(closeTimerRef.current);
+  }, []);
 
   if (!open) return null;
 
@@ -318,12 +332,21 @@ export function CommandMenuModal({
   const hasQuery = query.trim().length > 0;
 
   const dismiss = () => {
-    const target = prevFocusRef.current;
-    prevFocusRef.current = null;
-    onClose();
-    if (target && target.isConnected) {
-      window.setTimeout(() => target.focus(), 0);
-    }
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setClosing(true);
+    if (closeTimerRef.current !== null) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      closingRef.current = false;
+      setClosing(false);
+      const target = prevFocusRef.current;
+      prevFocusRef.current = null;
+      onClose();
+      if (target && target.isConnected) {
+        window.setTimeout(() => target.focus(), 0);
+      }
+    }, 110);
   };
 
   const choose = (r: UnifiedResult) => {
@@ -373,9 +396,12 @@ export function CommandMenuModal({
             <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
               Jump to card <ArrowRight className="w-3 h-3" />
             </button>
-            <button type="button" onClick={() => copyText(res.id, res.item.prompt)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
-              {copiedId === res.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-              {copiedId === res.id ? 'Copied' : 'Copy prompt'}
+            <button type="button" onClick={() => copyText(res.id, res.item.prompt)} className="min-w-[104px] h-8 px-3 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center justify-center gap-1 transition-[background-color,color] duration-150 cursor-pointer">
+              <span className="relative w-3 h-3 flex items-center justify-center shrink-0">
+                <Copy className={`w-3 h-3 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${copiedId === res.id ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'}`} />
+                <Check className={`w-3 h-3 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${copiedId === res.id ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'}`} />
+              </span>
+              <span className={copiedId === res.id ? 'text-emerald-700 dark:text-emerald-400' : ''}>{copiedId === res.id ? 'Copied' : 'Copy prompt'}</span>
             </button>
             <button type="button" onClick={() => onToggleBrandPattern(res.item.id)} className={`h-8 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer ${inBrand ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]'}`}>
               {inBrand ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
@@ -514,9 +540,12 @@ export function CommandMenuModal({
             <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
               Jump to font <ArrowRight className="w-3 h-3" />
             </button>
-            <button type="button" onClick={() => copyText(res.id, res.item.cssTokens)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
-              {copiedId === res.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-              {copiedId === res.id ? 'Copied' : 'Copy CSS'}
+            <button type="button" onClick={() => copyText(res.id, res.item.cssTokens)} className="min-w-[96px] h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center justify-center gap-1 transition-[background-color,color] duration-150 cursor-pointer">
+              <span className="relative w-3 h-3 flex items-center justify-center shrink-0">
+                <Copy className={`w-3 h-3 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${copiedId === res.id ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'}`} />
+                <Check className={`w-3 h-3 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${copiedId === res.id ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'}`} />
+              </span>
+              <span className={copiedId === res.id ? 'text-emerald-700 dark:text-emerald-400' : ''}>{copiedId === res.id ? 'Copied' : 'Copy CSS'}</span>
             </button>
             <button type="button" onClick={() => onSelectBrandFont(res.item.id)} className={`h-8 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer ${inBrand ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'}`}>
               {inBrand ? <Check className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
@@ -566,9 +595,12 @@ export function CommandMenuModal({
           <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
             Jump to card <ArrowRight className="w-3 h-3" />
           </button>
-          <button type="button" onClick={() => copyText(res.id, copyBody)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
-            {copiedId === res.id ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-            {copiedId === res.id ? 'Copied' : 'Copy'}
+          <button type="button" onClick={() => copyText(res.id, copyBody)} className="min-w-[78px] h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center justify-center gap-1 transition-[background-color,color] duration-150 cursor-pointer">
+            <span className="relative w-3 h-3 flex items-center justify-center shrink-0">
+              <Copy className={`w-3 h-3 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${copiedId === res.id ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'}`} />
+              <Check className={`w-3 h-3 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${copiedId === res.id ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'}`} />
+            </span>
+            <span className={copiedId === res.id ? 'text-emerald-700 dark:text-emerald-400' : ''}>{copiedId === res.id ? 'Copied' : 'Copy'}</span>
           </button>
           {canBrand && (
             <button type="button" onClick={toggleBrand} className={`h-8 px-3 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer ${inBrand ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'}`}>
@@ -583,7 +615,9 @@ export function CommandMenuModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center pt-[8vh] px-4 bg-black/35 dark:bg-black/65 backdrop-blur-[2px] backdrop-enter"
+      className={`fixed inset-0 z-50 flex items-start justify-center pt-[8vh] px-4 bg-black/35 dark:bg-black/65 backdrop-blur-[2px] transition-opacity duration-[110ms] ${
+        closing ? 'opacity-0' : 'backdrop-enter'
+      }`}
       onClick={dismiss}
       role="dialog"
       aria-modal="true"
@@ -591,7 +625,9 @@ export function CommandMenuModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-4xl rounded-2xl elevated-surface overflow-hidden modal-enter"
+        className={`w-full max-w-4xl rounded-2xl elevated-surface overflow-hidden ${
+          closing ? 'modal-exit' : 'modal-enter'
+        }`}
       >
         {/* Top search input */}
         <div className="flex items-center gap-3 px-4 h-12 border-b border-[var(--ring)]">
@@ -759,8 +795,21 @@ export function CommandMenuModal({
           </div>
         </div>
 
-        <div className="px-4 py-2 border-t border-[var(--ring)] flex items-center justify-between text-[11px] text-[var(--ink-subtle)]">
-          <span>↑ ↓ preview · Enter jump to card · Esc close</span>
+        <div className="px-4 py-2 border-t border-[var(--ring)] flex items-center justify-between gap-2 text-[11px] text-[var(--ink-subtle)]">
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] shadow-[inset_0_0_0_1px_var(--ring)] font-mono text-[10px] leading-none text-[var(--ink-muted)]">↑↓</kbd>
+              <span>Navigate</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] shadow-[inset_0_0_0_1px_var(--ring)] font-mono text-[10px] leading-none text-[var(--ink-muted)]">↵</kbd>
+              <span>Open</span>
+            </span>
+            <span className="inline-flex items-center gap-1">
+              <kbd className="px-1.5 py-0.5 rounded bg-[var(--surface-subtle)] shadow-[inset_0_0_0_1px_var(--ring)] font-mono text-[10px] leading-none text-[var(--ink-muted)]">Esc</kbd>
+              <span>Close</span>
+            </span>
+          </div>
           <span className="tabular-nums hidden sm:inline">
             {items.length} patterns · {dictionary.length} terms · {sounds.length} sounds · {styleKits.length} kits
           </span>

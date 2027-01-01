@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -355,6 +356,10 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
     assert.equal(rBadLimit.status, 400);
     assert.equal((await rBadLimit.json()).code, 'invalid_parameter');
 
+    const rLongQ = await searchMod.GET(new Request(`${SITE_URL}/api/search?q=${'a'.repeat(121)}`));
+    assert.equal(rLongQ.status, 400);
+    assert.equal((await rLongQ.json()).code, 'invalid_parameter');
+
     const rOk = await searchMod.GET(new Request(`${SITE_URL}/api/search?q=glass&limit=3`));
     assert.equal(rOk.status, 200);
     const okBody = await rOk.json();
@@ -386,6 +391,16 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
     assert.equal(rBadFmt.status, 400);
     assert.match(rBadFmt.headers.get('content-type') ?? '', /^application\/problem\+json/i);
     assert.equal((await rBadFmt.json()).code, 'invalid_parameter');
+
+    const rLongIds = await packMod.GET(new Request(`${SITE_URL}/api/pack?ids=${'a'.repeat(1605)}`));
+    assert.equal(rLongIds.status, 400);
+    assert.equal((await rLongIds.json()).code, 'invalid_parameter');
+
+    const rBadAccent = await packMod.GET(
+      new Request(`${SITE_URL}/api/pack?ids=overshoot-toggle&accent=${encodeURIComponent('javascript:alert(1)')}`),
+    );
+    assert.equal(rBadAccent.status, 400);
+    assert.equal((await rBadAccent.json()).code, 'invalid_parameter');
 
     const r404 = await packMod.GET(new Request(`${SITE_URL}/api/pack?ids=nonexistent-id-xyz`));
     assert.equal(r404.status, 404);
@@ -481,6 +496,42 @@ check('public/robots.txt, llms files, and agent-skills manifest include API refs
   assert.equal(manifest.endpoints?.developerPortal, `${SITE_URL}/developers`);
   assert.equal(manifest.endpoints?.cliDocs, `${SITE_URL}/cli`);
   assert.equal(manifest.endpoints?.healthApi, `${SITE_URL}/api/health`);
+  for (const s of manifest.skills) {
+    assert.match(s.digest ?? '', /^sha256-[0-9a-f]{64}$/, `Missing/invalid digest on skill ${s.name}`);
+    const filePath = path.join(rootDir, 'skills', s.name, 'SKILL.md');
+    const actualDigest = `sha256-${crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex')}`;
+    assert.equal(s.digest, actualDigest, `Digest mismatch for skill ${s.name}`);
+  }
+});
+
+check('vercel.json security headers, CSP report-only, and API maxDuration', () => {
+  const vc = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
+  const maxDur = vc.functions?.['api/*.ts']?.maxDuration;
+  assert.ok(typeof maxDur === 'number' && maxDur > 0 && maxDur <= 30, `Expected maxDuration <= 30, got ${maxDur}`);
+  const globalHeaders = vc.headers?.find((h) => h.source === '/(.*)')?.headers ?? [];
+  const headerMap = new Map(globalHeaders.map((h) => [h.key.toLowerCase(), h.value]));
+  assert.equal(headerMap.get('x-content-type-options'), 'nosniff');
+  assert.equal(headerMap.get('x-frame-options'), 'DENY');
+  assert.ok(headerMap.get('referrer-policy'), 'Missing Referrer-Policy');
+  assert.ok(headerMap.get('permissions-policy'), 'Missing Permissions-Policy');
+  assert.ok(headerMap.get('content-security-policy-report-only'), 'Missing Content-Security-Policy-Report-Only');
+});
+
+check('HTML pages contain zero executable inline script tags', () => {
+  const htmlFiles = [
+    path.join(rootDir, 'index.html'),
+    ...['about', 'contact', 'privacy', 'developers', 'cli'].map((slug) => path.join(publicDir, `${slug}.html`)),
+  ];
+  for (const fp of htmlFiles) {
+    const html = fs.readFileSync(fp, 'utf8');
+    const scripts = [...html.matchAll(/<script\b([^>]*)>/gi)];
+    for (const m of scripts) {
+      const attrs = m[1] || '';
+      const isJsonLd = /type\s*=\s*["']application\/ld\+json["']/i.test(attrs);
+      const isExternal = /\bsrc\s*=\s*["'][^"']+["']/i.test(attrs);
+      assert.ok(isJsonLd || isExternal, `Unexpected executable inline <script> in ${path.basename(fp)}: <script${attrs}>`);
+    }
+  }
 });
 
 if (errors.length > 0) {

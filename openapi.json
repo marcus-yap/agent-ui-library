@@ -116,10 +116,10 @@
             "name": "q",
             "in": "query",
             "required": false,
-            "description": "Search query (e.g. \"apple hig\", \"click sound\", \"liquid glass\", \"sf pro\").",
+            "description": "Search query (max 120 chars; e.g. \"apple hig\", \"click sound\", \"liquid glass\", \"sf pro\").",
             "schema": {
               "type": "string",
-              "maxLength": 160,
+              "maxLength": 120,
               "default": ""
             },
             "example": "apple hig"
@@ -332,10 +332,11 @@
             "name": "accent",
             "in": "query",
             "required": false,
-            "description": "Optional brand accent hex override metadata label.",
+            "description": "Optional brand accent hex override metadata label (#RGB, #RRGGBB, or #RRGGBBAA).",
             "schema": {
               "type": "string",
-              "maxLength": 24
+              "maxLength": 9,
+              "pattern": "^#[0-9a-fA-F]{3,8}$"
             },
             "example": "#0071e3"
           },

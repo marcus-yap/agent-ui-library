@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,6 +39,21 @@ function copyToPublic(relPath) {
   const dest = path.join(publicDir, relPath);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.copyFileSync(src, dest);
+}
+
+function syncMarkedBlock(relPath, marker, replacement) {
+  const fullPath = path.join(rootDir, relPath);
+  const src = fs.readFileSync(fullPath, 'utf8');
+  const startTag = `<!-- AUTO:${marker}:START -->`;
+  const endTag = `<!-- AUTO:${marker}:END -->`;
+  const startIdx = src.indexOf(startTag);
+  const endIdx = src.indexOf(endTag);
+  if (startIdx === -1 || endIdx === -1 || endIdx < startIdx) {
+    throw new Error(`Missing auto-sync marker "${marker}" in ${relPath}`);
+  }
+  const before = src.slice(0, startIdx + startTag.length);
+  const after = src.slice(endIdx);
+  fs.writeFileSync(fullPath, `${before}\n${replacement}\n${after}`, 'utf8');
 }
 
 const catMod = await importStripped('src/data/categories.ts', [
@@ -113,6 +129,10 @@ const layoutBlueprints = styleMod.LAYOUT_BLUEPRINTS;
 const fontMod = await importStripped('src/data/fonts.ts', [[/:\s*FontPairing\[\]/g, '']]);
 const fontPairings = fontMod.FONT_PAIRINGS ?? [];
 
+const antiPatternCount = items.filter((i) => i.category === 'anti-patterns').length;
+const canvasItems = items.filter((i) => i.renderMode === 'canvas');
+const cssCount = items.length - canvasItems.length;
+
 const SKILLS = [
   {
     name: 'ui-design-foundations',
@@ -137,7 +157,7 @@ const SKILLS = [
   {
     name: 'ui-unslop',
     path: 'skills/ui-unslop/SKILL.md',
-    description: '18 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.',
+    description: `${antiPatternCount} AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.`,
   },
   {
     name: 'agent-prompts',
@@ -601,11 +621,16 @@ fs.writeFileSync(
         ecosystemMd: `${SITE_URL}/ECOSYSTEM.md`,
         sitemapXml: `${SITE_URL}/sitemap.xml`,
       },
-      skills: SKILLS.map((s) => ({
-        name: s.name,
-        description: s.description,
-        url: `${SITE_URL}/${s.path}`,
-      })),
+      skills: SKILLS.map((s) => {
+        const bytes = fs.readFileSync(path.join(rootDir, s.path));
+        const digest = `sha256-${crypto.createHash('sha256').update(bytes).digest('hex')}`;
+        return {
+          name: s.name,
+          description: s.description,
+          url: `${SITE_URL}/${s.path}`,
+          digest,
+        };
+      }),
     },
     null,
     2,
@@ -711,8 +736,8 @@ const openApiSpec = {
             name: 'q',
             in: 'query',
             required: false,
-            description: 'Search query (e.g. "apple hig", "click sound", "liquid glass", "sf pro").',
-            schema: { type: 'string', maxLength: 160, default: '' },
+            description: 'Search query (max 120 chars; e.g. "apple hig", "click sound", "liquid glass", "sf pro").',
+            schema: { type: 'string', maxLength: 120, default: '' },
             example: 'apple hig',
           },
           {
@@ -828,8 +853,8 @@ const openApiSpec = {
             name: 'accent',
             in: 'query',
             required: false,
-            description: 'Optional brand accent hex override metadata label.',
-            schema: { type: 'string', maxLength: 24 },
+            description: 'Optional brand accent hex override metadata label (#RGB, #RRGGBB, or #RRGGBBAA).',
+            schema: { type: 'string', maxLength: 9, pattern: '^#[0-9a-fA-F]{3,8}$' },
             example: '#0071e3',
           },
           {
@@ -1628,17 +1653,7 @@ function renderTrustPage({ slug, title, fullTitle, description, heading, lead, s
     <script type="application/ld+json">
 ${JSON.stringify(jsonLd, null, 2)}
     </script>
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('agent-ui-theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <style>
       :root {
         --bg: #ffffff;
@@ -1952,9 +1967,9 @@ fs.writeFileSync(
   renderTrustPage({
     slug: 'privacy',
     title: 'Privacy Policy',
-    description: 'Privacy Policy for ui.md (uimd.dev): no accounts, no tracking cookies, no analytics scripts, local theme preference only, and transparent hosting disclosures.',
+    description: 'Privacy Policy for ui.md (uimd.dev): no accounts, no tracking cookies, cookieless Vercel Web Analytics, local preferences only, and transparent hosting disclosures.',
     heading: 'Privacy Policy',
-    lead: 'ui.md is built to respect visitor privacy. We do not require accounts, do not run advertising or analytics trackers, and do not sell personal data.',
+    lead: 'ui.md is built to respect visitor privacy. We do not require accounts, do not run advertising trackers, and do not sell personal data.',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -1970,17 +1985,25 @@ fs.writeFileSync(
     },
     sections: `      <section>
         <h2>Information we do not collect</h2>
-        <p>ui.md requires no sign-in, no forms, and no payment details. The site sets zero tracking cookies, uses zero third-party advertising pixels, and loads zero external behavioral analytics or font-tracking scripts.</p>
+        <p>ui.md requires no sign-in, no forms, and no payment details. The site sets zero tracking cookies, uses zero advertising pixels, and performs zero cross-site profiling.</p>
         <p>All search, filtering, and prompt-pack assembly in the browser run locally on your device using static catalog bundles shipped with the page.</p>
       </section>
       <section>
+        <h2>Analytics and fonts</h2>
+        <ul>
+          <li><strong>Vercel Web Analytics:</strong> Cookieless aggregate pageview metrics may be collected on <code>uimd.dev</code> via <code>/_vercel/insights</code> without cookies or personal identifiers.</li>
+          <li><strong>Google Fonts CDN:</strong> Font specimen previews request selected open-source typefaces from <code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>.</li>
+        </ul>
+      </section>
+      <section>
         <h2>Browser local storage</h2>
-        <p>The interface stores two optional keys in your browser's <code>localStorage</code>:</p>
+        <p>The interface stores three optional keys in your browser's <code>localStorage</code>:</p>
         <ul>
           <li><code>agent-ui-theme</code> — Remembers whether you prefer <code>light</code> or <code>dark</code> appearance across visits.</li>
           <li><code>agent-ui-brand-bag-v1</code> — Remembers items you add to the Build Your Brand checkout drawer locally on your device.</li>
+          <li><code>agent-ui-sound-enabled</code> — Remembers your optional opt-in subtle UI sound toggle (<code>0</code> or <code>1</code>, default off).</li>
         </ul>
-        <p>You can clear these keys at any time through your browser settings. Specimen font previews load selected open-source typefaces from Google Fonts.</p>
+        <p>You can clear these keys at any time through your browser settings.</p>
       </section>
       <section>
         <h2>Hosting logs and preview requests</h2>
@@ -1990,7 +2013,7 @@ fs.writeFileSync(
       <section>
         <h2>External links and contact</h2>
         <p>Pages in this library link out to external resources including GitHub, official platform documentation, and curated exemplar websites. Those sites maintain their own privacy policies and data practices outside our control.</p>
-        <p>If you have questions about this policy or want to request removal of a listed entry, email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> or visit the <a href="/contact">Contact page</a>. Effective date: December 31, 2026.</p>
+        <p>If you have questions about this policy or want to request removal of a listed entry, email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> or visit the <a href="/contact">Contact page</a>. Effective date: January 1, 2027.</p>
       </section>`,
   }),
   'utf8',
@@ -2172,7 +2195,7 @@ fs.writeFileSync(
     lead: 'Public, zero-auth REST API and tooling for searching UI craft patterns, bundling prompt packs, exporting Apple HIG &amp; motion tokens, and integrating ui.md into AI coding agents.',
     maxWidth: 880,
     extraStyles: devExtraStyles,
-    extraScripts: devSandboxScript,
+    extraScripts: '    <script src="/developers-sandbox.js" defer></script>',
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
@@ -2266,8 +2289,8 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
             </thead>
             <tbody>
               <tr><td><code>GET /api/health</code></td><td><code>get_api_health</code></td><td>None</td><td><code>200</code> JSON health &amp; counts</td></tr>
-              <tr><td><code>GET /api/search</code></td><td><code>search_ui_library</code></td><td><code>q</code>, <code>type</code>, <code>platform</code>, <code>render</code>, <code>limit</code> (1–50), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code> Problem</td></tr>
-              <tr><td><code>GET /api/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max 40), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code>, <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code> Problem</td></tr>
+              <tr><td><code>GET /api/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max 120 chars), <code>type</code> (incl. <code>dictionary</code>), <code>platform</code>, <code>render</code>, <code>limit</code> (1–50), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code> Problem</td></tr>
+              <tr><td><code>GET /api/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max 40 / 1600 chars), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code> Problem</td></tr>
               <tr><td><code>GET /api/tokens</code></td><td><code>get_design_tokens</code></td><td><code>preset</code>, <code>format</code> (<code>css</code>/<code>tailwind</code>/<code>json</code>), <code>download</code></td><td><code>200</code> CSS/JSON, <code>400</code> Problem</td></tr>
               <tr><td><code>GET /api/preview</code></td><td><code>get_website_preview</code></td><td><code>id</code> (required, from <code>/websites.json</code>)</td><td><code>200</code> Image/SVG, <code>400</code>/<code>404</code> Problem</td></tr>
               <tr><td><code>GET /api/md</code></td><td><code>get_markdown_index</code></td><td>None</td><td><code>200</code> <code>text/markdown</code></td></tr>
@@ -2439,6 +2462,93 @@ const sitemapXml = [
   '',
 ].join('\n');
 fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf8');
+
+// 12. Auto-sync README.md, AGENTS.md, and index.html counts from live source datasets
+syncMarkedBlock(
+  'README.md',
+  'WHATS_INSIDE',
+  [
+    `- **${items.length} live UI patterns** (${cssCount} CSS/DOM + ${canvasItems.length} \`<canvas>\` islands) across Web, Mobile (iOS & Android), and Desktop (macOS & Windows), each with timing specs, accessibility notes, Do/Avoid rules, and code snippets.`,
+    `- **${dictionary.length} interactive UI/UX dictionary terms** translating vague prompts (like *"make it pop"*) into precise visual Bad/Good toggles and copy-ready agent specs.`,
+    `- **${sounds.length} procedural Web Audio UI sounds** — micro-clicks, pops, ticks, chimes, and audio anti-patterns synthesized live in the browser with haptic pairing guidance.`,
+    `- **${styleKits.length} brand style kits** with distinct visual scenes and OKLCH palette ladders, **${fontPairings.length} font pairings** (including 4 Apple SF / SwiftUI pairings), and **${layoutBlueprints.length} layout blueprints**.`,
+    `- **${foundations.length} Guidelines & HIG chapters** covering Apple HIG & Liquid Glass, Material Design 3 Expressive, Microsoft Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski's motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA, Gestalt principles, and the production CSS baseline.`,
+    `- **${prompts.length} self-contained frontend & design prompts** that copy cleanly with zero broken local file paths (ASD-STE100 plain technical English, DESIGN.md brief gate, 3-step unslop workflow, modern CSS audit, and HIG/WCAG/Vercel reviews).`,
+    `- **${websites.length} curated exemplar websites** with structured craft tear-downs, clickable notable pattern tags, and original style prompts.`,
+    `- **${ecosystem.length} ecosystem resources** covering copy-paste component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.`,
+  ].join('\n'),
+);
+
+syncMarkedBlock(
+  'AGENTS.md',
+  'CANVAS_ISLANDS',
+  `2. **Targeted \`<canvas>\` islands (${canvasItems.length} demos):** Only for pixel/particle/mesh/curve effects DOM handles poorly (${canvasItems.map((i) => `\`${i.id}\``).join(', ')}).`,
+);
+
+syncMarkedBlock(
+  'AGENTS.md',
+  'VERIFY_TOTALS',
+  `- \`npm run verify:catalog\` — verifies 1-to-1 match for all ${items.length} patterns, ${dictionary.length} dictionary terms, ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} fonts, ${layoutBlueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, and ${ecosystem.length} ecosystem resources.`,
+);
+
+const rootFallbackHtml = `      <main style="max-width: 760px; margin: 48px auto; padding: 0 24px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #1d1d1f; line-height: 1.55;">
+        <h1>ui.md — UI patterns, Apple HIG, sound, and anti-slop API</h1>
+        <p>Cross-platform interactive UI craft showcase at uimd.dev, curated by Marcus for humans and AI coding agents. Contains ${items.length} live UI patterns across Web, Mobile, and Desktop, ${dictionary.length} UI/UX dictionary terms, ${sounds.length} procedural Web Audio UI sounds, ${styleKits.length} brand style kits, ${fontPairings.length} font pairings, ${layoutBlueprints.length} layout blueprints, ${foundations.length} Guidelines and Human Interface Guidelines chapters, ${prompts.length} self-contained copy-ready AI coding agent prompts, ${websites.length} curated exemplar websites, and ${ecosystem.length} ecosystem tools.</p>
+        <h2>Live UI Pattern Catalog (${items.length} Patterns)</h2>
+        <p>Explore tactile micro-interactions, spatial transitions, perceived-performance loaders, keyboard navigation ergonomics, typography and form polish, native iOS/Android mobile gestures, macOS/Windows desktop patterns, and ${antiPatternCount} side-by-side anti-slop UI comparisons. Every pattern includes timing specifications, accessibility notes, Do/Avoid rules, and CSS snippets.</p>
+        <h2>Foundations and Human Interface Guidelines (${foundations.length} Chapters)</h2>
+        <p>Structured reference rules covering Apple HIG and Liquid Glass, Material Design 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA contrast, Gestalt layout principles, and the production CSS baseline.</p>
+        <h2>Self-Contained Agent Prompts and Great Websites</h2>
+        <p>Every prompt copies completely self-contained with zero broken local file paths, including ASD-STE100 plain technical English, DESIGN.md brief gate, the 3-step unslop audit, modern CSS audits, and WCAG/HIG reviews. Browse ${websites.length} real exemplar websites with structured craft tear-downs, clickable notable pattern tags, and original style prompts.</p>
+        <h2>Live Agent APIs and Machine-Readable Indexes</h2>
+        <ul>
+          <li><a href="/developers">/developers</a> — ui.md API Documentation &amp; Developer Portal (auth model, quickstarts, RFC 9457 errors, live sandbox)</li>
+          <li><a href="/cli">/cli</a> — ui.md CLI (<code>uimd</code> zero-dependency Node.js tool for search, prompt packs, and design tokens)</li>
+          <li><a href="/openapi.json">/openapi.json</a> — OpenAPI 3.1.0 specification with ${Object.keys(openApiSpec.paths).length} typed operations for LLM function calling</li>
+          <li><a href="/.well-known/api-catalog">/.well-known/api-catalog</a> — RFC 9727 API Catalog linkset</li>
+          <li><a href="/api/health">/api/health</a> — Service status and live catalog totals</li>
+          <li><a href="/llms.txt">/llms.txt</a> — Compact llmstxt.org Markdown index</li>
+          <li><a href="/llms-full.txt">/llms-full.txt</a> — Complete single-file reference</li>
+          <li><a href="/api/search?q=glass&amp;format=md">/api/search</a> — Search patterns, dictionary terms, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
+          <li><a href="/api/pack?ids=liquid-glass-control-layer,overshoot-toggle">/api/pack</a> — Shareable Markdown/JSON prompt pack builder</li>
+          <li><a href="/api/tokens?preset=apple-hig">/api/tokens</a> — Downloadable Apple HIG, dark ladder, and motion CSS/Tailwind token presets</li>
+          <li><a href="/catalog.json">/catalog.json</a> — ${items.length} UI patterns JSON</li>
+          <li><a href="/dictionary.json">/dictionary.json</a> — ${dictionary.length} UI/UX dictionary terms JSON</li>
+          <li><a href="/foundations.json">/foundations.json</a> — ${foundations.length} Foundations &amp; HIG chapters JSON</li>
+          <li><a href="/prompts.json">/prompts.json</a> — ${prompts.length} self-contained agent prompts JSON</li>
+          <li><a href="/websites.json">/websites.json</a> — ${websites.length} curated exemplar websites JSON</li>
+          <li><a href="/sounds.json">/sounds.json</a> — ${sounds.length} Web Audio UI sound engineering recipes JSON</li>
+          <li><a href="/styles.json">/styles.json</a> — ${styleKits.length} brand style kits, ${fontPairings.length} font pairings, and ${layoutBlueprints.length} layout blueprints JSON</li>
+          <li><a href="/ecosystem.json">/ecosystem.json</a> — ${ecosystem.length} ecosystem resources JSON</li>
+          <li><a href="https://github.com/marcus-yap">GitHub Organization (marcus-yap)</a> &amp; <a href="https://github.com/marcus-yap/agent-ui-library">Source Repository</a></li>
+        </ul>
+        <h2>About, Contact, and Privacy</h2>
+        <nav aria-label="Site information">
+          <ul>
+            <li><a href="/developers">Developer Portal</a> — ui.md API reference and sandbox</li>
+            <li><a href="/cli">CLI Tool</a> — <code>uimd</code> command-line usage for coding agents</li>
+            <li><a href="/about">About ui.md</a> — Mission, methodology, open-source MIT maintenance, and catalog totals</li>
+            <li><a href="/contact">Contact</a> — Maintainer email, GitHub Issues, security disclosures, and removal requests</li>
+            <li><a href="/privacy">Privacy Policy</a> — Zero tracking cookies, cookieless aggregate Vercel Web Analytics, local preferences only</li>
+          </ul>
+        </nav>
+      </main>`;
+
+syncMarkedBlock('index.html', 'ROOT_FALLBACK', rootFallbackHtml);
+
+// Also keep index.html meta/OG/Twitter/JSON-LD descriptions synced
+const indexPath = path.join(rootDir, 'index.html');
+let indexSrc = fs.readFileSync(indexPath, 'utf8');
+const fullSummaryDesc = `ui.md (uimd.dev), curated by Marcus — ${items.length} interactive UI patterns, ${dictionary.length} UI/UX dictionary terms, ${sounds.length} procedural Web Audio UI sounds, ${styleKits.length} brand style kits, ${fontPairings.length} font pairings, ${layoutBlueprints.length} layout blueprints, ${foundations.length} Guidelines & HIG chapters, ${prompts.length} self-contained prompts, ${websites.length} exemplar websites, and ${ecosystem.length} ecosystem tools.`;
+const ogSummaryDesc = `${items.length} live UI patterns, ${dictionary.length} UI/UX dictionary terms, ${sounds.length} Web Audio sound recipes, ${styleKits.length} brand style kits, ${fontPairings.length} font pairings, ${foundations.length} HIG chapters, ${prompts.length} self-contained prompts, ${websites.length} exemplar websites, and live search/pack/token APIs.`;
+const twSummaryDesc = `${items.length} live UI patterns, ${sounds.length} UI sound recipes, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${foundations.length} HIG chapters, ${prompts.length} self-contained prompts, and ${websites.length} exemplar websites.`;
+const datasetDesc = `Machine-readable catalog of ${items.length} cross-platform UI patterns, ${dictionary.length} UI/UX dictionary terms, ${sounds.length} procedural Web Audio UI sounds, ${styleKits.length} brand style kits, ${fontPairings.length} font pairings, ${layoutBlueprints.length} layout blueprints, ${foundations.length} Guidelines & HIG chapters, ${prompts.length} self-contained AI coding agent prompts, ${websites.length} exemplar websites, and ${ecosystem.length} ecosystem resources.`;
+indexSrc = indexSrc
+  .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/i, `$1${escapeAttr(fullSummaryDesc)}$2`)
+  .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/i, `$1${escapeAttr(ogSummaryDesc)}$2`)
+  .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i, `$1${escapeAttr(twSummaryDesc)}$2`)
+  .replace(/("description":\s*")Machine-readable catalog of [^"]*(")/, `$1${datasetDesc}$2`);
+fs.writeFileSync(indexPath, indexSrc, 'utf8');
 
 console.log(
   `Generated catalog.json (${items.length}), dictionary.json (${dictionary.length}), foundations.json (${foundations.length}), prompts.json (${prompts.length}), websites.json (${websites.length}), ecosystem.json (${ecosystem.length}), openapi.json (${Object.keys(openApiSpec.paths).length} paths), .well-known/api-catalog, llms.txt, llms-full.txt, developers/cli/about/contact/privacy HTML pages, public/ mirrors, robots.txt, sitemap.xml, and .well-known/agent-skills/index.json for ${SITE_URL}.`,

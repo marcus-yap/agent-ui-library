@@ -28,6 +28,7 @@ const VALID_TYPES = new Set([
 const VALID_PLATFORMS = new Set(['web', 'mobile', 'desktop']);
 const VALID_RENDERS = new Set(['all', 'css', 'canvas']);
 const VALID_FORMATS = new Set(['json', 'md', 'markdown']);
+const MAX_QUERY_LEN = 120;
 import {
   rankDictionary,
   rankEcosystem,
@@ -60,6 +61,16 @@ export async function GET(request: Request): Promise<Response> {
   try {
     const url = new URL(request.url);
     const q = (url.searchParams.get('q') ?? '').trim();
+    if (q.length > MAX_QUERY_LEN) {
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Query Too Long',
+        detail: `Parameter "q" exceeds the ${MAX_QUERY_LEN}-character limit.`,
+        resolution: `Shorten your search query to ${MAX_QUERY_LEN} characters or fewer.`,
+        extraFields: { parameter: 'q', max_length: MAX_QUERY_LEN, received_length: q.length },
+      });
+    }
     const rawType = (url.searchParams.get('type') ?? '').trim().toLowerCase();
     const rawPlatform = (url.searchParams.get('platform') ?? '').trim().toLowerCase();
     const rawRender = (url.searchParams.get('render') ?? '').trim().toLowerCase();

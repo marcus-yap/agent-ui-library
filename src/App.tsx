@@ -9,10 +9,10 @@ import {
   Moon,
   Palette,
   Search,
-  ShoppingBag,
   Sun,
   Terminal,
   Volume2,
+  VolumeX,
 } from 'lucide-react';
 import { ClearableSearchInput } from './components/ClearableSearchInput';
 import { CATALOG } from './data/catalog';
@@ -38,6 +38,10 @@ import { FoundationsView } from './components/FoundationsView';
 import { PromptLibraryView } from './components/PromptLibraryView';
 import { ExploreView, type ExploreSubTab } from './components/ExploreView';
 import { PromptPackBar } from './components/PromptPackBar';
+import { UndoToast, type ToastNotice } from './components/UndoToast';
+import { GlassIslandActionGroup } from './components/GlassIslandActionGroup';
+import { playUiSound, type PlaySoundOptions } from './utils/uiSoundEngine';
+import type { SoundPresetId } from './types/catalog';
 import { UnslopBanner } from './components/UnslopBanner';
 import { useHeroScrollSnap } from './hooks/useHeroScrollSnap';
 import {
@@ -205,6 +209,50 @@ export function App() {
 
   // Unified Brand Bag builder state (persisted to localStorage)
   const [brandBag, setBrandBag] = useState<BrandBagState>(loadInitialBrandBag);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem('agent-ui-sound-enabled') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const [toasts, setToasts] = useState<ToastNotice[]>([]);
+  const toastIdRef = useRef(0);
+
+  const dismissToast = (id: number) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
+
+  const pushToast = (message: string, onAction?: () => void, actionLabel = 'Undo') => {
+    const id = ++toastIdRef.current;
+    setToasts((prev) => [...prev.slice(-2), { id, message, actionLabel, onAction }]);
+  };
+
+  const playSiteSound = (preset: SoundPresetId, opts?: PlaySoundOptions) => {
+    if (!soundEnabled) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    playUiSound(preset, opts);
+  };
+
+  const toggleSound = () => {
+    setSoundEnabled((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('agent-ui-sound-enabled', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      if (next) {
+        playUiSound('detent-dial-tick', { volume: 0.3 });
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     try {
@@ -217,27 +265,43 @@ export function App() {
   const toggleBrandMulti = (
     key: 'patternIds' | 'soundIds' | 'foundationIds' | 'websiteIds' | 'promptIds',
     id: string,
+    withUndo = false,
   ) => {
-    setBrandBag((prev) => {
-      const list = prev[key];
-      const next = list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
-      return { ...prev, [key]: next };
-    });
+    const snapshot = brandBag;
+    const list = snapshot[key];
+    const removing = list.includes(id);
+    if (!removing) {
+      playSiteSound('checkbox-snap', { volume: 0.28, pitchJitter: true });
+    }
+    const next = removing ? list.filter((x) => x !== id) : [...list, id];
+    setBrandBag({ ...snapshot, [key]: next });
+    if (withUndo && removing) {
+      pushToast('Removed from brand bag', () => setBrandBag(snapshot));
+    }
   };
 
   const selectBrandSingle = (
     key: 'styleKitId' | 'fontPairingId' | 'blueprintId',
     id: string,
   ) => {
+    const adding = brandBag[key] !== id;
+    if (adding) {
+      playSiteSound('checkbox-snap', { volume: 0.28, pitchJitter: true });
+    }
     setBrandBag((prev) => ({ ...prev, [key]: prev[key] === id ? null : id }));
   };
 
   const saveBrandAccent = (accent: CustomAccentSelection) => {
+    playSiteSound('checkbox-snap', { volume: 0.24 });
     setBrandBag((prev) => ({ ...prev, customAccent: accent }));
   };
 
   const clearBrandSlot = (slot: 'styleKitId' | 'fontPairingId' | 'customAccent' | 'blueprintId') => {
+    const snapshot = brandBag;
     setBrandBag((prev) => ({ ...prev, [slot]: null }));
+    if (snapshot[slot] !== null) {
+      pushToast('Removed from brand bag', () => setBrandBag(snapshot));
+    }
   };
 
   const PRESET_DEFAULT_NAMES = new Set([
@@ -251,6 +315,17 @@ export function App() {
   ]);
 
   const applyBrandPreset = (preset: BrandPresetId) => {
+    const snapshot = brandBag;
+    const hadItems = countBrandBagItems(snapshot) > 0;
+    const labels: Record<BrandPresetId, string> = {
+      'apple-native': 'Apple Native',
+      'warm-editorial': 'Warm Editorial',
+      'dark-devtool': 'Dark Devtool',
+      'swiss-minimal': 'Swiss Industrial',
+      'playful-consumer': 'Playful Consumer',
+      'luxury-atelier': 'Luxury Atelier',
+    };
+    playSiteSound('confirm-chime', { volume: 0.22 });
     const nextName = (prevName: string, fallback: string) =>
       PRESET_DEFAULT_NAMES.has(prevName.trim()) ? fallback : prevName;
 
@@ -351,6 +426,9 @@ export function App() {
         promptIds: ['one-feeling-master-prompt'],
       }));
     }
+    if (hadItems) {
+      pushToast(`Switched to ${labels[preset]}`, () => setBrandBag(snapshot));
+    }
   };
 
   const packPatternSet = useMemo(() => new Set(brandBag.patternIds), [brandBag.patternIds]);
@@ -369,6 +447,7 @@ export function App() {
     root.classList.add('theme-switching');
     root.classList.toggle('dark', next);
     setDark(next);
+    playSiteSound('soft-toggle-pop', { volume: 0.3, variant: next ? 'off' : 'on' });
     try {
       localStorage.setItem('agent-ui-theme', next ? 'dark' : 'light');
     } catch {
@@ -520,15 +599,24 @@ export function App() {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showTopBtn, setShowTopBtn] = useState(false);
   useEffect(() => {
-    const onScroll = () => {
+    let rafId = 0;
+    const update = () => {
+      rafId = 0;
       const y = window.scrollY;
       setShowTopBtn(y > 900);
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
     };
-    onScroll();
+    const onScroll = () => {
+      if (rafId !== 0) return;
+      rafId = window.requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+    };
   }, [section]);
 
   const activeCategoryMeta = catTab !== 'all' ? CATEGORIES.find((c) => c.id === catTab) : null;
@@ -623,6 +711,7 @@ export function App() {
     const dir: -1 | 0 | 1 = fromBannerTile ? 0 : nextIdx > prevIdx ? 1 : -1;
     setTabMotion((m) => ({ dir, seq: m.seq + 1 }));
     setSection(id);
+    playSiteSound('micro-click', { volume: 0.24, pitchJitter: true });
     if (id !== 'dictionary') setFocusedDictId(null);
     if (id !== 'sound') setFocusedSoundId(null);
     if (id !== 'styles') {
@@ -685,13 +774,13 @@ export function App() {
   );
 
   return (
-    <div data-section={section} style={siteTintStyle} className="relative min-h-screen flex flex-col">
+    <div data-section={section} style={siteTintStyle} className="relative min-h-[100dvh] flex flex-col">
       {/* Option B: Subtle per-studio radial ambient wash */}
       <div aria-hidden="true" className="studio-ambient-wash" />
       {/* Subtle 2px top scroll progress hairline */}
       <div aria-hidden="true" className="pointer-events-none fixed top-0 inset-x-0 z-40 h-[2px] overflow-hidden">
         <div
-          className="h-full bg-[var(--accent)] origin-left transition-opacity duration-200"
+          className="h-full bg-[var(--accent)] origin-left transition-[transform,opacity] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform"
           style={{
             transform: `scaleX(${scrollProgress})`,
             opacity: inWorkspace ? 1 : 0,
@@ -711,7 +800,7 @@ export function App() {
             resetAllFilters();
             scrollToHero(true);
           }}
-          className={`pointer-events-auto font-display text-[15px] font-semibold tracking-[-0.03em] text-[var(--ink)] hover:opacity-80 transition-all cursor-pointer whitespace-nowrap ${
+          className={`pointer-events-auto font-display text-[15px] font-semibold tracking-[-0.03em] text-[var(--ink)] hover:opacity-80 transition-[opacity,background-color,box-shadow,padding] duration-200 cursor-pointer whitespace-nowrap ${
             inWorkspace
               ? 'px-3 py-1.5 rounded-full glass-chrome shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
               : ''
@@ -726,16 +815,31 @@ export function App() {
               type="button"
               onClick={() => setCmdOpen(true)}
               aria-label="Search library"
-              className="w-8 h-8 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center active:scale-95 transition cursor-pointer"
+              className="hit-slop-touch w-8 h-8 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer"
             >
               <Search className="w-3.5 h-3.5" />
             </button>
           )}
           <button
             type="button"
+            onClick={toggleSound}
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? 'Mute UI sound effects' : 'Enable subtle UI sound effects'}
+            className={`hit-slop-touch w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer ${
+              soundEnabled
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                : inWorkspace
+                  ? 'glass-chrome shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+            }`}
+          >
+            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+          </button>
+          <button
+            type="button"
             onClick={toggleTheme}
             aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className={`relative w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition cursor-pointer ${
+            className={`hit-slop-touch relative w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer ${
               inWorkspace
                 ? 'glass-chrome shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
                 : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]'
@@ -789,48 +893,32 @@ export function App() {
               onKeyDown={(e) => handleTabKeyDown(e, id, navBtnRefs)}
               className={`relative z-10 px-3.5 py-1.5 rounded-full text-[12.5px] whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                 section === id
-                  ? 'text-[var(--ink)] font-semibold'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)] font-medium'
+                  ? 'text-[var(--ink)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
               }`}
             >
-              {label}
+              <span className="inline-grid text-center">
+                <span className={`col-start-1 row-start-1 ${section === id ? 'font-semibold' : 'font-medium'}`}>
+                  {label}
+                </span>
+                <span aria-hidden="true" className="col-start-1 row-start-1 font-semibold invisible h-0 overflow-hidden">
+                  {label}
+                </span>
+              </span>
             </button>
           ))}
         </div>
 
-        <div className="flex items-center gap-1 pl-1.5 ml-0.5 border-l border-[var(--ring)]">
-          <button
-            type="button"
-            onClick={() => setCheckoutOpen(true)}
-            aria-label="Open Brand Checkout"
-            title="Brand Checkout"
-            className="relative w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition cursor-pointer"
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            {totalPack > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[var(--accent)] text-white text-[9px] font-bold leading-none flex items-center justify-center tabular-nums">
-                {totalPack}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            onClick={() => setCmdOpen(true)}
-            aria-label="Search library"
-            title="Search (⌘K)"
-            className="w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition cursor-pointer"
-          >
-            <Search className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="relative w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition cursor-pointer"
-          >
-            {ThemeGlyph}
-          </button>
-        </div>
+        <GlassIslandActionGroup
+          totalPack={totalPack}
+          soundEnabled={soundEnabled}
+          dark={dark}
+          themeGlyph={ThemeGlyph}
+          onOpenCheckout={() => setCheckoutOpen(true)}
+          onOpenSearch={() => setCmdOpen(true)}
+          onToggleSound={toggleSound}
+          onToggleTheme={toggleTheme}
+        />
       </nav>
 
       {/* Mobile Floating Bottom Liquid Glass Dock + Detached Search Orb */}
@@ -1321,7 +1409,7 @@ export function App() {
               {/* macOS Source-List Sticky Left Sidebar */}
               <aside
                 aria-label="Pattern index filters"
-                className="hidden lg:block sticky top-[76px] max-h-[calc(100vh-96px)] overflow-y-auto demo-no-scrollbar pr-1 pb-10 space-y-6"
+                className="hidden lg:block sticky top-[76px] max-h-[calc(100dvh-96px)] overflow-y-auto demo-no-scrollbar pr-1 pb-10 space-y-6"
               >
                 <ClearableSearchInput
                   value={query}
@@ -1766,7 +1854,7 @@ export function App() {
           type="button"
           onClick={() => scrollToHero(true)}
           aria-label="Back to overview"
-          className={`hidden md:inline-flex fixed right-5 z-30 h-9 px-3 rounded-full elevated-surface text-xs font-medium text-[var(--ink)] items-center gap-1.5 hover:bg-[var(--surface-hover)] active:scale-[0.96] transition cursor-pointer pack-bar-enter ${
+          className={`hidden md:inline-flex fixed right-5 z-30 h-9 px-3 rounded-full elevated-surface text-xs font-medium text-[var(--ink)] items-center gap-1.5 hover:bg-[var(--surface-hover)] active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer pack-bar-enter ${
             totalPack > 0 ? 'bottom-20' : 'bottom-5'
           }`}
         >
@@ -1778,6 +1866,7 @@ export function App() {
       <PromptPackBar
         resolved={resolvedBrandBag}
         onOpenCheckout={() => setCheckoutOpen(true)}
+        onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
         aboveMobileDock={inWorkspace}
       />
 
@@ -1787,9 +1876,15 @@ export function App() {
         onClose={() => setCheckoutOpen(false)}
         onUpdateMeta={(patch) => setBrandBag((prev) => ({ ...prev, ...patch }))}
         onClearSlot={clearBrandSlot}
-        onRemoveItem={toggleBrandMulti}
-        onClearAll={() => setBrandBag(EMPTY_BRAND_BAG)}
+        onRemoveItem={(kind, id) => toggleBrandMulti(kind, id, true)}
+        onClearAll={() => {
+          const snapshot = brandBag;
+          setBrandBag(EMPTY_BRAND_BAG);
+          playSiteSound('swipe-archive-whoosh', { volume: 0.26 });
+          pushToast('Brand bag cleared', () => setBrandBag(snapshot));
+        }}
         onApplyPreset={applyBrandPreset}
+        onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
         onJumpToTab={(tab) => {
           if (tab === 'fonts' || tab === 'colors' || tab === 'blueprints') {
             setStylesSub(tab);
@@ -1809,6 +1904,8 @@ export function App() {
         onTogglePack={togglePatternPack}
         onClose={() => setSelected(null)}
       />
+
+      <UndoToast toasts={toasts} onDismiss={dismissToast} />
 
       <CommandMenuModal
         open={cmdOpen}

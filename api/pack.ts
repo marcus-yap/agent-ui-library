@@ -15,11 +15,33 @@ import { jsonProblemError } from './_errors.js';
 
 const VALID_FORMATS = new Set(['json', 'md', 'markdown']);
 const VALID_EXPORTS = new Set(['design', 'claude', 'agents', 'cursorrules']);
+const MAX_IDS_RAW_LEN = 1600;
+const MAX_META_LEN = 80;
+const ACCENT_HEX_RE = /^#[0-9a-fA-F]{3,8}$/;
+
+function sanitizeMeta(raw: string): string {
+  return raw
+    .replace(/[\x00-\x1f\x7f]/g, ' ')
+    .replace(/`/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_META_LEN);
+}
 
 export async function GET(request: Request): Promise<Response> {
   try {
     const url = new URL(request.url);
     const rawIds = (url.searchParams.get('ids') ?? '').trim();
+    if (rawIds.length > MAX_IDS_RAW_LEN) {
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Parameter Too Long',
+        detail: `Parameter "ids" exceeds the ${MAX_IDS_RAW_LEN}-character limit.`,
+        resolution: `Pass up to 40 comma-separated IDs within ${MAX_IDS_RAW_LEN} characters.`,
+        extraFields: { parameter: 'ids', max_length: MAX_IDS_RAW_LEN, received_length: rawIds.length },
+      });
+    }
     const rawFormat = (url.searchParams.get('format') ?? '').trim().toLowerCase();
     const rawExport = (url.searchParams.get('export') ?? '').trim().toLowerCase();
 
@@ -134,10 +156,21 @@ export async function GET(request: Request): Promise<Response> {
       getBlueprints(),
     ]);
 
-    const projectName = (url.searchParams.get('name') ?? '').trim();
-    const targetPlatform = (url.searchParams.get('platform') ?? '').trim();
-    const colorMode = (url.searchParams.get('mode') ?? '').trim();
-    const accentOverride = (url.searchParams.get('accent') ?? '').trim();
+    const projectName = sanitizeMeta(url.searchParams.get('name') ?? '');
+    const targetPlatform = sanitizeMeta(url.searchParams.get('platform') ?? '');
+    const colorMode = sanitizeMeta(url.searchParams.get('mode') ?? '');
+    const rawAccent = sanitizeMeta(url.searchParams.get('accent') ?? '');
+    if (rawAccent && !ACCENT_HEX_RE.test(rawAccent)) {
+      return jsonProblemError({
+        status: 400,
+        code: 'invalid_parameter',
+        title: 'Invalid Query Parameter',
+        detail: `Parameter "accent" value "${rawAccent}" is not a valid hex color.`,
+        resolution: 'Pass a valid hex color such as #0071e3 or omit the parameter.',
+        extraFields: { parameter: 'accent', received: rawAccent, allowed: '#RGB, #RRGGBB, or #RRGGBBAA' },
+      });
+    }
+    const accentOverride = rawAccent;
     const exportMode = rawExport || 'design';
 
     const idSet = new Set(ids);

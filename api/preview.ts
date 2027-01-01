@@ -2,6 +2,9 @@ import { CORS_HEADERS, getWebsites, type WebsiteData } from './_data.js';
 import { jsonProblemError } from './_errors.js';
 
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB ceiling
+const MAX_HTML_BYTES = 120_000;
+const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 function escapeXml(str: string): string {
   return str
@@ -12,8 +15,15 @@ function escapeXml(str: string): string {
     .replace(/'/g, '&#39;');
 }
 
+function safeHex(raw: string, fallback: string): string {
+  return HEX_COLOR_RE.test(raw) ? raw : fallback;
+}
+
 function buildFallbackSvg(site: WebsiteData): string {
-  const { bg, surface, accent, ink } = site.palette;
+  const bg = safeHex(site.palette.bg, '#f7f7f9');
+  const surface = safeHex(site.palette.surface, '#ffffff');
+  const accent = safeHex(site.palette.accent, '#0071e3');
+  const ink = safeHex(site.palette.ink, '#1d1d1f');
   const accentText = ['#ffffff', '#ededed', '#facc15'].includes(accent.toLowerCase()) ? '#111111' : '#ffffff';
   const name = escapeXml(site.name);
   const domain = escapeXml(site.domain);
@@ -22,7 +32,7 @@ function buildFallbackSvg(site: WebsiteData): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500" role="img" aria-label="${name}">
   <rect width="800" height="500" fill="${bg}"/>
   <rect x="0" y="0" width="800" height="52" fill="${bg}"/>
-  <line x1="0" y1="52" x2="800" y2="52" stroke="${ink}" stroke-opacity="0.12" stroke-width="1"/>
+  <line x1="0" y1="52" x2="800" y2="52" stroke="${ink}" fill="none" stroke-opacity="0.12" stroke-width="1"/>
   <circle cx="28" cy="26" r="6" fill="${ink}" fill-opacity="0.18"/>
   <circle cx="48" cy="26" r="6" fill="${ink}" fill-opacity="0.18"/>
   <circle cx="68" cy="26" r="6" fill="${ink}" fill-opacity="0.18"/>
@@ -48,16 +58,30 @@ function isSafeExternalUrl(raw: string): boolean {
   try {
     const parsed = new URL(raw);
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
-    const host = parsed.hostname.toLowerCase();
+    if (parsed.port !== '' && parsed.port !== '80' && parsed.port !== '443') return false;
+    if (parsed.username || parsed.password) return false;
+
+    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
     if (
+      !host ||
       host === 'localhost' ||
       host.endsWith('.local') ||
-      host === '127.0.0.1' ||
+      host.endsWith('.internal') ||
+      host === '0.0.0.0' ||
+      host === '::' ||
       host === '::1' ||
+      host.startsWith('::ffff:') ||
+      /^f[cd][0-9a-f]{2}:/.test(host) ||
+      /^fe[89ab][0-9a-f]:/.test(host) ||
+      host.startsWith('127.') ||
       host.startsWith('10.') ||
+      host.startsWith('0.') ||
       host.startsWith('192.168.') ||
+      host.startsWith('169.254.') ||
       /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
-      host.startsWith('169.254.')
+      /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host) ||
+      /^\d+$/.test(host) ||
+      /^0x[0-9a-f]+$/.test(host)
     ) {
       return false;
     }
@@ -65,6 +89,78 @@ function isSafeExternalUrl(raw: string): boolean {
   } catch {
     return false;
   }
+}
+
+async function safeFetch(
+  initialUrl: string,
+  headers: Record<string, string>,
+  maxRedirects = 3,
+): Promise<{ res: Response; finalUrl: string } | null> {
+  let current = initialUrl;
+  for (let hop = 0; hop <= maxRedirects; hop++) {
+    if (!isSafeExternalUrl(current)) return null;
+    const res = await fetch(current, {
+      signal: AbortSignal.timeout(3500),
+      redirect: 'manual',
+      headers,
+    });
+    if (REDIRECT_STATUSES.has(res.status)) {
+      const location = res.headers.get('location');
+      if (!location || hop === maxRedirects) return null;
+      try {
+        current = new URL(location, current).href;
+      } catch {
+        return null;
+      }
+      if (!isSafeExternalUrl(current)) return null;
+      continue;
+    }
+    return { res, finalUrl: current };
+  }
+  return null;
+}
+
+async function readCappedBytes(
+  res: Response,
+  maxBytes: number,
+  truncate = false,
+): Promise<Uint8Array | null> {
+  const reader = res.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      if (total + value.byteLength > maxBytes) {
+        if (truncate) {
+          const take = maxBytes - total;
+          if (take > 0) {
+            chunks.push(value.subarray(0, take));
+            total += take;
+          }
+          await reader.cancel().catch(() => {});
+          break;
+        }
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(value);
+      total += value.byteLength;
+    }
+  } catch {
+    await reader.cancel().catch(() => {});
+    return null;
+  }
+  const merged = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return merged;
 }
 
 function extractMetaImage(html: string, baseUrl: string): string | null {
@@ -125,50 +221,46 @@ export async function GET(request: Request): Promise<Response> {
       });
     }
 
-    // Attempt fetching og:image / twitter:image from allowlisted origin
+    // Attempt fetching og:image / twitter:image from allowlisted origin with strict redirect & byte limits
     try {
-      const pageRes = await fetch(site.url, {
-        signal: AbortSignal.timeout(3500),
-        redirect: 'follow',
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; uimdPreview/1.0; +https://uimd.dev)',
-          'Accept': 'text/html,application/xhtml+xml',
-        },
+      const pageResult = await safeFetch(site.url, {
+        'User-Agent': 'Mozilla/5.0 (compatible; uimdPreview/1.0; +https://uimd.dev)',
+        'Accept': 'text/html,application/xhtml+xml',
       });
 
-      if (pageRes.ok && isSafeExternalUrl(pageRes.url || site.url)) {
-        const html = (await pageRes.text()).slice(0, 120_000);
-        const imgUrl = extractMetaImage(html, pageRes.url || site.url);
+      if (pageResult && pageResult.res.ok) {
+        const htmlBytes = await readCappedBytes(pageResult.res, MAX_HTML_BYTES, true);
+        if (htmlBytes && htmlBytes.byteLength > 0) {
+          const html = new TextDecoder('utf-8', { fatal: false }).decode(htmlBytes);
+          const imgUrl = extractMetaImage(html, pageResult.finalUrl);
 
-        if (imgUrl && isSafeExternalUrl(imgUrl)) {
-          const imgRes = await fetch(imgUrl, {
-            signal: AbortSignal.timeout(3500),
-            redirect: 'follow',
-            headers: {
+          if (imgUrl && isSafeExternalUrl(imgUrl)) {
+            const imgResult = await safeFetch(imgUrl, {
               'User-Agent': 'Mozilla/5.0 (compatible; uimdPreview/1.0; +https://uimd.dev)',
               'Accept': 'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8',
-            },
-          });
+            });
 
-          if (imgRes.ok) {
-            const contentType = (imgRes.headers.get('content-type') ?? '').toLowerCase();
-            const contentLength = Number.parseInt(imgRes.headers.get('content-length') ?? '0', 10);
-            if (
-              contentType.startsWith('image/') &&
-              !contentType.includes('svg+xml') &&
-              (!contentLength || contentLength <= MAX_IMAGE_BYTES)
-            ) {
-              const buf = await imgRes.arrayBuffer();
-              if (buf.byteLength > 1024 && buf.byteLength <= MAX_IMAGE_BYTES) {
-                return new Response(buf, {
-                  status: 200,
-                  headers: {
-                    ...CORS_HEADERS,
-                    'Content-Type': contentType.split(';')[0].trim(),
-                    'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
-                    'X-Preview-Source': 'og-image',
-                  },
-                });
+            if (imgResult && imgResult.res.ok) {
+              const contentType = (imgResult.res.headers.get('content-type') ?? '').toLowerCase();
+              const contentLength = Number.parseInt(imgResult.res.headers.get('content-length') ?? '0', 10);
+              if (
+                contentType.startsWith('image/') &&
+                !contentType.includes('svg+xml') &&
+                (!contentLength || contentLength <= MAX_IMAGE_BYTES)
+              ) {
+                const imgBytes = await readCappedBytes(imgResult.res, MAX_IMAGE_BYTES, false);
+                if (imgBytes && imgBytes.byteLength > 1024) {
+                  return new Response(imgBytes as BodyInit, {
+                    status: 200,
+                    headers: {
+                      ...CORS_HEADERS,
+                      'Content-Type': contentType.split(';')[0].trim(),
+                      'X-Content-Type-Options': 'nosniff',
+                      'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
+                      'X-Preview-Source': 'og-image',
+                    },
+                  });
+                }
               }
             }
           }
@@ -183,6 +275,7 @@ export async function GET(request: Request): Promise<Response> {
       headers: {
         ...CORS_HEADERS,
         'Content-Type': 'image/svg+xml; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=86400',
         'X-Preview-Source': 'palette-svg',
       },

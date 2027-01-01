@@ -78,7 +78,7 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
               type="button"
               onClick={copyPrompt}
               title="Copy agent prompt"
-              className="h-7 px-2 rounded-full hover:bg-[var(--surface-subtle)] text-[11.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
+              className="hit-slop-touch h-7 px-2 rounded-full hover:bg-[var(--surface-subtle)] text-[11.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
             >
               <span className="relative w-3 h-3 flex items-center justify-center shrink-0">
                 <Copy
@@ -106,7 +106,7 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
               onClick={() => onTogglePack(item.id)}
               aria-pressed={inPack}
               title={inPack ? 'Remove from brand bag' : 'Add to brand bag'}
-              className={`h-7 px-2 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer ${
+              className={`hit-slop-touch h-7 px-2 rounded-full text-[11.5px] font-medium inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer ${
                 inPack
                   ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                   : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
@@ -121,7 +121,7 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
               onClick={() => onOpenDetail(item)}
               aria-label={`Inspect ${item.title}`}
               title="Open details & code"
-              className="w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] text-[var(--ink-subtle)] hover:text-[var(--ink)] inline-flex items-center justify-center active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
+              className="hit-slop-touch w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] text-[var(--ink-subtle)] hover:text-[var(--ink)] inline-flex items-center justify-center active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
             >
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>

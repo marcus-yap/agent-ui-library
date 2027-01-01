@@ -28,7 +28,9 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 ## Default Rendering Strategy
 
 1. **Live HTML/CSS + minimal JS (~97% of UI):** Default choice. Accessible, crisp at any DPI, and directly reusable.
-2. **Targeted `<canvas>` islands (6 demos):** Only for pixel/particle/mesh/curve effects DOM handles poorly (`gravity-dissolve`, `dot-field-reveal`, `blurhash-placeholders`, `slop-dithering`, `stripe-animated-mesh-canvas`, `spring-vs-easing-curves`).
+<!-- AUTO:CANVAS_ISLANDS:START -->
+2. **Targeted `<canvas>` islands (6 demos):** Only for pixel/particle/mesh/curve effects DOM handles poorly (`gravity-dissolve`, `spring-vs-easing-curves`, `stripe-animated-mesh-canvas`, `dot-field-reveal`, `blurhash-placeholders`, `slop-dithering`).
+<!-- AUTO:CANVAS_ISLANDS:END -->
 3. **Avoid video/GIF specs:** Keep UI references interactive and code-readable.
 
 ## Core Defaults
@@ -43,7 +45,9 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 ## Repo Commands
 
 - `npm run generate:docs` — regenerates all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, static HTML pages (`/developers`, `/cli`, `/about`, `/contact`, `/privacy`), `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
+<!-- AUTO:VERIFY_TOTALS:START -->
 - `npm run verify:catalog` — verifies 1-to-1 match for all 169 patterns, 28 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 11 guidelines, 22 self-contained prompts, 23 websites, and 40 ecosystem resources.
+<!-- AUTO:VERIFY_TOTALS:END -->
 - `npm run verify:agentic` — validates OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.
 - `npm run check` — runs all verification scripts, TypeScript check, and production build.

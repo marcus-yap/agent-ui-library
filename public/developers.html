@@ -133,17 +133,7 @@
   ]
 }
     </script>
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('agent-ui-theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <style>
       :root {
         --bg: #ffffff;
@@ -475,8 +465,8 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
             </thead>
             <tbody>
               <tr><td><code>GET /api/health</code></td><td><code>get_api_health</code></td><td>None</td><td><code>200</code> JSON health &amp; counts</td></tr>
-              <tr><td><code>GET /api/search</code></td><td><code>search_ui_library</code></td><td><code>q</code>, <code>type</code>, <code>platform</code>, <code>render</code>, <code>limit</code> (1–50), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code> Problem</td></tr>
-              <tr><td><code>GET /api/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max 40), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code>, <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code> Problem</td></tr>
+              <tr><td><code>GET /api/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max 120 chars), <code>type</code> (incl. <code>dictionary</code>), <code>platform</code>, <code>render</code>, <code>limit</code> (1–50), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code> Problem</td></tr>
+              <tr><td><code>GET /api/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max 40 / 1600 chars), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code> Problem</td></tr>
               <tr><td><code>GET /api/tokens</code></td><td><code>get_design_tokens</code></td><td><code>preset</code>, <code>format</code> (<code>css</code>/<code>tailwind</code>/<code>json</code>), <code>download</code></td><td><code>200</code> CSS/JSON, <code>400</code> Problem</td></tr>
               <tr><td><code>GET /api/preview</code></td><td><code>get_website_preview</code></td><td><code>id</code> (required, from <code>/websites.json</code>)</td><td><code>200</code> Image/SVG, <code>400</code>/<code>404</code> Problem</td></tr>
               <tr><td><code>GET /api/md</code></td><td><code>get_markdown_index</code></td><td>None</td><td><code>200</code> <code>text/markdown</code></td></tr>
@@ -535,73 +525,6 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
         </nav>
       </div>
     </footer>
-    <script>
-      (function () {
-        var presetEl = document.getElementById('sandbox-preset');
-        var pathEl = document.getElementById('sandbox-path');
-        var acceptEl = document.getElementById('sandbox-accept');
-        var runBtn = document.getElementById('sandbox-run');
-        var statusEl = document.getElementById('sandbox-status');
-        var ctEl = document.getElementById('sandbox-ct');
-        var timeEl = document.getElementById('sandbox-time');
-        var outEl = document.getElementById('sandbox-output');
-        if (!presetEl || !pathEl || !acceptEl || !runBtn || !outEl) return;
-
-        presetEl.addEventListener('change', function () {
-          var val = presetEl.value;
-          pathEl.value = val;
-          if (val.indexOf('format=md') !== -1) {
-            acceptEl.value = 'text/markdown';
-          } else {
-            acceptEl.value = 'application/json';
-          }
-        });
-
-        async function runRequest() {
-          var rawPath = (pathEl.value || '/api/health').trim();
-          if (rawPath.charAt(0) !== '/') rawPath = '/' + rawPath;
-          if (rawPath.indexOf('//') === 0) rawPath = '/api/health';
-          runBtn.disabled = true;
-          runBtn.textContent = 'Running...';
-          statusEl.className = 'status-pill';
-          statusEl.textContent = '...';
-          ctEl.textContent = '';
-          timeEl.textContent = '';
-          var t0 = performance.now();
-          try {
-            var res = await fetch(rawPath, {
-              method: 'GET',
-              headers: { Accept: acceptEl.value },
-            });
-            var ms = Math.round(performance.now() - t0);
-            var ct = res.headers.get('content-type') || 'unknown';
-            var text = await res.text();
-            statusEl.textContent = res.status + ' ' + res.statusText;
-            statusEl.className = 'status-pill ' + (res.ok ? 'ok' : 'err');
-            ctEl.textContent = ct;
-            timeEl.textContent = ms + ' ms';
-            if (ct.indexOf('json') !== -1) {
-              try {
-                outEl.textContent = JSON.stringify(JSON.parse(text), null, 2);
-              } catch (e) {
-                outEl.textContent = text;
-              }
-            } else {
-              outEl.textContent = text.slice(0, 8000);
-            }
-          } catch (err) {
-            statusEl.textContent = 'Network Error';
-            statusEl.className = 'status-pill err';
-            outEl.textContent = String(err);
-          } finally {
-            runBtn.disabled = false;
-            runBtn.textContent = 'Run Request';
-          }
-        }
-
-        runBtn.addEventListener('click', runRequest);
-        runRequest();
-      })();
-    </script>
+    <script src="/developers-sandbox.js" defer></script>
   </body>
 </html>

@@ -4,19 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Privacy Policy — ui.md</title>
-    <meta name="description" content="Privacy Policy for ui.md (uimd.dev): no accounts, no tracking cookies, no analytics scripts, local theme preference only, and transparent hosting disclosures." />
+    <meta name="description" content="Privacy Policy for ui.md (uimd.dev): no accounts, no tracking cookies, cookieless Vercel Web Analytics, local preferences only, and transparent hosting disclosures." />
     <link rel="canonical" href="https://uimd.dev/privacy" />
     <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
     <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Privacy Policy — ui.md" />
-    <meta property="og:description" content="Privacy Policy for ui.md (uimd.dev): no accounts, no tracking cookies, no analytics scripts, local theme preference only, and transparent hosting disclosures." />
+    <meta property="og:description" content="Privacy Policy for ui.md (uimd.dev): no accounts, no tracking cookies, cookieless Vercel Web Analytics, local preferences only, and transparent hosting disclosures." />
     <meta property="og:url" content="https://uimd.dev/privacy" />
     <meta property="og:site_name" content="ui.md" />
     <meta property="og:image" content="https://uimd.dev/api/og" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Privacy Policy — ui.md" />
-    <meta name="twitter:description" content="Privacy Policy for ui.md (uimd.dev): no accounts, no tracking cookies, no analytics scripts, local theme preference only, and transparent hosting disclosures." />
+    <meta name="twitter:description" content="Privacy Policy for ui.md (uimd.dev): no accounts, no tracking cookies, cookieless Vercel Web Analytics, local preferences only, and transparent hosting disclosures." />
     <meta name="twitter:image" content="https://uimd.dev/api/og" />
     <script type="application/ld+json">
 {
@@ -68,17 +68,7 @@
   ]
 }
     </script>
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('agent-ui-theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
     <style>
       :root {
         --bg: #ffffff;
@@ -242,20 +232,28 @@
     </header>
     <main>
       <h1>Privacy Policy</h1>
-      <p class="lead">ui.md is built to respect visitor privacy. We do not require accounts, do not run advertising or analytics trackers, and do not sell personal data.</p>
+      <p class="lead">ui.md is built to respect visitor privacy. We do not require accounts, do not run advertising trackers, and do not sell personal data.</p>
       <section>
         <h2>Information we do not collect</h2>
-        <p>ui.md requires no sign-in, no forms, and no payment details. The site sets zero tracking cookies, uses zero third-party advertising pixels, and loads zero external behavioral analytics or font-tracking scripts.</p>
+        <p>ui.md requires no sign-in, no forms, and no payment details. The site sets zero tracking cookies, uses zero advertising pixels, and performs zero cross-site profiling.</p>
         <p>All search, filtering, and prompt-pack assembly in the browser run locally on your device using static catalog bundles shipped with the page.</p>
       </section>
       <section>
+        <h2>Analytics and fonts</h2>
+        <ul>
+          <li><strong>Vercel Web Analytics:</strong> Cookieless aggregate pageview metrics may be collected on <code>uimd.dev</code> via <code>/_vercel/insights</code> without cookies or personal identifiers.</li>
+          <li><strong>Google Fonts CDN:</strong> Font specimen previews request selected open-source typefaces from <code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>.</li>
+        </ul>
+      </section>
+      <section>
         <h2>Browser local storage</h2>
-        <p>The interface stores two optional keys in your browser's <code>localStorage</code>:</p>
+        <p>The interface stores three optional keys in your browser's <code>localStorage</code>:</p>
         <ul>
           <li><code>agent-ui-theme</code> — Remembers whether you prefer <code>light</code> or <code>dark</code> appearance across visits.</li>
           <li><code>agent-ui-brand-bag-v1</code> — Remembers items you add to the Build Your Brand checkout drawer locally on your device.</li>
+          <li><code>agent-ui-sound-enabled</code> — Remembers your optional opt-in subtle UI sound toggle (<code>0</code> or <code>1</code>, default off).</li>
         </ul>
-        <p>You can clear these keys at any time through your browser settings. Specimen font previews load selected open-source typefaces from Google Fonts.</p>
+        <p>You can clear these keys at any time through your browser settings.</p>
       </section>
       <section>
         <h2>Hosting logs and preview requests</h2>
@@ -265,7 +263,7 @@
       <section>
         <h2>External links and contact</h2>
         <p>Pages in this library link out to external resources including GitHub, official platform documentation, and curated exemplar websites. Those sites maintain their own privacy policies and data practices outside our control.</p>
-        <p>If you have questions about this policy or want to request removal of a listed entry, email <a href="mailto:marcus-yap@users.noreply.github.com">marcus-yap@users.noreply.github.com</a> or visit the <a href="/contact">Contact page</a>. Effective date: December 31, 2026.</p>
+        <p>If you have questions about this policy or want to request removal of a listed entry, email <a href="mailto:marcus-yap@users.noreply.github.com">marcus-yap@users.noreply.github.com</a> or visit the <a href="/contact">Contact page</a>. Effective date: January 1, 2027.</p>
       </section>
     </main>
     <footer>
