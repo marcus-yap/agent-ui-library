@@ -133,16 +133,16 @@
     },
     {
       "id": "origin-ui-coss",
-      "name": "Origin UI",
+      "name": "coss ui (formerly Origin UI)",
       "category": "component-libraries",
       "platforms": [
         "web"
       ],
-      "summary": "Hundreds of refined, production-tested copy-paste form inputs, OTP boxes, buttons, and table controls.",
+      "summary": "Accessible copy-paste React components built on Base UI and Tailwind CSS. Origin UI now redirects here.",
       "bestFor": "Crafted forms, checkout fields, numeric steppers, and clean Tailwind utility components.",
-      "agentUsage": "Point agents to Origin UI patterns when building dense real-world form controls.",
-      "installOrRef": "https://originui.com",
-      "url": "https://originui.com/",
+      "agentUsage": "Point agents to coss ui patterns when building dense real-world form controls.",
+      "installOrRef": "https://coss.com/ui",
+      "url": "https://coss.com/ui",
       "pricing": "Free",
       "tags": [
         "forms",
@@ -850,7 +850,7 @@
     },
     {
       "id": "godly-website",
-      "name": "Godly",
+      "name": "Recent Design (formerly Godly)",
       "category": "inspiration-archives",
       "platforms": [
         "web"
@@ -858,8 +858,8 @@
       "summary": "Curated gallery of standout modern websites spanning editorial, WebGL, product launches, and creative studios.",
       "bestFor": "Finding bold, non-generic aesthetic directions before drafting a DESIGN.md brief.",
       "agentUsage": "Study typography scale and whitespace restraint rather than copying gimmicks.",
-      "installOrRef": "https://godly.website",
-      "url": "https://godly.website/",
+      "installOrRef": "https://recent.design",
+      "url": "https://recent.design/",
       "pricing": "Free",
       "tags": [
         "inspiration",

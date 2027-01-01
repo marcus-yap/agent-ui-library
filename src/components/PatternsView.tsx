@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { CATALOG } from '../data/catalog';
+import { CATALOG, CATALOG_MAP } from '../data/catalog';
 import { CATEGORIES, PLATFORMS, USE_CASES } from '../data/categories';
+import { STARTER_IDS } from '../data/featured';
 import { USE_CASE_CURATED_IDS } from '../data/patternEnrichment';
 import type { CatalogItem, CategoryId, Platform, UseCaseId } from '../types/catalog';
 import { PATTERN_QUICK_TOPICS, matchesQuickTopic, rankPatterns, type QuickTopicId } from '../utils/smartSearch';
@@ -133,6 +134,21 @@ export function PatternsView({
     });
   }, [scopedByUseCaseAndQuery, catTab, useCase, query, sortMode]);
 
+  // The unfiltered gallery opens with a short list of picks. Any filter, search, or A-Z sort shows one list.
+  const groups = useMemo((): { id: string; title?: string; note?: string; items: CatalogItem[] }[] => {
+    if (hasActiveFilters || query.trim() || sortMode !== 'default') return [{ id: 'results', items: filtered }];
+    const starters = new Set(STARTER_IDS);
+    return [
+      {
+        id: 'start',
+        title: 'Start here',
+        note: `${STARTER_IDS.length} details that improve almost any product.`,
+        items: STARTER_IDS.map((id) => CATALOG_MAP[id]),
+      },
+      { id: 'rest', title: 'Everything else', items: filtered.filter((item) => !starters.has(item.id)) },
+    ];
+  }, [filtered, hasActiveFilters, query, sortMode]);
+
   const scopedCategoryCounts = useMemo(() => {
     const byCat: Record<string, number> = {};
     for (const item of scopedByUseCaseAndQuery) {
@@ -222,7 +238,7 @@ export function PatternsView({
       </aside>
 
       {/* Mobile & Tablet Compact Filter Controls */}
-      <div className="lg:hidden pb-4 mb-6 border-b border-[var(--ring)] space-y-3">
+      <div className="lg:hidden mb-5 space-y-3">
         <div className="flex items-center gap-2.5">
           <ClearableSearchInput
             value={query}
@@ -383,7 +399,7 @@ export function PatternsView({
           </div>
         </div>
 
-        <div className="overflow-x-auto demo-no-scrollbar flex items-center gap-1.5 border-t border-[var(--ring)]/70 pt-2.5">
+        <div className="overflow-x-auto demo-no-scrollbar flex items-center gap-1.5 -mx-4 px-4 sm:-mx-6 sm:px-6">
           <button
             type="button"
             onClick={() => setCatTab('all')}
@@ -420,7 +436,7 @@ export function PatternsView({
 
       {/* Right Main Specimen Stream */}
       <div className="min-w-0">
-        <div className="pb-5 mb-7 border-b border-[var(--ring)] flex flex-col gap-3.5">
+        <div className="mb-5 lg:mb-7 flex flex-col gap-3.5">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
               {streamHeading}
@@ -549,17 +565,34 @@ export function PatternsView({
             </button>
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 gap-x-7 gap-y-10">
-            {filtered.map((item) => (
-              <PatternCard
-                key={item.id}
-                item={item}
-                inPack={packPatternSet.has(item.id)}
-                onTogglePack={togglePatternPack}
-                onOpenDetail={onOpenDetail}
-                matchHint={matchHintById[item.id] ?? null}
-                highlighted={focusedPatternId === item.id}
-              />
+          <div className="space-y-12">
+            {groups.map(({ id, title, note, items }) => (
+              <section key={id} aria-labelledby={title ? `patterns-${id}` : undefined}>
+                {title && (
+                  <div className="mb-4">
+                    <h3
+                      id={`patterns-${id}`}
+                      className="font-display text-[17px] font-semibold tracking-[-0.018em] text-[var(--ink)]"
+                    >
+                      {title}
+                    </h3>
+                    {note && <p className="mt-0.5 text-[13px] text-[var(--ink-muted)]">{note}</p>}
+                  </div>
+                )}
+                <div className="grid min-[600px]:grid-cols-2 gap-x-5 lg:gap-x-7 gap-y-8 lg:gap-y-10">
+                  {items.map((item) => (
+                    <PatternCard
+                      key={item.id}
+                      item={item}
+                      inPack={packPatternSet.has(item.id)}
+                      onTogglePack={togglePatternPack}
+                      onOpenDetail={onOpenDetail}
+                      matchHint={matchHintById[item.id] ?? null}
+                      highlighted={focusedPatternId === item.id}
+                    />
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         )}

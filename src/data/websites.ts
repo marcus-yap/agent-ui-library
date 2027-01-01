@@ -311,8 +311,8 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
   {
     id: 'stripe-press',
     name: 'Stripe Press',
-    domain: 'press.stripe.com',
-    url: 'https://press.stripe.com/',
+    domain: 'stripe.press',
+    url: 'https://stripe.press/',
     category: 'editorial-type',
     summary: 'Bookish digital editorial design combining classical serif elegance, warm paper neutrals, and restrained pacing.',
     whatToStudy: [
@@ -463,8 +463,8 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
   {
     id: 'notion-calendar',
     name: 'Notion Calendar',
-    domain: 'notion.so',
-    url: 'https://www.notion.so/product/calendar',
+    domain: 'notion.com',
+    url: 'https://www.notion.com/product/calendar',
     category: 'consumer-mobile',
     summary: 'Dense temporal grid rendered razor-sharp with clean light/dark parity and instant keyboard velocity.',
     whatToStudy: [

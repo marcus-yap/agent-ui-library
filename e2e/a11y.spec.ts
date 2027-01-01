@@ -1,4 +1,5 @@
 import { CATEGORIES } from '../src/data/categories';
+import { HERO_PICKS } from '../src/data/featured';
 import { TABS, THEMES, auditA11y, expect, openTab, test } from './fixtures';
 
 // Contrast is not checked where low contrast is the subject of the demo. Every other rule still runs.
@@ -20,6 +21,17 @@ for (const theme of THEMES) {
         expect(await auditA11y(page, undefined, ['article[id^="pattern-"] .specimen-stage'])).toEqual([]);
       });
     }
+
+    test('homepage and its picks have no WCAG A or AA failures', async ({ page }) => {
+      await page.goto('/');
+      const specimen = page.getByRole('region', { name: 'Try a pattern' });
+      for (const pick of HERO_PICKS) {
+        await expect(specimen.getByText(pick.title, { exact: true })).toBeVisible();
+        await expect(specimen.locator('.hero-demo > *').first()).toBeVisible();
+        expect(await auditA11y(page, page.locator('#home-banner')), pick.id).toEqual([]);
+        await specimen.getByRole('button', { name: 'Next pattern' }).click();
+      }
+    });
 
     for (const { id } of CATEGORIES) {
       test(`${id} demos have no WCAG A or AA failures`, async ({ page }) => {
