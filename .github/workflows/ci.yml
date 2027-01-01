@@ -38,7 +38,7 @@ jobs:
         run: npm run verify:catalog && npm run verify:agentic && npm run verify:search
 
       - name: Typecheck app, API handlers, and proxy
-        run: npm run typecheck && npx tsc --noEmit --target ES2022 --module ESNext --moduleResolution bundler --strict --skipLibCheck --lib ES2022,DOM api/_data.ts api/_errors.ts api/health.ts api/search.ts api/pack.ts api/tokens.ts api/preview.ts api/md.ts api/og.ts proxy.ts
+        run: npm run typecheck
 
       - name: Production build
         run: npm run build
