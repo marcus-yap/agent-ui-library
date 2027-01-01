@@ -21,6 +21,13 @@ for (const [category, demos] of Object.entries(demosByCategory)) {
 
 const errors = [];
 
+// Each pattern lives in src/patterns/<category>/<id>, so its folder must match its ID and category.
+for (const item of items) {
+  if (!fs.existsSync(path.join(rootDir, 'src', 'patterns', item.category, item.id, 'meta.ts'))) {
+    errors.push(`Pattern "${item.id}" must live in src/patterns/${item.category}/${item.id}`);
+  }
+}
+
 // Required fields, allowed categories, minimum lengths, and URL and hex formats.
 const schemas = await loadTs('src/schemas/content.ts');
 for (const [name, list, schema] of [
@@ -48,11 +55,11 @@ const seenItems = new Set();
 for (const item of items) {
   if (seenItems.has(item.id)) errors.push(`Duplicate catalog id: ${item.id}`);
   seenItems.add(item.id);
-  if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(item.prompt ?? '')) {
-    errors.push(`Pattern "${item.id}" prompt references local skills/*.md path`);
+  if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(JSON.stringify(item))) {
+    errors.push(`Pattern "${item.id}" references local skills/*.md path`);
   }
   if (!demoCategory.has(item.id)) {
-    errors.push(`Catalog item "${item.id}" missing from the src/demos exports`);
+    errors.push(`Catalog item "${item.id}" has no Demo.tsx in its pattern folder`);
   } else if (demoCategory.get(item.id) !== item.category) {
     errors.push(`Demo "${item.id}" ships in "${demoCategory.get(item.id)}" but its category is "${item.category}"`);
   }
@@ -151,16 +158,14 @@ if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(enrichmentSrc)) {
 }
 
 // Source must follow the library's own motion and contrast rules.
-for (const dir of ['src', 'src/components', 'src/demos']) {
-  for (const file of fs.readdirSync(path.join(rootDir, dir))) {
-    if (!file.endsWith('.tsx')) continue;
-    const source = fs.readFileSync(path.join(rootDir, dir, file), 'utf8');
-    if (/\btransition-all\b/.test(source)) {
-      errors.push(`${dir}/${file} uses transition-all; list exact properties instead`);
-    }
-    if (/["'`\s]bg-\[var\(--accent\)\][^"'`\n]*\stext-white\b/.test(source)) {
-      errors.push(`${dir}/${file} puts text-white on --accent; use text-[var(--on-accent)] instead`);
-    }
+for (const file of fs.readdirSync(path.join(rootDir, 'src'), { recursive: true })) {
+  if (!file.endsWith('.tsx')) continue;
+  const source = fs.readFileSync(path.join(rootDir, 'src', file), 'utf8');
+  if (/\btransition-all\b/.test(source)) {
+    errors.push(`src/${file} uses transition-all; list exact properties instead`);
+  }
+  if (/["'`\s]bg-\[var\(--accent\)\][^"'`\n]*\stext-white\b/.test(source)) {
+    errors.push(`src/${file} puts text-white on --accent; use text-[var(--on-accent)] instead`);
   }
 }
 

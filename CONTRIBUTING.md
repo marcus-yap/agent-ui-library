@@ -16,7 +16,7 @@ Requires **Node.js 22+** (the published CLI in `packages/cli` supports Node.js 1
 
 ## Adding Content
 
-- **UI patterns:** Add catalog metadata under `src/data/items/` and a matching live interactive demo under `src/demos/` (default to HTML/CSS + minimal JS; use `<canvas>` only for pixel/particle effects).
+- **UI patterns:** Add a folder at `src/patterns/<category>/<id>/` with `meta.ts` (the catalog entry) and `Demo.tsx` (the live demo, exported as `Demo`). The site finds it automatically; add its ID to `ORDER` in the category's `index.ts` to choose its position. Default to HTML/CSS + minimal JS; use `<canvas>` only for pixel/particle effects.
 - **UI sounds:** Add procedural Web Audio recipes under `src/data/sounds.ts`.
 - **Brand style kits & layout blueprints:** Add under `src/data/styles.ts`.
 - **Font pairings:** Add under `src/data/fonts.ts`.

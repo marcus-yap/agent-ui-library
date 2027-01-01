@@ -1,12 +1,12 @@
 import type { CatalogItem } from '../types/catalog';
-import { MICRO_INTERACTION_ITEMS } from './items/microInteractions';
-import { SPATIAL_MOTION_ITEMS } from './items/spatialMotion';
-import { LOADING_FEEDBACK_ITEMS } from './items/loadingFeedback';
-import { NAVIGATION_ERGONOMICS_ITEMS } from './items/navigationErgonomics';
-import { TYPOGRAPHY_FORMS_ITEMS } from './items/typographyForms';
-import { MOBILE_PATTERN_ITEMS } from './items/mobilePatterns';
-import { DESKTOP_PATTERN_ITEMS } from './items/desktopPatterns';
-import { ANTI_PATTERN_ITEMS } from './items/antiPatterns';
+import { MICRO_INTERACTION_ITEMS } from '../patterns/micro-interactions';
+import { SPATIAL_MOTION_ITEMS } from '../patterns/spatial-motion';
+import { LOADING_FEEDBACK_ITEMS } from '../patterns/loading-feedback';
+import { NAVIGATION_ERGONOMICS_ITEMS } from '../patterns/navigation-ergonomics';
+import { TYPOGRAPHY_FORMS_ITEMS } from '../patterns/typography-forms';
+import { MOBILE_PATTERN_ITEMS } from '../patterns/mobile-patterns';
+import { DESKTOP_PATTERN_ITEMS } from '../patterns/desktop-patterns';
+import { ANTI_PATTERN_ITEMS } from '../patterns/anti-patterns';
 import { enrichPattern } from './patternEnrichment';
 
 const RAW_CATALOG: CatalogItem[] = [

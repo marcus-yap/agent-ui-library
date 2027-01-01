@@ -33,7 +33,7 @@ export const RenderModeSchema = z.enum(['css', 'canvas']);
 export const SourceOriginSchema = z.enum(['tiktok', 'curated']);
 export const SourceRefSchema = z.object({ creator: text, label: text, url: z.url() });
 
-/** What an author writes in src/data/items. */
+/** What an author must write in src/patterns/<category>/<id>/meta.ts. */
 export const PatternSourceSchema = z.object({
   id: text,
   title: text,
@@ -53,7 +53,7 @@ export const PatternSourceSchema = z.object({
   source: SourceRefSchema.optional(),
 });
 
-/** What src/data/patternEnrichment.ts adds. */
+/** What src/data/patternEnrichment.ts fills in when meta.ts leaves it out. */
 export const PatternEnrichmentSchema = z.object({
   platforms: z.array(PlatformSchema).min(1),
   useCases: z.array(UseCaseIdSchema),
