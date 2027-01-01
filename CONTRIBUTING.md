@@ -38,4 +38,9 @@ npm run check
 npm run test:e2e
 ```
 
-Keep API changes aligned with `scripts/generate/openapi.mjs` and return RFC 9457 `application/problem+json` via `api/_errors.ts` on all error responses.
+## API and Content Schemas
+
+- **Content fields:** Edit `src/schemas/content.ts`. TypeScript types, validation, and the OpenAPI components follow it.
+- **Query parameters, limits, and error codes:** Edit `api/_contract.ts`. The proxy, the handlers, and the OpenAPI spec all read it.
+- **Response bodies:** Edit `src/schemas/api.ts`. `npm run verify:agentic` checks real responses against it.
+- **Errors:** Return RFC 9457 `application/problem+json` through `api/_errors.ts`.

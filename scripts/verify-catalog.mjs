@@ -20,24 +20,37 @@ for (const [category, demos] of Object.entries(demosByCategory)) {
 }
 
 const errors = [];
+
+// Required fields, allowed categories, minimum lengths, and URL and hex formats.
+const schemas = await loadTs('src/schemas/content.ts');
+for (const [name, list, schema] of [
+  ['pattern', items, schemas.PatternSchema],
+  ['dictionary term', dictionary, schemas.DictionaryEntrySchema],
+  ['sound', sounds, schemas.SoundEntrySchema],
+  ['style kit', styleKits, schemas.StyleKitSchema],
+  ['font pairing', fontPairings, schemas.FontPairingSchema],
+  ['blueprint', blueprints, schemas.LayoutBlueprintSchema],
+  ['guideline', foundations, schemas.FoundationChapterSchema],
+  ['prompt', prompts, schemas.PromptEntrySchema],
+  ['website', websites, schemas.WebsiteEntrySchema],
+  ['ecosystem resource', ecosystem, schemas.EcosystemResourceSchema],
+]) {
+  for (const entry of list) {
+    // Strict, so a field the schema does not name fails instead of going undocumented.
+    const result = schema.strict().safeParse(entry);
+    for (const issue of result.error?.issues ?? []) {
+      errors.push(`${name} "${entry.id}" ${issue.path.join('.')}: ${issue.message}`);
+    }
+  }
+}
+
 const seenItems = new Set();
 for (const item of items) {
   if (seenItems.has(item.id)) errors.push(`Duplicate catalog id: ${item.id}`);
   seenItems.add(item.id);
-  for (const field of ['id', 'title', 'category', 'renderMode', 'origin', 'summary', 'whenToUse', 'prompt', 'timingSpec', 'interactionHint', 'codeSnippet']) {
-    if (!item[field] || String(item[field]).trim() === '') errors.push(`Missing "${field}" on ${item.id}`);
-  }
-  if (String(item.codeSnippet ?? '').trim().length < 110) {
-    errors.push(`Pattern "${item.id}" codeSnippet must be >= 110 chars (got ${String(item.codeSnippet ?? '').trim().length})`);
-  }
-  if (String(item.prompt ?? '').trim().length < 110) {
-    errors.push(`Pattern "${item.id}" prompt must be >= 110 chars (got ${String(item.prompt ?? '').trim().length})`);
-  }
   if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(item.prompt ?? '')) {
     errors.push(`Pattern "${item.id}" prompt references local skills/*.md path`);
   }
-  if (!Array.isArray(item.dos) || item.dos.length === 0) errors.push(`Empty dos on ${item.id}`);
-  if (!Array.isArray(item.donts) || item.donts.length === 0) errors.push(`Empty donts on ${item.id}`);
   if (!demoCategory.has(item.id)) {
     errors.push(`Catalog item "${item.id}" missing from the src/demos exports`);
   } else if (demoCategory.get(item.id) !== item.category) {
@@ -52,64 +65,23 @@ const seenFoundations = new Set();
 for (const f of foundations) {
   if (seenFoundations.has(f.id)) errors.push(`Duplicate foundation id: ${f.id}`);
   seenFoundations.add(f.id);
-  for (const field of ['id', 'title', 'shortTitle', 'category', 'authority', 'summary', 'whenToApply', 'agentRules', 'sourceUrl', 'sourceLabel']) {
-    if (!f[field] || String(f[field]).trim() === '') errors.push(`Missing "${field}" on foundation ${f.id}`);
-  }
-  if (!Array.isArray(f.metrics) || f.metrics.length === 0) errors.push(`Empty metrics on foundation ${f.id}`);
-  if (!Array.isArray(f.rules) || f.rules.length === 0) errors.push(`Empty rules on foundation ${f.id}`);
-  if (!Array.isArray(f.pitfalls) || f.pitfalls.length === 0) errors.push(`Empty pitfalls on foundation ${f.id}`);
 }
 
 const seenPrompts = new Set();
 for (const p of prompts) {
   if (seenPrompts.has(p.id)) errors.push(`Duplicate prompt id: ${p.id}`);
   seenPrompts.add(p.id);
-  for (const field of ['id', 'title', 'category', 'origin', 'summary', 'whenToUse', 'prompt', 'whyItWorks']) {
-    if (!p[field] || String(p[field]).trim() === '') errors.push(`Missing "${field}" on prompt ${p.id}`);
-  }
-  if (!Array.isArray(p.pitfalls) || p.pitfalls.length === 0) errors.push(`Empty pitfalls on prompt ${p.id}`);
   if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(p.prompt)) {
     errors.push(`Prompt "${p.id}" still references local skills/*.md path`);
   }
 }
 
-const VALID_WEBSITE_CATS = new Set([
-  'apple-native',
-  'dev-tools',
-  'craft-labs',
-  'editorial-type',
-  'consumer-mobile',
-  'design-systems',
-]);
-const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 const seenWebsites = new Set();
 for (const w of websites) {
   if (seenWebsites.has(w.id)) errors.push(`Duplicate website id: ${w.id}`);
   seenWebsites.add(w.id);
-  for (const field of ['id', 'name', 'domain', 'url', 'category', 'summary', 'stylePrompt']) {
-    if (!w[field] || String(w[field]).trim() === '') errors.push(`Missing "${field}" on website ${w.id}`);
-  }
-  if (!VALID_WEBSITE_CATS.has(w.category)) errors.push(`Invalid website category "${w.category}" on ${w.id}`);
-  if (!Array.isArray(w.whatToStudy) || w.whatToStudy.length === 0) errors.push(`Empty whatToStudy on website ${w.id}`);
-  if (!w.breakdown || typeof w.breakdown !== 'object') {
-    errors.push(`Missing breakdown object on website ${w.id}`);
-  } else {
-    for (const key of ['typography', 'surfaces', 'signatureDetail', 'avoidCopying']) {
-      const val = String(w.breakdown[key] ?? '').trim();
-      if (val.length < 20) errors.push(`Missing/short breakdown.${key} (<20 chars) on website ${w.id}`);
-    }
-  }
-  if (!Array.isArray(w.notablePatterns) || w.notablePatterns.length === 0) {
-    errors.push(`Empty notablePatterns on website ${w.id}`);
-  } else {
-    for (const patId of w.notablePatterns) {
-      if (!seenItems.has(patId)) errors.push(`Website "${w.id}" references unknown pattern "${patId}"`);
-    }
-  }
-  for (const key of ['bg', 'surface', 'accent', 'ink']) {
-    if (!w.palette || !HEX_RE.test(w.palette[key] ?? '')) {
-      errors.push(`Invalid palette.${key} hex on website ${w.id}`);
-    }
+  for (const patId of w.notablePatterns) {
+    if (!seenItems.has(patId)) errors.push(`Website "${w.id}" references unknown pattern "${patId}"`);
   }
   if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(w.stylePrompt ?? '')) {
     errors.push(`Website "${w.id}" stylePrompt references local skills/*.md path`);
@@ -120,9 +92,6 @@ const seenSounds = new Set();
 for (const s of sounds) {
   if (seenSounds.has(s.id)) errors.push(`Duplicate sound id: ${s.id}`);
   seenSounds.add(s.id);
-  for (const field of ['id', 'title', 'category', 'preset', 'summary', 'whenToUse', 'timingSpec', 'frequencySpec', 'hapticPairing', 'prompt', 'codeSnippet']) {
-    if (!s[field] || String(s[field]).trim() === '') errors.push(`Missing "${field}" on sound ${s.id}`);
-  }
   if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(s.prompt ?? '')) {
     errors.push(`Sound "${s.id}" prompt references local skills/*.md path`);
   }
@@ -132,9 +101,6 @@ const seenStyles = new Set();
 for (const st of styleKits) {
   if (seenStyles.has(st.id)) errors.push(`Duplicate style kit id: ${st.id}`);
   seenStyles.add(st.id);
-  for (const field of ['id', 'name', 'vibe', 'summary', 'fontPair', 'radiusSpec', 'motionSpec', 'designMdPrompt', 'cssTokens']) {
-    if (!st[field] || String(st[field]).trim() === '') errors.push(`Missing "${field}" on style kit ${st.id}`);
-  }
   if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(st.designMdPrompt ?? '')) {
     errors.push(`Style kit "${st.id}" references local skills/*.md path`);
   }
@@ -144,9 +110,6 @@ const seenBlueprints = new Set();
 for (const bp of blueprints) {
   if (seenBlueprints.has(bp.id)) errors.push(`Duplicate blueprint id: ${bp.id}`);
   seenBlueprints.add(bp.id);
-  for (const field of ['id', 'name', 'bestFor', 'summary', 'gridSpec', 'kind', 'prompt', 'tailwindSnippet']) {
-    if (!bp[field] || String(bp[field]).trim() === '') errors.push(`Missing "${field}" on blueprint ${bp.id}`);
-  }
   if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(bp.prompt ?? '')) {
     errors.push(`Blueprint "${bp.id}" references local skills/*.md path`);
   }
@@ -156,9 +119,6 @@ const seenFonts = new Set();
 for (const fn of fontPairings) {
   if (seenFonts.has(fn.id)) errors.push(`Duplicate font pairing id: ${fn.id}`);
   seenFonts.add(fn.id);
-  for (const field of ['id', 'name', 'category', 'summary', 'displayFont', 'bodyFont', 'displayCss', 'bodyCss', 'trackingSpec', 'leadingSpec', 'bestFor', 'prompt', 'cssTokens']) {
-    if (!fn[field] || String(fn[field]).trim() === '') errors.push(`Missing "${field}" on font ${fn.id}`);
-  }
   if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(fn.prompt ?? '')) {
     errors.push(`Font pairing "${fn.id}" references local skills/*.md path`);
   }
@@ -168,25 +128,12 @@ const seenEco = new Set();
 for (const e of ecosystem) {
   if (seenEco.has(e.id)) errors.push(`Duplicate ecosystem id: ${e.id}`);
   seenEco.add(e.id);
-  for (const field of ['id', 'name', 'category', 'summary', 'bestFor', 'agentUsage', 'installOrRef', 'url']) {
-      if (!e[field] || String(e[field]).trim() === '') errors.push(`Missing "${field}" on ecosystem ${e.id}`);
-  }
 }
 
-const VALID_DICT_CATS = new Set([
-  'visual-layout',
-  'behavior-feedback',
-  'performance-media',
-  'systems-copy',
-]);
 const seenDict = new Set();
 for (const d of dictionary) {
   if (seenDict.has(d.id)) errors.push(`Duplicate dictionary id: ${d.id}`);
   seenDict.add(d.id);
-  for (const field of ['id', 'term', 'category', 'vaguePrompt', 'shortDef', 'prompt', 'badLabel', 'goodLabel']) {
-    if (!d[field] || String(d[field]).trim() === '') errors.push(`Missing "${field}" on dictionary ${d.id}`);
-  }
-  if (!VALID_DICT_CATS.has(d.category)) errors.push(`Invalid dictionary category "${d.category}" on ${d.id}`);
   if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(d.prompt ?? '')) {
     errors.push(`Dictionary term "${d.id}" prompt references local skills/*.md path`);
   }

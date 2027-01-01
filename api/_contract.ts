@@ -1,0 +1,207 @@
+/**
+ * The API contract: versions, limits, headers, error codes, and query parameters.
+ * proxy.ts and the handlers enforce it, and scripts/generate/openapi.mjs documents it.
+ * Keep this file free of Node imports, so the proxy can load it.
+ */
+export const SITE_URL = 'https://uimd.dev';
+export const API_VERSION = 'v1';
+export const API_VERSION_DATE = '2026-01-01';
+export const SUPPORTED_API_VERSIONS = new Set([API_VERSION, '1', API_VERSION_DATE]);
+export const RATE_LIMIT_MAX = 120;
+export const RATE_LIMIT_WINDOW_SECONDS = 60;
+
+/** Each slug is served at /api/v1/<slug>, with /api/<slug> as an alias. */
+export const API_SLUGS = ['health', 'search', 'pack', 'tokens', 'preview', 'md', 'og'] as const;
+
+export const ERROR_CODES = [
+  'missing_parameter',
+  'invalid_parameter',
+  'too_many_ids',
+  'items_not_found',
+  'website_not_found',
+  'endpoint_not_found',
+  'method_not_allowed',
+  'rate_limit_exceeded',
+  'internal_error',
+] as const;
+export type ErrorCode = (typeof ERROR_CODES)[number];
+
+export const CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+  'Access-Control-Allow-Headers': 'Accept, Content-Type, X-API-Version, If-None-Match',
+  'Access-Control-Expose-Headers':
+    'RateLimit-Policy, RateLimit, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, API-Version, X-API-Version, Deprecation, Sunset',
+  'API-Version': API_VERSION_DATE,
+  'X-API-Version': API_VERSION,
+  'RateLimit-Policy': `"default";q=${RATE_LIMIT_MAX};w=${RATE_LIMIT_WINDOW_SECONDS}`,
+  'X-RateLimit-Limit': String(RATE_LIMIT_MAX),
+};
+
+export interface QueryParam {
+  description: string;
+  /** JSON Schema, published as is. parseQuery() enforces enum, maxLength, minimum, and maximum. */
+  schema: {
+    type: 'string' | 'integer';
+    enum?: readonly string[];
+    default?: string | number;
+    minLength?: number;
+    maxLength?: number;
+    minimum?: number;
+    maximum?: number;
+    pattern?: string;
+  };
+  example: string | number;
+  required?: boolean;
+  /** The handler cleans or checks the value itself, so parseQuery() passes it through. */
+  handlerChecked?: boolean;
+  /** Error text for a value over maxLength. */
+  tooLong?: { title: string; resolution: string };
+}
+
+const MAX_IDS_LENGTH = 1600;
+const MAX_QUERY_LENGTH = 120;
+/** Longer project names and labels are cut, not rejected. */
+export const MAX_LABEL_LENGTH = 80;
+export const MAX_PACK_IDS = 40;
+
+export const QUERY = {
+  search: {
+    q: {
+      description: `Search query (max ${MAX_QUERY_LENGTH} chars; e.g. "apple hig", "click sound", "liquid glass", "sf pro").`,
+      schema: { type: 'string', maxLength: MAX_QUERY_LENGTH, default: '' },
+      example: 'apple hig',
+      tooLong: {
+        title: 'Query Too Long',
+        resolution: `Shorten your search query to ${MAX_QUERY_LENGTH} characters or fewer.`,
+      },
+    },
+    type: {
+      description: 'Restrict search to a single collection or search all.',
+      schema: {
+        type: 'string',
+        enum: ['all', 'pattern', 'dictionary', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'ecosystem'],
+        default: 'all',
+      },
+      example: 'pattern',
+    },
+    platform: {
+      description: 'Filter results that target a specific platform.',
+      schema: { type: 'string', enum: ['web', 'mobile', 'desktop'] },
+      example: 'web',
+    },
+    render: {
+      description: 'Filter UI patterns by render mode.',
+      schema: { type: 'string', enum: ['all', 'css', 'canvas'], default: 'all' },
+      example: 'css',
+    },
+    limit: {
+      description: 'Maximum number of ranked results to return (1 to 50).',
+      schema: { type: 'integer', minimum: 1, maximum: 50, default: 15 },
+      example: 5,
+    },
+    format: {
+      description: 'Output format override (`json` or `md` / `markdown`). Honors `Accept: text/markdown` when omitted.',
+      schema: { type: 'string', enum: ['json', 'md', 'markdown'] },
+      example: 'json',
+    },
+  },
+  pack: {
+    ids: {
+      description: `Comma-separated list of up to ${MAX_PACK_IDS} unique item IDs.`,
+      schema: { type: 'string', maxLength: MAX_IDS_LENGTH },
+      example: 'liquid-glass-control-layer,overshoot-toggle',
+      tooLong: {
+        title: 'Parameter Too Long',
+        resolution: `Pass up to ${MAX_PACK_IDS} comma-separated IDs within ${MAX_IDS_LENGTH} characters.`,
+      },
+    },
+    export: {
+      description: 'Markdown heading format preset.',
+      schema: { type: 'string', enum: ['design', 'claude', 'agents', 'cursorrules'], default: 'design' },
+      example: 'design',
+    },
+    name: {
+      description: `Optional project name included in the generated spec title. Cut to ${MAX_LABEL_LENGTH} characters.`,
+      schema: { type: 'string' },
+      example: 'Acme Workspace',
+      handlerChecked: true,
+    },
+    platform: {
+      description: `Optional target platform metadata label. Cut to ${MAX_LABEL_LENGTH} characters.`,
+      schema: { type: 'string' },
+      example: 'web',
+      handlerChecked: true,
+    },
+    mode: {
+      description: `Optional color mode metadata label. Cut to ${MAX_LABEL_LENGTH} characters.`,
+      schema: { type: 'string' },
+      example: 'light-and-dark',
+      handlerChecked: true,
+    },
+    accent: {
+      description: 'Optional brand accent hex override metadata label (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).',
+      schema: {
+        type: 'string',
+        maxLength: 9,
+        pattern: '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$',
+      },
+      example: '#0071e3',
+      handlerChecked: true,
+    },
+    format: {
+      description: 'Output format (`md`, `markdown`, or `json`).',
+      schema: { type: 'string', enum: ['json', 'md', 'markdown'] },
+      example: 'json',
+    },
+  },
+  tokens: {
+    preset: {
+      description: 'Token preset to export.',
+      schema: { type: 'string', enum: ['apple-hig', 'dark-ladder', 'motion', 'all'], default: 'apple-hig' },
+      example: 'apple-hig',
+    },
+    format: {
+      description: 'Serialization format.',
+      schema: { type: 'string', enum: ['css', 'tailwind', 'json'], default: 'css' },
+      example: 'json',
+    },
+    download: {
+      description: 'Set to `1` or `true` to include `Content-Disposition: attachment`.',
+      schema: { type: 'string', enum: ['0', '1', 'true', 'false'], default: '0' },
+      example: '0',
+    },
+  },
+  preview: {
+    id: {
+      description: 'Allowlisted website ID from `/websites.json` (e.g. `linear`, `stripe`, `apple`).',
+      schema: { type: 'string', minLength: 1 },
+      example: 'linear',
+      required: true,
+      handlerChecked: true,
+    },
+  },
+} as const satisfies Record<string, Record<string, QueryParam>>;
+
+/** True when the Accept header ranks Markdown at least as high as HTML. */
+export function prefersMarkdown(acceptHeader: string | null): boolean {
+  if (!acceptHeader) return false;
+  const parts = acceptHeader.split(',').map((part) => {
+    const [mediaRaw, ...params] = part.trim().split(';');
+    const media = (mediaRaw ?? '').trim().toLowerCase();
+    let q = 1;
+    for (const p of params) {
+      const m = p.trim().match(/^q=([0-9.]+)$/i);
+      if (m) {
+        const parsed = Number.parseFloat(m[1]);
+        if (Number.isFinite(parsed)) q = parsed;
+      }
+    }
+    return { media, q };
+  });
+  const mdEntry = parts.find((p) => p.media === 'text/markdown');
+  if (!mdEntry || mdEntry.q <= 0) return false;
+  const htmlEntry = parts.find((p) => p.media === 'text/html');
+  if (htmlEntry && htmlEntry.q > mdEntry.q) return false;
+  return true;
+}

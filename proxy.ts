@@ -1,12 +1,18 @@
 import { ipAddress, next, rewrite } from '@vercel/functions';
+import {
+  API_SLUGS,
+  API_VERSION,
+  API_VERSION_DATE,
+  CORS_HEADERS,
+  RATE_LIMIT_MAX,
+  RATE_LIMIT_WINDOW_SECONDS,
+  SITE_URL,
+  SUPPORTED_API_VERSIONS,
+  prefersMarkdown,
+} from './api/_contract.js';
+import { jsonProblemError } from './api/_errors.js';
 
-const SITE_URL = 'https://uimd.dev';
-const API_VERSION = 'v1';
-const API_VERSION_DATE = '2026-01-01';
-const SUPPORTED_API_VERSIONS = new Set(['v1', '1', '2026-01-01']);
-const RATE_LIMIT_MAX = 120;
-const RATE_LIMIT_WINDOW_MS = 60_000;
-const RATE_LIMIT_WINDOW_SECONDS = 60;
+const RATE_LIMIT_WINDOW_MS = RATE_LIMIT_WINDOW_SECONDS * 1000;
 const MAX_RATE_LIMIT_BUCKETS = 2000;
 
 interface RateLimitBucket {
@@ -70,66 +76,11 @@ function consumeRateLimit(ip: string, now = Date.now()): {
   };
 }
 
-const KNOWN_API_SLUGS = new Set([
-  'health',
-  'search',
-  'pack',
-  'tokens',
-  'preview',
-  'md',
-  'og',
-]);
-const KNOWN_API_PATHS = new Set(Array.from(KNOWN_API_SLUGS, (s) => `/api/${s}`));
-const KNOWN_V1_API_PATHS = new Set(Array.from(KNOWN_API_SLUGS, (s) => `/api/v1/${s}`));
 const ALL_AVAILABLE_API_ENDPOINTS = [
-  ...Array.from(KNOWN_V1_API_PATHS),
-  ...Array.from(KNOWN_API_PATHS),
+  ...API_SLUGS.map((slug) => `/api/v1/${slug}`),
+  ...API_SLUGS.map((slug) => `/api/${slug}`),
 ];
-const API_CORS_HEADERS: Record<string, string> = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-  'Access-Control-Allow-Headers': 'Accept, Content-Type, X-API-Version, If-None-Match',
-  'Access-Control-Expose-Headers':
-    'RateLimit-Policy, RateLimit, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, API-Version, X-API-Version, Deprecation, Sunset',
-  'API-Version': API_VERSION_DATE,
-  'X-API-Version': API_VERSION,
-  'RateLimit-Policy': `"default";q=${RATE_LIMIT_MAX};w=${RATE_LIMIT_WINDOW_SECONDS}`,
-  'X-RateLimit-Limit': String(RATE_LIMIT_MAX),
-};
-
-function apiProblemResponse(opts: {
-  status: number;
-  code: string;
-  title: string;
-  detail: string;
-  resolution: string;
-  extraHeaders?: Record<string, string>;
-  extraFields?: Record<string, unknown>;
-}): Response {
-  const payload = {
-    type: `${SITE_URL}/developers#error-${opts.code}`,
-    title: opts.title,
-    status: opts.status,
-    code: opts.code,
-    error: opts.code,
-    message: opts.detail,
-    detail: opts.detail,
-    resolution: opts.resolution,
-    docs_url: `${SITE_URL}/developers#errors`,
-    openapi_url: `${SITE_URL}/openapi.json`,
-    ...(opts.extraFields ?? {}),
-  };
-
-  return new Response(JSON.stringify(payload, null, 2) + '\n', {
-    status: opts.status,
-    headers: {
-      ...API_CORS_HEADERS,
-      'Content-Type': 'application/problem+json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      ...(opts.extraHeaders ?? {}),
-    },
-  });
-}
+const KNOWN_API_PATHS = new Set(ALL_AVAILABLE_API_ENDPOINTS);
 
 const TRUST_MARKDOWN: Record<string, string> = {
   '/developers': [
@@ -317,28 +268,6 @@ const TRUST_MARKDOWN: Record<string, string> = {
   ].join('\n'),
 };
 
-function prefersMarkdown(acceptHeader: string | null): boolean {
-  if (!acceptHeader) return false;
-  const parts = acceptHeader.split(',').map((part) => {
-    const [mediaRaw, ...params] = part.trim().split(';');
-    const media = (mediaRaw ?? '').trim().toLowerCase();
-    let q = 1;
-    for (const p of params) {
-      const m = p.trim().match(/^q=([0-9.]+)$/i);
-      if (m) {
-        const parsed = Number.parseFloat(m[1]);
-        if (Number.isFinite(parsed)) q = parsed;
-      }
-    }
-    return { media, q };
-  });
-  const mdEntry = parts.find((p) => p.media === 'text/markdown');
-  if (!mdEntry || mdEntry.q <= 0) return false;
-  const htmlEntry = parts.find((p) => p.media === 'text/html');
-  if (htmlEntry && htmlEntry.q > mdEntry.q) return false;
-  return true;
-}
-
 export default function proxy(request: Request): Response {
   const url = new URL(request.url);
   const accept = request.headers.get('accept');
@@ -348,12 +277,12 @@ export default function proxy(request: Request): Response {
   if (normPath === '/api' || normPath.startsWith('/api/')) {
     const method = request.method.toUpperCase();
     if (method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: API_CORS_HEADERS });
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
     }
 
     const rl = consumeRateLimit(getClientIp(request));
     if (!rl.allowed) {
-      return apiProblemResponse({
+      return jsonProblemError({
         status: 429,
         code: 'rate_limit_exceeded',
         title: 'Rate Limit Exceeded',
@@ -371,7 +300,7 @@ export default function proxy(request: Request): Response {
     if (versionHeader !== null && versionHeader.trim() !== '') {
       const normalizedVersion = versionHeader.trim().toLowerCase();
       if (!SUPPORTED_API_VERSIONS.has(normalizedVersion)) {
-        return apiProblemResponse({
+        return jsonProblemError({
           status: 400,
           code: 'invalid_parameter',
           title: 'Unsupported API Version',
@@ -385,11 +314,11 @@ export default function proxy(request: Request): Response {
 
     if (normPath.startsWith('/api/v1/')) {
       const slug = normPath.slice('/api/v1/'.length);
-      if (KNOWN_API_SLUGS.has(slug)) {
+      if (KNOWN_API_PATHS.has(`/api/${slug}`)) {
         if (method === 'GET' || method === 'HEAD') {
           return rewrite(new URL(`/api/${slug}${url.search}`, request.url), { headers: rl.headers });
         }
-        return apiProblemResponse({
+        return jsonProblemError({
           status: 405,
           code: 'method_not_allowed',
           title: 'Method Not Allowed',
@@ -399,7 +328,7 @@ export default function proxy(request: Request): Response {
           extraFields: { method, path: normPath, allowed_methods: ['GET', 'HEAD', 'OPTIONS'] },
         });
       }
-      return apiProblemResponse({
+      return jsonProblemError({
         status: 404,
         code: 'endpoint_not_found',
         title: 'API Endpoint Not Found',
@@ -414,7 +343,7 @@ export default function proxy(request: Request): Response {
       if (method === 'GET' || method === 'HEAD') {
         return next({ headers: rl.headers });
       }
-      return apiProblemResponse({
+      return jsonProblemError({
         status: 405,
         code: 'method_not_allowed',
         title: 'Method Not Allowed',
@@ -424,7 +353,7 @@ export default function proxy(request: Request): Response {
         extraFields: { method, path: normPath, allowed_methods: ['GET', 'HEAD', 'OPTIONS'] },
       });
     }
-    return apiProblemResponse({
+    return jsonProblemError({
       status: 404,
       code: 'endpoint_not_found',
       title: 'API Endpoint Not Found',

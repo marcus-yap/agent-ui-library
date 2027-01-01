@@ -1,20 +1,6 @@
-import {
-  API_VERSION,
-  API_VERSION_DATE,
-  CORS_HEADERS,
-  RATE_LIMIT_MAX,
-  RATE_LIMIT_WINDOW_SECONDS,
-  getCatalog,
-  getDictionary,
-  getEcosystem,
-  getFonts,
-  getFoundations,
-  getPrompts,
-  getSounds,
-  getStyles,
-  getWebsites,
-} from './_data.js';
-import { SITE_URL, jsonProblemError } from './_errors.js';
+import { API_SLUGS, API_VERSION, API_VERSION_DATE, CORS_HEADERS, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS, SITE_URL } from './_contract.js';
+import { getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
+import { jsonProblemError } from './_errors.js';
 import { APP_VERSION } from './_version.js';
 
 export async function GET(): Promise<Response> {
@@ -61,24 +47,8 @@ export async function GET(): Promise<Response> {
         websites: websites.length,
         ecosystem: ecosystem.length,
       },
-      endpoints: [
-        '/api/v1/health',
-        '/api/v1/search',
-        '/api/v1/pack',
-        '/api/v1/tokens',
-        '/api/v1/preview',
-        '/api/v1/md',
-        '/api/v1/og',
-      ],
-      unversioned_aliases: [
-        '/api/health',
-        '/api/search',
-        '/api/pack',
-        '/api/tokens',
-        '/api/preview',
-        '/api/md',
-        '/api/og',
-      ],
+      endpoints: API_SLUGS.map((slug) => `/api/v1/${slug}`),
+      unversioned_aliases: API_SLUGS.map((slug) => `/api/${slug}`),
     };
 
     return new Response(JSON.stringify(payload, null, 2) + '\n', {
