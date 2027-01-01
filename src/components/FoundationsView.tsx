@@ -74,7 +74,7 @@ function AppleHigWidget() {
 
         {/* Floating Liquid Glass control pill */}
         <div
-          className={`absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2 py-1 rounded-full flex items-center gap-1 transition-all duration-200 ${
+          className={`absolute bottom-2.5 left-1/2 -translate-x-1/2 px-2 py-1 rounded-full flex items-center gap-1 transition-[background-color,box-shadow] duration-200 ${
             reduceTransparency
               ? 'bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_8px_18px_-8px_rgba(0,0,0,0.28)]'
               : 'bg-white/62 dark:bg-zinc-900/58 backdrop-blur-xl shadow-[0_0_0_1px_rgba(255,255,255,0.45),0_8px_22px_-8px_rgba(0,0,0,0.24)] dark:shadow-[0_0_0_1px_rgba(255,255,255,0.16),0_8px_22px_-8px_rgba(0,0,0,0.5)]'
@@ -342,7 +342,7 @@ function VercelEmilWidget() {
           <div className="grid grid-cols-2 gap-2 text-center text-[10px]">
             <div className="h-14 rounded-lg bg-[var(--surface-subtle)] flex flex-col items-center justify-center overflow-hidden">
               <span
-                className="px-2 py-1 rounded bg-red-600/90 text-white font-medium transition-all duration-260 ease-out"
+                className="px-2 py-1 rounded bg-red-600/90 text-white font-medium transition-[transform,opacity] duration-260 ease-out"
                 style={{ transform: openPop ? 'scale(1)' : 'scale(0)', opacity: openPop ? 1 : 0 }}
               >
                 From 0
@@ -350,7 +350,7 @@ function VercelEmilWidget() {
             </div>
             <div className="h-14 rounded-lg bg-[var(--surface-subtle)] flex flex-col items-center justify-center overflow-hidden">
               <span
-                className="px-2 py-1 rounded bg-emerald-600 text-white font-medium transition-all duration-200 ease-out"
+                className="px-2 py-1 rounded bg-emerald-600 text-white font-medium transition-[transform,opacity] duration-200 ease-out"
                 style={{ transform: openPop ? 'scale(1)' : 'scale(0.94)', opacity: openPop ? 1 : 0 }}
               >
                 From 0.94
@@ -550,7 +550,7 @@ function Wcag22Widget() {
           className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-2.5 flex items-center gap-2.5 cursor-pointer"
         >
           <span
-            className={`rounded-lg bg-[var(--accent-soft)] ring-1 ring-dashed ring-[var(--accent)] flex items-center justify-center text-[var(--accent-text)] transition-all ${
+            className={`rounded-lg bg-[var(--accent-soft)] ring-1 ring-dashed ring-[var(--accent)] flex items-center justify-center text-[var(--accent-text)] transition-[width,height] duration-150 ${
               enhancedTarget ? 'w-11 h-11' : 'w-6 h-6'
             }`}
           >
@@ -813,7 +813,7 @@ function MotionVocabWidget() {
                 key={step}
                 type="button"
                 onClick={() => setActiveStep(i)}
-                className={`px-2.5 py-1 rounded-lg text-[10.5px] font-medium transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-[10.5px] font-medium transition-[background-color,color,opacity,box-shadow] duration-150 cursor-pointer ${
                   lit
                     ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] ring-1 ring-[var(--accent)]/35'
                     : 'bg-[var(--surface)] text-[var(--ink-subtle)] opacity-55'

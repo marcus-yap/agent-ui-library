@@ -6,7 +6,7 @@
     <title>ui.md — UI Patterns, Apple HIG, Sound &amp; Anti-Slop API</title>
     <meta
       name="description"
-      content="ui.md (uimd.dev), curated by Marcus — 169 interactive UI patterns, 28 UI/UX dictionary terms, 14 procedural Web Audio UI sounds, 12 brand style kits, 12 font pairings, 6 layout blueprints, 11 Guidelines & HIG chapters, 22 self-contained prompts, 23 exemplar websites, and 40 ecosystem tools."
+      content="ui.md (uimd.dev), curated by Marcus — 169 interactive UI patterns, 28 UI/UX dictionary terms, 14 procedural Web Audio UI sounds, 12 brand style kits, 12 font pairings, 6 layout blueprints, 11 Guidelines &amp; HIG chapters, 22 self-contained prompts, 23 exemplar websites, and 40 ecosystem tools."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -252,29 +252,20 @@
       }
     </script>
 
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('agent-ui-theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (saved === 'dark' || (!saved && prefersDark)) {
-            document.documentElement.classList.add('dark');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root">
+      <!-- AUTO:ROOT_FALLBACK:START -->
       <main style="max-width: 760px; margin: 48px auto; padding: 0 24px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #1d1d1f; line-height: 1.55;">
         <h1>ui.md — UI patterns, Apple HIG, sound, and anti-slop API</h1>
-        <p>Cross-platform interactive UI craft showcase at uimd.dev, curated by Marcus for humans and AI coding agents. Contains 169 live UI patterns across Web, Mobile, and Desktop, 14 procedural Web Audio UI sounds, 12 brand style kits, 12 font pairings, 6 layout blueprints, 11 Guidelines and Human Interface Guidelines chapters, 22 self-contained copy-ready AI coding agent prompts, 23 curated exemplar websites, and 40 ecosystem tools.</p>
+        <p>Cross-platform interactive UI craft showcase at uimd.dev, curated by Marcus for humans and AI coding agents. Contains 169 live UI patterns across Web, Mobile, and Desktop, 28 UI/UX dictionary terms, 14 procedural Web Audio UI sounds, 12 brand style kits, 12 font pairings, 6 layout blueprints, 11 Guidelines and Human Interface Guidelines chapters, 22 self-contained copy-ready AI coding agent prompts, 23 curated exemplar websites, and 40 ecosystem tools.</p>
         <h2>Live UI Pattern Catalog (169 Patterns)</h2>
         <p>Explore tactile micro-interactions, spatial transitions, perceived-performance loaders, keyboard navigation ergonomics, typography and form polish, native iOS/Android mobile gestures, macOS/Windows desktop patterns, and 18 side-by-side anti-slop UI comparisons. Every pattern includes timing specifications, accessibility notes, Do/Avoid rules, and CSS snippets.</p>
         <h2>Foundations and Human Interface Guidelines (11 Chapters)</h2>
         <p>Structured reference rules covering Apple HIG and Liquid Glass, Material Design 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA contrast, Gestalt layout principles, and the production CSS baseline.</p>
         <h2>Self-Contained Agent Prompts and Great Websites</h2>
-        <p>Every prompt copies completely self-contained with zero broken local file paths, including ASD-STE100 plain technical English, DESIGN.md brief gate, the 3-step unslop audit, modern CSS audits, and WCAG/HIG reviews. Browse 23 real exemplar websites with clickable notable pattern tags and original style prompts.</p>
+        <p>Every prompt copies completely self-contained with zero broken local file paths, including ASD-STE100 plain technical English, DESIGN.md brief gate, the 3-step unslop audit, modern CSS audits, and WCAG/HIG reviews. Browse 23 real exemplar websites with structured craft tear-downs, clickable notable pattern tags, and original style prompts.</p>
         <h2>Live Agent APIs and Machine-Readable Indexes</h2>
         <ul>
           <li><a href="/developers">/developers</a> — ui.md API Documentation &amp; Developer Portal (auth model, quickstarts, RFC 9457 errors, live sandbox)</li>
@@ -284,7 +275,7 @@
           <li><a href="/api/health">/api/health</a> — Service status and live catalog totals</li>
           <li><a href="/llms.txt">/llms.txt</a> — Compact llmstxt.org Markdown index</li>
           <li><a href="/llms-full.txt">/llms-full.txt</a> — Complete single-file reference</li>
-          <li><a href="/api/search?q=glass&amp;format=md">/api/search</a> — Search patterns, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
+          <li><a href="/api/search?q=glass&amp;format=md">/api/search</a> — Search patterns, dictionary terms, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
           <li><a href="/api/pack?ids=liquid-glass-control-layer,overshoot-toggle">/api/pack</a> — Shareable Markdown/JSON prompt pack builder</li>
           <li><a href="/api/tokens?preset=apple-hig">/api/tokens</a> — Downloadable Apple HIG, dark ladder, and motion CSS/Tailwind token presets</li>
           <li><a href="/catalog.json">/catalog.json</a> — 169 UI patterns JSON</li>
@@ -304,10 +295,11 @@
             <li><a href="/cli">CLI Tool</a> — <code>uimd</code> command-line usage for coding agents</li>
             <li><a href="/about">About ui.md</a> — Mission, methodology, open-source MIT maintenance, and catalog totals</li>
             <li><a href="/contact">Contact</a> — Maintainer email, GitHub Issues, security disclosures, and removal requests</li>
-            <li><a href="/privacy">Privacy Policy</a> — Zero tracking cookies, local theme storage only, and server-side preview handling</li>
+            <li><a href="/privacy">Privacy Policy</a> — Zero tracking cookies, cookieless aggregate Vercel Web Analytics, local preferences only</li>
           </ul>
         </nav>
       </main>
+<!-- AUTO:ROOT_FALLBACK:END -->
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

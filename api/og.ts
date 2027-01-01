@@ -1,18 +1,54 @@
 import { ImageResponse } from '@vercel/og';
-import { CORS_HEADERS } from './_data.js';
+import {
+  CORS_HEADERS,
+  getCatalog,
+  getDictionary,
+  getSounds,
+  getStyles,
+} from './_data.js';
 
-const FALLBACK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function buildFallbackSvg(pills: string[]): string {
+  const summaryLine = escapeXml(pills.join(' · '));
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#F5F5F7"/>
   <rect x="64" y="64" width="1072" height="502" rx="32" fill="#FFFFFF" stroke="rgba(0,0,0,0.08)" stroke-width="2"/>
   <text x="120" y="160" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="28" font-weight="700" fill="#0071E3">ui.md</text>
   <text x="120" y="268" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.4" fill="#1D1D1F">UI craft, platform HIGs,</text>
   <text x="120" y="346" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="68" font-weight="700" letter-spacing="-2.4" fill="#1D1D1F">and anti-slop patterns.</text>
-  <text x="120" y="424" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="28" fill="#515154">195 Patterns · 14 Sounds · 16 Style Kits · 12 Fonts</text>
+  <text x="120" y="424" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="28" fill="#515154">${summaryLine}</text>
   <rect x="120" y="468" width="380" height="44" rx="22" fill="#F5F5F7"/>
   <text x="148" y="497" font-family="ui-monospace, SFMono-Regular, monospace" font-size="18" fill="#1D1D1F">uimd.dev · Curated by Marcus</text>
 </svg>`;
+}
+
+async function loadOgPills(): Promise<string[]> {
+  try {
+    const [catalog, dictionary, sounds, styles] = await Promise.all([
+      getCatalog(),
+      getDictionary(),
+      getSounds(),
+      getStyles(),
+    ]);
+    return [
+      `${catalog.length} Patterns`,
+      `${dictionary.length} Terms`,
+      `${sounds.length} Sounds`,
+      `${styles.length} Style Kits`,
+    ];
+  } catch {
+    return ['Live Patterns', 'Dictionary', 'Web Audio Sounds', 'Brand Kits'];
+  }
+}
 
 export async function GET(): Promise<Response> {
+  const pills = await loadOgPills();
   try {
     const element = {
       type: 'div',
@@ -149,7 +185,7 @@ export async function GET(): Promise<Response> {
                     alignItems: 'center',
                     gap: '14px',
                   },
-                  children: ['195 Patterns', '14 Sounds', '16 Style Kits', '12 Fonts'].map((label) => ({
+                  children: pills.map((label) => ({
                     type: 'div',
                     props: {
                       style: {
@@ -182,11 +218,12 @@ export async function GET(): Promise<Response> {
     return res;
   } catch (err) {
     console.error('Error in /api/og, returning SVG fallback:', err);
-    return new Response(FALLBACK_SVG, {
+    return new Response(buildFallbackSvg(pills), {
       status: 200,
       headers: {
         ...CORS_HEADERS,
         'Content-Type': 'image/svg+xml; charset=utf-8',
+        'X-Content-Type-Options': 'nosniff',
         'Cache-Control': 'public, s-maxage=86400',
       },
     });

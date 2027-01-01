@@ -176,7 +176,7 @@ function SoundCard({
                   setActiveTick(step);
                   trigger(undefined, true);
                 }}
-                className={`w-8 h-8 rounded-full text-[11px] font-mono tabular-nums transition-all cursor-pointer active:scale-95 ${
+                className={`w-8 h-8 rounded-full text-[11px] font-mono tabular-nums transition-[background-color,color,box-shadow,transform] duration-150 cursor-pointer active:scale-95 ${
                   activeTick === step
                     ? 'bg-[var(--accent)] text-white shadow-sm'
                     : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
@@ -426,7 +426,7 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
               onPointerEnter={(e) => {
                 if (e.buttons === 1) fireScrubTick(idx);
               }}
-              className={`w-2.5 sm:w-3 rounded-full transition-all duration-100 cursor-pointer ${
+              className={`w-2.5 sm:w-3 rounded-full transition-[height,background-color] duration-100 cursor-pointer ${
                 scrubIdx === idx
                   ? 'h-8 bg-[var(--accent)]'
                   : 'h-5 bg-[var(--ring-strong)] hover:bg-[var(--ink-subtle)]'

@@ -31,7 +31,7 @@ Commands:
   help                            Show this help text
 
 Options:
-  --type <type>                   all | pattern | sound | style | font | foundation | prompt | website | ecosystem
+  --type <type>                   all | pattern | dictionary | sound | style | font | foundation | prompt | website | ecosystem
   --platform <platform>           web | mobile | desktop
   --render <mode>                 all | css | canvas
   --limit <1..50>                 Maximum number of search results
@@ -117,6 +117,7 @@ async function fetchEndpoint(urlStr, accept, asJson) {
   let res;
   try {
     res = await fetch(urlStr, {
+      signal: AbortSignal.timeout(15_000),
       headers: {
         Accept: accept,
         'User-Agent': `uimd-cli/${version}`,
@@ -188,6 +189,15 @@ async function main() {
     typeof flags['base-url'] === 'string' && flags['base-url'].trim()
       ? flags['base-url'].trim()
       : process.env.UIMD_URL || process.env.AGENT_UI_LIBRARY_URL || DEFAULT_BASE_URL;
+  let parsedBase;
+  try {
+    parsedBase = new URL(rawBase);
+  } catch {
+    failUsage('Invalid --base-url: must be a valid https:// or http:// URL.', asJson);
+  }
+  if (parsedBase.protocol !== 'https:' && parsedBase.protocol !== 'http:') {
+    failUsage('Invalid --base-url: must use https:// or http://.', asJson);
+  }
   const baseUrl = rawBase.replace(/\/+$/, '');
 
   if (command === 'health') {

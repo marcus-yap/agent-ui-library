@@ -48,32 +48,38 @@
     {
       "name": "ui-design-foundations",
       "description": "Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.",
-      "url": "https://uimd.dev/skills/ui-design-foundations/SKILL.md"
+      "url": "https://uimd.dev/skills/ui-design-foundations/SKILL.md",
+      "digest": "sha256-14b8618ae2681ac59b7406570793f1b57e0e7740fe8f94ca2711f907d8ec92c8"
     },
     {
       "name": "ui-craft-motion",
       "description": "Web micro-interactions, easing curves, springs, and spatial motion patterns.",
-      "url": "https://uimd.dev/skills/ui-craft-motion/SKILL.md"
+      "url": "https://uimd.dev/skills/ui-craft-motion/SKILL.md",
+      "digest": "sha256-d77b977a00147519eabf6f344d1805963fb053526e624405ec3c2fbfaa0b9886"
     },
     {
       "name": "ui-mobile-desktop",
       "description": "iOS, Android, macOS, and Windows native-feel patterns and ergonomics.",
-      "url": "https://uimd.dev/skills/ui-mobile-desktop/SKILL.md"
+      "url": "https://uimd.dev/skills/ui-mobile-desktop/SKILL.md",
+      "digest": "sha256-eb0180968ee6340f7146f1c44aa97b80f78224e449fbd770ffac5af382fb529b"
     },
     {
       "name": "ui-product-polish",
       "description": "Perceived performance, SWR, optimistic UI, keyboard ergonomics, hit slop, typography, and forms.",
-      "url": "https://uimd.dev/skills/ui-product-polish/SKILL.md"
+      "url": "https://uimd.dev/skills/ui-product-polish/SKILL.md",
+      "digest": "sha256-a72a793d57e6cfbdae2a594545404ffcba4c7bb49694378b5c7f12d3a89c4317"
     },
     {
       "name": "ui-unslop",
       "description": "18 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.",
-      "url": "https://uimd.dev/skills/ui-unslop/SKILL.md"
+      "url": "https://uimd.dev/skills/ui-unslop/SKILL.md",
+      "digest": "sha256-ee3035779cbd24cbce4b6ec3b68477de00f11cab5fab611a6b9039116b38d9e3"
     },
     {
       "name": "agent-prompts",
       "description": "22 self-contained frontend & design prompts including ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, and HIG/WCAG/Vercel audits.",
-      "url": "https://uimd.dev/skills/agent-prompts/SKILL.md"
+      "url": "https://uimd.dev/skills/agent-prompts/SKILL.md",
+      "digest": "sha256-ebfa5b3fb2c7428474697f264f866a58907c8fd03cf71edf0102e97590c099dc"
     }
   ]
 }

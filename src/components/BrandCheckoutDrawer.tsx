@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, Download, Link2, Sparkles, Trash2, X } from 'lucide-react';
 import type { BrandColorMode, TargetPlatformMode } from '../types/catalog';
 import {
@@ -35,6 +35,7 @@ interface BrandCheckoutDrawerProps {
   onRemoveItem: (kind: 'patternIds' | 'soundIds' | 'foundationIds' | 'websiteIds' | 'promptIds', id: string) => void;
   onClearAll: () => void;
   onApplyPreset: (preset: BrandPresetId) => void;
+  onCopySound?: () => void;
   onJumpToTab: (tab: 'styles' | 'fonts' | 'colors' | 'blueprints' | 'patterns' | 'sound' | 'guidelines' | 'prompts' | 'explore') => void;
 }
 
@@ -55,25 +56,67 @@ export function BrandCheckoutDrawer({
   onRemoveItem,
   onClearAll,
   onApplyPreset,
+  onCopySound,
   onJumpToTab,
 }: BrandCheckoutDrawerProps) {
   const [format, setFormat] = useState<BrandExportFormat>('design');
   const [copied, setCopied] = useState(false);
   const [urlCopied, setUrlCopied] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const [drawerScrolled, setDrawerScrolled] = useState(false);
+  const closingRef = useRef(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
   const { state, styleKit, fontPairing, blueprint, patterns, sounds, foundations, websites, prompts } = resolved;
   const total = countBrandBagItems(state);
 
+  const handleClose = () => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    setClosing(true);
+    if (closeTimerRef.current !== null) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      closingRef.current = false;
+      setClosing(false);
+      onClose();
+      const target = prevFocusRef.current;
+      prevFocusRef.current = null;
+      if (target && target.isConnected) {
+        window.setTimeout(() => target.focus(), 0);
+      }
+    }, 135);
+  };
+
   useEffect(() => {
     if (!open) return;
+    prevFocusRef.current = document.activeElement as HTMLElement | null;
+    if (closeTimerRef.current !== null) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    closingRef.current = false;
+    setClosing(false);
+    setDrawerScrolled(false);
+    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
-        onClose();
+        handleClose();
       }
     };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
+    return () => {
+      clearTimeout(focusTimer);
+      window.removeEventListener('keydown', onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  useEffect(() => () => {
+    if (closeTimerRef.current !== null) clearTimeout(closeTimerRef.current);
+  }, []);
 
   if (!open) return null;
 
@@ -96,6 +139,7 @@ export function BrandCheckoutDrawer({
       ta.remove();
     }
     setCopied(true);
+    onCopySound?.();
     window.setTimeout(() => setCopied(false), 1600);
   };
 
@@ -122,6 +166,7 @@ export function BrandCheckoutDrawer({
       ta.remove();
     }
     setUrlCopied(true);
+    onCopySound?.();
     window.setTimeout(() => setUrlCopied(false), 1600);
   };
 
@@ -141,18 +186,28 @@ export function BrandCheckoutDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/35 dark:bg-black/65 backdrop-blur-[2px] backdrop-enter"
-      onClick={onClose}
+      className={`fixed inset-0 z-50 flex justify-end bg-black/35 dark:bg-black/65 backdrop-blur-[2px] transition-opacity duration-[135ms] ${
+        closing ? 'opacity-0' : 'backdrop-enter'
+      }`}
+      onClick={handleClose}
       role="dialog"
       aria-modal="true"
       aria-label="Build Your Brand Checkout"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl h-full bg-[var(--bg)] shadow-[var(--shadow-elevated)] flex flex-col drawer-enter overflow-hidden"
+        className={`w-full max-w-xl h-full bg-[var(--bg)] shadow-[var(--shadow-elevated)] flex flex-col overflow-hidden ${
+          closing ? 'drawer-exit' : 'drawer-enter'
+        }`}
       >
         {/* Header */}
-        <div className="px-5 h-14 border-b border-[var(--ring)] flex items-center justify-between gap-3 shrink-0">
+        <div
+          className={`relative z-20 px-5 h-14 flex items-center justify-between gap-3 shrink-0 transition-shadow duration-150 ${
+            drawerScrolled
+              ? 'shadow-[0_1px_0_var(--ring-strong),0_8px_18px_-10px_rgba(0,0,0,0.18)]'
+              : 'shadow-[0_1px_0_var(--ring)]'
+          }`}
+        >
           <div className="flex items-center gap-2 min-w-0">
             <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">
               Brand Checkout
@@ -166,17 +221,18 @@ export function BrandCheckoutDrawer({
               <button
                 type="button"
                 onClick={onClearAll}
-                className="h-8 px-2.5 rounded-full text-[11.5px] font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 inline-flex items-center gap-1 cursor-pointer"
+                className="hit-slop-touch h-8 px-2.5 rounded-full text-[11.5px] font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 inline-flex items-center gap-1 transition-[background-color,color] duration-150 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Clear
               </button>
             )}
             <button
+              ref={closeBtnRef}
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               aria-label="Close Brand Checkout"
-              className="w-8 h-8 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+              className="hit-slop-touch w-8 h-8 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] transition-[background-color,color] duration-150 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -184,7 +240,10 @@ export function BrandCheckoutDrawer({
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto overscroll-contain demo-scroll p-5 space-y-6">
+        <div
+          onScroll={(e) => setDrawerScrolled(e.currentTarget.scrollTop > 4)}
+          className="flex-1 overflow-y-auto overscroll-contain demo-scroll p-5 space-y-6"
+        >
           {/* Live Brand Preview Card */}
           <div
             className="rounded-[18px] p-4 space-y-3 transition-colors"
@@ -338,25 +397,25 @@ export function BrandCheckoutDrawer({
                     label: 'Style Kit',
                     value: styleKit?.name,
                     onClear: () => onClearSlot('styleKitId'),
-                    onBrowse: () => { onClose(); onJumpToTab('styles'); },
+                    onBrowse: () => { handleClose(); onJumpToTab('styles'); },
                   },
                   {
                     label: 'Font Pairing',
                     value: fontPairing?.name,
                     onClear: () => onClearSlot('fontPairingId'),
-                    onBrowse: () => { onClose(); onJumpToTab('fonts'); },
+                    onBrowse: () => { handleClose(); onJumpToTab('fonts'); },
                   },
                   {
                     label: 'OKLCH Accent',
                     value: state.customAccent ? `${state.customAccent.hex} (${state.customAccent.hue}°)` : undefined,
                     onClear: () => onClearSlot('customAccent'),
-                    onBrowse: () => { onClose(); onJumpToTab('colors'); },
+                    onBrowse: () => { handleClose(); onJumpToTab('colors'); },
                   },
                   {
                     label: 'Layout Blueprint',
                     value: blueprint?.name,
                     onClear: () => onClearSlot('blueprintId'),
-                    onBrowse: () => { onClose(); onJumpToTab('blueprints'); },
+                    onBrowse: () => { handleClose(); onJumpToTab('blueprints'); },
                   },
                 ].map((slot) => (
                   <div
@@ -480,15 +539,26 @@ export function BrandCheckoutDrawer({
           <button
             type="button"
             onClick={copyContent}
-            className="flex-1 h-9 px-4 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition cursor-pointer"
+            className="flex-1 h-9 px-4 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
           >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
+              <Copy
+                className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                  copied ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
+                }`}
+              />
+              <Check
+                className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                  copied ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
+                }`}
+              />
+            </span>
             <span>{copied ? `Copied ${out.filename}` : `Copy ${out.filename}`}</span>
           </button>
           <button
             type="button"
             onClick={downloadContent}
-            className="h-9 px-3.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[12px] font-medium inline-flex items-center gap-1.5 active:scale-[0.98] transition cursor-pointer"
+            className="h-9 px-3.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[12px] font-medium inline-flex items-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Download</span>
@@ -496,10 +566,23 @@ export function BrandCheckoutDrawer({
           <button
             type="button"
             onClick={copyLiveUrl}
-            className="h-9 px-3.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[12px] font-medium inline-flex items-center gap-1.5 active:scale-[0.98] transition cursor-pointer"
+            className="min-w-[104px] h-9 px-3.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[12px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,color,transform] duration-150 cursor-pointer"
           >
-            {urlCopied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Link2 className="w-3.5 h-3.5" />}
-            <span>{urlCopied ? 'URL copied' : 'Live URL'}</span>
+            <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
+              <Link2
+                className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                  urlCopied ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
+                }`}
+              />
+              <Check
+                className={`w-3.5 h-3.5 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
+                  urlCopied ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
+                }`}
+              />
+            </span>
+            <span className={urlCopied ? 'text-emerald-700 dark:text-emerald-400' : ''}>
+              {urlCopied ? 'URL copied' : 'Live URL'}
+            </span>
           </button>
         </div>
       </div>

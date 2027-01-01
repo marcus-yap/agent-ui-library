@@ -195,7 +195,7 @@
     margin: 0;
     background-color: var(--bg);
     color: var(--ink);
-    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   code, pre, kbd, .font-mono {
@@ -487,6 +487,49 @@
 
 .modal-enter {
   animation: ui-modal-in 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes ui-modal-out {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96) translateY(-4px);
+  }
+}
+
+.modal-exit {
+  animation: ui-modal-out 110ms ease-in forwards;
+}
+
+@keyframes ui-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-enter {
+  animation: ui-toast-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hit-slop-touch {
+  position: relative;
+}
+
+@media (pointer: coarse) {
+  .hit-slop-touch::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+    border-radius: inherit;
+  }
 }
 
 @keyframes ui-pack-bar-in {
@@ -799,6 +842,8 @@
   .drawer-enter,
   .drawer-exit,
   .modal-enter,
+  .modal-exit,
+  .toast-enter,
   .pack-bar-enter,
   .backdrop-enter,
   .demo-error-shake {
