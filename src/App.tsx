@@ -1,36 +1,12 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MutableRefObject } from 'react';
-import {
-  ArrowUp,
-  BookA,
-  BookOpen,
-  ChevronDown,
-  Compass,
-  Layers,
-  Moon,
-  Palette,
-  Search,
-  Sun,
-  Terminal,
-  Volume2,
-  VolumeX,
-} from 'lucide-react';
-import { LIBRARY_COUNTS } from './data/counts';
-import { CATEGORIES, PLATFORMS, USE_CASES } from './data/categories';
-import { loadLibrary, type Library } from './data/library';
-import type {
-  BrandBagState,
-  CatalogItem,
-  CategoryId,
-  CustomAccentSelection,
-  Platform,
-  SoundPresetId,
-  UseCaseId,
-} from './types/catalog';
-import type { BrandPresetId } from './components/BrandCheckoutDrawer';
-import type { RenderFilter, SortMode } from './components/PatternsView';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { ArrowUp } from 'lucide-react';
+import { SECTION_ORDER, hasInitialDeepLink, resolveInitialSection, type Section } from './app/routing';
 import type { StylesSubView } from './components/StylesView';
 import type { ExploreSubTab } from './components/ExploreView';
+import type { CatalogItem } from './types/catalog';
+import { Hero } from './components/Hero';
 import { LoadBoundary } from './components/LoadBoundary';
+import { CornerChrome, GlassIsland, MobileDock } from './components/SiteChrome';
 import {
   LazyBrandCheckoutDrawer,
   LazyCommandMenu,
@@ -42,97 +18,30 @@ import {
   LazyPromptLibraryView,
   LazySoundView,
   LazyStylesView,
-  preloadCommandMenu,
   preloadSection,
 } from './components/lazyViews';
 import { PromptPackBar } from './components/PromptPackBar';
-import { UndoToast, type ToastNotice } from './components/UndoToast';
-import { GlassIslandActionGroup } from './components/GlassIslandActionGroup';
-import { playUiSound, type PlaySoundOptions } from './utils/uiSoundEngine';
+import { UndoToast } from './components/UndoToast';
+import { useBrandBag } from './hooks/useBrandBag';
 import { useHeroScrollSnap } from './hooks/useHeroScrollSnap';
-import {
-  EMPTY_BRAND_BAG,
-  computeBrandTintVars,
-  countBrandBagItems,
-  type ResolvedBrandBag,
-} from './utils/brandExport';
-import { PATTERN_QUICK_TOPICS, type QuickTopicId } from './utils/smartSearch';
+import { addFilterParams, usePatternFilters } from './hooks/usePatternFilters';
+import { useScrollProgress } from './hooks/useScrollProgress';
+import { useSiteSound } from './hooks/useSiteSound';
+import { useTheme } from './hooks/useTheme';
+import { useToasts } from './hooks/useToasts';
+import { computeBrandTintVars } from './utils/brandExport';
 
-type Section = 'patterns' | 'dictionary' | 'sound' | 'styles' | 'guidelines' | 'prompts' | 'explore';
-
-const SECTION_ORDER: Section[] = ['patterns', 'dictionary', 'sound', 'styles', 'guidelines', 'prompts', 'explore'];
-const VALID_SECTIONS = new Set<Section>(SECTION_ORDER);
-const VALID_STYLES_SUBS = new Set<StylesSubView>(['kits', 'fonts', 'colors', 'blueprints']);
-const BRAND_BAG_STORAGE_KEY = 'agent-ui-brand-bag-v1';
-
-function loadInitialBrandBag(): BrandBagState {
-  try {
-    const raw = window.localStorage.getItem(BRAND_BAG_STORAGE_KEY);
-    if (!raw) return EMPTY_BRAND_BAG;
-    const parsed = JSON.parse(raw) as Partial<BrandBagState>;
-    return {
-      ...EMPTY_BRAND_BAG,
-      ...parsed,
-      patternIds: Array.isArray(parsed.patternIds) ? parsed.patternIds : [],
-      soundIds: Array.isArray(parsed.soundIds) ? parsed.soundIds : [],
-      foundationIds: Array.isArray(parsed.foundationIds) ? parsed.foundationIds : [],
-      websiteIds: Array.isArray(parsed.websiteIds) ? parsed.websiteIds : [],
-      promptIds: Array.isArray(parsed.promptIds) ? parsed.promptIds : [],
-    };
-  } catch {
-    return EMPTY_BRAND_BAG;
-  }
-}
-const VALID_CATS = new Set<CategoryId>(CATEGORIES.map((c) => c.id));
-const VALID_USE_CASES = new Set<UseCaseId>(USE_CASES.map((u) => u.id));
-const VALID_PLATFORMS = new Set<Platform>(PLATFORMS.map((p) => p.id));
-const VALID_TOPICS = new Set<QuickTopicId>(PATTERN_QUICK_TOPICS.map((t) => t.id));
-const VALID_RENDERS = new Set<RenderFilter>(['all', 'css', 'canvas']);
-const VALID_SORTS = new Set<SortMode>(['default', 'az']);
-
-const NAV_ITEMS: { id: Section; label: string; mobileLabel: string; Icon: typeof Layers }[] = [
-  { id: 'patterns', label: 'Patterns', mobileLabel: 'Patterns', Icon: Layers },
-  { id: 'dictionary', label: 'Dictionary', mobileLabel: 'Dict', Icon: BookA },
-  { id: 'sound', label: 'Sound', mobileLabel: 'Sound', Icon: Volume2 },
-  { id: 'styles', label: 'Styles', mobileLabel: 'Styles', Icon: Palette },
-  { id: 'guidelines', label: 'Guidelines', mobileLabel: 'Guides', Icon: BookOpen },
-  { id: 'prompts', label: 'Prompts', mobileLabel: 'Prompts', Icon: Terminal },
-  { id: 'explore', label: 'Explore', mobileLabel: 'Explore', Icon: Compass },
-];
-
-function readInitialParams() {
-  try {
-    return new URLSearchParams(window.location.search);
-  } catch {
-    return new URLSearchParams();
-  }
-}
-
-function resolveInitialSection(): { section: Section; exploreSub: ExploreSubTab; stylesSub: StylesSubView } {
-  const params = readInitialParams();
-  const raw = params.get('tab');
-  const rawSub = params.get('sub');
-  if (raw === 'foundations') return { section: 'guidelines', exploreSub: 'websites', stylesSub: 'kits' };
-  if (raw === 'playbook') return { section: 'styles', exploreSub: 'websites', stylesSub: 'colors' };
-  if (raw === 'websites') return { section: 'explore', exploreSub: 'websites', stylesSub: 'kits' };
-  if (raw === 'ecosystem') return { section: 'explore', exploreSub: 'ecosystem', stylesSub: 'kits' };
-  if (raw && VALID_SECTIONS.has(raw as Section)) {
-    const exploreSub: ExploreSubTab = rawSub === 'ecosystem' ? 'ecosystem' : 'websites';
-    const stylesSub: StylesSubView =
-      raw === 'styles' && rawSub && VALID_STYLES_SUBS.has(rawSub as StylesSubView)
-        ? (rawSub as StylesSubView)
-        : raw === 'styles' && rawSub === 'motion'
-        ? 'colors'
-        : 'kits';
-    return { section: raw as Section, exploreSub, stylesSub };
-  }
-  return { section: 'patterns', exploreSub: 'websites', stylesSub: 'kits' };
-}
-
-function hasInitialDeepLink(): boolean {
-  const p = readInitialParams();
-  return ['tab', 'sub', 'cat', 'use', 'platform', 'q', 'render', 'topic', 'sort'].some((k) => p.has(k));
-}
+/** A kind of entry that search or a cross-link can scroll to. */
+type EntryKind =
+  | 'pattern'
+  | 'dictionary'
+  | 'sound'
+  | 'style'
+  | 'font'
+  | 'foundation'
+  | 'prompt'
+  | 'website'
+  | 'ecosystem';
 
 // Start the first tab's download right away instead of waiting for the first render.
 preloadSection[resolveInitialSection().section]();
@@ -171,47 +80,12 @@ function LoadFailed() {
 
 export function App() {
   const initialRoute = useMemo(resolveInitialSection, []);
-  const [dark, setDark] = useState(() => document.documentElement.classList.contains('dark'));
   const [section, setSection] = useState<Section>(initialRoute.section);
   const [exploreSub, setExploreSub] = useState<ExploreSubTab>(initialRoute.exploreSub);
   const [stylesSub, setStylesSub] = useState<StylesSubView>(initialRoute.stylesSub);
   const [tabMotion, setTabMotion] = useState<{ dir: -1 | 0 | 1; seq: number }>({ dir: 0, seq: 0 });
-  const [catTab, setCatTab] = useState<'all' | CategoryId>(() => {
-    const raw = readInitialParams().get('cat') as CategoryId | null;
-    return raw && VALID_CATS.has(raw) ? raw : 'all';
-  });
-  const [useCase, setUseCase] = useState<'all' | UseCaseId>(() => {
-    const raw = readInitialParams().get('use') as UseCaseId | null;
-    return raw && VALID_USE_CASES.has(raw) ? raw : 'all';
-  });
-  const [platform, setPlatform] = useState<'all' | Platform>(() => {
-    const raw = readInitialParams().get('platform') as Platform | null;
-    return raw && VALID_PLATFORMS.has(raw) ? raw : 'all';
-  });
-  const [renderModeFilter, setRenderModeFilter] = useState<RenderFilter>(() => {
-    const raw = readInitialParams().get('render') as RenderFilter | null;
-    return raw && VALID_RENDERS.has(raw) ? raw : 'all';
-  });
-  const [topicFilter, setTopicFilter] = useState<'all' | QuickTopicId>(() => {
-    const raw = readInitialParams().get('topic') as QuickTopicId | null;
-    return raw && VALID_TOPICS.has(raw) ? raw : 'all';
-  });
-  const [sortMode, setSortMode] = useState<SortMode>(() => {
-    const raw = readInitialParams().get('sort') as SortMode | null;
-    return raw && VALID_SORTS.has(raw) ? raw : 'default';
-  });
-  const [query, setQuery] = useState(() => readInitialParams().get('q') ?? '');
-  const [startAtWorkspace] = useState(() => hasInitialDeepLink());
+  const [startAtWorkspace] = useState(hasInitialDeepLink);
   const [selected, setSelected] = useState<CatalogItem | null>(null);
-  const [focusedPatternId, setFocusedPatternId] = useState<string | null>(null);
-  const [focusedDictId, setFocusedDictId] = useState<string | null>(null);
-  const [focusedSoundId, setFocusedSoundId] = useState<string | null>(null);
-  const [focusedStyleId, setFocusedStyleId] = useState<string | null>(null);
-  const [focusedFontId, setFocusedFontId] = useState<string | null>(null);
-  const [focusedFoundationId, setFocusedFoundationId] = useState<string | null>(null);
-  const [focusedPromptId, setFocusedPromptId] = useState<string | null>(null);
-  const [focusedWebsiteId, setFocusedWebsiteId] = useState<string | null>(null);
-  const [focusedEcosystemId, setFocusedEcosystemId] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   // Overlays mount on first open and then stay mounted so their close animation can run.
@@ -220,273 +94,26 @@ export function App() {
   if (checkoutOpen && !overlaysUsed.checkout) setOverlaysUsed((u) => ({ ...u, checkout: true }));
   if (selected && !overlaysUsed.detail) setOverlaysUsed((u) => ({ ...u, detail: true }));
 
+  const { toasts, pushToast, dismissToast } = useToasts();
+  const { soundEnabled, toggleSound, playSiteSound } = useSiteSound();
+  const { dark, toggleTheme } = useTheme(playSiteSound);
+  const { filters, setters, hasActiveFilters, resetAllFilters } = usePatternFilters();
+  const { scrollProgress, showTopBtn } = useScrollProgress(section);
+  const { brandBag, total, resolved, libraryLoaded, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, updateMeta } =
+    useBrandBag({ checkoutOpen, playSiteSound, pushToast });
   const { heroPull, upPull, inWorkspace, scrollToWorkspace, scrollToHero } = useHeroScrollSnap({
     disabled: cmdOpen || checkoutOpen || selected !== null,
     startAtWorkspace,
     headerHeight: 0,
   });
 
-  // Desktop Floating Glass Island sliding active pill
-  const islandInnerRef = useRef<HTMLDivElement | null>(null);
-  const navBtnRefs = useRef<Partial<Record<Section, HTMLButtonElement | null>>>({});
-  const [navThumb, setNavThumb] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
-
-  // Mobile Bottom Liquid Glass Dock sliding active pill
-  const mobileDockRef = useRef<HTMLElement | null>(null);
-  const mobileNavBtnRefs = useRef<Partial<Record<Section, HTMLButtonElement | null>>>({});
-  const [mobileNavThumb, setMobileNavThumb] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
-
-  // Unified Brand Bag builder state (persisted to localStorage)
-  const [brandBag, setBrandBag] = useState<BrandBagState>(loadInitialBrandBag);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
-    try {
-      return window.localStorage.getItem('agent-ui-sound-enabled') === '1';
-    } catch {
-      return false;
-    }
-  });
-  const [toasts, setToasts] = useState<ToastNotice[]>([]);
-  const toastIdRef = useRef(0);
-
-  const dismissToast = (id: number) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  };
-
-  const pushToast = (message: string, onAction?: () => void, actionLabel = 'Undo') => {
-    const id = ++toastIdRef.current;
-    setToasts((prev) => [...prev.slice(-2), { id, message, actionLabel, onAction }]);
-  };
-
-  const playSiteSound = (preset: SoundPresetId, opts?: PlaySoundOptions) => {
-    if (!soundEnabled) return;
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return;
-    }
-    playUiSound(preset, opts);
-  };
-
-  const toggleSound = () => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem('agent-ui-sound-enabled', next ? '1' : '0');
-      } catch {
-        // ignore storage errors
-      }
-      if (next) {
-        playUiSound('detent-dial-tick', { volume: 0.3 });
-      }
-      return next;
-    });
-  };
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(BRAND_BAG_STORAGE_KEY, JSON.stringify(brandBag));
-    } catch {
-      // ignore storage errors
-    }
-  }, [brandBag]);
-
-  const toggleBrandMulti = (
-    key: 'patternIds' | 'soundIds' | 'foundationIds' | 'websiteIds' | 'promptIds',
-    id: string,
-    withUndo = false,
-  ) => {
-    const snapshot = brandBag;
-    const list = snapshot[key];
-    const removing = list.includes(id);
-    if (!removing) {
-      playSiteSound('checkbox-snap', { volume: 0.28, pitchJitter: true });
-    }
-    const next = removing ? list.filter((x) => x !== id) : [...list, id];
-    setBrandBag({ ...snapshot, [key]: next });
-    if (withUndo && removing) {
-      pushToast('Removed from brand bag', () => setBrandBag(snapshot));
-    }
-  };
-
-  const selectBrandSingle = (
-    key: 'styleKitId' | 'fontPairingId' | 'blueprintId',
-    id: string,
-  ) => {
-    const adding = brandBag[key] !== id;
-    if (adding) {
-      playSiteSound('checkbox-snap', { volume: 0.28, pitchJitter: true });
-    }
-    setBrandBag((prev) => ({ ...prev, [key]: prev[key] === id ? null : id }));
-  };
-
-  const saveBrandAccent = (accent: CustomAccentSelection) => {
-    playSiteSound('checkbox-snap', { volume: 0.24 });
-    setBrandBag((prev) => ({ ...prev, customAccent: accent }));
-  };
-
-  const clearBrandSlot = (slot: 'styleKitId' | 'fontPairingId' | 'customAccent' | 'blueprintId') => {
-    const snapshot = brandBag;
-    setBrandBag((prev) => ({ ...prev, [slot]: null }));
-    if (snapshot[slot] !== null) {
-      pushToast('Removed from brand bag', () => setBrandBag(snapshot));
-    }
-  };
-
-  const PRESET_DEFAULT_NAMES = new Set([
-    '',
-    'Native Studio',
-    'Editorial Press',
-    'Obsidian Console',
-    'Braun System',
-    'Bento Consumer',
-    'Atelier Maison',
-  ]);
-
-  const applyBrandPreset = (preset: BrandPresetId) => {
-    const snapshot = brandBag;
-    const hadItems = countBrandBagItems(snapshot) > 0;
-    const labels: Record<BrandPresetId, string> = {
-      'apple-native': 'Apple Native',
-      'warm-editorial': 'Warm Editorial',
-      'dark-devtool': 'Dark Devtool',
-      'swiss-minimal': 'Swiss Industrial',
-      'playful-consumer': 'Playful Consumer',
-      'luxury-atelier': 'Luxury Atelier',
-    };
-    playSiteSound('confirm-chime', { volume: 0.22 });
-    const nextName = (prevName: string, fallback: string) =>
-      PRESET_DEFAULT_NAMES.has(prevName.trim()) ? fallback : prevName;
-
-    if (preset === 'apple-native') {
-      setBrandBag((prev) => ({
-        ...prev,
-        projectName: nextName(prev.projectName, 'Native Studio'),
-        targetPlatform: 'ios',
-        colorMode: 'both',
-        styleKitId: 'apple-hig-clean',
-        fontPairingId: 'sf-pro-native',
-        customAccent: null,
-        blueprintId: 'mobile-bottom-dock',
-        patternIds: ['liquid-glass-control-layer', 'apple-carousel-progress-pill', 'sliding-segmented-control'],
-        soundIds: ['micro-click', 'soft-toggle-pop'],
-        foundationIds: ['apple-hig-liquid-glass'],
-        websiteIds: ['apple-dot-com'],
-        promptIds: ['asd-ste100-plain-technical-english'],
-      }));
-    } else if (preset === 'warm-editorial') {
-      setBrandBag((prev) => ({
-        ...prev,
-        projectName: nextName(prev.projectName, 'Editorial Press'),
-        targetPlatform: 'web',
-        colorMode: 'light',
-        styleKitId: 'stripe-editorial',
-        fontPairingId: 'newsreader-inter',
-        customAccent: null,
-        blueprintId: 'editorial-reader',
-        patternIds: ['scroll-text-highlight-reveal', 'pretty-wrap-and-ste-copy'],
-        soundIds: [],
-        foundationIds: ['typography-spacing-zindex'],
-        websiteIds: ['stripe-press'],
-        promptIds: ['three-step-unslop-workflow'],
-      }));
-    } else if (preset === 'dark-devtool') {
-      setBrandBag((prev) => ({
-        ...prev,
-        projectName: nextName(prev.projectName, 'Obsidian Console'),
-        targetPlatform: 'desktop',
-        colorMode: 'dark',
-        styleKitId: 'linear-obsidian',
-        fontPairingId: 'inter-jetbrains',
-        customAccent: null,
-        blueprintId: 'split-pane-ide',
-        patternIds: ['command-menu', 'border-tracking-grid', 'vim-master-detail-list'],
-        soundIds: ['micro-click'],
-        foundationIds: ['oklch-color-dark-mode'],
-        websiteIds: ['linear'],
-        promptIds: ['twenty-point-ux-audit'],
-      }));
-    } else if (preset === 'swiss-minimal') {
-      setBrandBag((prev) => ({
-        ...prev,
-        projectName: nextName(prev.projectName, 'Braun System'),
-        targetPlatform: 'web',
-        colorMode: 'light',
-        styleKitId: 'swiss-braun',
-        fontPairingId: 'helvetica-ibm-mono',
-        customAccent: null,
-        blueprintId: 'source-list-workspace',
-        patternIds: ['tabular-numbers', 'alignment-line-reduction', 'concentric-border-radii'],
-        soundIds: ['detent-dial-tick'],
-        foundationIds: ['production-css-baseline', 'vercel-web-interface-guidelines'],
-        websiteIds: ['teenage-engineering', 'us-graphics'],
-        promptIds: ['design-md-brief-gate'],
-      }));
-    } else if (preset === 'playful-consumer') {
-      setBrandBag((prev) => ({
-        ...prev,
-        projectName: nextName(prev.projectName, 'Bento Consumer'),
-        targetPlatform: 'cross-platform',
-        colorMode: 'both',
-        styleKitId: 'expressive-consumer',
-        fontPairingId: 'sf-pro-rounded',
-        customAccent: null,
-        blueprintId: 'full-viewport-bento-hero',
-        patternIds: ['overshoot-toggle', 'ease-out-resize', 'physics-drag-and-drop'],
-        soundIds: ['soft-toggle-pop', 'confirm-chime'],
-        foundationIds: ['motion-vocabulary-and-sync-rules'],
-        websiteIds: ['family-co', 'amie-so'],
-        promptIds: ['mobile-native-feel-pass'],
-      }));
-    } else {
-      setBrandBag((prev) => ({
-        ...prev,
-        projectName: nextName(prev.projectName, 'Atelier Maison'),
-        targetPlatform: 'web',
-        colorMode: 'light',
-        styleKitId: 'luxury-maison',
-        fontPairingId: 'cormorant-instrument',
-        customAccent: null,
-        blueprintId: 'editorial-reader',
-        patternIds: ['optical-cap-height-trim', 'depth-layered-hero-type', 'eased-scrim-gradient'],
-        soundIds: [],
-        foundationIds: ['accent-color-and-non-ai-typography'],
-        websiteIds: ['stripe-press', 'apple-dot-com'],
-        promptIds: ['one-feeling-master-prompt'],
-      }));
-    }
-    if (hadItems) {
-      pushToast(`Switched to ${labels[preset]}`, () => setBrandBag(snapshot));
-    }
-  };
-
-  const packPatternSet = useMemo(() => new Set(brandBag.patternIds), [brandBag.patternIds]);
-  const packFoundationSet = useMemo(() => new Set(brandBag.foundationIds), [brandBag.foundationIds]);
-  const packPromptSet = useMemo(() => new Set(brandBag.promptIds), [brandBag.promptIds]);
-  const packSoundSet = useMemo(() => new Set(brandBag.soundIds), [brandBag.soundIds]);
-  const packWebsiteSet = useMemo(() => new Set(brandBag.websiteIds), [brandBag.websiteIds]);
-
-  const toggleFoundationPack = (id: string) => toggleBrandMulti('foundationIds', id);
-  const togglePatternPack = (id: string) => toggleBrandMulti('patternIds', id);
-  const togglePromptPack = (id: string) => toggleBrandMulti('promptIds', id);
-
-  const toggleTheme = () => {
-    const root = document.documentElement;
-    const next = !dark;
-    root.classList.add('theme-switching');
-    root.classList.toggle('dark', next);
-    setDark(next);
-    playSiteSound('soft-toggle-pop', { volume: 0.3, variant: next ? 'off' : 'on' });
-    try {
-      localStorage.setItem('agent-ui-theme', next ? 'dark' : 'light');
-    } catch {
-      // ignore
-    }
-    window.requestAnimationFrame(() => {
-      window.requestAnimationFrame(() => {
-        root.classList.remove('theme-switching');
-      });
-    });
+  // The entry to scroll to and highlight. Views react when their ID changes, so clear it first
+  // to let the same entry be focused twice in a row.
+  const [focus, setFocus] = useState<{ kind: EntryKind; id: string } | null>(null);
+  const focusedId = (kind: EntryKind) => (focus?.kind === kind ? focus.id : null);
+  const focusEntry = (kind: EntryKind, id: string) => {
+    setFocus(null);
+    window.setTimeout(() => setFocus({ kind, id }), 0);
   };
 
   useEffect(() => {
@@ -508,6 +135,7 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+
   // Sync shareable filter/tab state into URL query params
   useEffect(() => {
     try {
@@ -515,108 +143,15 @@ export function App() {
       if (section !== 'patterns') params.set('tab', section);
       if (section === 'styles' && stylesSub !== 'kits') params.set('sub', stylesSub);
       if (section === 'explore' && exploreSub !== 'websites') params.set('sub', exploreSub);
-      if (catTab !== 'all') params.set('cat', catTab);
-      if (useCase !== 'all') params.set('use', useCase);
-      if (platform !== 'all') params.set('platform', platform);
-      if (renderModeFilter !== 'all') params.set('render', renderModeFilter);
-      if (topicFilter !== 'all') params.set('topic', topicFilter);
-      if (sortMode !== 'default') params.set('sort', sortMode);
-      if (query.trim()) params.set('q', query.trim());
+      addFilterParams(filters, params);
       const qs = params.toString();
-      const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
-      const currUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-      if (nextUrl !== currUrl) {
-        window.history.replaceState(null, '', nextUrl);
-      }
+      const { pathname, search, hash } = window.location;
+      const nextUrl = `${pathname}${qs ? `?${qs}` : ''}${hash}`;
+      if (nextUrl !== `${pathname}${search}${hash}`) window.history.replaceState(null, '', nextUrl);
     } catch {
       // ignore
     }
-  }, [section, stylesSub, exploreSub, catTab, useCase, platform, renderModeFilter, topicFilter, sortMode, query]);
-
-  // Measure sliding capsule thumb inside Desktop Floating Glass Island
-  useLayoutEffect(() => {
-    const updateThumb = () => {
-      const btn = navBtnRefs.current[section];
-      if (!btn || btn.offsetWidth === 0) {
-        setNavThumb({ left: 0, width: 0 });
-        return;
-      }
-      setNavThumb({ left: btn.offsetLeft, width: btn.offsetWidth });
-    };
-    updateThumb();
-    const ro = new ResizeObserver(updateThumb);
-    if (islandInnerRef.current) ro.observe(islandInnerRef.current);
-    window.addEventListener('resize', updateThumb);
-    document.fonts?.ready?.then(updateThumb).catch(() => {});
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', updateThumb);
-    };
-  }, [section, inWorkspace]);
-
-  // Measure sliding capsule thumb inside Mobile Bottom Liquid Glass Dock
-  useLayoutEffect(() => {
-    const updateMobileThumb = () => {
-      const btn = mobileNavBtnRefs.current[section];
-      if (!btn || btn.offsetWidth === 0) {
-        setMobileNavThumb({ left: 0, width: 0 });
-        return;
-      }
-      setMobileNavThumb({ left: btn.offsetLeft, width: btn.offsetWidth });
-    };
-    updateMobileThumb();
-    const ro = new ResizeObserver(updateMobileThumb);
-    if (mobileDockRef.current) ro.observe(mobileDockRef.current);
-    window.addEventListener('resize', updateMobileThumb);
-    document.fonts?.ready?.then(updateMobileThumb).catch(() => {});
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', updateMobileThumb);
-    };
-  }, [section, inWorkspace]);
-
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [showTopBtn, setShowTopBtn] = useState(false);
-  useEffect(() => {
-    let rafId = 0;
-    const update = () => {
-      rafId = 0;
-      const y = window.scrollY;
-      setShowTopBtn(y > 900);
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
-    };
-    const onScroll = () => {
-      if (rafId !== 0) return;
-      rafId = window.requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (rafId !== 0) window.cancelAnimationFrame(rafId);
-    };
-  }, [section]);
-
-  // The brand bag stores IDs only. Load the full records when the bag is used.
-  const [library, setLibrary] = useState<Library | null>(null);
-  const needsLibrary = !library && (checkoutOpen || countBrandBagItems(brandBag) > 0);
-  useEffect(() => {
-    if (!needsLibrary) return;
-    let active = true;
-    loadLibrary().then(
-      (loaded) => {
-        if (active) setLibrary(loaded);
-      },
-      () => {
-        if (active) pushToast('Brand bag did not load. Check your connection.');
-      },
-    );
-    return () => {
-      active = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [needsLibrary, brandBag]);
+  }, [section, stylesSub, exploreSub, filters]);
 
   const openPatternById = (id: string) => {
     import('./data/catalog').then(
@@ -628,50 +163,15 @@ export function App() {
     );
   };
 
-  const resolvedBrandBag = useMemo<ResolvedBrandBag>(() => {
-    return {
-      state: brandBag,
-      styleKit: library?.styleKits.find((s) => s.id === brandBag.styleKitId) ?? null,
-      fontPairing: library?.fonts.find((f) => f.id === brandBag.fontPairingId) ?? null,
-      blueprint: library?.blueprints.find((b) => b.id === brandBag.blueprintId) ?? null,
-      patterns: library?.patterns.filter((p) => brandBag.patternIds.includes(p.id)) ?? [],
-      sounds: library?.sounds.filter((s) => brandBag.soundIds.includes(s.id)) ?? [],
-      foundations: library?.foundations.filter((f) => brandBag.foundationIds.includes(f.id)) ?? [],
-      websites: library?.websites.filter((w) => brandBag.websiteIds.includes(w.id)) ?? [],
-      prompts: library?.prompts.filter((pr) => brandBag.promptIds.includes(pr.id)) ?? [],
-    };
-  }, [brandBag, library]);
-
   const siteTintStyle = useMemo(() => {
     if (!brandBag.previewTintOnSite) return undefined;
-    return computeBrandTintVars(resolvedBrandBag.styleKit, brandBag.customAccent, dark);
-  }, [brandBag.previewTintOnSite, brandBag.customAccent, resolvedBrandBag.styleKit, dark]);
-
-  const resetAllFilters = () => {
-    setCatTab('all');
-    setUseCase('all');
-    setPlatform('all');
-    setRenderModeFilter('all');
-    setTopicFilter('all');
-    setSortMode('default');
-    setQuery('');
-  };
-
-  const hasActiveFilters =
-    catTab !== 'all' ||
-    useCase !== 'all' ||
-    platform !== 'all' ||
-    renderModeFilter !== 'all' ||
-    topicFilter !== 'all' ||
-    sortMode !== 'default' ||
-    query.trim().length > 0;
-  const totalPack = countBrandBagItems(brandBag);
+    return computeBrandTintVars(resolved.styleKit, brandBag.customAccent, dark);
+  }, [brandBag.previewTintOnSite, brandBag.customAccent, resolved.styleKit, dark]);
 
   const jumpToPatternCard = (item: CatalogItem) => {
     resetAllFilters();
     navigateSection('patterns', !inWorkspace);
-    setFocusedPatternId(null);
-    window.setTimeout(() => setFocusedPatternId(item.id), 0);
+    focusEntry('pattern', item.id);
   };
 
   const navigateSection = (id: Section, fromBannerTile = false) => {
@@ -696,18 +196,7 @@ export function App() {
     setTabMotion((m) => ({ dir, seq: m.seq + 1 }));
     setSection(id);
     playSiteSound('micro-click', { volume: 0.24, pitchJitter: true });
-    if (id !== 'dictionary') setFocusedDictId(null);
-    if (id !== 'sound') setFocusedSoundId(null);
-    if (id !== 'styles') {
-      setFocusedStyleId(null);
-      setFocusedFontId(null);
-    }
-    if (id !== 'guidelines') setFocusedFoundationId(null);
-    if (id !== 'prompts') setFocusedPromptId(null);
-    if (id !== 'explore') {
-      setFocusedWebsiteId(null);
-      setFocusedEcosystemId(null);
-    }
+    setFocus(null);
 
     if (fromBannerTile) {
       window.requestAnimationFrame(() => scrollToWorkspace(true));
@@ -724,39 +213,6 @@ export function App() {
     }
   };
 
-  const handleTabKeyDown = (
-    e: ReactKeyboardEvent<HTMLButtonElement>,
-    currentId: Section,
-    focusRefs: MutableRefObject<Partial<Record<Section, HTMLButtonElement | null>>>,
-  ) => {
-    const idx = SECTION_ORDER.indexOf(currentId);
-    let nextIdx = -1;
-    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % SECTION_ORDER.length;
-    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + SECTION_ORDER.length) % SECTION_ORDER.length;
-    else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = SECTION_ORDER.length - 1;
-    if (nextIdx === -1) return;
-    e.preventDefault();
-    const nextId = SECTION_ORDER[nextIdx];
-    navigateSection(nextId);
-    focusRefs.current[nextId]?.focus();
-  };
-
-  const ThemeGlyph = (
-    <>
-      <Sun
-        className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-200 ease-out ${
-          dark ? 'opacity-100 scale-100 rotate-0 blur-0' : 'opacity-0 scale-75 -rotate-45 blur-[3px]'
-        }`}
-      />
-      <Moon
-        className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-200 ease-out ${
-          dark ? 'opacity-0 scale-75 rotate-45 blur-[3px]' : 'opacity-100 scale-100 rotate-0 blur-0'
-        }`}
-      />
-    </>
-  );
-
   return (
     <div data-section={section} style={siteTintStyle} className="relative min-h-[100dvh] flex flex-col">
       {/* Option B: Subtle per-studio radial ambient wash */}
@@ -772,523 +228,49 @@ export function App() {
         />
       </div>
 
-      {/* Borderless Hero Corner Chrome (visible while on full-screen Hero, and minimal top corners on mobile workspace) */}
-      <div
-        className={`fixed top-0 inset-x-0 z-30 h-14 px-4 sm:px-6 lg:px-8 flex items-center justify-between pointer-events-none transition-[opacity,transform] duration-200 ${
-          inWorkspace ? 'md:opacity-0 md:-translate-y-2 md:pointer-events-none' : 'opacity-100 translate-y-0'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => {
-            resetAllFilters();
-            scrollToHero(true);
-          }}
-          className={`pointer-events-auto font-display text-[15px] font-semibold tracking-[-0.03em] text-[var(--ink)] hover:opacity-80 transition-[opacity,background-color,box-shadow,padding] duration-200 cursor-pointer whitespace-nowrap ${
-            inWorkspace
-              ? 'px-3 py-1.5 rounded-full glass-chrome shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
-              : ''
-          }`}
-        >
-          ui<span className="text-[var(--accent-text)]">.md</span>
-        </button>
-
-        <div className="pointer-events-auto flex items-center gap-1.5">
-          {!inWorkspace && (
-            <button
-              type="button"
-              onPointerEnter={preloadCommandMenu}
-          onClick={() => setCmdOpen(true)}
-              aria-label="Search library"
-              className="hit-slop-touch w-8 h-8 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer"
-            >
-              <Search className="w-3.5 h-3.5" />
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={toggleSound}
-            aria-pressed={soundEnabled}
-            aria-label={soundEnabled ? 'Mute UI sound effects' : 'Enable subtle UI sound effects'}
-            className={`hit-slop-touch w-8 h-8 rounded-full flex items-center justify-center active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer ${
-              soundEnabled
-                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
-                : inWorkspace
-                  ? 'glass-chrome shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                  : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-            }`}
-          >
-            {soundEnabled ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
-          </button>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className={`hit-slop-touch relative w-8 h-8 rounded-full flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer ${
-              inWorkspace
-                ? 'glass-chrome shadow-[0_2px_12px_-4px_rgba(0,0,0,0.16),0_0_0_1px_var(--ring)]'
-                : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]'
-            }`}
-          >
-            {ThemeGlyph}
-          </button>
-        </div>
-      </div>
-
-      {/* Desktop/Tablet Single Floating Glass Island (replaces stacked double bar in Workspace) */}
-      <nav
-        aria-label="Primary sections"
-        className={`hidden md:flex fixed top-3 left-1/2 -translate-x-1/2 z-30 items-center gap-1 pl-3 pr-1.5 py-1 rounded-full glass-chrome shadow-[var(--shadow-elevated)] transition-[opacity,transform] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          inWorkspace
-            ? 'opacity-100 translate-y-0 pointer-events-auto'
-            : 'opacity-0 -translate-y-4 pointer-events-none'
-        }`}
-      >
-        <button
-          type="button"
-          onClick={() => scrollToHero(true)}
-          title="Back to overview"
-          aria-label="Back to overview"
-          className="pr-2.5 mr-0.5 border-r border-[var(--ring)] text-[14px] font-semibold text-[var(--accent-text)] hover:opacity-75 transition-opacity cursor-pointer"
-        >
-          ◆
-        </button>
-
-        <div ref={islandInnerRef} role="tablist" aria-label="Primary sections" className="relative flex items-center gap-0.5">
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 bottom-0 left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.1),0_0_0_0.5px_rgba(0,0,0,0.05)] transition-[transform,width,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{
-              transform: `translateX(${navThumb.left}px)`,
-              width: navThumb.width,
-              opacity: navThumb.width > 0 ? 1 : 0,
-            }}
-          />
-          {NAV_ITEMS.map(({ id, label }) => (
-            <button
-              key={id}
-              ref={(el) => {
-                navBtnRefs.current[id] = el;
-              }}
-              type="button"
-              role="tab"
-              aria-selected={section === id}
-              tabIndex={section === id ? 0 : -1}
-              onClick={() => navigateSection(id)}
-              onPointerEnter={preloadSection[id]}
-              onKeyDown={(e) => handleTabKeyDown(e, id, navBtnRefs)}
-              className={`relative z-10 px-3.5 py-1.5 rounded-full text-[12.5px] whitespace-nowrap transition-colors duration-150 cursor-pointer ${
-                section === id
-                  ? 'text-[var(--ink)]'
-                  : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-              }`}
-            >
-              <span className="inline-grid text-center">
-                <span className={`col-start-1 row-start-1 ${section === id ? 'font-semibold' : 'font-medium'}`}>
-                  {label}
-                </span>
-                <span aria-hidden="true" className="col-start-1 row-start-1 font-semibold invisible h-0 overflow-hidden">
-                  {label}
-                </span>
-              </span>
-            </button>
-          ))}
-        </div>
-
-        <GlassIslandActionGroup
-          totalPack={totalPack}
-          soundEnabled={soundEnabled}
-          dark={dark}
-          themeGlyph={ThemeGlyph}
-          onOpenCheckout={() => setCheckoutOpen(true)}
-          onOpenSearch={() => setCmdOpen(true)}
-          onSearchIntent={preloadCommandMenu}
-          onToggleSound={toggleSound}
-          onToggleTheme={toggleTheme}
-        />
-      </nav>
-
-      {/* Mobile Floating Bottom Liquid Glass Dock + Detached Search Orb */}
-      <div
-        className={`md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] inset-x-2.5 z-30 flex items-center justify-center gap-2 transition-[opacity,transform] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          inWorkspace
-            ? 'opacity-100 translate-y-0 pointer-events-auto'
-            : 'opacity-0 translate-y-6 pointer-events-none'
-        }`}
-      >
-        <nav
-          ref={mobileDockRef}
-          role="tablist"
-          aria-label="Mobile sections"
-          className="relative flex-1 max-w-[356px] flex items-center justify-between px-1 py-1 rounded-full glass-chrome shadow-[var(--shadow-elevated)]"
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1 bottom-1 left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-sm transition-[transform,width,opacity] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
-            style={{
-              transform: `translateX(${mobileNavThumb.left}px)`,
-              width: mobileNavThumb.width,
-              opacity: mobileNavThumb.width > 0 ? 1 : 0,
-            }}
-          />
-          {NAV_ITEMS.map(({ id, mobileLabel, Icon }) => {
-            const active = section === id;
-            return (
-              <button
-                key={id}
-                ref={(el) => {
-                  mobileNavBtnRefs.current[id] = el;
-                }}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                tabIndex={active ? 0 : -1}
-                onClick={() => navigateSection(id)}
-                onKeyDown={(e) => handleTabKeyDown(e, id, mobileNavBtnRefs)}
-                className={`relative z-10 flex-1 min-w-0 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 cursor-pointer ${
-                  active
-                    ? 'text-[var(--accent-text)]'
-                    : 'text-[var(--ink-muted)]'
-                }`}
-              >
-                <Icon className="w-[14px] h-[14px] shrink-0" />
-                <span className="text-[9px] font-medium leading-none truncate max-w-full px-0.5">
-                  {mobileLabel}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <button
-          type="button"
-          onPointerEnter={preloadCommandMenu}
-          onClick={() => setCmdOpen(true)}
-          aria-label="Search library"
-          className="w-10 h-10 rounded-full shrink-0 glass-chrome shadow-[var(--shadow-elevated)] flex items-center justify-center text-[var(--ink)] active:scale-95 transition-transform cursor-pointer"
-        >
-          <Search className="w-4 h-4" />
-        </button>
-      </div>
+      <CornerChrome
+        inWorkspace={inWorkspace}
+        dark={dark}
+        soundEnabled={soundEnabled}
+        toggleTheme={toggleTheme}
+        toggleSound={toggleSound}
+        onHome={() => {
+          resetAllFilters();
+          scrollToHero(true);
+        }}
+        onOpenSearch={() => setCmdOpen(true)}
+      />
+      <GlassIsland
+        section={section}
+        inWorkspace={inWorkspace}
+        onNavigate={navigateSection}
+        onOverview={() => scrollToHero(true)}
+        onOpenSearch={() => setCmdOpen(true)}
+        onOpenCheckout={() => setCheckoutOpen(true)}
+        brandCount={total}
+        dark={dark}
+        soundEnabled={soundEnabled}
+        toggleTheme={toggleTheme}
+        toggleSound={toggleSound}
+      />
+      <MobileDock
+        section={section}
+        inWorkspace={inWorkspace}
+        onNavigate={navigateSection}
+        onOpenSearch={() => setCmdOpen(true)}
+      />
 
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Full-Viewport 7-Card Zero-Orphan Studio Hero */}
-        <section
-          id="home-banner"
-          className="min-h-[100dvh] flex flex-col justify-between pt-16 pb-8 sm:pb-10 text-center"
-        >
-          <div
-            className="flex-1 flex flex-col justify-center will-change-transform"
-            style={{
-              transform: heroPull > 0 ? `translateY(${-heroPull * 22}px) scale(${1 - heroPull * 0.024})` : undefined,
-              opacity: heroPull > 0 ? 1 - heroPull * 0.14 : undefined,
-              transition: heroPull === 0 ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out' : 'none',
-            }}
-          >
-            <h1 className="font-display text-[30px] sm:text-[48px] lg:text-[56px] font-semibold tracking-[-0.036em] leading-[1.04] text-[var(--ink)] max-w-3xl mx-auto text-balance">
-              UI craft, sound, and platform HIGs.
-            </h1>
-            <p className="mt-2.5 sm:mt-3.5 text-[14.5px] sm:text-[17px] leading-[1.47] tracking-[-0.011em] text-[var(--ink-muted)] max-w-[46ch] mx-auto text-pretty">
-              Live UI craft. Copy straight into any agent.
-            </p>
-
-            {/* 7-Card Zero-Orphan Studio Bento Grid */}
-            <div
-              aria-label="Library overview"
-              className="mt-7 sm:mt-9 grid grid-cols-2 lg:grid-cols-12 gap-2.5 sm:gap-3.5 max-w-5xl mx-auto w-full text-left"
-            >
-              {/* 1. Patterns */}
-              <button
-                type="button"
-                onClick={() => {
-                  resetAllFilters();
-                  navigateSection('patterns', true);
-                }}
-                onPointerEnter={preloadSection.patterns}
-                aria-pressed={section === 'patterns'}
-                className={`col-span-2 lg:col-span-4 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'patterns'
-                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-                }`}
-              >
-                <div className="h-9 sm:h-11 flex items-center justify-between gap-3" aria-hidden="true">
-                  <div className="w-10 sm:w-11 h-5 sm:h-6 rounded-full bg-[#0071E3] p-[2px] flex items-center shadow-inner shrink-0">
-                    <span className="w-4 sm:w-5 h-4 sm:h-5 rounded-full bg-white shadow-sm translate-x-[18px] group-hover:translate-x-[20px] transition-transform duration-200 ease-out" />
-                  </div>
-                  <div className="hidden sm:block flex-1 space-y-1.5 max-w-[104px]">
-                    <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
-                      <div className="h-full w-3/4 rounded-full bg-[var(--ink)]/65 group-hover:w-full transition-[width] duration-300 ease-out" />
-                    </div>
-                    <div className="h-1.5 rounded-full bg-[var(--ring-strong)] overflow-hidden">
-                      <div className="h-full w-1/2 rounded-full bg-[#0071E3]/80 group-hover:w-4/5 transition-[width] duration-300 ease-out" />
-                    </div>
-                  </div>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Patterns
-                    </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#0060C2] dark:text-[#62B1FF] shrink-0">
-                      {LIBRARY_COUNTS.patterns}
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    Controls, motion &amp; anti-slop
-                  </p>
-                </div>
-              </button>
-
-              {/* 2. Dictionary */}
-              <button
-                type="button"
-                onClick={() => navigateSection('dictionary', true)}
-                onPointerEnter={preloadSection.dictionary}
-                aria-pressed={section === 'dictionary'}
-                className={`lg:col-span-4 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'dictionary'
-                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-                }`}
-              >
-                <div className="h-9 sm:h-11 flex items-center" aria-hidden="true">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] text-[10.5px] max-w-full overflow-hidden">
-                    <span className="text-[var(--ink-subtle)] line-through truncate">&ldquo;make it pop&rdquo;</span>
-                    <span className="text-[var(--ink-subtle)]">→</span>
-                    <span className="font-semibold text-[#B82E48] dark:text-[#FF8098] whitespace-nowrap">Optical</span>
-                  </div>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Dictionary
-                    </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#B82E48] dark:text-[#FF8098] shrink-0">
-                      {LIBRARY_COUNTS.dictionary}
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    Exact UI terms agents know
-                  </p>
-                </div>
-              </button>
-
-              {/* 3. Sound */}
-              <button
-                type="button"
-                onClick={() => navigateSection('sound', true)}
-                onPointerEnter={preloadSection.sound}
-                aria-pressed={section === 'sound'}
-                className={`lg:col-span-4 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'sound'
-                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-                }`}
-              >
-                <div className="h-9 sm:h-11 flex items-center gap-2.5" aria-hidden="true">
-                  <div className="flex items-center gap-[3px] h-7">
-                    {[40, 82, 56, 100, 62].map((h, i) => (
-                      <span
-                        key={i}
-                        className="w-[3px] rounded-full bg-[#C85A17] dark:bg-[#FF9248] group-hover:scale-y-125 transition-transform duration-200"
-                        style={{ height: `${h}%`, transitionDelay: `${i * 25}ms` }}
-                      />
-                    ))}
-                  </div>
-                  <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_0.5px_var(--ring)] text-[10px] font-mono text-[var(--ink-muted)]">
-                    18ms · Web Audio
-                  </span>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Sound
-                    </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#B24C10] dark:text-[#FFA262] shrink-0">
-                      {LIBRARY_COUNTS.sounds}
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    Clicks, pops, ticks &amp; chimes
-                  </p>
-                </div>
-              </button>
-
-              {/* 4. Styles */}
-              <button
-                type="button"
-                onClick={() => navigateSection('styles', true)}
-                onPointerEnter={preloadSection.styles}
-                aria-pressed={section === 'styles'}
-                className={`lg:col-span-3 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'styles'
-                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-                }`}
-              >
-                <div className="h-9 sm:h-11 flex items-center gap-2" aria-hidden="true">
-                  <div className="flex items-center -space-x-1">
-                    {['#8F3F7A', '#FF2E93', '#FF5500', '#3F5E4D'].map((hex, idx) => (
-                      <span
-                        key={hex}
-                        className="w-5 h-5 sm:w-6 sm:h-6 rounded-full shadow-[0_0_0_1.5px_var(--surface-subtle)] transition-transform duration-200 group-hover:translate-x-0.5"
-                        style={{ backgroundColor: hex, transitionDelay: `${idx * 25}ms` }}
-                      />
-                    ))}
-                  </div>
-                  <svg viewBox="0 0 36 18" className="hidden sm:block w-9 h-4 ml-1 overflow-visible">
-                    <path d="M1,16 C10,16 10,2 35,2" fill="none" stroke="#8F3F7A" strokeWidth="2.2" strokeLinecap="round" />
-                  </svg>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Styles
-                    </span>
-                    <span className="text-[11px] sm:text-[12px] font-semibold tabular-nums text-[#7E346B] dark:text-[#E193CF] shrink-0">
-                      {LIBRARY_COUNTS.styleKits}
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    Kits, fonts &amp; OKLCH
-                  </p>
-                </div>
-              </button>
-
-              {/* 5. Guidelines */}
-              <button
-                type="button"
-                onClick={() => navigateSection('guidelines', true)}
-                onPointerEnter={preloadSection.guidelines}
-                aria-pressed={section === 'guidelines'}
-                className={`lg:col-span-3 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'guidelines'
-                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-                }`}
-              >
-                <div className="h-9 sm:h-11 flex items-center gap-2" aria-hidden="true">
-                  <span className="w-9 sm:w-11 h-8 sm:h-10 rounded-[10px] sm:rounded-[11px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_var(--ring)] flex items-center justify-center font-display text-[16px] sm:text-[19px] font-semibold tracking-[-0.03em] text-[var(--ink)] group-hover:scale-[1.04] transition-transform duration-200">
-                    Aa
-                  </span>
-                  <span className="hidden sm:inline-flex px-2.5 py-1 rounded-full bg-[var(--surface)]/85 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] text-[10.5px] font-medium text-[var(--ink-muted)]">
-                    44×44pt · AA
-                  </span>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Guidelines
-                    </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#0B6B5C] dark:text-[#4DD8C2] shrink-0">
-                      {LIBRARY_COUNTS.foundations}
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    HIG, M3, Fluent &amp; WCAG
-                  </p>
-                </div>
-              </button>
-
-              {/* 6. Prompts */}
-              <button
-                type="button"
-                onClick={() => navigateSection('prompts', true)}
-                onPointerEnter={preloadSection.prompts}
-                aria-pressed={section === 'prompts'}
-                className={`lg:col-span-3 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'prompts'
-                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-                }`}
-              >
-                <div className="h-9 sm:h-11 flex items-center" aria-hidden="true">
-                  <div className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[9px] sm:rounded-[10px] bg-[#1d1d1f] text-[#f5f5f7] font-mono text-[9.5px] sm:text-[10.5px] flex items-center gap-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-                    <span className="text-[#43D16A]">›</span>
-                    <span className="truncate">DESIGN.md · Unslop</span>
-                  </div>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Prompts
-                    </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#196B2E] dark:text-[#56D779] shrink-0">
-                      {LIBRARY_COUNTS.prompts}
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    Copy-ready workflows
-                  </p>
-                </div>
-              </button>
-
-              {/* 7. Explore */}
-              <button
-                type="button"
-                onClick={() => navigateSection('explore', true)}
-                onPointerEnter={preloadSection.explore}
-                aria-pressed={section === 'explore'}
-                className={`lg:col-span-3 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
-                  section === 'explore'
-                    ? 'bg-[var(--accent-soft)]/55 shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)]/80'
-                }`}
-              >
-                <div className="h-9 sm:h-11 flex items-center" aria-hidden="true">
-                  <div className="w-full h-8 sm:h-9 rounded-[9px] bg-[var(--surface)] shadow-[0_1px_3px_rgba(0,0,0,0.06),0_0_0_0.5px_var(--ring)] px-2 sm:px-2.5 flex flex-col justify-center gap-1.5 group-hover:-translate-y-0.5 transition-transform duration-200">
-                    <div className="flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#ff5f57]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#febc2e]" />
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#28c840]" />
-                      <span className="ml-1.5 h-1.5 flex-1 rounded-full bg-[var(--ring-strong)]" />
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <span className="h-1.5 w-8 rounded-full bg-[var(--accent)]/80" />
-                      <span className="h-1.5 flex-1 rounded-full bg-[var(--ring)]" />
-                    </div>
-                  </div>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-baseline justify-between gap-1.5">
-                    <span className="font-display text-[13.5px] sm:text-[15px] font-semibold tracking-[-0.015em] text-[var(--ink)] truncate">
-                      Explore
-                    </span>
-                    <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#384EC0] dark:text-[#92A4FF] shrink-0">
-                      {LIBRARY_COUNTS.websites + LIBRARY_COUNTS.ecosystem}
-                    </span>
-                  </div>
-                  <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
-                    Websites &amp; tools
-                  </p>
-                </div>
-              </button>
-            </div>
-          </div>
-
-          <div className="pt-5 sm:pt-7 flex flex-col items-center gap-2">
-            <button
-              type="button"
-              onClick={() => scrollToWorkspace(true)}
-              className="group inline-flex flex-col items-center gap-1.5 text-[12px] font-medium text-[var(--ink-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
-            >
-              <span>{heroPull > 0.05 ? 'Keep scrolling to enter' : 'Scroll to explore'}</span>
-              <ChevronDown
-                className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5"
-                style={{
-                  transform: heroPull > 0 ? `translateY(${heroPull * 4}px)` : undefined,
-                }}
-              />
-            </button>
-            <div aria-hidden="true" className="w-24 h-[2px] rounded-full bg-[var(--ring)] overflow-hidden">
-              <div
-                className="h-full bg-[var(--accent)] origin-left transition-transform duration-75"
-                style={{ transform: `scaleX(${heroPull})` }}
-              />
-            </div>
-          </div>
-        </section>
+        <Hero
+          section={section}
+          heroPull={heroPull}
+          onOpenSection={(id) => navigateSection(id, true)}
+          onOpenPatterns={() => {
+            resetAllFilters();
+            navigateSection('patterns', true);
+          }}
+          onEnterWorkspace={() => scrollToWorkspace(true)}
+        />
 
         {/* Workspace Section Container */}
         <div
@@ -1320,21 +302,20 @@ export function App() {
           <Suspense fallback={<SectionFallback />}>
           {section === 'dictionary' && (
             <LazyDictionaryView
-              focusedTermId={focusedDictId}
+              focusedTermId={focusedId('dictionary')}
               onOpenPattern={openPatternById}
               onOpenFoundation={(id) => {
                 navigateSection('guidelines', !inWorkspace);
-                setFocusedFoundationId(null);
-                window.setTimeout(() => setFocusedFoundationId(id), 0);
+                focusEntry('foundation', id);
               }}
             />
           )}
 
           {section === 'sound' && (
             <LazySoundView
-              focusedSoundId={focusedSoundId}
-              selectedSoundIds={packSoundSet}
-              onToggleBrandSound={(id) => toggleBrandMulti('soundIds', id)}
+              focusedSoundId={focusedId('sound')}
+              selectedSoundIds={picked.soundIds}
+              onToggleBrandSound={(id) => toggleItem('soundIds', id)}
             />
           )}
 
@@ -1342,32 +323,32 @@ export function App() {
             <LazyStylesView
               initialSubView={stylesSub}
               onSubViewChange={setStylesSub}
-              focusedStyleId={focusedStyleId}
-              focusedFontId={focusedFontId}
+              focusedStyleId={focusedId('style')}
+              focusedFontId={focusedId('font')}
               selectedStyleKitId={brandBag.styleKitId}
               selectedFontId={brandBag.fontPairingId}
               selectedBlueprintId={brandBag.blueprintId}
               savedAccent={brandBag.customAccent}
-              onSelectStyleKit={(id) => selectBrandSingle('styleKitId', id)}
-              onSelectFont={(id) => selectBrandSingle('fontPairingId', id)}
-              onSelectBlueprint={(id) => selectBrandSingle('blueprintId', id)}
-              onSaveAccent={saveBrandAccent}
+              onSelectStyleKit={(id) => toggleSlot('styleKitId', id)}
+              onSelectFont={(id) => toggleSlot('fontPairingId', id)}
+              onSelectBlueprint={(id) => toggleSlot('blueprintId', id)}
+              onSaveAccent={saveAccent}
             />
           )}
 
           {section === 'guidelines' && (
             <LazyFoundationsView
-              selectedFoundationIds={packFoundationSet}
-              onTogglePack={toggleFoundationPack}
-              focusedFoundationId={focusedFoundationId}
+              selectedFoundationIds={picked.foundationIds}
+              onTogglePack={(id) => toggleItem('foundationIds', id)}
+              focusedFoundationId={focusedId('foundation')}
             />
           )}
 
           {section === 'prompts' && (
             <LazyPromptLibraryView
-              selectedPromptIds={packPromptSet}
-              onTogglePack={togglePromptPack}
-              focusedPromptId={focusedPromptId}
+              selectedPromptIds={picked.promptIds}
+              onTogglePack={(id) => toggleItem('promptIds', id)}
+              focusedPromptId={focusedId('prompt')}
             />
           )}
 
@@ -1375,37 +356,25 @@ export function App() {
             <LazyExploreView
               initialSubTab={exploreSub}
               onSubTabChange={setExploreSub}
-              focusedWebsiteId={focusedWebsiteId}
-              focusedEcosystemId={focusedEcosystemId}
-              selectedWebsiteIds={packWebsiteSet}
-              onToggleBrandWebsite={(id) => toggleBrandMulti('websiteIds', id)}
+              focusedWebsiteId={focusedId('website')}
+              focusedEcosystemId={focusedId('ecosystem')}
+              selectedWebsiteIds={picked.websiteIds}
+              onToggleBrandWebsite={(id) => toggleItem('websiteIds', id)}
               onOpenPattern={openPatternById}
             />
           )}
 
           {section === 'patterns' && (
             <LazyPatternsView
-              catTab={catTab}
-              setCatTab={setCatTab}
-              useCase={useCase}
-              setUseCase={setUseCase}
-              platform={platform}
-              setPlatform={setPlatform}
-              renderModeFilter={renderModeFilter}
-              setRenderModeFilter={setRenderModeFilter}
-              topicFilter={topicFilter}
-              setTopicFilter={setTopicFilter}
-              sortMode={sortMode}
-              setSortMode={setSortMode}
-              query={query}
-              setQuery={setQuery}
+              {...filters}
+              {...setters}
               hasActiveFilters={hasActiveFilters}
               resetAllFilters={resetAllFilters}
-              packPatternSet={packPatternSet}
-              togglePatternPack={togglePatternPack}
+              packPatternSet={picked.patternIds}
+              togglePatternPack={(id) => toggleItem('patternIds', id)}
               onOpenDetail={setSelected}
-              focusedPatternId={focusedPatternId}
-              onFocusHandled={(id) => setFocusedPatternId((curr) => (curr === id ? null : curr))}
+              focusedPatternId={focusedId('pattern')}
+              onFocusHandled={(id) => setFocus((curr) => (curr?.kind === 'pattern' && curr.id === id ? null : curr))}
             />
           )}
           </Suspense>
@@ -1464,7 +433,7 @@ export function App() {
           onClick={() => scrollToHero(true)}
           aria-label="Back to overview"
           className={`hidden md:inline-flex fixed right-5 z-30 h-9 px-3 rounded-full elevated-surface text-xs font-medium text-[var(--ink)] items-center gap-1.5 hover:bg-[var(--surface-hover)] active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer pack-bar-enter ${
-            totalPack > 0 ? 'bottom-20' : 'bottom-5'
+            total > 0 ? 'bottom-20' : 'bottom-5'
           }`}
         >
           <ArrowUp className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
@@ -1472,32 +441,27 @@ export function App() {
         </button>
       )}
 
-      {library && (
+      {libraryLoaded && (
         <PromptPackBar
-          resolved={resolvedBrandBag}
+          resolved={resolved}
           onOpenCheckout={() => setCheckoutOpen(true)}
           onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
           aboveMobileDock={inWorkspace}
         />
       )}
 
-      {overlaysUsed.checkout && library && (
+      {overlaysUsed.checkout && libraryLoaded && (
         <LoadBoundary fallback={null}>
           <Suspense fallback={null}>
             <LazyBrandCheckoutDrawer
               open={checkoutOpen}
-              resolved={resolvedBrandBag}
+              resolved={resolved}
               onClose={() => setCheckoutOpen(false)}
-              onUpdateMeta={(patch) => setBrandBag((prev) => ({ ...prev, ...patch }))}
-              onClearSlot={clearBrandSlot}
-              onRemoveItem={(kind, id) => toggleBrandMulti(kind, id, true)}
-              onClearAll={() => {
-                const snapshot = brandBag;
-                setBrandBag(EMPTY_BRAND_BAG);
-                playSiteSound('swipe-archive-whoosh', { volume: 0.26 });
-                pushToast('Brand bag cleared', () => setBrandBag(snapshot));
-              }}
-              onApplyPreset={applyBrandPreset}
+              onUpdateMeta={updateMeta}
+              onClearSlot={clearSlot}
+              onRemoveItem={(kind, id) => toggleItem(kind, id, true)}
+              onClearAll={clearAll}
+              onApplyPreset={applyPreset}
               onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
               onJumpToTab={(tab) => {
                 if (tab === 'fonts' || tab === 'colors' || tab === 'blueprints') {
@@ -1520,8 +484,8 @@ export function App() {
           <Suspense fallback={null}>
             <LazyDetailDrawer
               item={selected}
-              inPack={selected ? packPatternSet.has(selected.id) : false}
-              onTogglePack={togglePatternPack}
+              inPack={selected ? picked.patternIds.has(selected.id) : false}
+              onTogglePack={(id) => toggleItem('patternIds', id)}
               onClose={() => setSelected(null)}
             />
           </Suspense>
@@ -1541,55 +505,47 @@ export function App() {
               onInspectPattern={(item) => setSelected(item)}
               onSelectDictionary={(d) => {
                 navigateSection('dictionary', !inWorkspace);
-                setFocusedDictId(null);
-                window.setTimeout(() => setFocusedDictId(d.id), 0);
+                focusEntry('dictionary', d.id);
               }}
               onSelectSound={(s) => {
                 navigateSection('sound', !inWorkspace);
-                setFocusedSoundId(null);
-                window.setTimeout(() => setFocusedSoundId(s.id), 0);
+                focusEntry('sound', s.id);
               }}
               onSelectStyle={(kit) => {
                 setStylesSub('kits');
                 navigateSection('styles', !inWorkspace);
-                setFocusedStyleId(null);
-                window.setTimeout(() => setFocusedStyleId(kit.id), 0);
+                focusEntry('style', kit.id);
               }}
               onSelectFont={(font) => {
                 setStylesSub('fonts');
                 navigateSection('styles', !inWorkspace);
-                setFocusedFontId(null);
-                window.setTimeout(() => setFocusedFontId(font.id), 0);
+                focusEntry('font', font.id);
               }}
               onSelectFoundation={(f) => {
                 navigateSection('guidelines', !inWorkspace);
-                setFocusedFoundationId(null);
-                window.setTimeout(() => setFocusedFoundationId(f.id), 0);
+                focusEntry('foundation', f.id);
               }}
               onSelectPrompt={(p) => {
                 navigateSection('prompts', !inWorkspace);
-                setFocusedPromptId(null);
-                window.setTimeout(() => setFocusedPromptId(p.id), 0);
+                focusEntry('prompt', p.id);
               }}
               onSelectWebsite={(w) => {
                 setExploreSub('websites');
                 navigateSection('explore', !inWorkspace);
-                setFocusedWebsiteId(null);
-                window.setTimeout(() => setFocusedWebsiteId(w.id), 0);
+                focusEntry('website', w.id);
               }}
               onSelectEcosystem={(e) => {
                 setExploreSub('ecosystem');
                 navigateSection('explore', !inWorkspace);
-                setFocusedEcosystemId(null);
-                window.setTimeout(() => setFocusedEcosystemId(e.id), 0);
+                focusEntry('ecosystem', e.id);
               }}
-              onToggleBrandPattern={(id) => toggleBrandMulti('patternIds', id)}
-              onToggleBrandSound={(id) => toggleBrandMulti('soundIds', id)}
-              onSelectBrandStyle={(id) => selectBrandSingle('styleKitId', id)}
-              onSelectBrandFont={(id) => selectBrandSingle('fontPairingId', id)}
-              onToggleBrandFoundation={(id) => toggleBrandMulti('foundationIds', id)}
-              onToggleBrandPrompt={(id) => toggleBrandMulti('promptIds', id)}
-              onToggleBrandWebsite={(id) => toggleBrandMulti('websiteIds', id)}
+              onToggleBrandPattern={(id) => toggleItem('patternIds', id)}
+              onToggleBrandSound={(id) => toggleItem('soundIds', id)}
+              onSelectBrandStyle={(id) => toggleSlot('styleKitId', id)}
+              onSelectBrandFont={(id) => toggleSlot('fontPairingId', id)}
+              onToggleBrandFoundation={(id) => toggleItem('foundationIds', id)}
+              onToggleBrandPrompt={(id) => toggleItem('promptIds', id)}
+              onToggleBrandWebsite={(id) => toggleItem('websiteIds', id)}
             />
           </Suspense>
         </LoadBoundary>

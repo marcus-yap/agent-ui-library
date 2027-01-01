@@ -1,5 +1,7 @@
-import { CORS_HEADERS, getWebsites, type WebsiteData } from './_data.js';
+import { CORS_HEADERS } from './_contract.js';
+import { getWebsites } from './_data.js';
 import { jsonProblemError } from './_errors.js';
+import type { WebsiteEntry } from '../src/types/catalog.js';
 
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB ceiling
 const MAX_HTML_BYTES = 120_000;
@@ -19,7 +21,7 @@ function safeHex(raw: string, fallback: string): string {
   return HEX_COLOR_RE.test(raw) ? raw : fallback;
 }
 
-function buildFallbackSvg(site: WebsiteData): string {
+function buildFallbackSvg(site: WebsiteEntry): string {
   const bg = safeHex(site.palette.bg, '#f7f7f9');
   const surface = safeHex(site.palette.surface, '#ffffff');
   const accent = safeHex(site.palette.accent, '#0071e3');

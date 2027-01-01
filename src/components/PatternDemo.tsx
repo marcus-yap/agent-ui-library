@@ -1,6 +1,6 @@
 import { Suspense, use } from 'react';
 import type { CategoryId } from '../types/catalog';
-import { loadDemos } from '../demos/loadDemos';
+import { loadDemos } from '../patterns/loadDemos';
 import { LoadBoundary } from './LoadBoundary';
 
 interface PatternDemoProps {

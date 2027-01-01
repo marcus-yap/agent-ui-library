@@ -1,10 +1,8 @@
-import { CORS_HEADERS, RATE_LIMIT_WINDOW_SECONDS } from './_data.js';
-
-export const SITE_URL = 'https://uimd.dev';
+import { CORS_HEADERS, RATE_LIMIT_WINDOW_SECONDS, SITE_URL, type ErrorCode } from './_contract.js';
 
 export interface ProblemErrorOptions {
   status: number;
-  code: string;
+  code: ErrorCode;
   title: string;
   detail: string;
   resolution: string;

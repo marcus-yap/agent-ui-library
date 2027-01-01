@@ -16,7 +16,7 @@ Requires **Node.js 22+** (the published CLI in `packages/cli` supports Node.js 1
 
 ## Adding Content
 
-- **UI patterns:** Add catalog metadata under `src/data/items/` and a matching live interactive demo under `src/demos/` (default to HTML/CSS + minimal JS; use `<canvas>` only for pixel/particle effects).
+- **UI patterns:** Add a folder at `src/patterns/<category>/<id>/` with `meta.ts` (the catalog entry) and `Demo.tsx` (the live demo, exported as `Demo`). The site finds it automatically; add its ID to `ORDER` in the category's `index.ts` to choose its position. Default to HTML/CSS + minimal JS; use `<canvas>` only for pixel/particle effects.
 - **UI sounds:** Add procedural Web Audio recipes under `src/data/sounds.ts`.
 - **Brand style kits & layout blueprints:** Add under `src/data/styles.ts`.
 - **Font pairings:** Add under `src/data/fonts.ts`.
@@ -38,4 +38,9 @@ npm run check
 npm run test:e2e
 ```
 
-Keep API changes aligned with `scripts/generate/openapi.mjs` and return RFC 9457 `application/problem+json` via `api/_errors.ts` on all error responses.
+## API and Content Schemas
+
+- **Content fields:** Edit `src/schemas/content.ts`. TypeScript types, validation, and the OpenAPI components follow it.
+- **Query parameters, limits, and error codes:** Edit `api/_contract.ts`. The proxy, the handlers, and the OpenAPI spec all read it.
+- **Response bodies:** Edit `src/schemas/api.ts`. `npm run verify:agentic` checks real responses against it.
+- **Errors:** Return RFC 9457 `application/problem+json` through `api/_errors.ts`.

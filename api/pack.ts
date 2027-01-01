@@ -1,24 +1,9 @@
-import {
-  CORS_HEADERS,
-  getBlueprints,
-  getCatalog,
-  getDictionary,
-  getEcosystem,
-  getFonts,
-  getFoundations,
-  getPrompts,
-  getSounds,
-  getStyles,
-  getWebsites,
-  prefersMarkdown,
-} from './_data.js';
+import { CORS_HEADERS, MAX_LABEL_LENGTH, MAX_PACK_IDS, QUERY, prefersMarkdown } from './_contract.js';
+import { getBlueprints, getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
 import { jsonProblemError } from './_errors.js';
+import { parseQuery } from './_query.js';
 
-const VALID_FORMATS = new Set(['json', 'md', 'markdown']);
-const VALID_EXPORTS = new Set(['design', 'claude', 'agents', 'cursorrules']);
-const MAX_IDS_RAW_LEN = 1600;
-const MAX_META_LEN = 80;
-const ACCENT_HEX_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
+const ACCENT_HEX_RE = new RegExp(QUERY.pack.accent.schema.pattern);
 
 function sanitizeMeta(raw: string): string {
   return raw
@@ -26,50 +11,15 @@ function sanitizeMeta(raw: string): string {
     .replace(/`/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, MAX_META_LEN);
+    .slice(0, MAX_LABEL_LENGTH);
 }
 
 export async function GET(request: Request): Promise<Response> {
   try {
-    const url = new URL(request.url);
-    const rawIds = (url.searchParams.get('ids') ?? '').trim();
-    if (rawIds.length > MAX_IDS_RAW_LEN) {
-      return jsonProblemError({
-        status: 400,
-        code: 'invalid_parameter',
-        title: 'Parameter Too Long',
-        detail: `Parameter "ids" exceeds the ${MAX_IDS_RAW_LEN}-character limit.`,
-        resolution: `Pass up to 40 comma-separated IDs within ${MAX_IDS_RAW_LEN} characters.`,
-        extraFields: { parameter: 'ids', max_length: MAX_IDS_RAW_LEN, received_length: rawIds.length },
-      });
-    }
-    const rawFormat = (url.searchParams.get('format') ?? '').trim().toLowerCase();
-    const rawExport = (url.searchParams.get('export') ?? '').trim().toLowerCase();
+    const { query, error } = parseQuery(QUERY.pack, request);
+    if (error) return error;
 
-    if (rawFormat && !VALID_FORMATS.has(rawFormat)) {
-      const allowed = Array.from(VALID_FORMATS);
-      return jsonProblemError({
-        status: 400,
-        code: 'invalid_parameter',
-        title: 'Invalid Query Parameter',
-        detail: `Parameter "format" value "${rawFormat}" is not supported.`,
-        resolution: `Pass one of: ${allowed.join(', ')}.`,
-        extraFields: { parameter: 'format', received: rawFormat, allowed },
-      });
-    }
-    if (rawExport && !VALID_EXPORTS.has(rawExport)) {
-      const allowed = Array.from(VALID_EXPORTS);
-      return jsonProblemError({
-        status: 400,
-        code: 'invalid_parameter',
-        title: 'Invalid Query Parameter',
-        detail: `Parameter "export" value "${rawExport}" is not supported.`,
-        resolution: `Pass one of: ${allowed.join(', ')}.`,
-        extraFields: { parameter: 'export', received: rawExport, allowed },
-      });
-    }
-
-    const formatParam = rawFormat;
+    const formatParam = query.format;
     const asJson =
       formatParam === 'json' ||
       (formatParam !== 'md' &&
@@ -79,20 +29,20 @@ export async function GET(request: Request): Promise<Response> {
 
     const uniqueIds = Array.from(
       new Set(
-        rawIds
+        query.ids
           .split(',')
           .map((s) => s.trim())
           .filter(Boolean),
       ),
     );
-    if (uniqueIds.length > 40) {
+    if (uniqueIds.length > MAX_PACK_IDS) {
       return jsonProblemError({
         status: 400,
         code: 'too_many_ids',
         title: 'Too Many IDs Requested',
-        detail: `Received ${uniqueIds.length} unique IDs; maximum is 40.`,
-        resolution: 'Pass 40 or fewer comma-separated IDs per /api/pack request.',
-        extraFields: { received_count: uniqueIds.length, max_ids: 40 },
+        detail: `Received ${uniqueIds.length} unique IDs; maximum is ${MAX_PACK_IDS}.`,
+        resolution: `Pass ${MAX_PACK_IDS} or fewer comma-separated IDs per /api/pack request.`,
+        extraFields: { received_count: uniqueIds.length, max_ids: MAX_PACK_IDS },
       });
     }
     const ids = uniqueIds;
@@ -118,7 +68,7 @@ export async function GET(request: Request): Promise<Response> {
             {
               usage: '/api/pack?ids=id1,id2&format=md|json',
               example: '/api/pack?ids=liquid-glass-control-layer,overshoot-toggle',
-              maxIds: 40,
+              maxIds: MAX_PACK_IDS,
             },
             null,
             2,
@@ -158,10 +108,10 @@ export async function GET(request: Request): Promise<Response> {
       getEcosystem(),
     ]);
 
-    const projectName = sanitizeMeta(url.searchParams.get('name') ?? '');
-    const targetPlatform = sanitizeMeta(url.searchParams.get('platform') ?? '');
-    const colorMode = sanitizeMeta(url.searchParams.get('mode') ?? '');
-    const rawAccent = sanitizeMeta(url.searchParams.get('accent') ?? '');
+    const projectName = sanitizeMeta(query.name);
+    const targetPlatform = sanitizeMeta(query.platform);
+    const colorMode = sanitizeMeta(query.mode);
+    const rawAccent = sanitizeMeta(query.accent);
     if (rawAccent && !ACCENT_HEX_RE.test(rawAccent)) {
       return jsonProblemError({
         status: 400,
@@ -173,7 +123,7 @@ export async function GET(request: Request): Promise<Response> {
       });
     }
     const accentOverride = rawAccent;
-    const exportMode = rawExport || 'design';
+    const exportMode = query.export || QUERY.pack.export.schema.default;
 
     const idSet = new Set(ids);
     const matchedFoundations = foundations.filter((f) => idSet.has(f.id));

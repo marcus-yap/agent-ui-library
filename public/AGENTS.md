@@ -25,7 +25,7 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 | Targeted low-token retrieval | `GET https://uimd.dev/api/search?q=<topic>&format=md` |
 | Complete verbose reference (single file) | `public/llms-full.txt` |
 
-Generated files live only in `public/`, which the site serves at its root (`public/catalog.json` → `https://uimd.dev/catalog.json`). Edit `src/data/`, not `public/`.
+Generated files live only in `public/`, which the site serves at its root (`public/catalog.json` → `https://uimd.dev/catalog.json`). Edit `src/patterns/<category>/<id>/` (one folder per pattern) or `src/data/` (every other collection), not `public/`.
 
 ## Default Rendering Strategy
 
@@ -46,7 +46,7 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 
 ## Repo Commands
 
-- `npm run generate:docs` — regenerates `public/` from `src/data/` and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
+- `npm run generate:docs` — regenerates `public/` from `src/patterns/`, `src/data/`, and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
 <!-- AUTO:VERIFY_TOTALS:START -->
 - `npm run verify:catalog` — verifies 1-to-1 match for all 173 patterns, 28 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 11 guidelines, 22 self-contained prompts, 23 websites, and 40 ecosystem resources.
 <!-- AUTO:VERIFY_TOTALS:END -->

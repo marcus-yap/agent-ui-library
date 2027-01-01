@@ -1,11 +1,6 @@
+import { CORS_HEADERS } from './_contract.js';
 import { ImageResponse } from '@vercel/og';
-import {
-  CORS_HEADERS,
-  getCatalog,
-  getDictionary,
-  getSounds,
-  getStyles,
-} from './_data.js';
+import { getCatalog, getDictionary, getSounds, getStyles } from './_data.js';
 
 function escapeXml(str: string): string {
   return str

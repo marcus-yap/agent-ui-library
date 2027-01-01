@@ -472,10 +472,9 @@
             "name": "name",
             "in": "query",
             "required": false,
-            "description": "Optional project name included in the generated spec title.",
+            "description": "Optional project name included in the generated spec title. Cut to 80 characters.",
             "schema": {
-              "type": "string",
-              "maxLength": 120
+              "type": "string"
             },
             "example": "Acme Workspace"
           },
@@ -483,10 +482,9 @@
             "name": "platform",
             "in": "query",
             "required": false,
-            "description": "Optional target platform metadata label.",
+            "description": "Optional target platform metadata label. Cut to 80 characters.",
             "schema": {
-              "type": "string",
-              "maxLength": 60
+              "type": "string"
             },
             "example": "web"
           },
@@ -494,10 +492,9 @@
             "name": "mode",
             "in": "query",
             "required": false,
-            "description": "Optional color mode metadata label.",
+            "description": "Optional color mode metadata label. Cut to 80 characters.",
             "schema": {
-              "type": "string",
-              "maxLength": 40
+              "type": "string"
             },
             "example": "light-and-dark"
           },
@@ -521,9 +518,9 @@
             "schema": {
               "type": "string",
               "enum": [
+                "json",
                 "md",
-                "markdown",
-                "json"
+                "markdown"
               ]
             },
             "example": "json"
@@ -829,8 +826,7 @@
             "description": "Allowlisted website ID from `/websites.json` (e.g. `linear`, `stripe`, `apple`).",
             "schema": {
               "type": "string",
-              "minLength": 1,
-              "maxLength": 80
+              "minLength": 1
             },
             "example": "linear"
           }
@@ -1526,9 +1522,6 @@
     "schemas": {
       "CategoryMetaItem": {
         "type": "object",
-        "required": [
-          "id"
-        ],
         "properties": {
           "id": {
             "type": "string"
@@ -1545,21 +1538,13 @@
           "label": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "id"
+        ]
       },
       "ProblemError": {
         "type": "object",
-        "description": "RFC 9457 Problem Details JSON error returned on all API 4xx and 5xx responses.",
-        "required": [
-          "type",
-          "title",
-          "status",
-          "code",
-          "error",
-          "message",
-          "detail",
-          "resolution"
-        ],
         "properties": {
           "type": {
             "type": "string",
@@ -1572,11 +1557,12 @@
           },
           "status": {
             "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
             "description": "HTTP status code."
           },
           "code": {
             "type": "string",
-            "description": "Stable machine-readable error code.",
             "enum": [
               "missing_parameter",
               "invalid_parameter",
@@ -1587,7 +1573,8 @@
               "method_not_allowed",
               "rate_limit_exceeded",
               "internal_error"
-            ]
+            ],
+            "description": "Stable machine-readable error code."
           },
           "error": {
             "type": "string",
@@ -1615,34 +1602,27 @@
             "format": "uri",
             "description": "OpenAPI 3.1.0 specification URL."
           }
-        }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "code",
+          "error",
+          "message",
+          "detail",
+          "resolution",
+          "docs_url",
+          "openapi_url"
+        ],
+        "description": "RFC 9457 Problem Details JSON error returned on all API 4xx and 5xx responses."
       },
       "HealthResponse": {
         "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "status",
-          "service",
-          "version",
-          "api_version",
-          "api_version_date",
-          "versioning_policy_url",
-          "rate_limit",
-          "timestamp",
-          "docs_url",
-          "cli_url",
-          "openapi_url",
-          "api_catalog_url",
-          "totals",
-          "endpoints",
-          "unversioned_aliases"
-        ],
         "properties": {
           "status": {
             "type": "string",
-            "enum": [
-              "ok"
-            ]
+            "const": "ok"
           },
           "service": {
             "type": "string"
@@ -1655,13 +1635,10 @@
           },
           "api_version": {
             "type": "string",
-            "enum": [
-              "v1"
-            ]
+            "const": "v1"
           },
           "api_version_date": {
-            "type": "string",
-            "example": "2026-01-01"
+            "type": "string"
           },
           "versioning_policy_url": {
             "type": "string",
@@ -1669,27 +1646,31 @@
           },
           "rate_limit": {
             "type": "object",
-            "additionalProperties": false,
-            "required": [
-              "requests_per_minute",
-              "window_seconds",
-              "scope"
-            ],
             "properties": {
               "requests_per_minute": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               "window_seconds": {
-                "type": "integer"
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
               },
               "scope": {
                 "type": "string"
               }
-            }
+            },
+            "required": [
+              "requests_per_minute",
+              "window_seconds",
+              "scope"
+            ]
           },
           "timestamp": {
             "type": "string",
-            "format": "date-time"
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
           },
           "docs_url": {
             "type": "string",
@@ -1709,7 +1690,53 @@
           },
           "totals": {
             "type": "object",
-            "additionalProperties": false,
+            "properties": {
+              "patterns": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "dictionary": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "sounds": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "styleKits": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "fonts": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "foundations": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "prompts": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "websites": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
+              "ecosystem": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              }
+            },
             "required": [
               "patterns",
               "dictionary",
@@ -1720,36 +1747,7 @@
               "prompts",
               "websites",
               "ecosystem"
-            ],
-            "properties": {
-              "patterns": {
-                "type": "integer"
-              },
-              "dictionary": {
-                "type": "integer"
-              },
-              "sounds": {
-                "type": "integer"
-              },
-              "styleKits": {
-                "type": "integer"
-              },
-              "fonts": {
-                "type": "integer"
-              },
-              "foundations": {
-                "type": "integer"
-              },
-              "prompts": {
-                "type": "integer"
-              },
-              "websites": {
-                "type": "integer"
-              },
-              "ecosystem": {
-                "type": "integer"
-              }
-            }
+            ]
           },
           "endpoints": {
             "type": "array",
@@ -1763,19 +1761,28 @@
               "type": "string"
             }
           }
-        }
+        },
+        "required": [
+          "status",
+          "service",
+          "brand",
+          "version",
+          "api_version",
+          "api_version_date",
+          "versioning_policy_url",
+          "rate_limit",
+          "timestamp",
+          "docs_url",
+          "cli_url",
+          "openapi_url",
+          "api_catalog_url",
+          "totals",
+          "endpoints",
+          "unversioned_aliases"
+        ]
       },
       "SearchResultItem": {
         "type": "object",
-        "required": [
-          "type",
-          "id",
-          "title",
-          "summary",
-          "category",
-          "matchedIn",
-          "matchedVia"
-        ],
         "properties": {
           "type": {
             "type": "string",
@@ -1829,31 +1836,33 @@
             ]
           },
           "matchedVia": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "exact",
-              "synonym",
-              "fuzzy",
-              null
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "exact",
+                  "synonym",
+                  "fuzzy"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ]
           }
-        }
+        },
+        "required": [
+          "type",
+          "id",
+          "title",
+          "summary",
+          "category",
+          "matchedIn",
+          "matchedVia"
+        ]
       },
       "SearchResponse": {
         "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "query",
-          "type",
-          "platform",
-          "render",
-          "totalMatches",
-          "returned",
-          "results"
-        ],
         "properties": {
           "query": {
             "type": "string"
@@ -1874,10 +1883,14 @@
             ]
           },
           "totalMatches": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "returned": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "results": {
             "type": "array",
@@ -1885,32 +1898,29 @@
               "$ref": "#/components/schemas/SearchResultItem"
             }
           }
-        }
+        },
+        "required": [
+          "query",
+          "type",
+          "platform",
+          "render",
+          "totalMatches",
+          "returned",
+          "results"
+        ]
       },
       "PromptPackResponse": {
         "type": "object",
-        "required": [
-          "requestedCount",
-          "matchedCount",
-          "missingIds",
-          "exportMode",
-          "foundations",
-          "patterns",
-          "dictionary",
-          "sounds",
-          "styles",
-          "fonts",
-          "blueprints",
-          "prompts",
-          "websites",
-          "ecosystem"
-        ],
         "properties": {
           "requestedCount": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "matchedCount": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "missingIds": {
             "type": "array",
@@ -2011,13 +2021,30 @@
               "$ref": "#/components/schemas/EcosystemResourceItem"
             }
           }
-        }
+        },
+        "required": [
+          "requestedCount",
+          "matchedCount",
+          "missingIds",
+          "projectName",
+          "targetPlatform",
+          "colorMode",
+          "accentOverride",
+          "exportMode",
+          "foundations",
+          "patterns",
+          "dictionary",
+          "sounds",
+          "styles",
+          "fonts",
+          "blueprints",
+          "prompts",
+          "websites",
+          "ecosystem"
+        ]
       },
       "TokenPresetJsonResponse": {
         "type": "object",
-        "required": [
-          "preset"
-        ],
         "properties": {
           "preset": {
             "type": "string",
@@ -2030,42 +2057,60 @@
           },
           "tokens": {
             "type": "object",
-            "additionalProperties": true
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
           },
           "appleHig": {
             "type": "object",
-            "additionalProperties": true
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
           },
           "darkLadder": {
             "type": "object",
-            "additionalProperties": true
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
           },
           "motion": {
             "type": "object",
-            "additionalProperties": true
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {}
           }
-        }
+        },
+        "required": [
+          "preset"
+        ]
       },
       "CatalogPatternItem": {
         "type": "object",
-        "required": [
-          "id",
-          "title",
-          "category",
-          "renderMode",
-          "summary",
-          "timingSpec",
-          "prompt"
-        ],
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "title": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "micro-interactions",
+              "spatial-motion",
+              "loading-feedback",
+              "navigation-ergonomics",
+              "typography-forms",
+              "mobile-patterns",
+              "desktop-patterns",
+              "anti-patterns"
+            ]
           },
           "renderMode": {
             "type": "string",
@@ -2074,49 +2119,219 @@
               "canvas"
             ]
           },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "tiktok",
+              "curated"
+            ]
+          },
           "summary": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "whenToUse": {
-            "type": "string"
-          },
-          "timingSpec": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "prompt": {
-            "type": "string"
+            "type": "string",
+            "minLength": 110
+          },
+          "timingSpec": {
+            "type": "string",
+            "minLength": 1
+          },
+          "interactionHint": {
+            "type": "string",
+            "minLength": 1
           },
           "dos": {
+            "minItems": 1,
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           "donts": {
+            "minItems": 1,
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
           },
           "codeSnippet": {
-            "type": "string"
+            "type": "string",
+            "minLength": 110
           },
-          "platforms": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "swiftUiSnippet": {
+            "type": "string",
+            "minLength": 1
           },
           "tags": {
+            "minItems": 1,
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1
             }
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "creator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "creator",
+              "label",
+              "url"
+            ]
+          },
+          "platforms": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "web",
+                "mobile",
+                "desktop"
+              ]
+            }
+          },
+          "useCases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "landing-page",
+                "saas-dashboard",
+                "mobile-app",
+                "desktop-tool",
+                "ai-app",
+                "forms-checkout",
+                "design-audit"
+              ]
+            }
+          },
+          "whyItWorks": {
+            "type": "string",
+            "minLength": 1
+          },
+          "implementationGuide": {
+            "type": "string",
+            "minLength": 1
+          },
+          "accessibilityNotes": {
+            "type": "string",
+            "minLength": 1
+          },
+          "realWorldExamples": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "verbosePrompt": {
+            "type": "string",
+            "minLength": 1
           }
-        }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "renderMode",
+          "origin",
+          "summary",
+          "whenToUse",
+          "prompt",
+          "timingSpec",
+          "interactionHint",
+          "dos",
+          "donts",
+          "codeSnippet",
+          "tags",
+          "platforms",
+          "useCases",
+          "whyItWorks",
+          "implementationGuide",
+          "accessibilityNotes",
+          "realWorldExamples",
+          "verbosePrompt"
+        ]
       },
       "DictionaryTermItem": {
         "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "term": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "visual-layout",
+              "behavior-feedback",
+              "performance-media",
+              "systems-copy"
+            ]
+          },
+          "vaguePrompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shortDef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "badLabel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "goodLabel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedPatternId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relatedFoundationId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tags": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
         "required": [
           "id",
           "term",
@@ -2125,55 +2340,962 @@
           "shortDef",
           "prompt",
           "badLabel",
-          "goodLabel"
-        ],
+          "goodLabel",
+          "tags"
+        ]
+      },
+      "FoundationChapterItem": {
+        "type": "object",
         "properties": {
           "id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
-          "term": {
-            "type": "string"
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shortTitle": {
+            "type": "string",
+            "minLength": 1
           },
           "category": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "platform-hig",
+              "web-interface",
+              "color-surface",
+              "typography-layout",
+              "accessibility",
+              "ux-laws"
+            ]
           },
-          "vaguePrompt": {
-            "type": "string"
-          },
-          "shortDef": {
-            "type": "string"
-          },
-          "prompt": {
-            "type": "string"
-          },
-          "badLabel": {
-            "type": "string"
-          },
-          "goodLabel": {
-            "type": "string"
-          },
-          "relatedPatternId": {
-            "type": "string"
-          },
-          "relatedFoundationId": {
-            "type": "string"
-          },
-          "tags": {
+          "platforms": {
+            "minItems": 1,
             "type": "array",
             "items": {
-              "type": "string"
+              "type": "string",
+              "enum": [
+                "web",
+                "mobile",
+                "desktop"
+              ]
+            }
+          },
+          "authority": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "whenToApply": {
+            "type": "string",
+            "minLength": 1
+          },
+          "metrics": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "label",
+                "value"
+              ]
+            }
+          },
+          "rules": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rationale": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "bad": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "good": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "rule",
+                "rationale"
+              ]
+            }
+          },
+          "pitfalls": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "agentRules": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "sourceLabel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tags": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
             }
           }
-        }
-      },
-      "DictionaryFeedResponse": {
-        "type": "object",
+        },
         "required": [
+          "id",
+          "title",
+          "shortTitle",
+          "category",
+          "platforms",
+          "authority",
+          "summary",
+          "whenToApply",
+          "metrics",
+          "rules",
+          "pitfalls",
+          "agentRules",
+          "sourceUrl",
+          "sourceLabel",
+          "tags"
+        ]
+      },
+      "PromptItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "writing-copy",
+              "design-anti-slop",
+              "motion-platform",
+              "verification-workflow",
+              "prompt-anti-patterns"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "tiktok",
+              "curated"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "whenToUse": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "whyItWorks": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caseStudy": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recommendedSkills": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "pitfalls": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "tags": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "comparison": {
+            "type": "object",
+            "properties": {
+              "weakLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "weakPrompt": {
+                "type": "string",
+                "minLength": 1
+              },
+              "strongLabel": {
+                "type": "string",
+                "minLength": 1
+              },
+              "strongPrompt": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "weakLabel",
+              "weakPrompt",
+              "strongLabel",
+              "strongPrompt"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "creator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              }
+            },
+            "required": [
+              "creator",
+              "label",
+              "url"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "origin",
+          "summary",
+          "whenToUse",
+          "prompt",
+          "whyItWorks",
+          "pitfalls",
+          "tags"
+        ]
+      },
+      "WebsiteItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "apple-native",
+              "dev-tools",
+              "craft-labs",
+              "editorial-type",
+              "consumer-mobile",
+              "design-systems"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "whatToStudy": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "breakdown": {
+            "type": "object",
+            "properties": {
+              "typography": {
+                "type": "string",
+                "minLength": 20
+              },
+              "surfaces": {
+                "type": "string",
+                "minLength": 20
+              },
+              "signatureDetail": {
+                "type": "string",
+                "minLength": 20
+              },
+              "avoidCopying": {
+                "type": "string",
+                "minLength": 20
+              }
+            },
+            "required": [
+              "typography",
+              "surfaces",
+              "signatureDetail",
+              "avoidCopying"
+            ]
+          },
+          "notablePatterns": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "palette": {
+            "type": "object",
+            "properties": {
+              "bg": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "surface": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "ink": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            },
+            "required": [
+              "bg",
+              "surface",
+              "accent",
+              "ink"
+            ]
+          },
+          "stylePrompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tags": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
           "name",
-          "version",
-          "totalTerms",
-          "terms"
-        ],
+          "domain",
+          "url",
+          "category",
+          "summary",
+          "whatToStudy",
+          "breakdown",
+          "notablePatterns",
+          "palette",
+          "stylePrompt",
+          "tags"
+        ]
+      },
+      "SoundItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "tactile-controls",
+              "state-feedback",
+              "gestures-navigation",
+              "sound-anti-patterns"
+            ]
+          },
+          "preset": {
+            "type": "string",
+            "enum": [
+              "micro-click",
+              "soft-toggle-pop",
+              "detent-dial-tick",
+              "mechanical-key-thock",
+              "checkbox-snap",
+              "confirm-chime",
+              "soft-error-thud",
+              "glass-notification-ping",
+              "upload-complete-bloom",
+              "pull-refresh-pop",
+              "swipe-archive-whoosh",
+              "hold-confirm-tension",
+              "slop-harsh-buzzer",
+              "slop-hover-spam-audio"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "whenToUse": {
+            "type": "string",
+            "minLength": 1
+          },
+          "timingSpec": {
+            "type": "string",
+            "minLength": 1
+          },
+          "frequencySpec": {
+            "type": "string",
+            "minLength": 1
+          },
+          "hapticPairing": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "dos": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "donts": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "codeSnippet": {
+            "type": "string",
+            "minLength": 1
+          },
+          "swiftUiSnippet": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tags": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "isAntiPattern": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "preset",
+          "summary",
+          "whenToUse",
+          "timingSpec",
+          "frequencySpec",
+          "hapticPairing",
+          "prompt",
+          "dos",
+          "donts",
+          "codeSnippet",
+          "tags"
+        ]
+      },
+      "StyleKitItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "vibe": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fontPair": {
+            "type": "string",
+            "minLength": 1
+          },
+          "radiusSpec": {
+            "type": "string",
+            "minLength": 1
+          },
+          "motionSpec": {
+            "type": "string",
+            "minLength": 1
+          },
+          "light": {
+            "type": "object",
+            "properties": {
+              "bg": {
+                "type": "string",
+                "minLength": 1
+              },
+              "surface": {
+                "type": "string",
+                "minLength": 1
+              },
+              "accent": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ink": {
+                "type": "string",
+                "minLength": 1
+              },
+              "muted": {
+                "type": "string",
+                "minLength": 1
+              },
+              "border": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "bg",
+              "surface",
+              "accent",
+              "ink",
+              "muted",
+              "border"
+            ]
+          },
+          "dark": {
+            "type": "object",
+            "properties": {
+              "bg": {
+                "type": "string",
+                "minLength": 1
+              },
+              "surface": {
+                "type": "string",
+                "minLength": 1
+              },
+              "accent": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ink": {
+                "type": "string",
+                "minLength": 1
+              },
+              "muted": {
+                "type": "string",
+                "minLength": 1
+              },
+              "border": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "bg",
+              "surface",
+              "accent",
+              "ink",
+              "muted",
+              "border"
+            ]
+          },
+          "defaultDark": {
+            "type": "boolean"
+          },
+          "previewKind": {
+            "type": "string",
+            "enum": [
+              "apple-hig",
+              "linear-dark",
+              "swiss-braun",
+              "editorial-press",
+              "japandi-stone",
+              "arch-mono",
+              "cobalt-consumer",
+              "brutalist",
+              "clay3d",
+              "maison",
+              "crt-terminal",
+              "spatial-glass"
+            ]
+          },
+          "displayFontCss": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bodyFontCss": {
+            "type": "string",
+            "minLength": 1
+          },
+          "radiusPx": {
+            "type": "number"
+          },
+          "designMdPrompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cssTokens": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tags": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "vibe",
+          "summary",
+          "fontPair",
+          "radiusSpec",
+          "motionSpec",
+          "light",
+          "designMdPrompt",
+          "cssTokens",
+          "tags"
+        ]
+      },
+      "FontPairingItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "apple-sf",
+              "sans-saas",
+              "editorial-serif",
+              "expressive-brand",
+              "technical-mono"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "displayFont": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bodyFont": {
+            "type": "string",
+            "minLength": 1
+          },
+          "monoFont": {
+            "type": "string",
+            "minLength": 1
+          },
+          "displayCss": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bodyCss": {
+            "type": "string",
+            "minLength": 1
+          },
+          "monoCss": {
+            "type": "string",
+            "minLength": 1
+          },
+          "trackingSpec": {
+            "type": "string",
+            "minLength": 1
+          },
+          "leadingSpec": {
+            "type": "string",
+            "minLength": 1
+          },
+          "googleFontsImport": {
+            "type": "string",
+            "minLength": 1
+          },
+          "swiftUiSnippet": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bestFor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "cssTokens": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tags": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "summary",
+          "displayFont",
+          "bodyFont",
+          "displayCss",
+          "bodyCss",
+          "trackingSpec",
+          "leadingSpec",
+          "bestFor",
+          "prompt",
+          "cssTokens",
+          "tags"
+        ]
+      },
+      "LayoutBlueprintItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bestFor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "gridSpec": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "source-list",
+              "bento-hero",
+              "split-ide",
+              "settings-sheet",
+              "editorial-reader",
+              "mobile-dock"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tailwindSnippet": {
+            "type": "string",
+            "minLength": 1
+          },
+          "tags": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "bestFor",
+          "summary",
+          "gridSpec",
+          "kind",
+          "prompt",
+          "tailwindSnippet",
+          "tags"
+        ]
+      },
+      "EcosystemResourceItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "component-libraries",
+              "agent-skills",
+              "motion-guides",
+              "platform-higs",
+              "inspiration-archives"
+            ]
+          },
+          "platforms": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "web",
+                "mobile",
+                "desktop"
+              ]
+            }
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bestFor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "agentUsage": {
+            "type": "string",
+            "minLength": 1
+          },
+          "installOrRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "pricing": {
+            "type": "string",
+            "enum": [
+              "Free",
+              "Free / Pro",
+              "Paid"
+            ]
+          },
+          "tags": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "platforms",
+          "summary",
+          "bestFor",
+          "agentUsage",
+          "installOrRef",
+          "url",
+          "pricing",
+          "tags"
+        ]
+      },
+      "CatalogFeedResponse": {
+        "type": "object",
         "properties": {
           "name": {
             "type": "string"
@@ -2185,44 +3307,17 @@
             "type": "string",
             "format": "uri"
           },
-          "totalTerms": {
-            "type": "integer"
-          },
-          "categories": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CategoryMetaItem"
-            }
-          },
-          "terms": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DictionaryTermItem"
-            }
-          }
-        }
-      },
-      "CatalogFeedResponse": {
-        "type": "object",
-        "required": [
-          "name",
-          "version",
-          "totalPatterns",
-          "items"
-        ],
-        "properties": {
-          "name": {
+          "description": {
             "type": "string"
           },
-          "version": {
-            "type": "string"
-          },
-          "homepage": {
+          "repository": {
             "type": "string",
             "format": "uri"
           },
           "totalPatterns": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "categories": {
             "type": "array",
@@ -2236,62 +3331,20 @@
               "$ref": "#/components/schemas/CatalogPatternItem"
             }
           }
-        }
-      },
-      "FoundationChapterItem": {
-        "type": "object",
-        "required": [
-          "id",
-          "title",
-          "category",
-          "platforms",
-          "summary",
-          "agentRules"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "shortTitle": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "platforms": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "authority": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "agentRules": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "FoundationsFeedResponse": {
-        "type": "object",
+        },
         "required": [
           "name",
           "version",
-          "totalChapters",
-          "chapters"
-        ],
+          "homepage",
+          "description",
+          "repository",
+          "totalPatterns",
+          "categories",
+          "items"
+        ]
+      },
+      "DictionaryFeedResponse": {
+        "type": "object",
         "properties": {
           "name": {
             "type": "string"
@@ -2299,8 +3352,54 @@
           "version": {
             "type": "string"
           },
+          "homepage": {
+            "type": "string",
+            "format": "uri"
+          },
+          "totalTerms": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryMetaItem"
+            }
+          },
+          "terms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DictionaryTermItem"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "homepage",
+          "totalTerms",
+          "categories",
+          "terms"
+        ]
+      },
+      "FoundationsFeedResponse": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "homepage": {
+            "type": "string",
+            "format": "uri"
+          },
           "totalChapters": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "chapters": {
             "type": "array",
@@ -2308,55 +3407,17 @@
               "$ref": "#/components/schemas/FoundationChapterItem"
             }
           }
-        }
-      },
-      "PromptItem": {
-        "type": "object",
-        "required": [
-          "id",
-          "title",
-          "category",
-          "summary",
-          "prompt"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "whenToUse": {
-            "type": "string"
-          },
-          "prompt": {
-            "type": "string"
-          },
-          "whyItWorks": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "PromptsFeedResponse": {
-        "type": "object",
+        },
         "required": [
           "name",
           "version",
-          "totalPrompts",
-          "prompts"
-        ],
+          "homepage",
+          "totalChapters",
+          "chapters"
+        ]
+      },
+      "PromptsFeedResponse": {
+        "type": "object",
         "properties": {
           "name": {
             "type": "string"
@@ -2364,8 +3425,20 @@
           "version": {
             "type": "string"
           },
+          "homepage": {
+            "type": "string",
+            "format": "uri"
+          },
           "totalPrompts": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryMetaItem"
+            }
           },
           "prompts": {
             "type": "array",
@@ -2373,76 +3446,18 @@
               "$ref": "#/components/schemas/PromptItem"
             }
           }
-        }
-      },
-      "WebsiteItem": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "domain",
-          "url",
-          "category",
-          "summary",
-          "stylePrompt"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "domain": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "category": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "whatToStudy": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "notablePatterns": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "palette": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "stylePrompt": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "WebsitesFeedResponse": {
-        "type": "object",
+        },
         "required": [
           "name",
           "version",
-          "totalWebsites",
-          "websites"
-        ],
+          "homepage",
+          "totalPrompts",
+          "categories",
+          "prompts"
+        ]
+      },
+      "WebsitesFeedResponse": {
+        "type": "object",
         "properties": {
           "name": {
             "type": "string"
@@ -2450,8 +3465,20 @@
           "version": {
             "type": "string"
           },
+          "homepage": {
+            "type": "string",
+            "format": "uri"
+          },
           "totalWebsites": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryMetaItem"
+            }
           },
           "websites": {
             "type": "array",
@@ -2459,63 +3486,18 @@
               "$ref": "#/components/schemas/WebsiteItem"
             }
           }
-        }
-      },
-      "SoundItem": {
-        "type": "object",
-        "required": [
-          "id",
-          "title",
-          "category",
-          "summary",
-          "timingSpec",
-          "frequencySpec",
-          "prompt"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "preset": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "timingSpec": {
-            "type": "string"
-          },
-          "frequencySpec": {
-            "type": "string"
-          },
-          "hapticPairing": {
-            "type": "string"
-          },
-          "prompt": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "SoundsFeedResponse": {
-        "type": "object",
+        },
         "required": [
           "name",
           "version",
-          "totalSounds",
-          "sounds"
-        ],
+          "homepage",
+          "totalWebsites",
+          "categories",
+          "websites"
+        ]
+      },
+      "SoundsFeedResponse": {
+        "type": "object",
         "properties": {
           "name": {
             "type": "string"
@@ -2523,8 +3505,24 @@
           "version": {
             "type": "string"
           },
+          "homepage": {
+            "type": "string",
+            "format": "uri"
+          },
           "totalSounds": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryMetaItem"
+            }
+          },
+          "principles": {
+            "type": "array",
+            "items": {}
           },
           "sounds": {
             "type": "array",
@@ -2532,159 +3530,19 @@
               "$ref": "#/components/schemas/SoundItem"
             }
           }
-        }
-      },
-      "StyleKitItem": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "vibe",
-          "summary",
-          "fontPair",
-          "radiusSpec",
-          "motionSpec",
-          "designMdPrompt"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "vibe": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "fontPair": {
-            "type": "string"
-          },
-          "radiusSpec": {
-            "type": "string"
-          },
-          "motionSpec": {
-            "type": "string"
-          },
-          "designMdPrompt": {
-            "type": "string"
-          },
-          "cssTokens": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "FontPairingItem": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "category",
-          "summary",
-          "displayFont",
-          "bodyFont",
-          "prompt"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "displayFont": {
-            "type": "string"
-          },
-          "bodyFont": {
-            "type": "string"
-          },
-          "trackingSpec": {
-            "type": "string"
-          },
-          "leadingSpec": {
-            "type": "string"
-          },
-          "swiftUiSnippet": {
-            "type": "string"
-          },
-          "prompt": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "LayoutBlueprintItem": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "bestFor",
-          "summary",
-          "gridSpec",
-          "prompt"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "bestFor": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "gridSpec": {
-            "type": "string"
-          },
-          "kind": {
-            "type": "string"
-          },
-          "prompt": {
-            "type": "string"
-          },
-          "tailwindSnippet": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "StylesFeedResponse": {
-        "type": "object",
+        },
         "required": [
           "name",
           "version",
-          "totalStyleKits",
-          "styleKits",
-          "fontPairings",
-          "layoutBlueprints"
-        ],
+          "homepage",
+          "totalSounds",
+          "categories",
+          "principles",
+          "sounds"
+        ]
+      },
+      "StylesFeedResponse": {
+        "type": "object",
         "properties": {
           "name": {
             "type": "string"
@@ -2692,14 +3550,24 @@
           "version": {
             "type": "string"
           },
+          "homepage": {
+            "type": "string",
+            "format": "uri"
+          },
           "totalStyleKits": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "totalFonts": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "totalBlueprints": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "styleKits": {
             "type": "array",
@@ -2719,66 +3587,21 @@
               "$ref": "#/components/schemas/LayoutBlueprintItem"
             }
           }
-        }
-      },
-      "EcosystemResourceItem": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "category",
-          "platforms",
-          "summary",
-          "url"
-        ],
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "category": {
-            "type": "string"
-          },
-          "platforms": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "summary": {
-            "type": "string"
-          },
-          "bestFor": {
-            "type": "string"
-          },
-          "agentUsage": {
-            "type": "string"
-          },
-          "url": {
-            "type": "string",
-            "format": "uri"
-          },
-          "pricing": {
-            "type": "string"
-          },
-          "tags": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "EcosystemFeedResponse": {
-        "type": "object",
+        },
         "required": [
           "name",
           "version",
-          "totalResources",
-          "resources"
-        ],
+          "homepage",
+          "totalStyleKits",
+          "totalFonts",
+          "totalBlueprints",
+          "styleKits",
+          "fontPairings",
+          "layoutBlueprints"
+        ]
+      },
+      "EcosystemFeedResponse": {
+        "type": "object",
         "properties": {
           "name": {
             "type": "string"
@@ -2786,8 +3609,20 @@
           "version": {
             "type": "string"
           },
+          "homepage": {
+            "type": "string",
+            "format": "uri"
+          },
           "totalResources": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryMetaItem"
+            }
           },
           "resources": {
             "type": "array",
@@ -2795,7 +3630,15 @@
               "$ref": "#/components/schemas/EcosystemResourceItem"
             }
           }
-        }
+        },
+        "required": [
+          "name",
+          "version",
+          "homepage",
+          "totalResources",
+          "categories",
+          "resources"
+        ]
       }
     }
   }
