@@ -62,8 +62,7 @@ export function CornerChrome({
   toggleTheme,
   toggleSound,
   onHome,
-  onOpenSearch,
-}: ControlProps & { inWorkspace: boolean; onHome: () => void; onOpenSearch: () => void }) {
+}: ControlProps & { inWorkspace: boolean; onHome: () => void }) {
   return (
     <div
       className={`fixed top-0 inset-x-0 z-30 h-14 px-4 sm:px-6 lg:px-8 flex items-center justify-between pointer-events-none transition-[opacity,transform] duration-200 ${
@@ -83,17 +82,6 @@ export function CornerChrome({
       </button>
 
       <div className="pointer-events-auto flex items-center gap-1.5">
-        {!inWorkspace && (
-          <button
-            type="button"
-            onPointerEnter={preloadCommandMenu}
-        onClick={onOpenSearch}
-            aria-label="Search library"
-            className="hit-slop-touch w-8 h-8 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer"
-          >
-            <Search className="w-3.5 h-3.5" />
-          </button>
-        )}
         <button
           type="button"
           onClick={toggleSound}

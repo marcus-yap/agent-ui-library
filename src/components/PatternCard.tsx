@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Plus } from 'lucide-react';
 import type { CatalogItem } from '../types/catalog';
+import { useCopy } from '../hooks/useCopy';
 import { useNearViewport } from '../hooks/useNearViewport';
 import { PatternDemo } from './PatternDemo';
 
@@ -14,29 +14,8 @@ interface PatternCardProps {
 }
 
 export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHint, highlighted = false }: PatternCardProps) {
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<number | null>(null);
+  const { copied, copy } = useCopy();
   const [stageRef, stageNear] = useNearViewport<HTMLDivElement>();
-
-  useEffect(() => () => {
-    if (timerRef.current !== null) clearTimeout(timerRef.current);
-  }, []);
-
-  const copyPrompt = async () => {
-    try {
-      await navigator.clipboard.writeText(item.prompt);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = item.prompt;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    setCopied(true);
-    if (timerRef.current !== null) clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => setCopied(false), 1500);
-  };
 
   return (
     <article
@@ -73,7 +52,7 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
           <div className="flex items-center gap-0.5 shrink-0 -mt-0.5 -mr-1.5">
             <button
               type="button"
-              onClick={copyPrompt}
+              onClick={() => copy(item.prompt)}
               title="Copy agent prompt"
               className="hit-slop-touch h-7 px-2 rounded-full hover:bg-[var(--surface-subtle)] text-[11.5px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
             >

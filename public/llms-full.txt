@@ -4652,8 +4652,8 @@ Design an ultra-minimal personal index or docs site driven by speed and restrain
 - Keep animations nearly invisible — under 160ms opacity or color shifts only.
 ```
 
-### Stripe Press (`stripe-press` · press.stripe.com)
-- Category: editorial-type | URL: https://press.stripe.com/
+### Stripe Press (`stripe-press` · stripe.press)
+- Category: editorial-type | URL: https://stripe.press/
 - Summary: Bookish digital editorial design combining classical serif elegance, warm paper neutrals, and restrained pacing.
 - Typography: Expressive literary serif display titles paired with quiet sans metadata and generous 1.6 body leading.
 - Surfaces: Warm archival paper (#F4F1EA) and cream surfaces (#FAF8F4) anchored by deep navy heritage accents.
@@ -4748,8 +4748,8 @@ Create a lively, calm calendar and inbox interface (original brand and copy):
 - Use friendly rounded corners (12px panels, 999px pills) and fast 180-220ms ease-out motion.
 ```
 
-### Notion Calendar (`notion-calendar` · notion.so)
-- Category: consumer-mobile | URL: https://www.notion.so/product/calendar
+### Notion Calendar (`notion-calendar` · notion.com)
+- Category: consumer-mobile | URL: https://www.notion.com/product/calendar
 - Summary: Dense temporal grid rendered razor-sharp with clean light/dark parity and instant keyboard velocity.
 - Typography: Ultra-crisp 12-13px UI typography with aligned tabular timestamps and clean multi-timezone columns.
 - Surfaces: Whisper-thin hairline temporal grids maintaining strict light/dark semantic token parity.
@@ -5159,7 +5159,7 @@ Use IBM Plex Mono strictly when building a genuine hardware, synth, ledger, or t
 - **Motion-Primitives** (component-libraries, web, Free): Open-source animated UI kit built on Motion (Framer Motion) + Tailwind CSS. Best for: Adding fluid tabs, morphing dialogs, text effects, and spring transitions without custom physics math. Agent usage: Reference exact component patterns from Motion-Primitives when upgrading flat shadcn screens. Ref: https://motion-primitives.com/
 - **React Bits** (component-libraries, web, Free): Free open-source collection of animated text effects, canvas backgrounds, and interactive micro-components. Best for: Hero accents, spotlight cards, kinetic typography, and selective canvas flourishes. Agent usage: Pick 1–2 focal components per marketing page; remind the agent not to stack five effects together. Ref: https://reactbits.dev/
 - **Magic UI** (component-libraries, web, Free / Pro): Tailwind + Motion library focused on SaaS landing-page components (border beams, marquees, shimmer buttons). Best for: Launch pages, interactive product showcases, and subtle animated diagrams. Agent usage: Use selectively for 1 signature hero moment so the site stays calm rather than noisy. Ref: https://magicui.design/
-- **Origin UI** (component-libraries, web, Free): Hundreds of refined, production-tested copy-paste form inputs, OTP boxes, buttons, and table controls. Best for: Crafted forms, checkout fields, numeric steppers, and clean Tailwind utility components. Agent usage: Point agents to Origin UI patterns when building dense real-world form controls. Ref: https://originui.com/
+- **coss ui (formerly Origin UI)** (component-libraries, web, Free): Accessible copy-paste React components built on Base UI and Tailwind CSS. Origin UI now redirects here. Best for: Crafted forms, checkout fields, numeric steppers, and clean Tailwind utility components. Agent usage: Point agents to coss ui patterns when building dense real-world form controls. Ref: https://coss.com/ui
 - **Sonner** (component-libraries, web, Free): Opinionated stacked toast component by Emil Kowalski with smooth hover expansion and swipe dismissal. Best for: Notifications, Undo toasts, and promise-based async loading/success/error alerts. Agent usage: Use Sonner instead of building custom floating toast divs from scratch. Ref: https://sonner.emilkowal.ski/
 - **Vaul** (component-libraries, web/mobile, Free): iOS-style draggable bottom-sheet drawer for React by Emil Kowalski with snap detents and background scaling. Best for: Mobile drawers, filter sheets, and swipe-to-dismiss overlays on responsive web apps. Agent usage: Specify Vaul whenever building mobile-friendly drawers instead of giant centered desktop modals. Ref: https://vaul.emilkowal.ski/
 - **Floating UI** (component-libraries, web/desktop, Free): Low-level positioning engine for tooltips, popovers, dropdowns, and `safePolygon()` hover submenus. Best for: Viewport-aware menus, Amazon safe triangles, and collision-free tooltips. Agent usage: Tell agents to use Floating UI `safePolygon()` rather than hand-rolling brittle timer delays. Ref: https://floating-ui.com/
@@ -5193,4 +5193,4 @@ Use IBM Plex Mono strictly when building a genuine hardware, synth, ledger, or t
 - **MotionSites.ai** (inspiration-archives, web, Free / Pro): Library of 900+ prompts and live examples for scroll-animated and 3D editorial websites. Best for: Finding strong motion direction references before writing a landing page brief. Agent usage: Pick 1 cohesive visual direction as reference rather than combining multiple loud demos. Ref: https://motionsites.ai/
 - **Land-book** (inspiration-archives, web, Free): Industry-sorted archive of real shipped landing pages, portfolios, and product sites. Best for: Grabbing realistic category-matched visual screenshots before running a DESIGN.md brief. Agent usage: Filter by your exact industry so layout density and tone fit the domain. Ref: https://land-book.com/
 - **60fps.design** (inspiration-archives, mobile, Free): High-frame-rate archive of real shipped iOS and Android micro-interactions, gestures, and fluid app transitions. Best for: Studying crisp mobile timing, springs, detents, and gesture choreography. Agent usage: Pick one concrete interaction clip to anchor mobile animation briefs. Ref: https://60fps.design/
-- **Godly** (inspiration-archives, web, Free): Curated gallery of standout modern websites spanning editorial, WebGL, product launches, and creative studios. Best for: Finding bold, non-generic aesthetic directions before drafting a DESIGN.md brief. Agent usage: Study typography scale and whitespace restraint rather than copying gimmicks. Ref: https://godly.website/
+- **Recent Design (formerly Godly)** (inspiration-archives, web, Free): Curated gallery of standout modern websites spanning editorial, WebGL, product launches, and creative studios. Best for: Finding bold, non-generic aesthetic directions before drafting a DESIGN.md brief. Agent usage: Study typography scale and whitespace restraint rather than copying gimmicks. Ref: https://recent.design/
