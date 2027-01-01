@@ -166,6 +166,45 @@ for (const slug of ['about', 'contact', 'privacy', 'developers', 'cli']) {
   });
 }
 
+const { SECTIONS, sectionTitle } = await loadTs('src/collections.ts');
+const sections = Object.entries(SECTIONS).map(([id, section]) => ({ id, ...section }));
+
+check('section pages have their own metadata, readable content, and a sitemap entry', () => {
+  const sitemap = fs.readFileSync(path.join(publicDir, 'sitemap.xml'), 'utf8');
+  assert.ok(!sitemap.includes('?tab='), 'The sitemap still lists ?tab= URLs');
+  const descriptions = new Set();
+  for (const { id, path: route, title } of sections) {
+    const html = fs.readFileSync(path.join(distDir, `${route}.html`), 'utf8');
+    assert.ok(html.includes(`<title>${sectionTitle(id)}</title>`), `${route} has the wrong title`);
+    assert.ok(html.includes(`rel="canonical" href="${SITE_URL}${route}"`), `${route} has no canonical link`);
+    assert.ok(html.includes(`property="og:url" content="${SITE_URL}${route}"`), `${route} has the wrong og:url`);
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(ld.url, `${SITE_URL}${route}`);
+    descriptions.add(html.match(/<meta name="description" content="([^"]*)"/)?.[1]);
+    const main = html.match(/<div id="root">[\s\S]*?<main[^>]*>([\s\S]*?)<\/main>/)?.[1] ?? '';
+    assert.ok(main.includes(`>${title}</h1>`), `${route} has no h1`);
+    assert.ok(stripHtmlText(main).length > 1000, `${route} has too little text`);
+    assert.ok(sitemap.includes(`<loc>${SITE_URL}${route}</loc>`), `${route} is missing from the sitemap`);
+  }
+  assert.equal(descriptions.size, sections.length, 'Section descriptions must be unique');
+});
+
+check('internal links in HTML pages point to files that exist, and none use ?tab=', () => {
+  const served = new Set(
+    fs.readdirSync(distDir, { recursive: true }).map((file) => `/${file.replaceAll('\\', '/')}`),
+  );
+  const broken = new Set();
+  for (const page of [...served].filter((file) => file.endsWith('.html'))) {
+    const html = fs.readFileSync(path.join(distDir, page), 'utf8');
+    for (const [, href] of html.matchAll(/<(?:a|link)\b[^>]*\shref="(\/[^"]*)"/g)) {
+      const { pathname, searchParams } = new URL(href.replaceAll('&amp;', '&'), SITE_URL);
+      const exists = pathname === '/' || pathname.startsWith('/api/') || served.has(pathname) || served.has(`${pathname}.html`);
+      if (!exists || searchParams.has('tab')) broken.add(`${page} -> ${href}`);
+    }
+  }
+  assert.deepEqual([...broken], []);
+});
+
 // 3. Validate OpenAPI 3.1.0 & RFC 9727 api-catalog
 check('public/openapi.json OpenAPI 3.1.0 completeness', () => {
   const pubRaw = fs.readFileSync(path.join(publicDir, 'openapi.json'), 'utf8');
@@ -340,9 +379,9 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
       assert.equal(md.status, 200, `${route} Markdown returned ${md.status}`);
       assert.ok((await md.text()).includes(route.split('/')[2]), `${route} Markdown does not contain the entry`);
     }
-    for (const index of ['/patterns', '/dictionary', '/hig']) {
-      const res = proxy(new Request(`${SITE_URL}${index}`, { headers: { Accept: 'text/markdown' } }));
-      assert.equal(res.headers.get('x-middleware-rewrite'), `${SITE_URL}/api/md`);
+    for (const { path: section } of sections) {
+      const res = proxy(new Request(`${SITE_URL}${section}`, { headers: { Accept: 'text/markdown' } }));
+      assert.equal(res.headers.get('x-middleware-rewrite'), `${SITE_URL}/api/md`, `${section} has no Markdown version`);
     }
   });
 

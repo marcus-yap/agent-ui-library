@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadTs } from '../_loadTs.mjs';
 import { SITE_URL, REPO_URL, APP_VERSION, rootDir } from './config.mjs';
 import {
   items,
@@ -15,6 +16,8 @@ import {
   fontPairings,
   SKILLS,
 } from './data.mjs';
+
+const { SECTIONS } = await loadTs('src/collections.ts');
 
 // .well-known/agent-skills/index.json
 export const agentSkillsManifest = {
@@ -160,18 +163,10 @@ const sitemapUrls = [
   `${SITE_URL}/about`,
   `${SITE_URL}/contact`,
   `${SITE_URL}/privacy`,
-  `${SITE_URL}/patterns`,
-  `${SITE_URL}/dictionary`,
-  `${SITE_URL}/hig`,
+  ...Object.values(SECTIONS).map((section) => `${SITE_URL}${section.path}`),
   ...items.map((item) => `${SITE_URL}/patterns/${item.id}`),
   ...dictionary.map((entry) => `${SITE_URL}/dictionary/${entry.id}`),
   ...foundations.map((chapter) => `${SITE_URL}/hig/${chapter.id}`),
-  `${SITE_URL}/?tab=dictionary`,
-  `${SITE_URL}/?tab=sound`,
-  `${SITE_URL}/?tab=styles`,
-  `${SITE_URL}/?tab=guidelines`,
-  `${SITE_URL}/?tab=prompts`,
-  `${SITE_URL}/?tab=explore`,
   `${SITE_URL}/openapi.json`,
   `${SITE_URL}/.well-known/api-catalog`,
   `${SITE_URL}/llms.txt`,

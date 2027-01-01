@@ -8,7 +8,11 @@
   <url><loc>https://uimd.dev/privacy</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/sound</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/styles</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/hig</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/prompts</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/explore</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/squash-and-stretch-toggle</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/overshoot-toggle</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/ring-to-checkbox</loc><lastmod>2027-01-01</lastmod></url>
@@ -221,12 +225,6 @@
   <url><loc>https://uimd.dev/hig/accent-color-and-non-ai-typography</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/hig/motion-vocabulary-and-sync-rules</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/hig/production-css-baseline</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://uimd.dev/?tab=dictionary</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://uimd.dev/?tab=sound</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://uimd.dev/?tab=styles</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://uimd.dev/?tab=guidelines</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://uimd.dev/?tab=prompts</loc><lastmod>2027-01-01</lastmod></url>
-  <url><loc>https://uimd.dev/?tab=explore</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/openapi.json</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/.well-known/api-catalog</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/llms.txt</loc><lastmod>2027-01-01</lastmod></url>
