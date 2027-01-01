@@ -48,7 +48,7 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 
 - `npm run generate:docs` — regenerates `public/` from `src/patterns/`, `src/data/`, and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
 <!-- AUTO:VERIFY_TOTALS:START -->
-- `npm run verify:catalog` — verifies 1-to-1 match for all 173 patterns, 28 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 11 guidelines, 22 self-contained prompts, 23 websites, and 40 ecosystem resources.
+- `npm run verify:catalog` — verifies 1-to-1 match for all 189 patterns, 28 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 11 guidelines, 22 self-contained prompts, 23 websites, and 40 ecosystem resources.
 <!-- AUTO:VERIFY_TOTALS:END -->
 - `npm run verify:agentic` — validates the build in `dist/`, OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.

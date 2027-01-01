@@ -4,7 +4,7 @@
   "description": "ui.md (uimd.dev) — Cross-platform interactive UI craft, Foundations & HIGs, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.",
   "homepage": "https://uimd.dev",
   "repository": "https://github.com/marcus-yap/agent-ui-library",
-  "totalPatterns": 173,
+  "totalPatterns": 189,
   "categories": [
     {
       "id": "micro-interactions",
@@ -3211,6 +3211,54 @@
       "verbosePrompt": "Implement \"Reasoning scroll\" (reasoning-scroll) for web/mobile/desktop:\n- Behavior: AI reasoning steps scroll upward two lines at a time inside a softly masked vertical window.\n- Use case: Agent thinking indicators, build logs, and compact streaming transcripts.\n- Timing/Spec: 320ms step · CSS mask-image vertical fade\n- Exact instruction: Create a reasoning-scroll log: step upward cleanly on each incoming line inside a fixed-height container masked with linear-gradient top/bottom CSS mask-image.\n- Must do: Keep the viewport fixed-height so messages below never bounce. Fade both top and bottom edges so clipped text looks intentional.\n- Avoid: Do not force-scroll the outer page to track reasoning steps. Do not scroll faster than humans can scan (~1s per step).\n- Accessibility: Announce state changes concisely using `role=\"status\"` or `aria-live=\"polite\"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
+      "id": "streaming-answer-stop",
+      "title": "Streaming answer with a stop button",
+      "category": "loading-feedback",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "An AI answer appears as it is written. One button stops it at once, keeps the text, and then continues it.",
+      "whenToUse": "Chat assistants, writing tools, code generation, and any response that takes more than a second or two to finish.",
+      "prompt": "Build a streaming answer view. Add text as chunks arrive, with a small caret at the end. While it writes, the main button reads \"Stop\" with a square icon. Stop, or Escape, aborts the request at once, keeps the partial text, and shows \"You stopped this\". Then offer \"Continue\" and \"Start over\". When the answer is complete, the same button reads \"Ask again\". Use one button element with a fixed width for all these states, so it does not move and does not lose focus. Ignore clicks for 500ms after the answer ends, because a late click on Stop must not start a new request. Scroll with the text only while the reader is within 24px of the bottom. Set aria-busy=\"true\" on the answer while it writes. Do not make the answer a live region. Use a separate role=\"status\" element that says \"Writing\", \"You stopped this\", or \"Finished\". With prefers-reduced-motion, hide the caret animation and add text in phrases, not word by word. If the connection fails, keep the text and offer to try again.",
+      "timingSpec": "0ms stop · 500ms click guard · 24px scroll threshold",
+      "interactionHint": "Press Continue, then Stop",
+      "dos": [
+        "Abort the request on the server too, so generation and cost really stop.",
+        "Keep the partial text after a stop or an error.",
+        "Keep the button in one place with one width in every state."
+      ],
+      "donts": [
+        "Do not read every new word to screen readers.",
+        "Do not fake a typing effect on text that has already arrived.",
+        "Do not pull readers back to the bottom after they scroll up."
+      ],
+      "codeSnippet": "import { useEffect, useRef, useState } from 'react';\n\ntype Status = 'idle' | 'writing' | 'stopped' | 'done' | 'failed';\nconst LABEL: Record<Status, string> = { idle: '', writing: 'Writing', stopped: 'You stopped this', done: 'Finished', failed: 'Connection lost' };\n\n/** endpoint returns the answer as a plain text stream. It must stop generating when the request is aborted. */\nexport function StreamingAnswer({ endpoint, prompt }: { endpoint: string; prompt: string }) {\n  const [text, setText] = useState('');\n  const [status, setStatus] = useState<Status>('idle');\n  const request = useRef<AbortController | null>(null);\n  const endedAt = useRef(0);\n\n  const ask = async () => {\n    const controller = (request.current = new AbortController());\n    setText('');\n    setStatus('writing');\n    try {\n      const response = await fetch(endpoint, { method: 'POST', body: prompt, signal: controller.signal });\n      if (!response.ok || !response.body) throw new Error(`HTTP ${response.status}`);\n      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();\n      for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {\n        const piece = chunk.value;\n        setText((t) => t + piece);\n      }\n      endedAt.current = performance.now();\n      setStatus('done');\n    } catch {\n      // Keep the partial text in every case.\n      if (!controller.signal.aborted) setStatus('failed');\n    }\n  };\n\n  const stop = () => { request.current?.abort(); setStatus('stopped'); };\n  useEffect(() => () => request.current?.abort(), []);\n\n  const onClick = () => {\n    if (status === 'writing') stop();\n    else if (performance.now() - endedAt.current > 500) void ask(); // ignore a late Stop click\n  };\n\n  return (\n    <section onKeyDown={(e) => { if (e.key === 'Escape' && status === 'writing') stop(); }}>\n      <div role=\"group\" aria-label=\"Answer\" aria-busy={status === 'writing'} tabIndex={0}>{text}</div>\n      <p role=\"status\">{LABEL[status]}</p>\n      {/* One button with a fixed width, so it does not move or lose focus between states. */}\n      <button type=\"button\" onClick={onClick} style={{ width: 96 }}>\n        {status === 'writing' ? 'Stop' : status === 'idle' ? 'Ask' : 'Ask again'}\n      </button>\n    </section>\n  );\n}",
+      "tags": [
+        "ai",
+        "chat",
+        "stream",
+        "stop",
+        "llm",
+        "loading"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "ai-app",
+        "saas-dashboard"
+      ],
+      "whyItWorks": "People can tell after one sentence if an answer is going the wrong way. A stop button that works at once puts them in charge, saves time and cost, and makes a long answer feel safe to start.",
+      "implementationGuide": "Web: read response.body with a stream reader and stop with AbortController. Join small chunks and render at most once per frame. To continue, send the partial answer back with the request. iOS: cancel the Task that reads URLSession.bytes. Android: cancel the coroutine that collects the Flow.",
+      "accessibilityNotes": "A live region on streaming text interrupts itself all the time, so announce only the start and the end. Make the answer area focusable when it scrolls. The Stop label must be text, not only a square icon. Escape must not also close the dialog or the panel around it.",
+      "realWorldExamples": [
+        "ChatGPT",
+        "Claude"
+      ],
+      "verbosePrompt": "Implement \"Streaming answer with a stop button\" (streaming-answer-stop) for web/mobile/desktop:\n- Behavior: An AI answer appears as it is written. One button stops it at once, keeps the text, and then continues it.\n- Use case: Chat assistants, writing tools, code generation, and any response that takes more than a second or two to finish.\n- Timing/Spec: 0ms stop · 500ms click guard · 24px scroll threshold\n- Exact instruction: Build a streaming answer view. Add text as chunks arrive, with a small caret at the end. While it writes, the main button reads \"Stop\" with a square icon. Stop, or Escape, aborts the request at once, keeps the partial text, and shows \"You stopped this\". Then offer \"Continue\" and \"Start over\". When the answer is complete, the same button reads \"Ask again\". Use one button element with a fixed width for all these states, so it does not move and does not lose focus. Ignore clicks for 500ms after the answer ends, because a late click on Stop must not start a new request. Scroll with the text only while the reader is within 24px of the bottom. Set aria-busy=\"true\" on the answer while it writes. Do not make the answer a live region. Use a separate role=\"status\" element that says \"Writing\", \"You stopped this\", or \"Finished\". With prefers-reduced-motion, hide the caret animation and add text in phrases, not word by word. If the connection fails, keep the text and offer to try again.\n- Must do: Abort the request on the server too, so generation and cost really stop. Keep the partial text after a stop or an error. Keep the button in one place with one width in every state.\n- Avoid: Do not read every new word to screen readers. Do not fake a typing effect on text that has already arrived. Do not pull readers back to the bottom after they scroll up.\n- Accessibility: A live region on streaming text interrupts itself all the time, so announce only the start and the end. Make the answer area focusable when it scrolls. The Stop label must be text, not only a square icon. Escape must not also close the dialog or the panel around it.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
       "id": "text-morph",
       "title": "Text morph",
       "category": "loading-feedback",
@@ -3460,6 +3508,55 @@
       "verbosePrompt": "Implement \"Optimistic updates\" (optimistic-updates) for web/mobile/desktop:\n- Behavior: UI updates immediately at 0ms on click while the network request completes in the background.\n- Use case: Likes, bookmarks, status toggles, quick comments, and todo checks.\n- Timing/Spec: 0ms UI update · ~600ms background sync\n- Exact instruction: Implement optimistic UI: update local state immediately on user click, send the async request in parallel, show a subtle sync indicator, and reconcile on response.\n- Must do: Keep a quiet non-blocking sync indicator if helpful. Always handle failure rollback gracefully.\n- Avoid: Do not block likes or toggles behind a 600ms server spinner. Do not use optimistic success for irreversible payments without confirmation.\n- Accessibility: Announce state changes concisely using `role=\"status\"` or `aria-live=\"polite\"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
+      "id": "upload-progress-retry",
+      "title": "Upload progress for each file, with retry",
+      "category": "loading-feedback",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Every file has its own progress bar and its own button. One failure does not stop the others.",
+      "whenToUse": "Attachments, photo uploads, document portals, and any form that takes more than one file.",
+      "prompt": "Build an upload list with one row per file: the file name, a progress bar, a status, and one button. While uploading, show the percentage and a Cancel button. When done, show a check mark, the file size, and a Remove button. When failed, show a short reason (\"Connection lost\"), stop the bar where it was in the error color, and show a Retry button. A canceled file also gets Retry. Files upload independently, so a failure never stops or hides the others. Retry sends only that file again and continues from the last byte when the server supports it. Use the same button element for every state, so keyboard focus stays on the row, and name it with the file: \"Retry interview.mov\". After Remove, move focus to a control that is still there. Each bar has role=\"progressbar\" with aria-valuenow and the file name as its label. Show a summary above the list in a role=\"status\" element (\"2 of 3 uploaded, 1 failed\") and update it only when a file finishes or fails. Do not show a file as done at 100% sent. Wait for the server to confirm it.",
+      "timingSpec": "150ms linear bar · updates at most 10 times a second",
+      "interactionHint": "Retry the failed file, cancel another",
+      "dos": [
+        "Keep the chosen files in memory, so Retry never asks for the file again.",
+        "Check type and size before the upload starts, and say the limit.",
+        "Warn before the person leaves the page during an upload."
+      ],
+      "donts": [
+        "Do not use one shared bar for the whole batch. It hides which file failed.",
+        "Do not remove a failed file from the list.",
+        "Do not announce every percent to screen readers."
+      ],
+      "codeSnippet": "import { useEffect, useRef, useState } from 'react';\n\ntype Upload = { id: string; file: File; sent: number; status: 'uploading' | 'done' | 'failed' | 'canceled' };\n\n/** fetch() does not report upload progress, so this uses XMLHttpRequest. */\nexport function useUploads(url: string) {\n  const [uploads, setUploads] = useState<Upload[]>([]);\n  const requests = useRef(new Map<string, XMLHttpRequest>());\n  const patch = (id: string, change: Partial<Upload>) =>\n    setUploads((list) => list.map((u) => (u.id === id ? { ...u, ...change } : u)));\n\n  const start = (id: string, file: File) => {\n    const xhr = new XMLHttpRequest();\n    requests.current.set(id, xhr);\n    patch(id, { status: 'uploading', sent: 0 });\n    xhr.upload.onprogress = (e) => { if (e.lengthComputable) patch(id, { sent: Math.floor((e.loaded / e.total) * 100) }); };\n    // 100% sent is not done. Wait for the server to answer.\n    xhr.onload = () => patch(id, xhr.status >= 200 && xhr.status < 300 ? { status: 'done', sent: 100 } : { status: 'failed' });\n    xhr.onerror = xhr.ontimeout = () => patch(id, { status: 'failed' });\n    xhr.onabort = () => patch(id, { status: 'canceled' });\n    xhr.open('POST', url);\n    xhr.setRequestHeader('Idempotency-Key', id); // a retry must not create a second file\n    xhr.send(file);\n  };\n\n  const add = (files: Iterable<File>) => {\n    const added = Array.from(files, (file): Upload => ({ id: crypto.randomUUID(), file, sent: 0, status: 'uploading' }));\n    setUploads((list) => [...list, ...added]);\n    for (const { id, file } of added) start(id, file);\n  };\n\n  useEffect(() => {\n    const active = requests.current;\n    return () => active.forEach((xhr) => xhr.abort());\n  }, []);\n\n  return {\n    uploads, add,\n    cancel: (id: string) => requests.current.get(id)?.abort(),\n    retry: ({ id, file }: Upload) => start(id, file),\n    remove: (id: string) => setUploads((list) => list.filter((u) => u.id !== id)),\n  };\n}\n\nexport function UploadRow({ upload, cancel, retry, remove }: { upload: Upload } & Omit<ReturnType<typeof useUploads>, 'uploads' | 'add'>) {\n  const { id, file, sent, status } = upload;\n  const stopped = status === 'failed' || status === 'canceled';\n  const action = stopped ? 'Retry' : status === 'done' ? 'Remove' : 'Cancel';\n  const act = () => (stopped ? retry(upload) : status === 'done' ? remove(id) : cancel(id));\n  return (\n    <li>\n      {file.name} <span>{{ uploading: `${sent}%`, done: 'Uploaded', failed: 'Upload failed', canceled: 'Canceled' }[status]}</span>\n      <progress aria-label={file.name} max={100} value={sent} />\n      {/* One button for the whole life of the row, so focus is never lost. */}\n      <button type=\"button\" aria-label={`${action} ${file.name}`} onClick={act}>{action}</button>\n    </li>\n  );\n}",
+      "tags": [
+        "upload",
+        "progress",
+        "files",
+        "retry",
+        "error",
+        "forms"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "forms-checkout",
+        "mobile-app",
+        "desktop-tool"
+      ],
+      "whyItWorks": "Uploads fail often on weak connections. When each file reports and recovers by itself, the person fixes one thing and keeps the rest, instead of starting the whole batch again.",
+      "implementationGuide": "Web: fetch does not report upload progress, so use XMLHttpRequest upload events or a resumable library such as tus-js-client. Run about three uploads at a time. iOS: a background URLSession continues when the app closes. Android: WorkManager with a progress notification.",
+      "accessibilityNotes": "The bar needs the file name as its label. Show failure with words as well as red. Put the live region on the summary and not on the bars. Buttons need a target of at least 24×24px, or 44×44px on touch screens.",
+      "realWorldExamples": [
+        "Google Drive"
+      ],
+      "verbosePrompt": "Implement \"Upload progress for each file, with retry\" (upload-progress-retry) for web/mobile/desktop:\n- Behavior: Every file has its own progress bar and its own button. One failure does not stop the others.\n- Use case: Attachments, photo uploads, document portals, and any form that takes more than one file.\n- Timing/Spec: 150ms linear bar · updates at most 10 times a second\n- Exact instruction: Build an upload list with one row per file: the file name, a progress bar, a status, and one button. While uploading, show the percentage and a Cancel button. When done, show a check mark, the file size, and a Remove button. When failed, show a short reason (\"Connection lost\"), stop the bar where it was in the error color, and show a Retry button. A canceled file also gets Retry. Files upload independently, so a failure never stops or hides the others. Retry sends only that file again and continues from the last byte when the server supports it. Use the same button element for every state, so keyboard focus stays on the row, and name it with the file: \"Retry interview.mov\". After Remove, move focus to a control that is still there. Each bar has role=\"progressbar\" with aria-valuenow and the file name as its label. Show a summary above the list in a role=\"status\" element (\"2 of 3 uploaded, 1 failed\") and update it only when a file finishes or fails. Do not show a file as done at 100% sent. Wait for the server to confirm it.\n- Must do: Keep the chosen files in memory, so Retry never asks for the file again. Check type and size before the upload starts, and say the limit. Warn before the person leaves the page during an upload.\n- Avoid: Do not use one shared bar for the whole batch. It hides which file failed. Do not remove a failed file from the list. Do not announce every percent to screen readers.\n- Accessibility: The bar needs the file name as its label. Show failure with words as well as red. Put the live region on the summary and not on the bars. Buttons need a target of at least 24×24px, or 44×44px on touch screens.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
       "id": "stale-while-revalidate",
       "title": "Stale-while-revalidate",
       "category": "loading-feedback",
@@ -3608,6 +3705,51 @@
         "Wolt / BlurHash"
       ],
       "verbosePrompt": "Implement \"Undo toasts\" (undo-toasts) for web/mobile/desktop:\n- Behavior: Low-risk deletes happen immediately and offer a timed Undo toast instead of a nagging dialog.\n- Use case: Archiving emails, removing list items, clearing notifications, and dismissing rows.\n- Timing/Spec: 4.5s linear countdown · 180ms enter\n- Exact instruction: Replace confirm() dialogs for reversible deletes with an Undo toast: remove the row immediately, show an Undo button with a 4.5s progress bar, and restore on click.\n- Must do: Restore the item to its exact original position on Undo. Pause the dismiss timer while the user hovers the toast.\n- Avoid: Do not use confirm dialogs for easily reversible archive actions. Do not auto-dismiss error messages too fast.\n- Accessibility: Announce state changes concisely using `role=\"status\"` or `aria-live=\"polite\"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
+      "id": "load-more-vs-infinite-scroll",
+      "title": "Load more or infinite scroll",
+      "category": "loading-feedback",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Compare the two ways to show a long list. A button keeps the footer in reach. Scroll loading suits feeds.",
+      "whenToUse": "Product grids, search results, activity logs, comments, and feeds with more items than one page should load.",
+      "prompt": "Add paging to this list. Use a \"Load more\" button by default. Use automatic loading only for a feed that people browse without a goal, and even then load two pages on scroll and show the button after that, so the page footer can be reached. The button names the amount (\"Load 20 more\"). While loading, it keeps its size, shows a spinner and \"Loading\", and ignores more clicks (use aria-disabled, not disabled, so it keeps focus). New items go in above the button and nothing already on screen moves. After a button load, move focus to the first new item, which has tabindex=\"-1\". For automatic loading, watch an empty element at the end of the list with IntersectionObserver and a rootMargin of 400px, so items arrive before the person gets there. Announce \"40 of 120 items shown\" in a role=\"status\" element. At the end, say so: \"That is all 120 items\". If a load fails, keep the list and change the button to \"Could not load. Try again\". Put the page number or cursor in the URL, and restore the items and the scroll position when the person comes back.",
+      "timingSpec": "400px preload margin · 2 automatic pages, then a button",
+      "interactionHint": "Switch modes and try to reach the footer",
+      "dos": [
+        "Restore the scroll position and the loaded items after Back.",
+        "Say when the list ends.",
+        "Use numbered pages instead when people need to return to a known place."
+      ],
+      "donts": [
+        "Do not put a footer under a list that loads without end.",
+        "Do not let new items push the content that a person is reading.",
+        "Do not use infinite scroll for search results or for tasks with a goal."
+      ],
+      "codeSnippet": "import { useEffect, useRef, useState } from 'react';\n\ntype Page<T> = { items: T[]; next: string | null; total?: number };\ntype Props<T extends { id: string; title: string }> = {\n  first: Page<T>;\n  load: (cursor: string) => Promise<Page<T>>;\n  /** Pages to load on scroll before the button takes over. 0 gives a plain Load more list. */\n  autoPages?: number;\n};\n\nexport function PagedList<T extends { id: string; title: string }>({ first, load, autoPages = 0 }: Props<T>) {\n  const [items, setItems] = useState(first.items);\n  const [next, setNext] = useState(first.next);\n  const [state, setState] = useState<'ready' | 'loading' | 'failed'>('ready');\n  const [autoLeft, setAutoLeft] = useState(autoPages);\n  const [focusAt, setFocusAt] = useState<number | null>(null);\n  const list = useRef<HTMLUListElement>(null);\n  const end = useRef<HTMLDivElement>(null);\n\n  const loadMore = async (byButton: boolean) => {\n    if (!next || state === 'loading') return;\n    setState('loading');\n    try {\n      const page = await load(next);\n      setItems((prev) => [...prev, ...page.items]);\n      setNext(page.next);\n      setState('ready');\n      if (byButton) setFocusAt(items.length);\n      else setAutoLeft((n) => n - 1);\n    } catch {\n      setState('failed');\n    }\n  };\n\n  // After a button load, continue from the first new item.\n  useEffect(() => {\n    if (focusAt === null) return;\n    (list.current?.children[focusAt] as HTMLElement | undefined)?.focus({ preventScroll: true });\n    setFocusAt(null);\n  }, [focusAt]);\n\n  useEffect(() => {\n    if (!next || autoLeft <= 0 || state !== 'ready' || !end.current) return;\n    const observer = new IntersectionObserver(([e]) => { if (e.isIntersecting) void loadMore(false); }, { rootMargin: '400px' });\n    observer.observe(end.current);\n    return () => observer.disconnect();\n  });\n\n  return (\n    <>\n      <ul ref={list}>{items.map((item) => <li key={item.id} tabIndex={-1}>{item.title}</li>)}</ul>\n      <div ref={end} style={{ minHeight: 44 }}>\n        {next && (state !== 'ready' || autoLeft <= 0) && (\n          <button type=\"button\" aria-disabled={state === 'loading'} onClick={() => void loadMore(true)}>\n            {state === 'loading' ? 'Loading' : state === 'failed' ? 'Could not load. Try again' : 'Load more'}\n          </button>\n        )}\n      </div>\n      <p role=\"status\" className=\"sr-only\">{state === 'loading' ? 'Loading more' : `${items.length} items shown`}</p>\n    </>\n  );\n}",
+      "tags": [
+        "pagination",
+        "infinite-scroll",
+        "list",
+        "feed",
+        "loading",
+        "scroll"
+      ],
+      "platforms": [
+        "web",
+        "mobile"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "mobile-app",
+        "landing-page"
+      ],
+      "whyItWorks": "A button gives people a place to stop, and a clear idea of how much is left. Automatic loading removes a step when there is no goal, but it also takes away the end of the page and the sense of position.",
+      "implementationGuide": "Web: use cursor paging, because page offsets repeat or skip rows when new items arrive. Add content-visibility: auto or a virtual list after a few hundred rows. iOS: load in .onAppear of a row near the end. Android: the Paging 3 library covers loading, error, and retry.",
+      "accessibilityNotes": "Infinite scroll can trap keyboard users above the footer, so it always needs a limit. Moving focus to the first new item lets screen reader users continue in order. Do not move focus after an automatic load, because the person did not ask for it.",
+      "realWorldExamples": [],
+      "verbosePrompt": "Implement \"Load more or infinite scroll\" (load-more-vs-infinite-scroll) for web/mobile:\n- Behavior: Compare the two ways to show a long list. A button keeps the footer in reach. Scroll loading suits feeds.\n- Use case: Product grids, search results, activity logs, comments, and feeds with more items than one page should load.\n- Timing/Spec: 400px preload margin · 2 automatic pages, then a button\n- Exact instruction: Add paging to this list. Use a \"Load more\" button by default. Use automatic loading only for a feed that people browse without a goal, and even then load two pages on scroll and show the button after that, so the page footer can be reached. The button names the amount (\"Load 20 more\"). While loading, it keeps its size, shows a spinner and \"Loading\", and ignores more clicks (use aria-disabled, not disabled, so it keeps focus). New items go in above the button and nothing already on screen moves. After a button load, move focus to the first new item, which has tabindex=\"-1\". For automatic loading, watch an empty element at the end of the list with IntersectionObserver and a rootMargin of 400px, so items arrive before the person gets there. Announce \"40 of 120 items shown\" in a role=\"status\" element. At the end, say so: \"That is all 120 items\". If a load fails, keep the list and change the button to \"Could not load. Try again\". Put the page number or cursor in the URL, and restore the items and the scroll position when the person comes back.\n- Must do: Restore the scroll position and the loaded items after Back. Say when the list ends. Use numbered pages instead when people need to return to a known place.\n- Avoid: Do not put a footer under a list that loads without end. Do not let new items push the content that a person is reading. Do not use infinite scroll for search results or for tasks with a goal.\n- Accessibility: Infinite scroll can trap keyboard users above the footer, so it always needs a limit. Moving focus to the first new item lets screen reader users continue in order. Do not move focus after an automatic load, because the person did not ask for it.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
       "id": "delayed-spinner-threshold",
@@ -3837,6 +3979,55 @@
         "ChatGPT"
       ],
       "verbosePrompt": "Implement \"Starter prompt chips\" (ai-starter-prompt-chips) for web/mobile/desktop:\n- Behavior: Pairs a blank AI chat input with 3 concrete starter chips so users recognize good prompts immediately instead of staring at an empty box.\n- Use case: AI assistants, search consoles, copilots, and fresh workspace empty states.\n- Timing/Spec: 0ms populate · 140ms focus highlight\n- Exact instruction: Apply recognition over recall to empty AI inputs: render 2-3 concise domain-specific starter chips directly beside or above the input that populate and focus the field on click.\n- Must do: Make chips specific to real user jobs (\"Audit contrast\", not \"Ask anything\"). Hide chips calmly once the conversation starts.\n- Avoid: Do not flood the input with 12 noisy emoji starter cards. Do not send the prompt unexpectedly if the user wanted to edit it first.\n- Accessibility: Announce state changes concisely using `role=\"status\"` or `aria-live=\"polite\"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
+      "id": "ai-tool-call-steps",
+      "title": "AI tool-call steps",
+      "category": "loading-feedback",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Each thing an agent does is one line with its state. Open a line for the details, or retry it when it fails.",
+      "whenToUse": "Agents that search, read files, run code, or call APIs before they answer.",
+      "prompt": "Show an agent's tool calls as an ordered list with one compact row per call. Each row has a status icon, a short title, a status word, and a chevron. There are four states: Waiting (hollow circle, muted text), Running (spinner, \"Running tests\"), Done (check, \"Ran tests\"), and Failed (× in the error color). Write titles in plain words, in the present tense while running and in the past tense when done. Do not show raw function names as titles. The row is a button with aria-expanded and aria-controls that opens a panel with the input and the output. Panels start closed. A failed row shows its reason in one sentence without a click, and a Retry button beside the row, not inside it. Retry runs the list again from that step. Move focus to the row when the Retry button goes away. Steps after a failure stay in Waiting. Announce only a failure or the end of the run in a role=\"status\" element. With prefers-reduced-motion, stop the spinner and let the word \"Running\" show the state.",
+      "timingSpec": "32px rows · 150ms chevron turn · one announcement per run",
+      "interactionHint": "Retry the failed step, open a row",
+      "dos": [
+        "Give the reason for a failure in one plain sentence.",
+        "Keep the technical input and output one click away.",
+        "Ask for approval in the row before a step that deletes, sends, or buys something."
+      ],
+      "donts": [
+        "Do not open every panel as it runs. The page jumps and nobody can read it.",
+        "Do not hide a failure inside a closed panel.",
+        "Do not show a percentage for work of unknown length."
+      ],
+      "codeSnippet": "import { useId, useRef, useState } from 'react';\n\nexport type ToolCall = {\n  id: string;\n  status: 'waiting' | 'running' | 'done' | 'failed';\n  running: string; // \"Running tests\"\n  done: string;    // \"Ran tests\"\n  input: string;\n  output?: string;\n  error?: string;  // one sentence, in plain words\n};\nconst WORD = { waiting: 'Waiting', running: 'Running', done: 'Done', failed: 'Failed' };\n\nfunction Step({ call, onRetry }: { call: ToolCall; onRetry: (id: string) => void }) {\n  const panel = useId();\n  const row = useRef<HTMLButtonElement>(null);\n  const [open, setOpen] = useState(false);\n  const title = call.status === 'done' ? call.done : call.running;\n  return (\n    <li data-status={call.status}>\n      <button ref={row} type=\"button\" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}>\n        <span className=\"status-icon\" aria-hidden=\"true\" />\n        {title} <span className=\"status-word\">{WORD[call.status]}</span>\n      </button>\n      {call.status === 'failed' && (\n        <>\n          {/* Move focus first: this button unmounts when the step runs again. */}\n          <button type=\"button\" aria-label={`Retry: ${title}`} onClick={() => { row.current?.focus(); onRetry(call.id); }}>Retry</button>\n          <p className=\"error\">{call.error}</p>\n        </>\n      )}\n      <div id={panel} hidden={!open}>\n        <pre>{call.input}</pre>\n        {call.status !== 'failed' && <pre>{call.output ?? 'No output yet.'}</pre>}\n      </div>\n    </li>\n  );\n}\n\nexport function ToolCalls({ calls, onRetry }: { calls: ToolCall[]; onRetry: (id: string) => void }) {\n  const failed = calls.find((c) => c.status === 'failed');\n  const allDone = calls.length > 0 && calls.every((c) => c.status === 'done');\n  return (\n    <>\n      <ol className=\"tool-calls\">{calls.map((call) => <Step key={call.id} call={call} onRetry={onRetry} />)}</ol>\n      {/* Announce only the result that matters, not each step. */}\n      <p role=\"status\" className=\"sr-only\">\n        {failed ? `${failed.running} failed. ${failed.error ?? ''}` : allDone ? 'All steps done' : ''}\n      </p>\n    </>\n  );\n}",
+      "tags": [
+        "ai",
+        "agent",
+        "tools",
+        "disclosure",
+        "status",
+        "steps",
+        "error"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "mobile"
+      ],
+      "useCases": [
+        "ai-app",
+        "desktop-tool"
+      ],
+      "whyItWorks": "People trust an agent more when they can see what it did and check the details. One line per step is enough to follow along, and the details stay out of the way of the answer.",
+      "implementationGuide": "Web: key each row on the tool call ID, because results can arrive out of order. Cut very long output and link to the full text. Save the final states with the message, so an old conversation shows the same list. When many steps are done, fold them into one line such as \"Ran 12 steps\".",
+      "accessibilityNotes": "Never use color alone: each state has its own icon and its own word. Do not put the Retry button inside the disclosure button, because nested buttons are invalid HTML. Keep the panel in the page with the hidden attribute so aria-controls always points to an element.",
+      "realWorldExamples": [
+        "Claude",
+        "Cursor"
+      ],
+      "verbosePrompt": "Implement \"AI tool-call steps\" (ai-tool-call-steps) for web/desktop/mobile:\n- Behavior: Each thing an agent does is one line with its state. Open a line for the details, or retry it when it fails.\n- Use case: Agents that search, read files, run code, or call APIs before they answer.\n- Timing/Spec: 32px rows · 150ms chevron turn · one announcement per run\n- Exact instruction: Show an agent's tool calls as an ordered list with one compact row per call. Each row has a status icon, a short title, a status word, and a chevron. There are four states: Waiting (hollow circle, muted text), Running (spinner, \"Running tests\"), Done (check, \"Ran tests\"), and Failed (× in the error color). Write titles in plain words, in the present tense while running and in the past tense when done. Do not show raw function names as titles. The row is a button with aria-expanded and aria-controls that opens a panel with the input and the output. Panels start closed. A failed row shows its reason in one sentence without a click, and a Retry button beside the row, not inside it. Retry runs the list again from that step. Move focus to the row when the Retry button goes away. Steps after a failure stay in Waiting. Announce only a failure or the end of the run in a role=\"status\" element. With prefers-reduced-motion, stop the spinner and let the word \"Running\" show the state.\n- Must do: Give the reason for a failure in one plain sentence. Keep the technical input and output one click away. Ask for approval in the row before a step that deletes, sends, or buys something.\n- Avoid: Do not open every panel as it runs. The page jumps and nobody can read it. Do not hide a failure inside a closed panel. Do not show a percentage for work of unknown length.\n- Accessibility: Never use color alone: each state has its own icon and its own word. Do not put the Retry button inside the disclosure button, because nested buttons are invalid HTML. Keep the panel in the page with the hidden attribute so aria-controls always points to an element.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
       "id": "origin-aware-citation-popover",
@@ -4275,6 +4466,52 @@
       "verbosePrompt": "Implement \"Dropdown menus\" (dropdown-menus) for web/desktop:\n- Behavior: Menus anchor tightly to their trigger, separate destructive options cleanly, and close on outside click or Esc.\n- Use case: Account menus, overflow actions (\"...\"), and filter selectors.\n- Timing/Spec: Enter: 170ms ease-out · Exit: 110ms ease-in\n- Exact instruction: Build an accessible dropdown menu anchored below its trigger with origin-aware scale entrance, hairline separators, outside-click close, and Escape handling.\n- Must do: Place destructive actions at the bottom separated by a subtle hairline. Keep active item hover highlight crisp with generous row padding.\n- Avoid: Do not let dropdowns overflow off the right edge of narrow screens. Do not skip Esc dismissal.\n- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
+      "id": "priority-plus-tabs",
+      "title": "Tabs that overflow into a More menu",
+      "category": "navigation-ergonomics",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Tabs that do not fit move into a More menu. Choosing one there brings it back into the row, selected.",
+      "whenToUse": "Section tabs with five or more items, translated labels, or a container that people can resize.",
+      "prompt": "Build a tab row that moves the tabs that do not fit into a \"More\" menu. Measure every tab in a hidden copy, and recalculate with ResizeObserver. Keep the tabs in their fixed order and show as many as fit, with room for the More button. The active tab must always be visible: if it would be hidden, give it the last visible place. Use role=\"tablist\" with role=\"tab\" buttons. Only the active tab is in the tab order. Left and Right move and select with wrap-around, and Home and End go to the first and last visible tab. The More button sits beside the tablist, not inside it, with aria-haspopup=\"menu\" and aria-expanded. Its menu uses role=\"menu\" and role=\"menuitem\". Opening it focuses the first item, Up and Down move with wrap-around, Enter selects, and Escape closes it and returns focus to the button. After a choice, close the menu and move focus to the promoted tab. Remove the More button when every tab fits. Do not change the font weight of the active tab, because that changes its width.",
+      "timingSpec": "0ms refit on resize · 150ms tab color · 180ms menu fade",
+      "interactionHint": "Drag the width slider, pick from More",
+      "dos": [
+        "Order the tabs by how often people use them, so the rare ones move first.",
+        "Show a count or a dot on More when a hidden tab has something new.",
+        "Measure again after web fonts load."
+      ],
+      "donts": [
+        "Do not wrap tabs onto a second row. The rows swap places and people lose track.",
+        "Do not leave the active tab hidden inside the menu.",
+        "Do not put the More button inside the tablist. It is not a tab."
+      ],
+      "codeSnippet": "import { useLayoutEffect, useRef, useState, type RefObject } from 'react';\n\nconst sum = (list: number[]) => list.reduce((a, b) => a + b, 0);\n\n/** How many tabs fit, with room for the More button and for the active tab. */\nexport function countThatFit(widths: number[], more: number, space: number, active: number) {\n  if (sum(widths) <= space) return widths.length;\n  let n = widths.length - 1;\n  const needed = () =>\n    more + (active < n ? sum(widths.slice(0, n)) : sum(widths.slice(0, n - 1)) + widths[active]);\n  while (n > 1 && needed() > space) n -= 1;\n  return n;\n}\n\n/** ruler: a hidden row with every tab, then the More button, in the same styles as the real ones. */\nexport function usePriorityTabs(\n  tabs: string[], active: string, row: RefObject<HTMLElement | null>, ruler: RefObject<HTMLElement | null>,\n) {\n  const [count, setCount] = useState(tabs.length);\n\n  useLayoutEffect(() => {\n    const fit = () => {\n      if (!row.current || !ruler.current) return;\n      const widths = Array.from(ruler.current.children, (el) => (el as HTMLElement).offsetWidth);\n      const more = widths.pop() ?? 0;\n      setCount(countThatFit(widths, more, row.current.clientWidth, tabs.indexOf(active)));\n    };\n    fit();\n    const observer = new ResizeObserver(fit);\n    if (row.current) observer.observe(row.current);\n    return () => observer.disconnect();\n  }, [tabs, active, row, ruler]);\n\n  let visible = tabs.slice(0, count);\n  if (!visible.includes(active)) visible = [...visible.slice(0, -1), active]; // promote the active tab\n  return { visible, overflow: tabs.filter((tab) => !visible.includes(tab)) };\n}\n\nexport function useTabFocus() {\n  const list = useRef<HTMLDivElement>(null);\n  /** Call after a menu choice has rendered, so focus lands on the promoted tab. */\n  const focusActive = () => list.current?.querySelector<HTMLElement>('[aria-selected=\"true\"]')?.focus();\n  return { list, focusActive };\n}\n/*\n<div ref={row}>\n  <div ref={list} role=\"tablist\" aria-label=\"Project sections\">visible.map → <button role=\"tab\" …></div>\n  {overflow.length > 0 && <button aria-haspopup=\"menu\" aria-expanded={open}>More</button>}   // outside the tablist\n  <div ref={ruler} aria-hidden=\"true\" style={{ position: 'absolute', visibility: 'hidden', height: 0, overflow: 'hidden', display: 'flex' }}>…</div>\n</div>\n*/",
+      "tags": [
+        "navigation",
+        "tabs",
+        "overflow",
+        "responsive",
+        "menu",
+        "keyboard"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "desktop-tool"
+      ],
+      "whyItWorks": "A sideways-scrolling tab row hides items with no hint that they exist. A More button says that there is more, keeps the common tabs one click away, and uses all the space there is.",
+      "implementationGuide": "Web: run the first measurement in a layout effect, so the row does not flicker. If each tab is a page with its own URL, use links in a <nav> with aria-current=\"page\" instead of tab roles. Phones: a scrolling row with a half-cut last tab is a fair alternative. iOS adds a More tab by itself after five.",
+      "accessibilityNotes": "A tablist can contain only tabs, so the More button must be outside it. Hide the measuring copy from assistive technology and keep buttons out of it. Return focus to a visible element each time: the button after Escape, or the tab after a choice.",
+      "realWorldExamples": [
+        "GitHub repository navigation"
+      ],
+      "verbosePrompt": "Implement \"Tabs that overflow into a More menu\" (priority-plus-tabs) for web/desktop:\n- Behavior: Tabs that do not fit move into a More menu. Choosing one there brings it back into the row, selected.\n- Use case: Section tabs with five or more items, translated labels, or a container that people can resize.\n- Timing/Spec: 0ms refit on resize · 150ms tab color · 180ms menu fade\n- Exact instruction: Build a tab row that moves the tabs that do not fit into a \"More\" menu. Measure every tab in a hidden copy, and recalculate with ResizeObserver. Keep the tabs in their fixed order and show as many as fit, with room for the More button. The active tab must always be visible: if it would be hidden, give it the last visible place. Use role=\"tablist\" with role=\"tab\" buttons. Only the active tab is in the tab order. Left and Right move and select with wrap-around, and Home and End go to the first and last visible tab. The More button sits beside the tablist, not inside it, with aria-haspopup=\"menu\" and aria-expanded. Its menu uses role=\"menu\" and role=\"menuitem\". Opening it focuses the first item, Up and Down move with wrap-around, Enter selects, and Escape closes it and returns focus to the button. After a choice, close the menu and move focus to the promoted tab. Remove the More button when every tab fits. Do not change the font weight of the active tab, because that changes its width.\n- Must do: Order the tabs by how often people use them, so the rare ones move first. Show a count or a dot on More when a hidden tab has something new. Measure again after web fonts load.\n- Avoid: Do not wrap tabs onto a second row. The rows swap places and people lose track. Do not leave the active tab hidden inside the menu. Do not put the More button inside the tablist. It is not a tab.\n- Accessibility: A tablist can contain only tabs, so the More button must be outside it. Hide the measuring copy from assistive technology and keep buttons out of it. Return focus to a visible element each time: the button after Escape, or the tab after a choice.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
       "id": "amazon-safe-triangle",
       "title": "Amazon safe triangle",
       "category": "navigation-ergonomics",
@@ -4375,6 +4612,52 @@
         "Raycast"
       ],
       "verbosePrompt": "Implement \"Hit slop\" (hit-slop) for web/desktop/mobile:\n- Behavior: Expands the clickable target of small 16px icons to 44x44px invisibly so taps never miss.\n- Use case: Close buttons, mini chevrons, inline clear icons, and mobile controls.\n- Timing/Spec: Minimum 44×44px target (WCAG 2.5.8 / HIG)\n- Exact instruction: Preserve a crisp small icon visually while expanding its interactive hit area to at least 44x44px using an invisible ::after pseudo-element (inset: -12px).\n- Must do: Ensure hit slop areas of adjacent buttons never overlap. Keep hit targets >= 44px on touch viewports.\n- Avoid: Do not force users to snipe a 12x12px SVG close button. Do not bloat the visual icon size just to hit 44px.\n- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
+      "id": "breadcrumb-overflow",
+      "title": "Breadcrumb that collapses in the middle",
+      "category": "navigation-ergonomics",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "When a path is too long, the middle levels fold into a “…” menu. The first and the current level stay visible.",
+      "whenToUse": "File browsers, docs, admin panels, and shops with four or more levels in a narrow header.",
+      "prompt": "Build a breadcrumb that never wraps and never scrolls sideways. Use <nav aria-label=\"Breadcrumb\"> with an ordered list of links. The last item is the current page: plain text with aria-current=\"page\", not a link. Measure the real width of every level in a hidden copy, and watch the container with ResizeObserver. When the path does not fit, hide levels after the first one, from left to right, until the rest fits, and put a \"…\" button in their place. Always keep the first level and the current one. If those two still do not fit, cut the current name with an ellipsis and give the full name in a title. The button is named \"Show 2 hidden levels\", has aria-expanded, and is at least 24×24px. It opens a list of the hidden links in path order. Opening moves focus to the first link, Tab moves through them, Escape closes the list and returns focus to the button, and a click outside closes it. Separators are decorative and hidden from screen readers. Do the first measurement before paint, so the path does not flicker.",
+      "timingSpec": "0ms refit on resize · 180ms menu fade",
+      "interactionHint": "Drag the width slider, open the … menu",
+      "dos": [
+        "Measure the real labels. Names differ in length and language.",
+        "Keep the hidden levels as real links, so people can open them in a new tab.",
+        "Keep the direct parent visible for as long as there is room."
+      ],
+      "donts": [
+        "Do not hide the current page or the first level.",
+        "Do not collapse at a fixed number of levels when there is space for all of them.",
+        "Do not cut every level to a few letters. Nobody can read \"Cli… / Nor… / Bra…\"."
+      ],
+      "codeSnippet": "import { useLayoutEffect, useRef, useState } from 'react';\n\ntype Crumb = { label: string; href: string };\n\nexport function Breadcrumb({ items }: { items: Crumb[] }) {\n  const nav = useRef<HTMLElement>(null);\n  const ruler = useRef<HTMLDivElement>(null);\n  const menu = useRef<HTMLDetailsElement>(null);\n  const [hide, setHide] = useState(0);\n\n  useLayoutEffect(() => {\n    const fit = () => {\n      if (!nav.current || !ruler.current) return;\n      const [more, ...widths] = Array.from(ruler.current.children, (el) => (el as HTMLElement).offsetWidth);\n      let used = widths.reduce((a, b) => a + b, 0);\n      let n = 0;\n      // Hide levels after the first. Keep the first and the current level.\n      while (used + (n ? more : 0) > nav.current.clientWidth && n < widths.length - 2) used -= widths[++n];\n      setHide(n);\n    };\n    fit();\n    const observer = new ResizeObserver(fit);\n    observer.observe(nav.current!);\n    return () => observer.disconnect();\n  }, [items]);\n\n  const last = items.length - 1;\n  return (\n    <nav ref={nav} aria-label=\"Breadcrumb\" className=\"breadcrumb\">\n      <ol>\n        {items.map((item, i) => {\n          if (i > 1 && i <= hide) return null;\n          if (i === 1 && hide > 0) {\n            return (\n              <li key=\"more\">\n                <details ref={menu} onKeyDown={(e) => {\n                  if (e.key !== 'Escape' || !menu.current) return;\n                  menu.current.open = false;\n                  menu.current.querySelector('summary')?.focus();\n                }}>\n                  <summary aria-label={`Show ${hide} hidden levels`}>…</summary>\n                  <ul>{items.slice(1, hide + 1).map((h) => <li key={h.href}><a href={h.href}>{h.label}</a></li>)}</ul>\n                </details>\n              </li>\n            );\n          }\n          return (\n            <li key={item.href}>\n              {i === last ? <span aria-current=\"page\">{item.label}</span> : <a href={item.href}>{item.label}</a>}\n            </li>\n          );\n        })}\n      </ol>\n      <div ref={ruler} className=\"ruler\" aria-hidden=\"true\">\n        <span className=\"crumb\">…</span>\n        {items.map((item) => <span key={item.href} className=\"crumb\">{item.label}</span>)}\n      </div>\n    </nav>\n  );\n}\n/*\n.breadcrumb { position: relative; }\n.breadcrumb ol { display: flex; margin: 0; padding: 0; list-style: none; white-space: nowrap; }\n.breadcrumb ol > li, .crumb { flex: none; padding-right: 20px; }   // 20px holds the separator\n.breadcrumb ol > li:last-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }\n.breadcrumb details { position: relative; }\n.breadcrumb details > ul { position: absolute; top: 100%; left: 0; z-index: 10; }\n.breadcrumb summary { list-style: none; cursor: pointer; }\n.ruler { position: absolute; visibility: hidden; height: 0; overflow: hidden; display: flex; }\n*/",
+      "tags": [
+        "navigation",
+        "breadcrumb",
+        "overflow",
+        "responsive",
+        "menu",
+        "truncation"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "desktop-tool"
+      ],
+      "whyItWorks": "People use a breadcrumb for two things: to see where they are and to go up one level or back to the top. Folding the middle keeps both and gives up only the levels that matter least.",
+      "implementationGuide": "Web: measure with offsetWidth in a layout effect, and add the width of the \"…\" button only when something is hidden. Render the full path on the server, so it works before JavaScript loads. On phones, a single \"‹ Parent\" link is often better than a full path.",
+      "accessibilityNotes": "The \"…\" list holds ordinary links, so do not use role=\"menu\", which promises arrow keys. Use a simple disclosure. Hide the measuring copy with visibility: hidden and aria-hidden, and put no links in it. Do not use the title attribute as the only way to read a cut name on touch screens.",
+      "realWorldExamples": [
+        "Windows File Explorer"
+      ],
+      "verbosePrompt": "Implement \"Breadcrumb that collapses in the middle\" (breadcrumb-overflow) for web/desktop:\n- Behavior: When a path is too long, the middle levels fold into a “…” menu. The first and the current level stay visible.\n- Use case: File browsers, docs, admin panels, and shops with four or more levels in a narrow header.\n- Timing/Spec: 0ms refit on resize · 180ms menu fade\n- Exact instruction: Build a breadcrumb that never wraps and never scrolls sideways. Use <nav aria-label=\"Breadcrumb\"> with an ordered list of links. The last item is the current page: plain text with aria-current=\"page\", not a link. Measure the real width of every level in a hidden copy, and watch the container with ResizeObserver. When the path does not fit, hide levels after the first one, from left to right, until the rest fits, and put a \"…\" button in their place. Always keep the first level and the current one. If those two still do not fit, cut the current name with an ellipsis and give the full name in a title. The button is named \"Show 2 hidden levels\", has aria-expanded, and is at least 24×24px. It opens a list of the hidden links in path order. Opening moves focus to the first link, Tab moves through them, Escape closes the list and returns focus to the button, and a click outside closes it. Separators are decorative and hidden from screen readers. Do the first measurement before paint, so the path does not flicker.\n- Must do: Measure the real labels. Names differ in length and language. Keep the hidden levels as real links, so people can open them in a new tab. Keep the direct parent visible for as long as there is room.\n- Avoid: Do not hide the current page or the first level. Do not collapse at a fixed number of levels when there is space for all of them. Do not cut every level to a few letters. Nobody can read \"Cli… / Nor… / Bra…\".\n- Accessibility: The \"…\" list holds ordinary links, so do not use role=\"menu\", which promises arrow keys. Use a simple disclosure. Hide the measuring copy with visibility: hidden and aria-hidden, and put no links in it. Do not use the title attribute as the only way to read a cut name on touch screens.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
       "id": "roving-tabindex",
@@ -5030,6 +5313,53 @@
       "verbosePrompt": "Implement \"One-time code autofill\" (one-time-code-autofill) for web/mobile/desktop:\n- Behavior: Six-digit OTP input supports full paste, auto-advance, backspace retreat, and SMS autofill attributes.\n- Use case: 2FA verification, magic-link codes, and phone number confirmation.\n- Timing/Spec: 0ms key navigation\n- Exact instruction: Build an accessible 6-digit OTP input with inputMode=\"numeric\", autoComplete=\"one-time-code\", full-code paste splitting, auto-advance, and clean backspace retreat.\n- Must do: Allow pasting a full 6-digit code into ANY box. Use inputMode=\"numeric\" so mobile opens the number pad.\n- Avoid: Do not block paste events on security verification fields. Do not use type=\"number\" (it adds spinner arrows and strips leading zeros).\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
+      "id": "async-combobox",
+      "title": "Async combobox",
+      "category": "typography-forms",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "A text field that searches a server as you type, with clear loading and empty states and full keyboard control.",
+      "whenToUse": "Choosing one item from a list too long to load at once: a city, a customer, an assignee, or a repository.",
+      "prompt": "Build an async combobox: a labelled text input with role=\"combobox\" and a popup with role=\"listbox\". Search 250ms after the last key press. Each new search aborts the one before it, so an old response can never replace a newer one. Show four popup states: loading (a spinner in the field and \"Searching…\", with earlier results kept but not selectable), results (the first one highlighted), empty (No city matches \"zz\"), and error (with a way to try again). Keys: Down and Up open the list and move the highlight with wrap-around, Enter selects, Escape closes the list and a second Escape clears the field. Keep DOM focus in the input and point aria-activedescendant at the highlighted option. Set aria-expanded, aria-controls, and aria-autocomplete=\"list\". Announce the result count in a role=\"status\" element. If focus leaves before a choice is made, put back the last selected value. The popup sits on top of the page and never pushes content down.",
+      "timingSpec": "250ms debounce · 180ms popup fade · 0ms highlight",
+      "interactionHint": "Type “li”, then ↓ and Enter",
+      "dos": [
+        "Abort or ignore the older request when a new search starts.",
+        "Stop the pointer press on an option from taking focus away from the input.",
+        "Match without accents, so \"bogota\" finds \"Bogotá\"."
+      ],
+      "donts": [
+        "Do not show \"No results\" while a search is still running.",
+        "Do not select an item because the person tabbed away.",
+        "Do not use a combobox for fewer than about ten fixed choices. Use a select or radio buttons."
+      ],
+      "codeSnippet": "import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';\n\ntype Option = { id: string; label: string };\ntype Props = {\n  label: string;\n  search: (query: string, signal: AbortSignal) => Promise<Option[]>;\n  onSelect: (option: Option) => void;\n};\n\nexport function AsyncCombobox({ label, search, onSelect }: Props) {\n  const id = useId();\n  const [query, setQuery] = useState('');\n  const [chosen, setChosen] = useState('');\n  const [options, setOptions] = useState<Option[]>([]);\n  const [state, setState] = useState<'closed' | 'loading' | 'ready' | 'error'>('closed');\n  const [active, setActive] = useState(0);\n  const request = useRef<AbortController | null>(null);\n\n  const cancel = () => request.current?.abort();\n  const close = () => { cancel(); setState('closed'); setOptions([]); };\n  useEffect(() => cancel, []);\n\n  const run = (text: string) => {\n    cancel();\n    const controller = (request.current = new AbortController());\n    setState('loading');\n    const timer = setTimeout(async () => {\n      try {\n        const found = await search(text, controller.signal);\n        if (controller.signal.aborted) return; // a newer search has started\n        setOptions(found);\n        setActive(0);\n        setState('ready');\n      } catch {\n        if (!controller.signal.aborted) setState('error');\n      }\n    }, 250);\n    controller.signal.addEventListener('abort', () => clearTimeout(timer));\n  };\n\n  const pick = (option: Option) => { setChosen(option.label); setQuery(option.label); onSelect(option); close(); };\n\n  const onKeyDown = (e: KeyboardEvent) => {\n    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];\n    if (step) {\n      e.preventDefault();\n      if (state === 'closed') run(query);\n      else if (state === 'ready' && options.length) setActive((i) => (i + step + options.length) % options.length);\n    } else if (e.key === 'Enter' && state !== 'closed') {\n      e.preventDefault();\n      if (state === 'ready' && options[active]) pick(options[active]);\n    } else if (e.key === 'Escape') {\n      if (state === 'closed') { setQuery(''); setChosen(''); } else close();\n    }\n  };\n\n  const message = { closed: '', loading: 'Searching…', error: 'Search failed. Try again.',\n    ready: options.length ? `${options.length} results` : `No results for “${query}”` }[state];\n\n  return (\n    <div className=\"combobox\">\n      <label htmlFor={id}>{label}</label>\n      <input id={id} role=\"combobox\" autoComplete=\"off\" aria-autocomplete=\"list\" aria-controls={`${id}-list`}\n        aria-expanded={state !== 'closed'} value={query} onKeyDown={onKeyDown}\n        aria-activedescendant={state === 'ready' && options[active] ? `${id}-${active}` : undefined}\n        onChange={(e) => { setQuery(e.target.value); if (e.target.value.trim()) run(e.target.value); else { setChosen(''); close(); } }}\n        onBlur={() => { close(); setQuery(chosen); }} />\n      <ul id={`${id}-list`} role=\"listbox\" aria-label={label} hidden={state === 'closed' || !options.length}>\n        {options.map((option, i) => (\n          <li key={option.id} id={`${id}-${i}`} role=\"option\" aria-selected={i === active}\n            onMouseDown={(e) => e.preventDefault()} onClick={() => state === 'ready' && pick(option)}>\n            {option.label}\n          </li>\n        ))}\n      </ul>\n      <p role=\"status\">{message}</p>\n    </div>\n  );\n}",
+      "tags": [
+        "forms",
+        "combobox",
+        "autocomplete",
+        "search",
+        "async",
+        "keyboard",
+        "select"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "forms-checkout",
+        "saas-dashboard",
+        "desktop-tool"
+      ],
+      "whyItWorks": "People know part of the name they want, so typing two letters is faster than scrolling a long list. Separate loading and empty states stop them from giving up on a search that has not finished yet.",
+      "implementationGuide": "Web: no native element does this, because datalist cannot show loading or empty states. Use the code here or a tested library such as Downshift, React Aria, or Ariakit. iOS: push a list screen with .searchable. Android: Material 3 SearchBar with a results list.",
+      "accessibilityNotes": "Follow the ARIA combobox pattern: focus stays in the input and aria-activedescendant names the highlighted option. Keep status text such as \"Searching…\" outside the listbox, because a listbox can contain only options and groups. Options need a height of at least 24px, or 44px on touch screens.",
+      "realWorldExamples": [],
+      "verbosePrompt": "Implement \"Async combobox\" (async-combobox) for web/mobile/desktop:\n- Behavior: A text field that searches a server as you type, with clear loading and empty states and full keyboard control.\n- Use case: Choosing one item from a list too long to load at once: a city, a customer, an assignee, or a repository.\n- Timing/Spec: 250ms debounce · 180ms popup fade · 0ms highlight\n- Exact instruction: Build an async combobox: a labelled text input with role=\"combobox\" and a popup with role=\"listbox\". Search 250ms after the last key press. Each new search aborts the one before it, so an old response can never replace a newer one. Show four popup states: loading (a spinner in the field and \"Searching…\", with earlier results kept but not selectable), results (the first one highlighted), empty (No city matches \"zz\"), and error (with a way to try again). Keys: Down and Up open the list and move the highlight with wrap-around, Enter selects, Escape closes the list and a second Escape clears the field. Keep DOM focus in the input and point aria-activedescendant at the highlighted option. Set aria-expanded, aria-controls, and aria-autocomplete=\"list\". Announce the result count in a role=\"status\" element. If focus leaves before a choice is made, put back the last selected value. The popup sits on top of the page and never pushes content down.\n- Must do: Abort or ignore the older request when a new search starts. Stop the pointer press on an option from taking focus away from the input. Match without accents, so \"bogota\" finds \"Bogotá\".\n- Avoid: Do not show \"No results\" while a search is still running. Do not select an item because the person tabbed away. Do not use a combobox for fewer than about ten fixed choices. Use a select or radio buttons.\n- Accessibility: Follow the ARIA combobox pattern: focus stays in the input and aria-activedescendant names the highlighted option. Keep status text such as \"Searching…\" outside the listbox, because a listbox can contain only options and groups. Options need a height of at least 24px, or 44px on touch screens.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
       "id": "concentric-border-radii",
       "title": "Concentric border radii",
       "category": "typography-forms",
@@ -5208,6 +5538,99 @@
       "verbosePrompt": "Implement \"Blur-time form validation\" (blur-time-validation) for web/mobile/desktop:\n- Behavior: Waits to validate until the user leaves the field, then clears the error immediately as they fix it.\n- Use case: Email, URL, password, and structured input fields.\n- Timing/Spec: Validate on blur · Clear immediately on fix\n- Exact instruction: Validate inputs on blur (reward early, punish late): do not show red error messages while the user is still typing the first character, and clear errors on change once valid.\n- Must do: Keep validation messages short and actionable (\"Enter a valid email\"). Always clear the error state the moment the input becomes valid.\n- Avoid: Do not scream \"Invalid email\" the instant a user types the letter \"m\". Do not clear the user text on submit failure.\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
+      "id": "form-error-summary",
+      "title": "Form error summary",
+      "category": "typography-forms",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "After a failed submit, a summary at the top lists every problem. Each line jumps to the field and focuses it.",
+      "whenToUse": "Forms with more than two or three fields, long forms, and any form where an invalid field can be off screen.",
+      "prompt": "Add an error summary to this form. On submit, validate every field (use noValidate on the form). If any field is invalid, show a box above the first field with the heading \"Fix 2 fields to continue\" and one link for each problem, in field order. Use the same words in the link and beside the field, and say how to fix the problem: \"Enter a number from 1 to 8\", not \"Invalid value\". Move focus to the heading (tabindex=\"-1\"). Each link focuses its input and brings the label into view with scroll-margin. Beside each invalid field show the message, set aria-invalid=\"true\", and connect the two with aria-describedby. Clear the message beside a field as soon as the value is valid. Keep the line in the summary but mark it \"Email: fixed\", so the form does not jump while the person types. Keep everything the person entered. Do not disable the submit button.",
+      "timingSpec": "0ms on submit · focus moves in the next frame",
+      "interactionHint": "Submit, then follow an error link",
+      "dos": [
+        "Move focus to the summary, so keyboard and screen reader users know that the submit failed.",
+        "Use the same text in the summary and beside the field.",
+        "List the errors in the same order as the fields."
+      ],
+      "donts": [
+        "Do not only turn borders red. The invalid field can be off screen.",
+        "Do not disable the submit button. It does not say what is missing.",
+        "Do not clear any field after an error."
+      ],
+      "codeSnippet": "import { useEffect, useRef, useState, type FormEvent } from 'react';\n\ntype Field = { name: string; label: string; type?: string; autoComplete?: string; validate: (value: string) => string };\n\nexport function ValidatedForm({ fields, onValid }: { fields: Field[]; onValid: (data: FormData) => void }) {\n  const [errors, setErrors] = useState<Record<string, string>>({});\n  const [attempt, setAttempt] = useState(0);\n  const summary = useRef<HTMLHeadingElement>(null);\n  const invalid = fields.filter((field) => errors[field.name]);\n\n  // Runs after each failed submit, when the summary is on the page.\n  useEffect(() => { if (attempt > 0) summary.current?.focus(); }, [attempt]);\n\n  const submit = (e: FormEvent<HTMLFormElement>) => {\n    e.preventDefault();\n    const data = new FormData(e.currentTarget);\n    const found = Object.fromEntries(fields.map((f) => [f.name, f.validate(String(data.get(f.name) ?? ''))]));\n    setErrors(found);\n    if (Object.values(found).some(Boolean)) setAttempt((n) => n + 1);\n    else onValid(data);\n  };\n\n  return (\n    <form noValidate onSubmit={submit}>\n      {invalid.length > 0 && (\n        <section aria-labelledby=\"error-summary\" className=\"error-summary\">\n          <h2 id=\"error-summary\" ref={summary} tabIndex={-1}>\n            Fix {invalid.length} {invalid.length === 1 ? 'field' : 'fields'} to continue\n          </h2>\n          <ul>\n            {invalid.map((f) => (\n              <li key={f.name}>\n                <a href={`#${f.name}`} onClick={(e) => { e.preventDefault(); document.getElementById(f.name)?.focus(); }}>\n                  {errors[f.name]}\n                </a>\n              </li>\n            ))}\n          </ul>\n        </section>\n      )}\n      {fields.map((f) => (\n        <div key={f.name}>\n          <label htmlFor={f.name}>{f.label}</label>\n          <input id={f.name} name={f.name} type={f.type ?? 'text'} autoComplete={f.autoComplete}\n            aria-invalid={Boolean(errors[f.name])} aria-describedby={errors[f.name] ? `${f.name}-error` : undefined} />\n          {errors[f.name] && <p id={`${f.name}-error`}>{errors[f.name]}</p>}\n        </div>\n      ))}\n      <button type=\"submit\">Send</button>\n    </form>\n  );\n}\n/* Keep the label in view when a link moves focus: input { scroll-margin-block: 4rem; } */",
+      "tags": [
+        "forms",
+        "validation",
+        "errors",
+        "accessibility",
+        "focus",
+        "submit"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "forms-checkout",
+        "saas-dashboard"
+      ],
+      "whyItWorks": "A failed submit often looks like nothing happened, because the problem is somewhere else on the page. One list answers three questions at once: what went wrong, how many problems are left, and where they are.",
+      "implementationGuide": "Web: pair this with validation on blur for single fields. Return server errors in the same shape, so they use the same summary. Native apps: scroll to the first invalid field, focus it, and post an accessibility announcement with the count.",
+      "accessibilityNotes": "Moving focus to the heading reads it aloud, so do not add role=\"alert\" as well or it is read twice. Use real links. This covers WCAG 3.3.1 Error Identification and 3.3.3 Error Suggestion. If the page title shows the form name, start it with \"Error:\" after a failed submit.",
+      "realWorldExamples": [
+        "GOV.UK Design System"
+      ],
+      "verbosePrompt": "Implement \"Form error summary\" (form-error-summary) for web/mobile/desktop:\n- Behavior: After a failed submit, a summary at the top lists every problem. Each line jumps to the field and focuses it.\n- Use case: Forms with more than two or three fields, long forms, and any form where an invalid field can be off screen.\n- Timing/Spec: 0ms on submit · focus moves in the next frame\n- Exact instruction: Add an error summary to this form. On submit, validate every field (use noValidate on the form). If any field is invalid, show a box above the first field with the heading \"Fix 2 fields to continue\" and one link for each problem, in field order. Use the same words in the link and beside the field, and say how to fix the problem: \"Enter a number from 1 to 8\", not \"Invalid value\". Move focus to the heading (tabindex=\"-1\"). Each link focuses its input and brings the label into view with scroll-margin. Beside each invalid field show the message, set aria-invalid=\"true\", and connect the two with aria-describedby. Clear the message beside a field as soon as the value is valid. Keep the line in the summary but mark it \"Email: fixed\", so the form does not jump while the person types. Keep everything the person entered. Do not disable the submit button.\n- Must do: Move focus to the summary, so keyboard and screen reader users know that the submit failed. Use the same text in the summary and beside the field. List the errors in the same order as the fields.\n- Avoid: Do not only turn borders red. The invalid field can be off screen. Do not disable the submit button. It does not say what is missing. Do not clear any field after an error.\n- Accessibility: Moving focus to the heading reads it aloud, so do not add role=\"alert\" as well or it is read twice. Use real links. This covers WCAG 3.3.1 Error Identification and 3.3.3 Error Suggestion. If the page title shows the form name, start it with \"Error:\" after a failed submit.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
+      "id": "password-requirements",
+      "title": "Password field with live requirements",
+      "category": "typography-forms",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Shows each password rule before typing starts, ticks it off as it is met, and lets people see what they typed.",
+      "whenToUse": "Sign-up, password reset, and change-password forms.",
+      "prompt": "Build a new-password field. List every requirement under the field from the start, in concrete words: \"At least 12 characters\", \"Does not contain your name\", \"Not a common password\". While the person types, tick each rule as it is met (check icon, green text, hidden text \"Met:\"). Keep rules that are not met neutral during typing. Turn them red with an × only after the field loses focus. Add a Show/Hide text button inside the field that changes the input type between password and text, keeps the focus and the caret, and has the name \"Show password\" or \"Hide password\". Show a three-step strength bar with a word beside it: Weak until every rule passes, Good at 12 characters, Strong at 16 or more. Use autocomplete=\"new-password\", allow paste and password managers, accept at least 64 characters, and accept spaces. Link the rules with aria-describedby. Announce \"2 of 3 requirements met\" in a role=\"status\" element 700ms after typing stops. Do not ask for the password twice.",
+      "timingSpec": "0ms rule check · 200ms bar color · 700ms announcement delay",
+      "interactionHint": "Type a password, then press Show",
+      "dos": [
+        "Check the password against a list of common and leaked passwords on the server.",
+        "Say what to do in each rule, with a number where there is one.",
+        "Keep the rules visible after they are met, so the layout does not move."
+      ],
+      "donts": [
+        "Do not reveal a rule only after the form is rejected.",
+        "Do not block paste or password managers.",
+        "Do not force symbols and capitals. Length does more, and forced symbols lead to \"Password1!\"."
+      ],
+      "codeSnippet": "import { useEffect, useId, useState } from 'react';\n\ntype Rule = { label: string; test: (value: string) => boolean };\n\nexport const passwordRules = (name: string, common: Set<string>): Rule[] => [\n  { label: 'At least 12 characters', test: (v) => v.length >= 12 },\n  { label: 'Does not contain your name', test: (v) => !name || !v.toLowerCase().includes(name.toLowerCase()) },\n  { label: 'Not a common password', test: (v) => !common.has(v.toLowerCase()) },\n];\n\nexport function NewPassword({ rules }: { rules: Rule[] }) {\n  const id = useId();\n  const [value, setValue] = useState('');\n  const [shown, setShown] = useState(false);\n  const [left, setLeft] = useState(false);\n  const [message, setMessage] = useState('');\n  const met = rules.map((rule) => value !== '' && rule.test(value));\n  const count = met.filter(Boolean).length;\n  const invalid = left && value !== '' && count < rules.length;\n\n  // Announce one summary after a pause, not one per key.\n  useEffect(() => {\n    const timer = setTimeout(() => setMessage(value ? `${count} of ${rules.length} requirements met` : ''), 700);\n    return () => clearTimeout(timer);\n  }, [value, count, rules.length]);\n\n  return (\n    <div className=\"new-password\">\n      <label htmlFor={id}>New password</label>\n      <input id={id} name=\"new-password\" type={shown ? 'text' : 'password'} autoComplete=\"new-password\"\n        autoCapitalize=\"none\" spellCheck={false} value={value} aria-invalid={invalid} aria-describedby={`${id}-rules`}\n        onChange={(e) => setValue(e.target.value)} onBlur={() => setLeft(true)} />\n      <button type=\"button\" aria-label={shown ? 'Hide password' : 'Show password'}\n        onMouseDown={(e) => e.preventDefault()} onClick={() => setShown(!shown)}>\n        {shown ? 'Hide' : 'Show'}\n      </button>\n      <ul id={`${id}-rules`}>\n        {rules.map((rule, i) => (\n          <li key={rule.label} data-state={met[i] ? 'met' : invalid ? 'failed' : 'open'}>\n            <span className=\"sr-only\">{met[i] ? 'Met: ' : 'Not met: '}</span>\n            {rule.label}\n          </li>\n        ))}\n      </ul>\n      <span role=\"status\" className=\"sr-only\">{message}</span>\n    </div>\n  );\n}",
+      "tags": [
+        "forms",
+        "password",
+        "validation",
+        "security",
+        "sign-up",
+        "auth"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "forms-checkout",
+        "saas-dashboard",
+        "mobile-app"
+      ],
+      "whyItWorks": "People get a password right the first time when they can see the rules and their own typing. A list that ticks itself off turns a rejection after submit into feedback during typing.",
+      "implementationGuide": "Web: check length and personal words in the browser, and check leaked passwords on the server. For a better strength estimate use zxcvbn-ts, loaded only on this screen. iOS: set .textContentType(.newPassword) and passwordRules. Android: set ContentType.NewPassword for autofill.",
+      "accessibilityNotes": "Do not rely on color: use a different icon and hidden \"Met\" or \"Not met\" text for each rule. Change the name of the Show button, and do not add aria-pressed as well, because \"Hide password, pressed\" is confusing. Allowing paste and password managers is also a WCAG 2.2 requirement (3.3.8 Accessible Authentication).",
+      "realWorldExamples": [],
+      "verbosePrompt": "Implement \"Password field with live requirements\" (password-requirements) for web/mobile/desktop:\n- Behavior: Shows each password rule before typing starts, ticks it off as it is met, and lets people see what they typed.\n- Use case: Sign-up, password reset, and change-password forms.\n- Timing/Spec: 0ms rule check · 200ms bar color · 700ms announcement delay\n- Exact instruction: Build a new-password field. List every requirement under the field from the start, in concrete words: \"At least 12 characters\", \"Does not contain your name\", \"Not a common password\". While the person types, tick each rule as it is met (check icon, green text, hidden text \"Met:\"). Keep rules that are not met neutral during typing. Turn them red with an × only after the field loses focus. Add a Show/Hide text button inside the field that changes the input type between password and text, keeps the focus and the caret, and has the name \"Show password\" or \"Hide password\". Show a three-step strength bar with a word beside it: Weak until every rule passes, Good at 12 characters, Strong at 16 or more. Use autocomplete=\"new-password\", allow paste and password managers, accept at least 64 characters, and accept spaces. Link the rules with aria-describedby. Announce \"2 of 3 requirements met\" in a role=\"status\" element 700ms after typing stops. Do not ask for the password twice.\n- Must do: Check the password against a list of common and leaked passwords on the server. Say what to do in each rule, with a number where there is one. Keep the rules visible after they are met, so the layout does not move.\n- Avoid: Do not reveal a rule only after the form is rejected. Do not block paste or password managers. Do not force symbols and capitals. Length does more, and forced symbols lead to \"Password1!\".\n- Accessibility: Do not rely on color: use a different icon and hidden \"Met\" or \"Not met\" text for each rule. Change the name of the Show button, and do not add aria-pressed as well, because \"Hide password, pressed\" is confusing. Allowing paste and password managers is also a WCAG 2.2 requirement (3.3.8 Accessible Authentication).\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
       "id": "auto-growing-textarea",
       "title": "Auto-growing textarea",
       "category": "typography-forms",
@@ -5252,6 +5675,54 @@
         "Mercury Bank"
       ],
       "verbosePrompt": "Implement \"Auto-growing textarea\" (auto-growing-textarea) for web/mobile/desktop:\n- Behavior: Expands height cleanly as the user types multiple lines so content never hides behind tiny scrollbars.\n- Use case: Chat composers, comment boxes, notes, and prompt inputs.\n- Timing/Spec: Progressive CSS + scrollHeight fallback\n- Exact instruction: Make this textarea auto-grow smoothly with content up to a sensible max-height (field-sizing: content with JS scrollHeight fallback).\n- Must do: Set a max-height (e.g., 160px or 40vh) so long pastes stay navigable. Pair cleanly with Enter-to-submit or Shift+Enter for newlines.\n- Avoid: Do not ship fixed 2-row boxes for long prompt editors. Do not forget to shrink height when text is deleted.\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
+      "id": "character-counter",
+      "title": "Character counter with a soft limit",
+      "category": "typography-forms",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Counts down the characters left, warns near the limit, and lets people go over it so they can edit down.",
+      "whenToUse": "Short posts, bios, SMS text, meta descriptions, and any field with a real length limit.",
+      "prompt": "Add a character counter under this textarea. Show what is left, in words: \"31 characters left\". At 20 or fewer, change the text to a warning color and add an icon. Past the limit show \"4 characters over the limit\" in the error color, set aria-invalid=\"true\", and outline the field in red. Do not use maxlength and do not cut pasted text: let the person go over and edit down. If they submit while over the limit, do not send the form. Keep the text and move focus to the field. Count graphemes with Intl.Segmenter, so an emoji counts as one, and use the same rule on the server. Use tabular numbers so the text does not jitter. For screen readers, connect \"You can enter up to 80 characters\" with aria-describedby, and announce the count in a role=\"status\" element only when 20 or fewer are left and typing has stopped for one second.",
+      "timingSpec": "Warn at 20 left · 1000ms announcement delay",
+      "interactionHint": "Type past the limit",
+      "dos": [
+        "Show the count from the start, so the limit is not a surprise.",
+        "Count in the same way in the browser and on the server.",
+        "Use words as well as color: \"left\" and \"over the limit\"."
+      ],
+      "donts": [
+        "Do not silently cut off pasted text with maxlength.",
+        "Do not announce every key press to screen readers.",
+        "Do not add a counter to a field that has no meaningful limit."
+      ],
+      "codeSnippet": "import { useEffect, useId, useState } from 'react';\n\nconst segmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });\n/** Counts what the reader sees: one emoji is one character. Use the same rule on the server. */\nexport const countCharacters = (text: string) => [...segmenter.segment(text)].length;\n\nexport function LimitedTextarea({ label, limit, warnAt = 20 }: { label: string; limit: number; warnAt?: number }) {\n  const id = useId();\n  const [text, setText] = useState('');\n  const [message, setMessage] = useState('');\n  const left = limit - countCharacters(text);\n  const unit = Math.abs(left) === 1 ? 'character' : 'characters';\n  const status = left < 0 ? `${-left} ${unit} over the limit` : `${left} ${unit} left`;\n  const near = left <= warnAt;\n\n  // Silent until the limit is near, then one message after a one-second pause.\n  useEffect(() => {\n    const timer = setTimeout(() => setMessage(near ? status : ''), 1000);\n    return () => clearTimeout(timer);\n  }, [near, status]);\n\n  return (\n    <div className=\"limited-textarea\">\n      <label htmlFor={id}>{label}</label>\n      {/* No maxLength: a long paste stays whole, and the writer decides what to cut. */}\n      <textarea id={id} rows={4} value={text} onChange={(e) => setText(e.target.value)}\n        aria-invalid={left < 0} aria-describedby={`${id}-limit`} />\n      <p data-state={left < 0 ? 'over' : near ? 'near' : 'ok'} style={{ fontVariantNumeric: 'tabular-nums' }}>{status}</p>\n      <span id={`${id}-limit`} className=\"sr-only\">You can enter up to {limit} characters.</span>\n      <span role=\"status\" className=\"sr-only\">{message}</span>\n    </div>\n  );\n}",
+      "tags": [
+        "forms",
+        "textarea",
+        "counter",
+        "limit",
+        "validation"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "forms-checkout",
+        "saas-dashboard",
+        "mobile-app"
+      ],
+      "whyItWorks": "People write first and trim second. A hard stop breaks a sentence in the middle and hides what was lost, while a soft limit shows exactly how much to cut.",
+      "implementationGuide": "Web: Intl.Segmenter works in all current browsers. If the server counts bytes or UTF-16 units, match that rule instead and say so. SwiftUI: String.count already counts graphemes. Kotlin: use BreakIterator, because String.length counts UTF-16 units.",
+      "accessibilityNotes": "Keep the visible counter out of the live region and use a separate role=\"status\" element that updates after a pause. Warning and error text need a contrast of 4.5:1. If Post is pressed while the text is too long, announce why nothing was sent.",
+      "realWorldExamples": [
+        "GOV.UK Design System",
+        "X post composer"
+      ],
+      "verbosePrompt": "Implement \"Character counter with a soft limit\" (character-counter) for web/mobile/desktop:\n- Behavior: Counts down the characters left, warns near the limit, and lets people go over it so they can edit down.\n- Use case: Short posts, bios, SMS text, meta descriptions, and any field with a real length limit.\n- Timing/Spec: Warn at 20 left · 1000ms announcement delay\n- Exact instruction: Add a character counter under this textarea. Show what is left, in words: \"31 characters left\". At 20 or fewer, change the text to a warning color and add an icon. Past the limit show \"4 characters over the limit\" in the error color, set aria-invalid=\"true\", and outline the field in red. Do not use maxlength and do not cut pasted text: let the person go over and edit down. If they submit while over the limit, do not send the form. Keep the text and move focus to the field. Count graphemes with Intl.Segmenter, so an emoji counts as one, and use the same rule on the server. Use tabular numbers so the text does not jitter. For screen readers, connect \"You can enter up to 80 characters\" with aria-describedby, and announce the count in a role=\"status\" element only when 20 or fewer are left and typing has stopped for one second.\n- Must do: Show the count from the start, so the limit is not a surprise. Count in the same way in the browser and on the server. Use words as well as color: \"left\" and \"over the limit\".\n- Avoid: Do not silently cut off pasted text with maxlength. Do not announce every key press to screen readers. Do not add a counter to a field that has no meaningful limit.\n- Accessibility: Keep the visible counter out of the live region and use a separate role=\"status\" element that updates after a pause. Warning and error text need a contrast of 4.5:1. If Post is pressed while the text is too long, announce why nothing was sent.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
       "id": "pretty-wrap-and-ste-copy",
@@ -5351,6 +5822,53 @@
         "Mercury Bank"
       ],
       "verbosePrompt": "Implement \"Inline click-to-rename\" (inline-click-to-rename) for web/mobile/desktop:\n- Behavior: Clicking a document title swaps directly into an identically styled input — Enter saves, Escape reverts.\n- Use case: Projects, documents, folders, playlists, and workspace headers (Notion / Linear style).\n- Timing/Spec: 0ms seamless swap\n- Exact instruction: Implement inline click-to-rename: render heading and input with identical font size/weight/padding so zero layout shift occurs; auto-select text on click, commit on Enter/blur, revert on Escape.\n- Must do: Reject blank whitespace-only names by reverting safely to the prior title. Show a subtle hover background tint so users discover editability.\n- Avoid: Do not shift adjacent icons vertically when switching into edit mode. Do not open a heavy modal dialog just to rename one short title.\n- Accessibility: Attach explicit `<label>` elements, announce form validation errors with `aria-describedby` + `aria-invalid`, maintain `>= 4.5:1` text contrast, and keep line lengths around 55–70 characters.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
+      "id": "multi-select-tokens",
+      "title": "Multi-select token input",
+      "category": "typography-forms",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Selected items become removable tokens inside the field, next to a filter that keeps the list open between choices.",
+      "whenToUse": "Picking several items from a known set: labels, recipients, teams, skills, or permissions.",
+      "prompt": "Build a multi-select token input. One bordered field holds the selected items as tokens, then a text input with role=\"combobox\" that filters a listbox with aria-multiselectable=\"true\". Enter or a click toggles an option, clears the filter text, and keeps the list open for the next choice. Selected options stay in the list with a check mark and aria-selected=\"true\". Show the highlighted option in a different way from the selected ones, and point aria-activedescendant at it. Down and Up move the highlight with wrap-around. Escape closes the list. Backspace in an empty input removes the last token. Each token has a real button named \"Remove Design\" of at least 24×24px. After a removal, focus goes back to the input. Announce \"Design added\" and \"Design removed\" in a role=\"status\" element. Tokens wrap to new lines up to two rows, then the field scrolls. Show the total count under the field.",
+      "timingSpec": "0ms toggle · 180ms list fade · 24px tokens",
+      "interactionHint": "Click the field, pick teams, Backspace removes",
+      "dos": [
+        "Keep the list open after each choice, so picking five items needs one opening.",
+        "Limit the height of the field and scroll it when there are many tokens.",
+        "Let a click on empty space in the field focus the input."
+      ],
+      "donts": [
+        "Do not hide an option once it is selected. People look for it to turn it off.",
+        "Do not use tiny × icons with a hit area under 24px.",
+        "Do not use this for two to seven choices. Plain checkboxes are faster."
+      ],
+      "codeSnippet": "import { useId, useRef, useState, type KeyboardEvent } from 'react';\n\ntype Props = { label: string; options: string[]; value: string[]; onChange: (next: string[]) => void };\n\nexport function TokenSelect({ label, options, value, onChange }: Props) {\n  const id = useId();\n  const input = useRef<HTMLInputElement>(null);\n  const [query, setQuery] = useState('');\n  const [open, setOpen] = useState(false);\n  const [active, setActive] = useState(0);\n  const [message, setMessage] = useState('');\n  const matches = options.filter((o) => o.toLowerCase().includes(query.trim().toLowerCase()));\n\n  const toggle = (option: string) => {\n    const on = value.includes(option);\n    onChange(on ? value.filter((v) => v !== option) : [...value, option]);\n    setMessage(`${option} ${on ? 'removed' : 'added'}`);\n    if (query) { setQuery(''); setActive(options.indexOf(option)); }\n  };\n\n  const onKeyDown = (e: KeyboardEvent) => {\n    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key];\n    if (step) {\n      e.preventDefault();\n      if (!open) setOpen(true);\n      else if (matches.length) setActive((i) => (i + step + matches.length) % matches.length);\n    } else if (e.key === 'Enter' && open) {\n      e.preventDefault();\n      if (matches[active]) toggle(matches[active]);\n    } else if (e.key === 'Backspace' && !query && value.length) {\n      toggle(value[value.length - 1]);\n    } else if (e.key === 'Escape') setOpen(false);\n  };\n\n  return (\n    <div className=\"token-select\">\n      <label htmlFor={id}>{label}</label>\n      <div className=\"field\">\n        <ul aria-label={`Selected: ${label}`}>\n          {value.map((v) => (\n            <li key={v}>\n              {v}\n              <button type=\"button\" aria-label={`Remove ${v}`} onClick={() => { toggle(v); input.current?.focus(); }}>×</button>\n            </li>\n          ))}\n        </ul>\n        <input ref={input} id={id} role=\"combobox\" autoComplete=\"off\" aria-autocomplete=\"list\" aria-expanded={open}\n          aria-controls={`${id}-list`} aria-activedescendant={open && matches[active] ? `${id}-${active}` : undefined}\n          value={query} onKeyDown={onKeyDown} onClick={() => setOpen(true)}\n          onChange={(e) => { setQuery(e.target.value); setActive(0); setOpen(true); }}\n          onBlur={() => { setOpen(false); setQuery(''); }} />\n      </div>\n      <ul id={`${id}-list`} role=\"listbox\" aria-multiselectable=\"true\" aria-label={label} hidden={!open || !matches.length}>\n        {matches.map((o, i) => (\n          <li key={o} id={`${id}-${i}`} role=\"option\" aria-selected={value.includes(o)} data-active={i === active}\n            onMouseDown={(e) => e.preventDefault()} onClick={() => toggle(o)}>\n            {o}\n          </li>\n        ))}\n      </ul>\n      {open && !matches.length && <p>No match for “{query}”.</p>}\n      <span role=\"status\" className=\"sr-only\">{message}</span>\n    </div>\n  );\n}",
+      "tags": [
+        "forms",
+        "multi-select",
+        "tokens",
+        "chips",
+        "tags",
+        "keyboard",
+        "combobox"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "forms-checkout",
+        "saas-dashboard"
+      ],
+      "whyItWorks": "The field always shows the full answer, so nobody has to open the list to check it. Keeping the list open and the focus in one place turns a slow repeated task into a short run of keys.",
+      "implementationGuide": "Web: keep the tokens in a real list beside the input, not inside its value. Post the values as repeated hidden inputs or JSON. Mobile: a full-screen list with check marks is easier to use than tokens above an on-screen keyboard.",
+      "accessibilityNotes": "Give the token list a label such as \"Selected teams\". In the listbox, aria-selected means chosen and aria-activedescendant means highlighted. Do not mix the two. Every removal must also work from the list, so nobody depends on Backspace or the × button.",
+      "realWorldExamples": [
+        "Gmail recipient field"
+      ],
+      "verbosePrompt": "Implement \"Multi-select token input\" (multi-select-tokens) for web/desktop:\n- Behavior: Selected items become removable tokens inside the field, next to a filter that keeps the list open between choices.\n- Use case: Picking several items from a known set: labels, recipients, teams, skills, or permissions.\n- Timing/Spec: 0ms toggle · 180ms list fade · 24px tokens\n- Exact instruction: Build a multi-select token input. One bordered field holds the selected items as tokens, then a text input with role=\"combobox\" that filters a listbox with aria-multiselectable=\"true\". Enter or a click toggles an option, clears the filter text, and keeps the list open for the next choice. Selected options stay in the list with a check mark and aria-selected=\"true\". Show the highlighted option in a different way from the selected ones, and point aria-activedescendant at it. Down and Up move the highlight with wrap-around. Escape closes the list. Backspace in an empty input removes the last token. Each token has a real button named \"Remove Design\" of at least 24×24px. After a removal, focus goes back to the input. Announce \"Design added\" and \"Design removed\" in a role=\"status\" element. Tokens wrap to new lines up to two rows, then the field scrolls. Show the total count under the field.\n- Must do: Keep the list open after each choice, so picking five items needs one opening. Limit the height of the field and scroll it when there are many tokens. Let a click on empty space in the field focus the input.\n- Avoid: Do not hide an option once it is selected. People look for it to turn it off. Do not use tiny × icons with a hit area under 24px. Do not use this for two to seven choices. Plain checkboxes are faster.\n- Accessibility: Give the token list a label such as \"Selected teams\". In the listbox, aria-selected means chosen and aria-activedescendant means highlighted. Do not mix the two. Every removal must also work from the list, so nobody depends on Backspace or the × button.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
       "id": "cmd-enter-textarea-submit",
@@ -6488,6 +7006,52 @@
       "verbosePrompt": "Implement \"M3 adaptive navigation scaffold\" (adaptive-nav-breakpoints) for web/mobile/desktop:\n- Behavior: Switches navigation chrome smoothly across Material 3 Window Size Classes: Bottom bar (<600dp), Rail (600–839dp), and Drawer (≥840dp).\n- Use case: Responsive web apps, Flutter/Compose builds, tablets, and foldables.\n- Timing/Spec: 600dp & 840dp breakpoints\n- Exact instruction: Adapt app navigation using Material 3 Window Size Classes: Compact (<600dp) bottom navigation bar, Medium (600–839dp) slim navigation rail, Expanded (>=840dp) permanent side drawer.\n- Must do: Preserve the active route and scroll position when crossing breakpoints. Keep top-level destinations consistent (3–5 core routes).\n- Avoid: Do not stretch a 4-icon bottom bar across a 1440px desktop monitor. Do not squeeze a fixed 240px sidebar onto a 390px phone.\n- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
+      "id": "container-query-card",
+      "title": "Card that adapts to its container",
+      "category": "mobile-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "One card changes its layout by the space it is given, not by the screen. It works in a sidebar, a grid, or a full page.",
+      "whenToUse": "Cards, list items, and widgets that appear in columns of different widths on the same page.",
+      "prompt": "Build one card component that reflows by the width of its own container. Use CSS container queries, not media queries and not JavaScript. Wrap the card in an element with container-type: inline-size, because an element cannot query its own size. Write the narrow layout first, with no query: image on top, then the title, one line of detail, and a full-width button. From 24rem of container width, put the image on the left at 8rem and the text beside it. From 32rem, widen the image to 11rem and show the description, cut to two lines. Keep the same HTML and the same reading order in every layout, and do not render a second copy for another size. Use min-width: 0 on the text column, so long titles shorten instead of overflowing. Do not animate the change. Test it in a 240px sidebar, in a three-column grid, and at full width on one page.",
+      "timingSpec": "Reflow at 24rem and 32rem of container width · no animation",
+      "interactionHint": "Drag the width slider",
+      "dos": [
+        "Put container-type on a wrapper, and name the container when they can nest.",
+        "Write the smallest layout as the default, so it also works without container queries.",
+        "Choose the steps from the content: change the layout where it starts to look bad."
+      ],
+      "donts": [
+        "Do not use viewport media queries inside a reusable component.",
+        "Do not add props such as variant=\"compact\" that each caller must set correctly.",
+        "Do not use container-type: size unless the height is fixed. The element collapses."
+      ],
+      "codeSnippet": "<!-- The wrapper is the container. An element cannot query its own size. -->\n<div class=\"card-slot\">\n  <article class=\"card\">\n    <img class=\"card-media\" src=\"/coast.jpg\" alt=\"\" />\n    <div class=\"card-body\">\n      <h3>Coast path walk</h3>\n      <p class=\"card-note\">Start at the harbour and end at the lighthouse cafe.</p>\n      <button type=\"button\">Save</button>\n    </div>\n  </article>\n</div>\n\n<style>\n.card-slot { container: card / inline-size; }\n\n/* Narrow slot, and the fallback: stacked */\n.card { display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; }\n.card-media { width: 100%; height: 140px; object-fit: cover; }\n.card-body { min-width: 0; padding: 12px; }\n.card-note { display: none; }\n\n@container card (min-width: 24rem) {\n  .card { flex-direction: row; }\n  .card-media { width: 8rem; height: auto; }\n}\n@container card (min-width: 32rem) {\n  .card-media { width: 11rem; }\n  .card-note { display: block; }\n}\n</style>",
+      "tags": [
+        "responsive",
+        "container-query",
+        "card",
+        "layout",
+        "css",
+        "mobile"
+      ],
+      "platforms": [
+        "web",
+        "mobile",
+        "desktop"
+      ],
+      "useCases": [
+        "landing-page",
+        "saas-dashboard",
+        "mobile-app"
+      ],
+      "whyItWorks": "The screen width says nothing about a card in a sidebar. When the component decides from its own space, it works in every layout, including the ones that nobody has designed yet.",
+      "implementationGuide": "Web: size container queries work in all browsers since early 2023. Tailwind 4: add @container to the wrapper and use @sm: or @min-[24rem]: on the children. SwiftUI: ViewThatFits. Compose: BoxWithConstraints.",
+      "accessibilityNotes": "Keep the DOM order the same as the visual order in every layout. Use rem for the steps, so a larger text size moves the card to the roomier layout. Text that is hidden in the narrow layout must not be the only place for important information.",
+      "realWorldExamples": [],
+      "verbosePrompt": "Implement \"Card that adapts to its container\" (container-query-card) for web/mobile/desktop:\n- Behavior: One card changes its layout by the space it is given, not by the screen. It works in a sidebar, a grid, or a full page.\n- Use case: Cards, list items, and widgets that appear in columns of different widths on the same page.\n- Timing/Spec: Reflow at 24rem and 32rem of container width · no animation\n- Exact instruction: Build one card component that reflows by the width of its own container. Use CSS container queries, not media queries and not JavaScript. Wrap the card in an element with container-type: inline-size, because an element cannot query its own size. Write the narrow layout first, with no query: image on top, then the title, one line of detail, and a full-width button. From 24rem of container width, put the image on the left at 8rem and the text beside it. From 32rem, widen the image to 11rem and show the description, cut to two lines. Keep the same HTML and the same reading order in every layout, and do not render a second copy for another size. Use min-width: 0 on the text column, so long titles shorten instead of overflowing. Do not animate the change. Test it in a 240px sidebar, in a three-column grid, and at full width on one page.\n- Must do: Put container-type on a wrapper, and name the container when they can nest. Write the smallest layout as the default, so it also works without container queries. Choose the steps from the content: change the layout where it starts to look bad.\n- Avoid: Do not use viewport media queries inside a reusable component. Do not add props such as variant=\"compact\" that each caller must set correctly. Do not use container-type: size unless the height is fixed. The element collapses.\n- Accessibility: Keep the DOM order the same as the visual order in every layout. Use rem for the steps, so a larger text size moves the card to the roomier layout. Text that is hidden in the narrow layout must not be the only place for important information.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
       "id": "apple-large-title-collapse",
       "title": "iOS / macOS large-title collapse",
       "category": "mobile-patterns",
@@ -6582,6 +7146,51 @@
       "verbosePrompt": "Implement \"Resizable split pane\" (resizable-split-pane) for desktop/web:\n- Behavior: A draggable vertical divider resizes neighboring panes smoothly with min/max clamps and double-click reset.\n- Use case: IDEs, email clients, documentation split views, and inspector sidebars.\n- Timing/Spec: 0ms drag tracking · 120ms rail highlight\n- Exact instruction: Build a resizable split pane: track pointer drag on a 1px divider with an expanded 10px hit area, clamp width between 25% and 75%, highlight on hover, and reset to 50% on double-click.\n- Must do: Give the thin visual divider a wider invisible hit rail (8–12px). Persist user-preferred split sizes in localStorage.\n- Avoid: Do not let users collapse a pane to 0px accidentally without a restore toggle. Do not highlight text in sibling panes while dragging the divider.\n- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
+      "id": "sortable-sticky-table",
+      "title": "Sortable table with sticky header and column",
+      "category": "desktop-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "The header row and the first column stay in view while a wide table scrolls. Each header is a button that sorts.",
+      "whenToUse": "Invoices, orders, users, and any table that is taller or wider than its space.",
+      "prompt": "Build a sortable data table in its own scroll area. Use a real <table> with a <caption>, <th scope=\"col\"> headers, and <th scope=\"row\"> for the first column. Keep the header row fixed with position: sticky; top: 0 and the first column with left: 0. The corner cell needs both and the highest z-index. Give sticky cells an opaque background and use border-collapse: separate, because collapsed borders do not stick. Show an edge shadow beside the column only after scrollLeft > 0. Put a <button> that fills each header cell. The first click sorts text A to Z and amounts from high to low. The next click reverses the order. Set aria-sort=\"ascending\" or \"descending\" only on the sorted column. Show an arrow on that column, and reserve its space in the others so widths never change. Compare numbers as numbers and dates as dates, keep equal rows in their old order, and put empty values last. Right-align numbers with tabular figures. Announce \"Sorted by Amount, descending\" in a role=\"status\" element. Make the scroll area focusable with a label, and set scroll-padding to the sticky sizes so a focused header is never hidden.",
+      "timingSpec": "0ms sort · 150ms edge shadow · 32px rows",
+      "interactionHint": "Click a header, then scroll both ways",
+      "dos": [
+        "Sort on the raw value, not on the formatted text.",
+        "Set scroll-padding to the size of the sticky header and column.",
+        "Start with the sort that answers the most common question, such as the earliest due date."
+      ],
+      "donts": [
+        "Do not put a click handler on <th> without a button inside it.",
+        "Do not freeze more than one column on a narrow screen.",
+        "Do not animate rows into place in a large table."
+      ],
+      "codeSnippet": "import { useState, type ReactNode } from 'react';\n\ntype Direction = 'ascending' | 'descending';\nexport type Column<Row> = {\n  key: string;\n  label: string;\n  value: (row: Row) => string | number | null;\n  render?: (row: Row) => ReactNode;\n  firstSort?: Direction; // use 'descending' for amounts and dates where the largest matters most\n};\n\nconst collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });\nfunction compare(a: string | number | null, b: string | number | null, direction: Direction) {\n  if (a === null || b === null) return Number(a === null) - Number(b === null); // empty values stay last\n  const order = typeof a === 'number' && typeof b === 'number' ? a - b : collator.compare(String(a), String(b));\n  return direction === 'ascending' ? order : -order;\n}\n\ntype Props<Row> = { caption: string; columns: Column<Row>[]; rows: Row[]; rowKey: (row: Row) => string };\nexport function SortableTable<Row>({ caption, columns, rows, rowKey }: Props<Row>) {\n  const [sort, setSort] = useState<{ key: string; direction: Direction } | null>(null);\n  const by = columns.find((c) => c.key === sort?.key);\n  const sorted = sort && by ? [...rows].sort((a, b) => compare(by.value(a), by.value(b), sort.direction)) : rows;\n\n  const sortBy = ({ key, firstSort = 'ascending' }: Column<Row>) =>\n    setSort((s) => ({ key, direction: s?.key !== key ? firstSort : s.direction === 'ascending' ? 'descending' : 'ascending' }));\n\n  return (\n    <>\n      <div className=\"table-scroll\" role=\"region\" aria-label={caption} tabIndex={0}>\n        <table>\n          <caption className=\"sr-only\">{caption}</caption>\n          <thead>\n            <tr>\n              {columns.map((c) => (\n                <th key={c.key} scope=\"col\" aria-sort={sort?.key === c.key ? sort.direction : undefined}>\n                  <button type=\"button\" onClick={() => sortBy(c)}>{c.label}<span className=\"arrow\" aria-hidden=\"true\" /></button>\n                </th>\n              ))}\n            </tr>\n          </thead>\n          <tbody>\n            {sorted.map((row) => (\n              <tr key={rowKey(row)}>\n                {columns.map((c, i) => {\n                  const cell = c.render?.(row) ?? c.value(row);\n                  return i === 0 ? <th key={c.key} scope=\"row\">{cell}</th> : <td key={c.key}>{cell}</td>;\n                })}\n              </tr>\n            ))}\n          </tbody>\n        </table>\n      </div>\n      <span role=\"status\" className=\"sr-only\">{by && sort ? `Sorted by ${by.label}, ${sort.direction}` : ''}</span>\n    </>\n  );\n}\n/*\n.table-scroll { max-height: 60vh; overflow: auto; scroll-padding: 40px 0 0 160px; }  // header height, first column width\ntable { border-collapse: separate; border-spacing: 0; }   // collapsed borders do not stick\nth, td { background: var(--surface); }                    // opaque, or rows show through\nthead th { position: sticky; top: 0; z-index: 2; }\ntbody th, thead th:first-child { position: sticky; left: 0; z-index: 1; min-width: 160px; }\nthead th:first-child { z-index: 3; }\n.arrow { display: inline-block; width: 1em; }             // always reserve the space\n[aria-sort=\"ascending\"] .arrow::after { content: \"↑\"; }\n[aria-sort=\"descending\"] .arrow::after { content: \"↓\"; }\n*/",
+      "tags": [
+        "table",
+        "sort",
+        "sticky",
+        "data",
+        "dashboard",
+        "scroll",
+        "desktop"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "desktop-tool"
+      ],
+      "whyItWorks": "A number means nothing without its row name and its column name. Keeping both in view lets people read any cell without scrolling back, and sorting brings the rows that matter to the top.",
+      "implementationGuide": "Web: CSS sticky needs no scroll listener for the layout. No ancestor between the cell and the scroll area may have overflow set. Sort on the server when the table is paged. Over about 1,000 rows, render only the visible ones. macOS: SwiftUI Table with sortOrder. Windows: a DataGrid control.",
+      "accessibilityNotes": "aria-sort goes on the <th>, not on the button, and only on one column. The arrow is decorative, so hide it with aria-hidden. Without scroll-padding, a header can receive focus while it is hidden behind the sticky column, which fails WCAG 2.4.11 Focus Not Obscured.",
+      "realWorldExamples": [],
+      "verbosePrompt": "Implement \"Sortable table with sticky header and column\" (sortable-sticky-table) for web/desktop:\n- Behavior: The header row and the first column stay in view while a wide table scrolls. Each header is a button that sorts.\n- Use case: Invoices, orders, users, and any table that is taller or wider than its space.\n- Timing/Spec: 0ms sort · 150ms edge shadow · 32px rows\n- Exact instruction: Build a sortable data table in its own scroll area. Use a real <table> with a <caption>, <th scope=\"col\"> headers, and <th scope=\"row\"> for the first column. Keep the header row fixed with position: sticky; top: 0 and the first column with left: 0. The corner cell needs both and the highest z-index. Give sticky cells an opaque background and use border-collapse: separate, because collapsed borders do not stick. Show an edge shadow beside the column only after scrollLeft > 0. Put a <button> that fills each header cell. The first click sorts text A to Z and amounts from high to low. The next click reverses the order. Set aria-sort=\"ascending\" or \"descending\" only on the sorted column. Show an arrow on that column, and reserve its space in the others so widths never change. Compare numbers as numbers and dates as dates, keep equal rows in their old order, and put empty values last. Right-align numbers with tabular figures. Announce \"Sorted by Amount, descending\" in a role=\"status\" element. Make the scroll area focusable with a label, and set scroll-padding to the sticky sizes so a focused header is never hidden.\n- Must do: Sort on the raw value, not on the formatted text. Set scroll-padding to the size of the sticky header and column. Start with the sort that answers the most common question, such as the earliest due date.\n- Avoid: Do not put a click handler on <th> without a button inside it. Do not freeze more than one column on a narrow screen. Do not animate rows into place in a large table.\n- Accessibility: aria-sort goes on the <th>, not on the button, and only on one column. The arrow is decorative, so hide it with aria-hidden. Without scroll-padding, a header can receive focus while it is hidden behind the sticky column, which fails WCAG 2.4.11 Focus Not Obscured.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
       "id": "figma-number-scrubber",
       "title": "Scrubbable numeric input",
       "category": "desktop-patterns",
@@ -6674,6 +7283,53 @@
       "verbosePrompt": "Implement \"Right-click context menu\" (desktop-context-menu) for desktop/web:\n- Behavior: Right-clicking opens a pointer-anchored menu with keyboard shortcuts, separators, and edge clamping.\n- Use case: Desktop web apps, canvases, file trees, code editors, and data tables.\n- Timing/Spec: Enter: 140ms ease-out · Exit: 90ms ease-in\n- Exact instruction: Implement a custom context menu on onContextMenu: preventDefault, anchor cleanly inside container bounds so it never clips off-screen, include hairline separators + shortcut hints, and close on Esc or outside click.\n- Must do: Clamp X/Y so the menu flips neatly near right or bottom edges. Keep destructive options separated at the bottom.\n- Avoid: Do not hijack right-click inside ordinary text inputs or links where Copy/Paste is expected. Do not omit keyboard Shift+F10 or visible menu button alternatives.\n- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
+      "id": "bulk-action-bar",
+      "title": "Bulk action bar",
+      "category": "desktop-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Selecting rows swaps the list header for a bar with the count and the actions, in the same space.",
+      "whenToUse": "Inboxes, file lists, order tables, and admin screens where people change many rows at once.",
+      "prompt": "Add bulk actions to this list. Each row has a checkbox and the whole row toggles it. The header has a \"Select all\" checkbox that shows the mixed state when only some rows are selected. When one or more rows are selected, replace the header content with an action bar of the same height: the count (\"3 selected\"), the actions, and a Clear button. The rows must not move and the bar must not cover a row. Shift+click, or Shift+Space, selects the range from the last row that was toggled. Escape clears the selection. After an action, run it at once and show \"3 archived\" with an Undo button in the same bar. Do not ask for confirmation unless the action cannot be undone. Put the count in a role=\"status\" element. Group the buttons with role=\"group\" and the label \"Actions for selected messages\". When the bar goes away, move focus to the \"Select all\" checkbox so it is not lost. If the list has more pages, say what is selected: \"All 25 on this page\".",
+      "timingSpec": "150ms color change · 0ms layout shift",
+      "interactionHint": "Select rows, then Archive and Undo",
+      "dos": [
+        "Keep the header and the action bar exactly the same height.",
+        "Show only actions that work for every selected row.",
+        "Offer Undo after the action instead of a question before it."
+      ],
+      "donts": [
+        "Do not push the rows down when the bar appears. The next click lands on the wrong row.",
+        "Do not hide the checkboxes until hover. Touch users never see them.",
+        "Do not keep rows selected after a filter hides them."
+      ],
+      "codeSnippet": "import { useEffect, useRef, useState, type KeyboardEvent } from 'react';\n\n/** Selection for a list: single, Shift range, select all with a mixed state, and Escape to clear. */\nexport function useBulkSelection<Id extends string | number>(ids: Id[]) {\n  const [selected, setSelected] = useState<ReadonlySet<Id>>(new Set());\n  const all = useRef<HTMLInputElement>(null);\n  const anchor = useRef<Id | null>(null);\n  const shift = useRef(false);\n  const count = ids.filter((id) => selected.has(id)).length;\n\n  useEffect(() => {\n    if (all.current) all.current.indeterminate = count > 0 && count < ids.length;\n  }, [count, ids.length]);\n\n  const clear = () => {\n    setSelected(new Set());\n    anchor.current = null;\n    all.current?.focus(); // the action buttons unmount, so put focus on something that stays\n  };\n\n  const toggle = (id: Id, on: boolean) => {\n    const from = anchor.current === null ? -1 : ids.indexOf(anchor.current);\n    const to = ids.indexOf(id);\n    const range = shift.current && from >= 0 ? ids.slice(Math.min(from, to), Math.max(from, to) + 1) : [id];\n    setSelected((prev) => {\n      const next = new Set(prev);\n      for (const each of range) on ? next.add(each) : next.delete(each);\n      return next;\n    });\n    anchor.current = id;\n  };\n\n  return {\n    selected, count, clear, toggle,\n    /** Spread on the element around the header and the rows. */\n    rootProps: {\n      onPointerDown: (e: { shiftKey: boolean }) => { shift.current = e.shiftKey; },\n      onKeyDown: (e: KeyboardEvent) => {\n        shift.current = e.shiftKey;\n        if (e.key === 'Escape' && count > 0) { e.stopPropagation(); clear(); }\n      },\n    },\n    /** Spread on the \"Select all\" checkbox. */\n    allProps: {\n      ref: all, type: 'checkbox' as const, checked: count > 0 && count === ids.length,\n      onChange: () => setSelected(count === ids.length ? new Set<Id>() : new Set(ids)),\n    },\n  };\n}\n/*\n<div {...rootProps}>\n  <header>   // one fixed height for both states\n    <input aria-label=\"Select all messages\" {...allProps} />\n    <span role=\"status\">{count > 0 ? `${count} selected` : `${messages.length} messages`}</span>\n    {count > 0 && <div role=\"group\" aria-label=\"Actions for selected messages\">Archive, Mark as read, Clear</div>}\n  </header>\n  {messages.map((m) => (\n    <label key={m.id}><input type=\"checkbox\" checked={selected.has(m.id)} onChange={(e) => toggle(m.id, e.target.checked)} /> {m.subject}</label>\n  ))}\n</div>\n*/",
+      "tags": [
+        "table",
+        "selection",
+        "bulk",
+        "checkbox",
+        "toolbar",
+        "keyboard",
+        "desktop"
+      ],
+      "platforms": [
+        "web",
+        "desktop"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "desktop-tool"
+      ],
+      "whyItWorks": "The actions appear only when they can be used, next to the thing that triggered them. Because nothing moves, people can keep clicking down a column of checkboxes without looking up.",
+      "implementationGuide": "Web: set the mixed state with the indeterminate property in JavaScript. There is no HTML attribute for it. Send one request with all the IDs and report partial failures (\"2 of 3 archived\"). Mobile: enter a selection mode with a long press or an Edit button, and put the bar at the bottom.",
+      "accessibilityNotes": "Use native checkboxes and include the row name in each label. Icon buttons need a name and a target of at least 24×24px. The live region reads \"3 selected\", which tells screen reader users that the bar is there without moving their focus.",
+      "realWorldExamples": [
+        "Gmail"
+      ],
+      "verbosePrompt": "Implement \"Bulk action bar\" (bulk-action-bar) for web/desktop:\n- Behavior: Selecting rows swaps the list header for a bar with the count and the actions, in the same space.\n- Use case: Inboxes, file lists, order tables, and admin screens where people change many rows at once.\n- Timing/Spec: 150ms color change · 0ms layout shift\n- Exact instruction: Add bulk actions to this list. Each row has a checkbox and the whole row toggles it. The header has a \"Select all\" checkbox that shows the mixed state when only some rows are selected. When one or more rows are selected, replace the header content with an action bar of the same height: the count (\"3 selected\"), the actions, and a Clear button. The rows must not move and the bar must not cover a row. Shift+click, or Shift+Space, selects the range from the last row that was toggled. Escape clears the selection. After an action, run it at once and show \"3 archived\" with an Undo button in the same bar. Do not ask for confirmation unless the action cannot be undone. Put the count in a role=\"status\" element. Group the buttons with role=\"group\" and the label \"Actions for selected messages\". When the bar goes away, move focus to the \"Select all\" checkbox so it is not lost. If the list has more pages, say what is selected: \"All 25 on this page\".\n- Must do: Keep the header and the action bar exactly the same height. Show only actions that work for every selected row. Offer Undo after the action instead of a question before it.\n- Avoid: Do not push the rows down when the bar appears. The next click lands on the wrong row. Do not hide the checkboxes until hover. Touch users never see them. Do not keep rows selected after a filter hides them.\n- Accessibility: Use native checkboxes and include the row name in each label. Icon buttons need a name and a target of at least 24×24px. The live region reads \"3 selected\", which tells screen reader users that the bar is there without moving their focus.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
       "id": "vim-master-detail-list",
       "title": "Keyboard master-detail (j/k)",
       "category": "desktop-patterns",
@@ -6719,6 +7375,55 @@
         "Arc"
       ],
       "verbosePrompt": "Implement \"Keyboard master-detail (j/k)\" (vim-master-detail-list) for desktop/web:\n- Behavior: Pressing j/k or ↑/↓ glides down a list while updating the adjacent preview pane at 0ms.\n- Use case: Email triage, issue trackers (Linear), log viewers, and documentation browsers.\n- Timing/Spec: 0ms selection swap\n- Exact instruction: Build a keyboard-first master-detail list supporting j/k and ArrowUp/ArrowDown navigation with instant preview pane updates and automatic scroll-into-view on selection.\n- Must do: Ignore j/k global shortcuts whenever focus is inside an input or textarea. Show clear active row contrast independent of mouse hover.\n- Avoid: Do not add fake spinner lag when switching between locally loaded previews. Do not lose track of the active row when scrolling quickly.\n- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
+      "id": "resizable-table-columns",
+      "title": "Resizable table columns",
+      "category": "desktop-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Drag the line between two headers to change a column width. Arrow keys work too, and a double-click fits the content.",
+      "whenToUse": "File lists, CRMs, log viewers, and spreadsheets, where people need different columns at different times.",
+      "prompt": "Make these table columns resizable. Use table-layout: fixed with one <col> width per column, and set the table width to max(100%, sum of the column widths), so a wider column makes the table scroll instead of squeezing the others. On the right edge of each header put a handle: a 1px line inside a 24px-wide hit area with cursor: col-resize and touch-action: none. Use pointer capture, and make the edge follow the pointer exactly, with no easing. Limit widths to a range such as 56–480px. Double-click, or Enter on a focused handle, fits the column to its longest content. Escape during a drag restores the old width. Each handle has role=\"separator\", aria-orientation=\"vertical\", tabindex=\"0\", the name \"Resize Name column\", and aria-valuenow, aria-valuemin, and aria-valuemax. Left and Right change the width by 8px, or 32px with Shift. Home and End go to the limits. On hover, focus, and drag the line becomes 2px wide in the accent color. Cut long text with an ellipsis, and save the widths for each user.",
+      "timingSpec": "0ms drag tracking · 150ms handle highlight · 8px key step",
+      "interactionHint": "Drag a header edge, double-click to fit",
+      "dos": [
+        "Make the hit area about 24px wide, even if the line is 1px.",
+        "Turn off text selection and keep the resize cursor during the whole drag.",
+        "Save widths per user and offer a way to reset them."
+      ],
+      "donts": [
+        "Do not let a column shrink to nothing.",
+        "Do not take the width from the next column. That starts a chain of fixes.",
+        "Do not start a sort when the person lets go of the handle."
+      ],
+      "codeSnippet": "import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';\n\ntype Props = {\n  label: string;\n  width: number;\n  min?: number;\n  max?: number;\n  onResize: (width: number) => void;\n  /** Return the width of the longest content in this column. */\n  measure: () => number;\n};\n\n/** Put one in each <th>. The table needs table-layout: fixed and one <col style={{ width }}> per column. */\nexport function ColumnResizer({ label, width, min = 64, max = 480, onResize, measure }: Props) {\n  const [dragging, setDragging] = useState(false);\n  const start = useRef({ x: 0, width: 0 });\n  const resize = (next: number) => onResize(Math.round(Math.min(max, Math.max(min, next))));\n\n  const onPointerDown = (e: PointerEvent<HTMLSpanElement>) => {\n    if (e.button !== 0) return;\n    e.currentTarget.setPointerCapture(e.pointerId);\n    start.current = { x: e.clientX, width };\n    setDragging(true);\n  };\n\n  const onKeyDown = (e: KeyboardEvent) => {\n    if (e.key === 'Escape' && dragging) {\n      setDragging(false);\n      return resize(start.current.width);\n    }\n    const step = e.shiftKey ? 32 : 8;\n    const next = { ArrowLeft: width - step, ArrowRight: width + step, Home: min, End: max }[e.key]\n      ?? (e.key === 'Enter' ? measure() : undefined);\n    if (next === undefined) return;\n    e.preventDefault();\n    resize(next);\n  };\n\n  return (\n    <span\n      role=\"separator\" aria-orientation=\"vertical\" aria-label={`Resize ${label} column`} tabIndex={0}\n      aria-valuenow={width} aria-valuemin={min} aria-valuemax={max} aria-valuetext={`${width} pixels`}\n      data-dragging={dragging} className=\"column-resizer\" onKeyDown={onKeyDown}\n      onDoubleClick={() => resize(measure())} onPointerDown={onPointerDown}\n      onPointerMove={(e) => dragging && resize(start.current.width + e.clientX - start.current.x)}\n      onLostPointerCapture={() => setDragging(false)}\n    />\n  );\n}\n\n/** A range measures the full text, even where the cell cuts it off with an ellipsis. */\nexport function contentWidth(cells: Iterable<Element>, padding = 24) {\n  const range = document.createRange();\n  const widths = Array.from(cells, (cell) => {\n    range.selectNodeContents(cell);\n    return range.getBoundingClientRect().width;\n  });\n  return Math.ceil(Math.max(0, ...widths)) + padding;\n}\n/*\nth { position: relative; }\n.column-resizer { position: absolute; inset: 0 -12px 0 auto; width: 24px; z-index: 1; cursor: col-resize; touch-action: none; }\n.column-resizer::after { content: \"\"; position: absolute; inset: 0 auto 0 50%; width: 1px; background: var(--ring-strong); }\n.column-resizer:is(:hover, :focus-visible, [data-dragging=\"true\"])::after { width: 2px; background: var(--accent); }\n*/",
+      "tags": [
+        "table",
+        "resize",
+        "columns",
+        "drag",
+        "keyboard",
+        "data",
+        "desktop"
+      ],
+      "platforms": [
+        "desktop",
+        "web"
+      ],
+      "useCases": [
+        "desktop-tool",
+        "saas-dashboard"
+      ],
+      "whyItWorks": "No default width suits every dataset. Direct control at the exact place of the problem is faster than a settings dialog, and fit-to-content solves the most common case in one step.",
+      "implementationGuide": "Web: measure content with a DOM Range, which returns the full text width even when the cell shows an ellipsis. In a large table, set the width through a CSS variable on the table and save it on pointer up. macOS: NSTableView and SwiftUI Table resize columns without extra code.",
+      "accessibilityNotes": "A focusable separator with a value is a standard ARIA widget and needs arrow keys. WCAG 2.5.7 asks for a way to do this without dragging: the keys help keyboard users, so also offer \"Fit column\" in a header menu for people who tap. Show cut text in full through a tooltip or a detail view.",
+      "realWorldExamples": [
+        "Microsoft Excel",
+        "macOS Finder",
+        "Windows File Explorer"
+      ],
+      "verbosePrompt": "Implement \"Resizable table columns\" (resizable-table-columns) for desktop/web:\n- Behavior: Drag the line between two headers to change a column width. Arrow keys work too, and a double-click fits the content.\n- Use case: File lists, CRMs, log viewers, and spreadsheets, where people need different columns at different times.\n- Timing/Spec: 0ms drag tracking · 150ms handle highlight · 8px key step\n- Exact instruction: Make these table columns resizable. Use table-layout: fixed with one <col> width per column, and set the table width to max(100%, sum of the column widths), so a wider column makes the table scroll instead of squeezing the others. On the right edge of each header put a handle: a 1px line inside a 24px-wide hit area with cursor: col-resize and touch-action: none. Use pointer capture, and make the edge follow the pointer exactly, with no easing. Limit widths to a range such as 56–480px. Double-click, or Enter on a focused handle, fits the column to its longest content. Escape during a drag restores the old width. Each handle has role=\"separator\", aria-orientation=\"vertical\", tabindex=\"0\", the name \"Resize Name column\", and aria-valuenow, aria-valuemin, and aria-valuemax. Left and Right change the width by 8px, or 32px with Shift. Home and End go to the limits. On hover, focus, and drag the line becomes 2px wide in the accent color. Cut long text with an ellipsis, and save the widths for each user.\n- Must do: Make the hit area about 24px wide, even if the line is 1px. Turn off text selection and keep the resize cursor during the whole drag. Save widths per user and offer a way to reset them.\n- Avoid: Do not let a column shrink to nothing. Do not take the width from the next column. That starts a chain of fixes. Do not start a sort when the person lets go of the handle.\n- Accessibility: A focusable separator with a value is a standard ARIA widget and needs arrow keys. WCAG 2.5.7 asks for a way to do this without dragging: the keys help keyboard users, so also offer \"Fit column\" in a header menu for people who tap. Show cut text in full through a tooltip or a detail view.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
       "id": "raycast-action-bar",
@@ -6858,6 +7563,56 @@
         "Arc"
       ],
       "verbosePrompt": "Implement \"Full-window file dropzone\" (window-file-dropzone) for desktop/web:\n- Behavior: Dragging a file over the app raises a clean full-inset overlay instead of forcing users to hit a tiny upload box.\n- Use case: Desktop editors, chat apps, cloud drives, and Electron/Tauri apps.\n- Timing/Spec: 160ms fade + subtle inset ring\n- Exact instruction: Show a calm full-window dropzone overlay whenever dragenter carries files: highlight with a subtle dashed inset border and crisp label, clear safely on dragleave/drop using a depth counter.\n- Must do: Track dragenter/dragleave with an integer counter so child elements do not flicker the overlay. State accepted file types clearly in one concise line.\n- Avoid: Do not force users to aim at a tiny 60×24px upload button when dropping a file. Do not leave the overlay stuck if a drag cancels outside the window.\n- Accessibility: Provide keyboard equivalents for drag actions (arrow resizing, Shift+F10 context menu, `⌘Z`/`⌘⇧Z` undo/redo) and keep inactive windows visually calm without destroying text legibility.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+    },
+    {
+      "id": "date-range-picker",
+      "title": "Date range picker",
+      "category": "desktop-patterns",
+      "renderMode": "css",
+      "origin": "curated",
+      "summary": "Two clicks set a start and an end, with a live preview between them. Arrow keys reach every day.",
+      "whenToUse": "Hotel stays, report periods, leave requests, and any filter with a start and an end date.",
+      "prompt": "Build a date range picker as a month grid. The first click sets the start. Until the second click, preview the range up to the day under the pointer or the focused day. The second click sets the end. If it is before the start, swap the two. A third click starts a new range. Show the result as text (\"Mar 10 to Mar 14\") in a role=\"status\" element. Use a table with role=\"grid\" and cells with role=\"gridcell\", and keep only one day in the tab order. Keys: Left and Right move one day, Up and Down one week, Home and End go to the start and end of the week, PageUp and PageDown change the month, and Shift+PageUp and Shift+PageDown change the year. Moving past the last day shows the next month. Enter or Space picks the day. Escape cancels a range that is not finished. Name each cell with the full date (\"Tuesday, March 10, 2026\") and add \"start of range\" or \"end of range\". Set aria-selected on the days in the range and aria-current=\"date\" on today. Always draw six week rows, so the height does not change between months. Fill the two ends with the accent color and tint the days between them. Store plain dates without a time or a time zone.",
+      "timingSpec": "0ms preview · 6 fixed week rows · 24px minimum cells",
+      "interactionHint": "Pick two days, or use the arrow keys",
+      "dos": [
+        "Also offer two text inputs, so people can type or paste a date.",
+        "Start the week on the day that the locale uses.",
+        "Add presets such as \"Last 7 days\" for report filters."
+      ],
+      "donts": [
+        "Do not reject an end date that is before the start. Swap them.",
+        "Do not store the dates as local midnight. They shift by a day in other time zones.",
+        "Do not use a calendar for a birthday. Typing is much faster."
+      ],
+      "codeSnippet": "import { useEffect, useRef, useState, type KeyboardEvent } from 'react';\n\n// Dates are whole UTC days, so time zones and clock changes cannot shift them.\nconst DAY = 86_400_000;\nexport const toDay = (year: number, month: number, date: number) => Date.UTC(year, month, date) / DAY;\nconst read = (day: number) => {\n  const d = new Date(day * DAY);\n  return { year: d.getUTCFullYear(), month: d.getUTCMonth(), date: d.getUTCDate() };\n};\nconst weekday = (day: number) => (((day + 4) % 7) + 7) % 7; // 0 is Sunday\nconst addMonths = (day: number, n: number) => {\n  const { year, month, date } = read(day);\n  return toDay(year, month + n, Math.min(date, read(toDay(year, month + n + 1, 0)).date));\n};\nconst format = (day: number, options: Intl.DateTimeFormatOptions) =>\n  new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' }).format(day * DAY);\n\nexport type Range = { start: number | null; end: number | null };\ntype Props = { value: Range; onChange: (range: Range) => void; initialDay: number };\n\nexport function DateRangeGrid({ value: { start, end }, onChange, initialDay }: Props) {\n  const [cursor, setCursor] = useState(initialDay); // the one day in the tab order\n  const [hover, setHover] = useState<number | null>(null);\n  const grid = useRef<HTMLTableElement>(null);\n  const byKeyboard = useRef(false);\n\n  useEffect(() => {\n    if (byKeyboard.current) grid.current?.querySelector<HTMLElement>('[tabindex=\"0\"]')?.focus();\n    byKeyboard.current = false;\n  }, [cursor]);\n\n  const { year, month } = read(cursor);\n  const first = toDay(year, month, 1);\n  const last = toDay(year, month + 1, 0);\n  const tail = end ?? hover ?? cursor; // preview the range until the end is chosen\n\n  const pick = (day: number) => {\n    setCursor(day);\n    setHover(null);\n    if (start === null || end !== null) onChange({ start: day, end: null });\n    else onChange({ start: Math.min(start, day), end: Math.max(start, day) });\n  };\n\n  const onKeyDown = (e: KeyboardEvent) => {\n    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); return pick(cursor); }\n    if (e.key === 'Escape' && start !== null && end === null) { e.stopPropagation(); return onChange({ start: null, end: null }); }\n    const months = e.shiftKey ? 12 : 1;\n    const next = {\n      ArrowLeft: cursor - 1, ArrowRight: cursor + 1, ArrowUp: cursor - 7, ArrowDown: cursor + 7,\n      Home: cursor - weekday(cursor), End: cursor + 6 - weekday(cursor),\n      PageUp: addMonths(cursor, -months), PageDown: addMonths(cursor, months),\n    }[e.key];\n    if (next === undefined) return;\n    e.preventDefault();\n    byKeyboard.current = next !== cursor;\n    setHover(null);\n    setCursor(next);\n  };\n\n  const gridStart = first - weekday(first);\n  return (\n    <div className=\"date-range\">\n      <button type=\"button\" aria-label=\"Previous month\" onClick={() => setCursor(addMonths(cursor, -1))}>‹</button>\n      <span id=\"range-month\" aria-live=\"polite\">{format(first, { month: 'long', year: 'numeric' })}</span>\n      <button type=\"button\" aria-label=\"Next month\" onClick={() => setCursor(addMonths(cursor, 1))}>›</button>\n      <table ref={grid} role=\"grid\" aria-labelledby=\"range-month\" onKeyDown={onKeyDown}>\n        <thead>\n          <tr>{Array.from({ length: 7 }, (_, i) => <th key={i} scope=\"col\" abbr={format(gridStart + i, { weekday: 'long' })}>{format(gridStart + i, { weekday: 'short' })}</th>)}</tr>\n        </thead>\n        <tbody onPointerLeave={() => setHover(null)}>\n          {Array.from({ length: 6 }, (_, week) => (\n            <tr key={week}>\n              {Array.from({ length: 7 }, (_, i) => {\n                const day = gridStart + week * 7 + i;\n                if (day < first || day > last) return <td key={i} />;\n                const inRange = start !== null && day >= Math.min(start, tail) && day <= Math.max(start, tail);\n                return (\n                  <td key={i} role=\"gridcell\" tabIndex={day === cursor ? 0 : -1} aria-selected={inRange}\n                    aria-label={format(day, { dateStyle: 'full' })} data-edge={day === start || day === end}\n                    onClick={() => pick(day)} onPointerMove={(e) => e.pointerType === 'mouse' && setHover(day)}>\n                    {read(day).date}\n                  </td>\n                );\n              })}\n            </tr>\n          ))}\n        </tbody>\n      </table>\n    </div>\n  );\n}",
+      "tags": [
+        "date",
+        "calendar",
+        "range",
+        "picker",
+        "keyboard",
+        "forms",
+        "booking"
+      ],
+      "platforms": [
+        "web",
+        "desktop",
+        "mobile"
+      ],
+      "useCases": [
+        "saas-dashboard",
+        "forms-checkout",
+        "desktop-tool"
+      ],
+      "whyItWorks": "A range is one idea, so it should take one calendar, not two separate fields. The live preview shows the length and the weekdays before the person commits to the second click.",
+      "implementationGuide": "Web: no native input takes a range. Calculate with whole UTC days or Temporal.PlainDate, and format with Intl.DateTimeFormat. Read the first weekday from Intl.Locale where it is available. iOS: MultiDatePicker, or two compact DatePickers. Android: Material 3 DateRangePicker.",
+      "accessibilityNotes": "Follow the ARIA date grid pattern with a roving tabindex. Announce the month when it changes with aria-live=\"polite\". Show the ends with a solid fill and bold text, not only with a different tint. Cells need at least 24px on desktop and 44px on touch screens.",
+      "realWorldExamples": [
+        "Airbnb",
+        "Google Flights"
+      ],
+      "verbosePrompt": "Implement \"Date range picker\" (date-range-picker) for web/desktop/mobile:\n- Behavior: Two clicks set a start and an end, with a live preview between them. Arrow keys reach every day.\n- Use case: Hotel stays, report periods, leave requests, and any filter with a start and an end date.\n- Timing/Spec: 0ms preview · 6 fixed week rows · 24px minimum cells\n- Exact instruction: Build a date range picker as a month grid. The first click sets the start. Until the second click, preview the range up to the day under the pointer or the focused day. The second click sets the end. If it is before the start, swap the two. A third click starts a new range. Show the result as text (\"Mar 10 to Mar 14\") in a role=\"status\" element. Use a table with role=\"grid\" and cells with role=\"gridcell\", and keep only one day in the tab order. Keys: Left and Right move one day, Up and Down one week, Home and End go to the start and end of the week, PageUp and PageDown change the month, and Shift+PageUp and Shift+PageDown change the year. Moving past the last day shows the next month. Enter or Space picks the day. Escape cancels a range that is not finished. Name each cell with the full date (\"Tuesday, March 10, 2026\") and add \"start of range\" or \"end of range\". Set aria-selected on the days in the range and aria-current=\"date\" on today. Always draw six week rows, so the height does not change between months. Fill the two ends with the accent color and tint the days between them. Store plain dates without a time or a time zone.\n- Must do: Also offer two text inputs, so people can type or paste a date. Start the week on the day that the locale uses. Add presets such as \"Last 7 days\" for report filters.\n- Avoid: Do not reject an end date that is before the start. Swap them. Do not store the dates as local midnight. They shift by a day in other time zones. Do not use a calendar for a birthday. Typing is much faster.\n- Accessibility: Follow the ARIA date grid pattern with a roving tabindex. Announce the month when it changes with aria-live=\"polite\". Show the ends with a solid fill and bold text, not only with a different tint. Cells need at least 24px on desktop and 44px on touch screens.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
       "id": "collapsible-sidebar-rail",

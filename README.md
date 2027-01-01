@@ -12,7 +12,7 @@
 ## What's Inside
 
 <!-- AUTO:WHATS_INSIDE:START -->
-- **173 live UI patterns** (167 CSS/DOM + 6 `<canvas>` islands) across Web, Mobile (iOS & Android), and Desktop (macOS & Windows), each with timing specs, accessibility notes, Do/Avoid rules, and code snippets.
+- **189 live UI patterns** (183 CSS/DOM + 6 `<canvas>` islands) across Web, Mobile (iOS & Android), and Desktop (macOS & Windows), each with timing specs, accessibility notes, Do/Avoid rules, and code snippets.
 - **28 interactive UI/UX dictionary terms** translating vague prompts (like *"make it pop"*) into precise visual Bad/Good toggles and copy-ready agent specs.
 - **14 procedural Web Audio UI sounds** — micro-clicks, pops, ticks, chimes, and audio anti-patterns synthesized live in the browser with haptic pairing guidance.
 - **12 brand style kits** with distinct visual scenes and OKLCH palette ladders, **12 font pairings** (including 4 Apple SF / SwiftUI pairings), and **6 layout blueprints**.

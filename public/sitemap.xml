@@ -76,19 +76,23 @@
   <url><loc>https://uimd.dev/patterns/dot-field-reveal</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/dot-matrix-loaders</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/reasoning-scroll</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/streaming-answer-stop</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/text-morph</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/odometer</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/skeleton-loaders</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/blurhash-placeholders</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/optimistic-updates</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/upload-progress-retry</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/stale-while-revalidate</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/pre-rendering</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/undo-toasts</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/load-more-vs-infinite-scroll</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/delayed-spinner-threshold</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/actionable-empty-state</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/optimistic-error-rollback</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/sonner-stacked-toasts</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/ai-starter-prompt-chips</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/ai-tool-call-steps</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/origin-aware-citation-popover</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/toast-pause-on-hover</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/smart-chat-auto-scroll</loc><lastmod>2027-01-01</lastmod></url>
@@ -98,8 +102,10 @@
   <url><loc>https://uimd.dev/patterns/shortcut-hints</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/traveling-tooltip</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/dropdown-menus</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/priority-plus-tabs</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/amazon-safe-triangle</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/hit-slop</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/breadcrumb-overflow</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/roving-tabindex</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/focus-visible-polish</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/scroll-shadow-sticky-header</loc><lastmod>2027-01-01</lastmod></url>
@@ -114,13 +120,18 @@
   <url><loc>https://uimd.dev/patterns/tabular-numbers</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/continuous-corners</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/one-time-code-autofill</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/async-combobox</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/concentric-border-radii</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/optical-icon-alignment</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/hairline-translucent-borders</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/blur-time-validation</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/form-error-summary</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/password-requirements</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/auto-growing-textarea</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/character-counter</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/pretty-wrap-and-ste-copy</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/inline-click-to-rename</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/multi-select-tokens</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/cmd-enter-textarea-submit</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/dark-mode-elevation-ladder</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/concrete-proof-card</loc><lastmod>2027-01-01</lastmod></url>
@@ -146,14 +157,19 @@
   <url><loc>https://uimd.dev/patterns/mobile-snackbar-vs-banner</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/liquid-glass-control-layer</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/adaptive-nav-breakpoints</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/container-query-card</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/apple-large-title-collapse</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/resizable-split-pane</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/sortable-sticky-table</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/figma-number-scrubber</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/desktop-context-menu</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/bulk-action-bar</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/vim-master-detail-list</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/resizable-table-columns</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/raycast-action-bar</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/desktop-marquee-selection</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/window-file-dropzone</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/date-range-picker</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/collapsible-sidebar-rail</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/macos-dock-magnification</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/patterns/undo-redo-history-stack</loc><lastmod>2027-01-01</lastmod></url>
