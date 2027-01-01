@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Check, ChevronDown, Copy, Plus, Search, X } from 'lucide-react';
+import { ArrowUpRight, Check, ChevronDown, Copy, Plus } from 'lucide-react';
 import type { WebsiteCategoryId, WebsiteEntry } from '../types/catalog';
 import { WEBSITE_CATEGORIES } from '../data/categories';
 import { rankWebsites } from '../utils/smartSearch';
+import { ClearableSearchInput } from './ClearableSearchInput';
 
 interface WebsitesViewProps {
   websites: WebsiteEntry[];
@@ -209,37 +210,19 @@ export function WebsitesView({
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
               {cat !== 'all' || query.trim() ? `${filtered.length} of ${websites.length}` : websites.length}
             </span>
-            {(cat !== 'all' || query.trim()) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCat('all');
-                  setQuery('');
-                }}
-                className="inline-flex items-center gap-0.5 text-[12.5px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
-              >
-                <X className="w-3 h-3" />
-                Reset
-              </button>
-            )}
           </div>
           <p className="text-[13.5px] text-[var(--ink-muted)]">
             Real sites to study and reference.
           </p>
         </div>
 
-        <div className="relative sm:w-64 shrink-0">
-          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter site, pattern, tag…"
-            aria-label="Filter exemplar websites"
-            spellCheck={false}
-            className="w-full h-9 pl-8 pr-3 rounded-[10px] bg-[var(--surface-subtle)] text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
-          />
-        </div>
+        <ClearableSearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder="Filter site, pattern, tag…"
+          ariaLabel="Filter exemplar websites"
+          className="h-9 w-full sm:w-64 shrink-0"
+        />
       </div>
 
       {/* Category Filter Capsules */}
@@ -287,7 +270,7 @@ export function WebsitesView({
             }}
             className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
           >
-            Reset filters
+            Clear filters
           </button>
         </div>
       ) : (

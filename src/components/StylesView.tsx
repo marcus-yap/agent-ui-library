@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Check, Copy, Download, Monitor, Plus, Search, Smartphone } from 'lucide-react';
+import { Check, Copy, Download, Monitor, Plus, Smartphone } from 'lucide-react';
 import type {
   CustomAccentSelection,
   FontCategoryId,
@@ -12,6 +12,7 @@ import { FONT_CATEGORIES } from '../data/fonts';
 import { CONTRAST_PRESET_PAIRS, OKLCH_HUE_PRESETS } from '../data/styles';
 import { oklchToHex } from '../utils/brandExport';
 import { rankFonts, rankStyleKits } from '../utils/smartSearch';
+import { ClearableSearchInput } from './ClearableSearchInput';
 
 export type StylesSubView = 'kits' | 'fonts' | 'colors' | 'blueprints';
 
@@ -791,18 +792,13 @@ export function StylesView({
         </div>
 
         {(subView === 'kits' || subView === 'fonts') && (
-          <div className="relative sm:w-56 shrink-0">
-            <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={subView === 'fonts' ? 'Filter SF Pro, serif…' : 'Filter brand kit, vibe…'}
-              aria-label={subView === 'fonts' ? 'Filter font pairings' : 'Filter style kits'}
-              spellCheck={false}
-              className="w-full h-9 pl-8 pr-3 rounded-[10px] bg-[var(--surface-subtle)] text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
-            />
-          </div>
+          <ClearableSearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder={subView === 'fonts' ? 'Filter SF Pro, serif…' : 'Filter brand kit, vibe…'}
+            ariaLabel={subView === 'fonts' ? 'Filter font pairings' : 'Filter style kits'}
+            className="h-9 w-full sm:w-56 shrink-0"
+          />
         )}
       </div>
 
@@ -899,7 +895,11 @@ export function StylesView({
                     aria-label="Filter fonts by family"
                     value={fontCat}
                     onChange={(e) => setFontCat(e.target.value as 'all' | FontCategoryId)}
-                    className="h-9 px-3 rounded-[10px] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[12px] font-medium text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer"
+                    className={`h-9 px-3 rounded-[10px] text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
+                      fontCat !== 'all'
+                        ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
+                        : 'bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[var(--ink)]'
+                    }`}
                   >
                     <option value="all">All families ({fontPairings.length})</option>
                     {FONT_CATEGORIES.map((c) => (

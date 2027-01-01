@@ -6,16 +6,15 @@ import {
   Copy,
   Play,
   Plus,
-  Search,
   Volume2,
   VolumeX,
-  X,
 } from 'lucide-react';
 import type { SoundCategoryId, SoundEntry } from '../types/catalog';
 import { SOUND_CATEGORIES } from '../data/categories';
 import { SOUND_PRINCIPLES } from '../data/sounds';
 import { playUiSound } from '../utils/uiSoundEngine';
 import { rankSounds } from '../utils/smartSearch';
+import { ClearableSearchInput } from './ClearableSearchInput';
 
 interface SoundViewProps {
   sounds: SoundEntry[];
@@ -360,21 +359,8 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
               Sound
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
-              {sounds.length}
+              {cat !== 'all' || query.trim() ? `${filtered.length} of ${sounds.length}` : sounds.length}
             </span>
-            {(cat !== 'all' || query.trim()) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCat('all');
-                  setQuery('');
-                }}
-                className="inline-flex items-center gap-0.5 text-[12.5px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
-              >
-                <X className="w-3 h-3" />
-                Reset
-              </button>
-            )}
           </div>
           <p className="text-[13.5px] text-[var(--ink-muted)]">
             Tap to hear. Copy Web Audio specs.
@@ -408,18 +394,13 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
             />
           </div>
 
-          <div className="relative flex-1 sm:w-52">
-            <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter click, chime…"
-              aria-label="Filter sounds"
-              spellCheck={false}
-              className="w-full h-9 pl-8 pr-3 rounded-[10px] bg-[var(--surface-subtle)] text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
-            />
-          </div>
+          <ClearableSearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="Filter click, chime…"
+            ariaLabel="Filter sounds"
+            className="h-9 flex-1 sm:w-52"
+          />
         </div>
       </div>
 
@@ -487,9 +468,19 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-[18px] bg-[var(--surface-subtle)] py-16 text-center space-y-2">
+        <div className="rounded-[18px] bg-[var(--surface-subtle)] py-16 text-center space-y-2.5">
           <p className="font-display text-lg font-semibold text-[var(--ink)]">No matching sounds</p>
           <p className="text-[13px] text-[var(--ink-muted)]">Clear your search or switch category.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setCat('all');
+              setQuery('');
+            }}
+            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
+          >
+            Clear filters
+          </button>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 gap-x-7 gap-y-10">

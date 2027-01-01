@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { FoundationCategoryId, FoundationChapter } from '../types/catalog';
 import { rankFoundations } from '../utils/smartSearch';
+import { ClearableSearchInput } from './ClearableSearchInput';
 
 interface FoundationsViewProps {
   chapters: FoundationChapter[];
@@ -1055,7 +1056,7 @@ export function FoundationsView({
               Guidelines
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
-              {chapters.length}
+              {catFilter !== 'all' || query.trim() ? `${filtered.length} of ${chapters.length}` : chapters.length}
             </span>
           </div>
           <p className="text-[13.5px] text-[var(--ink-muted)]">
@@ -1063,18 +1064,13 @@ export function FoundationsView({
           </p>
         </div>
 
-        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full sm:w-64 shrink-0 transition-shadow">
-          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter chapters…"
-            aria-label="Filter foundations"
-            spellCheck={false}
-            className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
-          />
-        </div>
+        <ClearableSearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder="Filter chapters…"
+          ariaLabel="Filter foundations"
+          className="h-9 w-full sm:w-64 shrink-0"
+        />
       </div>
 
       <div className="overflow-x-auto demo-no-scrollbar pb-1">

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, ExternalLink, Search } from 'lucide-react';
+import { Check, Copy, ExternalLink } from 'lucide-react';
 import { ECOSYSTEM_CATEGORIES, PLATFORMS } from '../data/categories';
 import type { EcosystemCategoryId, EcosystemResource, Platform } from '../types/catalog';
 import { rankEcosystem } from '../utils/smartSearch';
+import { ClearableSearchInput } from './ClearableSearchInput';
 
 interface EcosystemViewProps {
   resources: EcosystemResource[];
@@ -74,7 +75,7 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
               Tools
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
-              {filtered.length}
+              {cat !== 'all' || platform !== 'all' || query.trim() ? `${filtered.length} of ${resources.length}` : resources.length}
             </span>
           </div>
           <p className="text-[13.5px] text-[var(--ink-muted)]">
@@ -87,7 +88,11 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
             aria-label="Filter tools by platform"
             value={platform}
             onChange={(e) => setPlatform(e.target.value as 'all' | Platform)}
-            className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] text-[12.5px] font-medium text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer shrink-0"
+            className={`h-9 px-3 rounded-[10px] text-[12.5px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer shrink-0 transition-colors ${
+              platform !== 'all'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
+                : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
+            }`}
           >
             <option value="all">All platforms</option>
             {PLATFORMS.map((p) => (
@@ -97,18 +102,13 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
             ))}
           </select>
 
-          <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 flex-1 sm:w-56 transition-shadow">
-            <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search tools or HIGs…"
-              aria-label="Search ecosystem"
-              spellCheck={false}
-              className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
-            />
-          </div>
+          <ClearableSearchInput
+            value={query}
+            onChange={setQuery}
+            placeholder="Search tools or HIGs…"
+            ariaLabel="Search ecosystem"
+            className="h-9 flex-1 sm:w-56"
+          />
         </div>
       </div>
 
@@ -155,6 +155,23 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
 
       {/* Single Level-2 category bar (platform moved to inline dropdown) */}
 
+      {filtered.length === 0 ? (
+        <div className="rounded-[18px] bg-[var(--surface-subtle)] py-16 text-center space-y-2.5">
+          <p className="font-display text-lg font-semibold text-[var(--ink)]">No matching tools</p>
+          <p className="text-[13px] text-[var(--ink-muted)]">Clear your search, platform, or category filter.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setCat('all');
+              setPlatform('all');
+              setQuery('');
+            }}
+            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
+          >
+            Clear filters
+          </button>
+        </div>
+      ) : (
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8 pt-1">
         {filtered.map((r) => (
           <article
@@ -232,6 +249,7 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
           </article>
         ))}
       </div>
+      )}
     </div>
   );
 }
