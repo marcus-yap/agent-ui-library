@@ -30,6 +30,16 @@
       ]
     },
     {
+      "source": "/api/:path*",
+      "headers": [
+        { "key": "API-Version", "value": "2026-01-01" },
+        { "key": "X-API-Version", "value": "v1" },
+        { "key": "RateLimit-Policy", "value": "\"default\";q=120;w=60" },
+        { "key": "X-RateLimit-Limit", "value": "120" },
+        { "key": "Access-Control-Expose-Headers", "value": "RateLimit-Policy, RateLimit, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, API-Version, X-API-Version, Deprecation, Sunset" }
+      ]
+    },
+    {
       "source": "/",
       "headers": [
         {

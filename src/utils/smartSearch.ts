@@ -37,7 +37,7 @@ const STOPWORDS = new Set([
 ]);
 
 const SYNONYM_GROUPS: string[][] = [
-  ['spinner', 'loader', 'loading', 'skeleton', 'shimmer', 'blurhash', 'placeholder', 'progress', 'dots'],
+  ['spinner', 'loader', 'loading', 'skeleton', 'shimmer', 'blurhash', 'placeholder', 'progress', 'dots', 'thinking', 'orbs'],
   ['modal', 'dialog', 'sheet', 'drawer', 'overlay', 'detent', 'backdrop', 'popup'],
   ['popover', 'dropdown', 'menu', 'tooltip', 'submenu', 'anchor', 'select', 'context'],
   ['bounce', 'spring', 'overshoot', 'elastic', 'physics', 'rubber', 'squash', 'stretch', 'inertia'],
@@ -64,6 +64,7 @@ const SYNONYM_GROUPS: string[][] = [
   ['sf', 'swiftui', 'new-york', 'rounded', 'grotesk', 'grotesque', 'cormorant', 'newsreader', 'jakarta', 'bricolage', 'pairing'],
   ['brutalist', 'zine', 'clay', '3d', 'hardware', 'synth', 'lcd', 'maison', 'luxury', 'crt', 'phosphor', 'terminal', 'spatial', 'visionos'],
   ['scrub', 'scrolly', 'carousel', 'swatch', 'slash', 'pie', 'radial', 'mesh', 'pan', 'zoom', 'sticky', 'collapse'],
+  ['accordion', 'gallery', 'strips', 'carousel', 'compare', 'follow-through'],
   ['optical', 'center', 'gaze', 'cueing', 'affordance', 'signifier', 'hierarchy', 'front-loading', 'whitespace', 'negative', 'fitts', 'hidpi', 'retina', 'cls', 'shift'],
 ];
 

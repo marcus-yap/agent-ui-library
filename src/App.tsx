@@ -1818,7 +1818,17 @@ export function App() {
       <footer className="border-t border-[var(--ring)] pt-7 pb-24 md:pb-7 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto sm:pr-24 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[var(--ink-subtle)]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>ui.md · Curated by Marcus</span>
+            <span>
+              ui.md · Curated by{' '}
+              <a
+                href="https://github.com/marcus-yap"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-[var(--ink)] transition-colors"
+              >
+                Marcus
+              </a>
+            </span>
             <nav aria-label="Site information" className="inline-flex flex-wrap items-center gap-3.5">
               <a href={`${import.meta.env.BASE_URL}about`} className="hover:text-[var(--ink)] transition-colors">
                 About

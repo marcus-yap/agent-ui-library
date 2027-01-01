@@ -435,6 +435,64 @@
   }
 }
 
+@keyframes ui-border-beam {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.demo-border-beam-spin {
+  animation: ui-border-beam 2.6s linear infinite;
+}
+
+@keyframes ui-orb-listen {
+  0%, 100% {
+    opacity: 0.48;
+    transform: scaleY(0.55);
+  }
+  50% {
+    opacity: 1;
+    transform: scaleY(1.35);
+  }
+}
+
+@keyframes ui-orb-work {
+  0%, 100% {
+    opacity: 0.34;
+    transform: scale(0.78);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}
+
+@keyframes ui-orb-search {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.82);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+.demo-orb-listen {
+  animation: ui-orb-listen 0.85s ease-in-out infinite;
+}
+
+.demo-orb-work {
+  animation: ui-orb-work 1.15s ease-in-out infinite;
+}
+
+.demo-orb-search {
+  animation: ui-orb-search 1.05s ease-in-out infinite;
+}
+
 @keyframes ui-fade-in {
   from {
     opacity: 0;
@@ -812,6 +870,10 @@
   .demo-rim-spin,
   .demo-hue-cycle,
   .demo-edge-glow-rotator,
+  .demo-border-beam-spin,
+  .demo-orb-listen,
+  .demo-orb-work,
+  .demo-orb-search,
   .demo-orb-drift,
   .demo-marquee-track,
   .demo-beam-line,
