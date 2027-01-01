@@ -273,6 +273,41 @@ if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(enrichmentSrc)) {
   errors.push('src/data/patternEnrichment.ts still references local skills/*.md path');
 }
 
+// Source must follow the library's own motion and contrast rules.
+for (const dir of ['src', 'src/components', 'src/demos']) {
+  for (const file of fs.readdirSync(path.join(rootDir, dir))) {
+    if (!file.endsWith('.tsx')) continue;
+    if (/\btransition-all\b/.test(fs.readFileSync(path.join(rootDir, dir, file), 'utf8'))) {
+      errors.push(`${dir}/${file} uses transition-all; list exact properties instead`);
+    }
+  }
+}
+
+function luminance(hex) {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+const indexCss = fs.readFileSync(path.join(rootDir, 'src', 'index.css'), 'utf8');
+for (const selector of [':root', '.dark']) {
+  const block = indexCss.match(new RegExp(`^\\${selector} \\{([^}]*)\\}`, 'm'))?.[1] ?? '';
+  const token = (name) => block.match(new RegExp(`--${name}: (#[0-9a-f]{6});`, 'i'))?.[1];
+  for (const ink of ['ink', 'ink-muted', 'ink-subtle']) {
+    for (const bg of ['bg', 'surface', 'surface-subtle', 'stage']) {
+      const [fgHex, bgHex] = [token(ink), token(bg)];
+      if (!fgHex || !bgHex) {
+        errors.push(`src/index.css ${selector} is missing a hex value for --${ink} or --${bg}`);
+        continue;
+      }
+      const [hi, lo] = [luminance(fgHex), luminance(bgHex)].sort((a, b) => b - a);
+      const ratio = (hi + 0.05) / (lo + 0.05);
+      if (ratio < 4.5) errors.push(`src/index.css ${selector} --${ink} on --${bg} is ${ratio.toFixed(2)}:1; WCAG AA needs 4.5:1`);
+    }
+  }
+}
+
 if (errors.length > 0) {
   console.error('Verification FAILED:');
   for (const err of errors) console.error(' - ' + err);

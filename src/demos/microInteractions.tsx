@@ -106,7 +106,7 @@ function RingToCheckboxDemo() {
       className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:shadow-[0_0_0_1px_var(--ring-strong)] transition cursor-pointer"
     >
       <span
-        className={`relative w-7 h-7 rounded-full flex items-center justify-center transition-all duration-200 ease-out ${
+        className={`relative w-7 h-7 rounded-full flex items-center justify-center transition-[background-color,box-shadow,scale] duration-200 ease-out ${
           checked
             ? 'bg-[var(--accent)] scale-105 shadow-[0_0_0_0_transparent]'
             : 'bg-transparent shadow-[inset_0_0_0_2px_var(--ink-subtle)]'
@@ -145,13 +145,13 @@ function IconSwapDemo() {
           className="relative w-12 h-12 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center active:scale-95 transition cursor-pointer"
         >
           <Bookmark
-            className={`w-5 h-5 text-[var(--ink)] absolute transition-all duration-200 ease-out ${
+            className={`w-5 h-5 text-[var(--ink)] absolute transition-[opacity,scale,rotate,filter] duration-200 ease-out ${
               saved ? 'opacity-0 scale-50 -rotate-25' : 'opacity-100 scale-100 rotate-0'
             }`}
             style={{ filter: saved && useBlur ? 'blur(4px)' : 'blur(0px)' }}
           />
           <Check
-            className={`w-5 h-5 text-emerald-600 dark:text-emerald-400 absolute transition-all duration-200 ease-out ${
+            className={`w-5 h-5 text-emerald-600 dark:text-emerald-400 absolute transition-[opacity,scale,rotate,filter] duration-200 ease-out ${
               saved ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-25'
             }`}
             style={{ filter: !saved && useBlur ? 'blur(4px)' : 'blur(0px)' }}
@@ -162,7 +162,7 @@ function IconSwapDemo() {
       <button
         type="button"
         onClick={() => setUseBlur((b) => !b)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {useBlur ? 'Blur: ON (4px exit)' : 'Blur: OFF (scale/rotate)'}
       </button>
@@ -192,7 +192,7 @@ function MorphingIconsDemo() {
           />
           <line
             x1="4" y1="12" x2="20" y2="12"
-            className="origin-center transition-all duration-180 ease-out"
+            className="origin-center transition-[opacity,transform] duration-180 ease-out"
             style={{
               transformBox: 'view-box',
               opacity: open ? 0 : 1,
@@ -413,7 +413,7 @@ function RimGlowButtonDemo() {
         type="button"
         className="relative z-10 px-5 py-2 rounded-full bg-[var(--surface)] text-[var(--ink)] text-sm font-medium inline-flex items-center gap-1.5 active:scale-95 transition-transform cursor-pointer"
       >
-        <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
+        <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
         Get Pro
       </button>
     </div>
@@ -631,7 +631,7 @@ function CopyToClipboardMorphDemo() {
         <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
           <Copy
             className={`w-3.5 h-3.5 absolute text-[var(--ink-muted)] ${
-              crafted ? 'transition-all duration-180 ease-out' : 'transition-none'
+              crafted ? 'transition-[opacity,scale,filter] duration-180 ease-out' : 'transition-none'
             } ${
               copied
                 ? crafted
@@ -642,7 +642,7 @@ function CopyToClipboardMorphDemo() {
           />
           <Check
             className={`w-3.5 h-3.5 absolute text-emerald-600 dark:text-emerald-400 ${
-              crafted ? 'transition-all duration-180 ease-out' : 'transition-none'
+              crafted ? 'transition-[opacity,scale,filter] duration-180 ease-out' : 'transition-none'
             } ${
               copied
                 ? 'opacity-100 scale-100 blur-0'
@@ -732,7 +732,7 @@ function NeverScaleFromZeroDemo() {
       <div className="w-full grid grid-cols-2 gap-2.5">
         <div className="h-14 rounded-xl bg-[var(--surface-subtle)] flex flex-col items-center justify-center overflow-hidden">
           <span
-            className="px-2.5 py-1 rounded-lg bg-red-600/90 text-white text-[10.5px] font-medium transition-all duration-260 ease-out"
+            className="px-2.5 py-1 rounded-lg bg-red-600/90 text-white text-[10.5px] font-medium transition-[opacity,transform] duration-260 ease-out"
             style={{ transform: open ? 'scale(1)' : 'scale(0)', opacity: open ? 1 : 0 }}
           >
             From 0
@@ -740,7 +740,7 @@ function NeverScaleFromZeroDemo() {
         </div>
         <div className="h-14 rounded-xl bg-[var(--surface-subtle)] flex flex-col items-center justify-center overflow-hidden">
           <span
-            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10.5px] font-medium transition-all duration-180 ease-out"
+            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[10.5px] font-medium transition-[opacity,transform] duration-180 ease-out"
             style={{ transform: open ? 'scale(1)' : 'scale(0.94)', opacity: open ? 1 : 0 }}
           >
             From 0.94
@@ -843,7 +843,7 @@ function ZeroShiftBoldTabsDemo() {
             type="button"
             onClick={() => setActive(i)}
             className={`px-2 py-1 rounded-lg text-[11px] cursor-pointer ${
-              active === i ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--ink-muted)]'
+              active === i ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'
             }`}
           >
             {fixed ? (
@@ -864,7 +864,7 @@ function ZeroShiftBoldTabsDemo() {
       <button
         type="button"
         onClick={() => setFixed((f) => !f)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {fixed ? 'Zero-shift: ON (inline-grid)' : 'Jittery mode (width jumps)'}
       </button>
@@ -885,7 +885,7 @@ function AppleFinishSwatchSwitcherDemo() {
   return (
     <div className="flex flex-col items-center gap-3">
       <div
-        className="w-24 h-14 rounded-[18px] shadow-md transition-all duration-300"
+        className="w-24 h-14 rounded-[18px] shadow-md"
         style={{ background: active.body }}
       />
       <div className="flex items-center gap-2.5" role="group" aria-label="Finishes">

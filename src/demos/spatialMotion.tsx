@@ -261,7 +261,7 @@ function GenieEffectDemo() {
           <button
             type="button"
             onClick={() => setMinimized(true)}
-            className="text-[11px] font-medium text-[var(--accent)] hover:underline cursor-pointer"
+            className="text-[11px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
           >
             Minimize
           </button>
@@ -273,7 +273,7 @@ function GenieEffectDemo() {
         type="button"
         onClick={() => setMinimized(false)}
         aria-label="Restore note from dock"
-        className={`absolute right-0 bottom-0 px-2.5 h-8 rounded-lg text-[11px] font-medium transition-all cursor-pointer ${
+        className={`absolute right-0 bottom-0 px-2.5 h-8 rounded-lg text-[11px] font-medium transition-[background-color,color,box-shadow,scale] cursor-pointer ${
           minimized
             ? 'bg-[var(--accent)] text-white shadow-md scale-105'
             : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
@@ -340,7 +340,7 @@ function PhysicsDragAndDropDemo() {
         <div
           className={`absolute right-3 w-24 h-20 rounded-xl border-2 border-dashed flex items-center justify-center text-[10px] font-medium transition-colors ${
             dragging && pos.x > 68
-              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
               : 'border-zinc-300 dark:border-zinc-700 text-[var(--ink-subtle)]'
           }`}
         >
@@ -473,7 +473,7 @@ function BendingPhotoZoomDemo() {
       className="cursor-pointer"
     >
       <div
-        className="w-36 h-24 rounded-xl overflow-hidden shadow-lg transition-all duration-350"
+        className="w-36 h-24 rounded-xl overflow-hidden shadow-lg transition-transform duration-350"
         style={{
           transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
           transform: zoomed
@@ -505,7 +505,7 @@ function BlurredPageSlideDemo() {
     <div className="w-56 flex flex-col gap-2">
       <div className="relative h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
         <div
-          className="absolute inset-0 p-3 flex flex-col justify-between transition-all duration-260 ease-out"
+          className="absolute inset-0 p-3 flex flex-col justify-between transition-[transform,filter,opacity] duration-260 ease-out"
           style={{
             transform: `translateX(${page === 0 ? 0 : -100}%)`,
             filter: transitioning ? 'blur(4px)' : 'blur(0px)',
@@ -513,12 +513,12 @@ function BlurredPageSlideDemo() {
           }}
         >
           <span className="text-xs font-semibold text-[var(--ink)]">Overview</span>
-          <button type="button" onClick={() => flip(1)} className="self-start text-[11px] font-medium text-[var(--accent)] cursor-pointer">
+          <button type="button" onClick={() => flip(1)} className="self-start text-[11px] font-medium text-[var(--accent-text)] cursor-pointer">
             Open settings →
           </button>
         </div>
         <div
-          className="absolute inset-0 p-3 flex flex-col justify-between transition-all duration-260 ease-out"
+          className="absolute inset-0 p-3 flex flex-col justify-between transition-[transform,filter,opacity] duration-260 ease-out"
           style={{
             transform: `translateX(${page === 1 ? 0 : 100}%)`,
             filter: transitioning ? 'blur(4px)' : 'blur(0px)',
@@ -526,7 +526,7 @@ function BlurredPageSlideDemo() {
           }}
         >
           <span className="text-xs font-semibold text-[var(--ink)]">Settings</span>
-          <button type="button" onClick={() => flip(0)} className="self-start text-[11px] font-medium text-[var(--accent)] cursor-pointer">
+          <button type="button" onClick={() => flip(0)} className="self-start text-[11px] font-medium text-[var(--accent-text)] cursor-pointer">
             ← Back to overview
           </button>
         </div>
@@ -540,7 +540,7 @@ function EaseOutResizeDemo() {
   return (
     <div className="flex flex-col items-center gap-2.5">
       <div
-        className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] p-3 overflow-hidden transition-all duration-360"
+        className="rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] p-3 overflow-hidden transition-[width,height] duration-360"
         style={{
           transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
           width: expanded ? 228 : 132,
@@ -589,7 +589,7 @@ function ViewTransitionsDemo() {
     >
       <div className={`flex ${expanded ? 'flex-col gap-2' : 'items-center gap-3'}`}>
         <div
-          className={`rounded-lg bg-gradient-to-br from-blue-500 to-teal-500 shrink-0 transition-all duration-260 ease-out ${
+          className={`rounded-lg bg-gradient-to-br from-blue-500 to-teal-500 shrink-0 transition-[width,height] duration-260 ease-out ${
             expanded ? 'w-full h-16' : 'w-11 h-11'
           }`}
         />
@@ -773,7 +773,7 @@ function PredictiveBackDemo() {
               setPopped(false);
               setDx(0);
             }}
-            className="self-start text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+            className="self-start text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
           >
             Open message
           </button>
@@ -901,7 +901,7 @@ function ScrollRevealDemo() {
               <div
                 key={`${seed}-${label}`}
                 data-reveal-idx={i}
-                className="h-12 rounded-lg bg-[var(--surface-subtle)] px-3 flex items-center text-xs font-medium text-[var(--ink)] transition-all duration-380 ease-out"
+                className="h-12 rounded-lg bg-[var(--surface-subtle)] px-3 flex items-center text-xs font-medium text-[var(--ink)] transition-[opacity,transform,filter] duration-380 ease-out"
                 style={{
                   opacity: shown ? 1 : 0,
                   transform: shown ? 'translateY(0) scale(1)' : hidden.transform,
@@ -974,7 +974,7 @@ function StickyFrostedNavDemo() {
         className="relative w-56 h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto demo-scroll"
       >
         <div
-          className={`sticky top-0 z-10 px-3 flex items-center justify-between transition-all duration-200 ease-out ${
+          className={`sticky top-0 z-10 px-3 flex items-center justify-between transition-[height,background-color,box-shadow,backdrop-filter] duration-200 ease-out ${
             crafted && scrolled
               ? 'h-7 backdrop-blur-md bg-white/75 dark:bg-zinc-900/75 shadow-[0_1px_0_var(--ring)]'
               : crafted
@@ -1020,7 +1020,7 @@ function BackToTopButtonDemo() {
         type="button"
         aria-label="Back to top"
         onClick={() => ref.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-        className={`absolute right-2.5 bottom-2.5 w-7 h-7 rounded-full bg-[var(--ink)] text-[var(--bg)] shadow-md flex items-center justify-center transition-all duration-200 cursor-pointer ${
+        className={`absolute right-2.5 bottom-2.5 w-7 h-7 rounded-full bg-[var(--ink)] text-[var(--bg)] shadow-md flex items-center justify-center transition-[opacity,translate] duration-200 cursor-pointer ${
           show ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
         }`}
       >
@@ -1053,7 +1053,7 @@ function CustomCursorDemo() {
       {pos.inside && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 rounded-full border border-[var(--accent)] flex items-center justify-center text-[9px] font-medium text-[var(--accent)]"
+          className="pointer-events-none absolute top-0 left-0 rounded-full border border-[var(--accent)] flex items-center justify-center text-[9px] font-medium text-[var(--accent-text)]"
           style={{
             width: pos.overTarget ? 44 : 18,
             height: pos.overTarget ? 44 : 18,
@@ -1076,7 +1076,7 @@ function AsymmetricEnterExitDemo() {
       <div className="grid grid-cols-2 gap-3 w-full">
         <div className="flex flex-col items-center gap-1.5">
           <div
-            className="w-full h-14 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center text-[11px] text-[var(--ink-muted)] transition-all"
+            className="w-full h-14 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center text-[11px] text-[var(--ink-muted)] transition-[opacity,transform]"
             style={{
               opacity: open ? 1 : 0.15,
               transform: open ? 'scale(1)' : 'scale(0.9)',
@@ -1090,7 +1090,7 @@ function AsymmetricEnterExitDemo() {
         </div>
         <div className="flex flex-col items-center gap-1.5">
           <div
-            className="w-full h-14 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--accent)] flex items-center justify-center text-[11px] font-medium text-[var(--ink)] transition-all"
+            className="w-full h-14 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--accent)] flex items-center justify-center text-[11px] font-medium text-[var(--ink)] transition-[opacity,transform]"
             style={{
               opacity: open ? 1 : 0.15,
               transform: open ? 'scale(1)' : 'scale(0.9)',
@@ -1100,7 +1100,7 @@ function AsymmetricEnterExitDemo() {
           >
             240 / 120
           </div>
-          <span className="text-[10px] text-[var(--accent)] font-medium">Asymmetric</span>
+          <span className="text-[10px] text-[var(--accent-text)] font-medium">Asymmetric</span>
         </div>
       </div>
       <button
@@ -1123,7 +1123,7 @@ function OriginAwarePopoverDemo() {
         <button
           type="button"
           onClick={() => setAware((a) => !a)}
-          className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+          className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
         >
           {aware ? 'Origin: top right' : 'Origin: center'}
         </button>
@@ -1136,7 +1136,7 @@ function OriginAwarePopoverDemo() {
         </button>
       </div>
       <div
-        className="self-end w-32 p-2 rounded-xl bg-[var(--surface)] shadow-lg ring-1 ring-black/10 dark:ring-white/10 text-[11px] text-[var(--ink)] space-y-1 transition-all duration-200"
+        className="self-end w-32 p-2 rounded-xl bg-[var(--surface)] shadow-lg ring-1 ring-black/10 dark:ring-white/10 text-[11px] text-[var(--ink)] space-y-1 transition-[opacity,transform] duration-200"
         style={{
           transformOrigin: aware ? 'top right' : 'center',
           transitionTimingFunction: 'cubic-bezier(0.16, 1, 0.3, 1)',
@@ -1515,7 +1515,7 @@ function DepthLayeredHeroTypeDemo() {
       <button
         type="button"
         onClick={() => setLayered((l) => !l)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {layered ? '3-layer depth (show flat)' : 'Flat text (enable 3-layer depth)'}
       </button>
@@ -1575,7 +1575,7 @@ function CssAnchorFlipPopoverDemo() {
       <button
         type="button"
         onClick={() => setAtBottom((b) => !b)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         Move trigger to {atBottom ? 'top edge' : 'bottom edge'}
       </button>
@@ -1613,7 +1613,7 @@ function FlutedGlassRefractionDemo() {
       <button
         type="button"
         onClick={() => setTextOnTop((t) => !t)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {textOnTop ? 'Type above glass (sharp)' : 'Type trapped below (blurry)'}
       </button>
@@ -2079,7 +2079,7 @@ function AppleFloatingCloserLookBarDemo() {
           </div>
         </div>
         <div
-          className={`sticky bottom-2 left-0 right-0 flex justify-center pointer-events-none transition-all duration-200 ${
+          className={`sticky bottom-2 left-0 right-0 flex justify-center pointer-events-none transition-[opacity,translate] duration-200 ${
             inChapter ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'
           }`}
         >

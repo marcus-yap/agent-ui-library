@@ -90,6 +90,7 @@ export interface EcosystemData {
   summary: string;
   bestFor: string;
   agentUsage: string;
+  installOrRef: string;
   url: string;
   pricing: string;
   tags: string[];
