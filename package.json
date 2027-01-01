@@ -50,7 +50,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "cli": "node bin/uimd.mjs",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.api.json --noEmit",
     "generate:docs": "node scripts/generate-agent-docs.mjs",
     "verify:catalog": "node scripts/verify-catalog.mjs",
     "verify:agentic": "node scripts/verify-agentic.mjs",
