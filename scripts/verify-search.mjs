@@ -2,19 +2,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
+import { stripTsToEsm } from './_stripTs.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.join(rootDir, 'public');
 
 const rawTs = fs.readFileSync(path.join(rootDir, 'src', 'utils', 'smartSearch.ts'), 'utf8');
-const { outputText: js } = ts.transpileModule(rawTs, {
-  compilerOptions: {
-    module: ts.ModuleKind.ESNext,
-    target: ts.ScriptTarget.ES2022,
-  },
-});
+const js = stripTsToEsm(rawTs, 'src/utils/smartSearch.ts');
 
 const tmpFile = path.join(rootDir, '.tmp-verify-search.mjs');
 fs.writeFileSync(tmpFile, js, 'utf8');

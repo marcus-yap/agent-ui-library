@@ -201,7 +201,7 @@ async function main() {
   const baseUrl = rawBase.replace(/\/+$/, '');
 
   if (command === 'health') {
-    await fetchEndpoint(`${baseUrl}/api/health`, 'application/json', asJson);
+    await fetchEndpoint(`${baseUrl}/api/v1/health`, 'application/json', asJson);
     return;
   }
 
@@ -221,7 +221,7 @@ async function main() {
     const fmt = typeof flags.format === 'string' ? flags.format : asJson ? 'json' : 'md';
     params.set('format', fmt);
     const accept = fmt === 'json' ? 'application/json' : 'text/markdown';
-    await fetchEndpoint(`${baseUrl}/api/search?${params.toString()}`, accept, asJson || fmt === 'json');
+    await fetchEndpoint(`${baseUrl}/api/v1/search?${params.toString()}`, accept, asJson || fmt === 'json');
     return;
   }
 
@@ -239,7 +239,7 @@ async function main() {
     const fmt = typeof flags.format === 'string' ? flags.format : asJson ? 'json' : 'md';
     params.set('format', fmt);
     const accept = fmt === 'json' ? 'application/json' : 'text/markdown';
-    await fetchEndpoint(`${baseUrl}/api/pack?${params.toString()}`, accept, asJson || fmt === 'json');
+    await fetchEndpoint(`${baseUrl}/api/v1/pack?${params.toString()}`, accept, asJson || fmt === 'json');
     return;
   }
 
@@ -248,7 +248,7 @@ async function main() {
     const fmt = typeof flags.format === 'string' ? flags.format : asJson ? 'json' : 'css';
     const params = new URLSearchParams({ preset, format: fmt });
     const accept = fmt === 'json' ? 'application/json' : 'text/css';
-    await fetchEndpoint(`${baseUrl}/api/tokens?${params.toString()}`, accept, asJson || fmt === 'json');
+    await fetchEndpoint(`${baseUrl}/api/v1/tokens?${params.toString()}`, accept, asJson || fmt === 'json');
     return;
   }
 

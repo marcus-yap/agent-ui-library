@@ -21,32 +21,40 @@
 - **23 curated exemplar websites** with structured craft tear-downs, clickable notable pattern tags, and original style prompts.
 - **40 ecosystem resources** covering copy-paste component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.
 <!-- AUTO:WHATS_INSIDE:END -->
-- **Build Your Brand Checkout + Spotlight Search (`⌘K`):** assemble a style kit, font pairing, custom accent, patterns, sounds, guidelines, and prompts into one downloadable `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `tokens.css`, or shareable `/api/pack` URL.
+- **Build Your Brand Checkout + Spotlight Search (`⌘K`):** assemble a style kit, font pairing, custom accent, patterns, sounds, guidelines, and prompts into one downloadable `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `tokens.css`, or shareable `/api/v1/pack` URL.
 
 ## API & CLI Quickstart
 
-All endpoints are public, read-only, CORS-enabled (`*`), and return RFC 9457 `application/problem+json` on errors.
+Start in 10 seconds with the zero-dependency Node.js 18+ CLI (`bin/uimd.mjs`) — see **[CLI docs](https://uimd.dev/cli)** for all commands and flags:
 
 ```bash
-# Check service health and live totals
-curl -sS https://uimd.dev/api/health
+# Bundle patterns straight into CLAUDE.md / AGENTS.md / DESIGN.md
+npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export claude
+npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export agents > AGENTS.md
 
-# Search patterns, sounds, style kits, fonts, HIGs, prompts, websites, and tools
-curl -sS "https://uimd.dev/api/search?q=apple+hig&limit=5&format=md"
+# Search patterns, dictionary terms, sounds, kits, fonts, HIGs, prompts, websites, and tools
+npx uimd-dev search "sf pro" --limit 3 --json
 
-# Bundle IDs into a self-contained spec
-curl -sS "https://uimd.dev/api/pack?ids=liquid-glass-control-layer,overshoot-toggle&export=design"
-
-# Export CSS / Tailwind v4 / JSON design tokens
-curl -sS "https://uimd.dev/api/tokens?preset=apple-hig&format=css"
+# Export Tailwind v4 / CSS / JSON design tokens
+npx uimd-dev tokens all --format tailwind > src/tokens.css
 ```
 
-Run the zero-dependency Node.js 18+ CLI (`bin/uimd.mjs`) via `npx uimd-dev` (or install globally with `npm install -g uimd-dev` to get the `uimd` command):
+Install globally with `npm install -g uimd-dev` to use the short `uimd` command directly.
+
+Or call the public, zero-auth, read-only **`/api/v1/*`** REST API directly (CORS `*`, backward-compatible `/api/*` aliases, `X-API-Version: v1`, 180-day `Deprecation`/`Sunset` policy, dynamic per-IP IETF `RateLimit` headers at `120 req/min`, and RFC 9457 `application/problem+json` errors). See the **[API & Developer Portal](https://uimd.dev/developers)** for OpenAPI 3.1.0, quickstarts, and the live sandbox:
 
 ```bash
-npx uimd-dev search "sf pro" --limit 3 --json
-npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export agents > AGENTS.md
-npx uimd-dev tokens all --format tailwind > src/tokens.css
+# Check service health, API version, rate limits, and live totals
+curl -sS https://uimd.dev/api/v1/health
+
+# Search across all collections (JSON or Markdown)
+curl -sS "https://uimd.dev/api/v1/search?q=apple+hig&limit=5&format=md"
+
+# Bundle IDs into a self-contained spec
+curl -sS "https://uimd.dev/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle&export=design"
+
+# Export CSS / Tailwind v4 / JSON design tokens
+curl -sS "https://uimd.dev/api/v1/tokens?preset=apple-hig&format=css"
 ```
 
 ## Local Development
