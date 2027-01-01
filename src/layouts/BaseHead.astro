@@ -8,13 +8,15 @@ interface Props {
   path: string;
   jsonLd: object;
   indexed?: boolean;
+  /** Markdown version of the page, for agents. */
+  markdownPath?: string;
   ogTitle?: string;
   ogDescription?: string;
   twitterTitle?: string;
   twitterDescription?: string;
 }
 
-const { title, description, path, jsonLd, indexed = true } = Astro.props;
+const { title, description, path, jsonLd, indexed = true, markdownPath } = Astro.props;
 const { ogTitle = title, ogDescription = description, twitterTitle = ogTitle, twitterDescription = ogDescription } = Astro.props;
 const url = `${SITE_URL}${path}`;
 // "<" inside a string must not be able to close the script element.
@@ -32,6 +34,7 @@ const jsonLdText = JSON.stringify(jsonLd, null, 2).replace(/</g, '\\u003c');
 <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)" />
 <meta name="description" content={description} />
 {indexed ? <link rel="canonical" href={url} /> : <meta name="robots" content="noindex" />}
+{markdownPath && <link rel="alternate" type="text/markdown" href={markdownPath} />}
 <link rel="service-desc" type="application/openapi+json" href="/openapi.json" title="ui.md OpenAPI 3.1 Specification" />
 <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog" title="ui.md API Catalog (RFC 9727)" />
 <meta property="og:type" content="website" />

@@ -43,7 +43,7 @@ const jsonLd = {
 };
 ---
 
-<SiteShell title={`${title}: ${titleSuffix} — ui.md`} section={collection.section} maxWidth={760} {path} {description} {jsonLd}>
+<SiteShell title={`${title}: ${titleSuffix} — ui.md`} section={collection.section} markdownPath={`/api/v1/pack?ids=${id}&format=md`} maxWidth={760} {path} {description} {jsonLd}>
   <div class="doc">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="/">ui.md</a> / <a href={collection.path}>{collection.label}</a>

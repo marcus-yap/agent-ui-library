@@ -285,6 +285,27 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
     assert.equal(res.headers.get('vary'), 'Accept');
   });
 
+  await checkAsync('entry pages have a Markdown version for every pattern, term, and guideline', async () => {
+    const read = (name) => JSON.parse(fs.readFileSync(path.join(publicDir, name), 'utf8'));
+    const routes = [
+      ...read('catalog.json').items.map((e) => `/patterns/${e.id}`),
+      ...read('dictionary.json').terms.map((e) => `/dictionary/${e.id}`),
+      ...read('foundations.json').chapters.map((e) => `/hig/${e.id}`),
+    ];
+    for (const route of routes) {
+      const res = proxy(new Request(`${SITE_URL}${route}`, { headers: { Accept: 'text/markdown' } }));
+      const target = res.headers.get('x-middleware-rewrite');
+      assert.ok(target, `${route} does not rewrite for Accept: text/markdown`);
+      const md = await packMod.GET(new Request(target));
+      assert.equal(md.status, 200, `${route} Markdown returned ${md.status}`);
+      assert.ok((await md.text()).includes(route.split('/')[2]), `${route} Markdown does not contain the entry`);
+    }
+    for (const index of ['/patterns', '/dictionary', '/hig']) {
+      const res = proxy(new Request(`${SITE_URL}${index}`, { headers: { Accept: 'text/markdown' } }));
+      assert.equal(res.headers.get('x-middleware-rewrite'), `${SITE_URL}/api/md`);
+    }
+  });
+
   await checkAsync('proxy.ts GET /api/nonexistent -> 404 application/problem+json', async () => {
     const res = proxy(new Request(`${SITE_URL}/api/nonexistent`));
     assert.equal(res.status, 404);
