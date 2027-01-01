@@ -82,6 +82,22 @@ function motionOf(kit: StyleKit | null) {
   return { ms, ease };
 }
 
+/** Corner sizes, read from the kit's own wording so that the tokens and Direction agree. */
+function radiiOf(kit: StyleKit | null) {
+  const px = (part: RegExp) => {
+    const range = kit?.radiusSpec.match(new RegExp(`(\\d+)(?:–(\\d+))?px [^·]*?(?:${part.source})`));
+    return range ? { low: Number(range[1]), high: Number(range[2] ?? range[1]) } : null;
+  };
+  const fallback = kit?.radiusPx ?? 14;
+  const card = px(/cards|panels|frames|panes|blocks|corners/);
+  const control = px(/controls|buttons|actions|inputs/);
+  const fit = (r: { low: number; high: number }) => Math.min(Math.max(fallback, r.low), r.high);
+  const controlRadius = control && fit(control);
+  // A container is never tighter than the controls inside it, unless those are pills.
+  const radius = card ? fit(card) : Math.max(fallback, controlRadius && controlRadius < 100 ? controlRadius : 0);
+  return { radius, control: controlRadius ?? Math.min(radius, 10) };
+}
+
 function fontsOf({ kit, font }: BrandSpec) {
   const body = font?.bodyCss ?? kit?.bodyFontCss ?? 'system-ui, sans-serif';
   return {
@@ -120,7 +136,8 @@ function cssTokens(spec: BrandSpec, themes: BrandThemes): string {
     `  color-scheme: ${themes.light && themes.dark ? 'light dark' : themes.dark ? 'dark' : 'light'};`,
     ...colorLines(base),
     ...kitExtras(kit).map(([name, value]) => `  --${name}: ${value};`),
-    `  --radius: ${kit?.radiusPx ?? 14}px;`,
+    `  --radius: ${radiiOf(kit).radius}px;`,
+    `  --radius-control: ${radiiOf(kit).control}px;`,
     `  --font-display: ${fonts.display};`,
     `  --font-body: ${fonts.body};`,
     `  --font-mono: ${fonts.mono};`,
@@ -146,11 +163,13 @@ function cssTokens(spec: BrandSpec, themes: BrandThemes): string {
   }
   lines.push(
     '',
+    '/* Stops movement. Fades and color changes still run. */',
     '@media (prefers-reduced-motion: reduce) {',
     '  *, *::before, *::after {',
     '    animation-duration: 0.01ms !important;',
     '    animation-iteration-count: 1 !important;',
-    '    transition-duration: 0.01ms !important;',
+    '    transition-property: opacity, color, background-color, border-color, box-shadow !important;',
+    '    scroll-behavior: auto !important;',
     '  }',
     '}',
   );
@@ -168,7 +187,8 @@ function swiftTokens(spec: BrandSpec, themes: BrandThemes): string {
     '',
     'enum Theme {',
     ...COLOR_TOKENS.map(([key, name]) => `    static let ${camel(name)} = Color(light: ${value(light, key)}, dark: ${value(dark, key)})`),
-    `    static let radius: CGFloat = ${spec.kit?.radiusPx ?? 14}`,
+    `    static let radius: CGFloat = ${radiiOf(spec.kit).radius}`,
+    `    static let radiusControl: CGFloat = ${radiiOf(spec.kit).control}`,
     `    static let motion = Animation.timingCurve(${ease}, duration: ${ms / 1000})`,
     '}',
     '',
@@ -205,7 +225,7 @@ function contrastLine(theme: Theme, label: string): string {
 // ---- Shared sections ----
 
 function directionLines({ kit, font, accent }: BrandSpec): string[] {
-  if (!kit) return ['Keep it calm and high in contrast: neutral surfaces, one accent, and clear hierarchy from type size and spacing.'];
+  if (!kit) return ['Keep it calm and high in contrast: neutral surfaces, and clear hierarchy from type size and spacing. Use the accent only for the main action, active states, links, and focus rings.'];
   const bullets = kit.designMdPrompt
     .split('\n')
     .filter((line) => line.startsWith('- '))
@@ -219,7 +239,6 @@ function directionLines({ kit, font, accent }: BrandSpec): string[] {
     `- Corners: ${kit.radiusSpec.replace(/ · /g, ', ')}.`,
     `- Motion: ${kit.motionSpec.replace(/ · /g, ', ')}.`,
     ...(accent ? [`- Accent: \`${accent}\`. It replaces any accent color named above.`] : []),
-    '- Use the accent only for the main action, active states, links, and focus rings.',
   ];
 }
 
@@ -251,7 +270,7 @@ function checks(spec: BrandSpec, themes: BrandThemes): string[] {
   return [
     'Run the product and check each line. Fix what fails, then report what you checked and what you could not.',
     '',
-    `- [ ] Every color, font, radius, and duration comes from the tokens. No other ${swift ? 'color literals' : 'hex values'} are left in the code.`,
+    `- [ ] Every color, font, and radius comes from the tokens. No other ${swift ? 'color literals' : 'hex values'} are left in the code.`,
     `- [ ] Text has at least 4.5:1 contrast${themes.light && themes.dark ? ' in light and in dark' : ''}. Icons and focus rings have 3:1, and so does any border that is the only sign of a control.`,
     swift
       ? '- [ ] Layouts hold at the largest Dynamic Type size, on the smallest iPhone, and in landscape.'

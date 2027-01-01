@@ -94,11 +94,11 @@ export function hexToOklch(hex: string): { l: number; c: number; h: number } {
 
 const isDark = (palette: StylePalette) => (hexToLuminance(flatten(palette.bg, '#FFFFFF')) ?? 1) < 0.18;
 
-/** Nudge an accent until a button in that color stands out from the page (3:1). */
-function visibleAccent(accent: string, bg: string, dark: boolean): string {
+/** Nudge an accent until a button in that color stands out from what is behind it (3:1). */
+function visibleAccent(accent: string, behind: string[], dark: boolean): string {
   let { l, c, h } = hexToOklch(accent);
   let next = accent;
-  while ((contrastRatio(next, bg) ?? 21) < 3 && l > 0.05 && l < 0.98) {
+  while (behind.some((under) => (contrastRatio(next, under) ?? 21) < 3) && l > 0.05 && l < 0.98) {
     l += dark ? 0.02 : -0.02;
     next = oklchToHex(l, c, h);
   }
@@ -130,7 +130,7 @@ function toTheme(palette: StylePalette, dark: boolean, accentOverride: string | 
   const surface = flatten(palette.surface, bg);
   const chosen = accentOverride ?? flatten(palette.accent, bg);
   // Keep a color exactly as its author chose it. Adjust it only where it was never meant to go.
-  const accent = own && !(accentOverride && dark) ? chosen : visibleAccent(chosen, bg, dark);
+  const accent = own && !(accentOverride && dark) ? chosen : visibleAccent(chosen, [bg, surface], dark);
   const readable = (color: string) => {
     const onBg = readableOn(flatten(color, bg), bg);
     return readableOn(onBg, surface).toUpperCase();

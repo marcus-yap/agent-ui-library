@@ -163,7 +163,7 @@ export const STYLE_KITS: StyleKit[] = [
     designMdPrompt: `Adopt an Expressive Cobalt consumer-app aesthetic:
 - Colors: Clean off-white #FAF9F6 canvas, crisp #FFFFFF sheets, #14151A ink, bold cobalt #2E4BFF primary buttons.
 - Controls: Generous 48px tap targets, rounded-full CTAs, soft layered elevation on sheets and floating docks.
-- Motion: Tactile spring overshoot strictly on switches, pops, and tray reveals (<320ms).`,
+- Motion: Tactile spring overshoot strictly on switches, pops, and tray reveals (320ms or less).`,
     cssTokens: `:root { --bg:#faf9f6; --surface:#ffffff; --ink:#14151a; --muted:#60636f; --accent:#2e4bff; --border:rgba(20,21,26,0.08); --radius:18px; }`,
     tags: ['consumer', 'mobile', 'cobalt', 'friendly', 'spring', 'arc'],
   },
