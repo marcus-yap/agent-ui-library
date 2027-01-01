@@ -1,91 +1,23 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { data } from './_loadData.mjs';
+import { loadTs } from './_loadTs.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-async function importStripped(relPath, replacements = []) {
-  const raw = fs.readFileSync(path.join(rootDir, relPath), 'utf8');
-  let js = raw.replace(/import\s+type\s+\{[^}]+\}\s+from\s+'[^']+';\s*/g, '');
-  for (const [pattern, target] of replacements) {
-    js = js.replace(pattern, target);
-  }
-  const tmp = path.join(rootDir, `.tmp-verify-${path.basename(relPath).replace(/\.ts$/, '')}.mjs`);
-  fs.writeFileSync(tmp, js, 'utf8');
-  try {
-    return await import(`file://${tmp.replace(/\\/g, '/')}`);
-  } finally {
-    fs.rmSync(tmp, { force: true });
+const { items, foundations, prompts, ecosystem, websites, sounds, styleKits, layoutBlueprints: blueprints, fontPairings, dictionary } = data;
+
+// Load every demo chunk, and record which category each demo ships in.
+const { demosByCategory } = await loadTs('scripts/_allDemos.ts');
+const demoCategory = new Map();
+for (const [category, demos] of Object.entries(demosByCategory)) {
+  for (const [id, Demo] of Object.entries(demos)) {
+    if (typeof Demo !== 'function') throw new Error(`Demo "${id}" is not a component`);
+    demoCategory.set(id, category);
   }
 }
-
-const itemFiles = [
-  'microInteractions.ts',
-  'spatialMotion.ts',
-  'loadingFeedback.ts',
-  'navigationErgonomics.ts',
-  'typographyForms.ts',
-  'mobilePatterns.ts',
-  'desktopPatterns.ts',
-  'antiPatterns.ts',
-];
-
-const items = [];
-for (const file of itemFiles) {
-  const mod = await importStripped(`src/data/items/${file}`, [[/:\s*CatalogItem\[\]/g, '']]);
-  const list = Object.values(mod)[0];
-  if (Array.isArray(list)) items.push(...list);
-}
-
-const demoFiles = [
-  'microInteractions.tsx',
-  'spatialMotion.tsx',
-  'loadingFeedback.tsx',
-  'navigationErgonomics.tsx',
-  'typographyForms.tsx',
-  'mobilePatterns.tsx',
-  'desktopPatterns.tsx',
-  'antiPatterns.tsx',
-];
-
-const registryIds = new Set();
-for (const file of demoFiles) {
-  const content = fs.readFileSync(path.join(rootDir, 'src', 'demos', file), 'utf8');
-  const exportMatch = content.match(/export const \w+_DEMOS\s*=\s*\{([\s\S]*?)\};/);
-  if (!exportMatch) throw new Error(`Missing *_DEMOS export in src/demos/${file}`);
-  for (const line of exportMatch[1].split('\n')) {
-    const quoted = line.match(/^\s*'([^']+)'\s*:/);
-    const bare = line.match(/^\s*([a-zA-Z0-9_]+)\s*:/);
-    if (quoted) registryIds.add(quoted[1]);
-    else if (bare) registryIds.add(bare[1]);
-  }
-}
-
-const foundMod = await importStripped('src/data/foundations.ts', [[/:\s*FoundationChapter\[\]/g, '']]);
-const foundations = foundMod.FOUNDATION_CHAPTERS ?? [];
-
-const promptMod = await importStripped('src/data/prompts.ts', [[/:\s*PromptEntry\[\]/g, '']]);
-const prompts = promptMod.PROMPT_LIBRARY ?? [];
-
-const ecoMod = await importStripped('src/data/ecosystem.ts', [[/:\s*EcosystemResource\[\]/g, '']]);
-const ecosystem = ecoMod.ECOSYSTEM_RESOURCES ?? [];
-
-const webMod = await importStripped('src/data/websites.ts', [[/:\s*WebsiteEntry\[\]/g, '']]);
-const websites = webMod.WEBSITES_LIBRARY ?? [];
-
-const soundMod = await importStripped('src/data/sounds.ts', [[/:\s*SoundEntry\[\]/g, '']]);
-const sounds = soundMod.SOUND_LIBRARY ?? [];
-
-const styleMod = await importStripped('src/data/styles.ts', [
-  [/:\s*StyleKit\[\]/g, ''],
-  [/:\s*LayoutBlueprint\[\]/g, ''],
-]);
-const styleKits = styleMod.STYLE_KITS ?? [];
-const blueprints = styleMod.LAYOUT_BLUEPRINTS ?? [];
-
-const fontMod = await importStripped('src/data/fonts.ts', [[/:\s*FontPairing\[\]/g, '']]);
-const fontPairings = fontMod.FONT_PAIRINGS ?? [];
 
 const errors = [];
 const seenItems = new Set();
@@ -106,9 +38,13 @@ for (const item of items) {
   }
   if (!Array.isArray(item.dos) || item.dos.length === 0) errors.push(`Empty dos on ${item.id}`);
   if (!Array.isArray(item.donts) || item.donts.length === 0) errors.push(`Empty donts on ${item.id}`);
-  if (!registryIds.has(item.id)) errors.push(`Catalog item "${item.id}" missing from the src/demos exports`);
+  if (!demoCategory.has(item.id)) {
+    errors.push(`Catalog item "${item.id}" missing from the src/demos exports`);
+  } else if (demoCategory.get(item.id) !== item.category) {
+    errors.push(`Demo "${item.id}" ships in "${demoCategory.get(item.id)}" but its category is "${item.category}"`);
+  }
 }
-for (const id of registryIds) {
+for (const id of demoCategory.keys()) {
   if (!seenItems.has(id)) errors.push(`Demo "${id}" missing from catalog`);
 }
 
@@ -228,12 +164,6 @@ for (const fn of fontPairings) {
   }
 }
 
-const dictMod = await importStripped('src/data/dictionary.ts', [
-  [/:\s*\{[^}]+\}\[\]/g, ''],
-  [/:\s*DictionaryEntry\[\]/g, ''],
-]);
-const dictionary = dictMod.DICTIONARY_ENTRIES ?? [];
-
 const seenEco = new Set();
 for (const e of ecosystem) {
   if (seenEco.has(e.id)) errors.push(`Duplicate ecosystem id: ${e.id}`);
@@ -337,5 +267,5 @@ if (errors.length > 0) {
 const canvasCount = items.filter((i) => i.renderMode === 'canvas').length;
 const swiftUiCount = items.filter((i) => Boolean(i.swiftUiSnippet)).length;
 console.log(
-  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas, ${swiftUiCount} SwiftUI), ${dictionary.length} dictionary terms, ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
+  `Verification PASSED: ${items.length}/${demoCategory.size} patterns matched 1-to-1 (${canvasCount} canvas, ${swiftUiCount} SwiftUI), ${dictionary.length} dictionary terms, ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
 );

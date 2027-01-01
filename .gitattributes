@@ -1,0 +1,16 @@
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+
+# Output of `npm run generate:docs`: collapsed in GitHub diffs and language stats.
+public/*.json linguist-generated
+public/*.html linguist-generated
+public/llms*.txt linguist-generated
+public/robots.txt linguist-generated
+public/sitemap.xml linguist-generated
+public/.well-known/** linguist-generated
+public/skills/** linguist-generated
+public/AGENTS.md linguist-generated
+public/CLAUDE.md linguist-generated
+public/ECOSYSTEM.md linguist-generated

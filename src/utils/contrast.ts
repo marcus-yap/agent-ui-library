@@ -18,10 +18,11 @@ export function contrastRatio(a: string, b: string): number | null {
   return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
 }
 
-/** White or near-black text, whichever has more contrast on the background. */
+/** White or near-black text, whichever has more contrast. Mid-tones where neither reaches 4.5:1 get pure black, which always does. */
 export function onColor(background: string): string {
   const white = contrastRatio('#ffffff', background) ?? 1;
   const ink = contrastRatio(INK, background) ?? 1;
+  if (Math.max(white, ink) < 4.5) return '#000000';
   return white >= ink ? '#ffffff' : INK;
 }
 

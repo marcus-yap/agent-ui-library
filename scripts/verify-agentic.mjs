@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stripTsToEsm } from './_stripTs.mjs';
+import { loadTs } from './_loadTs.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -43,13 +43,6 @@ function stripHtmlText(html) {
     .replace(/&quot;/g, '"')
     .replace(/\s+/g, ' ')
     .trim();
-}
-
-function transpileTs(relPath, outPath, transformSource = (s) => s) {
-  const raw = transformSource(fs.readFileSync(path.join(rootDir, relPath), 'utf8'));
-  const outputText = stripTsToEsm(raw, relPath);
-  fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, outputText, 'utf8');
 }
 
 // 1. Validate index.html metadata, pre-rendered #root HTML, discovery links, and JSON-LD
@@ -92,7 +85,7 @@ check('index.html non-JS #root content & trust/dev/org links', () => {
 });
 
 check('contact routes do not use a GitHub no-reply address, which cannot receive mail', () => {
-  for (const rel of ['SECURITY.md', 'index.html', 'proxy.ts', 'llms.txt', 'openapi.json', 'public/contact.html', 'public/privacy.html', 'public/about.html']) {
+  for (const rel of ['SECURITY.md', 'index.html', 'proxy.ts', 'public/llms.txt', 'public/openapi.json', 'public/contact.html', 'public/privacy.html', 'public/about.html']) {
     assert.doesNotMatch(fs.readFileSync(path.join(rootDir, rel), 'utf8'), /users\.noreply\.github\.com/i, `${rel} lists a no-reply address`);
   }
 });
@@ -169,10 +162,8 @@ for (const slug of ['about', 'contact', 'privacy', 'developers', 'cli']) {
 }
 
 // 3. Validate OpenAPI 3.1.0 & RFC 9727 api-catalog
-check('openapi.json & public/openapi.json OpenAPI 3.1.0 completeness', () => {
-  const rootRaw = fs.readFileSync(path.join(rootDir, 'openapi.json'), 'utf8');
+check('public/openapi.json OpenAPI 3.1.0 completeness', () => {
   const pubRaw = fs.readFileSync(path.join(publicDir, 'openapi.json'), 'utf8');
-  assert.equal(rootRaw, pubRaw, 'root openapi.json and public/openapi.json must match');
 
   const spec = JSON.parse(pubRaw);
   assert.equal(spec.openapi, '3.1.0');
@@ -248,41 +239,16 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
   assert.ok(entry.status?.some((l) => l.href === `${SITE_URL}/api/health`));
 });
 
-// 4. Transpile proxy.ts + API handlers and test runtime behaviors
-const tmpRuntimeDir = path.join(rootDir, '.tmp-verify-runtime');
-fs.rmSync(tmpRuntimeDir, { recursive: true, force: true });
-fs.mkdirSync(path.join(tmpRuntimeDir, 'api'), { recursive: true });
-fs.mkdirSync(path.join(tmpRuntimeDir, 'src', 'utils'), { recursive: true });
-
-try {
-  transpileTs('proxy.ts', path.join(tmpRuntimeDir, 'proxy.mjs'), (src) =>
-    src.replace(
-      /import\s*\{\s*ipAddress\s*,\s*next\s*,\s*rewrite\s*\}\s*from\s*'@vercel\/functions';/,
-      `const ipAddress = (req) => req.headers.get('x-real-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || undefined;
-const next = (opts) => new Response('__NEXT__', { status: 200, headers: { 'x-mock': 'next', ...(opts?.headers ?? {}) } });
-const rewrite = (url, opts) => new Response(String(url), { status: 200, headers: { 'x-mock': 'rewrite', 'x-rewrite-url': String(url), ...(opts?.headers ?? {}) } });`,
-    ),
-  );
-  transpileTs('api/_data.ts', path.join(tmpRuntimeDir, 'api', '_data.js'));
-  transpileTs('api/_errors.ts', path.join(tmpRuntimeDir, 'api', '_errors.js'));
-  transpileTs('api/_version.ts', path.join(tmpRuntimeDir, 'api', '_version.js'));
-  transpileTs('api/health.ts', path.join(tmpRuntimeDir, 'api', 'health.mjs'));
-  transpileTs('api/md.ts', path.join(tmpRuntimeDir, 'api', 'md.mjs'));
-  transpileTs('api/preview.ts', path.join(tmpRuntimeDir, 'api', 'preview.mjs'));
-  transpileTs('api/search.ts', path.join(tmpRuntimeDir, 'api', 'search.mjs'));
-  transpileTs('api/pack.ts', path.join(tmpRuntimeDir, 'api', 'pack.mjs'));
-  transpileTs('api/tokens.ts', path.join(tmpRuntimeDir, 'api', 'tokens.mjs'));
-  transpileTs('src/utils/smartSearch.ts', path.join(tmpRuntimeDir, 'src', 'utils', 'smartSearch.js'));
-
-  const toFileUrl = (p) => `file://${p.replace(/\\/g, '/')}`;
-  const { default: proxy } = await import(toFileUrl(path.join(tmpRuntimeDir, 'proxy.mjs')));
-  const healthMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'health.mjs')));
-  const mdMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'md.mjs')));
-  const previewMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'preview.mjs')));
-  const searchMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'search.mjs')));
-  const packMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'pack.mjs')));
-  const tokensMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'tokens.mjs')));
-  const errorsMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', '_errors.js')));
+// 4. Load proxy.ts + API handlers and test runtime behaviors
+{
+  const { default: proxy } = await loadTs('proxy.ts');
+  const healthMod = await loadTs('api/health.ts');
+  const mdMod = await loadTs('api/md.ts');
+  const previewMod = await loadTs('api/preview.ts');
+  const searchMod = await loadTs('api/search.ts');
+  const packMod = await loadTs('api/pack.ts');
+  const tokensMod = await loadTs('api/tokens.ts');
+  const errorsMod = await loadTs('api/_errors.ts');
 
   const assertApiStdHeaders = (res, label) => {
     for (const h of [
@@ -304,13 +270,13 @@ const rewrite = (url, opts) => new Response(String(url), { status: 200, headers:
   // proxy.ts checks
   check('proxy.ts GET / Accept: text/markdown -> rewrite /api/md', () => {
     const res = proxy(new Request(`${SITE_URL}/`, { headers: { Accept: 'text/markdown' } }));
-    assert.equal(res.headers.get('x-mock'), 'rewrite');
-    assert.equal(res.headers.get('x-rewrite-url'), `${SITE_URL}/api/md`);
+    assert.ok(res.headers.get('x-middleware-rewrite'), 'Expected a rewrite');
+    assert.equal(res.headers.get('x-middleware-rewrite'), `${SITE_URL}/api/md`);
   });
 
   check('proxy.ts GET / Accept: text/html -> next with Vary: Accept', () => {
     const res = proxy(new Request(`${SITE_URL}/`, { headers: { Accept: 'text/html' } }));
-    assert.equal(res.headers.get('x-mock'), 'next');
+    assert.equal(res.headers.get('x-middleware-next'), '1');
     assert.equal(res.headers.get('vary'), 'Accept');
   });
 
@@ -335,21 +301,21 @@ const rewrite = (url, opts) => new Response(String(url), { status: 200, headers:
 
   check('proxy.ts GET /api/search -> next passthrough', () => {
     const res = proxy(new Request(`${SITE_URL}/api/search?q=glass`));
-    assert.equal(res.headers.get('x-mock'), 'next');
+    assert.equal(res.headers.get('x-middleware-next'), '1');
   });
 
   check('proxy.ts GET /api/v1/health -> rewrite /api/health', () => {
     const res = proxy(new Request(`${SITE_URL}/api/v1/health`));
-    assert.equal(res.headers.get('x-mock'), 'rewrite');
-    assert.equal(res.headers.get('x-rewrite-url'), `${SITE_URL}/api/health`);
+    assert.ok(res.headers.get('x-middleware-rewrite'), 'Expected a rewrite');
+    assert.equal(res.headers.get('x-middleware-rewrite'), `${SITE_URL}/api/health`);
   });
 
   check('proxy.ts GET /api/v1/search?q=glass -> rewrite preserves query string', () => {
     const res = proxy(
       new Request(`${SITE_URL}/api/v1/search?q=glass`, { headers: { 'X-API-Version': '2026-01-01' } }),
     );
-    assert.equal(res.headers.get('x-mock'), 'rewrite');
-    assert.equal(res.headers.get('x-rewrite-url'), `${SITE_URL}/api/search?q=glass`);
+    assert.ok(res.headers.get('x-middleware-rewrite'), 'Expected a rewrite');
+    assert.equal(res.headers.get('x-middleware-rewrite'), `${SITE_URL}/api/search?q=glass`);
   });
 
   await checkAsync('proxy.ts POST /api/v1/search -> 405 problem+json with rate-limit/version headers', async () => {
@@ -427,7 +393,7 @@ const rewrite = (url, opts) => new Response(String(url), { status: 200, headers:
 
     check(`proxy.ts GET ${slug} Accept: text/html -> next with Vary: Accept`, () => {
       const htmlRes = proxy(new Request(`${SITE_URL}${slug}`, { headers: { Accept: 'text/html' } }));
-      assert.equal(htmlRes.headers.get('x-mock'), 'next');
+      assert.equal(htmlRes.headers.get('x-middleware-next'), '1');
       assert.equal(htmlRes.headers.get('vary'), 'Accept');
     });
   }
@@ -574,14 +540,12 @@ const rewrite = (url, opts) => new Response(String(url), { status: 200, headers:
       assert.deepEqual((await res.json()).missingIds, [], `type=${type} bundle link has unmatched IDs`);
     }
   });
-} finally {
-  fs.rmSync(tmpRuntimeDir, { recursive: true, force: true });
 }
 
 // 5. CLI smoke tests
 check('CLI uimd.mjs and agent-ui-library.mjs alias --help and --version', () => {
-  const cliPath = path.join(rootDir, 'bin', 'uimd.mjs');
-  const aliasPath = path.join(rootDir, 'bin', 'agent-ui-library.mjs');
+  const cliPath = path.join(rootDir, 'packages', 'cli', 'bin', 'uimd.mjs');
+  const aliasPath = path.join(rootDir, 'packages', 'cli', 'bin', 'agent-ui-library.mjs');
   const helpOut = execFileSync(process.execPath, [cliPath, '--help'], { encoding: 'utf8' });
   for (const cmd of ['health', 'search', 'pack', 'tokens', 'openapi']) {
     assert.ok(helpOut.includes(cmd), `CLI --help missing command "${cmd}"`);
@@ -592,10 +556,18 @@ check('CLI uimd.mjs and agent-ui-library.mjs alias --help and --version', () => 
   assert.match(aliasVer, /^uimd v\d+\.\d+\.\d+/);
 });
 
+check('published CLI package has zero dependencies', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'packages', 'cli', 'package.json'), 'utf8'));
+  for (const field of ['dependencies', 'optionalDependencies', 'peerDependencies']) {
+    assert.deepEqual(Object.keys(pkg[field] ?? {}), [], `packages/cli/package.json must not declare ${field}`);
+  }
+  const rootPkg = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
+  assert.equal(rootPkg.private, true, 'The website package must stay private');
+});
+
 check('no stale agent-ui-library-three.vercel.app references in public docs or metadata', () => {
   const relFiles = [
     'index.html',
-    'openapi.json',
     'public/openapi.json',
     'public/.well-known/api-catalog',
     'public/.well-known/agent-skills/index.json',
@@ -710,8 +682,10 @@ check('one version number across package.json, package-lock.json, OpenAPI, JSON-
   const { version } = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(rootDir, 'package-lock.json'), 'utf8'));
   assert.equal(lock.version, version);
+  const cli = JSON.parse(fs.readFileSync(path.join(rootDir, 'packages', 'cli', 'package.json'), 'utf8'));
+  assert.equal(cli.version, version, 'packages/cli/package.json version differs');
   assert.equal(lock.packages[''].version, version);
-  assert.equal(JSON.parse(fs.readFileSync(path.join(rootDir, 'openapi.json'), 'utf8')).info.version, version);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(publicDir, 'openapi.json'), 'utf8')).info.version, version);
   assert.ok(indexHtml.includes(`"softwareVersion": "${version}"`), 'index.html softwareVersion differs');
   assert.ok(fs.readFileSync(path.join(rootDir, 'api', '_version.ts'), 'utf8').includes(`'${version}'`), 'api/_version.ts differs');
 });

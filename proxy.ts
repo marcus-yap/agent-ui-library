@@ -199,7 +199,7 @@ const TRUST_MARKDOWN: Record<string, string> = {
     '```sh',
     'git clone https://github.com/marcus-yap/agent-ui-library.git',
     'cd agent-ui-library',
-    'node bin/uimd.mjs --help',
+    'node packages/cli/bin/uimd.mjs --help',
     '```',
     '',
     '## Commands',

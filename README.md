@@ -7,7 +7,7 @@
 - **CLI (`uimd`):** https://uimd.dev/cli
 - **OpenAPI 3.1.0 Spec:** https://uimd.dev/openapi.json
 - **RFC 9727 API Catalog:** https://uimd.dev/.well-known/api-catalog
-- **Agent Indexes:** [`/llms.txt`](llms.txt) · [`/llms-full.txt`](llms-full.txt) · [`AGENTS.md`](AGENTS.md) · [`CLAUDE.md`](CLAUDE.md) · [`/.well-known/agent-skills/index.json`](public/.well-known/agent-skills/index.json)
+- **Agent Indexes:** [`/llms.txt`](public/llms.txt) · [`/llms-full.txt`](public/llms-full.txt) · [`AGENTS.md`](AGENTS.md) · [`CLAUDE.md`](CLAUDE.md) · [`/.well-known/agent-skills/index.json`](public/.well-known/agent-skills/index.json)
 
 ## What's Inside
 
@@ -25,7 +25,7 @@
 
 ## API & CLI Quickstart
 
-Start in 10 seconds with the zero-dependency Node.js 18+ CLI (`bin/uimd.mjs`) — see **[CLI docs](https://uimd.dev/cli)** for all commands and flags:
+Start in 10 seconds with the zero-dependency Node.js 18+ CLI ([`packages/cli`](packages/cli)) — see **[CLI docs](https://uimd.dev/cli)** for all commands and flags:
 
 ```bash
 # Bundle patterns straight into CLAUDE.md / AGENTS.md / DESIGN.md

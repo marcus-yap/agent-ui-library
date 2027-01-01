@@ -1,0 +1,42 @@
+{
+  "name": "uimd-dev",
+  "version": "5.1.0",
+  "type": "module",
+  "license": "MIT",
+  "description": "Zero-dependency CLI for ui.md (uimd.dev): search UI patterns, bundle agent specs, and export design tokens.",
+  "homepage": "https://uimd.dev/cli",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/marcus-yap/agent-ui-library.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/marcus-yap/agent-ui-library/issues"
+  },
+  "bin": {
+    "uimd": "bin/uimd.mjs",
+    "uimd-dev": "bin/uimd.mjs",
+    "agent-ui-library": "bin/agent-ui-library.mjs"
+  },
+  "files": [
+    "bin/"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "uimd",
+    "ui-patterns",
+    "ui-ux",
+    "apple-hig",
+    "design-system",
+    "design-tokens",
+    "ai-agents",
+    "claude-code",
+    "cursor",
+    "cli"
+  ]
+}

@@ -1,11 +1,10 @@
 {
-  "name": "uimd-dev",
+  "name": "uimd-web",
   "version": "5.1.0",
+  "private": true,
   "type": "module",
   "license": "MIT",
-  "publishConfig": {
-    "access": "public"
-  },
+  "description": "ui.md (uimd.dev) website and API. The published CLI lives in packages/cli.",
   "homepage": "https://uimd.dev/",
   "repository": {
     "type": "git",
@@ -15,41 +14,19 @@
     "url": "https://github.com/marcus-yap/agent-ui-library/issues"
   },
   "bin": {
-    "uimd": "bin/uimd.mjs",
-    "uimd-dev": "bin/uimd.mjs",
-    "agent-ui-library": "bin/agent-ui-library.mjs"
+    "uimd": "packages/cli/bin/uimd.mjs"
   },
   "files": [
-    "bin/",
-    "public/openapi.json",
-    "llms.txt",
-    "README.md",
-    "LICENSE"
+    "packages/cli/"
   ],
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
-  "keywords": [
-    "uimd",
-    "ui-patterns",
-    "ui-ux",
-    "apple-hig",
-    "design-system",
-    "ai-agents",
-    "claude-code",
-    "cursor",
-    "cli",
-    "openapi",
-    "llms-txt",
-    "web-audio",
-    "anti-slop"
-  ],
-  "description": "ui.md (uimd.dev) — Interactive UI craft, Web Audio sounds, Apple HIG foundations, brand kits, anti-slop reference, and CLI for humans and AI coding agents.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "cli": "node bin/uimd.mjs",
+    "cli": "node packages/cli/bin/uimd.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.api.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
     "test:e2e": "playwright test",
     "generate:docs": "node scripts/generate-agent-docs.mjs",
