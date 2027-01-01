@@ -29,17 +29,21 @@ for (const kit of [null, ...lib.styleKits]) {
         const bg = flatten(theme.bg, '#FFFFFF');
         const surface = flatten(theme.surface, bg);
         const where = `${kit?.id ?? 'neutral'} ${mode}/${name} ${accent ?? ''}`;
-        for (const [label, fg, under] of [
+        for (const [label, fg, under, least = 4.5] of [
           ['ink on bg', theme.ink, bg],
           ['ink on surface', theme.ink, surface],
           ['muted on bg', theme.muted, bg],
           ['muted on surface', theme.muted, surface],
           ['accent text on bg', theme.accentText, bg],
           ['accent text on surface', theme.accentText, surface],
+          ['danger on bg', theme.danger, bg],
+          ['danger on surface', theme.danger, surface],
           ['button label', theme.onAccent, theme.accent],
+          ['control edge on bg', theme.control, bg, 3],
+          ['control edge on surface', theme.control, surface, 3],
         ]) {
           const ratio = contrastRatio(flatten(fg, under), under);
-          assert.ok(ratio >= 4.5, `${where}: ${label} is ${ratio?.toFixed(2)}:1 (${fg} on ${under})`);
+          assert.ok(ratio >= least, `${where}: ${label} is ${ratio?.toFixed(2)}:1 (${fg} on ${under})`);
           pairs += 1;
         }
       }

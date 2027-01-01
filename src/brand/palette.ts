@@ -16,7 +16,12 @@ export interface Theme {
   onAccent: string;
   /** Links and text in the accent color. Adjusted until it is readable on bg and surface. */
   accentText: string;
+  /** Decorative lines and card edges. */
   border: string;
+  /** The edge of an input or an empty checkbox: 3:1 against bg and surface. */
+  control: string;
+  /** Errors and destructive actions, as text or an icon. */
+  danger: string;
 }
 
 export interface BrandThemes {
@@ -131,6 +136,15 @@ function toTheme(palette: StylePalette, dark: boolean, accentOverride: string | 
     return readableOn(onBg, surface).toUpperCase();
   };
   const { l, c, h } = hexToOklch(surface);
+  // Mix from the page toward the ink until the line is visible enough to mark a control.
+  const inkRgb = hexToRgb(flatten(palette.ink, bg));
+  const visibleLine = () => {
+    for (let mix = 0.3; mix < 1; mix += 0.03) {
+      const line = toHex(hexToRgb(bg).map((v, i) => v + (inkRgb[i] - v) * mix));
+      if ([bg, surface].every((under) => (contrastRatio(line, under) ?? 0) >= 3)) return line;
+    }
+    return toHex(inkRgb);
+  };
   return {
     bg: palette.bg,
     surface: palette.surface,
@@ -141,6 +155,8 @@ function toTheme(palette: StylePalette, dark: boolean, accentOverride: string | 
     onAccent: onColor(accent).toUpperCase(),
     accentText: readable(accent),
     border: palette.border,
+    control: normalizeHex(palette.border) ?? visibleLine(),
+    danger: readable(dark ? '#FF6B5E' : '#C4281C'),
   };
 }
 

@@ -101,6 +101,8 @@ const COLOR_TOKENS: [keyof Theme, string][] = [
   ['onAccent', 'on-accent'],
   ['accentText', 'accent-text'],
   ['border', 'border'],
+  ['control', 'control'],
+  ['danger', 'danger'],
 ];
 
 function colorLines(theme: Theme): string[] {
@@ -287,6 +289,7 @@ function designMd(spec: BrandSpec): string {
     '5. Guidelines and references',
     '',
     'Colors and sizes inside code samples, guidelines, and references are examples. Use the tokens in their place.',
+    'The exception is timing: a component keeps its own timing, even where Direction or a guideline names a different limit.',
   );
 
   section('Direction', ...directionLines(spec));
@@ -298,6 +301,12 @@ function designMd(spec: BrandSpec): string {
   }
   out.push(...code(isSwift(spec) ? 'swift' : 'css', tokens(spec, themes)));
   if (spec.platform === 'cross-platform') out.push('', 'The same values for SwiftUI:', ...code('swift', swiftTokens(spec, themes)));
+  out.push(
+    '',
+    '- `accent-text` is for links and accent-colored text. `accent` is for fills, with `on-accent` on top.'.replaceAll('-text', isSwift(spec) ? 'Text' : '-text').replace('on-accent', isSwift(spec) ? 'onAccent' : 'on-accent'),
+    '- `border` is for cards and dividers. `control` is for the edge of inputs and empty checkboxes.',
+    '- `danger` is for errors and destructive actions. Always pair it with words or an icon.',
+  );
   out.push('', 'Contrast of these values against the page background:', '');
   if (themes.light) out.push(contrastLine(themes.light, 'Light'));
   if (themes.dark) out.push(contrastLine(themes.dark, 'Dark'));
