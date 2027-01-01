@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { readInitialParams } from '../app/routing';
 import type { RenderFilter, SortMode } from '../components/PatternsView';
 import { CATEGORIES, PLATFORMS, USE_CASES } from '../data/categories';
 import type { CategoryId, Platform, UseCaseId } from '../types/catalog';
@@ -48,7 +47,7 @@ const VALID: Partial<Record<keyof PatternFilters, readonly string[]>> = {
 };
 
 function readFilters(): PatternFilters {
-  const params = readInitialParams();
+  const params = new URLSearchParams(window.location.search);
   const found = KEYS.flatMap((key) => {
     const raw = params.get(PARAM[key]);
     return raw && (VALID[key]?.includes(raw) ?? true) ? [[key, raw]] : [];
@@ -56,11 +55,12 @@ function readFilters(): PatternFilters {
   return { ...NO_FILTERS, ...Object.fromEntries(found) };
 }
 
-/** Write the filters that differ from their defaults to a query string. */
-export function addFilterParams(filters: PatternFilters, params: URLSearchParams) {
+/** Write the filters that differ from their defaults to a query string, and remove the others. */
+export function writeFilterParams(filters: PatternFilters, params: URLSearchParams) {
   for (const key of KEYS) {
     const value = filters[key].trim();
     if (value !== NO_FILTERS[key]) params.set(PARAM[key], value);
+    else params.delete(PARAM[key]);
   }
 }
 
@@ -74,6 +74,8 @@ export function usePatternFilters() {
   return {
     filters,
     resetAllFilters: () => setFilters(NO_FILTERS),
+    /** Take the filters from the address bar again, after Back or Forward. */
+    restoreFilters: () => setFilters(readFilters()),
     hasActiveFilters: KEYS.some((key) => filters[key].trim() !== NO_FILTERS[key]),
     setters: {
       setCatTab: setter('catTab'),

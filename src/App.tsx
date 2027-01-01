@@ -1,12 +1,10 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { SECTION_ORDER, hasInitialDeepLink, resolveInitialSection, type Section } from './app/routing';
-import type { StylesSubView } from './components/StylesView';
-import type { ExploreSubTab } from './components/ExploreView';
+import { SECTIONS, type Section } from './collections';
 import type { CatalogItem } from './types/catalog';
 import { Hero } from './components/Hero';
 import { LoadBoundary } from './components/LoadBoundary';
-import { CornerChrome, GlassIsland, MobileDock } from './components/SiteChrome';
+import { CornerChrome, GlassIsland, MobileDock, SiteFooter } from './components/SiteChrome';
 import {
   LazyBrandCheckoutDrawer,
   LazyCommandMenu,
@@ -18,13 +16,13 @@ import {
   LazyPromptLibraryView,
   LazySoundView,
   LazyStylesView,
-  preloadSection,
 } from './components/lazyViews';
 import { PromptPackBar } from './components/PromptPackBar';
 import { UndoToast } from './components/UndoToast';
 import { useBrandBag } from './hooks/useBrandBag';
 import { useHeroScrollSnap } from './hooks/useHeroScrollSnap';
-import { addFilterParams, usePatternFilters } from './hooks/usePatternFilters';
+import { usePatternFilters, writeFilterParams } from './hooks/usePatternFilters';
+import { useRoute } from './hooks/useRoute';
 import { useScrollProgress } from './hooks/useScrollProgress';
 import { useSiteSound } from './hooks/useSiteSound';
 import { useTheme } from './hooks/useTheme';
@@ -43,8 +41,7 @@ type EntryKind =
   | 'website'
   | 'ecosystem';
 
-// Start the first tab's download right away instead of waiting for the first render.
-preloadSection[resolveInitialSection().section]();
+const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function SectionFallback() {
   return (
@@ -79,12 +76,6 @@ function LoadFailed() {
 }
 
 export function App() {
-  const initialRoute = useMemo(resolveInitialSection, []);
-  const [section, setSection] = useState<Section>(initialRoute.section);
-  const [exploreSub, setExploreSub] = useState<ExploreSubTab>(initialRoute.exploreSub);
-  const [stylesSub, setStylesSub] = useState<StylesSubView>(initialRoute.stylesSub);
-  const [tabMotion, setTabMotion] = useState<{ dir: -1 | 0 | 1; seq: number }>({ dir: 0, seq: 0 });
-  const [startAtWorkspace] = useState(hasInitialDeepLink);
   const [selected, setSelected] = useState<CatalogItem | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
@@ -97,13 +88,21 @@ export function App() {
   const { toasts, pushToast, dismissToast } = useToasts();
   const { soundEnabled, toggleSound, playSiteSound } = useSiteSound();
   const { dark, toggleTheme } = useTheme(playSiteSound);
-  const { filters, setters, hasActiveFilters, resetAllFilters } = usePatternFilters();
+  const { filters, setters, hasActiveFilters, resetAllFilters, restoreFilters } = usePatternFilters();
+  const { route, isOpen, openSection, openHome, setStylesSub, setExploreSub, pageHeadingRef } = useRoute((next) => {
+    if (next.section === 'patterns') restoreFilters();
+    setFocus(null);
+    setSelected(null);
+    setCmdOpen(false);
+    setCheckoutOpen(false);
+  });
+  const { home, section, stylesSub, exploreSub } = route;
   const { scrollProgress, showTopBtn } = useScrollProgress(section);
   const { brandBag, total, resolved, libraryLoaded, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, updateMeta } =
     useBrandBag({ checkoutOpen, playSiteSound, pushToast });
   const { heroPull, upPull, inWorkspace, scrollToWorkspace, scrollToHero } = useHeroScrollSnap({
     disabled: cmdOpen || checkoutOpen || selected !== null,
-    startAtWorkspace,
+    home,
     headerHeight: 0,
   });
 
@@ -135,22 +134,17 @@ export function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-
-  // Sync shareable filter/tab state into URL query params
+  // Keep the open sub-view and the pattern filters in the address bar, so that a copied link restores them.
   useEffect(() => {
-    try {
-      const params = new URLSearchParams();
-      if (section !== 'patterns') params.set('tab', section);
-      if (section === 'styles' && stylesSub !== 'kits') params.set('sub', stylesSub);
-      if (section === 'explore' && exploreSub !== 'websites') params.set('sub', exploreSub);
-      addFilterParams(filters, params);
-      const qs = params.toString();
-      const { pathname, search, hash } = window.location;
-      const nextUrl = `${pathname}${qs ? `?${qs}` : ''}${hash}`;
-      if (nextUrl !== `${pathname}${search}${hash}`) window.history.replaceState(null, '', nextUrl);
-    } catch {
-      // ignore
-    }
+    const url = new URL(window.location.href);
+    const sub =
+      section === 'styles' && stylesSub !== 'kits' ? stylesSub
+      : section === 'explore' && exploreSub !== 'websites' ? exploreSub
+      : null;
+    if (sub) url.searchParams.set('sub', sub);
+    else url.searchParams.delete('sub');
+    if (section === 'patterns') writeFilterParams(filters, url.searchParams);
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
   }, [section, stylesSub, exploreSub, filters]);
 
   const openPatternById = (id: string) => {
@@ -168,49 +162,28 @@ export function App() {
     return computeBrandTintVars(resolved.styleKit, brandBag.customAccent, dark);
   }, [brandBag.previewTintOnSite, brandBag.customAccent, resolved.styleKit, dark]);
 
-  const jumpToPatternCard = (item: CatalogItem) => {
-    resetAllFilters();
-    navigateSection('patterns', !inWorkspace);
-    focusEntry('pattern', item.id);
+  const goToSection = (id: Section, subViews?: Parameters<typeof openSection>[1]) => {
+    if (!isOpen(id)) {
+      playSiteSound('micro-click', { volume: 0.24, pitchJitter: true });
+      setFocus(null);
+    }
+    openSection(id, subViews);
   };
 
-  const navigateSection = (id: Section, fromBannerTile = false) => {
-    if (id === section) {
-      if (fromBannerTile) {
-        window.requestAnimationFrame(() => scrollToWorkspace(true));
-        return;
-      }
-      const tabsEl = document.getElementById('workspace-tabs');
-      if (tabsEl) {
-        const tabsTop = Math.max(0, Math.round(tabsEl.getBoundingClientRect().top + window.scrollY));
-        if (window.scrollY > tabsTop + 24) {
-          scrollToWorkspace(true);
-        }
-      }
-      return;
-    }
+  /** Open a section and scroll to one of its entries. */
+  const goToEntry = (id: Section, kind: EntryKind, entryId: string, subViews?: Parameters<typeof openSection>[1]) => {
+    goToSection(id, subViews);
+    focusEntry(kind, entryId);
+  };
 
-    const prevIdx = SECTION_ORDER.indexOf(section);
-    const nextIdx = SECTION_ORDER.indexOf(id);
-    const dir: -1 | 0 | 1 = fromBannerTile ? 0 : nextIdx > prevIdx ? 1 : -1;
-    setTabMotion((m) => ({ dir, seq: m.seq + 1 }));
-    setSection(id);
-    playSiteSound('micro-click', { volume: 0.24, pitchJitter: true });
-    setFocus(null);
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
 
-    if (fromBannerTile) {
-      window.requestAnimationFrame(() => scrollToWorkspace(true));
-      return;
-    }
-    const tabsEl = document.getElementById('workspace-tabs');
-    if (tabsEl) {
-      const tabsTop = Math.max(0, Math.round(tabsEl.getBoundingClientRect().top + window.scrollY));
-      if (window.scrollY > tabsTop + 24) {
-        window.scrollTo({ top: tabsTop, behavior: 'auto' });
-      } else if (window.scrollY < tabsTop - 24) {
-        scrollToWorkspace(true);
-      }
-    }
+  const followNavLink = (id: Section) => (isOpen(id) ? scrollToTop() : goToSection(id));
+
+  const goHome = () => {
+    resetAllFilters();
+    if (home) scrollToHero(true);
+    else openHome();
   };
 
   return (
@@ -234,16 +207,13 @@ export function App() {
         soundEnabled={soundEnabled}
         toggleTheme={toggleTheme}
         toggleSound={toggleSound}
-        onHome={() => {
-          resetAllFilters();
-          scrollToHero(true);
-        }}
+        onHome={goHome}
       />
       <GlassIsland
         section={section}
         inWorkspace={inWorkspace}
-        onNavigate={navigateSection}
-        onOverview={() => scrollToHero(true)}
+        onNavigate={followNavLink}
+        onHome={goHome}
         onOpenSearch={() => setCmdOpen(true)}
         onOpenCheckout={() => setCheckoutOpen(true)}
         brandCount={total}
@@ -255,26 +225,32 @@ export function App() {
       <MobileDock
         section={section}
         inWorkspace={inWorkspace}
-        onNavigate={navigateSection}
+        onNavigate={followNavLink}
         onOpenSearch={() => setCmdOpen(true)}
       />
 
       <main className="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
-        <Hero
-          heroPull={heroPull}
-          onOpenSection={(id) => {
-            if (id === 'patterns') resetAllFilters();
-            navigateSection(id, true);
-          }}
-          onOpenSearch={() => setCmdOpen(true)}
-          onOpenPattern={openPatternById}
-          onEnterWorkspace={() => scrollToWorkspace(true)}
-        />
+        {home ? (
+          <Hero
+            heroPull={heroPull}
+            onOpenSection={(id) => {
+              if (id === 'patterns') resetAllFilters();
+              goToSection(id);
+            }}
+            onOpenSearch={() => setCmdOpen(true)}
+            onOpenPattern={openPatternById}
+            onEnterWorkspace={() => scrollToWorkspace(true)}
+          />
+        ) : (
+          <h1 ref={pageHeadingRef} tabIndex={-1} className="sr-only">
+            {SECTIONS[section].title}
+          </h1>
+        )}
 
         {/* Workspace Section Container */}
         <div
           id="workspace-tabs"
-          className="relative pt-16 md:pt-20 pb-28 md:pb-24 border-t border-[var(--ring)] scroll-mt-0 overflow-x-clip"
+          className={`relative pt-16 md:pt-20 pb-28 md:pb-24 overflow-x-clip ${home ? 'border-t border-[var(--ring)]' : ''}`}
         >
           {/* Subtle upward-pull indicator when pushing back to Hero */}
           {upPull > 0.04 && (
@@ -286,13 +262,13 @@ export function App() {
           )}
 
           <div
-            key={`${section}-${tabMotion.seq}`}
+            key={`${section}-${route.seq}`}
             className={
-              tabMotion.seq === 0
+              route.seq === 0
                 ? undefined
-                : tabMotion.dir > 0
+                : route.dir > 0
                 ? 'page-scroll-next'
-                : tabMotion.dir < 0
+                : route.dir < 0
                 ? 'page-scroll-prev'
                 : 'page-scroll-enter'
             }
@@ -303,10 +279,7 @@ export function App() {
             <LazyDictionaryView
               focusedTermId={focusedId('dictionary')}
               onOpenPattern={openPatternById}
-              onOpenFoundation={(id) => {
-                navigateSection('guidelines', !inWorkspace);
-                focusEntry('foundation', id);
-              }}
+              onOpenFoundation={(id) => goToEntry('guidelines', 'foundation', id)}
             />
           )}
 
@@ -382,61 +355,19 @@ export function App() {
         </div>
       </main>
 
-      <footer className="border-t border-[var(--ring)] pt-7 pb-24 md:pb-7 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto sm:pr-24 flex flex-wrap items-center justify-between gap-3 text-[12px] text-[var(--ink-subtle)]">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-            <span>
-              ui.md · Curated by{' '}
-              <a
-                href="https://github.com/marcus-yap"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-[var(--ink)] transition-colors"
-              >
-                Marcus
-              </a>
-            </span>
-            <nav aria-label="Site information" className="inline-flex flex-wrap items-center gap-3.5">
-              <a href={`${import.meta.env.BASE_URL}about`} className="hover:text-[var(--ink)] transition-colors">
-                About
-              </a>
-              <a href={`${import.meta.env.BASE_URL}developers`} className="hover:text-[var(--ink)] transition-colors">
-                Developers
-              </a>
-              <a href={`${import.meta.env.BASE_URL}cli`} className="hover:text-[var(--ink)] transition-colors">
-                CLI
-              </a>
-              <a href={`${import.meta.env.BASE_URL}contact`} className="hover:text-[var(--ink)] transition-colors">
-                Contact
-              </a>
-              <a href={`${import.meta.env.BASE_URL}privacy`} className="hover:text-[var(--ink)] transition-colors">
-                Privacy
-              </a>
-              <a
-                href="https://github.com/marcus-yap/agent-ui-library"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-[var(--ink)] transition-colors"
-              >
-                GitHub
-              </a>
-            </nav>
-          </div>
-          <span>Press ⌘K or / to search · Respects reduced motion</span>
-        </div>
-      </footer>
+      <SiteFooter />
 
       {showTopBtn && (
         <button
           type="button"
-          onClick={() => scrollToHero(true)}
-          aria-label="Back to overview"
+          onClick={home ? () => scrollToHero(true) : scrollToTop}
+          aria-label={home ? 'Back to overview' : 'Back to top'}
           className={`hidden md:inline-flex fixed right-5 z-30 h-9 px-3 rounded-full elevated-surface text-xs font-medium text-[var(--ink)] items-center gap-1.5 hover:bg-[var(--surface-hover)] active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer pack-bar-enter ${
             total > 0 ? 'bottom-20' : 'bottom-5'
           }`}
         >
           <ArrowUp className="w-3.5 h-3.5 text-[var(--ink-muted)]" />
-          <span>Overview</span>
+          <span>{home ? 'Overview' : 'Top'}</span>
         </button>
       )}
 
@@ -463,15 +394,8 @@ export function App() {
               onApplyPreset={applyPreset}
               onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
               onJumpToTab={(tab) => {
-                if (tab === 'fonts' || tab === 'colors' || tab === 'blueprints') {
-                  setStylesSub(tab);
-                  navigateSection('styles', !inWorkspace);
-                } else if (tab === 'styles') {
-                  setStylesSub('kits');
-                  navigateSection('styles', !inWorkspace);
-                } else {
-                  navigateSection(tab, !inWorkspace);
-                }
+                if (tab === 'fonts' || tab === 'colors' || tab === 'blueprints') goToSection('styles', { stylesSub: tab });
+                else goToSection(tab, tab === 'styles' ? { stylesSub: 'kits' } : undefined);
               }}
             />
           </Suspense>
@@ -500,44 +424,19 @@ export function App() {
               open={cmdOpen}
               brandBag={brandBag}
               onClose={() => setCmdOpen(false)}
-              onJumpToPattern={jumpToPatternCard}
+              onJumpToPattern={(item) => {
+                resetAllFilters();
+                goToEntry('patterns', 'pattern', item.id);
+              }}
               onInspectPattern={(item) => setSelected(item)}
-              onSelectDictionary={(d) => {
-                navigateSection('dictionary', !inWorkspace);
-                focusEntry('dictionary', d.id);
-              }}
-              onSelectSound={(s) => {
-                navigateSection('sound', !inWorkspace);
-                focusEntry('sound', s.id);
-              }}
-              onSelectStyle={(kit) => {
-                setStylesSub('kits');
-                navigateSection('styles', !inWorkspace);
-                focusEntry('style', kit.id);
-              }}
-              onSelectFont={(font) => {
-                setStylesSub('fonts');
-                navigateSection('styles', !inWorkspace);
-                focusEntry('font', font.id);
-              }}
-              onSelectFoundation={(f) => {
-                navigateSection('guidelines', !inWorkspace);
-                focusEntry('foundation', f.id);
-              }}
-              onSelectPrompt={(p) => {
-                navigateSection('prompts', !inWorkspace);
-                focusEntry('prompt', p.id);
-              }}
-              onSelectWebsite={(w) => {
-                setExploreSub('websites');
-                navigateSection('explore', !inWorkspace);
-                focusEntry('website', w.id);
-              }}
-              onSelectEcosystem={(e) => {
-                setExploreSub('ecosystem');
-                navigateSection('explore', !inWorkspace);
-                focusEntry('ecosystem', e.id);
-              }}
+              onSelectDictionary={(d) => goToEntry('dictionary', 'dictionary', d.id)}
+              onSelectSound={(s) => goToEntry('sound', 'sound', s.id)}
+              onSelectStyle={(kit) => goToEntry('styles', 'style', kit.id, { stylesSub: 'kits' })}
+              onSelectFont={(font) => goToEntry('styles', 'font', font.id, { stylesSub: 'fonts' })}
+              onSelectFoundation={(f) => goToEntry('guidelines', 'foundation', f.id)}
+              onSelectPrompt={(p) => goToEntry('prompts', 'prompt', p.id)}
+              onSelectWebsite={(w) => goToEntry('explore', 'website', w.id, { exploreSub: 'websites' })}
+              onSelectEcosystem={(e) => goToEntry('explore', 'ecosystem', e.id, { exploreSub: 'ecosystem' })}
               onToggleBrandPattern={(id) => toggleItem('patternIds', id)}
               onToggleBrandSound={(id) => toggleItem('soundIds', id)}
               onSelectBrandStyle={(id) => toggleSlot('styleKitId', id)}
