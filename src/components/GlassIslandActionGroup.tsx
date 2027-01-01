@@ -39,7 +39,7 @@ export function GlassIslandActionGroup({
   const [thumbCenter, setThumbCenter] = useState<number>(0);
 
   const actions: ActionMeta[] = [
-    { id: 'checkout', label: totalPack > 0 ? `Brand (${totalPack})` : 'Brand Checkout' },
+    { id: 'checkout', label: totalPack > 0 ? `Brand (${totalPack})` : 'Brand checkout' },
     { id: 'search', label: 'Search', kbd: '⌘K' },
     { id: 'sound', label: soundEnabled ? 'UI Sound: On' : 'UI Sound: Off' },
     { id: 'theme', label: dark ? 'Light mode' : 'Dark mode' },
@@ -97,7 +97,7 @@ export function GlassIslandActionGroup({
         onPointerEnter={() => enter(0)}
         onFocus={() => enter(0)}
         onBlur={leaveGroup}
-        aria-label="Open Brand Checkout"
+        aria-label="Open brand checkout"
         className="hit-slop-touch relative w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer"
       >
         <ShoppingBag className="w-3.5 h-3.5" />

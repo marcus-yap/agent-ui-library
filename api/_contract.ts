@@ -63,6 +63,7 @@ const MAX_IDS_LENGTH = 1600;
 const MAX_QUERY_LENGTH = 120;
 /** Longer project names and labels are cut, not rejected. */
 export const MAX_LABEL_LENGTH = 80;
+export const MAX_BRIEF_LENGTH = 300;
 export const MAX_PACK_IDS = 40;
 
 export const QUERY = {
@@ -117,8 +118,9 @@ export const QUERY = {
       },
     },
     export: {
-      description: 'Markdown heading format preset.',
-      schema: { type: 'string', enum: ['design', 'claude', 'agents', 'cursorrules'], default: 'design' },
+      description:
+        'Build a project file from the IDs instead of a plain list: `design` (DESIGN.md, full spec), `claude` (CLAUDE.md), `agents` (AGENTS.md), `cursorrules` (a Cursor rule file), or `tokens` (tokens.css, or Theme.swift for platform `ios`). The same files as the website checkout.',
+      schema: { type: 'string', enum: ['design', 'claude', 'agents', 'cursorrules', 'tokens'] },
       example: 'design',
     },
     name: {
@@ -127,20 +129,26 @@ export const QUERY = {
       example: 'Acme Workspace',
       handlerChecked: true,
     },
+    brief: {
+      description: `What is being built, in one or two sentences. Opens the file when \`export\` is set. Cut to ${MAX_BRIEF_LENGTH} characters.`,
+      schema: { type: 'string' },
+      example: 'A habit tracker for busy parents',
+      handlerChecked: true,
+    },
     platform: {
-      description: `Optional target platform metadata label. Cut to ${MAX_LABEL_LENGTH} characters.`,
+      description: `Target platform. With \`export\`, \`web\`, \`ios\`, and \`desktop\` change what the file contains. Otherwise it is a label, cut to ${MAX_LABEL_LENGTH} characters.`,
       schema: { type: 'string' },
       example: 'web',
       handlerChecked: true,
     },
     mode: {
-      description: `Optional color mode metadata label. Cut to ${MAX_LABEL_LENGTH} characters.`,
+      description: `Color mode. With \`export\`, \`light\` and \`dark\` limit the tokens to one mode. Otherwise it is a label, cut to ${MAX_LABEL_LENGTH} characters.`,
       schema: { type: 'string' },
       example: 'light-and-dark',
       handlerChecked: true,
     },
     accent: {
-      description: 'Optional brand accent hex override metadata label (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).',
+      description: 'Accent color that replaces the style kit accent (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).',
       schema: {
         type: 'string',
         maxLength: 9,

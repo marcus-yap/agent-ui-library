@@ -1,12 +1,12 @@
-import type { BrandPresetId } from '../components/BrandCheckoutDrawer';
 import type { BrandBagState } from '../types/catalog';
 
-type PresetBag = Omit<BrandBagState, 'customAccent' | 'previewTintOnSite'>;
+type PresetBag = Omit<BrandBagState, 'brief' | 'customAccent' | 'previewTintOnSite'>;
 
 /** One-tap starter kits in the Brand Checkout. IDs refer to entries in src/data. */
-export const BRAND_PRESETS: Record<BrandPresetId, { label: string; bag: PresetBag }> = {
+export const BRAND_PRESETS = {
   'apple-native': {
     label: 'Apple Native',
+    note: 'System fonts and glass controls',
     bag: {
       projectName: 'Native Studio',
       targetPlatform: 'ios',
@@ -23,6 +23,7 @@ export const BRAND_PRESETS: Record<BrandPresetId, { label: string; bag: PresetBa
   },
   'warm-editorial': {
     label: 'Warm Editorial',
+    note: 'Serif titles on warm paper',
     bag: {
       projectName: 'Editorial Press',
       targetPlatform: 'web',
@@ -39,6 +40,7 @@ export const BRAND_PRESETS: Record<BrandPresetId, { label: string; bag: PresetBa
   },
   'dark-devtool': {
     label: 'Dark Devtool',
+    note: 'Dense, dark, keyboard first',
     bag: {
       projectName: 'Obsidian Console',
       targetPlatform: 'desktop',
@@ -55,6 +57,7 @@ export const BRAND_PRESETS: Record<BrandPresetId, { label: string; bag: PresetBa
   },
   'swiss-minimal': {
     label: 'Swiss Industrial',
+    note: 'Gray grid, one orange signal',
     bag: {
       projectName: 'Braun System',
       targetPlatform: 'web',
@@ -71,6 +74,7 @@ export const BRAND_PRESETS: Record<BrandPresetId, { label: string; bag: PresetBa
   },
   'playful-consumer': {
     label: 'Playful Consumer',
+    note: 'Round, springy, bright',
     bag: {
       projectName: 'Bento Consumer',
       targetPlatform: 'cross-platform',
@@ -87,6 +91,7 @@ export const BRAND_PRESETS: Record<BrandPresetId, { label: string; bag: PresetBa
   },
   'luxury-atelier': {
     label: 'Luxury Atelier',
+    note: 'Thin serif, lots of space',
     bag: {
       projectName: 'Atelier Maison',
       targetPlatform: 'web',
@@ -101,7 +106,9 @@ export const BRAND_PRESETS: Record<BrandPresetId, { label: string; bag: PresetBa
       promptIds: ['one-feeling-master-prompt'],
     },
   },
-};
+} satisfies Record<string, { label: string; note: string; bag: PresetBag }>;
+
+export type BrandPresetId = keyof typeof BRAND_PRESETS;
 
 /** Project names that a preset may replace. */
-export const PRESET_PROJECT_NAMES = new Set(['', ...Object.values(BRAND_PRESETS).map((preset) => preset.bag.projectName)]);
+export const PRESET_PROJECT_NAMES = new Set<string>(['', ...Object.values(BRAND_PRESETS).map((preset) => preset.bag.projectName)]);
