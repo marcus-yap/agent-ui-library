@@ -20,7 +20,7 @@ Load only the skill that matches your task:
 
 ## Machine-Readable Endpoints (served at root on uimd.dev)
 
-- [/llms.txt](llms.txt) · [/llms-full.txt](llms-full.txt) · [/openapi.json](openapi.json) · [/.well-known/api-catalog](public/.well-known/api-catalog) · [/catalog.json](catalog.json) · [/dictionary.json](dictionary.json) · [/sounds.json](sounds.json) · [/styles.json](styles.json) · [/foundations.json](foundations.json) · [/prompts.json](prompts.json) · [/websites.json](websites.json) · [/ecosystem.json](ecosystem.json) · [/ECOSYSTEM.md](ECOSYSTEM.md) · [/.well-known/agent-skills/index.json](public/.well-known/agent-skills/index.json)
+- [/llms.txt](https://uimd.dev/llms.txt) · [/llms-full.txt](https://uimd.dev/llms-full.txt) · [/openapi.json](https://uimd.dev/openapi.json) · [/.well-known/api-catalog](https://uimd.dev/.well-known/api-catalog) · [/catalog.json](https://uimd.dev/catalog.json) · [/dictionary.json](https://uimd.dev/dictionary.json) · [/sounds.json](https://uimd.dev/sounds.json) · [/styles.json](https://uimd.dev/styles.json) · [/foundations.json](https://uimd.dev/foundations.json) · [/prompts.json](https://uimd.dev/prompts.json) · [/websites.json](https://uimd.dev/websites.json) · [/ecosystem.json](https://uimd.dev/ecosystem.json) · [/ECOSYSTEM.md](ECOSYSTEM.md) · [/.well-known/agent-skills/index.json](https://uimd.dev/.well-known/agent-skills/index.json)
 
 ## Editing Rule
 

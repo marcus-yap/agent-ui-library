@@ -1,6 +1,6 @@
 # ui.md Ecosystem & Inspiration Directory
 
-Machine-readable source: [ecosystem.json](ecosystem.json)
+Machine-readable source: [ecosystem.json](https://uimd.dev/ecosystem.json)
 
 ## Recommended Stack for AI Coding Agents
 

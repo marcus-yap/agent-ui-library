@@ -5,7 +5,7 @@ description: 22 self-contained frontend and design prompts for AI coding agents 
 
 # AI Coding Agent Prompt Playbook
 
-Full structured catalog: [prompts.json](../../prompts.json).
+Full structured catalog: [prompts.json](https://uimd.dev/prompts.json).
 
 ## Writing & UI Copy
 

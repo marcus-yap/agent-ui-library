@@ -12,7 +12,7 @@ npm run generate:docs
 npm run dev
 ```
 
-Requires **Node.js 18+** (CI runs Node 22).
+Requires **Node.js 22+** (the published CLI in `packages/cli` supports Node.js 18+).
 
 ## Adding Content
 
@@ -26,7 +26,7 @@ Requires **Node.js 18+** (CI runs Node 22).
 
 ## Before Opening a Pull Request
 
-Regenerate derived docs and run the full verification suite:
+Regenerate derived docs and run the full verification suite. Generated files live only in `public/`; commit them with your change, because CI fails when they are stale:
 
 ```bash
 npm run generate:docs
@@ -34,4 +34,4 @@ npm run check
 npm run test:e2e
 ```
 
-Keep API changes aligned with `openapi.json` and return RFC 9457 `application/problem+json` via `api/_errors.ts` on all error responses.
+Keep API changes aligned with `scripts/generate/openapi.mjs` and return RFC 9457 `application/problem+json` via `api/_errors.ts` on all error responses.
