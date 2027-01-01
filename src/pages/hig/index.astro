@@ -1,0 +1,26 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { FOUNDATION_CHAPTERS } from '../../data/foundations';
+import { ORGANIZATION, SITE_URL } from '../../site';
+
+const title = 'Guidelines and HIG chapters';
+const description = `${FOUNDATION_CHAPTERS.length} chapters of platform rules, metrics, and accessibility limits, from Apple HIG and Material 3 to WCAG 2.2.`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  description,
+  url: `${SITE_URL}/hig`,
+  publisher: ORGANIZATION,
+};
+---
+
+<PageLayout slug="hig" {title} {description} heading={title} lead={description} {jsonLd} maxWidth={820}>
+  <section>
+    <ul>
+      {FOUNDATION_CHAPTERS.map((chapter) => (
+        <li><a href={`/hig/${chapter.id}`}>{chapter.title}</a>: {chapter.summary}</li>
+      ))}
+    </ul>
+  </section>
+</PageLayout>

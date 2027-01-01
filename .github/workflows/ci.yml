@@ -44,14 +44,14 @@ jobs:
             exit 1
           fi
 
+      - name: Production build
+        run: npm run build
+
       - name: Verify catalog, OpenAPI/agentic endpoints, and search
         run: npm run verify:catalog && npm run verify:agentic && npm run verify:search
 
       - name: Typecheck app, API handlers, and proxy
         run: npm run typecheck
-
-      - name: Production build
-        run: npm run build
 
   e2e:
     runs-on: ubuntu-latest

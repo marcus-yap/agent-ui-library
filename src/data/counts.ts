@@ -4,6 +4,8 @@ export const LIBRARY_COUNTS = {
   dictionary: 28,
   sounds: 14,
   styleKits: 12,
+  fonts: 12,
+  blueprints: 6,
   foundations: 11,
   prompts: 22,
   websites: 23,

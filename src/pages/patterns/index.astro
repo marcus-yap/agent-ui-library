@@ -1,0 +1,33 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import { CATALOG } from '../../data/catalog';
+import { CATEGORIES } from '../../data/categories';
+import { ORGANIZATION, SITE_URL } from '../../site';
+
+const title = 'UI patterns';
+const description = `${CATALOG.length} live UI patterns for web, mobile, and desktop. Each has a demo, timing spec, accessibility notes, code, and a copy-ready prompt.`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  description,
+  url: `${SITE_URL}/patterns`,
+  publisher: ORGANIZATION,
+};
+---
+
+<PageLayout slug="patterns" {title} {description} heading={title} lead={description} {jsonLd} maxWidth={820}>
+  {
+    CATEGORIES.map((category) => (
+      <section>
+        <h2>{category.title}</h2>
+        <p>{category.description}</p>
+        <ul>
+          {CATALOG.filter((item) => item.category === category.id).map((item) => (
+            <li><a href={`/patterns/${item.id}`}>{item.title}</a>: {item.summary}</li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</PageLayout>
