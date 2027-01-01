@@ -323,10 +323,11 @@ const llmsLines = [
   '## How Coding Agents Should Use This Site',
   '',
   `1. Start with this compact index (\`${SITE_URL}/llms.txt\`), OpenAPI spec (\`${SITE_URL}/openapi.json\`), or send \`Accept: text/markdown\` to \`${SITE_URL}/\`.`,
-  `2. Use \`${SITE_URL}/api/search?q=<topic>&format=md\` to fetch only the patterns, HIG rules, prompts, or reference sites needed.`,
-  `3. Use \`${SITE_URL}/api/pack?ids=<id1,id2>\` to bundle selected IDs into one self-contained Markdown brief.`,
-  `4. Use \`${SITE_URL}/api/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json\` for starter tokens.`,
+  `2. Use \`${SITE_URL}/api/v1/search?q=<topic>&format=md\` to fetch only the patterns, HIG rules, prompts, or reference sites needed.`,
+  `3. Use \`${SITE_URL}/api/v1/pack?ids=<id1,id2>\` to bundle selected IDs into one self-contained Markdown brief.`,
+  `4. Use \`${SITE_URL}/api/v1/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json\` for starter tokens.`,
   '5. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.',
+  '6. Versioned `/api/v1/*` paths are canonical (optional `X-API-Version: v1` or `2026-01-01`); unversioned `/api/*` paths remain live aliases. See `/developers#versioning` for rate-limit headers (`RateLimit-Policy`, `RateLimit`, `Retry-After`) and the 180-day `Deprecation`/`Sunset` policy.',
   '',
   '## Developer Portal, OpenAPI & CLI',
   '',
@@ -342,15 +343,17 @@ const llmsLines = [
   `- [Contact](${SITE_URL}/contact): Maintainer email (${CONTACT_EMAIL}), GitHub Issues, security reports, and content removal requests.`,
   `- [Privacy Policy](${SITE_URL}/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.`,
   '',
-  '## Live Vercel API Endpoints',
+  '## Live Vercel API Endpoints (Canonical `/api/v1/*`)',
   '',
-  `- [Health API](${SITE_URL}/api/health): Service status, version, and live catalog counts.`,
-  `- [Search API](${SITE_URL}/api/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (\`q\`, \`type\`, \`platform\`, \`render\`, \`format=json|md\`, \`limit\`).`,
-  `- [Prompt Pack API](${SITE_URL}/api/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.`,
-  `- [Starter Token API](${SITE_URL}/api/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (\`css\`, \`tailwind\`, \`json\`, \`download=1\`).`,
-  `- [Website Preview API](${SITE_URL}/api/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.`,
-  `- [Markdown Index API](${SITE_URL}/api/md): Serves \`llms.txt\` with \`Content-Type: text/markdown\`.`,
-  `- [OpenGraph Image](${SITE_URL}/api/og): Dynamic 1200×630 showcase social card.`,
+  'Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.',
+  '',
+  `- [Health API](${SITE_URL}/api/v1/health): Service status, API version, rate limits, and live catalog counts.`,
+  `- [Search API](${SITE_URL}/api/v1/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (\`q\`, \`type\`, \`platform\`, \`render\`, \`format=json|md\`, \`limit\`).`,
+  `- [Prompt Pack API](${SITE_URL}/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.`,
+  `- [Starter Token API](${SITE_URL}/api/v1/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (\`css\`, \`tailwind\`, \`json\`, \`download=1\`).`,
+  `- [Website Preview API](${SITE_URL}/api/v1/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.`,
+  `- [Markdown Index API](${SITE_URL}/api/v1/md): Serves \`llms.txt\` with \`Content-Type: text/markdown\`.`,
+  `- [OpenGraph Image](${SITE_URL}/api/v1/og): Dynamic 1200×630 showcase social card.`,
   '',
   '## Machine-Readable Endpoints',
   '',
@@ -639,17 +642,50 @@ fs.writeFileSync(
 );
 
 // 8b. openapi.json & public/openapi.json (OpenAPI 3.1.0)
+const apiVersionParam = () => ({
+  name: 'X-API-Version',
+  in: 'header',
+  required: false,
+  description: 'Optional API version selector. Defaults to stable v1 (`2026-01-01`).',
+  schema: { type: 'string', enum: ['v1', '2026-01-01'], default: '2026-01-01' },
+  example: '2026-01-01',
+});
+
+const ifNoneMatchParam = () => ({
+  name: 'If-None-Match',
+  in: 'header',
+  required: false,
+  description: 'Optional ETag value for conditional caching (returns HTTP 304 Not Modified when unchanged).',
+  schema: { type: 'string', maxLength: 128 },
+});
+
+const standardApiHeaders = {
+  'API-Version': { $ref: '#/components/headers/API-Version' },
+  'X-API-Version': { $ref: '#/components/headers/X-API-Version' },
+  'RateLimit-Policy': { $ref: '#/components/headers/RateLimit-Policy' },
+  'RateLimit': { $ref: '#/components/headers/RateLimit' },
+};
+
 const problemResponses = (statuses) => {
   const map = {};
   const desc = {
     400: 'Invalid or missing request parameter (RFC 9457 Problem Details JSON).',
     404: 'Requested resource or endpoint was not found (RFC 9457 Problem Details JSON).',
     405: 'HTTP method not allowed; API is public and read-only (RFC 9457 Problem Details JSON).',
+    429: 'Rate limit exceeded (RFC 9457 Problem Details JSON with Retry-After header).',
     500: 'Unexpected server error (RFC 9457 Problem Details JSON).',
   };
   for (const code of statuses) {
     map[String(code)] = {
       description: desc[code],
+      ...(code === 429
+        ? {
+            headers: {
+              ...standardApiHeaders,
+              'Retry-After': { $ref: '#/components/headers/Retry-After' },
+            },
+          }
+        : {}),
       content: {
         'application/problem+json': {
           schema: { $ref: '#/components/schemas/ProblemError' },
@@ -665,9 +701,9 @@ const openApiSpec = {
   info: {
     title: 'ui.md API',
     version: '5.1.0',
-    summary: 'Read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.',
+    summary: 'Versioned (/api/v1/*) read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.',
     description:
-      'Public, zero-authentication, read-only REST API for humans and AI coding agents. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), enables CORS (`*`), caches edge responses, follows a soft guideline of 120 requests per minute per IP, and returns RFC 9457 `application/problem+json` error payloads with stable `code` and `resolution` fields.',
+      'Public, zero-authentication, read-only REST API for humans and AI coding agents. Canonical routes live under `/api/v1/*` (unversioned `/api/*` paths remain live as backward-compatible aliases to `v1`). Accepts optional `X-API-Version` (`v1` or `2026-01-01`). Breaking changes ship only under `/api/v2/*` with at least 180 days notice via RFC 9745 `Deprecation` and RFC 8594 `Sunset` headers. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), emits IETF `RateLimit-Policy` / `RateLimit` headers (`120` requests per `60s` per IP, `Retry-After` on `429`), enables CORS (`*`), and returns RFC 9457 `application/problem+json` error payloads.',
     termsOfService: `${SITE_URL}/privacy`,
     contact: {
       name: 'Marcus Yap (ui.md)',
@@ -679,10 +715,35 @@ const openApiSpec = {
       identifier: 'MIT',
       url: 'https://opensource.org/licenses/MIT',
     },
+    'x-api-versioning': {
+      strategy: 'url-path-and-header',
+      currentVersion: 'v1',
+      versionDate: '2026-01-01',
+      pathPrefix: '/api/v1',
+      headerName: 'X-API-Version',
+      supportedVersions: ['v1', '2026-01-01'],
+      unversionedAlias: '/api',
+    },
+    'x-deprecation-policy': {
+      noticePeriodDays: 180,
+      headers: ['Deprecation', 'Sunset', 'Link'],
+      standards: ['RFC 9745', 'RFC 8594'],
+      policyUrl: `${SITE_URL}/developers#versioning`,
+    },
     'x-rate-limit': {
       requestsPerMinute: 120,
+      windowSeconds: 60,
       scope: 'ip',
       authentication: 'none',
+      policyHeader: '"default";q=120;w=60',
+      headers: [
+        'RateLimit-Policy',
+        'RateLimit',
+        'Retry-After',
+        'X-RateLimit-Limit',
+        'X-RateLimit-Remaining',
+        'X-RateLimit-Reset',
+      ],
     },
   },
   servers: [
@@ -704,27 +765,29 @@ const openApiSpec = {
     { name: 'Static Feeds', description: 'Complete cached JSON datasets for offline or bulk ingestion.' },
   ],
   paths: {
-    '/api/health': {
+    '/api/v1/health': {
       get: {
         operationId: 'get_api_health',
         tags: ['Discovery'],
-        summary: 'Check API health and catalog totals',
-        description: 'Returns service health, API version, discovery URLs, available endpoints, and current record counts across all library collections.',
+        summary: 'Check API health, versioning, and catalog totals',
+        description: 'Returns service health, API version (`v1` / `2026-01-01`), rate-limit configuration, discovery URLs, canonical `/api/v1/*` endpoints, unversioned aliases, and current record counts across all library collections.',
         security: [],
+        parameters: [apiVersionParam()],
         responses: {
           '200': {
             description: 'Service is healthy.',
+            headers: standardApiHeaders,
             content: {
               'application/json': {
                 schema: { $ref: '#/components/schemas/HealthResponse' },
               },
             },
           },
-          ...problemResponses([405, 500]),
+          ...problemResponses([400, 405, 429, 500]),
         },
       },
     },
-    '/api/search': {
+    '/api/v1/search': {
       get: {
         operationId: 'search_ui_library',
         tags: ['Search'],
@@ -732,6 +795,7 @@ const openApiSpec = {
         description: 'Runs synonym-aware, fuzzy-ranked search across all ui.md collections. Ideal for LLM function calling when looking up concrete UI patterns, Apple HIG rules, prompts, or design references.',
         security: [],
         parameters: [
+          apiVersionParam(),
           {
             name: 'q',
             in: 'query',
@@ -788,6 +852,7 @@ const openApiSpec = {
         responses: {
           '200': {
             description: 'Ranked search results in JSON or Markdown.',
+            headers: standardApiHeaders,
             content: {
               'application/json': {
                 schema: { $ref: '#/components/schemas/SearchResponse' },
@@ -797,11 +862,11 @@ const openApiSpec = {
               },
             },
           },
-          ...problemResponses([400, 405, 500]),
+          ...problemResponses([400, 405, 429, 500]),
         },
       },
     },
-    '/api/pack': {
+    '/api/v1/pack': {
       get: {
         operationId: 'build_prompt_pack',
         tags: ['Bundles'],
@@ -809,6 +874,7 @@ const openApiSpec = {
         description: 'Combines up to 40 IDs from patterns, sounds, style kits, font pairings, blueprints, guidelines, prompts, and websites into one self-contained `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, or JSON bundle. Omit `ids` to receive usage instructions.',
         security: [],
         parameters: [
+          apiVersionParam(),
           {
             name: 'ids',
             in: 'query',
@@ -869,6 +935,7 @@ const openApiSpec = {
         responses: {
           '200': {
             description: 'Assembled prompt pack or usage guide when `ids` is omitted.',
+            headers: standardApiHeaders,
             content: {
               'application/json': {
                 schema: { $ref: '#/components/schemas/PromptPackResponse' },
@@ -878,11 +945,11 @@ const openApiSpec = {
               },
             },
           },
-          ...problemResponses([400, 404, 405, 500]),
+          ...problemResponses([400, 404, 405, 429, 500]),
         },
       },
     },
-    '/api/tokens': {
+    '/api/v1/tokens': {
       get: {
         operationId: 'get_design_tokens',
         tags: ['Tokens'],
@@ -890,6 +957,7 @@ const openApiSpec = {
         description: 'Returns Apple HIG surface/ink/accent tokens, dark-mode elevation ladder tokens, compositor-safe motion curves, or all combined in CSS custom properties, Tailwind v4 `@theme`, or JSON.',
         security: [],
         parameters: [
+          apiVersionParam(),
           {
             name: 'preset',
             in: 'query',
@@ -918,6 +986,7 @@ const openApiSpec = {
         responses: {
           '200': {
             description: 'Design token payload.',
+            headers: standardApiHeaders,
             content: {
               'application/json': {
                 schema: { $ref: '#/components/schemas/TokenPresetJsonResponse' },
@@ -927,11 +996,11 @@ const openApiSpec = {
               },
             },
           },
-          ...problemResponses([400, 405, 500]),
+          ...problemResponses([400, 405, 429, 500]),
         },
       },
     },
-    '/api/preview': {
+    '/api/v1/preview': {
       get: {
         operationId: 'get_website_preview',
         tags: ['Media'],
@@ -939,6 +1008,7 @@ const openApiSpec = {
         description: 'Retrieves the public OpenGraph preview image for an allowlisted website ID from `/websites.json`, falling back to a palette-matched SVG card.',
         security: [],
         parameters: [
+          apiVersionParam(),
           {
             name: 'id',
             in: 'query',
@@ -951,6 +1021,7 @@ const openApiSpec = {
         responses: {
           '200': {
             description: 'Preview image bytes (PNG, JPEG, WebP, AVIF, or palette SVG fallback).',
+            headers: standardApiHeaders,
             content: {
               'image/svg+xml': { schema: { type: 'string' } },
               'image/png': { schema: { type: 'string', format: 'binary' } },
@@ -958,44 +1029,57 @@ const openApiSpec = {
               'image/webp': { schema: { type: 'string', format: 'binary' } },
             },
           },
-          ...problemResponses([400, 404, 405, 500]),
+          ...problemResponses([400, 404, 405, 429, 500]),
         },
       },
     },
-    '/api/md': {
+    '/api/v1/md': {
       get: {
         operationId: 'get_markdown_index',
         tags: ['Discovery'],
         summary: 'Retrieve compact llms.txt Markdown index',
         description: 'Serves the compact llmstxt.org Markdown index with `Content-Type: text/markdown; charset=utf-8` and `Vary: Accept`.',
         security: [],
+        parameters: [
+          apiVersionParam(),
+          {
+            name: 'Accept',
+            in: 'header',
+            required: false,
+            description: 'Preferred media type for the compact index.',
+            schema: { type: 'string', enum: ['text/markdown', 'text/plain'], default: 'text/markdown' },
+          },
+        ],
         responses: {
           '200': {
             description: 'Compact Markdown index.',
+            headers: standardApiHeaders,
             content: {
               'text/markdown': { schema: { type: 'string' } },
             },
           },
-          ...problemResponses([405, 500]),
+          ...problemResponses([400, 405, 429, 500]),
         },
       },
     },
-    '/api/og': {
+    '/api/v1/og': {
       get: {
         operationId: 'get_opengraph_card',
         tags: ['Media'],
         summary: 'Render showcase OpenGraph social card',
         description: 'Returns the 1200×630 showcase OpenGraph preview image (PNG, with SVG fallback).',
         security: [],
+        parameters: [apiVersionParam()],
         responses: {
           '200': {
             description: 'OpenGraph image.',
+            headers: standardApiHeaders,
             content: {
               'image/png': { schema: { type: 'string', format: 'binary' } },
               'image/svg+xml': { schema: { type: 'string' } },
             },
           },
-          ...problemResponses([405, 500]),
+          ...problemResponses([400, 405, 429, 500]),
         },
       },
     },
@@ -1006,6 +1090,7 @@ const openApiSpec = {
         summary: 'List all UI craft patterns',
         description: `Returns the complete static catalog of ${items.length} cross-platform UI patterns, timing specs, accessibility notes, Do/Avoid rules, and code snippets.`,
         security: [],
+        parameters: [ifNoneMatchParam()],
         responses: {
           '200': {
             description: 'Complete UI pattern catalog.',
@@ -1025,6 +1110,7 @@ const openApiSpec = {
         summary: 'List all interactive UI/UX dictionary terms',
         description: `Returns all ${dictionary.length} UI/UX dictionary terms mapping vague prompts (such as "make it pop") to exact terminology, Bad/Good labels, and copy-ready prompts.`,
         security: [],
+        parameters: [ifNoneMatchParam()],
         responses: {
           '200': {
             description: 'UI/UX dictionary JSON feed.',
@@ -1044,6 +1130,7 @@ const openApiSpec = {
         summary: 'List all Foundations and HIG chapters',
         description: `Returns all ${foundations.length} chapters covering Apple HIG, Material 3 Expressive, Fluent 2, Vercel guidelines, motion laws, OKLCH color, typography, WCAG 2.2 AA, and Gestalt.`,
         security: [],
+        parameters: [ifNoneMatchParam()],
         responses: {
           '200': {
             description: 'Foundations and HIG JSON feed.',
@@ -1063,6 +1150,7 @@ const openApiSpec = {
         summary: 'List all self-contained AI coding agent prompts',
         description: `Returns all ${prompts.length} copy-ready prompts with zero external local file path dependencies.`,
         security: [],
+        parameters: [ifNoneMatchParam()],
         responses: {
           '200': {
             description: 'Agent prompt library JSON feed.',
@@ -1082,6 +1170,7 @@ const openApiSpec = {
         summary: 'List all curated exemplar websites',
         description: `Returns all ${websites.length} production websites with study notes, palettes, notable pattern IDs, and style prompts.`,
         security: [],
+        parameters: [ifNoneMatchParam()],
         responses: {
           '200': {
             description: 'Curated websites JSON feed.',
@@ -1101,6 +1190,7 @@ const openApiSpec = {
         summary: 'List all procedural Web Audio UI sound recipes',
         description: `Returns all ${sounds.length} UI sound recipes with timing specs, frequencies, haptic pairings, and Web Audio prompts.`,
         security: [],
+        parameters: [ifNoneMatchParam()],
         responses: {
           '200': {
             description: 'UI sounds JSON feed.',
@@ -1120,6 +1210,7 @@ const openApiSpec = {
         summary: 'List all brand style kits, font pairings, and layout blueprints',
         description: `Returns ${styleKits.length} brand style kits, ${fontPairings.length} font pairings (including Apple SF SwiftUI pairings), and ${layoutBlueprints.length} responsive layout blueprints.`,
         security: [],
+        parameters: [ifNoneMatchParam()],
         responses: {
           '200': {
             description: 'Styles, fonts, and blueprints JSON feed.',
@@ -1139,6 +1230,7 @@ const openApiSpec = {
         summary: 'List all curated UI ecosystem resources',
         description: `Returns ${ecosystem.length} component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.`,
         security: [],
+        parameters: [ifNoneMatchParam()],
         responses: {
           '200': {
             description: 'Ecosystem resources JSON feed.',
@@ -1153,7 +1245,48 @@ const openApiSpec = {
     },
   },
   components: {
+    headers: {
+      'API-Version': {
+        description: 'Dated API version serving this response (`2026-01-01`).',
+        schema: { type: 'string', example: '2026-01-01' },
+      },
+      'X-API-Version': {
+        description: 'Major API version serving this response (`v1`).',
+        schema: { type: 'string', example: 'v1' },
+      },
+      'RateLimit-Policy': {
+        description: 'IETF HTTP RateLimit policy (`draft-ietf-httpapi-ratelimit-headers`).',
+        schema: { type: 'string', example: '"default";q=120;w=60' },
+      },
+      'RateLimit': {
+        description: 'IETF HTTP RateLimit remaining quota and window reset seconds.',
+        schema: { type: 'string', example: '"default";r=119;t=60' },
+      },
+      'Retry-After': {
+        description: 'Seconds to wait before retrying after HTTP 429 Too Many Requests.',
+        schema: { type: 'integer', example: 60 },
+      },
+      Deprecation: {
+        description: 'RFC 9745 deprecation signal emitted when an endpoint enters its 180-day sunset window.',
+        schema: { type: 'string', example: 'true' },
+      },
+      Sunset: {
+        description: 'RFC 8594 HTTP-date after which a deprecated endpoint will be removed.',
+        schema: { type: 'string', example: 'Sat, 01 Jul 2027 00:00:00 GMT' },
+      },
+    },
     schemas: {
+      CategoryMetaItem: {
+        type: 'object',
+        required: ['id'],
+        properties: {
+          id: { type: 'string' },
+          title: { type: 'string' },
+          shortTitle: { type: 'string' },
+          description: { type: 'string' },
+          label: { type: 'string' },
+        },
+      },
       ProblemError: {
         type: 'object',
         description: 'RFC 9457 Problem Details JSON error returned on all API 4xx and 5xx responses.',
@@ -1173,6 +1306,7 @@ const openApiSpec = {
               'website_not_found',
               'endpoint_not_found',
               'method_not_allowed',
+              'rate_limit_exceeded',
               'internal_error',
             ],
           },
@@ -1187,12 +1321,25 @@ const openApiSpec = {
       HealthResponse: {
         type: 'object',
         additionalProperties: false,
-        required: ['status', 'service', 'version', 'timestamp', 'docs_url', 'cli_url', 'openapi_url', 'api_catalog_url', 'totals', 'endpoints'],
+        required: ['status', 'service', 'version', 'api_version', 'api_version_date', 'versioning_policy_url', 'rate_limit', 'timestamp', 'docs_url', 'cli_url', 'openapi_url', 'api_catalog_url', 'totals', 'endpoints', 'unversioned_aliases'],
         properties: {
           status: { type: 'string', enum: ['ok'] },
           service: { type: 'string' },
           brand: { type: 'string' },
           version: { type: 'string' },
+          api_version: { type: 'string', enum: ['v1'] },
+          api_version_date: { type: 'string', example: '2026-01-01' },
+          versioning_policy_url: { type: 'string', format: 'uri' },
+          rate_limit: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['requests_per_minute', 'window_seconds', 'scope'],
+            properties: {
+              requests_per_minute: { type: 'integer' },
+              window_seconds: { type: 'integer' },
+              scope: { type: 'string' },
+            },
+          },
           timestamp: { type: 'string', format: 'date-time' },
           docs_url: { type: 'string', format: 'uri' },
           cli_url: { type: 'string', format: 'uri' },
@@ -1215,6 +1362,7 @@ const openApiSpec = {
             },
           },
           endpoints: { type: 'array', items: { type: 'string' } },
+          unversioned_aliases: { type: 'array', items: { type: 'string' } },
         },
       },
       SearchResultItem: {
@@ -1327,7 +1475,7 @@ const openApiSpec = {
           version: { type: 'string' },
           homepage: { type: 'string', format: 'uri' },
           totalTerms: { type: 'integer' },
-          categories: { type: 'array', items: { type: 'object', additionalProperties: true } },
+          categories: { type: 'array', items: { $ref: '#/components/schemas/CategoryMetaItem' } },
           terms: { type: 'array', items: { $ref: '#/components/schemas/DictionaryTermItem' } },
         },
       },
@@ -1339,7 +1487,7 @@ const openApiSpec = {
           version: { type: 'string' },
           homepage: { type: 'string', format: 'uri' },
           totalPatterns: { type: 'integer' },
-          categories: { type: 'array', items: { type: 'object', additionalProperties: true } },
+          categories: { type: 'array', items: { $ref: '#/components/schemas/CategoryMetaItem' } },
           items: { type: 'array', items: { $ref: '#/components/schemas/CatalogPatternItem' } },
         },
       },
@@ -1571,6 +1719,10 @@ fs.writeFileSync(
           ],
           status: [
             {
+              href: `${SITE_URL}/api/v1/health`,
+              type: 'application/json',
+            },
+            {
               href: `${SITE_URL}/api/health`,
               type: 'application/json',
             },
@@ -1636,6 +1788,12 @@ function renderTrustPage({ slug, title, fullTitle, description, heading, lead, s
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>${escapeAttr(docTitle)}</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="${escapeAttr(description)}" />
     <link rel="canonical" href="${escapeAttr(canonicalUrl)}" />
     <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
@@ -2188,11 +2346,11 @@ fs.writeFileSync(
   path.join(publicDir, 'developers.html'),
   renderTrustPage({
     slug: 'developers',
-    title: 'API & Developer Portal',
-    fullTitle: 'ui.md API Documentation & Developer Portal',
-    description: 'Official ui.md API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, API key policy, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), RFC 9457 errors, and live API sandbox.',
-    heading: 'ui.md API &amp; Developer Portal',
-    lead: 'Public, zero-auth REST API and tooling for searching UI craft patterns, bundling prompt packs, exporting Apple HIG &amp; motion tokens, and integrating ui.md into AI coding agents.',
+    title: 'API Docs & Developer Portal',
+    fullTitle: 'ui.md API Docs & Developer Portal',
+    description: 'Official ui.md API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, URL/header versioning (/api/v1/*), IETF RateLimit headers, deprecation/sunset policy, quickstarts, RFC 9457 errors, and live API sandbox.',
+    heading: 'ui.md API Documentation &amp; Developer Portal',
+    lead: 'Public, zero-auth, versioned REST API (/api/v1/*) and tooling for searching UI craft patterns, bundling prompt packs, exporting Apple HIG &amp; motion tokens, and integrating ui.md into AI coding agents.',
     maxWidth: 880,
     extraStyles: devExtraStyles,
     extraScripts: '    <script src="/developers-sandbox.js" defer></script>',
@@ -2219,7 +2377,7 @@ fs.writeFileSync(
     sections: `      <div class="spec-grid" aria-label="Developer resources">
         <a class="spec-card" href="/openapi.json"><div class="spec-kicker">OpenAPI 3.1.0</div><div class="spec-title">/openapi.json</div></a>
         <a class="spec-card" href="/.well-known/api-catalog"><div class="spec-kicker">RFC 9727 Linkset</div><div class="spec-title">/.well-known/api-catalog</div></a>
-        <a class="spec-card" href="/api/health"><div class="spec-kicker">Health &amp; Totals</div><div class="spec-title">/api/health</div></a>
+        <a class="spec-card" href="/api/v1/health"><div class="spec-kicker">Health &amp; Totals</div><div class="spec-title">/api/v1/health</div></a>
         <a class="spec-card" href="/cli"><div class="spec-kicker">Official Tool</div><div class="spec-title">uimd CLI</div></a>
         <a class="spec-card" href="/llms.txt"><div class="spec-kicker">LLM Index</div><div class="spec-title">/llms.txt</div></a>
         <a class="spec-card" href="https://github.com/marcus-yap" target="_blank" rel="noreferrer"><div class="spec-kicker">GitHub Org</div><div class="spec-title">github.com/marcus-yap</div></a>
@@ -2228,9 +2386,18 @@ fs.writeFileSync(
         <h2>API keys and authentication</h2>
         <p>ui.md requires <strong>no API key, no OAuth token, and no account</strong>. Every endpoint is public, read-only (<code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>), CORS-enabled (<code>Access-Control-Allow-Origin: *</code>), and cached at the Vercel edge.</p>
         <ul>
-          <li><strong>Rate limit guideline:</strong> 120 requests per minute per IP (soft fair-use limit).</li>
+          <li><strong>Rate limit:</strong> <code>120</code> requests per <code>60s</code> per IP (see <a href="#versioning">Versioning &amp; rate limits</a> below).</li>
           <li><strong>Content negotiation:</strong> Request <code>Accept: application/json</code> for typed JSON or <code>Accept: text/markdown</code> for compact Markdown responses.</li>
-          <li><strong>Function calling:</strong> All 15 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and flat JSON schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
+          <li><strong>Function calling:</strong> All 15 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and explicit typed parameter schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
+        </ul>
+      </section>
+      <section id="versioning">
+        <h2>Versioning, rate limits, and deprecation policy</h2>
+        <p>Canonical endpoints are versioned in the URL path under <code>/api/v1/*</code>. Existing unversioned <code>/api/*</code> paths remain live as backward-compatible aliases pointing to <code>v1</code>.</p>
+        <ul>
+          <li><strong>Version header:</strong> Clients may pass optional <code>X-API-Version: v1</code> or <code>X-API-Version: 2026-01-01</code>. Unsupported values return RFC 9457 <code>400 invalid_parameter</code>. Every API response returns <code>API-Version: 2026-01-01</code> and <code>X-API-Version: v1</code>.</li>
+          <li><strong>Deprecation &amp; Sunset:</strong> Breaking changes ship only under a new path version (<code>/api/v2/*</code>). Any deprecated endpoint receives at least <strong>180 days</strong> notice via RFC 9745 <code>Deprecation</code>, RFC 8594 <code>Sunset</code>, and <code>Link; rel=&quot;sunset&quot;</code> headers plus an updated OpenAPI entry.</li>
+          <li><strong>Rate-limit response headers:</strong> <code>proxy.ts</code> enforces live per-IP fixed-window counters (<code>120</code> req/<code>60s</code> per regional instance) and emits IETF <code>RateLimit-Policy: &quot;default&quot;;q=120;w=60</code>, dynamic <code>RateLimit: &quot;default&quot;;r=&lt;remaining&gt;;t=&lt;reset_seconds&gt;</code>, and classic <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code> countdown headers. Exceeding quota returns HTTP <code>429</code> with <code>Retry-After</code> (seconds) and an RFC 9457 <code>rate_limit_exceeded</code> body.</li>
         </ul>
       </section>
       <section id="sandbox">
@@ -2239,16 +2406,16 @@ fs.writeFileSync(
         <div class="sandbox">
           <div class="sandbox-controls">
             <select id="sandbox-preset" aria-label="Preset API request">
-              <option value="/api/health">Health Check (200 JSON)</option>
-              <option value="/api/search?q=apple+hig&amp;limit=3">Search: apple hig (200 JSON)</option>
-              <option value="/api/search?type=dictionary&amp;q=make+it+pop">Search Dictionary: make it pop (200 JSON)</option>
-              <option value="/api/search?q=click+sound&amp;limit=2&amp;format=md">Search: click sound (200 Markdown)</option>
-              <option value="/api/pack?ids=liquid-glass-control-layer,overshoot-toggle&amp;format=json">Prompt Pack (200 JSON)</option>
-              <option value="/api/tokens?preset=apple-hig&amp;format=json">Tokens: apple-hig (200 JSON)</option>
-              <option value="/api/search?type=invalid">Error: 400 Invalid Parameter</option>
-              <option value="/api/nonexistent">Error: 404 Unknown Endpoint</option>
+              <option value="/api/v1/health">Health Check (200 JSON)</option>
+              <option value="/api/v1/search?q=apple+hig&amp;limit=3">Search: apple hig (200 JSON)</option>
+              <option value="/api/v1/search?type=dictionary&amp;q=make+it+pop">Search Dictionary: make it pop (200 JSON)</option>
+              <option value="/api/v1/search?q=click+sound&amp;limit=2&amp;format=md">Search: click sound (200 Markdown)</option>
+              <option value="/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle&amp;format=json">Prompt Pack (200 JSON)</option>
+              <option value="/api/v1/tokens?preset=apple-hig&amp;format=json">Tokens: apple-hig (200 JSON)</option>
+              <option value="/api/v1/search?type=invalid">Error: 400 Invalid Parameter</option>
+              <option value="/api/v1/nonexistent">Error: 404 Unknown Endpoint</option>
             </select>
-            <input id="sandbox-path" type="text" value="/api/health" aria-label="API path and query" />
+            <input id="sandbox-path" type="text" value="/api/v1/health" aria-label="API path and query" />
             <select id="sandbox-accept" aria-label="Accept header">
               <option value="application/json">Accept: application/json</option>
               <option value="text/markdown">Accept: text/markdown</option>
@@ -2266,14 +2433,16 @@ fs.writeFileSync(
       <section id="quickstart">
         <h2>Quickstart guides</h2>
         <p><strong>curl</strong></p>
-        <pre><code>curl -sS "${SITE_URL}/api/search?q=liquid+glass&amp;limit=3"</code></pre>
+        <pre><code>curl -sS "${SITE_URL}/api/v1/search?q=liquid+glass&amp;limit=3"</code></pre>
         <p><strong>TypeScript / Node.js 18+</strong></p>
-        <pre><code>const res = await fetch('${SITE_URL}/api/search?q=apple+hig&amp;limit=3');
+        <pre><code>const res = await fetch('${SITE_URL}/api/v1/search?q=apple+hig&amp;limit=3', {
+  headers: { 'X-API-Version': '2026-01-01' },
+});
 const data = await res.json();
 console.log(data.results.map((r) =&gt; r.id));</code></pre>
         <p><strong>Python</strong></p>
         <pre><code>import json, urllib.request
-with urllib.request.urlopen('${SITE_URL}/api/tokens?preset=apple-hig&amp;format=json') as resp:
+with urllib.request.urlopen('${SITE_URL}/api/v1/tokens?preset=apple-hig&amp;format=json') as resp:
     tokens = json.loads(resp.read().decode())
 print(tokens['tokens']['light']['--accent'])</code></pre>
         <p><strong>Official CLI</strong> (see <a href="/cli">/cli</a> for full options)</p>
@@ -2282,19 +2451,20 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
       </section>
       <section id="endpoints">
         <h2>API endpoints reference</h2>
+        <p>Canonical paths live under <code>/api/v1/*</code>; unversioned <code>/api/*</code> aliases remain supported for backward compatibility.</p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr><th>Method &amp; Path</th><th>operationId</th><th>Key Parameters</th><th>Responses</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>GET /api/health</code></td><td><code>get_api_health</code></td><td>None</td><td><code>200</code> JSON health &amp; counts</td></tr>
-              <tr><td><code>GET /api/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max 120 chars), <code>type</code> (incl. <code>dictionary</code>), <code>platform</code>, <code>render</code>, <code>limit</code> (1–50), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code> Problem</td></tr>
-              <tr><td><code>GET /api/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max 40 / 1600 chars), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code> Problem</td></tr>
-              <tr><td><code>GET /api/tokens</code></td><td><code>get_design_tokens</code></td><td><code>preset</code>, <code>format</code> (<code>css</code>/<code>tailwind</code>/<code>json</code>), <code>download</code></td><td><code>200</code> CSS/JSON, <code>400</code> Problem</td></tr>
-              <tr><td><code>GET /api/preview</code></td><td><code>get_website_preview</code></td><td><code>id</code> (required, from <code>/websites.json</code>)</td><td><code>200</code> Image/SVG, <code>400</code>/<code>404</code> Problem</td></tr>
-              <tr><td><code>GET /api/md</code></td><td><code>get_markdown_index</code></td><td>None</td><td><code>200</code> <code>text/markdown</code></td></tr>
-              <tr><td><code>GET /api/og</code></td><td><code>get_opengraph_card</code></td><td>None</td><td><code>200</code> 1200×630 PNG/SVG</td></tr>
+              <tr><td><code>GET /api/v1/health</code></td><td><code>get_api_health</code></td><td>Optional <code>X-API-Version</code></td><td><code>200</code> JSON health &amp; counts</td></tr>
+              <tr><td><code>GET /api/v1/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max 120 chars), <code>type</code> (incl. <code>dictionary</code>), <code>platform</code>, <code>render</code>, <code>limit</code> (1–50), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code>/<code>429</code> Problem</td></tr>
+              <tr><td><code>GET /api/v1/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max 40 / 1600 chars), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
+              <tr><td><code>GET /api/v1/tokens</code></td><td><code>get_design_tokens</code></td><td><code>preset</code>, <code>format</code> (<code>css</code>/<code>tailwind</code>/<code>json</code>), <code>download</code></td><td><code>200</code> CSS/JSON, <code>400</code>/<code>429</code> Problem</td></tr>
+              <tr><td><code>GET /api/v1/preview</code></td><td><code>get_website_preview</code></td><td><code>id</code> (required, from <code>/websites.json</code>)</td><td><code>200</code> Image/SVG, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
+              <tr><td><code>GET /api/v1/md</code></td><td><code>get_markdown_index</code></td><td>Optional <code>X-API-Version</code>, <code>Accept</code></td><td><code>200</code> <code>text/markdown</code></td></tr>
+              <tr><td><code>GET /api/v1/og</code></td><td><code>get_opengraph_card</code></td><td>Optional <code>X-API-Version</code></td><td><code>200</code> 1200×630 PNG/SVG</td></tr>
             </tbody>
           </table>
         </div>
@@ -2330,6 +2500,8 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
           <dd>No endpoint exists at the requested <code>/api/*</code> path (<code>available_endpoints</code> lists valid routes).</dd>
           <dt id="error-method_not_allowed">method_not_allowed (405)</dt>
           <dd>An unsupported HTTP method was sent to a read-only API endpoint (<code>Allow: GET, HEAD, OPTIONS</code>).</dd>
+          <dt id="error-rate_limit_exceeded">rate_limit_exceeded (429)</dt>
+          <dd>More than 120 requests per 60 seconds were sent from the same IP. Wait for the duration in <code>Retry-After</code> before retrying.</dd>
           <dt id="error-internal_error">internal_error (500)</dt>
           <dd>An unexpected runtime failure occurred while loading static data or rendering output.</dd>
         </dl>
@@ -2506,12 +2678,12 @@ const rootFallbackHtml = `      <main style="max-width: 760px; margin: 48px auto
           <li><a href="/cli">/cli</a> — ui.md CLI (<code>uimd</code> zero-dependency Node.js tool for search, prompt packs, and design tokens)</li>
           <li><a href="/openapi.json">/openapi.json</a> — OpenAPI 3.1.0 specification with ${Object.keys(openApiSpec.paths).length} typed operations for LLM function calling</li>
           <li><a href="/.well-known/api-catalog">/.well-known/api-catalog</a> — RFC 9727 API Catalog linkset</li>
-          <li><a href="/api/health">/api/health</a> — Service status and live catalog totals</li>
+          <li><a href="/api/v1/health">/api/v1/health</a> — Service status, API version, rate limits, and live catalog totals</li>
           <li><a href="/llms.txt">/llms.txt</a> — Compact llmstxt.org Markdown index</li>
           <li><a href="/llms-full.txt">/llms-full.txt</a> — Complete single-file reference</li>
-          <li><a href="/api/search?q=glass&amp;format=md">/api/search</a> — Search patterns, dictionary terms, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
-          <li><a href="/api/pack?ids=liquid-glass-control-layer,overshoot-toggle">/api/pack</a> — Shareable Markdown/JSON prompt pack builder</li>
-          <li><a href="/api/tokens?preset=apple-hig">/api/tokens</a> — Downloadable Apple HIG, dark ladder, and motion CSS/Tailwind token presets</li>
+          <li><a href="/api/v1/search?q=glass&amp;format=md">/api/v1/search</a> — Search patterns, dictionary terms, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
+          <li><a href="/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle">/api/v1/pack</a> — Shareable Markdown/JSON prompt pack builder</li>
+          <li><a href="/api/v1/tokens?preset=apple-hig">/api/v1/tokens</a> — Downloadable Apple HIG, dark ladder, and motion CSS/Tailwind token presets</li>
           <li><a href="/catalog.json">/catalog.json</a> — ${items.length} UI patterns JSON</li>
           <li><a href="/dictionary.json">/dictionary.json</a> — ${dictionary.length} UI/UX dictionary terms JSON</li>
           <li><a href="/foundations.json">/foundations.json</a> — ${foundations.length} Foundations &amp; HIG chapters JSON</li>

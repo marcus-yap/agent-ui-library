@@ -312,8 +312,24 @@ export function prefersMarkdown(acceptHeader: string | null): boolean {
   return true;
 }
 
+export const API_VERSION = 'v1';
+export const API_VERSION_DATE = '2026-01-01';
+export const SUPPORTED_API_VERSIONS = new Set(['v1', '1', '2026-01-01']);
+export const RATE_LIMIT_MAX = 120;
+export const RATE_LIMIT_WINDOW_SECONDS = 60;
+
+export const API_STANDARD_HEADERS: Record<string, string> = {
+  'API-Version': API_VERSION_DATE,
+  'X-API-Version': API_VERSION,
+  'RateLimit-Policy': `"default";q=${RATE_LIMIT_MAX};w=${RATE_LIMIT_WINDOW_SECONDS}`,
+  'X-RateLimit-Limit': String(RATE_LIMIT_MAX),
+};
+
 export const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Methods': 'GET, OPTIONS',
-  'Access-Control-Allow-Headers': 'Accept, Content-Type',
+  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+  'Access-Control-Allow-Headers': 'Accept, Content-Type, X-API-Version, If-None-Match',
+  'Access-Control-Expose-Headers':
+    'RateLimit-Policy, RateLimit, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, API-Version, X-API-Version, Deprecation, Sunset',
+  ...API_STANDARD_HEADERS,
 };

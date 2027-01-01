@@ -1,4 +1,4 @@
-import { CORS_HEADERS } from './_data.js';
+import { CORS_HEADERS, RATE_LIMIT_WINDOW_SECONDS } from './_data.js';
 
 export const SITE_URL = 'https://uimd.dev';
 
@@ -35,5 +35,23 @@ export function jsonProblemError(opts: ProblemErrorOptions): Response {
       'Cache-Control': 'no-store',
       ...(opts.extraHeaders ?? {}),
     },
+  });
+}
+
+export function rateLimitedProblemError(retryAfterSeconds = RATE_LIMIT_WINDOW_SECONDS): Response {
+  const wait = Math.max(1, Math.floor(retryAfterSeconds));
+  return jsonProblemError({
+    status: 429,
+    code: 'rate_limit_exceeded',
+    title: 'Rate Limit Exceeded',
+    detail: 'Too many requests from this IP within the current 60-second window.',
+    resolution: `Wait ${wait} seconds (see Retry-After) before retrying, or cache static JSON feeds such as /catalog.json.`,
+    extraHeaders: {
+      'Retry-After': String(wait),
+      'RateLimit': `"default";r=0;t=${wait}`,
+      'X-RateLimit-Remaining': '0',
+      'X-RateLimit-Reset': String(wait),
+    },
+    extraFields: { retry_after_seconds: wait },
   });
 }

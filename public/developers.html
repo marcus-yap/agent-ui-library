@@ -3,20 +3,26 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>ui.md API Documentation &amp; Developer Portal</title>
-    <meta name="description" content="Official ui.md API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, API key policy, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), RFC 9457 errors, and live API sandbox." />
+    <title>ui.md API Docs &amp; Developer Portal</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="Official ui.md API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, URL/header versioning (/api/v1/*), IETF RateLimit headers, deprecation/sunset policy, quickstarts, RFC 9457 errors, and live API sandbox." />
     <link rel="canonical" href="https://uimd.dev/developers" />
     <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
     <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="ui.md API Documentation &amp; Developer Portal" />
-    <meta property="og:description" content="Official ui.md API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, API key policy, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), RFC 9457 errors, and live API sandbox." />
+    <meta property="og:title" content="ui.md API Docs &amp; Developer Portal" />
+    <meta property="og:description" content="Official ui.md API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, URL/header versioning (/api/v1/*), IETF RateLimit headers, deprecation/sunset policy, quickstarts, RFC 9457 errors, and live API sandbox." />
     <meta property="og:url" content="https://uimd.dev/developers" />
     <meta property="og:site_name" content="ui.md" />
     <meta property="og:image" content="https://uimd.dev/api/og" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ui.md API Documentation &amp; Developer Portal" />
-    <meta name="twitter:description" content="Official ui.md API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, API key policy, quickstarts (curl, TypeScript, Python, CLI, LLM function calling), RFC 9457 errors, and live API sandbox." />
+    <meta name="twitter:title" content="ui.md API Docs &amp; Developer Portal" />
+    <meta name="twitter:description" content="Official ui.md API docs, OpenAPI 3.1.0 spec, RFC 9727 api-catalog, URL/header versioning (/api/v1/*), IETF RateLimit headers, deprecation/sunset policy, quickstarts, RFC 9457 errors, and live API sandbox." />
     <meta name="twitter:image" content="https://uimd.dev/api/og" />
     <script type="application/ld+json">
 {
@@ -390,12 +396,12 @@
       </div>
     </header>
     <main>
-      <h1>ui.md API &amp; Developer Portal</h1>
-      <p class="lead">Public, zero-auth REST API and tooling for searching UI craft patterns, bundling prompt packs, exporting Apple HIG &amp; motion tokens, and integrating ui.md into AI coding agents.</p>
+      <h1>ui.md API Documentation &amp; Developer Portal</h1>
+      <p class="lead">Public, zero-auth, versioned REST API (/api/v1/*) and tooling for searching UI craft patterns, bundling prompt packs, exporting Apple HIG &amp; motion tokens, and integrating ui.md into AI coding agents.</p>
       <div class="spec-grid" aria-label="Developer resources">
         <a class="spec-card" href="/openapi.json"><div class="spec-kicker">OpenAPI 3.1.0</div><div class="spec-title">/openapi.json</div></a>
         <a class="spec-card" href="/.well-known/api-catalog"><div class="spec-kicker">RFC 9727 Linkset</div><div class="spec-title">/.well-known/api-catalog</div></a>
-        <a class="spec-card" href="/api/health"><div class="spec-kicker">Health &amp; Totals</div><div class="spec-title">/api/health</div></a>
+        <a class="spec-card" href="/api/v1/health"><div class="spec-kicker">Health &amp; Totals</div><div class="spec-title">/api/v1/health</div></a>
         <a class="spec-card" href="/cli"><div class="spec-kicker">Official Tool</div><div class="spec-title">uimd CLI</div></a>
         <a class="spec-card" href="/llms.txt"><div class="spec-kicker">LLM Index</div><div class="spec-title">/llms.txt</div></a>
         <a class="spec-card" href="https://github.com/marcus-yap" target="_blank" rel="noreferrer"><div class="spec-kicker">GitHub Org</div><div class="spec-title">github.com/marcus-yap</div></a>
@@ -404,9 +410,18 @@
         <h2>API keys and authentication</h2>
         <p>ui.md requires <strong>no API key, no OAuth token, and no account</strong>. Every endpoint is public, read-only (<code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>), CORS-enabled (<code>Access-Control-Allow-Origin: *</code>), and cached at the Vercel edge.</p>
         <ul>
-          <li><strong>Rate limit guideline:</strong> 120 requests per minute per IP (soft fair-use limit).</li>
+          <li><strong>Rate limit:</strong> <code>120</code> requests per <code>60s</code> per IP (see <a href="#versioning">Versioning &amp; rate limits</a> below).</li>
           <li><strong>Content negotiation:</strong> Request <code>Accept: application/json</code> for typed JSON or <code>Accept: text/markdown</code> for compact Markdown responses.</li>
-          <li><strong>Function calling:</strong> All 15 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and flat JSON schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
+          <li><strong>Function calling:</strong> All 15 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and explicit typed parameter schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
+        </ul>
+      </section>
+      <section id="versioning">
+        <h2>Versioning, rate limits, and deprecation policy</h2>
+        <p>Canonical endpoints are versioned in the URL path under <code>/api/v1/*</code>. Existing unversioned <code>/api/*</code> paths remain live as backward-compatible aliases pointing to <code>v1</code>.</p>
+        <ul>
+          <li><strong>Version header:</strong> Clients may pass optional <code>X-API-Version: v1</code> or <code>X-API-Version: 2026-01-01</code>. Unsupported values return RFC 9457 <code>400 invalid_parameter</code>. Every API response returns <code>API-Version: 2026-01-01</code> and <code>X-API-Version: v1</code>.</li>
+          <li><strong>Deprecation &amp; Sunset:</strong> Breaking changes ship only under a new path version (<code>/api/v2/*</code>). Any deprecated endpoint receives at least <strong>180 days</strong> notice via RFC 9745 <code>Deprecation</code>, RFC 8594 <code>Sunset</code>, and <code>Link; rel=&quot;sunset&quot;</code> headers plus an updated OpenAPI entry.</li>
+          <li><strong>Rate-limit response headers:</strong> <code>proxy.ts</code> enforces live per-IP fixed-window counters (<code>120</code> req/<code>60s</code> per regional instance) and emits IETF <code>RateLimit-Policy: &quot;default&quot;;q=120;w=60</code>, dynamic <code>RateLimit: &quot;default&quot;;r=&lt;remaining&gt;;t=&lt;reset_seconds&gt;</code>, and classic <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code> countdown headers. Exceeding quota returns HTTP <code>429</code> with <code>Retry-After</code> (seconds) and an RFC 9457 <code>rate_limit_exceeded</code> body.</li>
         </ul>
       </section>
       <section id="sandbox">
@@ -415,16 +430,16 @@
         <div class="sandbox">
           <div class="sandbox-controls">
             <select id="sandbox-preset" aria-label="Preset API request">
-              <option value="/api/health">Health Check (200 JSON)</option>
-              <option value="/api/search?q=apple+hig&amp;limit=3">Search: apple hig (200 JSON)</option>
-              <option value="/api/search?type=dictionary&amp;q=make+it+pop">Search Dictionary: make it pop (200 JSON)</option>
-              <option value="/api/search?q=click+sound&amp;limit=2&amp;format=md">Search: click sound (200 Markdown)</option>
-              <option value="/api/pack?ids=liquid-glass-control-layer,overshoot-toggle&amp;format=json">Prompt Pack (200 JSON)</option>
-              <option value="/api/tokens?preset=apple-hig&amp;format=json">Tokens: apple-hig (200 JSON)</option>
-              <option value="/api/search?type=invalid">Error: 400 Invalid Parameter</option>
-              <option value="/api/nonexistent">Error: 404 Unknown Endpoint</option>
+              <option value="/api/v1/health">Health Check (200 JSON)</option>
+              <option value="/api/v1/search?q=apple+hig&amp;limit=3">Search: apple hig (200 JSON)</option>
+              <option value="/api/v1/search?type=dictionary&amp;q=make+it+pop">Search Dictionary: make it pop (200 JSON)</option>
+              <option value="/api/v1/search?q=click+sound&amp;limit=2&amp;format=md">Search: click sound (200 Markdown)</option>
+              <option value="/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle&amp;format=json">Prompt Pack (200 JSON)</option>
+              <option value="/api/v1/tokens?preset=apple-hig&amp;format=json">Tokens: apple-hig (200 JSON)</option>
+              <option value="/api/v1/search?type=invalid">Error: 400 Invalid Parameter</option>
+              <option value="/api/v1/nonexistent">Error: 404 Unknown Endpoint</option>
             </select>
-            <input id="sandbox-path" type="text" value="/api/health" aria-label="API path and query" />
+            <input id="sandbox-path" type="text" value="/api/v1/health" aria-label="API path and query" />
             <select id="sandbox-accept" aria-label="Accept header">
               <option value="application/json">Accept: application/json</option>
               <option value="text/markdown">Accept: text/markdown</option>
@@ -442,14 +457,16 @@
       <section id="quickstart">
         <h2>Quickstart guides</h2>
         <p><strong>curl</strong></p>
-        <pre><code>curl -sS "https://uimd.dev/api/search?q=liquid+glass&amp;limit=3"</code></pre>
+        <pre><code>curl -sS "https://uimd.dev/api/v1/search?q=liquid+glass&amp;limit=3"</code></pre>
         <p><strong>TypeScript / Node.js 18+</strong></p>
-        <pre><code>const res = await fetch('https://uimd.dev/api/search?q=apple+hig&amp;limit=3');
+        <pre><code>const res = await fetch('https://uimd.dev/api/v1/search?q=apple+hig&amp;limit=3', {
+  headers: { 'X-API-Version': '2026-01-01' },
+});
 const data = await res.json();
 console.log(data.results.map((r) =&gt; r.id));</code></pre>
         <p><strong>Python</strong></p>
         <pre><code>import json, urllib.request
-with urllib.request.urlopen('https://uimd.dev/api/tokens?preset=apple-hig&amp;format=json') as resp:
+with urllib.request.urlopen('https://uimd.dev/api/v1/tokens?preset=apple-hig&amp;format=json') as resp:
     tokens = json.loads(resp.read().decode())
 print(tokens['tokens']['light']['--accent'])</code></pre>
         <p><strong>Official CLI</strong> (see <a href="/cli">/cli</a> for full options)</p>
@@ -458,23 +475,24 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
       </section>
       <section id="endpoints">
         <h2>API endpoints reference</h2>
+        <p>Canonical paths live under <code>/api/v1/*</code>; unversioned <code>/api/*</code> aliases remain supported for backward compatibility.</p>
         <div class="table-wrap">
           <table>
             <thead>
               <tr><th>Method &amp; Path</th><th>operationId</th><th>Key Parameters</th><th>Responses</th></tr>
             </thead>
             <tbody>
-              <tr><td><code>GET /api/health</code></td><td><code>get_api_health</code></td><td>None</td><td><code>200</code> JSON health &amp; counts</td></tr>
-              <tr><td><code>GET /api/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max 120 chars), <code>type</code> (incl. <code>dictionary</code>), <code>platform</code>, <code>render</code>, <code>limit</code> (1–50), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code> Problem</td></tr>
-              <tr><td><code>GET /api/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max 40 / 1600 chars), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code> Problem</td></tr>
-              <tr><td><code>GET /api/tokens</code></td><td><code>get_design_tokens</code></td><td><code>preset</code>, <code>format</code> (<code>css</code>/<code>tailwind</code>/<code>json</code>), <code>download</code></td><td><code>200</code> CSS/JSON, <code>400</code> Problem</td></tr>
-              <tr><td><code>GET /api/preview</code></td><td><code>get_website_preview</code></td><td><code>id</code> (required, from <code>/websites.json</code>)</td><td><code>200</code> Image/SVG, <code>400</code>/<code>404</code> Problem</td></tr>
-              <tr><td><code>GET /api/md</code></td><td><code>get_markdown_index</code></td><td>None</td><td><code>200</code> <code>text/markdown</code></td></tr>
-              <tr><td><code>GET /api/og</code></td><td><code>get_opengraph_card</code></td><td>None</td><td><code>200</code> 1200×630 PNG/SVG</td></tr>
+              <tr><td><code>GET /api/v1/health</code></td><td><code>get_api_health</code></td><td>Optional <code>X-API-Version</code></td><td><code>200</code> JSON health &amp; counts</td></tr>
+              <tr><td><code>GET /api/v1/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max 120 chars), <code>type</code> (incl. <code>dictionary</code>), <code>platform</code>, <code>render</code>, <code>limit</code> (1–50), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code>/<code>429</code> Problem</td></tr>
+              <tr><td><code>GET /api/v1/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max 40 / 1600 chars), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
+              <tr><td><code>GET /api/v1/tokens</code></td><td><code>get_design_tokens</code></td><td><code>preset</code>, <code>format</code> (<code>css</code>/<code>tailwind</code>/<code>json</code>), <code>download</code></td><td><code>200</code> CSS/JSON, <code>400</code>/<code>429</code> Problem</td></tr>
+              <tr><td><code>GET /api/v1/preview</code></td><td><code>get_website_preview</code></td><td><code>id</code> (required, from <code>/websites.json</code>)</td><td><code>200</code> Image/SVG, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
+              <tr><td><code>GET /api/v1/md</code></td><td><code>get_markdown_index</code></td><td>Optional <code>X-API-Version</code>, <code>Accept</code></td><td><code>200</code> <code>text/markdown</code></td></tr>
+              <tr><td><code>GET /api/v1/og</code></td><td><code>get_opengraph_card</code></td><td>Optional <code>X-API-Version</code></td><td><code>200</code> 1200×630 PNG/SVG</td></tr>
             </tbody>
           </table>
         </div>
-        <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> (169 patterns), <code>/dictionary.json</code> (28 terms), <code>/sounds.json</code> (14), <code>/styles.json</code> (12 kits, 12 fonts), <code>/foundations.json</code> (11), <code>/prompts.json</code> (22), <code>/websites.json</code> (23), and <code>/ecosystem.json</code> (40).</p>
+        <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> (173 patterns), <code>/dictionary.json</code> (28 terms), <code>/sounds.json</code> (14), <code>/styles.json</code> (12 kits, 12 fonts), <code>/foundations.json</code> (11), <code>/prompts.json</code> (22), <code>/websites.json</code> (23), and <code>/ecosystem.json</code> (40).</p>
       </section>
       <section id="errors">
         <h2>Structured JSON error responses (RFC 9457)</h2>
@@ -506,6 +524,8 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
           <dd>No endpoint exists at the requested <code>/api/*</code> path (<code>available_endpoints</code> lists valid routes).</dd>
           <dt id="error-method_not_allowed">method_not_allowed (405)</dt>
           <dd>An unsupported HTTP method was sent to a read-only API endpoint (<code>Allow: GET, HEAD, OPTIONS</code>).</dd>
+          <dt id="error-rate_limit_exceeded">rate_limit_exceeded (429)</dt>
+          <dd>More than 120 requests per 60 seconds were sent from the same IP. Wait for the duration in <code>Retry-After</code> before retrying.</dd>
           <dt id="error-internal_error">internal_error (500)</dt>
           <dd>An unexpected runtime failure occurred while loading static data or rendering output.</dd>
         </dl>

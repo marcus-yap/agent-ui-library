@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUp, ChevronLeft, GripVertical, Pause, Play, RotateCcw, ShoppingBag } from 'lucide-react';
 import { GravityDissolveDemo } from './canvas/GravityDissolveDemo';
 import { StripeMeshCanvasDemo } from './canvas/StripeMeshCanvasDemo';
@@ -1287,10 +1287,98 @@ function ProgressiveBlurHeaderDemo() {
 }
 
 function BeforeAfterSliderDemo() {
+  const [crafted, setCrafted] = useState(true);
   const [pct, setPct] = useState(52);
+  const [bend, setBend] = useState(0);
+  const rawId = useId();
+  const clipId = `compare-clip-${rawId.replace(/:/g, '')}`;
+  const prevPctRef = useRef(52);
+  const bendRef = useRef(0);
+  const bendVelRef = useRef(0);
+  const rafRef = useRef<number | null>(null);
+  const lastTimeRef = useRef<number>(0);
+
+  const stopLoop = () => {
+    if (rafRef.current !== null) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+  };
+
+  useEffect(() => () => stopLoop(), []);
+
+  useEffect(() => {
+    if (!crafted) {
+      stopLoop();
+      bendRef.current = 0;
+      bendVelRef.current = 0;
+      setBend(0);
+    }
+  }, [crafted]);
+
+  const startSpring = () => {
+    if (rafRef.current !== null) return;
+    lastTimeRef.current = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTimeRef.current) / 1000));
+      lastTimeRef.current = now;
+      const stiffness = 210;
+      const damping = 28;
+      const force = -stiffness * bendRef.current - damping * bendVelRef.current;
+      bendVelRef.current += force * dt;
+      bendRef.current += bendVelRef.current * dt;
+      if (Math.abs(bendRef.current) < 0.06 && Math.abs(bendVelRef.current) < 0.08) {
+        bendRef.current = 0;
+        bendVelRef.current = 0;
+        setBend(0);
+        rafRef.current = null;
+        return;
+      }
+      setBend(bendRef.current);
+      rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  const handleChange = (nextPct: number) => {
+    const delta = nextPct - prevPctRef.current;
+    prevPctRef.current = nextPct;
+    setPct(nextPct);
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (crafted && !reduced) {
+      const nextBend = Math.max(-14, Math.min(14, bendRef.current + delta * 0.95));
+      bendRef.current = nextBend;
+      bendVelRef.current += delta * 1.4;
+      setBend(nextBend);
+      startSpring();
+    }
+  };
+
+  const clamp01 = (v: number) => Math.max(0.04, Math.min(0.96, v));
+  const midX = pct / 100;
+  const edgeX = clamp01((pct - bend * 0.55) / 100);
+  const ctrlX = Math.max(0, Math.min(1, 2 * midX - edgeX));
+  const clipPathD = `M 0 0 L ${edgeX} 0 Q ${ctrlX} 0.5 ${edgeX} 1 L 0 1 Z`;
+  const strokeD = `M ${edgeX * 100} 0 Q ${ctrlX * 100} 50 ${edgeX * 100} 100`;
+
   return (
-    <div className="w-56 flex flex-col gap-2">
-      <div className="relative h-24 rounded-xl overflow-hidden shadow-[0_0_0_1px_var(--ring-strong)] select-none">
+    <div className="w-56 flex flex-col items-center gap-2">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={setCrafted}
+        craftedLabel="Follow-through"
+        naiveLabel="Rigid"
+      />
+      <div className="relative w-full h-24 rounded-xl overflow-hidden shadow-[0_0_0_1px_var(--ring-strong)] select-none">
+        <svg width="0" height="0" className="absolute" aria-hidden="true">
+          <defs>
+            <clipPath id={clipId} clipPathUnits="objectBoundingBox">
+              <path d={clipPathD} />
+            </clipPath>
+          </defs>
+        </svg>
         {/* After (crafted) */}
         <div className="absolute inset-0 bg-[var(--surface)] p-3 flex flex-col justify-center">
           <div className="text-xs font-semibold text-[var(--ink)]">Crafted</div>
@@ -1299,22 +1387,48 @@ function BeforeAfterSliderDemo() {
         {/* Before (wireframe/slop) clipped */}
         <div
           className="absolute inset-0 bg-indigo-950 p-3 flex flex-col justify-center text-white"
-          style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}
+          style={{
+            clipPath: crafted ? `url(#${clipId})` : `inset(0 ${100 - pct}% 0 0)`,
+          }}
         >
           <div className="text-xs font-bold">Before</div>
           <div className="text-[11px] text-purple-200">Noisy neon template</div>
         </div>
+        {crafted ? (
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 w-full h-full"
+          >
+            <path
+              d={strokeD}
+              fill="none"
+              stroke="rgba(255,255,255,0.95)"
+              strokeWidth={2}
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+        ) : (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow"
+            style={{ left: `${pct}%` }}
+          />
+        )}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow"
+          className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2 w-2.5 h-6 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,0.35)] flex items-center justify-center"
           style={{ left: `${pct}%` }}
-        />
+        >
+          <span className="w-0.5 h-3 rounded-full bg-zinc-400" />
+        </div>
         <input
           type="range"
           min={10}
           max={90}
           value={pct}
-          onChange={(e) => setPct(Number(e.target.value))}
+          onChange={(e) => handleChange(Number(e.target.value))}
           aria-label="Compare before and after"
           className="absolute inset-0 w-full h-full opacity-0 cursor-ew-resize"
         />
@@ -2026,6 +2140,105 @@ function BorderTrackingGridDemo() {
   );
 }
 
+const ACCORDION_STRIPS = [
+  {
+    id: 'studio',
+    index: '01',
+    title: 'Studio',
+    subtitle: 'North light',
+    bg: 'linear-gradient(155deg, #1f2937 0%, #374151 48%, #9ca3af 100%)',
+  },
+  {
+    id: 'atlas',
+    index: '02',
+    title: 'Atlas',
+    subtitle: 'Marine depth',
+    bg: 'linear-gradient(155deg, #0c4a6e 0%, #0284c7 52%, #7dd3fc 100%)',
+  },
+  {
+    id: 'monolith',
+    index: '03',
+    title: 'Monolith',
+    subtitle: 'Warm stone',
+    bg: 'linear-gradient(155deg, #292524 0%, #78716c 54%, #d6d3d1 100%)',
+  },
+  {
+    id: 'solstice',
+    index: '04',
+    title: 'Solstice',
+    subtitle: 'Dusk amber',
+    bg: 'linear-gradient(155deg, #7c2d12 0%, #c2410c 50%, #fdba74 100%)',
+  },
+] as const;
+
+function ImageAccordionDemo() {
+  const [crafted, setCrafted] = useState(true);
+  const [activeId, setActiveId] = useState<string>('atlas');
+
+  return (
+    <div className="flex flex-col items-center gap-2">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={setCrafted}
+        craftedLabel="Fluid flex"
+        naiveLabel="Snap"
+      />
+      <div className="w-60 h-[108px] flex gap-1.5" role="group" aria-label="Editorial image strips">
+        {ACCORDION_STRIPS.map((strip) => {
+          const isActive = strip.id === activeId;
+          return (
+            <button
+              key={strip.id}
+              type="button"
+              aria-expanded={isActive}
+              onPointerEnter={() => setActiveId(strip.id)}
+              onFocus={() => setActiveId(strip.id)}
+              onClick={() => setActiveId(strip.id)}
+              style={{
+                background: strip.bg,
+                flexGrow: isActive ? 3.4 : 0.85,
+              }}
+              className={`relative h-full min-w-[28px] basis-0 rounded-[10px] overflow-hidden text-left shadow-[0_0_0_1px_rgba(255,255,255,0.14)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)] ${
+                crafted
+                  ? 'transition-[flex-grow] duration-[360ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+                  : 'transition-none'
+              }`}
+            >
+              <div
+                aria-hidden="true"
+                className="absolute inset-x-0 bottom-0 h-14 pointer-events-none"
+                style={{
+                  background:
+                    'linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0.2) 55%, transparent)',
+                }}
+              />
+              <span
+                className={`absolute top-2 left-2 font-mono text-[9.5px] font-medium text-white/80 tabular-nums ${
+                  crafted ? 'transition-opacity duration-200 motion-reduce:transition-none' : ''
+                } ${isActive ? 'opacity-90' : 'opacity-100'}`}
+              >
+                {strip.index}
+              </span>
+              <div
+                className={`absolute inset-x-2 bottom-2 pointer-events-none ${
+                  crafted ? 'transition-[opacity,transform] duration-200 motion-reduce:transition-none' : ''
+                } ${isActive ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'}`}
+              >
+                <div className="text-[11px] font-semibold text-white leading-tight truncate">
+                  {strip.title}
+                </div>
+                <div className="text-[9.5px] text-white/75 leading-tight truncate">
+                  {strip.subtitle}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export const SPATIAL_MOTION_DEMOS = {
   'arc-paths': ArcPathsDemo,
   'staggered-fade-in': StaggeredFadeInDemo,
@@ -2068,4 +2281,5 @@ export const SPATIAL_MOTION_DEMOS = {
   'apple-floating-closer-look-bar': AppleFloatingCloserLookBarDemo,
   'border-tracking-grid': BorderTrackingGridDemo,
   'stripe-animated-mesh-canvas': StripeMeshCanvasDemo,
+  'image-accordion': ImageAccordionDemo,
 };

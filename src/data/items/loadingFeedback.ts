@@ -20,6 +20,11 @@ const SRC_T9 = {
   label: '10 Premium UI Animations',
   url: 'https://www.tiktok.com/@charles.unemployed/video/7722951106547961094',
 };
+const SRC_T10 = {
+  creator: '@charles.unemployed',
+  label: '10 High Craft UI Effects',
+  url: 'https://www.tiktok.com/@charles.unemployed/video/7725523991057714452',
+};
 
 export const LOADING_FEEDBACK_ITEMS: CatalogItem[] = [
   {
@@ -586,5 +591,67 @@ setShowSpinner(false);`,
 setPinned(nearBottom);
 if (pinned) el.scrollTop = el.scrollHeight;`,
     tags: ['ai', 'chat', 'stream', 'scroll', 'chatgpt', 'imessage', 'logs'],
+  },
+  {
+    id: 'border-beam',
+    title: 'Border beam',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A tight single-arc luminous comet orbits a 1.5px prompt-card hairline while AI processing is active, keeping waiting states focused without flooding the interior.',
+    whenToUse: 'AI prompt boxes, composer inputs, and active reasoning cards where a full-perimeter glow feels too loud.',
+    prompt: 'Add a focused single-arc border beam around a dark AI prompt card while processing: mask a narrow conic-gradient comet inside a 1.5px padding border over a solid inner surface with matching inner border-radius (calc(16px - 1.5px)). Rotate strictly via transform: rotate(), fade out cleanly on idle, and freeze to a calm static hairline under prefers-reduced-motion: reduce.',
+    timingSpec: '2.6s linear infinite · 1.5px masked arc',
+    interactionHint: 'Toggle active · compare Spinner',
+    dos: [
+      'Keep the luminous arc tight (15–25% of the circle) so the beam reads as a crisp comet rather than a neon box.',
+      'Fade the beam smoothly to opacity 0 once processing finishes so idle cards stay quiet.',
+    ],
+    donts: [
+      'Do not leave border beams orbiting idle inputs or marketing cards permanently.',
+      'Do not animate border-color gradients with heavy blur that lowers text contrast inside the card.',
+    ],
+    codeSnippet: `.beam-card { position: relative; border-radius: 16px; padding: 1.5px; overflow: hidden; }
+.beam-arc {
+  position: absolute; inset: -100%;
+  background: conic-gradient(from 0deg, transparent 0deg 275deg, rgba(255,255,255,0.2) 315deg, #60a5fa 345deg, #ffffff 356deg, transparent 360deg);
+  animation: border-beam 2.6s linear infinite;
+}
+.beam-inner { position: relative; z-index: 1; border-radius: calc(16px - 1.5px); background: #09090b; }
+@keyframes border-beam { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .beam-arc { animation: none; opacity: 0.35; } }`,
+    tags: ['ai', 'border', 'beam', 'loading', 'prompt', 'processing'],
+    source: SRC_T10,
+  },
+  {
+    id: 'thinking-orbs',
+    title: 'Thinking orbs',
+    category: 'loading-feedback',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A compact dark AI status pill whose dot cluster switches motion choreography by agent phase (Listening, Working, Searching) so users read state at a glance.',
+    whenToUse: 'Voice assistants, coding agent status pills, streaming composers, and multi-stage tool-call indicators.',
+    prompt: 'Build a compact dark status pill containing 5 thinking orb dots and a concise phase label (Listening, Working, Searching). Assign distinct staggered CSS transform/opacity keyframes per phase (symmetric vertical wave for Listening, breathing pulse cascade for Working, left-to-right scan sweep for Searching). Expose role="status" and aria-live="polite", and stop dot animations under prefers-reduced-motion: reduce.',
+    timingSpec: '0.85s–1.15s staggered per phase',
+    interactionHint: 'Switch Listening / Working / Searching',
+    dos: [
+      'Pair distinct dot choreography with a plain-text status label so color is never the sole cue.',
+      'Keep dot size and capsule width steady so switching phases avoids layout jump.',
+    ],
+    donts: [
+      'Do not reuse the exact same generic spinner across listening, working, and searching states.',
+      'Do not strobe dots rapidly or omit aria-live="polite" status announcements.',
+    ],
+    codeSnippet: `<div role="status" aria-live="polite" className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-3.5 py-2">
+  <span className="flex items-center gap-1" aria-hidden="true">
+    {[0, 1, 2, 3, 4].map((i) => (
+      <span key={i} className={\`h-1.5 w-1.5 rounded-full \${orbClass}\`} style={{ animationDelay: \`\${i * delayMs}ms\` }} />
+    ))}
+  </span>
+  <span className="text-xs font-medium text-zinc-100">{label}</span>
+</div>
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; opacity: 0.7; } }`,
+    tags: ['ai', 'orbs', 'thinking', 'status', 'loader', 'dots', 'pill'],
+    source: SRC_T10,
   },
 ];

@@ -3,8 +3,8 @@
   "info": {
     "title": "ui.md API",
     "version": "5.1.0",
-    "summary": "Read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.",
-    "description": "Public, zero-authentication, read-only REST API for humans and AI coding agents. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), enables CORS (`*`), caches edge responses, follows a soft guideline of 120 requests per minute per IP, and returns RFC 9457 `application/problem+json` error payloads with stable `code` and `resolution` fields.",
+    "summary": "Versioned (/api/v1/*) read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.",
+    "description": "Public, zero-authentication, read-only REST API for humans and AI coding agents. Canonical routes live under `/api/v1/*` (unversioned `/api/*` paths remain live as backward-compatible aliases to `v1`). Accepts optional `X-API-Version` (`v1` or `2026-01-01`). Breaking changes ship only under `/api/v2/*` with at least 180 days notice via RFC 9745 `Deprecation` and RFC 8594 `Sunset` headers. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), emits IETF `RateLimit-Policy` / `RateLimit` headers (`120` requests per `60s` per IP, `Retry-After` on `429`), enables CORS (`*`), and returns RFC 9457 `application/problem+json` error payloads.",
     "termsOfService": "https://uimd.dev/privacy",
     "contact": {
       "name": "Marcus Yap (ui.md)",
@@ -16,10 +16,45 @@
       "identifier": "MIT",
       "url": "https://opensource.org/licenses/MIT"
     },
+    "x-api-versioning": {
+      "strategy": "url-path-and-header",
+      "currentVersion": "v1",
+      "versionDate": "2026-01-01",
+      "pathPrefix": "/api/v1",
+      "headerName": "X-API-Version",
+      "supportedVersions": [
+        "v1",
+        "2026-01-01"
+      ],
+      "unversionedAlias": "/api"
+    },
+    "x-deprecation-policy": {
+      "noticePeriodDays": 180,
+      "headers": [
+        "Deprecation",
+        "Sunset",
+        "Link"
+      ],
+      "standards": [
+        "RFC 9745",
+        "RFC 8594"
+      ],
+      "policyUrl": "https://uimd.dev/developers#versioning"
+    },
     "x-rate-limit": {
       "requestsPerMinute": 120,
+      "windowSeconds": 60,
       "scope": "ip",
-      "authentication": "none"
+      "authentication": "none",
+      "policyHeader": "\"default\";q=120;w=60",
+      "headers": [
+        "RateLimit-Policy",
+        "RateLimit",
+        "Retry-After",
+        "X-RateLimit-Limit",
+        "X-RateLimit-Remaining",
+        "X-RateLimit-Reset"
+      ]
     }
   },
   "servers": [
@@ -59,18 +94,49 @@
     }
   ],
   "paths": {
-    "/api/health": {
+    "/api/v1/health": {
       "get": {
         "operationId": "get_api_health",
         "tags": [
           "Discovery"
         ],
-        "summary": "Check API health and catalog totals",
-        "description": "Returns service health, API version, discovery URLs, available endpoints, and current record counts across all library collections.",
+        "summary": "Check API health, versioning, and catalog totals",
+        "description": "Returns service health, API version (`v1` / `2026-01-01`), rate-limit configuration, discovery URLs, canonical `/api/v1/*` endpoints, unversioned aliases, and current record counts across all library collections.",
         "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional API version selector. Defaults to stable v1 (`2026-01-01`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "2026-01-01"
+              ],
+              "default": "2026-01-01"
+            },
+            "example": "2026-01-01"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Service is healthy.",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -79,8 +145,45 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid or missing request parameter (RFC 9457 Problem Details JSON).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            }
+          },
           "405": {
             "description": "HTTP method not allowed; API is public and read-only (RFC 9457 Problem Details JSON).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (RFC 9457 Problem Details JSON with Retry-After header).",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -102,7 +205,7 @@
         }
       }
     },
-    "/api/search": {
+    "/api/v1/search": {
       "get": {
         "operationId": "search_ui_library",
         "tags": [
@@ -112,6 +215,21 @@
         "description": "Runs synonym-aware, fuzzy-ranked search across all ui.md collections. Ideal for LLM function calling when looking up concrete UI patterns, Apple HIG rules, prompts, or design references.",
         "security": [],
         "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional API version selector. Defaults to stable v1 (`2026-01-01`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "2026-01-01"
+              ],
+              "default": "2026-01-01"
+            },
+            "example": "2026-01-01"
+          },
           {
             "name": "q",
             "in": "query",
@@ -210,6 +328,20 @@
         "responses": {
           "200": {
             "description": "Ranked search results in JSON or Markdown.",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -244,6 +376,33 @@
               }
             }
           },
+          "429": {
+            "description": "Rate limit exceeded (RFC 9457 Problem Details JSON with Retry-After header).",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Unexpected server error (RFC 9457 Problem Details JSON).",
             "content": {
@@ -257,7 +416,7 @@
         }
       }
     },
-    "/api/pack": {
+    "/api/v1/pack": {
       "get": {
         "operationId": "build_prompt_pack",
         "tags": [
@@ -267,6 +426,21 @@
         "description": "Combines up to 40 IDs from patterns, sounds, style kits, font pairings, blueprints, guidelines, prompts, and websites into one self-contained `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, or JSON bundle. Omit `ids` to receive usage instructions.",
         "security": [],
         "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional API version selector. Defaults to stable v1 (`2026-01-01`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "2026-01-01"
+              ],
+              "default": "2026-01-01"
+            },
+            "example": "2026-01-01"
+          },
           {
             "name": "ids",
             "in": "query",
@@ -359,6 +533,20 @@
         "responses": {
           "200": {
             "description": "Assembled prompt pack or usage guide when `ids` is omitted.",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -403,6 +591,33 @@
               }
             }
           },
+          "429": {
+            "description": "Rate limit exceeded (RFC 9457 Problem Details JSON with Retry-After header).",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Unexpected server error (RFC 9457 Problem Details JSON).",
             "content": {
@@ -416,7 +631,7 @@
         }
       }
     },
-    "/api/tokens": {
+    "/api/v1/tokens": {
       "get": {
         "operationId": "get_design_tokens",
         "tags": [
@@ -426,6 +641,21 @@
         "description": "Returns Apple HIG surface/ink/accent tokens, dark-mode elevation ladder tokens, compositor-safe motion curves, or all combined in CSS custom properties, Tailwind v4 `@theme`, or JSON.",
         "security": [],
         "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional API version selector. Defaults to stable v1 (`2026-01-01`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "2026-01-01"
+              ],
+              "default": "2026-01-01"
+            },
+            "example": "2026-01-01"
+          },
           {
             "name": "preset",
             "in": "query",
@@ -480,6 +710,20 @@
         "responses": {
           "200": {
             "description": "Design token payload.",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              }
+            },
             "content": {
               "application/json": {
                 "schema": {
@@ -514,6 +758,33 @@
               }
             }
           },
+          "429": {
+            "description": "Rate limit exceeded (RFC 9457 Problem Details JSON with Retry-After header).",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Unexpected server error (RFC 9457 Problem Details JSON).",
             "content": {
@@ -527,7 +798,7 @@
         }
       }
     },
-    "/api/preview": {
+    "/api/v1/preview": {
       "get": {
         "operationId": "get_website_preview",
         "tags": [
@@ -537,6 +808,21 @@
         "description": "Retrieves the public OpenGraph preview image for an allowlisted website ID from `/websites.json`, falling back to a palette-matched SVG card.",
         "security": [],
         "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional API version selector. Defaults to stable v1 (`2026-01-01`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "2026-01-01"
+              ],
+              "default": "2026-01-01"
+            },
+            "example": "2026-01-01"
+          },
           {
             "name": "id",
             "in": "query",
@@ -553,6 +839,20 @@
         "responses": {
           "200": {
             "description": "Preview image bytes (PNG, JPEG, WebP, AVIF, or palette SVG fallback).",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              }
+            },
             "content": {
               "image/svg+xml": {
                 "schema": {
@@ -609,6 +909,33 @@
               }
             }
           },
+          "429": {
+            "description": "Rate limit exceeded (RFC 9457 Problem Details JSON with Retry-After header).",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Unexpected server error (RFC 9457 Problem Details JSON).",
             "content": {
@@ -622,7 +949,7 @@
         }
       }
     },
-    "/api/md": {
+    "/api/v1/md": {
       "get": {
         "operationId": "get_markdown_index",
         "tags": [
@@ -631,13 +958,68 @@
         "summary": "Retrieve compact llms.txt Markdown index",
         "description": "Serves the compact llmstxt.org Markdown index with `Content-Type: text/markdown; charset=utf-8` and `Vary: Accept`.",
         "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional API version selector. Defaults to stable v1 (`2026-01-01`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "2026-01-01"
+              ],
+              "default": "2026-01-01"
+            },
+            "example": "2026-01-01"
+          },
+          {
+            "name": "Accept",
+            "in": "header",
+            "required": false,
+            "description": "Preferred media type for the compact index.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "text/markdown",
+                "text/plain"
+              ],
+              "default": "text/markdown"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Compact Markdown index.",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              }
+            },
             "content": {
               "text/markdown": {
                 "schema": {
                   "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid or missing request parameter (RFC 9457 Problem Details JSON).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
                 }
               }
             }
@@ -652,6 +1034,33 @@
               }
             }
           },
+          "429": {
+            "description": "Rate limit exceeded (RFC 9457 Problem Details JSON with Retry-After header).",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            }
+          },
           "500": {
             "description": "Unexpected server error (RFC 9457 Problem Details JSON).",
             "content": {
@@ -665,7 +1074,7 @@
         }
       }
     },
-    "/api/og": {
+    "/api/v1/og": {
       "get": {
         "operationId": "get_opengraph_card",
         "tags": [
@@ -674,9 +1083,40 @@
         "summary": "Render showcase OpenGraph social card",
         "description": "Returns the 1200×630 showcase OpenGraph preview image (PNG, with SVG fallback).",
         "security": [],
+        "parameters": [
+          {
+            "name": "X-API-Version",
+            "in": "header",
+            "required": false,
+            "description": "Optional API version selector. Defaults to stable v1 (`2026-01-01`).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "v1",
+                "2026-01-01"
+              ],
+              "default": "2026-01-01"
+            },
+            "example": "2026-01-01"
+          }
+        ],
         "responses": {
           "200": {
             "description": "OpenGraph image.",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              }
+            },
             "content": {
               "image/png": {
                 "schema": {
@@ -691,8 +1131,45 @@
               }
             }
           },
+          "400": {
+            "description": "Invalid or missing request parameter (RFC 9457 Problem Details JSON).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            }
+          },
           "405": {
             "description": "HTTP method not allowed; API is public and read-only (RFC 9457 Problem Details JSON).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (RFC 9457 Problem Details JSON with Retry-After header).",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/API-Version"
+              },
+              "X-API-Version": {
+                "$ref": "#/components/headers/X-API-Version"
+              },
+              "RateLimit-Policy": {
+                "$ref": "#/components/headers/RateLimit-Policy"
+              },
+              "RateLimit": {
+                "$ref": "#/components/headers/RateLimit"
+              },
+              "Retry-After": {
+                "$ref": "#/components/headers/Retry-After"
+              }
+            },
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -721,8 +1198,20 @@
           "Static Feeds"
         ],
         "summary": "List all UI craft patterns",
-        "description": "Returns the complete static catalog of 169 cross-platform UI patterns, timing specs, accessibility notes, Do/Avoid rules, and code snippets.",
+        "description": "Returns the complete static catalog of 173 cross-platform UI patterns, timing specs, accessibility notes, Do/Avoid rules, and code snippets.",
         "security": [],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Optional ETag value for conditional caching (returns HTTP 304 Not Modified when unchanged).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Complete UI pattern catalog.",
@@ -746,6 +1235,18 @@
         "summary": "List all interactive UI/UX dictionary terms",
         "description": "Returns all 28 UI/UX dictionary terms mapping vague prompts (such as \"make it pop\") to exact terminology, Bad/Good labels, and copy-ready prompts.",
         "security": [],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Optional ETag value for conditional caching (returns HTTP 304 Not Modified when unchanged).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "UI/UX dictionary JSON feed.",
@@ -769,6 +1270,18 @@
         "summary": "List all Foundations and HIG chapters",
         "description": "Returns all 11 chapters covering Apple HIG, Material 3 Expressive, Fluent 2, Vercel guidelines, motion laws, OKLCH color, typography, WCAG 2.2 AA, and Gestalt.",
         "security": [],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Optional ETag value for conditional caching (returns HTTP 304 Not Modified when unchanged).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Foundations and HIG JSON feed.",
@@ -792,6 +1305,18 @@
         "summary": "List all self-contained AI coding agent prompts",
         "description": "Returns all 22 copy-ready prompts with zero external local file path dependencies.",
         "security": [],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Optional ETag value for conditional caching (returns HTTP 304 Not Modified when unchanged).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Agent prompt library JSON feed.",
@@ -815,6 +1340,18 @@
         "summary": "List all curated exemplar websites",
         "description": "Returns all 23 production websites with study notes, palettes, notable pattern IDs, and style prompts.",
         "security": [],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Optional ETag value for conditional caching (returns HTTP 304 Not Modified when unchanged).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Curated websites JSON feed.",
@@ -838,6 +1375,18 @@
         "summary": "List all procedural Web Audio UI sound recipes",
         "description": "Returns all 14 UI sound recipes with timing specs, frequencies, haptic pairings, and Web Audio prompts.",
         "security": [],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Optional ETag value for conditional caching (returns HTTP 304 Not Modified when unchanged).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "UI sounds JSON feed.",
@@ -861,6 +1410,18 @@
         "summary": "List all brand style kits, font pairings, and layout blueprints",
         "description": "Returns 12 brand style kits, 12 font pairings (including Apple SF SwiftUI pairings), and 6 responsive layout blueprints.",
         "security": [],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Optional ETag value for conditional caching (returns HTTP 304 Not Modified when unchanged).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Styles, fonts, and blueprints JSON feed.",
@@ -884,6 +1445,18 @@
         "summary": "List all curated UI ecosystem resources",
         "description": "Returns 40 component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.",
         "security": [],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Optional ETag value for conditional caching (returns HTTP 304 Not Modified when unchanged).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "Ecosystem resources JSON feed.",
@@ -900,7 +1473,81 @@
     }
   },
   "components": {
+    "headers": {
+      "API-Version": {
+        "description": "Dated API version serving this response (`2026-01-01`).",
+        "schema": {
+          "type": "string",
+          "example": "2026-01-01"
+        }
+      },
+      "X-API-Version": {
+        "description": "Major API version serving this response (`v1`).",
+        "schema": {
+          "type": "string",
+          "example": "v1"
+        }
+      },
+      "RateLimit-Policy": {
+        "description": "IETF HTTP RateLimit policy (`draft-ietf-httpapi-ratelimit-headers`).",
+        "schema": {
+          "type": "string",
+          "example": "\"default\";q=120;w=60"
+        }
+      },
+      "RateLimit": {
+        "description": "IETF HTTP RateLimit remaining quota and window reset seconds.",
+        "schema": {
+          "type": "string",
+          "example": "\"default\";r=119;t=60"
+        }
+      },
+      "Retry-After": {
+        "description": "Seconds to wait before retrying after HTTP 429 Too Many Requests.",
+        "schema": {
+          "type": "integer",
+          "example": 60
+        }
+      },
+      "Deprecation": {
+        "description": "RFC 9745 deprecation signal emitted when an endpoint enters its 180-day sunset window.",
+        "schema": {
+          "type": "string",
+          "example": "true"
+        }
+      },
+      "Sunset": {
+        "description": "RFC 8594 HTTP-date after which a deprecated endpoint will be removed.",
+        "schema": {
+          "type": "string",
+          "example": "Sat, 01 Jul 2027 00:00:00 GMT"
+        }
+      }
+    },
     "schemas": {
+      "CategoryMetaItem": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "shortTitle": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
       "ProblemError": {
         "type": "object",
         "description": "RFC 9457 Problem Details JSON error returned on all API 4xx and 5xx responses.",
@@ -939,6 +1586,7 @@
               "website_not_found",
               "endpoint_not_found",
               "method_not_allowed",
+              "rate_limit_exceeded",
               "internal_error"
             ]
           },
@@ -977,13 +1625,18 @@
           "status",
           "service",
           "version",
+          "api_version",
+          "api_version_date",
+          "versioning_policy_url",
+          "rate_limit",
           "timestamp",
           "docs_url",
           "cli_url",
           "openapi_url",
           "api_catalog_url",
           "totals",
-          "endpoints"
+          "endpoints",
+          "unversioned_aliases"
         ],
         "properties": {
           "status": {
@@ -1000,6 +1653,40 @@
           },
           "version": {
             "type": "string"
+          },
+          "api_version": {
+            "type": "string",
+            "enum": [
+              "v1"
+            ]
+          },
+          "api_version_date": {
+            "type": "string",
+            "example": "2026-01-01"
+          },
+          "versioning_policy_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "rate_limit": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "requests_per_minute",
+              "window_seconds",
+              "scope"
+            ],
+            "properties": {
+              "requests_per_minute": {
+                "type": "integer"
+              },
+              "window_seconds": {
+                "type": "integer"
+              },
+              "scope": {
+                "type": "string"
+              }
+            }
           },
           "timestamp": {
             "type": "string",
@@ -1066,6 +1753,12 @@
             }
           },
           "endpoints": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unversioned_aliases": {
             "type": "array",
             "items": {
               "type": "string"
@@ -1492,8 +2185,7 @@
           "categories": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": true
+              "$ref": "#/components/schemas/CategoryMetaItem"
             }
           },
           "terms": {
@@ -1529,8 +2221,7 @@
           "categories": {
             "type": "array",
             "items": {
-              "type": "object",
-              "additionalProperties": true
+              "$ref": "#/components/schemas/CategoryMetaItem"
             }
           },
           "items": {
