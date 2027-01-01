@@ -327,6 +327,27 @@
       ]
     },
     {
+      "id": "empty-state",
+      "term": "Empty state",
+      "category": "behavior-feedback",
+      "vaguePrompt": "show something when empty",
+      "shortDef": "Calm message plus one clear action when lists have zero rows.",
+      "prompt": "Replace bare blank containers or dead \"No data\" text with an actionable empty state: state why the view is empty in one line and offer one direct primary action (create, import, or clear active filters).",
+      "badLabel": "No data",
+      "goodLabel": "Why + action",
+      "relatedPatternId": "actionable-empty-state",
+      "tags": [
+        "empty",
+        "state",
+        "zero",
+        "blank",
+        "onboarding",
+        "clear",
+        "cta",
+        "no results"
+      ]
+    },
+    {
       "id": "open-graph",
       "term": "Open Graph",
       "category": "performance-media",
@@ -395,7 +416,7 @@
       "prompt": "Eliminate Cumulative Layout Shift (CLS): set explicit aspect-ratio or width/height on images, ads, and embeds; use scrollbar-gutter: stable; and reserve banner/error slot heights before content loads.",
       "badLabel": "Content jumps",
       "goodLabel": "Reserved space",
-      "relatedPatternId": "scroll-lock-no-shift",
+      "relatedFoundationId": "production-css-baseline",
       "tags": [
         "layout shift",
         "cls",
@@ -566,25 +587,6 @@
         "vestibular",
         "wcag",
         "media query"
-      ]
-    },
-    {
-      "id": "plain-language",
-      "term": "Plain technical copy",
-      "category": "systems-copy",
-      "vaguePrompt": "sound less AI",
-      "shortDef": "Short active verbs, zero buzzwords or filler adjectives.",
-      "prompt": "Write all UI labels and descriptions in ASD-STE100 plain English: short sentences, active verbs, concrete measurements, and zero buzzwords (\"seamless\", \"supercharge\", \"elevate\", \"unlock\").",
-      "badLabel": "Seamless magic",
-      "goodLabel": "Direct verbs",
-      "relatedPatternId": "pretty-wrap-and-ste-copy",
-      "tags": [
-        "plain language",
-        "ste100",
-        "ai slop",
-        "buzzwords",
-        "copy",
-        "active voice"
       ]
     }
   ]

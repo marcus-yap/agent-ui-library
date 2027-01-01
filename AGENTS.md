@@ -18,7 +18,7 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 | iOS, Android, macOS, Windows native-feel patterns & ergonomics | `skills/ui-mobile-desktop/SKILL.md` |
 | Loading states, SWR, optimistic UI, ⌘K menus, hit slop, forms, typography | `skills/ui-product-polish/SKILL.md` |
 | Visual review, removing AI-generated slop, `DESIGN.md` gate, UI copy | `skills/ui-unslop/SKILL.md` |
-| Copy-ready prompts (ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit) | `skills/agent-prompts/SKILL.md` |
+| Copy-ready prompts (ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, HIG/WCAG/Vercel reviews) | `skills/agent-prompts/SKILL.md` |
 | UI/UX dictionary terms (`"make it pop"` → exact term) | `dictionary.json` |
 | Procedural Web Audio sounds, style kits, font pairings, blueprints, websites | `sounds.json`, `styles.json`, `websites.json` |
 | Libraries, skills, platform HIGs & inspiration archives | `ECOSYSTEM.md` or `ecosystem.json` |
@@ -28,7 +28,7 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 ## Default Rendering Strategy
 
 1. **Live HTML/CSS + minimal JS (~97% of UI):** Default choice. Accessible, crisp at any DPI, and directly reusable.
-2. **Targeted `<canvas>` islands (5 demos):** Only for pixel/particle/mesh effects DOM handles poorly (`gravity-dissolve`, `dot-field-reveal`, `blurhash-placeholders`, `slop-dithering`, `stripe-mesh-canvas`).
+2. **Targeted `<canvas>` islands (6 demos):** Only for pixel/particle/mesh/curve effects DOM handles poorly (`gravity-dissolve`, `dot-field-reveal`, `blurhash-placeholders`, `slop-dithering`, `stripe-animated-mesh-canvas`, `spring-vs-easing-curves`).
 3. **Avoid video/GIF specs:** Keep UI references interactive and code-readable.
 
 ## Core Defaults
@@ -38,13 +38,12 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 - Animate `transform`, `opacity`, and `clip-path` only; never write `transition: all`; honor `@media (prefers-reduced-motion: reduce)`.
 - Dark mode: Higher = Lighter (`#18181B → #202024 → #2C2C2E`), translucent white hairlines (`9–10%`), `#ECECF0` primary ink.
 - Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), `100dvh`, `overscroll-behavior: contain`, and `scrollbar-gutter: stable`.
-- Write UI instructions in **ASD-STE100 Simplified Technical English** (or **ISO 24495-1:2023 plain language**).
-- Before heavy optimization, benchmark baseline and check for a 2-line root bug first.
+- Write UI instructions in **ASD-STE100 Simplified Technical English**.
 
 ## Repo Commands
 
 - `npm run generate:docs` — regenerates all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, static HTML pages (`/developers`, `/cli`, `/about`, `/contact`, `/privacy`), `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
-- `npm run verify:catalog` — verifies 1-to-1 match for all 195 patterns, 28 dictionary terms, 14 sounds, 16 style kits, 12 fonts, 6 blueprints, 10 guidelines, 38 self-contained prompts, 28 websites, and 44 ecosystem resources.
+- `npm run verify:catalog` — verifies 1-to-1 match for all 169 patterns, 28 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 11 guidelines, 22 self-contained prompts, 23 websites, and 40 ecosystem resources.
 - `npm run verify:agentic` — validates OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.
 - `npm run check` — runs all verification scripts, TypeScript check, and production build.

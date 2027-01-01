@@ -77,25 +77,26 @@ export const NAVIGATION_ERGONOMICS_ITEMS: CatalogItem[] = [
     category: 'navigation-ergonomics',
     renderMode: 'css',
     origin: 'tiktok',
-    summary: 'One shared tooltip glides smoothly between hovered icons instead of popping out and back in.',
-    whenToUse: 'Dense icon toolbars, bottom docks, and editor action strips.',
-    prompt: 'Create a single shared traveling tooltip that tracks the active toolbar button X center via transform: translateX() and updates text smoothly with no repeated fade flicker.',
-    timingSpec: '200ms · cubic-bezier(0.22, 1, 0.36, 1)',
+    summary: 'Waits 300ms on first hover, then glides one shared tooltip across sibling icons at 0ms delay with no flicker.',
+    whenToUse: 'Dense icon toolbars, formatting strips, bottom docks, and editor action rails.',
+    prompt: 'Build a grouped traveling tooltip: wait 300ms before the initial tooltip appears, keep a warm window for ~500ms after leaving, and slide one shared tooltip between sibling icons at 0ms delay via translateX() over 200ms cubic-bezier(0.22, 1, 0.36, 1).',
+    timingSpec: 'First: 300ms delay · Siblings: 0ms glide (200ms)',
     interactionHint: 'Hover icons across bar',
     dos: [
-      'Delay the very first appearance slightly, then slide with 0ms delay between siblings.',
-      'Set pointer-events: none on the tooltip.',
+      'Delay the very first appearance to prevent noise, then slide instantly between siblings.',
+      'Set pointer-events: none on the tooltip and reset warm state ~500ms after leave.',
     ],
     donts: [
-      'Do not mount separate delayed tooltips per button when users skim a toolbar.',
+      'Do not force users to wait 300-450ms on every icon while skimming a toolbar.',
       'Do not hide essential button info exclusively in hover tooltips.',
     ],
-    codeSnippet: `.tooltip {
+    codeSnippet: `const delay = groupWarm ? 0 : 300;
+.tooltip {
   position: absolute; pointer-events: none;
   transform: translateX(calc(var(--center-x) - 50%));
   transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 140ms ease;
 }`,
-    tags: ['tooltip', 'toolbar', 'shared', 'motion'],
+    tags: ['tooltip', 'toolbar', 'shared', 'warmup', 'latency', 'motion'],
     source: SRC_T9,
   },
   {
@@ -108,7 +109,7 @@ export const NAVIGATION_ERGONOMICS_ITEMS: CatalogItem[] = [
     whenToUse: 'Account menus, overflow actions ("..."), and filter selectors.',
     prompt: 'Build an accessible dropdown menu anchored below its trigger with origin-aware scale entrance, hairline separators, outside-click close, and Escape handling.',
     timingSpec: 'Enter: 170ms ease-out · Exit: 110ms ease-in',
-    interactionHint: 'Click Actions trigger',
+    interactionHint: 'Toggle Crafted vs Naive',
     dos: [
       'Place destructive actions at the bottom separated by a subtle hairline.',
       'Keep active item hover highlight crisp with generous row padding.',
@@ -178,31 +179,6 @@ function inTriangle(p, a, b, c) {
     source: SRC_T5,
   },
   {
-    id: 'safe-area-insets',
-    title: 'Safe area insets',
-    category: 'navigation-ergonomics',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Pads fixed bottom bars with env(safe-area-inset-bottom) so home indicators never overlap buttons.',
-    whenToUse: 'Mobile PWAs, fixed bottom navbars, sticky checkout bars, and full-bleed sheets.',
-    prompt: 'Add viewport-fit=cover and pad fixed bars with padding-bottom: max(12px, env(safe-area-inset-bottom)) so iOS/Android system bars never overlap controls.',
-    timingSpec: 'CSS env() hardware inset',
-    interactionHint: 'Toggle safe-area padding',
-    dos: [
-      'Include viewport-fit=cover in the viewport meta tag.',
-      'Apply safe-area insets to left/right too for landscape notches.',
-    ],
-    donts: [
-      'Do not hardcode 34px bottom padding on desktop or older devices.',
-      'Do not let a primary CTA sit directly under the home pill.',
-    ],
-    codeSnippet: `.bottom-bar {
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
-}`,
-    tags: ['mobile', 'ios', 'viewport', 'safe-area'],
-    source: SRC_T5,
-  },
-  {
     id: 'roving-tabindex',
     title: 'Roving tabindex',
     category: 'navigation-ergonomics',
@@ -248,34 +224,17 @@ onKeyDown={(e) => {
       'Do not leave clunky browser focus boxes stuck after mouse clicks.',
     ],
     codeSnippet: `:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--accent, #2563eb);
   outline-offset: 2px;
+  border-radius: 6px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+.dark :focus-visible {
+  outline-color: #60a5fa;
 }`,
     tags: ['accessibility', 'focus', 'keyboard', 'css'],
-  },
-  {
-    id: 'scroll-lock-no-shift',
-    title: 'Scroll lock without shift',
-    category: 'navigation-ergonomics',
-    renderMode: 'css',
-    origin: 'curated',
-    summary: 'Reserving scrollbar space with scrollbar-gutter: stable stops centered layouts from jumping when modals open.',
-    whenToUse: 'Pages that open modals, drawers, or lightboxes on desktop browsers.',
-    prompt: 'Add scrollbar-gutter: stable to the root scroll container so locking overflow: hidden when modals open causes zero horizontal layout jump.',
-    timingSpec: '0px horizontal shift',
-    interactionHint: 'Toggle lock & compare mode',
-    dos: [
-      'Set scrollbar-gutter: stable on html/body or scrollable panels.',
-      'Verify on Windows/Linux where classic scrollbars occupy 15-17px.',
-    ],
-    donts: [
-      'Do not blindly apply overflow: hidden without compensating for scrollbar width.',
-      'Do not rely solely on macOS overlay scrollbars during QA.',
-    ],
-    codeSnippet: `html {
-  scrollbar-gutter: stable;
-}`,
-    tags: ['scroll', 'layout-shift', 'modal', 'css'],
   },
   {
     id: 'scroll-shadow-sticky-header',
@@ -304,29 +263,6 @@ onKeyDown={(e) => {
   box-shadow: 0 1px 0 var(--ring), 0 6px 12px -6px rgba(0,0,0,0.08);
 }`,
     tags: ['scroll', 'sticky', 'header', 'depth'],
-  },
-  {
-    id: 'instant-subsequent-tooltips',
-    title: 'Instant subsequent tooltips',
-    category: 'navigation-ergonomics',
-    renderMode: 'css',
-    origin: 'curated',
-    summary: 'Delays the first tooltip to prevent noise, then shows neighboring tooltips at 0ms while the user scans a toolbar.',
-    whenToUse: 'Icon toolbars, formatting bars, side rails, and dense action strips.',
-    prompt: 'Implement grouped tooltip warmup: apply a 450ms delay on the first tooltip hover, keep a warm window for ~500ms after leaving, and show subsequent sibling tooltips at 0ms.',
-    timingSpec: 'First: 450ms delay · Subsequent: 0ms',
-    interactionHint: 'Hover icons across bar',
-    dos: [
-      'Share a group-level warm boolean across adjacent buttons.',
-      'Reset to the initial delay after the pointer leaves the toolbar for ~500ms.',
-    ],
-    donts: [
-      'Do not make users wait 450ms on every single icon when scanning left to right.',
-      'Do not flash tooltips immediately when a cursor briefly crosses the page.',
-    ],
-    codeSnippet: `const delay = groupWarm ? 0 : 450;
-// Keep groupWarm=true for 500ms after pointerleave so adjacent hovers feel instant`,
-    tags: ['tooltip', 'emil-kowalski', 'toolbar', 'latency', 'desktop'],
   },
   {
     id: 'checkbox-no-dead-zone',

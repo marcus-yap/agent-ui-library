@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight,
   Bell,
   Bookmark,
   Check,
@@ -12,16 +11,24 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import { DemoModeToggle } from './DemoModeToggle';
 
 function SquashAndStretchToggleDemo() {
   const [on, setOn] = useState(false);
   const [touched, setTouched] = useState(false);
+  const [crafted, setCrafted] = useState(true);
   const toggle = () => {
     setTouched(true);
     setOn((v) => !v);
   };
   return (
     <div className="flex flex-col items-center gap-2.5">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={setCrafted}
+        craftedLabel="Squash"
+        naiveLabel="Linear"
+      />
       <button
         type="button"
         role="switch"
@@ -34,19 +41,36 @@ function SquashAndStretchToggleDemo() {
       >
         <span
           className={`block w-6 h-6 rounded-full bg-white shadow-sm ${
-            touched ? (on ? 'demo-squash-on' : 'demo-squash-off') : ''
+            crafted && touched ? (on ? 'demo-squash-on' : 'demo-squash-off') : ''
           }`}
+          style={
+            crafted
+              ? undefined
+              : {
+                  transform: on ? 'translateX(24px)' : 'translateX(0px)',
+                  transition: 'transform 200ms linear',
+                }
+          }
         />
       </button>
-      <span className="text-xs text-[var(--ink-muted)]">{on ? 'On (elastic)' : 'Off'}</span>
+      <span className="text-[11px] text-[var(--ink-muted)]">
+        {crafted ? (on ? 'Elastic squash' : 'Elastic stretch') : 'Linear (rigid)'}
+      </span>
     </div>
   );
 }
 
 function OvershootToggleDemo() {
   const [on, setOn] = useState(true);
+  const [crafted, setCrafted] = useState(true);
   return (
     <div className="flex flex-col items-center gap-2.5">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={setCrafted}
+        craftedLabel="Overshoot"
+        naiveLabel="Linear"
+      />
       <button
         type="button"
         role="switch"
@@ -58,14 +82,17 @@ function OvershootToggleDemo() {
         }`}
       >
         <span
-          className="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform duration-300"
+          className="block w-6 h-6 rounded-full bg-white shadow-sm transition-transform"
           style={{
-            transitionTimingFunction: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+            transitionDuration: crafted ? '300ms' : '220ms',
+            transitionTimingFunction: crafted ? 'cubic-bezier(0.34, 1.56, 0.64, 1)' : 'linear',
             transform: on ? 'translateX(24px)' : 'translateX(0px)',
           }}
         />
       </button>
-      <span className="text-xs text-[var(--ink-muted)] font-mono">0.34, 1.56, 0.64, 1</span>
+      <span className="text-[11px] text-[var(--ink-muted)] font-mono">
+        {crafted ? '0.34, 1.56, 0.64, 1' : 'linear (no bounce)'}
+      </span>
     </div>
   );
 }
@@ -107,26 +134,38 @@ function RingToCheckboxDemo() {
 
 function IconSwapDemo() {
   const [saved, setSaved] = useState(false);
+  const [useBlur, setUseBlur] = useState(false);
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => setSaved((s) => !s)}
+          aria-label={saved ? 'Remove bookmark' : 'Save bookmark'}
+          className="relative w-12 h-12 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center active:scale-95 transition cursor-pointer"
+        >
+          <Bookmark
+            className={`w-5 h-5 text-[var(--ink)] absolute transition-all duration-200 ease-out ${
+              saved ? 'opacity-0 scale-50 -rotate-25' : 'opacity-100 scale-100 rotate-0'
+            }`}
+            style={{ filter: saved && useBlur ? 'blur(4px)' : 'blur(0px)' }}
+          />
+          <Check
+            className={`w-5 h-5 text-emerald-600 dark:text-emerald-400 absolute transition-all duration-200 ease-out ${
+              saved ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-25'
+            }`}
+            style={{ filter: !saved && useBlur ? 'blur(4px)' : 'blur(0px)' }}
+          />
+        </button>
+        <span className="text-xs text-[var(--ink-muted)]">{saved ? 'Saved' : 'Click to save'}</span>
+      </div>
       <button
         type="button"
-        onClick={() => setSaved((s) => !s)}
-        aria-label={saved ? 'Remove bookmark' : 'Save bookmark'}
-        className="relative w-12 h-12 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center active:scale-95 transition cursor-pointer"
+        onClick={() => setUseBlur((b) => !b)}
+        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
       >
-        <Bookmark
-          className={`w-5 h-5 text-[var(--ink)] absolute transition-all duration-200 ease-out ${
-            saved ? 'opacity-0 scale-50 -rotate-25' : 'opacity-100 scale-100 rotate-0'
-          }`}
-        />
-        <Check
-          className={`w-5 h-5 text-emerald-600 dark:text-emerald-400 absolute transition-all duration-200 ease-out ${
-            saved ? 'opacity-100 scale-100 rotate-0' : 'opacity-0 scale-50 rotate-25'
-          }`}
-        />
+        {useBlur ? 'Blur: ON (4px exit)' : 'Blur: OFF (scale/rotate)'}
       </button>
-      <span className="text-xs text-[var(--ink-muted)]">{saved ? 'Saved' : 'Click to save'}</span>
     </div>
   );
 }
@@ -279,6 +318,7 @@ function IconToSearchBarDemo() {
 function MagneticButtonDemo() {
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [active, setActive] = useState(false);
+  const [showField, setShowField] = useState(false);
 
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -292,26 +332,68 @@ function MagneticButtonDemo() {
   };
 
   return (
-    <div
-      onPointerMove={onMove}
-      onPointerLeave={() => {
-        setActive(false);
-        setOffset({ x: 0, y: 0 });
-      }}
-      className="px-10 py-8 flex items-center justify-center"
-    >
-      <button
-        type="button"
-        style={{
-          transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-          transition: active
-            ? 'transform 90ms ease-out'
-            : 'transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+    <div className="flex flex-col items-center gap-1.5">
+      <div
+        onPointerMove={onMove}
+        onPointerLeave={() => {
+          setActive(false);
+          setOffset({ x: 0, y: 0 });
         }}
-        className="px-5 py-2.5 rounded-full bg-[var(--ink)] text-[var(--bg)] text-sm font-medium shadow-md active:scale-95 cursor-pointer"
+        className={`relative px-8 py-4 flex items-center justify-center rounded-full transition-colors ${
+          showField ? 'border border-dashed border-[var(--accent)]/45 bg-[var(--accent-soft)]/30' : 'border border-transparent'
+        }`}
       >
-        Get started
-      </button>
+        {showField && (
+          <svg
+            aria-hidden="true"
+            viewBox="-96 -42 192 84"
+            className="pointer-events-none absolute inset-0 w-full h-full z-20"
+          >
+            <circle cx="0" cy="0" r="2.5" fill="var(--accent)" opacity="0.6" />
+            <line
+              x1="0"
+              y1="0"
+              x2={offset.x * 2.4}
+              y2={offset.y * 2.4}
+              stroke="var(--accent)"
+              strokeWidth="1.5"
+              strokeDasharray="2 2"
+            />
+            <circle cx={offset.x * 2.4} cy={offset.y * 2.4} r="3" fill="var(--accent)" />
+          </svg>
+        )}
+        <button
+          type="button"
+          style={{
+            transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
+            transition: active
+              ? 'transform 90ms ease-out'
+              : 'transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+          }}
+          className="relative z-10 px-5 py-2.5 rounded-full bg-[var(--ink)] text-[var(--bg)] text-sm font-medium shadow-md active:scale-95 cursor-pointer"
+        >
+          Get started
+        </button>
+      </div>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={showField}
+          onClick={() => setShowField((v) => !v)}
+          className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition cursor-pointer ${
+            showField
+              ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+              : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
+          }`}
+        >
+          {showField ? 'Field: ON' : 'Show field'}
+        </button>
+        {showField && (
+          <span className="text-[10px] font-mono tabular-nums text-[var(--ink-subtle)]">
+            dx:{offset.x.toFixed(1)} · dy:{offset.y.toFixed(1)}px
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -442,24 +524,6 @@ function MagneticSliderDemo() {
   );
 }
 
-function HoverFeedbackDemo() {
-  const rows = ['Design tokens', 'Motion curves'];
-  return (
-    <div className="w-56 flex flex-col gap-2">
-      {rows.map((label) => (
-        <button
-          key={label}
-          type="button"
-          className="group w-full px-3.5 py-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:shadow-[0_0_0_1px_var(--ring-strong),0_8px_18px_-10px_rgba(0,0,0,0.18)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-150 ease-out flex items-center justify-between text-sm font-medium text-[var(--ink)] cursor-pointer"
-        >
-          <span>{label}</span>
-          <ArrowRight className="w-4 h-4 text-[var(--ink-subtle)] group-hover:text-[var(--accent)] group-hover:translate-x-1 transition-all duration-150" />
-        </button>
-      ))}
-    </div>
-  );
-}
-
 function DiagonalBadgePopDemo() {
   const [count, setCount] = useState(1);
   return (
@@ -538,6 +602,7 @@ function SlidingSegmentedControlDemo() {
 
 function CopyToClipboardMorphDemo() {
   const [copied, setCopied] = useState(false);
+  const [crafted, setCrafted] = useState(true);
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => () => {
@@ -551,27 +616,47 @@ function CopyToClipboardMorphDemo() {
   };
 
   return (
-    <button
-      type="button"
-      onClick={handleCopy}
-      className="min-w-[116px] px-3.5 py-2 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium inline-flex items-center justify-center gap-2 active:scale-95 transition cursor-pointer"
-    >
-      <span className="relative w-3.5 h-3.5 flex items-center justify-center">
-        <Copy
-          className={`w-3.5 h-3.5 absolute text-[var(--ink-muted)] transition-all duration-180 ${
-            copied ? 'opacity-0 scale-50' : 'opacity-100 scale-100'
-          }`}
-        />
-        <Check
-          className={`w-3.5 h-3.5 absolute text-emerald-600 dark:text-emerald-400 transition-all duration-180 ${
-            copied ? 'opacity-100 scale-100' : 'opacity-0 scale-50'
-          }`}
-        />
-      </span>
-      <span className={copied ? 'text-emerald-700 dark:text-emerald-400' : 'text-[var(--ink)]'}>
-        {copied ? 'Copied' : 'Copy prompt'}
-      </span>
-    </button>
+    <div className="flex flex-col items-center gap-2.5">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={setCrafted}
+        craftedLabel="Morph"
+        naiveLabel="Snap"
+      />
+      <button
+        type="button"
+        onClick={handleCopy}
+        className={`${crafted ? 'min-w-[118px]' : ''} px-3.5 py-2 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium inline-flex items-center justify-center gap-2 active:scale-95 transition-transform cursor-pointer`}
+      >
+        <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
+          <Copy
+            className={`w-3.5 h-3.5 absolute text-[var(--ink-muted)] ${
+              crafted ? 'transition-all duration-180 ease-out' : 'transition-none'
+            } ${
+              copied
+                ? crafted
+                  ? 'opacity-0 scale-50 blur-[3px]'
+                  : 'opacity-0'
+                : 'opacity-100 scale-100 blur-0'
+            }`}
+          />
+          <Check
+            className={`w-3.5 h-3.5 absolute text-emerald-600 dark:text-emerald-400 ${
+              crafted ? 'transition-all duration-180 ease-out' : 'transition-none'
+            } ${
+              copied
+                ? 'opacity-100 scale-100 blur-0'
+                : crafted
+                  ? 'opacity-0 scale-50 blur-[3px]'
+                  : 'opacity-0'
+            }`}
+          />
+        </span>
+        <span className={copied ? 'text-emerald-700 dark:text-emerald-400' : 'text-[var(--ink)]'}>
+          {copied ? (crafted ? 'Copied' : 'Copied!') : 'Copy prompt'}
+        </span>
+      </button>
+    </div>
   );
 }
 
@@ -787,46 +872,6 @@ function ZeroShiftBoldTabsDemo() {
   );
 }
 
-function BlurCrossfadeIconSwapDemo() {
-  const [saved, setSaved] = useState(false);
-  const [useBlur, setUseBlur] = useState(true);
-
-  return (
-    <div className="flex flex-col items-center gap-2.5">
-      <button
-        type="button"
-        onClick={() => setSaved((s) => !s)}
-        aria-label={saved ? 'Saved' : 'Save'}
-        className="relative w-12 h-12 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
-      >
-        <Bookmark
-          className="w-5 h-5 text-[var(--ink)] absolute transition-[opacity,transform,filter] duration-[220ms] ease-out"
-          style={{
-            opacity: saved ? 0 : 1,
-            transform: saved ? 'scale(0.8)' : 'scale(1)',
-            filter: saved && useBlur ? 'blur(4px)' : 'blur(0px)',
-          }}
-        />
-        <Check
-          className="w-5 h-5 text-emerald-600 dark:text-emerald-400 absolute transition-[opacity,transform,filter] duration-[220ms] ease-out"
-          style={{
-            opacity: saved ? 1 : 0,
-            transform: saved ? 'scale(1)' : 'scale(0.8)',
-            filter: !saved && useBlur ? 'blur(4px)' : 'blur(0px)',
-          }}
-        />
-      </button>
-      <button
-        type="button"
-        onClick={() => setUseBlur((b) => !b)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
-      >
-        {useBlur ? 'Blur 4px crossfade' : 'Plain opacity fade'}
-      </button>
-    </div>
-  );
-}
-
 function AppleFinishSwatchSwitcherDemo() {
   const finishes = [
     { id: 'desert', label: 'Desert Titanium', ring: 'linear-gradient(135deg,#d8bfa4,#9e7b59)', body: 'linear-gradient(145deg,#cbb093,#8e6d4d)' },
@@ -879,7 +924,6 @@ export const MICRO_INTERACTION_DEMOS = {
   'rim-glow-button': RimGlowButtonDemo,
   'hue-rotation': HueRotationDemo,
   'magnetic-slider': MagneticSliderDemo,
-  'hover-feedback': HoverFeedbackDemo,
   'diagonal-badge-pop': DiagonalBadgePopDemo,
   'active-press-scale': ActivePressScaleDemo,
   'sliding-segmented-control': SlidingSegmentedControlDemo,
@@ -889,6 +933,5 @@ export const MICRO_INTERACTION_DEMOS = {
   'loading-button-width-lock': LoadingButtonWidthLockDemo,
   'wrong-password-shake': WrongPasswordShakeDemo,
   'zero-shift-bold-tabs': ZeroShiftBoldTabsDemo,
-  'blur-crossfade-icon-swap': BlurCrossfadeIconSwapDemo,
   'apple-finish-swatch-switcher': AppleFinishSwatchSwitcherDemo,
 };

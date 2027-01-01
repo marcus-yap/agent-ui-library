@@ -2,17 +2,12 @@
   "name": "uimd-prompts",
   "version": "5.0.0",
   "homepage": "https://uimd.dev",
-  "totalPrompts": 38,
+  "totalPrompts": 22,
   "categories": [
     {
       "id": "writing-copy",
       "label": "Writing & UI Copy",
       "description": "Clear, direct prose rules like ASD-STE100 Simplified Technical English."
-    },
-    {
-      "id": "code-craft",
-      "label": "Code Craft & Performance",
-      "description": "Root-bug-first debugging, Boris Cherny rewrites, and legacy AI code audits."
     },
     {
       "id": "design-anti-slop",
@@ -41,9 +36,9 @@
       "title": "ASD-STE100 Simplified Technical English",
       "category": "writing-copy",
       "origin": "tiktok",
-      "summary": "Eliminates vague AI marketing fluff and enforces short, direct, active-voice instructions.",
+      "summary": "Eliminates vague AI marketing fluff and enforces short, direct, active-voice instructions (plus ISO 24495-1 option).",
       "whenToUse": "Custom AI instructions, SOPs, onboarding guides, empty states, error copy, and technical docs.",
-      "prompt": "Follow ASD-STE100 Simplified Technical English principles when writing instructions, explanations, and documentation.\n\nRules:\n- Use active voice and short, direct sentences (under ~20 words for steps).\n- Use one consistent word per concept; avoid decorative synonyms.\n- Replace nominalizations with direct verbs (e.g., \"Before you accept the unit\", not \"Before acceptance of unit\").\n- Remove hollow marketing slogans (\"supercharge\", \"seamless\", \"unlock\", \"less work, more control\").\n- State exact inputs, actions, and expected results.",
+      "prompt": "Follow ASD-STE100 Simplified Technical English (and ISO 24495-1:2023 plain language) when writing instructions, UI microcopy, and documentation.\n\nRules:\n- Put the answer or action first.\n- Use active voice, familiar words, and short direct sentences (under ~20 words for steps).\n- Use one consistent word per concept; avoid decorative synonyms.\n- Replace nominalizations with direct verbs (e.g., \"Before you accept the unit\", not \"Before acceptance of unit\").\n- Remove hollow marketing slogans (\"supercharge\", \"seamless\", \"unlock\", \"less work, more control\") and filler transitions.\n- State exact inputs, actions, and expected results; keep technical terms accurate.",
       "whyItWorks": "ASD-STE100 was created for aircraft maintenance manuals so technicians worldwide — including non-native speakers — can follow steps unambiguously. Giving this named standard to an LLM immediately cuts word bloat and filler.",
       "caseStudy": "Example before -> after: \"Prior to the seamless acceptance of the unit, verification of all connections is recommended.\" -> \"Before you accept the unit, check all cable connections.\"",
       "pitfalls": [
@@ -81,169 +76,6 @@
         "buttons",
         "errors",
         "audit"
-      ]
-    },
-    {
-      "id": "iso-24495-plain-language",
-      "title": "ISO 24495-1:2023 Plain Language Rule",
-      "category": "writing-copy",
-      "origin": "curated",
-      "summary": "One concise AGENTS.md instruction that produces shorter, clearer replies without stripping essential technical detail.",
-      "whenToUse": "System instructions, UI microcopy, PR summaries, and technical explanations.",
-      "prompt": "Respond in ISO 24495-1:2023 plain language.\n\n- Put the answer or action first.\n- Use familiar words and short direct sentences.\n- Keep technical terms accurate; define unfamiliar ones briefly.\n- Remove filler transitions, hype words, and repeated caveats.",
-      "whyItWorks": "ISO 24495-1:2023 is the international plain-language standard that modern models already understand natively, cutting bloat with one named rule.",
-      "pitfalls": [
-        "Avoid over-simplifying exact API names, CLI flags, or error codes."
-      ],
-      "tags": [
-        "copywriting",
-        "iso-24495",
-        "plain-language",
-        "agents-md",
-        "concise"
-      ]
-    },
-    {
-      "id": "root-bug-first-vs-100x-prove-it",
-      "title": "\"100x, Prove It\" vs. Root Bug First",
-      "category": "code-craft",
-      "origin": "tiktok",
-      "summary": "Pairs ambitious performance benchmarking with a mandatory root-cause check before keeping hundreds of new lines.",
-      "whenToUse": "Slow searches, sluggish renders, high memory/CPU paths, or before approving big AI optimization PRs.",
-      "prompt": "Before writing optimizations, diagnose the root bottleneck first:\n1. Measure a clean baseline on realistic inputs and record the exact timing.\n2. Trace the hottest path (query splitting, re-render loops, N+1 calls, bad index) to see if a 2-5 line root-cause fix solves most of the delay.\n3. Show me the root cause and the minimal fix benchmark FIRST.\n4. Only if we still need higher speed after the root fix, target an aggressive measured goal (\"10x/100x, prove it\") and report: Before time, After time, lines added, and identical-output verification.",
-      "whyItWorks": "Ambitious targets push agents to measure instead of guessing, but skipping diagnosis causes bloated 300-line rewrites that mask a trivial 2-line bug.",
-      "caseStudy": "Cristian Cruz benchmarked Lauren Tan (@poteto)'s Nov 28 viral post (4.5M+ views) and DannyMac180/skills /be-delusional across 30 test searches (5 rounds each): Baseline 10.97s -> Plain \"make it faster\": 0.44s (25×, 6.6 min, 64 lines) -> Delusional \"100x, prove it\": 0.14s (78×, 29.2 min, 318 lines). Yet the real bug was an apostrophe splitting \"claude's memory rules\" into a lone \"s\" causing 191,457 file checks — a 2-line fix alone cut 10.91s to 0.83s (13× faster)!",
-      "pitfalls": [
-        "Never keep 300+ lines of clever caching/indexing before verifying whether a 2-line bug caused the slowdown.",
-        "Always verify outputs are 100% identical after optimization."
-      ],
-      "tags": [
-        "performance",
-        "debugging",
-        "benchmark",
-        "lauren-tan",
-        "root-cause"
-      ],
-      "source": {
-        "creator": "@thecristiancruz",
-        "label": "\"100x, prove it\" vs 2-line fix",
-        "url": "https://www.tiktok.com/@thecristiancruz/video/7717459258211601677"
-      }
-    },
-    {
-      "id": "boris-cherny-scrap-and-rewrite",
-      "title": "Boris Cherny \"Scrap & Rewrite\" Prompt",
-      "category": "code-craft",
-      "origin": "tiktok",
-      "summary": "Treats the messy first working pass as a throwaway prototype and asks for the clean final architecture.",
-      "whenToUse": "After a coding agent piles on patches, flags, and edge-case hacks to get a feature passing.",
-      "prompt": "Knowing everything you know now, scrap this and implement the elegant solution",
-      "whyItWorks": "Early in a task, agents do not yet know every constraint or edge case, so they patch incrementally. Once the messy pass works, the agent holds the full mental model in context — making a clean single-pass rewrite smaller, clearer, and easier to maintain.",
-      "caseStudy": "Shared by Scott Tolinski quoting Boris Cherny (creator of Claude Code). Works identically in Claude Code, Cursor, Codex, and Antigravity. Best practice: commit or stash the working prototype first so you can diff and verify behavior did not regress.",
-      "pitfalls": [
-        "Save/commit the working pass before asking for a rewrite so you never lose verified behavior.",
-        "Do not run this on huge unrelated modules at once; scope it to the feature/branch you just built."
-      ],
-      "tags": [
-        "refactor",
-        "architecture",
-        "boris-cherny",
-        "claude-code",
-        "cleanup"
-      ],
-      "source": {
-        "creator": "@stolinski",
-        "label": "Boris Cherny Prompt",
-        "url": "https://www.tiktok.com/@stolinski/video/7722572501636664589"
-      }
-    },
-    {
-      "id": "legacy-ai-code-cleanup-audit",
-      "title": "Read-only legacy AI code cleanup audit",
-      "category": "code-craft",
-      "origin": "tiktok",
-      "summary": "Asks your coding agent to inspect old AI-generated code without editing anything and pitch one safe cleanup.",
-      "whenToUse": "Cleaning up debt left behind by older models without risking surprise refactors.",
-      "prompt": "Look through this project without changing anything. Find one thing worth cleaning up. Maybe it’s an old rule we’ve outgrown, code we keep copying, or a test that passes when the feature breaks.\n\nCheck the code and any decisions you can already see. Try to prove we still need it. Low usage alone doesn’t mean it’s safe to remove.\n\nIn 100 words or fewer, show me the file, what you’d change and why, what could go wrong, and how you’d check. If nothing looks safe, tell me what’s missing. Wait for my decision.",
-      "whyItWorks": "Capping the pitch to 100 words and forcing a read-only pass stops agents from performing sweeping speculative deletions. Requiring proof that code is still needed flips confirmation bias around.",
-      "recommendedSkills": [
-        "No Comments (Lauren Tan / pstack) — audit obsolete workarounds (save first, can edit)",
-        "Improve Codebase Architecture (Matt Pocock / github.com/mattpocock/skills) — find co-changing files + before/after diagrams",
-        "Test Behavior, Not Implementation (Lauren Tan / pstack) — catch tautological tests"
-      ],
-      "pitfalls": [
-        "Do not delete low-usage code until you prove no cron job, edge case, or external webhook hits it."
-      ],
-      "tags": [
-        "refactor",
-        "audit",
-        "cleanup",
-        "pstack",
-        "matt-pocock"
-      ],
-      "source": {
-        "creator": "@thehypekevin",
-        "label": "Legacy AI Code Cleanup",
-        "url": "https://www.tiktok.com/@thehypekevin/video/7724580369609133320"
-      }
-    },
-    {
-      "id": "component-state-decoupling",
-      "title": "State & reducer decoupling prompt",
-      "category": "code-craft",
-      "origin": "curated",
-      "summary": "Separates complex UI interaction state into a pure reducer/hook so layout markup stays clean and agent-editable.",
-      "whenToUse": "Multi-step wizards, complex dropdowns, drag-and-drop editors, and filterable dashboards.",
-      "prompt": "Before adding more conditionals to this component, extract its state transitions into a pure typed reducer (or custom hook) with explicit action names and zero DOM logic inside the reducer. Keep the React component strictly responsible for rendering and forwarding events.",
-      "whyItWorks": "Frontend bugs under AI agents spike when layout JSX, timers, and state transitions tangle in one 500-line file. Pure reducers are trivial to inspect, test, and update safely.",
-      "pitfalls": [
-        "Do not over-abstract simple 1-boolean toggles into boilerplate reducers."
-      ],
-      "tags": [
-        "react",
-        "architecture",
-        "state",
-        "reducer"
-      ]
-    },
-    {
-      "id": "implicit-state-machines-audit",
-      "title": "Find Implicit State Machines (Impossible States)",
-      "category": "code-craft",
-      "origin": "curated",
-      "summary": "Finds overlapping booleans (isLoading + isError + isSuccess) that allow impossible UI states and replaces them with discriminated unions.",
-      "whenToUse": "Forms, uploads, auth sheets, streaming chats, and complex multi-flag React components.",
-      "prompt": "Find all of the implicit state machines in this app.\nLook for components juggling separate booleans (e.g., isLoading, isError, isSaved, hasData) that can represent impossible states at the same time (like succeeding and failing simultaneously).\nFor each hit, show:\n1. File and state variables involved.\n2. One impossible combination reachable today.\n3. The minimal discriminated-union state (e.g., type Status = 'idle' | 'loading' | 'success' | 'error') to make it impossible.\nWait for my approval before refactoring.",
-      "whyItWorks": "Replacing N loose booleans (2^N combinations) with explicit union states eliminates whole classes of stuck spinners and conflicting banners.",
-      "pitfalls": [
-        "Do not over-engineer a single simple boolean toggle into a heavy state library."
-      ],
-      "tags": [
-        "state-machine",
-        "react",
-        "bugs",
-        "typescript",
-        "architecture"
-      ]
-    },
-    {
-      "id": "delusional-verifiable-challenges",
-      "title": "High-Bar Verifiable Agent Challenges",
-      "category": "code-craft",
-      "origin": "curated",
-      "summary": "Pairs ambitious engineering prompts with mandatory runnable proof so agents push beyond timid patches without hallucinating wins.",
-      "whenToUse": "Hard performance work, bloated codebases, recurring regressions, and critical invariants.",
-      "prompt": "Pick the exact challenge and ALWAYS attach a runnable check:\n1. Speed: \"Make this 100x faster\" -> Check: baseline timing vs new timing + identical output proof.\n2. Simplicity: \"Delete half the codebase without breaking anything\" -> Check: build + click through core flows.\n3. Regressions: \"Turn every bug we have ever fixed into a property test\" -> Check: test fails on old commit, passes now.\n4. Correctness: \"Find all implicit invariants; formally prove them or produce a counterexample\" -> Check: reproducible failing case.\n\nDo not declare victory without executing the paired check.",
-      "whyItWorks": "Ambitious framing raises search depth, while the paired executable check grounds output in reality instead of confident hand-waving.",
-      "pitfalls": [
-        "Always diagnose a simple 2-line root bug before keeping huge rewrites."
-      ],
-      "tags": [
-        "benchmark",
-        "testing",
-        "performance",
-        "invariants",
-        "property-test"
       ]
     },
     {
@@ -295,26 +127,6 @@
         "label": "20 AI Design Slop Indicators",
         "url": "https://www.tiktok.com/@charles.unemployed/video/7703999846109318408"
       }
-    },
-    {
-      "id": "anthropic-frontend-aesthetics-block",
-      "title": "Frontend aesthetics anti-slop block",
-      "category": "design-anti-slop",
-      "origin": "curated",
-      "summary": "Drop-in `<frontend_aesthetics>` system instruction block to steer agents away from generic safe defaults.",
-      "whenToUse": "Global `CLAUDE.md`, `AGENTS.md`, or Cursor rules for creative frontend projects.",
-      "prompt": "<frontend_aesthetics>\nYou tend to converge toward generic, \"on distribution\" outputs (\"AI slop\"). Avoid this by making intentional, distinctive frontends tailored to the domain:\n- Typography: Choose characterful typefaces suited to the product; pair one expressive display weight with a crisp body face. Avoid ALL-CAPS tracked subtitles everywhere.\n- Color & Theme: Lock CSS variables upfront. Commit to one calm neutral scale and one sharp accent color rather than timid pastel washes or cliché purple-cyan glows.\n- Layout & Structure: Build purposeful layouts anchored to real content; avoid cookie-cutter 3-column icon-box grids, fake dashboards, and nested card soup.\n- Motion & Interaction: Animate transform/opacity only with crisp ease-out entrances and faster ease-in exits; honor prefers-reduced-motion.\n</frontend_aesthetics>",
-      "whyItWorks": "Explicitly naming the model’s default distribution bias (\"you tend to converge toward...\") measurably shifts sampling toward more intentional layout and typography decisions.",
-      "pitfalls": [
-        "Do not leave conflicting font/color instructions elsewhere in the same prompt."
-      ],
-      "tags": [
-        "system-prompt",
-        "anti-slop",
-        "claude",
-        "typography",
-        "color"
-      ]
     },
     {
       "id": "named-style-and-font-pairing",
@@ -637,113 +449,6 @@
       }
     },
     {
-      "id": "verify-loop-map-and-controls",
-      "title": "Verify-Loop (MAP.md + 3-Fix Stop Rule)",
-      "category": "verification-workflow",
-      "origin": "curated",
-      "summary": "Maps every user flow and post-refresh invariant inside MAP.md, runs browser QA at phone and desktop widths, and stops after 3 failed fixes.",
-      "whenToUse": "Preventing endless guess-and-patch loops when finishing interactive apps with a coding agent.",
-      "prompt": "Before calling this feature done, follow a strict verify-loop:\n1. Maintain MAP.md listing each user flow, expected post-refresh state, and failure modes (empty submit, double click, concurrency, auth boundary).\n2. Open the real running app in a browser at both desktop (1440px) and phone (390px) widths.\n3. Verify real persistence after full page reload — not just optimistic toast messages.\n4. Enforce a 3-failed-fixes stop rule: if the same check fails 3 times, stop patching, report root findings, and wait for direction.\n5. Share concrete proof (observed states, console error count, screenshots) before finishing.",
-      "whyItWorks": "Separating user-flow mapping from ad-hoc clicking prevents agents from declaring victory after checking only the happy path or trusting stale in-memory state.",
-      "pitfalls": [
-        "Do not mark a feature verified without reloading the page to confirm saved state."
-      ],
-      "tags": [
-        "verification",
-        "qa",
-        "map-md",
-        "browser",
-        "playwright",
-        "workflow"
-      ]
-    },
-    {
-      "id": "elephant-goldfish-plan-review",
-      "title": "Elephant-Goldfish Zero-Context Plan Review",
-      "category": "verification-workflow",
-      "origin": "curated",
-      "summary": "Pairs a context-rich planner (Elephant) with a fresh zero-context reviewer (Goldfish) that audits only the written plan.",
-      "whenToUse": "High-stakes refactors, multi-file UI migrations, or specs before authorizing execution.",
-      "prompt": "Run a two-pass plan review:\n- Pass 1 (Elephant — full context): Write the complete implementation plan with exact file paths, constraints, edge cases, and acceptance checks.\n- Pass 2 (Goldfish — zero prior chat context): Hand ONLY the written plan file to a fresh reviewer agent and ask: \"What unstated assumptions, missing failure modes, ambiguous steps, or breaking risks exist in this plan if you knew nothing about prior chats?\"\nFix every real gap before writing code.",
-      "whyItWorks": "Authors unconsciously fill missing details from conversation memory. A fresh reviewer sees the exact blind spots a teammate or coding agent would stumble over later.",
-      "pitfalls": [
-        "Do not summarize prior conversation history into the Goldfish reviewer prompt or you defeat the zero-context check."
-      ],
-      "tags": [
-        "planning",
-        "review",
-        "subagents",
-        "workflow",
-        "spec"
-      ]
-    },
-    {
-      "id": "orchestrator-vs-executor-handoff",
-      "title": "Orchestrator → Fresh Executor Handoff",
-      "category": "verification-workflow",
-      "origin": "curated",
-      "summary": "Separates thinking (writing task.md + deterministic PROOF.md) from doing (fresh execution session) so early reasoning clutter never corrupts implementation.",
-      "whenToUse": "Multi-file features, repeatable agent jobs, or long sessions past 2 corrections.",
-      "prompt": "Split planning from execution into two clean files before editing source code:\n1. Write `PROOF.md` FIRST: deterministic pass/fail checks (build, tests, DOM assertions, post-refresh persistence, 0 console errors) that catch silent wrong output.\n2. Write `task.md`: problem statement, exact files to touch, constraints, \"Done when:\" checklist, and stop conditions.\n3. Hand ONLY `task.md` and `PROOF.md` to a fresh execution session (or `/clear`). Never drag old trial-and-error logs into execution.",
-      "whyItWorks": "Separating \"thinking\" from \"doing\" keeps execution context crisp and stops stale failed attempts from steering new edits.",
-      "pitfalls": [
-        "Write PROOF.md before editing code so checks test intent rather than rationalizing bugs."
-      ],
-      "tags": [
-        "workflow",
-        "handoff",
-        "task-md",
-        "proof-md",
-        "agents"
-      ]
-    },
-    {
-      "id": "security-privacy-prelaunch-audit",
-      "title": "10-Point Production Security & Privacy Audit",
-      "category": "verification-workflow",
-      "origin": "curated",
-      "summary": "Checks exposed client keys, missing database RLS, rate limits, spend caps, external font leaks, and privacy disclosures before launch.",
-      "whenToUse": "Before deploying any vibecoded web app, SaaS MVP, or public artifact.",
-      "prompt": "Run a read-only pre-launch security and privacy audit before deployment. Check every item and report PASS / FAIL with file:line evidence:\n1. Zero secret API keys or service tokens bundled in client-side JS or public repos.\n2. Database row-level security (RLS) and auth checks enforced server-side on every read/write route.\n3. Rate limiting on login, OTP/SMS, and AI inference endpoints.\n4. Cloud billing alerts and hard spend caps configured against DDoS spikes.\n5. Synthetic data only in public previews/artifacts (zero real user PII in code or JSON fixtures).\n6. Self-hosted or privacy-safe fonts/assets where GDPR applies.\n7. Privacy policy, consent, and clear SMS/email opt-in flows where applicable.\n8. Explicit error alerts on scheduled jobs so silent zero-output failures are caught.\n9. Input validation and safe escaping on user-supplied HTML/Markdown/URLs.\n10. Clean .gitignore excluding .env*, local tokens, and key files.",
-      "whyItWorks": "AI-built MVPs routinely pass visual checks while shipping exposed keys, missing RLS, or real PII inside public demo JSON.",
-      "pitfalls": [
-        "Never print or echo secret token values while reporting findings."
-      ],
-      "tags": [
-        "security",
-        "privacy",
-        "prelaunch",
-        "rls",
-        "audit",
-        "secrets"
-      ]
-    },
-    {
-      "id": "prompt-antipattern-vague-design",
-      "title": "Vague \"make it look modern & sleek\"",
-      "category": "prompt-anti-patterns",
-      "origin": "curated",
-      "summary": "Asking for \"modern, sleek, amazing UI\" guarantees generic purple gradients and cookie-cutter cards.",
-      "whenToUse": "Avoid vague adjectives. Give concrete tokens, references, layout density, and banned clichés.",
-      "prompt": "Reference our calm neutral design system (#FAFAFA light / #0B0B0D dark, single #2563EB accent, Inter + JetBrains Mono strictly for code). Use hairline translucent rings, tabular-nums on metrics, sentence-case headings, and asymmetric layout matching [REFERENCE]. Avoid purple gradients, eyebrow pills, and 3-column icon boxes.",
-      "whyItWorks": "Taste words like \"modern\" mean the statistical average of training data. Concrete tokens and refusals produce intentional craft.",
-      "pitfalls": [
-        "Never leave palette, typography, or layout completely unspecified on a new page."
-      ],
-      "tags": [
-        "anti-pattern",
-        "prompting",
-        "slop",
-        "design"
-      ],
-      "comparison": {
-        "weakLabel": "Weak prompt (triggers slop)",
-        "weakPrompt": "Build a modern, sleek, eye-catching SaaS dashboard that looks like a $100k startup with awesome animations.",
-        "strongLabel": "High-craft prompt",
-        "strongPrompt": "Use #FAFAFA light / #0B0B0D dark, 1 accent (#2563EB), hairline translucent rings, tabular-nums on metrics, sentence case, and zero purple gradients or eyebrow spam. Animate state changes with 220ms ease-out."
-      }
-    },
-    {
       "id": "prompt-antipattern-god-prompt",
       "title": "One-shot \"build the entire app\" prompt",
       "category": "prompt-anti-patterns",
@@ -766,36 +471,6 @@
         "weakPrompt": "Build my full social commerce app with auth, feed, payments, chat, notifications, admin panel, and custom animations all at once.",
         "strongLabel": "High-craft prompt",
         "strongPrompt": "Build only the design tokens + main feed card first using mock data. Run tsc + build + browser check at 1440px and 390px, then stop for review before Phase 2."
-      }
-    },
-    {
-      "id": "prompt-antipattern-blind-optimize",
-      "title": "Blind \"make it 100x faster\" without diagnosis",
-      "category": "prompt-anti-patterns",
-      "origin": "tiktok",
-      "summary": "Jumping straight to aggressive optimization targets without profiling often buries a 2-line bug under 300 lines of hacks.",
-      "whenToUse": "Always demand baseline timing + root-cause diagnosis before accepting complex optimization code.",
-      "prompt": "Profile the baseline first and check for simple root bugs (bad tokenization, duplicate fetches, missing memo/index). Benchmark the smallest possible fix first; only add larger optimizations if measured speed still falls short.",
-      "whyItWorks": "Prevents premature complexity and ensures you keep clean minimal code instead of unmaintainable caching layers.",
-      "pitfalls": [
-        "Never accept \"optimized!\" claims without before/after numbers and output-equality proof."
-      ],
-      "tags": [
-        "anti-pattern",
-        "prompting",
-        "performance",
-        "debugging"
-      ],
-      "comparison": {
-        "weakLabel": "Weak prompt (bloat risk)",
-        "weakPrompt": "Search is slow. Make it 100x faster, prove it, and rewrite whatever you need.",
-        "strongLabel": "High-craft prompt",
-        "strongPrompt": "Benchmark baseline first and inspect why search checks so many files. Fix the root bug with the smallest diff and measure speedup before proposing complex indexing."
-      },
-      "source": {
-        "creator": "@thecristiancruz",
-        "label": "\"100x, prove it\" Benchmark",
-        "url": "https://www.tiktok.com/@thecristiancruz/video/7717459258211601677"
       }
     },
     {
@@ -824,65 +499,13 @@
       }
     },
     {
-      "id": "prompt-antipattern-claude-md-bloat",
-      "title": "7 CLAUDE.md & system prompt anti-patterns",
-      "category": "prompt-anti-patterns",
-      "origin": "curated",
-      "summary": "ALL-CAPS boosters, redundant reviewer chains, forced sub-agents, rigid negative bans, and tight token caps inflate cost and trigger refusals.",
-      "whenToUse": "Auditing CLAUDE.md, AGENTS.md, or custom instructions whenever an agent gets sluggish, expensive, or over-cautious.",
-      "prompt": "Audit our instruction files (run /context all to ensure CLAUDE.local.md is not shadowing AGENTS.md):\n- Remove ALL-CAPS boosters (\"IMPORTANT: You MUST be extra...\")\n- Remove scripted verification rituals & forced reasoning scaffolds\n- Avoid redundant reviewer model chains that double token cost (1.81¢ -> 3.42¢)\n- Do not force sub-agents on tiny single-file tasks\n- Raise artificially tight max_tokens caps (e.g., 1024)\n- Replace rigid negative bans (\"avoid comments\") with brief rationale (\"With each change, say briefly what you changed and why.\")",
-      "whyItWorks": "Modern coding models already follow calm, direct instructions well. Over-constrained system rules burn tokens, hide real priorities, and trigger false refusals.",
-      "pitfalls": [
-        "Run /context all in a fresh chat to verify which instruction files actually loaded."
-      ],
-      "tags": [
-        "anti-pattern",
-        "claude-md",
-        "agents-md",
-        "prompting",
-        "tokens"
-      ],
-      "comparison": {
-        "weakLabel": "Weak system rules (noisy & pricey)",
-        "weakPrompt": "IMPORTANT: You MUST be extra thorough! Always spawn 3 sub-agents, NEVER write comments, max_tokens: 1024, run a second reviewer model on every edit.",
-        "strongLabel": "High-craft system rules",
-        "strongPrompt": "Read AGENTS.md first. Keep edits minimal and idiomatic. With each change, say briefly what you changed and why. Verify builds and real browser behavior before done."
-      }
-    },
-    {
-      "id": "prompt-antipattern-easy-eval-and-rule-bloat",
-      "title": "Blanket double-check rules & easy-eval blindness",
-      "category": "prompt-anti-patterns",
-      "origin": "curated",
-      "summary": "Adding blanket \"always double-check\" rules raises token cost ~23% with zero gain on easy evals, while failing to test conflicting edge cases.",
-      "whenToUse": "Before adding permanent extra steps to system prompts or accepting \"25/25 passed\" benchmark scores.",
-      "prompt": "Replace blanket double-check mandates with risk-scoped checks, and stress-test prompts with hard conflicting inputs:\n- Apply extra verification ONLY to high-risk/irreversible actions (payments, deletes, refunds, auth), not every read.\n- Measure real cost/latency before and after adding any rule or token-saving tool.\n- Test with conflicting multi-intent edge cases (e.g., \"quote a new plan AND cancel my upcoming call\") rather than trivial happy-path samples.",
-      "whyItWorks": "Happy-path tests score identically on bloated and lean prompts, hiding real cost increases and brittle failure modes.",
-      "pitfalls": [
-        "Do not trust claimed token savings without checking real billing/usage logs."
-      ],
-      "tags": [
-        "anti-pattern",
-        "evals",
-        "cost",
-        "prompting",
-        "rules"
-      ],
-      "comparison": {
-        "weakLabel": "Weak blanket rule (costly)",
-        "weakPrompt": "Always run every lookup twice and double-verify every single read response before replying to the user.",
-        "strongLabel": "Risk-scoped check",
-        "strongPrompt": "Require confirmation only before irreversible writes (refunds, deletes, payments). Test prompt changes on 10 conflicting edge-case inputs and compare actual token cost."
-      }
-    },
-    {
       "id": "self-contained-frontend-craft-system-prompt",
       "title": "Self-contained frontend craft system prompt",
       "category": "design-anti-slop",
       "origin": "curated",
       "summary": "Drop-in zero-dependency instruction block covering optical typography, dark elevation, 4px spacing, compositor motion, and anti-slop copy.",
       "whenToUse": "System rules or opening prompt for any AI coding agent session without local skill files.",
-      "prompt": "When building or reviewing frontend UI, apply these concrete standards:\n- Typography: Use crisp optical system/sans fonts with tight display tracking (-0.025em to -0.03em), 1.45-1.5 body leading, balanced headlines, and tabular-nums on numeric columns/badges.\n- Color & Surfaces: Lock one neutral ramp and one primary accent as CSS custom properties. Ensure >=4.5:1 text contrast and >=3:1 UI borders. In dark mode, step surface luminance upward (#121212 -> #1E1E1E -> #2D2D2D) with translucent white hairlines.\n- Layout & Touch: Use 4px spacing increments, concentric border radii (inner = outer - padding), >=44x44px touch targets, 16px+ mobile inputs, and safe-area insets.\n- Motion: Animate transform/opacity/clip-path only. Enter with ease-out from scale(0.95) (never 0), exit ~40% faster with ease-in, stay under 300ms, and honor prefers-reduced-motion.\n- Anti-Slop: Avoid purple/cyan neon glows, fake testimonials, eyebrow pill spam, nested card borders, 3-column icon-box clichés, and buzzword copy (\"seamless\", \"supercharge\"). Write copy in ASD-STE100 plain language.",
+      "prompt": "You tend to converge toward generic \"on-distribution\" AI templates. Avoid this by making intentional, domain-fitted frontend choices:\n- Typography: Pair one characterful display face (or optical system sans) with a crisp body face; tight display tracking (-0.025em to -0.03em), 1.45-1.5 body leading, balanced headlines, tabular-nums on numeric columns/badges, and no ALL-CAPS tracked subtitle spam.\n- Color & Surfaces: Lock CSS custom properties upfront — one calm neutral ramp and one sharp accent rather than timid pastel washes or cliché purple-cyan glows. Ensure >=4.5:1 text contrast and >=3:1 UI borders. In dark mode, step surface luminance upward (#121212 -> #1E1E1E -> #2D2D2D) with translucent white hairlines.\n- Layout & Touch: Use 4px spacing increments, concentric border radii (inner = outer - padding), >=44x44px touch targets, 16px+ mobile inputs, and safe-area insets.\n- Motion: Animate transform/opacity/clip-path only. Enter with ease-out from scale(0.95) (never 0), exit ~40% faster with ease-in, stay under 300ms, and honor prefers-reduced-motion.\n- Anti-Slop: Avoid purple/cyan neon glows, fake testimonials, eyebrow pill spam, nested card borders, 3-column icon-box clichés, and buzzword copy (\"seamless\", \"supercharge\"). Write copy in ASD-STE100 plain language.",
       "whyItWorks": "Bundles typography, color physics, touch ergonomics, motion math, and anti-slop refusals into one self-contained ~160-word prompt with zero broken paths.",
       "pitfalls": [
         "Avoid piling conflicting aesthetic instructions on top of this baseline."

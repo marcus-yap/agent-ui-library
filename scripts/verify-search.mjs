@@ -98,9 +98,9 @@ try {
     );
   });
 
-  check('Deep-field "scrollbar-gutter" matches scroll-lock-no-shift', () => {
-    const hits = mod.rankPatterns(catalog, 'scrollbar-gutter');
-    assert.ok(hits.some((h) => h.item.id === 'scroll-lock-no-shift'));
+  check('Deep-field "scrollbar-gutter" matches production-css-baseline guideline', () => {
+    const hits = mod.rankFoundations(foundations, 'scrollbar-gutter');
+    assert.ok(hits.some((h) => h.item.id === 'production-css-baseline'));
   });
 
   check('Sound search "click sound" returns micro-click', () => {

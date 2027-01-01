@@ -329,7 +329,7 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
     assert.equal(res.status, 200);
     const body = await res.json();
     assert.equal(body.status, 'ok');
-    assert.ok(body.totals.patterns >= 195);
+    assert.ok(body.totals.patterns >= 165);
     assert.ok(body.totals.dictionary >= 25, `Expected >= 25 dictionary terms, got ${body.totals.dictionary}`);
   });
 

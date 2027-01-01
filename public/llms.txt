@@ -5,7 +5,7 @@
 - Live Showcase: https://uimd.dev/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - Curated by: Marcus Yap · MIT License
-- Totals: 195 patterns | 28 dictionary terms | 14 UI sounds | 16 style kits | 12 font pairings | 6 blueprints | 10 guidelines | 38 prompts | 28 websites | 44 ecosystem resources
+- Totals: 169 patterns | 28 dictionary terms | 14 UI sounds | 12 style kits | 12 font pairings | 6 blueprints | 11 guidelines | 22 prompts | 23 websites | 40 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
@@ -43,14 +43,14 @@
 
 - [LLMs Index](https://uimd.dev/llms.txt): Compact Markdown index following llmstxt.org.
 - [Full LLM Reference](https://uimd.dev/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
-- [Pattern Catalog JSON](https://uimd.dev/catalog.json): 195 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
+- [Pattern Catalog JSON](https://uimd.dev/catalog.json): 169 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
 - [UI/UX Dictionary JSON](https://uimd.dev/dictionary.json): 28 interactive UI/UX dictionary terms mapping vague prompts to precise agent specs.
-- [Foundations & HIG JSON](https://uimd.dev/foundations.json): 10 design system and accessibility foundation chapters.
-- [Prompt Library JSON](https://uimd.dev/prompts.json): 38 self-contained copy-ready AI coding agent prompts.
-- [Curated Websites JSON](https://uimd.dev/websites.json): 28 exemplar production websites with style prompts and notable pattern IDs.
+- [Foundations & HIG JSON](https://uimd.dev/foundations.json): 11 design system and accessibility foundation chapters.
+- [Prompt Library JSON](https://uimd.dev/prompts.json): 22 self-contained copy-ready AI coding agent prompts.
+- [Curated Websites JSON](https://uimd.dev/websites.json): 23 exemplar production websites with style prompts and notable pattern IDs.
 - [UI Sounds JSON](https://uimd.dev/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
-- [Styles & Blueprints JSON](https://uimd.dev/styles.json): 16 brand aesthetic kits and 6 responsive page layout blueprints.
-- [Ecosystem Directory JSON](https://uimd.dev/ecosystem.json): 44 curated UI libraries, agent skills, motion guides, and HIG references.
+- [Styles & Blueprints JSON](https://uimd.dev/styles.json): 12 brand aesthetic kits and 6 responsive page layout blueprints.
+- [Ecosystem Directory JSON](https://uimd.dev/ecosystem.json): 40 curated UI libraries, agent skills, motion guides, and HIG references.
 - [Agent Routing Guide](https://uimd.dev/AGENTS.md): Quick task routing table and repo defaults.
 - [Claude Guide](https://uimd.dev/CLAUDE.md): Skill pack index for Claude Code and compatible agents.
 - [Ecosystem Guide](https://uimd.dev/ECOSYSTEM.md): Markdown overview of companion libraries and archives.
@@ -62,10 +62,10 @@
 - [ui-craft-motion](https://uimd.dev/skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion patterns.
 - [ui-mobile-desktop](https://uimd.dev/skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns and ergonomics.
 - [ui-product-polish](https://uimd.dev/skills/ui-product-polish/SKILL.md): Perceived performance, SWR, optimistic UI, keyboard ergonomics, hit slop, typography, and forms.
-- [ui-unslop](https://uimd.dev/skills/ui-unslop/SKILL.md): 29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
-- [agent-prompts](https://uimd.dev/skills/agent-prompts/SKILL.md): 38 proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.
+- [ui-unslop](https://uimd.dev/skills/ui-unslop/SKILL.md): 18 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
+- [agent-prompts](https://uimd.dev/skills/agent-prompts/SKILL.md): 22 self-contained frontend & design prompts including ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, and HIG/WCAG/Vercel audits.
 
-## Design Foundations & HIGs (10)
+## Design Foundations & HIGs (11)
 
 - **Apple HIG & Liquid Glass** (`apple-hig-liquid-glass`, mobile/desktop): Translucent Liquid Glass belongs strictly on the floating control layer — never content cards. Enforce 44×44pt targets, SF Pro Dynamic Type, and Reduce Transparency fallbacks.
 - **Material Design 3 & M3 Expressive** (`material-design-3-expressive`, mobile/web): Use spring physics tokens (spatial vs. critically damped effects), 48×48dp touch targets, and adaptive Window Size Classes to reshape navigation cleanly from phone to desktop.
@@ -77,13 +77,14 @@
 - **Gestalt Principles & Laws of UX** (`gestalt-laws-of-ux`, web/mobile/desktop): Use perceptual grouping and human response limits to organize forms, menus, and latencies: Proximity (4–6px label-input vs 16–24px field gaps), Fitts, Hick, Doherty (<400ms), and Jakob’s Law.
 - **Accent Color Systems & Non-AI Typography** (`accent-color-and-non-ai-typography`, web/mobile/desktop): Balance surface polarity with a single calm accent (60-30-10), interpolate gradients in OKLCH, and break out of overused AI default fonts with proportional line-heights.
 - **Motion Vocabulary & Sync/Focus Choreography** (`motion-vocabulary-and-sync-rules`, web/mobile/desktop): Replace vague "add cool animation" prompts with exact motion names, enforce Sync & Focus choreography (one target at a time), and lock the mobile web CSS floor.
+- **Production CSS & Form Baseline** (`production-css-baseline`, web/mobile/desktop): Eight one-line rules every web app should ship in global CSS and forms — zero layout shift, no iOS input zoom, safe-area padding, and duplicate-submit safety.
 
-## Micro-Interactions & Tactile Controls (23)
+## Micro-Interactions & Tactile Controls (21)
 
 - **Squash and stretch** (`squash-and-stretch-toggle`, web/mobile, css): The toggle thumb stretches along the axis of travel, then compresses back into a circle at rest.
 - **Overshoot toggle** (`overshoot-toggle`, web/mobile/desktop, css): The switch knob travels slightly past its resting point and pulls back using an overshoot curve.
 - **Ring to checkbox** (`ring-to-checkbox`, web/mobile/desktop, css): An empty ring fills with solid color while an SVG checkmark draws across in one sequence.
-- **Icon swap** (`icon-swap`, web/mobile/desktop, css): Stacked icons crossfade with a subtle scale and rotation swap instead of snapping abruptly.
+- **Icon swap** (`icon-swap`, web/mobile/desktop, css): Stacked icons crossfade with scale/rotation or optional 4px blur so swaps melt cleanly instead of snapping.
 - **Morphing icons** (`morphing-icons`, web/mobile/desktop, css): One SVG geometry animates its bars directly into a close X mark with no opacity swap.
 - **Flipping chevron** (`flipping-chevron`, web/mobile/desktop, css): A disclosure chevron flips 180 degrees smoothly in lockstep with its collapsible panel.
 - **Icon to search bar** (`icon-to-search-bar`, web/mobile/desktop, css): A compact icon button expands smoothly into an active search input with a clear button.
@@ -91,7 +92,6 @@
 - **Rim glow button** (`rim-glow-button`, web/mobile/desktop, css): A rotating conic gradient traces a crisp luminous highlight around the button border.
 - **Hue rotation** (`hue-rotation`, web/mobile/desktop, css): CSS filter: hue-rotate cycles an accent gradient smoothly across the color wheel.
 - **Magnetic slider** (`magnetic-slider`, web/mobile/desktop, css): Drag freely across the track; releasing snaps the thumb smoothly to the closest discrete stop.
-- **Hover feedback** (`hover-feedback`, web/mobile/desktop, css): Interactive cards and links respond immediately with subtle elevation, ring contrast, and arrow nudge.
 - **Diagonal badge pop** (`diagonal-badge-pop`, web/mobile/desktop, css): A notification badge slides diagonally outward from the icon center and pops into place.
 - **Active press scale** (`active-press-scale`, web/mobile/desktop, css): Buttons compress slightly to scale(0.97) on pointer-down to simulate real key travel.
 - **Sliding segmented control** (`sliding-segmented-control`, web/mobile/desktop, css): A single shared active pill glides horizontally between options instead of flashing on and off.
@@ -101,22 +101,18 @@
 - **Loading button width lock** (`loading-button-width-lock`, web/desktop/mobile, css): Overlays a spinner inside a CSS grid stack so the button keeps its exact width and never shifts sibling controls.
 - **Wrong-password horizontal shake** (`wrong-password-shake`, web/mobile/desktop, css): Triggers a damped horizontal shake (360ms) alongside red border focus and clear inline text when validation rejects input.
 - **Zero-shift bold tabs (inline-grid)** (`zero-shift-bold-tabs`, web/desktop, css): Reserves bold text width using a hidden inline-grid ::after copy so active tab weight changes cause 0px layout shift.
-- **Blur-assisted icon crossfade** (`blur-crossfade-icon-swap`, web/mobile/desktop, css): Adds 4px of blur to the outgoing icon while fading out so swaps melt cleanly instead of briefly double-exposing.
 - **Apple finish swatch switcher** (`apple-finish-swatch-switcher`, web/mobile/desktop, css): Uses recessed metallic double-ring swatches that crossfade a product preview and update the finish label with zero layout shift.
 
-## Spatial Motion, Transitions & Physics (46)
+## Spatial Motion, Transitions & Physics (41)
 
 - **Arc paths** (`arc-paths`, web/desktop, css): Elements fly along a curved arc by giving X and Y different easing curves.
-- **Stagger** (`stagger`, web/desktop, css): Group items fan out sequentially with a short per-item delay so the eye follows direction.
-- **Staggered fade-in** (`staggered-fade-in`, web/desktop, css): Words reveal progressively with a soft upward shift and blur-to-sharp opacity fade.
+- **Staggered fade-in** (`staggered-fade-in`, web/desktop, css): Reveals headline words or sibling list items sequentially with tight 30–55ms steps (capped at 300ms total).
 - **Genie effect** (`genie-effect`, web/desktop, css): A window or note panel compresses and pulls straight into its corner dock icon.
 - **Physics drag and drop** (`physics-drag-and-drop`, web/desktop, css): A dragged card leans dynamically based on horizontal pointer velocity before snapping into the drop zone.
 - **Gap-opening reorder** (`gap-opening-reorder`, web/desktop, css): Dragging a list row causes neighboring rows to slide smoothly apart and open a clear drop slot.
 - **Bending photo zoom** (`bending-photo-zoom`, web/desktop, css): A photo card subtly curves in 3D perspective as it scales up on click or tap.
 - **Blurred page slide** (`blurred-page-slide`, web/desktop, css): Sub-views glide horizontally with brief directional motion blur during mid-flight travel.
-- **Fast-exit modal** (`fast-exit-modal`, web/desktop, css): The modal enters gracefully at 220ms ease-out and exits snappily at 120ms ease-in.
 - **Ease-out resize** (`ease-out-resize`, web/desktop, css): A container resizes rapidly at first and decelerates smoothly before coming to rest.
-- **Stacking banners** (`stacking-banners`, web/desktop, css): Adding a new banner pushes it to the front while older banners scale down and dim behind it.
 - **Gravity dissolve** (`gravity-dissolve`, web/mobile, canvas): Deleting a photo samples its canvas pixels into particles that fall away under gravity.
 - **View transitions** (`view-transitions`, web/desktop, css): Uses the browser View Transitions API (with fallback) to morph a card between list and detail states.
 - **Swipe-to-dismiss sheets** (`swipe-to-dismiss-sheets`, web/desktop/mobile, css): A mobile bottom sheet follows pointer drag downward and dismisses past threshold or springs back.
@@ -124,14 +120,12 @@
 - **Predictive back** (`predictive-back`, web/desktop/mobile, css): Dragging from the left edge shrinks the current screen and peeks the previous screen underneath.
 - **Scroll reveal** (`scroll-reveal`, web/desktop, css): Sections fade and settle upward once when scrolled into view via IntersectionObserver.
 - **Tilt card** (`tilt-card`, web/desktop, css): Pointer position rotates the card in 3D space with a subtle specular light reflection.
-- **Cursor spotlight** (`cursor-spotlight`, web/desktop, css): A soft radial light tracks the pointer and reveals borders on nearby grid cards.
 - **Sticky frosted-glass nav** (`sticky-frosted-nav`, web/desktop, css): The top bar shrinks slightly and adds a translucent backdrop blur once content scrolls underneath.
-- **Smooth scrolling** (`smooth-scrolling`, web/desktop, css): Anchor jumps glide smoothly to target sections instead of teleporting instantly.
 - **Back to top button** (`back-to-top-button`, web/desktop, css): A compact return button fades in only after the user scrolls past a sensible depth.
 - **Custom cursor** (`custom-cursor`, web/desktop, css): A responsive custom pointer ring expands and swaps context labels over interactive zones.
 - **Asymmetric enter/exit timing** (`asymmetric-enter-exit`, web/desktop, css): Overlays open with deliberate polish (240ms) and close faster (130ms) so the UI feels nimble.
 - **Origin-aware popover scaling** (`origin-aware-popover`, web/desktop, css): Menus scale out from their exact trigger button instead of popping awkwardly from the center.
-- **Spring vs. easing curves** (`spring-vs-easing-curves`, web/desktop, css): Side-by-side race contrasting robotic linear motion, crisp ease-out, and lively spring overshoot.
+- **Spring vs. easing curves** (`spring-vs-easing-curves`, web/desktop, canvas): Interactive canvas curve plotter comparing linear, ease-out, spring overshoot, and ease-in-out across Slide, Pop, and Drawer previews.
 - **Shared-element FLIP morph** (`shared-element-flip`, web/desktop, css): Measures First and Last bounding rects, Inverts with transform, and Plays smoothly to rest at 60fps.
 - **Reduced-motion fallback** (`reduced-motion-fallback`, web/desktop, css): Replaces large slides and bounces with a gentle opacity crossfade when reduced motion is active.
 - **Progressive multi-layer blur** (`progressive-blur-header`, web/desktop, css): Stacks masked backdrop-filter layers so scrolled content fades smoothly into blur without a sharp header seam.
@@ -176,20 +170,17 @@
 - **Pause-on-hover toast countdown** (`toast-pause-on-hover`, web/mobile/desktop, css): Freezes an auto-dismiss toast timer the instant the user hovers or focuses it, then resumes smoothly on leave.
 - **Smart auto-scroll pin (ChatGPT / iMessage)** (`smart-chat-auto-scroll`, web/mobile/desktop, css): Pins a streaming feed to the bottom only while the user is at the bottom — scrolling up disengages pin and reveals a Jump to latest pill.
 
-## Navigation, Menus & Ergonomics (19)
+## Navigation, Menus & Ergonomics (16)
 
 - **Command menu (⌘K)** (`command-menu`, web/desktop, css): A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.
 - **Shortcut hints** (`shortcut-hints`, web/desktop, css): Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.
-- **Traveling tooltip** (`traveling-tooltip`, web/desktop, css): One shared tooltip glides smoothly between hovered icons instead of popping out and back in.
+- **Traveling tooltip** (`traveling-tooltip`, web/desktop, css): Waits 300ms on first hover, then glides one shared tooltip across sibling icons at 0ms delay with no flicker.
 - **Dropdown menus** (`dropdown-menus`, web/desktop, css): Menus anchor tightly to their trigger, separate destructive options cleanly, and close on outside click or Esc.
 - **Amazon safe triangle** (`amazon-safe-triangle`, web/desktop, css): Keeps a nested submenu open while the pointer travels diagonally across adjacent parent rows.
 - **Hit slop** (`hit-slop`, web/desktop/mobile, css): Expands the clickable target of small 16px icons to 44x44px invisibly so taps never miss.
-- **Safe area insets** (`safe-area-insets`, web/desktop/mobile, css): Pads fixed bottom bars with env(safe-area-inset-bottom) so home indicators never overlap buttons.
 - **Roving tabindex** (`roving-tabindex`, web/desktop, css): Only the active toolbar button has tabIndex={0}; Left/Right arrows move focus cleanly inside the group.
 - **Focus-visible ring polish** (`focus-visible-polish`, web/desktop, css): Shows a crisp offset ring for keyboard navigation while staying clean on mouse clicks.
-- **Scroll lock without shift** (`scroll-lock-no-shift`, web/desktop, css): Reserving scrollbar space with scrollbar-gutter: stable stops centered layouts from jumping when modals open.
 - **Scroll-shadow sticky header** (`scroll-shadow-sticky-header`, web/desktop, css): Sticky table headers stay seamless at rest and fade in a subtle bottom line once rows scroll beneath.
-- **Instant subsequent tooltips** (`instant-subsequent-tooltips`, web/desktop, css): Delays the first tooltip to prevent noise, then shows neighboring tooltips at 0ms while the user scans a toolbar.
 - **Zero checkbox/label dead zone** (`checkbox-no-dead-zone`, web/mobile/desktop, css): Wraps checkbox and label inside one padded clickable surface so tapping the gap between them still toggles the box.
 - **URL-synced filter state** (`url-synced-filter-state`, web/desktop, css): Mirrors active tabs, search queries, and sort options into URL query params so reload and sharing keep the exact view.
 - **Alignment-line reduction** (`alignment-line-reduction`, web/desktop/mobile, css): Snaps icons, titles, subtitles, and badges onto 3 shared vertical rails instead of 6 scattered offsets so sidebars read calmly.
@@ -198,13 +189,11 @@
 - **Brushing & linking across panels** (`brushing-and-linking`, web/desktop, css): Hovering a chart bar highlights its matching table row at 0ms — and vice versa — linking visual summaries to exact records.
 - **Caret-anchored slash menu (/)** (`notion-slash-command-menu`, web/desktop, css): Opens a filterable inline command popover right beneath the composer when typing /, supporting Arrow Up/Down and Enter insertion.
 
-## Typography, Forms & Surface Details (22)
+## Typography, Forms & Surface Details (19)
 
 - **Tabular numbers** (`tabular-numbers`, web/mobile/desktop, css): Locks every digit to the same advance width so live timers, counts, and prices never jitter.
-- **Balanced headlines** (`balanced-headlines`, web/mobile/desktop, css): Distributes wrapped heading words evenly across lines to eliminate awkward single-word orphans.
 - **Continuous corners** (`continuous-corners`, web/mobile/desktop, css): Smooth superellipse corners transition gradually from straight edges to curves without a sharp tangent snap.
 - **One-time code autofill** (`one-time-code-autofill`, web/mobile/desktop, css): Six-digit OTP input supports full paste, auto-advance, backspace retreat, and SMS autofill attributes.
-- **Idempotency keys** (`idempotency-keys`, web/mobile/desktop, css): Attaches a unique key to submit requests so double-clicks or retries never charge or duplicate twice.
 - **Concentric border radii** (`concentric-border-radii`, web/mobile/desktop, css): Matches nested radii using outerRadius = innerRadius + padding so curves look optically parallel.
 - **Optical icon alignment** (`optical-icon-alignment`, web/mobile/desktop, css): Nudges asymmetrical shapes like Play triangles slightly right so they look truly centered to the eye.
 - **Hairline translucent borders** (`hairline-translucent-borders`, web/mobile/desktop, css): Translucent box-shadow rings blend smoothly over light and tinted backgrounds without muddy edges.
@@ -213,7 +202,6 @@
 - **Pretty wrap & ASD-STE100 copy** (`pretty-wrap-and-ste-copy`, web/mobile/desktop, css): Pairs text-wrap: pretty with ASD-STE100 Simplified Technical English for clear, scannable UI instructions.
 - **Inline click-to-rename** (`inline-click-to-rename`, web/mobile/desktop, css): Clicking a document title swaps directly into an identically styled input — Enter saves, Escape reverts.
 - **⌘/Ctrl+Enter textarea submit** (`cmd-enter-textarea-submit`, web/desktop, css): Lets Enter insert normal newlines inside textareas while ⌘/Ctrl+Enter submits cleanly with a subtle keycap hint.
-- **16px mobile input (no iOS zoom)** (`mobile-16px-no-zoom-input`, mobile/web, css): Keeps mobile form inputs at 16px minimum so iOS Safari never auto-zooms the viewport on focus.
 - **Dark mode luminance ladder** (`dark-mode-elevation-ladder`, web/mobile/desktop, css): Signals depth in dark UI by stepping higher surfaces lighter (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings.
 - **Concrete proof card (vs. emoji claims)** (`concrete-proof-card`, web/mobile, css): Replaces vague emoji bullet claims with one tight proof card of real tabular numbers, one specific CTA, and a quiet underlined link.
 - **Emotion-driven kinetic captions** (`emotion-driven-captions`, web/mobile, css): Shifts typography weight, scale, color, and cadence to mirror vocal stress instead of rendering flat monochrome subtitles.
@@ -223,7 +211,7 @@
 - **Optical label centering (text-box-trim)** (`optical-cap-height-trim`, web/desktop/mobile, css): Trims invisible top/bottom font leading inside buttons and badges using text-box-trim so labels align on true cap-height.
 - **Rounded gradient border (border-area)** (`rounded-gradient-border-area`, web/mobile/desktop, css): Paints a smooth rounded gradient outline directly on the element without wrapper divs or broken square border-image corners.
 
-## Mobile Craft (iOS & Android) (19)
+## Mobile Craft (iOS & Android) (17)
 
 - **iOS rubber-band overscroll** (`ios-rubber-band-overscroll`, mobile, css): Dragging past the end of a list stretches smoothly with damped resistance and springs back on release.
 - **Pull-to-refresh spring** (`pull-to-refresh-spring`, mobile, css): Pulling a feed down past the threshold fills a progress ring, refreshes items, and springs cleanly back.
@@ -241,8 +229,6 @@
 - **Snackbar vs. top banner** (`mobile-snackbar-vs-banner`, mobile, css): Places reversible action feedback in a bottom snackbar while reserving top banners for incoming alerts.
 - **Apple Liquid Glass control layer** (`liquid-glass-control-layer`, mobile/desktop, css): Places frosted Liquid Glass strictly on floating navigation chrome above solid content cards, with a Reduce Transparency toggle.
 - **M3 adaptive navigation scaffold** (`adaptive-nav-breakpoints`, web/mobile/desktop, css): Switches navigation chrome smoothly across Material 3 Window Size Classes: Bottom bar (<600dp), Rail (600–839dp), and Drawer (≥840dp).
-- **Scroll-contained sheets (overscroll)** (`overscroll-contain-modal`, mobile/web, css): Prevents mobile sheets and modals from chaining scroll momentum into the background page via overscroll-behavior: contain.
-- **Dynamic viewport height (100dvh)** (`dvh-mobile-viewport`, mobile/web, css): Uses 100dvh instead of 100vh on mobile browsers so expanding URL bars never push bottom CTAs off-screen.
 - **iOS / macOS large-title collapse** (`apple-large-title-collapse`, mobile/desktop, css): Collapses a bold left-aligned large title into a centered compact frosted top navigation bar as the user scrolls the list.
 
 ## Desktop Craft (macOS & Windows) (17)
@@ -265,35 +251,24 @@
 - **Cursor-anchored canvas pan & zoom** (`infinite-canvas-pan-zoom`, desktop/web, css): Pans freely on pointer drag and zooms toward the exact cursor point instead of jumping to top-left, paired with a live % reset pill.
 - **Radial pie action menu** (`radial-pie-menu`, desktop/web, css): Pops a circular 4-sector action wheel centered directly on the cursor so directional flicks or clicks trigger actions at equal Fitts’s Law distance.
 
-## AI Design Slop Anti-Patterns (29)
+## AI Design Slop Anti-Patterns (18)
 
 - **Tags & pills overuse** (`slop-tags-and-pills`, web/mobile/desktop, css): AI covers cards in 5-8 bright pill badges that compete for attention and obscure the real data.
-- **Excessive italics** (`slop-excessive-italics`, web/mobile/desktop, css): Over-italicizing words inside headlines and subheads looks forced and hurts scanning speed.
+- **Typography noise (italics, caps & kerning)** (`slop-excessive-italics`, web/mobile/desktop, css): Mixing forced italics, wide-tracked ALL CAPS subtitles, and crushed negative kerning (-0.08em) breaks reading rhythm.
 - **Instrument Serif cliché** (`slop-instrument-serif`, web/mobile/desktop, css): Dropping generic editorial display serifs onto utilitarian SaaS tools has become an instant AI-template tell.
-- **Negative kerning** (`slop-negative-kerning`, web/mobile/desktop, css): Crushing letter-spacing (-0.08em) causes characters to collide and ruins legibility.
-- **Over-the-top detailed UI** (`slop-over-detailed-ui`, web/mobile/desktop, css): Packing decorative telemetry bars, mini sparklines, and status LEDs onto simple cards creates visual fatigue.
 - **Overusing dividers** (`slop-overusing-dividers`, web/mobile/desktop, css): Drawing solid horizontal rules between every single item fragments layouts into noisy cages.
 - **Muddy color shades & opacities** (`slop-color-shades-opacities`, web/mobile/desktop, css): Mixing five competing translucent accent tints creates low contrast and amateur color harmony.
-- **Containers with borders everywhere** (`slop-containers-with-borders`, web/mobile/desktop, css): Nesting bordered box inside bordered box inside bordered box creates "card soup".
-- **Overly detailed diagrams** (`slop-overly-detailed-diagrams`, web/mobile/desktop, css): Cramming 9 tiny connected boxes and dashed arrows into a card explains nothing at a glance.
-- **Verbose, redundant text** (`slop-verbose-redundant-text`, web/mobile/desktop, css): Repeating the heading three different ways in filler subtitles wastes reading time.
+- **Bordered card soup & visual clutter** (`slop-containers-with-borders`, web/mobile/desktop, css): Nesting bordered boxes inside bordered boxes, fake telemetry widgets, and unreadable 9-box diagrams fatigues users.
 - **Decorative code breadcrumbs** (`slop-code-breadcrumbs`, web/mobile/desktop, css): Pasting fake file paths like "src / core / engine.ts" on non-code cards mimics AI dev templates.
-- **Arbitrary section numbering** (`slop-section-numbering`, web/mobile/desktop, css): Prefixing unordered sections with "01 /", "02 /", "03 /" adds fake rigor without helping navigation.
-- **Eyebrow spam** (`slop-eyebrows`, web/mobile/desktop, css): Placing a mini uppercase sparkled eyebrow pill above every single heading feels repetitive and noisy.
+- **Eyebrow & section-number spam** (`slop-eyebrows`, web/mobile/desktop, css): Sparkled uppercase eyebrow pills and arbitrary "01 /", "02 /" prefixes on unordered sections add synthetic noise.
 - **Gratuitous dithering** (`slop-dithering`, web/mobile/desktop, canvas): Slapping harsh Bayer pixel dithering behind text kills sharpness and looks like visual static.
 - **Gratuitous ASCII images** (`slop-ascii-images`, web/mobile/desktop, css): Filler ASCII art blocks take up prime hero real estate while communicating nothing useful.
 - **Overused squircles** (`slop-squircles`, web/mobile/desktop, css): Wrapping every tiny icon, stat, and badge in chunky oversized rounded squares creates repetitive clutter.
 - **Excessive mono fonts** (`slop-excessive-mono-fonts`, web/mobile/desktop, css): Setting labels, navigation, and paragraphs in monospace hurts readability and mimics generic dev-tool templates.
-- **ALL CAPS subtitles** (`slop-all-caps-subtitles`, web/mobile/desktop, css): Wide-tracked uppercase subtitles read slowly and look like generic landing-page boilerplate.
-- **Generic gradient backgrounds** (`slop-gradient-backgrounds`, web/mobile/desktop, css): Washed-out multi-stop pastel gradients muddy text contrast and scream default AI template.
-- **Periods in titles** (`slop-periods-in-titles`, web/mobile/desktop, css): Choppy slogan titles like "Plans first. Acts second." overuse periods as synthetic punch.
-- **Purple-to-cyan SaaS glow cliché** (`slop-purple-cyan-glow`, web/mobile/desktop, css): Dark indigo surfaces lit with purple-to-cyan neon buttons are the single most overused AI default.
+- **Neon SaaS glow, ambient orbs & fake hype** (`slop-purple-cyan-glow`, web/mobile/desktop, css): Purple-to-cyan gradients, drifting ambient orbs, pastel wash backgrounds, glowing pricing tiers, and invented testimonials scream AI template.
 - **3-column icon-box feature grid** (`slop-three-column-icon-grid`, web/mobile/desktop, css): Three identical tinted icon squares above generic two-line blurbs create forgettable sameness.
 - **Low-contrast glassmorphism everywhere** (`slop-low-contrast-glassmorphism`, web/mobile/desktop, css): Translucent frosted panels over busy saturated art drop contrast below readable thresholds.
-- **Floating ambient orbs & fake metrics** (`slop-floating-ambient-orbs`, web/mobile/desktop, css): Drifting blurred neon circles paired with invented vanity stats ("99.99% AI Synergy") reduce trust.
-- **Generic AI buzzword copy** (`slop-generic-ai-buzzwords`, web/mobile/desktop, css): Hollow slogans like "Supercharge your workflow. Less work, more control." say zero concrete facts.
-- **Bento + glass + em-dash overload** (`slop-bento-and-em-dash-overload`, web/mobile/desktop, css): Each trend worked alone once, but AI throws bento grids, frosted glass, and em-dash prose spam onto one card.
-- **Fake testimonials & glowing pricing tier** (`slop-fake-testimonials-and-pricing-glow`, web, css): Placeholder quotes ("Sarah, Head of Growth") beside a scaled-up neon "MOST POPULAR" pricing card erode trust.
+- **Buzzwords, filler & choppy titles** (`slop-generic-ai-buzzwords`, web/mobile/desktop, css): Hollow slogans ("Supercharge your workflow"), redundant subtitles, and punch-period titles ("Fast. Smart. Easy.") say zero concrete facts.
 - **Claude slop (cream + terracotta + fake chart)** (`slop-claude-terracotta-template`, web/desktop, css): Replacing purple AI slop often lands in recognizable cream-and-terracotta templates with one italic serif word and fake +12.4% charts.
 - **Autonomous pulsing & bouncing UI** (`slop-autonomous-bouncing-ui`, web/mobile/desktop, css): Badges pulsing, CTAs bobbing, and ambient blobs drifting on their own distract readers; reserve motion strictly for user interaction.
 
@@ -314,6 +289,7 @@
 - **Optimistic UI** (`optimistic-ui`, replaces "make likes feel instant"): Update UI immediately, then roll back if request fails.
 - **Fitts’s Law** (`fitts-law`, replaces "make it easier to reach"): Big, close targets are faster and less error-prone to hit.
 - **Rubber-banding** (`rubber-banding`, replaces "add iOS scroll bounce"): Damped 0.5x stretch past boundaries confirms scroll edge.
+- **Empty state** (`empty-state`, replaces "show something when empty"): Calm message plus one clear action when lists have zero rows.
 - **Open Graph** (`open-graph`, replaces "make shared links look good"): Meta tags rendering crisp 1200x630 social preview cards.
 - **HiDPI images** (`hidpi-images`, replaces "fix blurry photos"): Serve 2x/3x resolution assets matched to Retina pixel density.
 - **BlurHash** (`blurhash`, replaces "nicer image loading"): Tiny blurred color hash fills frame until image decodes.
@@ -326,22 +302,13 @@
 - **Tabular numerals** (`tabular-numerals`, replaces "stop counters shaking"): Equal-width digits keep tables, prices, and timers aligned.
 - **Dark elevation ladder** (`elevation-ladder`, replaces "dark mode looks flat"): In dark mode, higher layers get slightly lighter.
 - **Reduced motion** (`reduced-motion`, replaces "make motion accessible"): Honor prefers-reduced-motion with instant fades, zero bounce.
-- **Plain technical copy** (`plain-language`, replaces "sound less AI"): Short active verbs, zero buzzwords or filler adjectives.
 
-## Prompt Library (38)
+## Prompt Library (22)
 
-- **ASD-STE100 Simplified Technical English** (`asd-ste100-plain-technical-english`): Eliminates vague AI marketing fluff and enforces short, direct, active-voice instructions.
+- **ASD-STE100 Simplified Technical English** (`asd-ste100-plain-technical-english`): Eliminates vague AI marketing fluff and enforces short, direct, active-voice instructions (plus ISO 24495-1 option).
 - **UI microcopy & label clarity pass** (`ui-microcopy-clarity-pass`): Rewrites every button, tooltip, empty state, and error message to say exactly what happens next.
-- **ISO 24495-1:2023 Plain Language Rule** (`iso-24495-plain-language`): One concise AGENTS.md instruction that produces shorter, clearer replies without stripping essential technical detail.
-- **"100x, Prove It" vs. Root Bug First** (`root-bug-first-vs-100x-prove-it`): Pairs ambitious performance benchmarking with a mandatory root-cause check before keeping hundreds of new lines.
-- **Boris Cherny "Scrap & Rewrite" Prompt** (`boris-cherny-scrap-and-rewrite`): Treats the messy first working pass as a throwaway prototype and asks for the clean final architecture.
-- **Read-only legacy AI code cleanup audit** (`legacy-ai-code-cleanup-audit`): Asks your coding agent to inspect old AI-generated code without editing anything and pitch one safe cleanup.
-- **State & reducer decoupling prompt** (`component-state-decoupling`): Separates complex UI interaction state into a pure reducer/hook so layout markup stays clean and agent-editable.
-- **Find Implicit State Machines (Impossible States)** (`implicit-state-machines-audit`): Finds overlapping booleans (isLoading + isError + isSuccess) that allow impossible UI states and replaces them with discriminated unions.
-- **High-Bar Verifiable Agent Challenges** (`delusional-verifiable-challenges`): Pairs ambitious engineering prompts with mandatory runnable proof so agents push beyond timid patches without hallucinating wins.
 - **DESIGN.md design-brief-first gate** (`design-md-brief-gate`): Forces the agent to propose palette, fonts, layout concept, and banned clichés BEFORE writing any UI code.
 - **3-step unslop redesign prompt** (`three-step-unslop-workflow`): Replaces generic AI styling using a reference screenshot, an explicit anti-slop audit, and human-picked tokens.
-- **Frontend aesthetics anti-slop block** (`anthropic-frontend-aesthetics-block`): Drop-in `<frontend_aesthetics>` system instruction block to steer agents away from generic safe defaults.
 - **Named design style & font pairing prompt** (`named-style-and-font-pairing`): Steers agents toward coherent visual worlds (Bauhaus, Japandi, Utilitarian, Swiss) with matched free Google Fonts.
 - **20-point production UX audit prompt** (`twenty-point-ux-audit`): Systematically audits your app against 20 real-world production polish details one step at a time.
 - **WCAG 2.2 AA & dark mode elevation audit** (`wcag-22-and-dark-mode-audit`): Checks contrast math, 320px reflow, text-spacing tolerance, unobscured focus, and dark-mode luminance layering.
@@ -356,22 +323,13 @@
 - **Real-browser end-to-end verification loop** (`real-browser-verification-loop`): Requires the agent to boot the app, click through flows in a real browser, check mobile width, and prove results.
 - **Bespoke standalone tool / artifact prompt** (`standalone-artifact-builder`): Builds a self-contained single-purpose interactive app (e.g., 2D/3D planner, calculator, visualizer) ready to share.
 - **Vercel Web Interface Guidelines & motion audit** (`vercel-web-interface-audit`): Audits web forms, hit areas, links, URL state, and Emil Kowalski motion laws before shipping.
-- **Verify-Loop (MAP.md + 3-Fix Stop Rule)** (`verify-loop-map-and-controls`): Maps every user flow and post-refresh invariant inside MAP.md, runs browser QA at phone and desktop widths, and stops after 3 failed fixes.
-- **Elephant-Goldfish Zero-Context Plan Review** (`elephant-goldfish-plan-review`): Pairs a context-rich planner (Elephant) with a fresh zero-context reviewer (Goldfish) that audits only the written plan.
-- **Orchestrator → Fresh Executor Handoff** (`orchestrator-vs-executor-handoff`): Separates thinking (writing task.md + deterministic PROOF.md) from doing (fresh execution session) so early reasoning clutter never corrupts implementation.
-- **10-Point Production Security & Privacy Audit** (`security-privacy-prelaunch-audit`): Checks exposed client keys, missing database RLS, rate limits, spend caps, external font leaks, and privacy disclosures before launch.
-- **Vague "make it look modern & sleek"** (`prompt-antipattern-vague-design`): Asking for "modern, sleek, amazing UI" guarantees generic purple gradients and cookie-cutter cards.
 - **One-shot "build the entire app" prompt** (`prompt-antipattern-god-prompt`): Asking for auth, database, 12 screens, animations, and tests in one paragraph creates shallow half-wired code.
-- **Blind "make it 100x faster" without diagnosis** (`prompt-antipattern-blind-optimize`): Jumping straight to aggressive optimization targets without profiling often buries a 2-line bug under 300 lines of hacks.
 - **Accepting "should work now" without visual proof** (`prompt-antipattern-no-verify-done`): Skipping real-browser verification lets invisible canvas bugs, Enter focus races, and mobile clipping slip straight to prod.
-- **7 CLAUDE.md & system prompt anti-patterns** (`prompt-antipattern-claude-md-bloat`): ALL-CAPS boosters, redundant reviewer chains, forced sub-agents, rigid negative bans, and tight token caps inflate cost and trigger refusals.
-- **Blanket double-check rules & easy-eval blindness** (`prompt-antipattern-easy-eval-and-rule-bloat`): Adding blanket "always double-check" rules raises token cost ~23% with zero gain on easy evals, while failing to test conflicting edge cases.
 - **Self-contained frontend craft system prompt** (`self-contained-frontend-craft-system-prompt`): Drop-in zero-dependency instruction block covering optical typography, dark elevation, 4px spacing, compositor motion, and anti-slop copy.
 - **Live API lookup prompt (web-capable agents)** (`live-api-lookup-agent-prompt`): Lets web-capable coding agents fetch focused patterns, sound recipes, style kits, or starter CSS tokens straight from the live API.
 
-## Curated Exemplar Websites (28)
+## Curated Exemplar Websites (23)
 
-- **Apple Human Interface Guidelines** (`apple-hig`, developer.apple.com): The canonical reference for native hierarchy, materials, optical typography, and cross-device ergonomics.
 - **Apple** (`apple-dot-com`, apple.com): Flagship product storytelling driven by generous negative space, crisp photography, and single-line headlines.
 - **Things 3** (`things-3`, culturedcode.com): Masterclass in calm productivity UI with tactile checkboxes, soft depth, and zero visual shouting.
 - **Craft** (`craft-do`, craft.do): Document editing elevated with tactile card sheets, warm surface layering, and graceful transitions.
@@ -382,11 +340,8 @@
 - **Raycast** (`raycast`, raycast.com): Fast macOS-inspired dark aesthetic anchored around command-palette ergonomics and tactile keycap affordances.
 - **Resend** (`resend`, resend.com): Minimalist dark developer marketing that mixes restrained serif display accents with surgical code clarity.
 - **Clerk** (`clerk`, clerk.com): Polished authentication components demonstrating crisp micro-states, OTP flows, and reassuring error motion.
-- **Rauno Freiberg** (`rauno-freiberg`, rauno.me): Iconic interaction-design archive exploring physical metaphors, soundless haptics, and dock/lens details.
 - **Emil Kowalski** (`emil-kowalski`, emilkowal.ski): Precision web-animation writing paired with live interactive demos for drawers, toasts, and spring tuning.
-- **Jakub Krehel** (`jakub-krehel`, jakub.kr): Refined design-engineering studies showcasing icon morphs, blur crossfades, and optical micro-details.
 - **Paco Coursey** (`paco-coursey`, paco.me): Ultra-minimal typographic index demonstrating speed, quiet confidence, and keyboard-centric elegance.
-- **Animations on the Web** (`animations-dev`, animations.dev): Interactive curriculum pairing visual easing explanations directly beside live manipulable curves.
 - **Stripe Press** (`stripe-press`, press.stripe.com): Bookish digital editorial design combining classical serif elegance, warm paper neutrals, and restrained pacing.
 - **Panic** (`panic`, panic.com): Playful independent software craft balancing unmistakable personality with crisp usable structure.
 - **Teenage Engineering** (`teenage-engineering`, teenage.engineering): Industrial Braun-inspired digital catalog with strict grid geometry, monochrome restraint, and tiny signal accents.
@@ -395,7 +350,6 @@
 - **Amie** (`amie-so`, amie.so): Joyful calendar-and-email craft combining playful color coding, crisp dragging, and zero-lag optimism.
 - **Notion Calendar** (`notion-calendar`, notion.so): Dense temporal grid rendered razor-sharp with clean light/dark parity and instant keyboard velocity.
 - **Flighty** (`flighty`, flighty.com): Real-time travel telemetry elevated to native iOS excellence with Dynamic Island clarity and scannable hierarchy.
-- **Base UI** (`base-ui`, base-ui.com): Unstyled accessible React primitives presented with calm editorial clarity and sharp interactive demos.
 - **Radix UI** (`radix-ui`, radix-ui.com): Perceptual color ramps and accessible web primitives setting the bar for design-system clarity.
 - **Tailwind CSS** (`tailwind-css`, tailwindcss.com): High-clarity technical docs combining tight visual utility previews with clean responsive code architecture.
 - **Figma** (`figma`, figma.com): Collaborative design-tool precision famous for tactile scrubbers, marquee selection, and direct manipulation.
@@ -417,21 +371,17 @@
 - **Harsh sawtooth error buzzer** (`slop-harsh-buzzer`, Avoid: 260ms sawtooth · Use: 85ms lowpass): Slop: piercing flat sawtooth buzzer that startles everyone nearby. Crafted: soft low-pass double thud.
 - **Hover-spam UI beeps** (`slop-hover-spam-audio`, Avoid: repetitive 1400 Hz square bursts): Slop: firing high-pitched beeps across every mouse hover. Crafted: silence on hover, quiet jittered click on commit.
 
-## Brand Style Kits (16)
+## Brand Style Kits (12)
 
 - **Apple HIG Clean** (`apple-hig-clean`, Calm · Optical · Native): Pure system sans typography, white/cool-gray surfaces, translucent floating chrome, and one disciplined blue accent.
 - **Linear Obsidian** (`linear-obsidian`, Sharp · Keyboard-First · Dark): Disciplined dark luminance ladder framed by translucent white hairlines and quiet cool-indigo focus states.
 - **Swiss / Braun Utilitarian** (`swiss-braun`, Matte · Exact · Signal Accent): Industrial matte gray framing stark flat white cards, exact 4px alignment, and one unmistakable safety-orange signal.
 - **Stripe Editorial Press** (`stripe-editorial`, Warm Paper · Literary · Crisp): Bookish pale parchment surfaces, heritage navy ink, classical serif display titles, and unhurried whitespace.
 - **Japandi Warm Stone** (`japandi-warm`, Serene · Natural · Spacious): Soft stone off-whites, muted earthy moss accent, generous margins, and quiet low-contrast calm.
-- **Archival Manual** (`industrial-signal`, Technical · Crisp · Vermilion): High-contrast stone drafting sheet with crisp ledger dividers, tabular columns, and one vermilion stamp accent.
 - **Architectural Monochrome** (`architectural-mono`, Stark · Crisp · Zero-Noise): Pure black-and-white contrast hierarchy where color appears only to encode semantic status or focus.
 - **Expressive Cobalt** (`expressive-consumer`, Friendly · Tactile · Bright): Airy cream-white canvas anchored by one confident cobalt accent and joyful rounded pill ergonomics.
-- **Telemetry Night** (`high-density-terminal`, Glanceable · Crisp · Cabin-Dark): High-contrast dark telemetry surfaces with oversized tabular readouts and semantic emerald live indicators.
-- **Fintech Slate** (`calm-document-paper`, Trustworthy · Crisp · Structured): Cool slate-white trust palette paired with deep navy ink, crisp indigo actions, and hairline proof cards.
 - **Neo-Brutalist Zine** (`neo-brutalist-zine`, Loud · Hard-Shadow · Print): Sunlit newsprint canvas, thick 2px ink borders, solid 4px offset shadows, and unapologetic magenta/acid-yellow pop.
 - **Tactile Soft 3D** (`tactile-clay-3d`, Playful · Pillowy · Pressable): Warm oat surface with plush rounded cards, chunky 3D bottom-bevel buttons, and cheerful coral energy.
-- **Retro Hardware / TE** (`teenage-hardware`, Tactile · Anodized · Pocket Synth): Anodized matte aluminum gray, recessed sage LCD readout, circular rotary keys, and safety-orange hardware accents.
 - **Luxury Maison Editorial** (`luxury-maison`, Ivory · Razor 0px · Haute): Museum-grade ivory parchment, razor 0px corners, ultra-refined serif spacing, and restrained champagne bronze accents.
 - **CRT Phosphor Terminal** (`crt-phosphor`, Console · Amber · Monospace): Deep phosphor obsidian canvas, bracketed monospace readouts, whisper scanlines, and glowing amber status prompts.
 - **Spatial Translucent Glass** (`spatial-glass-os`, Atmospheric · Floating · visionOS): Layered translucent glass panes floating over a deep twilight gradient with crisp specular top edges and capsule chrome.

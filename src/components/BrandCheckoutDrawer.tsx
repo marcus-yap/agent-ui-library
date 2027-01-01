@@ -9,6 +9,23 @@ import {
   type ResolvedBrandBag,
 } from '../utils/brandExport';
 
+export type BrandPresetId =
+  | 'apple-native'
+  | 'warm-editorial'
+  | 'dark-devtool'
+  | 'swiss-minimal'
+  | 'playful-consumer'
+  | 'luxury-atelier';
+
+const STARTER_PRESETS: readonly [BrandPresetId, string, string][] = [
+  ['apple-native', 'Apple Native', 'SF Pro + HIG + Sound'],
+  ['warm-editorial', 'Warm Editorial', 'Newsreader + Press'],
+  ['dark-devtool', 'Dark Devtool', 'Linear + Inter + Mono'],
+  ['swiss-minimal', 'Swiss Industrial', 'Braun + 4px Grid'],
+  ['playful-consumer', 'Playful Consumer', 'Springs + Tactile'],
+  ['luxury-atelier', 'Luxury Atelier', 'Cormorant + Quiet'],
+];
+
 interface BrandCheckoutDrawerProps {
   open: boolean;
   resolved: ResolvedBrandBag;
@@ -17,7 +34,7 @@ interface BrandCheckoutDrawerProps {
   onClearSlot: (slot: 'styleKitId' | 'fontPairingId' | 'customAccent' | 'blueprintId') => void;
   onRemoveItem: (kind: 'patternIds' | 'soundIds' | 'foundationIds' | 'websiteIds' | 'promptIds', id: string) => void;
   onClearAll: () => void;
-  onApplyPreset: (preset: 'apple-native' | 'warm-editorial' | 'dark-devtool') => void;
+  onApplyPreset: (preset: BrandPresetId) => void;
   onJumpToTab: (tab: 'styles' | 'fonts' | 'colors' | 'blueprints' | 'patterns' | 'sound' | 'guidelines' | 'prompts' | 'explore') => void;
 }
 
@@ -224,21 +241,15 @@ export function BrandCheckoutDrawer({
             </div>
           </div>
 
-          {/* Starter presets if bag is empty */}
-          {total === 0 && (
+          {/* Starter bundles: prominent grid when empty, compact switcher when populated */}
+          {total === 0 ? (
             <div className="rounded-2xl bg-[var(--surface-subtle)] p-4 space-y-3">
               <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ink)]">
                 <Sparkles className="w-4 h-4 text-[var(--accent-text)]" />
-                <span>Start from a quick preset</span>
+                <span>Start from a starter bundle</span>
               </div>
-              <div className="grid sm:grid-cols-3 gap-2">
-                {(
-                  [
-                    ['apple-native', 'Apple Native App', 'SF Pro + HIG + Sound'],
-                    ['warm-editorial', 'Warm Editorial', 'Newsreader + Press'],
-                    ['dark-devtool', 'Dark Devtool', 'Linear + Inter + Mono'],
-                  ] as const
-                ).map(([id, name, desc]) => (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                {STARTER_PRESETS.map(([id, name, desc]) => (
                   <button
                     key={id}
                     type="button"
@@ -251,6 +262,29 @@ export function BrandCheckoutDrawer({
                 ))}
               </div>
             </div>
+          ) : (
+            <details className="group/presets rounded-xl bg-[var(--surface-subtle)] px-3 py-2">
+              <summary className="flex items-center justify-between text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer list-none select-none">
+                <span className="inline-flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
+                  <span>Switch starter bundle</span>
+                </span>
+                <span className="text-[10.5px] text-[var(--ink-subtle)]">6 presets</span>
+              </summary>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-2.5 pb-0.5">
+                {STARTER_PRESETS.map(([id, name, desc]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onApplyPreset(id)}
+                    className="p-2 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:shadow-[0_0_0_1.5px_var(--accent)] text-left transition cursor-pointer"
+                  >
+                    <div className="text-[11.5px] font-semibold text-[var(--ink)]">{name}</div>
+                    <div className="text-[10px] text-[var(--ink-muted)] mt-0.5 truncate">{desc}</div>
+                  </button>
+                ))}
+              </div>
+            </details>
           )}
 
           {/* Project Context */}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Archive, Check, Heart, Loader2, RefreshCw, Sparkles, Undo2 } from 'lucide-react';
 import { DotFieldRevealDemo } from './canvas/DotFieldRevealDemo';
 import { BlurHashDemo } from './canvas/BlurHashDemo';
+import { DemoModeToggle } from './DemoModeToggle';
 
 function EdgeGlowDemo() {
   const [active, setActive] = useState(true);
@@ -41,33 +42,63 @@ const DOT_PATTERNS: Record<string, number[]> = {
   pulse: [240, 160, 160, 240, 160, 0, 0, 160, 160, 0, 0, 160, 240, 160, 160, 240],
   spiral: [0, 60, 120, 180, 660, 720, 780, 240, 600, 900, 840, 300, 540, 480, 420, 360],
   corners: [0, 280, 280, 0, 280, 560, 560, 280, 280, 560, 560, 280, 0, 280, 280, 0],
+  orbit: [0, 70, 140, 210, 770, 420, 490, 280, 700, 630, 560, 350, 630, 560, 490, 420],
+  scan: [0, 110, 220, 330, 0, 110, 220, 330, 0, 110, 220, 330, 0, 110, 220, 330],
 };
 
 function DotMatrixLoadersDemo() {
   const names = Object.keys(DOT_PATTERNS);
   const [selected, setSelected] = useState('wave');
+  const [tempo, setTempo] = useState<'calm' | 'snappy'>('calm');
   const delays = DOT_PATTERNS[selected];
+  const duration = tempo === 'snappy' ? '0.72s' : '1.25s';
+  const delayScale = tempo === 'snappy' ? 0.62 : 1;
 
   return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="grid grid-cols-4 gap-1.5 p-3 rounded-xl bg-zinc-900 dark:bg-zinc-950 shadow-[0_0_0_1px_var(--ring)]" role="status" aria-label={`${selected} loader`}>
-        {delays.map((d, i) => (
-          <span
-            key={`${selected}-${i}`}
-            className="w-2 h-2 rounded-[2px] bg-white"
-            style={{
-              animation: `ui-dot-pulse 1.1s ease-in-out ${d}ms infinite`,
-            }}
-          />
-        ))}
+    <div className="flex flex-col items-center gap-2.5">
+      <div className="flex items-center gap-3">
+        <div className="grid grid-cols-4 gap-1.5 p-2.5 rounded-xl bg-zinc-900 dark:bg-zinc-950 shadow-[0_0_0_1px_var(--ring)]" role="status" aria-label={`${selected} loader`}>
+          {delays.map((d, i) => (
+            <span
+              key={`${selected}-${tempo}-${i}`}
+              className="w-2 h-2 rounded-[2px] bg-white"
+              style={{
+                animation: `ui-dot-pulse ${duration} ease-in-out ${Math.round(d * delayScale)}ms infinite`,
+              }}
+            />
+          ))}
+        </div>
+        <div className="inline-flex flex-col rounded-xl p-0.5 bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10px] font-medium">
+          <button
+            type="button"
+            aria-pressed={tempo === 'calm'}
+            onClick={() => setTempo('calm')}
+            className={`px-2 py-1 rounded-lg cursor-pointer ${
+              tempo === 'calm' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+            }`}
+          >
+            Calm
+          </button>
+          <button
+            type="button"
+            aria-pressed={tempo === 'snappy'}
+            onClick={() => setTempo('snappy')}
+            className={`px-2 py-1 rounded-lg cursor-pointer ${
+              tempo === 'snappy' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+            }`}
+          >
+            Snappy
+          </button>
+        </div>
       </div>
-      <div className="flex gap-1">
+      <div className="flex flex-wrap justify-center gap-1 max-w-[244px]">
         {names.map((name) => (
           <button
             key={name}
             type="button"
+            aria-pressed={selected === name}
             onClick={() => setSelected(name)}
-            className={`px-2 py-0.5 rounded-full text-[11px] font-medium capitalize transition cursor-pointer ${
+            className={`px-2 py-0.5 rounded-full text-[10.5px] font-medium capitalize transition cursor-pointer ${
               selected === name
                 ? 'bg-[var(--ink)] text-[var(--bg)]'
                 : 'text-[var(--ink-muted)] hover:text-[var(--ink)] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]'
@@ -220,23 +251,39 @@ function OdometerDemo() {
 
 function SkeletonLoadersDemo() {
   const [loading, setLoading] = useState(true);
+  const [crafted, setCrafted] = useState(true);
   useEffect(() => {
     if (!loading) return;
     const t = window.setTimeout(() => setLoading(false), 1200);
     return () => clearTimeout(t);
-  }, [loading]);
+  }, [loading, crafted]);
 
   return (
-    <div className="w-56 flex flex-col items-center gap-2.5">
-      <div className="w-full p-3.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center gap-3">
+    <div className="w-56 flex flex-col items-center gap-2">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={(v) => {
+          setCrafted(v);
+          setLoading(true);
+        }}
+        craftedLabel="Skeleton"
+        naiveLabel="Spinner"
+      />
+      <div className="w-full p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center gap-3">
         {loading ? (
-          <>
-            <div className="w-9 h-9 rounded-full demo-shimmer shrink-0" />
-            <div className="flex-1 space-y-2">
-              <div className="h-3 w-3/4 rounded demo-shimmer" />
-              <div className="h-2.5 w-1/2 rounded demo-shimmer" />
+          crafted ? (
+            <>
+              <div className="w-9 h-9 rounded-full demo-shimmer shrink-0" />
+              <div className="flex-1 space-y-2">
+                <div className="h-3 w-3/4 rounded demo-shimmer" />
+                <div className="h-2.5 w-1/2 rounded demo-shimmer" />
+              </div>
+            </>
+          ) : (
+            <div className="h-8 flex items-center justify-center">
+              <Loader2 className="w-4 h-4 animate-spin text-[var(--ink-subtle)]" />
             </div>
-          </>
+          )
         ) : (
           <div className="flex items-center gap-3 w-full demo-fade-in">
             <div className="w-9 h-9 rounded-full bg-[var(--accent)] text-white text-xs font-semibold flex items-center justify-center shrink-0">
@@ -252,7 +299,7 @@ function SkeletonLoadersDemo() {
       <button
         type="button"
         onClick={() => setLoading(true)}
-        className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 cursor-pointer"
+        className="px-3 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 cursor-pointer"
       >
         <RefreshCw className="w-3 h-3" />
         Reload
@@ -643,29 +690,42 @@ function OptimisticErrorRollbackDemo() {
 
 function SonnerStackedToastsDemo() {
   const [expanded, setExpanded] = useState(false);
+  const [crafted, setCrafted] = useState(true);
   const toasts = ['Changes saved', 'Bundle built (493 kB)', 'Pages deploy passed'];
+  const isFanned = !crafted || expanded;
   return (
-    <div
-      onPointerEnter={() => setExpanded(true)}
-      onPointerLeave={() => setExpanded(false)}
-      className="relative w-56 h-32 flex items-end justify-center pb-2"
-    >
-      {toasts.map((msg, depth) => (
-        <div
-          key={msg}
-          style={{
-            transform: expanded
-              ? `translateY(${-depth * 36}px) scale(1)`
-              : `translateY(${-depth * 8}px) scale(${1 - depth * 0.05})`,
-            opacity: expanded ? 1 : Math.max(0.55, 1 - depth * 0.2),
-            zIndex: 10 - depth,
-          }}
-          className="absolute inset-x-0 bottom-2 h-8 px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_6px_16px_-8px_rgba(0,0,0,0.22)] flex items-center justify-between text-[11px] text-[var(--ink)] font-medium transition-all duration-240 ease-out"
-        >
-          <span>{msg}</span>
-          <span className="text-[9.5px] text-[var(--ink-subtle)]">Now</span>
-        </div>
-      ))}
+    <div className="w-56 flex flex-col items-center gap-1">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={setCrafted}
+        craftedLabel="Stacked"
+        naiveLabel="Flat spam"
+      />
+      <div
+        onPointerEnter={() => setExpanded(true)}
+        onPointerLeave={() => setExpanded(false)}
+        onClick={() => {
+          if (crafted) setExpanded((e) => !e);
+        }}
+        className="relative w-full h-[112px] flex items-end justify-center pb-1 cursor-pointer"
+      >
+        {toasts.map((msg, depth) => (
+          <div
+            key={msg}
+            style={{
+              transform: isFanned
+                ? `translateY(${-depth * 34}px) scale(1)`
+                : `translateY(${-depth * 8}px) scale(${1 - depth * 0.05})`,
+              opacity: isFanned ? 1 : Math.max(0.55, 1 - depth * 0.2),
+              zIndex: 10 - depth,
+            }}
+            className="absolute inset-x-0 bottom-1 h-8 px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_6px_16px_-8px_rgba(0,0,0,0.22)] flex items-center justify-between text-[11px] text-[var(--ink)] font-medium transition-all duration-240 ease-out"
+          >
+            <span>{msg}</span>
+            <span className="text-[9.5px] text-[var(--ink-subtle)]">Now</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

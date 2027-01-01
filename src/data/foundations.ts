@@ -545,4 +545,113 @@ export const FOUNDATION_CHAPTERS: FoundationChapter[] = [
     sourceLabel: 'User Interface Craft Reference',
     tags: ['motion', 'vocabulary', 'choreography', 'sync', 'focus', 'mobile', 'css'],
   },
+  {
+    id: 'production-css-baseline',
+    title: 'Production CSS & Form Baseline',
+    shortTitle: 'CSS Baseline',
+    category: 'web-interface',
+    platforms: ['web', 'mobile', 'desktop'],
+    authority: 'Modern CSS Baseline + OWASP / Stripe Checkout Ergonomics',
+    summary:
+      'Eight one-line rules every web app should ship in global CSS and forms — zero layout shift, no iOS input zoom, safe-area padding, and duplicate-submit safety.',
+    whenToApply: 'Every new web project stylesheet, modal shell, mobile layout, and mutating payment or submit form.',
+    metrics: [
+      { label: 'Scrollbar gutter', value: 'stable', note: 'Zero shift on modal scroll lock' },
+      { label: 'Headline / Body wrap', value: 'balance / pretty', note: 'Prevents orphan words' },
+      { label: 'Mobile viewport', value: '100dvh', note: 'Avoids Safari URL-bar clipping' },
+      { label: 'Mobile input floor', value: '≥ 16px', note: 'Prevents iOS Safari auto-zoom' },
+      { label: 'Scroll chaining', value: 'contain', note: 'Locks modal/sheet boundaries' },
+      { label: 'Duplicate submits', value: 'Idempotency-Key', note: 'UUID header per user intent' },
+    ],
+    rules: [
+      {
+        rule: 'Lock scrollbar space with `scrollbar-gutter: stable`.',
+        rationale: 'Opening a modal sets overflow: hidden and hides the classic scrollbar; reserving the gutter stops page copy from jumping horizontally.',
+        bad: 'Page header shifts 15px right when a modal opens',
+        good: 'html { scrollbar-gutter: stable; }',
+      },
+      {
+        rule: 'Wrap headings with `text-wrap: balance` and prose with `text-wrap: pretty`.',
+        rationale: 'Eliminates ragged two-line headlines and single-word orphans at the bottom of paragraphs in one CSS declaration.',
+      },
+      {
+        rule: 'Use `100dvh` (with `100vh` fallback) instead of bare `100vh`.',
+        rationale: 'Mobile Safari and Chrome resize toolbars dynamically; bare 100vh hides fixed footer CTAs behind the bottom bar.',
+      },
+      {
+        rule: 'Keep mobile form inputs at `font-size: 16px` or larger.',
+        rationale: 'iOS Safari automatically zooms the entire viewport on focus for inputs under 16px, disorienting users on login and checkout flows.',
+      },
+      {
+        rule: 'Add `overscroll-behavior: contain` on scrollable modals, sheets, and drawers.',
+        rationale: 'Prevents scrolling at the end of a drawer from chaining straight into the background feed.',
+      },
+      {
+        rule: 'Pad fixed mobile bars with `env(safe-area-inset-*)` plus `viewport-fit=cover`.',
+        rationale: 'Keeps bottom tab bars, floating pills, and checkout buttons clear of the iPhone home indicator and notch.',
+      },
+      {
+        rule: 'Guard `scroll-behavior: smooth` inside `@media (prefers-reduced-motion: no-preference)`.',
+        rationale: 'Respects vestibular motion preferences while keeping anchor jumps smooth for users who allow motion.',
+      },
+      {
+        rule: 'Attach an `Idempotency-Key` UUID to mutating POST requests.',
+        rationale: 'Double-clicks or mobile network retries replay the same key so the server executes the charge or record write exactly once.',
+      },
+    ],
+    pitfalls: [
+      'Applying `text-wrap: balance` to long multi-line paragraphs (browsers cap balance at ~6 lines and slow layout).',
+      'Forgetting `viewport-fit=cover` in the viewport meta tag so `env(safe-area-inset-bottom)` resolves to 0px.',
+      'Generating a fresh `Idempotency-Key` inside the retry handler instead of reusing one per form submission intent.',
+    ],
+    agentRules: `## Production CSS & Form Baseline Rules
+Drop these 8 rules into every web app before adding custom component polish:
+
+\`\`\`css
+html { scrollbar-gutter: stable; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+.app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.modal-body, .drawer-body {
+  overscroll-behavior: contain;
+}
+
+.bottom-bar {
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+@media (max-width: 767px) {
+  input, select, textarea { font-size: 16px; }
+}
+\`\`\`
+
+Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a per-intent \`Idempotency-Key: crypto.randomUUID()\` header on mutating checkout/submit POST requests so double-clicks and retries never double-charge.`,
+    sourceUrl: 'https://developer.mozilla.org/en-US/docs/Web/CSS/scrollbar-gutter',
+    sourceLabel: 'MDN Modern CSS & Web Standards',
+    tags: [
+      'css',
+      'baseline',
+      'scrollbar-gutter',
+      'layout-shift',
+      'text-wrap',
+      'balance',
+      '100dvh',
+      '16px',
+      'ios-zoom',
+      'overscroll-behavior',
+      'safe-area-inset',
+      'smooth-scroll',
+      'idempotency',
+    ],
+  },
 ];

@@ -33,33 +33,11 @@ export const TYPOGRAPHY_FORMS_ITEMS: CatalogItem[] = [
     ],
     codeSnippet: `.metric, .price, td.num {
   font-variant-numeric: tabular-nums;
-}`,
+  font-feature-settings: "tnum" 1;
+}
+/* Tailwind v4: className="tabular-nums text-right" */
+td.num { text-align: right; }`,
     tags: ['typography', 'numbers', 'tables', 'css'],
-    source: SRC_T5,
-  },
-  {
-    id: 'balanced-headlines',
-    title: 'Balanced headlines',
-    category: 'typography-forms',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Distributes wrapped heading words evenly across lines to eliminate awkward single-word orphans.',
-    whenToUse: 'Hero titles, modal headings, card titles, and centered quotes.',
-    prompt: 'Apply text-wrap: balance to short display headings (1-4 lines) so wrapped lines have equal visual weight without trailing orphan words.',
-    timingSpec: 'Native CSS layout rule',
-    interactionHint: 'Drag width slider',
-    dos: [
-      'Use text-wrap: balance on headings up to ~6 lines.',
-      'Pair with max-width constraints for crisp reading measure.',
-    ],
-    donts: [
-      'Do not apply balance to long body paragraphs (use pretty instead).',
-      'Do not insert brittle hardcoded <br /> tags for responsive headlines.',
-    ],
-    codeSnippet: `h1, h2, h3 {
-  text-wrap: balance;
-}`,
-    tags: ['typography', 'headlines', 'wrap', 'css'],
     source: SRC_T5,
   },
   {
@@ -81,10 +59,13 @@ export const TYPOGRAPHY_FORMS_ITEMS: CatalogItem[] = [
       'Do not wrap tiny 14px chips in custom SVG clip paths.',
       'Do not overuse chunky squircles on every inner nested element.',
     ],
-    codeSnippet: `/* Modern progressive enhancement */
-.icon-frame {
+    codeSnippet: `.icon-frame {
   border-radius: 26%;
-  corner-shape: squircle;
+  overflow: hidden;
+}
+/* Progressive enhancement for superellipse continuous corners */
+@supports (corner-shape: squircle) {
+  .icon-frame { corner-shape: squircle; border-radius: 36%; }
 }`,
     tags: ['corners', 'squircle', 'geometry', 'polish'],
     source: SRC_T5,
@@ -108,36 +89,18 @@ export const TYPOGRAPHY_FORMS_ITEMS: CatalogItem[] = [
       'Do not block paste events on security verification fields.',
       'Do not use type="number" (it adds spinner arrows and strips leading zeros).',
     ],
-    codeSnippet: `<input type="text" inputMode="numeric" autoComplete="one-time-code" maxLength={1} />`,
+    codeSnippet: `<input
+  type="text"
+  inputMode="numeric"
+  autoComplete={i === 0 ? 'one-time-code' : 'off'}
+  pattern="[0-9]*"
+  maxLength={6}
+  onPaste={(e) => {
+    const pasted = e.clipboardData.getData('text').replace(/\\D/g, '').slice(0, 6);
+    if (pasted.length > 1) { e.preventDefault(); setDigits(pasted.split('')); }
+  }}
+/>`,
     tags: ['forms', 'otp', 'autofill', 'mobile'],
-    source: SRC_T5,
-  },
-  {
-    id: 'idempotency-keys',
-    title: 'Idempotency keys',
-    category: 'typography-forms',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Attaches a unique key to submit requests so double-clicks or retries never charge or duplicate twice.',
-    whenToUse: 'Checkout buttons, payouts, bookings, and resource-creation forms.',
-    prompt: 'Generate a client-side crypto.randomUUID() Idempotency-Key per checkout attempt and send it in request headers so rapid double-clicks or retries create only one record.',
-    timingSpec: 'Deduplicated server key per intent',
-    interactionHint: 'Double-click Pay rapidly',
-    dos: [
-      'Reuse the same key when retrying a timed-out identical request.',
-      'Rotate the key only after success or when user changes the payload.',
-    ],
-    donts: [
-      'Do not rely solely on disabling the button in the browser.',
-      'Do not regenerate a brand-new UUID inside the retry loop.',
-    ],
-    codeSnippet: `const key = intentKeyRef.current ??= crypto.randomUUID();
-await fetch('/api/charge', {
-  method: 'POST',
-  headers: { 'Idempotency-Key': key },
-  body: JSON.stringify(payload),
-});`,
-    tags: ['forms', 'payments', 'reliability', 'api'],
     source: SRC_T5,
   },
   {
@@ -182,7 +145,16 @@ await fetch('/api/charge', {
       'Do not blindly leave solid triangles mathematically centered; they always lean left.',
       'Do not apply random offsets to symmetrical icons like + or ×.',
     ],
-    codeSnippet: `.play-icon { transform: translateX(2px); }`,
+    codeSnippet: `.btn-play {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+}
+.play-icon { transform: translateX(0.1em); }
+[dir="rtl"] .play-icon { transform: translateX(-0.1em); scale: -1 1; }`,
     tags: ['icons', 'alignment', 'optical', 'polish'],
   },
   {
@@ -204,9 +176,15 @@ await fetch('/api/charge', {
       'Do not outline every UI element with #d4d4d8 or #9ca3af solid borders.',
       'Do not omit outlines on white images sitting on white backgrounds.',
     ],
-    codeSnippet: `.card {
-  box-shadow: 0 0 0 1px rgba(17, 17, 19, 0.08), 0 1px 2px rgba(17, 17, 19, 0.04);
-}`,
+    codeSnippet: `:root {
+  --ring: rgba(17, 17, 19, 0.08);
+  --shadow-card: 0 0 0 1px var(--ring), 0 2px 6px -2px rgba(17, 17, 19, 0.05);
+}
+.dark {
+  --ring: rgba(255, 255, 255, 0.1);
+  --shadow-card: 0 0 0 1px var(--ring), 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+}
+.card { box-shadow: var(--shadow-card); }`,
     tags: ['borders', 'shadows', 'surface', 'polish'],
   },
   {
@@ -251,8 +229,18 @@ const onChange = (v: string) => { setValue(v); if (touched && error) setError(va
       'Do not ship fixed 2-row boxes for long prompt editors.',
       'Do not forget to shrink height when text is deleted.',
     ],
-    codeSnippet: `el.style.height = 'auto';
-el.style.height = Math.min(el.scrollHeight, 140) + 'px';`,
+    codeSnippet: `textarea.autogrow {
+  field-sizing: content;
+  min-height: 44px;
+  max-height: 160px;
+  overflow-y: auto;
+  resize: none;
+}
+/* Fallback when field-sizing is unsupported */
+function syncHeight(el: HTMLTextAreaElement) {
+  el.style.height = 'auto';
+  el.style.height = \`\${Math.min(el.scrollHeight, 160)}px\`;
+}`,
     tags: ['forms', 'textarea', 'composer', 'input'],
   },
   {
@@ -299,10 +287,22 @@ el.style.height = Math.min(el.scrollHeight, 140) + 'px';`,
       'Do not shift adjacent icons vertically when switching into edit mode.',
       'Do not open a heavy modal dialog just to rename one short title.',
     ],
-    codeSnippet: `onKeyDown={(e) => {
-  if (e.key === 'Enter') commit();
-  if (e.key === 'Escape') revert();
-}}`,
+    codeSnippet: `function commit() {
+  const clean = draft.trim();
+  if (clean) setTitle(clean);
+  else setDraft(title);
+  setEditing(false);
+}
+<input
+  value={draft}
+  onChange={(e) => setDraft(e.target.value)}
+  onBlur={commit}
+  onKeyDown={(e) => {
+    if (e.key === 'Enter') commit();
+    if (e.key === 'Escape') { setDraft(title); setEditing(false); }
+  }}
+  className="font-semibold text-inherit bg-transparent outline-none ring-2 ring-blue-500 rounded px-1 -mx-1"
+/>`,
     tags: ['forms', 'inline', 'rename', 'notion', 'linear'],
   },
   {
@@ -331,28 +331,6 @@ el.style.height = Math.min(el.scrollHeight, 140) + 'px';`,
   }
 }}`,
     tags: ['forms', 'keyboard', 'textarea', 'vercel', 'desktop'],
-  },
-  {
-    id: 'mobile-16px-no-zoom-input',
-    title: '16px mobile input (no iOS zoom)',
-    category: 'typography-forms',
-    renderMode: 'css',
-    origin: 'curated',
-    summary: 'Keeps mobile form inputs at 16px minimum so iOS Safari never auto-zooms the viewport on focus.',
-    whenToUse: 'Every mobile web input, search field, login screen, and checkout form.',
-    prompt: 'Set font-size to at least 16px (text-base sm:text-sm) on mobile <input>, <select>, and <textarea> elements to prevent iOS Safari focus zoom without disabling pinch-to-zoom.',
-    timingSpec: '16px floor on mobile (<640px)',
-    interactionHint: 'Toggle 12px vs 16px',
-    dos: [
-      'Use text-base md:text-sm in Tailwind when desktop density needs 14px.',
-      'Keep user-scalable enabled in viewport meta.',
-    ],
-    donts: [
-      'Never add maximum-scale=1 or user-scalable=no to suppress zoom.',
-      'Do not ship 12px–13px mobile login inputs.',
-    ],
-    codeSnippet: `<input className="text-[16px] sm:text-sm" type="email" spellCheck={false} />`,
-    tags: ['forms', 'mobile', 'ios', 'safari', 'vercel', 'a11y'],
   },
   {
     id: 'dark-mode-elevation-ladder',
@@ -505,7 +483,13 @@ el.style.height = Math.min(el.scrollHeight, 140) + 'px';`,
       'Do not plaster loud rainbows across productivity screens.',
     ],
     codeSnippet: `.grad-vivid {
-  background: linear-gradient(90deg in oklch, #2563eb, #f59e0b);
+  /* sRGB fallback for older engines */
+  background: linear-gradient(90deg, #2563eb, #f59e0b);
+}
+@supports (background: linear-gradient(in oklch, red, blue)) {
+  .grad-vivid {
+    background: linear-gradient(90deg in oklch, #2563eb, #f59e0b);
+  }
 }`,
     tags: ['oklch', 'color', 'gradient', 'css', 'polish'],
   },
@@ -528,8 +512,16 @@ el.style.height = Math.min(el.scrollHeight, 140) + 'px';`,
       'Do not add fragile negative margin hacks on every individual badge.',
     ],
     codeSnippet: `.badge {
-  text-box-trim: trim-both;
-  text-box-edge: cap alphabetic;
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
+  padding: 6px 10px;
+}
+@supports (text-box-trim: trim-both) {
+  .badge {
+    text-box-trim: trim-both;
+    text-box-edge: cap alphabetic;
+  }
 }`,
     tags: ['typography', 'alignment', 'optical', 'css', 'buttons'],
   },

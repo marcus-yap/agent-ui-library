@@ -126,26 +126,6 @@ export const STYLE_KITS: StyleKit[] = [
     tags: ['japandi', 'calm', 'stone', 'forest', 'minimal', 'warm'],
   },
   {
-    id: 'industrial-signal',
-    name: 'Archival Manual',
-    vibe: 'Technical · Crisp · Vermilion',
-    summary: 'High-contrast stone drafting sheet with crisp ledger dividers, tabular columns, and one vermilion stamp accent.',
-    fontPair: 'Inter + IBM Plex Mono (tabular ledgers)',
-    radiusSpec: '0–4px corners · strict horizontal rules',
-    motionSpec: '140ms crisp linear/ease-out',
-    previewKind: 'archival-manual',
-    displayFontCss: '"IBM Plex Mono", ui-monospace, monospace',
-    bodyFontCss: '"Inter", system-ui, sans-serif',
-    radiusPx: 2,
-    light: { bg: '#F2F2EF', surface: '#FFFFFF', accent: '#D9381E', ink: '#121212', muted: '#525252', border: 'rgba(18,18,18,0.16)' },
-    designMdPrompt: `Adopt an Archival Technical Manual aesthetic:
-- Colors: Pale drafting stone #F2F2EF, flat #FFFFFF ledger cells, #121212 ink, single vermilion #D9381E stamp accent.
-- Structure: Horizontal hairline rules organizing data into aligned tabular columns; zero drop shadows, zero rounded pills on structural panels.
-- Tone: Direct ASD-STE100 plain technical language throughout.`,
-    cssTokens: `:root { --bg:#f2f2ef; --surface:#ffffff; --ink:#121212; --muted:#525252; --accent:#d9381e; --border:rgba(18,18,18,0.16); --radius:2px; }`,
-    tags: ['archival', 'manual', 'vermilion', 'technical', 'tabular', 'red'],
-  },
-  {
     id: 'architectural-mono',
     name: 'Architectural Monochrome',
     vibe: 'Stark · Crisp · Zero-Noise',
@@ -188,46 +168,6 @@ export const STYLE_KITS: StyleKit[] = [
     tags: ['consumer', 'mobile', 'cobalt', 'friendly', 'spring', 'arc'],
   },
   {
-    id: 'high-density-terminal',
-    name: 'Telemetry Night',
-    vibe: 'Glanceable · Crisp · Cabin-Dark',
-    summary: 'High-contrast dark telemetry surfaces with oversized tabular readouts and semantic emerald live indicators.',
-    fontPair: 'SF Pro Display + SF Mono (telemetry)',
-    radiusSpec: '12px cards · 9999px live badges',
-    motionSpec: '180ms ease-out · instant data swaps',
-    defaultDark: true,
-    previewKind: 'telemetry-night',
-    displayFontCss: '-apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif',
-    bodyFontCss: '"SF Mono", ui-monospace, monospace',
-    radiusPx: 14,
-    light: { bg: '#0A0B0E', surface: '#151821', accent: '#34C759', ink: '#F5F5F7', muted: '#989CA8', border: 'rgba(255,255,255,0.09)' },
-    designMdPrompt: `Adopt a Telemetry Night real-time dashboard aesthetic:
-- Colors: Deep #0A0B0E canvas, #151821 elevated metric cards, #F5F5F7 high-contrast readouts, semantic #34C759 live/on-time green (amber for warnings, red for urgent).
-- Typography: Large bold tabular-nums for live clocks, counters, and codes; crisp uppercase micro-labels only for tiny 10-11px field codes.
-- Zero decorative clutter; every card answers one live status question at arm's length.`,
-    cssTokens: `:root { --bg:#0a0b0e; --surface:#151821; --ink:#f5f5f7; --muted:#989ca8; --accent:#34c759; --border:rgba(255,255,255,0.09); --radius:14px; }`,
-    tags: ['telemetry', 'dark', 'dashboard', 'live', 'emerald', 'flighty'],
-  },
-  {
-    id: 'calm-document-paper',
-    name: 'Fintech Slate',
-    vibe: 'Trustworthy · Crisp · Structured',
-    summary: 'Cool slate-white trust palette paired with deep navy ink, crisp indigo actions, and hairline proof cards.',
-    fontPair: 'Inter + SF Mono (API snippets)',
-    radiusSpec: '8px inputs · 12px proof cards',
-    motionSpec: '200ms cubic-bezier(0.16, 1, 0.3, 1)',
-    previewKind: 'fintech-slate',
-    displayFontCss: '"Inter", system-ui, sans-serif',
-    bodyFontCss: '"Inter", system-ui, sans-serif',
-    radiusPx: 12,
-    light: { bg: '#F6F9FC', surface: '#FFFFFF', accent: '#635BFF', ink: '#0A2540', muted: '#425466', border: 'rgba(10,37,64,0.09)' },
-    designMdPrompt: `Adopt a Fintech Slate trust-focused SaaS aesthetic:
-- Colors: Soft cool-slate #F6F9FC canvas, pure #FFFFFF proof cards, authoritative deep navy #0A2540 ink, #425466 body copy, restrained #635BFF primary accent.
-- Components: Compact realistic UI/code specimens instead of abstract illustrations; tabular-nums across all prices and totals; blur-time form validation and locked button widths during async states.`,
-    cssTokens: `:root { --bg:#f6f9fc; --surface:#ffffff; --ink:#0a2540; --muted:#425466; --accent:#635bff; --border:rgba(10,37,64,0.09); --radius:12px; }`,
-    tags: ['fintech', 'stripe', 'slate', 'indigo', 'navy', 'trust'],
-  },
-  {
     id: 'neo-brutalist-zine',
     name: 'Neo-Brutalist Zine',
     vibe: 'Loud · Hard-Shadow · Print',
@@ -266,25 +206,6 @@ export const STYLE_KITS: StyleKit[] = [
 - Typography: Friendly Plus Jakarta Sans bold headings; clear 48px+ touch targets.`,
     cssTokens: `:root { --bg:#faf6f0; --surface:#ffffff; --ink:#2b2420; --muted:#6e625b; --accent:#ff6b4a; --accent-depth:#d94b2d; --teal:#1ca39a; --radius:22px; }`,
     tags: ['clay', '3d', 'playful', 'consumer', 'duolingo', 'coral', 'rounded'],
-  },
-  {
-    id: 'teenage-hardware',
-    name: 'Retro Hardware / TE',
-    vibe: 'Tactile · Anodized · Pocket Synth',
-    summary: 'Anodized matte aluminum gray, recessed sage LCD readout, circular rotary keys, and safety-orange hardware accents.',
-    fontPair: 'IBM Plex Mono + Space Grotesk',
-    radiusSpec: '12px chassis · 9999px rotary keys · 4px recessed LCD',
-    motionSpec: '90ms mechanical click + 18ms Web Audio tick',
-    previewKind: 'hardware-te',
-    displayFontCss: '"Space Grotesk", sans-serif',
-    bodyFontCss: '"IBM Plex Mono", ui-monospace, monospace',
-    radiusPx: 12,
-    light: { bg: '#DBDDD9', surface: '#E7E9E5', accent: '#FF4F00', ink: '#1B1D1B', muted: '#545852', border: 'rgba(27,29,27,0.18)' },
-    designMdPrompt: `Adopt a Retro Pocket Hardware aesthetic (Teenage Engineering inspired):
-- Colors: Anodized aluminum #DBDDD9 chassis, #E7E9E5 deck keys, recessed olive-sage #C4CEB5 LCD display with crisp #1B2418 ink, safety orange #FF4F00 record/primary key.
-- Surfaces: Subtle inner top highlights + lower bevel rings creating milled aluminum feel; pair controls with tiny crisp 10px mono legends and optional 18ms Web Audio detent ticks.`,
-    cssTokens: `:root { --bg:#dbddd9; --surface:#e7e9e5; --lcd:#c4ceb5; --ink:#1b1d1b; --muted:#545852; --accent:#ff4f00; --border:rgba(27,29,27,0.18); --radius:12px; }`,
-    tags: ['hardware', 'teenage-engineering', 'retro', 'synth', 'lcd', 'orange', 'tactile'],
   },
   {
     id: 'luxury-maison',

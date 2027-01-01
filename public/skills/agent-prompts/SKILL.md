@@ -1,6 +1,6 @@
 ---
 name: agent-prompts
-description: Curated high-craft prompts for AI coding agents covering ASD-STE100 plain technical writing, root-bug-first performance benchmarking, Boris Cherny rewrites, legacy code audits, DESIGN.md gates, browser verification loops, and prompt anti-patterns.
+description: 22 self-contained frontend and design prompts for AI coding agents covering ASD-STE100 plain technical copy, DESIGN.md gates, 3-step unslop workflows, modern CSS audits, Apple HIG/WCAG/Vercel audits, browser verification loops, and prompt anti-patterns.
 ---
 
 # AI Coding Agent Prompt Playbook
@@ -9,40 +9,38 @@ Full structured catalog: [prompts.json](../../prompts.json).
 
 ## Writing & UI Copy
 
-### ASD-STE100 Simplified Technical English (`@softgirlnocode`)
-> Follow ASD-STE100 Simplified Technical English principles when writing instructions, explanations, and documentation. Use active voice, short direct sentences, one word per concept, and no hollow marketing slogans.
+### ASD-STE100 Simplified Technical English (`asd-ste100-plain-technical-english`)
+> Follow ASD-STE100 Simplified Technical English (and ISO 24495-1:2023 plain language) when writing instructions, UI microcopy, and documentation. Put the answer first, use active voice and short direct sentences, one consistent word per concept, and no hollow marketing slogans.
 
-## Code Craft & Performance
-
-### "100x, Prove It" vs. Root Bug First (`@thecristiancruz` / Lauren Tan `@poteto`)
-> Before writing optimizations, measure a clean baseline and inspect the hottest path for a 2–5 line root bug first. Show the minimal fix benchmark FIRST. Only if speed still falls short, target an aggressive measured goal ("10x/100x, prove it") and report before/after timing, lines added, and identical-output verification.
-
-*Benchmark lesson:* Searching `"claude's memory rules"` split on the apostrophe into a lone `"s"` (191,457 file checks). A **2-line fix** alone achieved `10.91s → 0.83s` (**13× faster**) vs. `318 new lines` for `0.14s` (78×).
-
-### Boris Cherny "Scrap & Rewrite" Prompt (`@stolinski` / Boris Cherny)
-> Knowing everything you know now, scrap this and implement the elegant solution
-
-*Tip:* Commit or stash the working prototype first so you can diff and protect verified behavior.
-
-### Read-Only Legacy AI Code Cleanup Audit (`@thehypekevin`)
-> Look through this project without changing anything. Find one thing worth cleaning up. Maybe it’s an old rule we’ve outgrown, code we keep copying, or a test that passes when the feature breaks. Check the code and any decisions you can already see. Try to prove we still need it. Low usage alone doesn’t mean it’s safe to remove. In 100 words or fewer, show me the file, what you’d change and why, what could go wrong, and how you’d check. If nothing looks safe, tell me what’s missing. Wait for my decision.
-
-*Paired skills:* `No Comments` & `Test Behavior, Not Implementation` (Lauren Tan / `pstack`), `Improve Codebase Architecture` (`github.com/mattpocock/skills`).
+### UI Microcopy & Label Clarity Pass (`ui-microcopy-clarity-pass`)
+> Audit headings, buttons, tooltips, empty states, and errors. Replace generic verbs ("Submit", "OK") with specific verb+noun labels ("Save key", "Archive project"), keep helper copy under 14 words, and show a before/after table first.
 
 ## Design & Anti-Slop
 
-- **DESIGN.md Brief Gate:** Require reference, 3-word tone, locked palette hex tokens, 2 fonts, 2-sentence layout concept, 1 motion idea, and Banned list BEFORE coding.
-- **3-Step Unslop Workflow:** Match reference structure → audit against all 27 slop indicators → pick 1 of 3 calm token variants yourself.
-- **20-Point Production UX Audit:** Check every item one at a time, reusing existing libraries, reporting `Built / Already done / Skipped`.
+- **DESIGN.md Brief-First Gate (`design-md-brief-gate`):** Require reference, 3-word tone, locked palette hex tokens, 2 fonts, 2-sentence layout concept, 1 motion idea, and Banned list BEFORE coding.
+- **3-Step Unslop Workflow (`three-step-unslop-workflow`):** Match reference structure → audit against all 18 consolidated AI-slop indicators → pick 1 of 3 calm token variants yourself.
+- **Named Style & Font Pairing (`named-style-and-font-pairing`):** Commit to one cohesive aesthetic world (Quiet luxury, Editorial, Utilitarian, Japandi) with matched fonts.
+- **20-Point Production UX Audit (`twenty-point-ux-audit`):** Check every item one at a time, reusing existing libraries, reporting `Built / Already done / Skipped`.
+- **WCAG 2.2 AA & Dark Mode Audit (`wcag-22-and-dark-mode-audit`):** Verify contrast ratios, 320px reflow, unobscured focus, and dark-mode luminance layering.
+- **"The One Feeling" Landing Page (`one-feeling-master-prompt`) & OKLCH Calibration (`color-calibration-and-scrim-pass`):** Lock one emotional target, 60-30-10 balance, single-hue OKLCH ramps, and 6-stop eased scrims.
+- **Self-Contained Frontend Craft System Prompt (`self-contained-frontend-craft-system-prompt`):** Drop-in zero-dependency instruction block covering anti-distribution defaults, optical typography, dark elevation, compositor motion, and anti-slop copy.
 
-## Verification & Workflow
+## Motion, Mobile & Desktop
 
-- **Matt Pocock "Grill Me":** Ask 3–5 targeted scoping questions before guessing architecture or layout.
-- **Real-Browser Verification Loop:** Start local preview, verify `1440×900` + `390×844` in a real browser, test keyboard (`Enter`/`Escape`/`Tab`), confirm zero console errors, capture screenshots, fix, and re-verify.
+- **10% Speed Motion Audit (`ten-percent-speed-motion-audit`):** Inspect icon morphs, clipping, enter/exit asymmetry, interruptibility, and compositor-only properties in slow motion.
+- **Mobile Native-Feel Pass (`mobile-native-feel-pass`):** Enforce `viewport-fit=cover`, safe areas, `44×44px` targets, thumb-zone CTAs, bottom-sheet detents, and `@media (pointer: coarse)`.
+- **Desktop Power-User Pass (`desktop-power-user-pass`):** Add `⌘K`, `j`/`k` lists, `scrollbar-gutter: stable`, split panes, context menus, and undo/redo.
+- **Modern CSS Replacement Audit (`modern-css-replace-js-audit`):** Read-only scan for JS replaceable by `scroll()`, `position-try`, `field-sizing`, `border-area`, `:has(audio:playing)`, `<details>`, and View Transitions.
+- **Apple HIG & Liquid Glass Review (`apple-hig-native-review`):** Keep translucent glass strictly on floating control chrome, verify Reduce Transparency, `44×44pt` targets, Dynamic Type, and macOS button order.
+
+## Verification & Workflows
+
+- **Matt Pocock "Grill Me" (`matt-pocock-grill-me-interview`):** Ask 3–5 targeted scoping questions before guessing architecture or layout.
+- **Real-Browser Verification Loop (`real-browser-verification-loop`):** Start local preview, verify `1440×900` + `390×844` in a real browser, test keyboard (`Enter`/`Escape`/`Tab`), confirm zero console errors, capture screenshots, fix, and re-verify.
+- **Standalone Artifact Builder (`standalone-artifact-builder`):** Build single-purpose interactive tools front and center with zero filler marketing chrome.
+- **Vercel Web Interface Audit (`vercel-web-interface-audit`) & Live API Lookup (`live-api-lookup-agent-prompt`):** Check forms, hit areas, URL state, Emil Kowalski laws, or fetch focused specs from `/api/search` and `/api/tokens`.
 
 ## Prompt Anti-Patterns to Avoid
 
-1. Vague `"make it modern & sleek"` → specify exact tokens, reference, and banned clichés.
-2. One-shot `"build the entire app"` → slice vertically with build + browser gates.
-3. Blind `"make it 100x faster"` → measure baseline + fix root bug first.
-4. Accepting `"should work now"` without browser verification → require live proof.
+1. **One-shot "build the entire app" (`prompt-antipattern-god-prompt`)** → slice vertically with build + browser gates.
+2. **Accepting "should work now" without visual proof (`prompt-antipattern-no-verify-done`)** → require live browser proof at desktop and mobile widths.

@@ -32,7 +32,7 @@ export const MICRO_INTERACTION_ITEMS: CatalogItem[] = [
     whenToUse: 'Primary toggles and binary switches that users tap frequently.',
     prompt: 'Add a squash-and-stretch animation to this toggle thumb: stretch scaleX(1.36) scaleY(0.76) mid-travel, compress slightly on arrival, and settle at 1:1.',
     timingSpec: '340ms · cubic-bezier(0.22, 1, 0.36, 1)',
-    interactionHint: 'Click toggle',
+    interactionHint: 'Toggle Squash vs Linear',
     dos: [
       'Keep total volume roughly constant (wider X means shorter Y).',
       'Finish the whole motion under 360ms so repeated clicks stay responsive.',
@@ -46,6 +46,39 @@ export const MICRO_INTERACTION_ITEMS: CatalogItem[] = [
   38%  { transform: translateX(10px) scaleX(1.36) scaleY(0.76); }
   72%  { transform: translateX(26px) scaleX(0.9) scaleY(1.08); }
   100% { transform: translateX(24px) scaleX(1) scaleY(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toggle-thumb { animation: none; transform: translateX(24px); }
+}`,
+    swiftUiSnippet: `struct SquashToggle: View {
+  @Binding var isOn: Bool
+  @Environment(\\.accessibilityReduceMotion) private var reduceMotion
+  @State private var stretching = false
+
+  var body: some View {
+    Button {
+      withAnimation(reduceMotion ? .easeOut(duration: 0.14) : .spring(response: 0.28, dampingFraction: 0.62)) {
+        isOn.toggle()
+        stretching = !reduceMotion
+      }
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
+        withAnimation(.spring(response: 0.24, dampingFraction: 0.72)) { stretching = false }
+      }
+    } label: {
+      Capsule()
+        .fill(isOn ? Color.accentColor : Color.secondary.opacity(0.28))
+        .frame(width: 52, height: 32)
+        .overlay(alignment: isOn ? .trailing : .leading) {
+          Circle().fill(.white)
+            .frame(width: 26, height: 26)
+            .scaleEffect(x: stretching ? 1.32 : 1, y: stretching ? 0.78 : 1)
+            .padding(3)
+        }
+    }
+    .buttonStyle(.plain)
+    .accessibilityAddTraits(.isToggle)
+    .sensoryFeedback(.impact(flexibility: .soft), trigger: isOn)
+  }
 }`,
     tags: ['toggle', 'physics', 'disney', 'transform'],
     source: SRC_T1,
@@ -58,9 +91,9 @@ export const MICRO_INTERACTION_ITEMS: CatalogItem[] = [
     origin: 'tiktok',
     summary: 'The switch knob travels slightly past its resting point and pulls back using an overshoot curve.',
     whenToUse: 'Settings switches and preference toggles that need crisp spring energy without JS physics.',
-    prompt: 'Give this toggle an overshoot transition using cubic-bezier(0.34, 1.56, 0.64, 1) over 320ms on transform.',
+    prompt: 'Give this toggle an overshoot transition using cubic-bezier(0.34, 1.56, 0.64, 1) over 320ms on transform only, with a faster 180ms color fade on the track, keyboard role="switch" aria-checked semantics, and a prefers-reduced-motion instant snap fallback.',
     timingSpec: '320ms · cubic-bezier(0.34, 1.56, 0.64, 1)',
-    interactionHint: 'Click toggle',
+    interactionHint: 'Toggle Overshoot vs Linear',
     dos: [
       'Pair transform overshoot with a faster color fade on the track.',
       'Use CSS cubic-bezier when a single bounce is enough.',
@@ -72,8 +105,27 @@ export const MICRO_INTERACTION_ITEMS: CatalogItem[] = [
     codeSnippet: `.toggle-thumb {
   transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+.toggle-track {
+  transition: background-color 180ms ease-out;
+}
 .toggle[aria-checked="true"] .toggle-thumb {
   transform: translateX(24px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .toggle-thumb { transition-duration: 0.01ms; }
+}`,
+    swiftUiSnippet: `struct OvershootToggle: View {
+  @Binding var isOn: Bool
+  @Environment(\\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    Toggle("Notifications", isOn: $isOn)
+      .animation(
+        reduceMotion ? .easeOut(duration: 0.12) : .interpolatingSpring(stiffness: 340, damping: 18),
+        value: isOn
+      )
+      .sensoryFeedback(.selection, trigger: isOn)
+  }
 }`,
     tags: ['toggle', 'easing', 'spring', 'overshoot'],
     source: SRC_T2,
@@ -102,7 +154,10 @@ export const MICRO_INTERACTION_ITEMS: CatalogItem[] = [
   stroke-dashoffset: 24;
   animation: draw 260ms ease-out 100ms forwards;
 }
-@keyframes draw { to { stroke-dashoffset: 0; } }`,
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .check-path { animation: none; stroke-dashoffset: 0; }
+}`,
     tags: ['checkbox', 'svg', 'stroke', 'completion'],
     source: SRC_T1,
   },
@@ -112,25 +167,28 @@ export const MICRO_INTERACTION_ITEMS: CatalogItem[] = [
     category: 'micro-interactions',
     renderMode: 'css',
     origin: 'tiktok',
-    summary: 'Stacked icons crossfade with a subtle scale and rotation swap instead of snapping abruptly.',
+    summary: 'Stacked icons crossfade with scale/rotation or optional 4px blur so swaps melt cleanly instead of snapping.',
     whenToUse: 'Play/pause controls, bookmark toggles, theme switchers, and copy buttons.',
-    prompt: 'Use an icon-swap transition between these two icons: crossfade opacity, scale(0.7 -> 1), and rotate(-20deg -> 0deg) over 180ms.',
-    timingSpec: '180ms · cubic-bezier(0.2, 0, 0, 1)',
-    interactionHint: 'Click button',
+    prompt: 'Use an icon-swap transition between stacked icons in the same grid cell: crossfade opacity, scale(0.7 -> 1), and rotate(-20deg -> 0deg) over 180ms ease-out. Optionally add filter: blur(4px) on the exiting icon (disabled under prefers-reduced-motion) to prevent brief double-exposure.',
+    timingSpec: '180ms · cubic-bezier(0.2, 0, 0, 1) (+ optional blur 4px)',
+    interactionHint: 'Click icon or toggle Blur',
     dos: [
       'Position both icons in the same grid cell so layout never shifts.',
-      'Use crisp ease-out timing under 200ms.',
+      'Keep optional blur subtle (2-4px) and under 200ms.',
     ],
     donts: [
       'Do not swap icons with a slow 500ms spin.',
-      'Do not unmount the outgoing icon before it fades out.',
+      'Do not blur large cards or long body copy during route switches.',
     ],
     codeSnippet: `.icon-layer {
-  transition: opacity 180ms ease-out, transform 180ms ease-out;
+  transition: opacity 180ms ease-out, transform 180ms ease-out, filter 180ms ease-out;
 }
-.icon-hidden { opacity: 0; transform: scale(0.65) rotate(-25deg); }
-.icon-active { opacity: 1; transform: scale(1) rotate(0deg); }`,
-    tags: ['icon', 'crossfade', 'button', 'state'],
+.icon-hidden { opacity: 0; transform: scale(0.72) rotate(-20deg); filter: blur(4px); }
+.icon-active { opacity: 1; transform: scale(1) rotate(0deg); filter: blur(0); }
+@media (prefers-reduced-motion: reduce) {
+  .icon-hidden { filter: none; transform: none; }
+}`,
+    tags: ['icon', 'crossfade', 'blur', 'button', 'state'],
     source: SRC_T1,
   },
   {
@@ -152,10 +210,13 @@ export const MICRO_INTERACTION_ITEMS: CatalogItem[] = [
       'Do not mix mismatched icon weights when morphing.',
       'Do not animate top/left SVG attributes; use CSS transform.',
     ],
-    codeSnippet: `.bar { transform-origin: center; transition: transform 240ms ease, opacity 160ms ease; }
+    codeSnippet: `.bar { transform-origin: center; transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 160ms ease; }
 .open .bar-top { transform: translateY(6px) rotate(45deg); }
 .open .bar-mid { opacity: 0; transform: scaleX(0); }
-.open .bar-bot { transform: translateY(-6px) rotate(-45deg); }`,
+.open .bar-bot { transform: translateY(-6px) rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) {
+  .bar { transition-duration: 0.01ms; }
+}`,
     tags: ['icon', 'morph', 'svg', 'menu'],
     source: SRC_T2,
   },
@@ -181,7 +242,11 @@ export const MICRO_INTERACTION_ITEMS: CatalogItem[] = [
     codeSnippet: `.panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 220ms ease-out; }
 .panel[data-open="true"] { grid-template-rows: 1fr; }
 .panel-inner { overflow: hidden; }
-.chevron[data-open="true"] { transform: rotate(180deg); }`,
+.chevron { transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1); }
+.chevron[data-open="true"] { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) {
+  .panel, .chevron { transition-duration: 0.01ms; }
+}`,
     tags: ['accordion', 'chevron', 'disclosure', 'height'],
     source: SRC_T2,
   },
@@ -208,7 +273,10 @@ export const MICRO_INTERACTION_ITEMS: CatalogItem[] = [
   width: 38px;
   transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease;
 }
-.search-shell[data-open="true"] { width: 220px; }`,
+.search-shell[data-open="true"] { width: 220px; }
+@media (prefers-reduced-motion: reduce) {
+  .search-shell { transition-duration: 0.01ms; }
+}`,
     tags: ['search', 'morph', 'toolbar', 'input'],
     source: SRC_T1,
   },
@@ -222,7 +290,7 @@ export const MICRO_INTERACTION_ITEMS: CatalogItem[] = [
     whenToUse: 'Single high-value hero CTAs or floating action buttons on pointer devices.',
     prompt: 'Make this CTA a magnetic button: track pointer offset from center on pointermove, translate by 25% of that delta (clamped to 10px), and spring back on pointerleave.',
     timingSpec: 'Follow: 120ms · Release: 360ms cubic-bezier(0.34, 1.56, 0.64, 1)',
-    interactionHint: 'Move pointer over button',
+    interactionHint: 'Hover button · toggle Field',
     dos: [
       'Clamp maximum travel to 8-12px so the button stays easy to click.',
       'Disable magnetic tracking on coarse/touch pointers.',
@@ -261,7 +329,8 @@ el.style.transform = \`translate(\${clamp(dx, -10, 10)}px, \${clamp(dy, -10, 10)
   position: absolute; inset: -100%;
   background: conic-gradient(from 0deg, transparent 55%, #3b82f6 78%, #60a5fa 92%, transparent);
   animation: spin 2.8s linear infinite;
-}`,
+}
+@media (prefers-reduced-motion: reduce) { .rim-spin { animation: none; } }`,
     tags: ['button', 'glow', 'border', 'conic-gradient'],
     source: SRC_T9,
   },
@@ -292,6 +361,9 @@ el.style.transform = \`translate(\${clamp(dx, -10, 10)}px, \${clamp(dy, -10, 10)
   -webkit-background-clip: text;
   color: transparent;
   animation: hue-cycle 3.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-accent { animation: none; }
 }`,
     tags: ['color', 'filter', 'badge', 'accent'],
     source: SRC_T2,
@@ -322,33 +394,6 @@ thumb.style.left = \`\${snap * 100}%\`;`,
     source: SRC_T9,
   },
   {
-    id: 'hover-feedback',
-    title: 'Hover feedback',
-    category: 'micro-interactions',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Interactive cards and links respond immediately with subtle elevation, ring contrast, and arrow nudge.',
-    whenToUse: 'Clickable list rows, navigation cards, and action links.',
-    prompt: 'Add subtle hover feedback to this card: shift translateY(-2px), deepen the hairline border ring, and nudge the trailing arrow translateX(3px) over 160ms ease-out.',
-    timingSpec: '160ms · ease-out',
-    interactionHint: 'Hover cards',
-    dos: [
-      'Pair subtle elevation with a crisp border ring change.',
-      'Wrap hover styles inside @media (hover: hover) for touch safety.',
-    ],
-    donts: [
-      'Do not use aggressive zoom (scale 1.1+) on dense card grids.',
-      'Do not shift layout width or height on hover.',
-    ],
-    codeSnippet: `@media (hover: hover) {
-  .row-card { transition: transform 160ms ease-out, box-shadow 160ms ease-out; }
-  .row-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(17,17,19,.16), 0 8px 20px -10px rgba(0,0,0,.12); }
-  .row-card:hover .arrow { transform: translateX(3px); }
-}`,
-    tags: ['hover', 'card', 'arrow', 'feedback'],
-    source: SRC_T4,
-  },
-  {
     id: 'diagonal-badge-pop',
     title: 'Diagonal badge pop',
     category: 'micro-interactions',
@@ -371,6 +416,9 @@ thumb.style.left = \`\${snap * 100}%\`;`,
   0%   { opacity: 0; transform: translate(-10px, 10px) scale(0.35); }
   65%  { opacity: 1; transform: translate(1px, -1px) scale(1.18); }
   100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-pop { animation: none; opacity: 1; transform: none; }
 }`,
     tags: ['badge', 'notification', 'pop', 'icon'],
     source: SRC_T2,
@@ -399,6 +447,9 @@ thumb.style.left = \`\${snap * 100}%\`;`,
 }
 .btn:active {
   transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn:active { transform: none; }
 }`,
     tags: ['button', 'tactile', 'press', 'scale'],
   },
@@ -426,6 +477,44 @@ thumb.style.left = \`\${snap * 100}%\`;`,
   width: calc((100% - 8px) / 3);
   transform: translateX(calc(var(--index) * 100%));
   transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .indicator { transition-duration: 0.01ms; }
+}`,
+    swiftUiSnippet: `struct SlidingSegments<T: Hashable>: View {
+  let options: [T]
+  @Binding var selection: T
+  let title: (T) -> String
+  @Namespace private var ns
+  @Environment(\\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    HStack(spacing: 2) {
+      ForEach(options, id: \\.self) { option in
+        Button {
+          withAnimation(reduceMotion ? .none : .snappy(duration: 0.24)) {
+            selection = option
+          }
+        } label: {
+          Text(title(option))
+            .font(.subheadline.weight(.medium))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+            .background {
+              if selection == option {
+                Capsule().fill(.background)
+                  .shadow(color: .black.opacity(0.08), radius: 3, y: 1)
+                  .matchedGeometryEffect(id: "active-pill", in: ns)
+              }
+            }
+        }
+        .buttonStyle(.plain)
+      }
+    }
+    .padding(3)
+    .background(.quaternary.opacity(0.6), in: Capsule())
+    .sensoryFeedback(.selection, trigger: selection)
+  }
 }`,
     tags: ['tabs', 'segmented', 'indicator', 'pill'],
   },
@@ -439,7 +528,7 @@ thumb.style.left = \`\${snap * 100}%\`;`,
     whenToUse: 'Code blocks, API keys, prompt snippets, share links, and invite codes.',
     prompt: 'Create a copy-to-clipboard button that swaps icon + label to a checkmark and "Copied" for 1500ms, then cleanly resets without changing button width.',
     timingSpec: '180ms swap · 1500ms reset timer',
-    interactionHint: 'Click copy',
+    interactionHint: 'Click · compare Snap',
     dos: [
       'Lock min-width so surrounding toolbar icons do not jump.',
       'Announce the copy event to screen readers via aria-live.',
@@ -499,10 +588,14 @@ thumb.style.left = \`\${snap * 100}%\`;`,
       'Do not add rubbery overshoot to dense utility menus.',
     ],
     codeSnippet: `.popover {
-  opacity: 0; transform: scale(0.94);
+  opacity: 0;
+  transform: scale(0.94);
   transition: opacity 160ms ease-out, transform 180ms ease-out;
 }
-.popover[data-open="true"] { opacity: 1; transform: scale(1); }`,
+.popover[data-open="true"] { opacity: 1; transform: scale(1); }
+@media (prefers-reduced-motion: reduce) {
+  .popover { transform: none; transition: opacity 120ms ease; }
+}`,
     tags: ['motion', 'emil-kowalski', 'popover', 'scale', 'ease-out'],
   },
   {
@@ -556,6 +649,9 @@ thumb.style.left = \`\${snap * 100}%\`;`,
   50% { transform: translateX(-6px); }
   66% { transform: translateX(6px); }
   83% { transform: translateX(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shake-error { animation: none; }
 }`,
     tags: ['forms', 'error', 'shake', 'validation', 'auth'],
   },
@@ -587,29 +683,6 @@ thumb.style.left = \`\${snap * 100}%\`;`,
     tags: ['tabs', 'typography', 'cls', 'css', 'navigation'],
   },
   {
-    id: 'blur-crossfade-icon-swap',
-    title: 'Blur-assisted icon crossfade',
-    category: 'micro-interactions',
-    renderMode: 'css',
-    origin: 'curated',
-    summary: 'Adds 4px of blur to the outgoing icon while fading out so swaps melt cleanly instead of briefly double-exposing.',
-    whenToUse: 'Copy checks, theme toggles, audio play/pause buttons, and inline state badges.',
-    prompt: 'Enhance icon and text crossfades with subtle filter: blur(4px) on the exiting element alongside opacity: 0 and scale(0.85) over 180ms ease-out.',
-    timingSpec: '180ms · opacity + blur(4px) + scale',
-    interactionHint: 'Click button & compare',
-    dos: [
-      'Keep blur subtle (2–4px) and transition duration under 200ms.',
-      'Disable blur under prefers-reduced-motion.',
-    ],
-    donts: [
-      'Do not blur large cards or long body paragraphs during route switches.',
-      'Do not mix slow 600ms blur fades on high-frequency toolbar clicks.',
-    ],
-    codeSnippet: `.icon-exit { opacity: 0; filter: blur(4px); transform: scale(0.85); }
-.icon-enter { opacity: 1; filter: blur(0); transform: scale(1); }`,
-    tags: ['icon', 'blur', 'crossfade', 'polish', 'micro'],
-  },
-  {
     id: 'apple-finish-swatch-switcher',
     title: 'Apple finish swatch switcher',
     category: 'micro-interactions',
@@ -628,8 +701,56 @@ thumb.style.left = \`\${snap * 100}%\`;`,
       'Do not hide the selected finish name behind color alone (accessibility).',
       'Do not shift adjacent swatches by adding border widths on active state.',
     ],
-    codeSnippet: `.swatch[aria-pressed="true"] {
+    codeSnippet: `.swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  border: 0;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.22);
+  transition: box-shadow 180ms ease-out, transform 120ms ease-out;
+}
+.swatch[aria-pressed="true"] {
   box-shadow: 0 0 0 2px var(--bg), 0 0 0 3.5px var(--accent);
+}
+.swatch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+.swatch-label { min-height: 20px; transition: opacity 240ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .swatch, .swatch-label { transition-duration: 0.01ms; }
+}`,
+    swiftUiSnippet: `struct FinishSwatchPicker: View {
+  let finishes: [(name: String, color: Color)]
+  @Binding var selectedIndex: Int
+
+  var body: some View {
+    VStack(spacing: 10) {
+      HStack(spacing: 12) {
+        ForEach(finishes.indices, id: \\.self) { i in
+          Button {
+            withAnimation(.easeOut(duration: 0.24)) { selectedIndex = i }
+          } label: {
+            Circle()
+              .fill(finishes[i].color.gradient)
+              .frame(width: 28, height: 28)
+              .overlay(Circle().strokeBorder(.black.opacity(0.18), lineWidth: 1))
+              .padding(3)
+              .overlay(
+                Circle().strokeBorder(selectedIndex == i ? Color.accentColor : .clear, lineWidth: 2)
+              )
+          }
+          .buttonStyle(.plain)
+          .accessibilityLabel(finishes[i].name)
+          .accessibilityAddTraits(selectedIndex == i ? .isSelected : [])
+        }
+      }
+      .sensoryFeedback(.selection, trigger: selectedIndex)
+      Text(finishes[selectedIndex].name)
+        .font(.caption.weight(.medium))
+        .foregroundStyle(.secondary)
+    }
+  }
 }`,
     tags: ['apple', 'swatch', 'color', 'picker', 'hardware', 'configurator', 'micro'],
   },

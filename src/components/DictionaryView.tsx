@@ -496,13 +496,18 @@ function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
         </div>
       );
 
-    case 'plain-language':
+    case 'empty-state':
       return (
-        <div className="w-48 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] px-3.5 py-2.5 text-[12px] text-left">
+        <div className="w-48 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-3 flex flex-col items-center justify-center gap-1.5 text-center">
           {good ? (
-            <span className="font-medium text-[var(--ink)]">Copy CSS tokens.</span>
+            <>
+              <span className="text-[11px] font-medium text-[var(--ink)]">No projects yet</span>
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-white text-[10px] font-medium">
+                New project
+              </span>
+            </>
           ) : (
-            <span className="text-[var(--ink-muted)] italic">Seamlessly unlock magic tokens!</span>
+            <span className="text-[11px] text-[var(--ink-subtle)]">No data</span>
           )}
         </div>
       );

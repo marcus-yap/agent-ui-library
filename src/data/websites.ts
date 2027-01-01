@@ -1,27 +1,7 @@
 import type { WebsiteEntry } from '../types/catalog';
 
 export const WEBSITES_LIBRARY: WebsiteEntry[] = [
-  // --- Apple & Native (5) ---
-  {
-    id: 'apple-hig',
-    name: 'Apple Human Interface Guidelines',
-    domain: 'developer.apple.com',
-    url: 'https://developer.apple.com/design/human-interface-guidelines/',
-    category: 'apple-native',
-    summary: 'The canonical reference for native hierarchy, materials, optical typography, and cross-device ergonomics.',
-    whatToStudy: [
-      'Calm optical SF Pro scale, wide reading margins, and disciplined blue-only primary actions.',
-      'How floating navigation chrome uses translucent materials while content cards remain crisp and opaque.',
-    ],
-    notablePatterns: ['liquid-glass-control-layer', 'sticky-frosted-nav', 'tabular-numbers', 'balanced-headlines'],
-    palette: { bg: '#FFFFFF', surface: '#F5F5F7', accent: '#0071E3', ink: '#1D1D1F' },
-    stylePrompt: `Design with calm native-HIG restraint (do not copy any brand assets or text):
-- Use pure system sans typography (-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif) with tight display tracking (-0.03em) and clean 1.47 body leading.
-- Commit to a white/cool-gray neutral ladder (#FFFFFF canvas, #F5F5F7 subtle surface, #1D1D1F ink) with a single high-clarity blue action accent (#0071E3).
-- Keep translucent blur strictly on floating navigation chrome; keep reading surfaces solid and unboxed.
-- Ensure 44px minimum touch targets, AA+ contrast, and prefers-reduced-motion fallbacks.`,
-    tags: ['apple', 'hig', 'system-type', 'materials', 'reference'],
-  },
+  // --- Apple & Native (4) ---
   {
     id: 'apple-dot-com',
     name: 'Apple',
@@ -33,7 +13,13 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Zero-clutter hero pacing: one headline, one short subhead, two small pill actions, and unobstructed imagery.',
       'Smooth light-to-dark chapter alternation that frames hardware without nested card borders.',
     ],
-    notablePatterns: ['depth-layered-hero-type', 'balanced-headlines', 'eased-scrim-gradient', 'scroll-reveal'],
+    breakdown: {
+      typography: 'SF Pro Display with tight negative tracking (-0.03em) paired with short sentence-case headlines and concise 1-line subheads.',
+      surfaces: 'Alternating full-bleed light (#F5F5F7) and charcoal (#161617) chapters with zero nested card borders.',
+      signatureDetail: 'Hardware photography framed with smooth eased alpha scrims and scroll-linked reveal beats.',
+      avoidCopying: 'Trademark copy, product photography, or 500px vertical voids on data-heavy SaaS workflows.',
+    },
+    notablePatterns: ['depth-layered-hero-type', 'eased-scrim-gradient', 'scroll-reveal'],
     palette: { bg: '#F5F5F7', surface: '#FFFFFF', accent: '#0071E3', ink: '#1D1D1F' },
     stylePrompt: `Build a product showcase layout with flagship editorial restraint (no copied branding or text):
 - Give every hero section one tight sentence-case headline, a concise 1-line descriptor, and at most two capsule actions.
@@ -52,6 +38,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Generous row breathing room and delicate color coding that keeps dense task lists peaceful.',
       'Crisp, lightweight micro-interactions for checking off tasks, dragging dates, and expanding cards.',
     ],
+    breakdown: {
+      typography: 'Classic SF Pro neutral weights with generous line-height breathing room and quiet weight hierarchy.',
+      surfaces: 'Calm source-list sidebar and flat white canvas reserving soft elevation strictly for active expanded rows.',
+      signatureDetail: 'Tactile circular checkboxes with crisp stroke draw and effortless inline date drag-and-drop.',
+      avoidCopying: 'macOS-only hover idioms without touch hit-slop or burying critical actions behind hidden gestures.',
+    },
     notablePatterns: ['ring-to-checkbox', 'gap-opening-reorder', 'active-press-scale', 'collapsible-sidebar-rail'],
     palette: { bg: '#FFFFFF', surface: '#F4F5F7', accent: '#3B82F6', ink: '#1F2329' },
     stylePrompt: `Create a serene productivity workspace inspired by classic macOS list craft (original brand and copy):
@@ -71,6 +63,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Nested document cards that feel crisp through soft luminance contrast rather than heavy dark outlines.',
       'Balanced display typography paired with tactile mobile bottom sheets and gesture transitions.',
     ],
+    breakdown: {
+      typography: 'Balanced display serif/sans pairing with generous reading rhythm and crisp metadata contrast.',
+      surfaces: 'Warm stone outer canvas (#F7F5F2) framing concentric white card sheets via translucent hairlines.',
+      signatureDetail: 'Fluid concentric radii (outer = inner + padding) paired with smooth multi-detent mobile sheets.',
+      avoidCopying: 'Deep card-inside-card nesting beyond two levels or heavy decorative paper textures.',
+    },
     notablePatterns: ['concentric-border-radii', 'bottom-sheet-detents', 'blurred-page-slide', 'continuous-corners'],
     palette: { bg: '#F7F5F2', surface: '#FFFFFF', accent: '#2563EB', ink: '#1A1A1A' },
     stylePrompt: `Design a tactile document and workspace app using soft surface layering (original content only):
@@ -90,6 +88,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Playful yet controlled mobile tray morphs where content resizes cleanly without sudden layout snaps.',
       'Animated numeric updates and high-legibility touch targets built for effortless one-handed use.',
     ],
+    breakdown: {
+      typography: 'Friendly rounded grotesque numerals set in tabular-nums paired with bold monochrome action labels.',
+      surfaces: 'Stark white canvas with soft #F3F4F6 tray wells and one bright sky-blue signal accent.',
+      signatureDetail: 'Height-animated bottom trays and fluid odometer digit transitions that never snap abruptly.',
+      avoidCopying: 'Bouncy spring curves on dense financial tables or low-contrast white text over light cyan.',
+    },
     notablePatterns: ['ease-out-resize', 'odometer', 'step-directional-slide', 'overshoot-toggle'],
     palette: { bg: '#FFFFFF', surface: '#F3F4F6', accent: '#00B2FF', ink: '#111111' },
     stylePrompt: `Craft a consumer mobile-first interface driven by responsive spring feedback (original domain and text):
@@ -111,6 +115,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Layered charcoal surfaces (#08090A -> #111214 -> #1A1B1E) framed by translucent white hairlines.',
       'Instant command menu ergonomics, shortcut keycaps, and crisp alignment with zero visual bloat.',
     ],
+    breakdown: {
+      typography: 'Tightly tracked Inter UI copy in #F7F8F8 off-white with crisp muted slate metadata and monospace issue IDs.',
+      surfaces: 'Disciplined dark luminance ladder (#08090A -> #141518 -> #1F2024) edged by 8-10% translucent white hairlines.',
+      signatureDetail: 'Zero-delay keyboard list navigation, instant Command-K palette, and crisp recessed shortcut keycaps.',
+      avoidCopying: 'Dark obsidian palettes with blurry purple ambient glows or skipping light-mode checks on consumer apps.',
+    },
     notablePatterns: ['dark-mode-elevation-ladder', 'hairline-translucent-borders', 'command-menu', 'shortcut-hints'],
     palette: { bg: '#08090A', surface: '#141518', accent: '#5E6AD2', ink: '#F7F8F8' },
     stylePrompt: `Design a precision dark-mode developer tool workspace (original brand and text):
@@ -130,7 +140,13 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Product-led proof: real miniature checkout/API previews rather than vague floating icon illustrations.',
       'Disciplined spacing cadence, crisp typographic hierarchy, and clean tabular numeric formatting.',
     ],
-    notablePatterns: ['concrete-proof-card', 'tabular-numbers', 'idempotency-keys', 'one-time-code-autofill'],
+    breakdown: {
+      typography: 'Tight negative-tracked navy-charcoal headings (#0A2540) with readable slate body copy and tabular currency numerals.',
+      surfaces: 'Crisp white and cool ice-blue (#F6F9FC) alternating bands framing hairline-bordered UI proof cards.',
+      signatureDetail: 'Live, realistic interactive checkout and API proof widgets replacing generic stock illustrations.',
+      avoidCopying: 'Animated mesh gradients behind dense text blocks or packing four competing CTAs into one hero.',
+    },
+    notablePatterns: ['concrete-proof-card', 'tabular-numbers', 'one-time-code-autofill'],
     palette: { bg: '#FFFFFF', surface: '#F6F9FC', accent: '#635BFF', ink: '#0A2540' },
     stylePrompt: `Build a technical SaaS landing page rooted in interactive product proof (original brand, copy, and palette):
 - Replace abstract illustrations and generic icon rows with compact, realistic UI specimens framed in subtle hairlines.
@@ -149,6 +165,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Restrained black-and-white contrast hierarchy where color appears only to convey real semantic status.',
       'Strict adherence to crisp focus rings, width-locked loading buttons, and zero-shift tab labels.',
     ],
+    breakdown: {
+      typography: 'Geometric sans headings at sharp contrast (#171717 on #FFFFFF) paired with crisp Geist and monospace code tokens.',
+      surfaces: 'Stark monochrome surfaces divided by 1px architectural hairline grids and zero decorative drop shadows.',
+      signatureDetail: 'Width-locked loading buttons, zero-shift bold tabs, and razor-sharp focus-visible outlines.',
+      avoidCopying: 'Ultra-low-contrast #999 secondary labels or pure #000000 dark surfaces that cause OLED halation.',
+    },
     notablePatterns: ['zero-shift-bold-tabs', 'loading-button-width-lock', 'alignment-line-reduction', 'focus-visible-polish'],
     palette: { bg: '#FFFFFF', surface: '#FAFAFA', accent: '#0070F3', ink: '#171717' },
     stylePrompt: `Design an architectural monochrome developer platform (original copy and brand):
@@ -168,6 +190,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Persistent bottom action bar inside overlays exposing primary + secondary actions via clean shortcuts.',
       'Rich frosted glass depth balanced against sharp legible text and tight list scanning rhythm.',
     ],
+    breakdown: {
+      typography: 'Compact macOS-native sans rows with recessed monospaced shortcut keycaps aligned cleanly on the right edge.',
+      surfaces: 'Deep charcoal backdrop beneath frosted translucent launcher overlays with crisp inner top highlights.',
+      signatureDetail: 'Persistent bottom action bar exposing context shortcuts (Return, Command-K, Esc) without row clutter.',
+      avoidCopying: 'Desktop keyboard-only flows on mobile viewports or blur surfaces lacking solid reduced-transparency fallbacks.',
+    },
     notablePatterns: ['raycast-action-bar', 'command-menu', 'shortcut-hints', 'rim-glow-button'],
     palette: { bg: '#07080A', surface: '#141518', accent: '#FF6363', ink: '#FFFFFF' },
     stylePrompt: `Craft a keyboard-velocity utility interface inspired by native macOS launchers (original domain and text):
@@ -187,7 +215,13 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Clean syntax-highlighted code tabs paired with copy buttons that never jump or crowd the frame.',
       'Sparse, confident negative space that lets one crisp interactive specimen own the viewport.',
     ],
-    notablePatterns: ['copy-to-clipboard-morph', 'blur-crossfade-icon-swap', 'cursor-spotlight', 'hairline-translucent-borders'],
+    breakdown: {
+      typography: 'Restrained display serif/sans contrast paired with ultra-scannable syntax-highlighted code snippets.',
+      surfaces: 'Deep dark elevated code frames (#0E0E10) edged by subtle pointer-tracking hairline border sheen.',
+      signatureDetail: 'Copy-to-clipboard buttons with blur-scale checkmark morphs and zero horizontal layout jump.',
+      avoidCopying: 'Sparse dark hero emptiness on documentation pages that need dense navigation and immediate answers.',
+    },
+    notablePatterns: ['copy-to-clipboard-morph', 'icon-swap', 'border-tracking-grid', 'hairline-translucent-borders'],
     palette: { bg: '#000000', surface: '#0E0E10', accent: '#3B82F6', ink: '#F4F4F5' },
     stylePrompt: `Build a minimal dark-first API product site centered on developer clarity (original brand and content):
 - Pair dark elevated code panels (#111113) with hairline translucent borders and subtle spotlight sheen on hover only.
@@ -206,6 +240,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Compact elevated UI cards that showcase real sign-in states, shake errors, and OTP inputs cleanly.',
       'Thoughtful spacing inside tight form dialogs where every label, icon, and helper text aligns optically.',
     ],
+    breakdown: {
+      typography: 'Crisp compact form labels (12-13px) with optical icon alignment and concise inline validation messages.',
+      surfaces: 'Light neutral backdrop (#F7F7F8) elevating single-purpose white auth dialogs with subtle layered shadows.',
+      signatureDetail: 'Forgiving OTP paste/autofill inputs paired with damped horizontal shake feedback on invalid submit.',
+      avoidCopying: 'Multi-step modal traps without Back/Cancel escapes or sub-16px mobile inputs that trigger iOS zoom.',
+    },
     notablePatterns: ['wrong-password-shake', 'one-time-code-autofill', 'blur-time-validation', 'optical-icon-alignment'],
     palette: { bg: '#F7F7F8', surface: '#FFFFFF', accent: '#6C47FF', ink: '#131316' },
     stylePrompt: `Design crisp form and authentication components built for trust and speed (original brand and palette):
@@ -215,26 +255,7 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
     tags: ['auth', 'forms', 'otp', 'validation', 'components'],
   },
 
-  // --- Motion & Craft Labs (5) ---
-  {
-    id: 'rauno-freiberg',
-    name: 'Rauno Freiberg',
-    domain: 'rauno.me',
-    url: 'https://rauno.me/craft',
-    category: 'craft-labs',
-    summary: 'Iconic interaction-design archive exploring physical metaphors, soundless haptics, and dock/lens details.',
-    whatToStudy: [
-      'Subtle pointer physics and optical polish across minimalist grayscale playgrounds.',
-      'How quiet chrome disappears so a single interactive detail commands 100% attention.',
-    ],
-    notablePatterns: ['macos-dock-magnification', 'magnetic-slider', 'bending-photo-zoom', 'interruptible-animations'],
-    palette: { bg: '#0A0A0A', surface: '#161616', accent: '#FFFFFF', ink: '#EDEDED' },
-    stylePrompt: `Build a minimal interactive craft gallery focused strictly on live specimens (original work and text):
-- Use near-zero decoration: uniform charcoal or off-white canvas, quiet monochrome labels, and clean generous gutters between experiments.
-- Focus motion on responsive pointer/spring physics that remain 100% interruptible mid-flight.
-- Keep descriptions to one precise sentence explaining the physical intuition behind each interaction.`,
-    tags: ['craft', 'experiments', 'motion', 'physics', 'portfolio'],
-  },
+  // --- Motion & Craft Labs (2) ---
   {
     id: 'emil-kowalski',
     name: 'Emil Kowalski',
@@ -246,6 +267,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Stacked toast choreography, origin-aware popovers, and asymmetric enter/exit timing curves.',
       'Practical restraint: knowing exactly when NOT to animate high-frequency daily actions.',
     ],
+    breakdown: {
+      typography: 'Clean single-column editorial sans (62-68ch) where live interactive controls sit inline with prose.',
+      surfaces: 'Quiet monochrome surface palette (#FFFFFF / #F5F5F5) so subtle motion and state transitions stay the hero.',
+      signatureDetail: 'Origin-aware popovers (scale(0.95), never 0), asymmetric enter/exit timing, and hover-pausing stacked toasts.',
+      avoidCopying: 'Flashy showcase spring curves on high-frequency keyboard shortcuts that should snap at 0ms.',
+    },
     notablePatterns: ['sonner-stacked-toasts', 'toast-pause-on-hover', 'never-scale-from-zero', 'asymmetric-enter-exit'],
     palette: { bg: '#FFFFFF', surface: '#F5F5F5', accent: '#171717', ink: '#171717' },
     stylePrompt: `Write and style an engineering-led UI showcase rooted in crisp web motion laws (original content only):
@@ -253,25 +280,6 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
 - Animate entrances with ease-out from scale(0.95) (never 0) and exits ~40% faster with ease-in.
 - Keep colors quiet monochrome neutral so subtle motion and state transitions stand out effortlessly.`,
     tags: ['motion', 'toasts', 'springs', 'writing', 'engineering'],
-  },
-  {
-    id: 'jakub-krehel',
-    name: 'Jakub Krehel',
-    domain: 'jakub.kr',
-    url: 'https://jakub.kr/',
-    category: 'craft-labs',
-    summary: 'Refined design-engineering studies showcasing icon morphs, blur crossfades, and optical micro-details.',
-    whatToStudy: [
-      'Blur-crossfade icon transitions that feel seamless even when inspected at 10% slow-motion playback.',
-      'Balanced border rings, crisp concentric corners, and careful optical icon centering.',
-    ],
-    notablePatterns: ['blur-crossfade-icon-swap', 'optical-icon-alignment', 'concentric-border-radii', 'instant-subsequent-tooltips'],
-    palette: { bg: '#FAFAFA', surface: '#FFFFFF', accent: '#18181B', ink: '#18181B' },
-    stylePrompt: `Apply fine optical polish across every micro-control and icon state (original copy and assets):
-- Swap stateful icons (copy/check, theme toggle, play/pause) by combining opacity, scale(0.75->1), and blur(3px->0) over 180ms ease-out.
-- Center geometric icons optically inside buttons and ensure nested border radii satisfy inner = outer - padding.
-- Remove tooltips delay on rapid consecutive hovers so toolbar exploration feels instant.`,
-    tags: ['micro-interactions', 'optical', 'icons', 'blur', 'polish'],
   },
   {
     id: 'paco-coursey',
@@ -284,6 +292,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'How pure typography, honest hierarchy, and generous whitespace outperform elaborate card layouts.',
       'Zero-flicker command palettes and whisper-quiet hover transitions that feel instantaneous.',
     ],
+    breakdown: {
+      typography: 'Pure typographic hierarchy in a narrow ~640px column with subtle ink opacity steps and zero decorative badges.',
+      surfaces: 'Flat matte charcoal (#111111) with whisper-thin row dividers and zero boxed card chrome.',
+      signatureDetail: 'Atomic light/dark theme switching with zero transition flash and instantaneous Command-K search.',
+      avoidCopying: 'Extreme minimalism when users need explicit affordances, onboarding hints, or multi-column filters.',
+    },
     notablePatterns: ['command-menu', 'theme-switch-no-transition-flash', 'roving-tabindex', 'url-synced-filter-state'],
     palette: { bg: '#111111', surface: '#1C1C1C', accent: '#EDEDED', ink: '#EDEDED' },
     stylePrompt: `Design an ultra-minimal personal index or docs site driven by speed and restraint (original text):
@@ -291,25 +305,6 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
 - Support instant keyboard shortcuts (⌘K search, Esc dismiss) and atomic dark/light switching with zero transition flicker.
 - Keep animations nearly invisible — under 160ms opacity or color shifts only.`,
     tags: ['minimal', 'typography', 'keyboard', 'speed', 'index'],
-  },
-  {
-    id: 'animations-dev',
-    name: 'Animations on the Web',
-    domain: 'animations.dev',
-    url: 'https://animations.dev/',
-    category: 'craft-labs',
-    summary: 'Interactive curriculum pairing visual easing explanations directly beside live manipulable curves.',
-    whatToStudy: [
-      'Hands-on learning layout: small calm cards framing one focused interactive curve or spring comparison.',
-      'Restrained educational tone that lets users feel timing differences rather than reading walls of theory.',
-    ],
-    notablePatterns: ['spring-vs-easing-curves', 'reduced-motion-fallback', 'shared-element-flip', 'origin-aware-popover'],
-    palette: { bg: '#FAFAFA', surface: '#FFFFFF', accent: '#FACC15', ink: '#171717' },
-    stylePrompt: `Build an educational technical showcase where every concept pairs with one live control (original branding):
-- Present each lesson inside a serene light neutral stage with clean sans typography and minimal mono strictly for CSS timing values.
-- Offer instant Replay / Reset buttons and side-by-side comparisons (e.g., ease-in vs ease-out, spring vs cubic-bezier).
-- Always respect prefers-reduced-motion with clean instant fallbacks.`,
-    tags: ['education', 'curves', 'interactive', 'easing', 'web'],
   },
 
   // --- Editorial & Type (4) ---
@@ -324,7 +319,13 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Rich editorial atmosphere achieved through careful color temperature, serif sizing, and slow unhurried rhythm.',
       'Zero SaaS clichés — no floating badges, glowing gradients, or boxed feature grids.',
     ],
-    notablePatterns: ['optical-cap-height-trim', 'balanced-headlines', 'pretty-wrap-and-ste-copy', 'emotion-driven-captions'],
+    breakdown: {
+      typography: 'Expressive literary serif display titles paired with quiet sans metadata and generous 1.6 body leading.',
+      surfaces: 'Warm archival paper (#F4F1EA) and cream surfaces (#FAF8F4) anchored by deep navy heritage accents.',
+      signatureDetail: 'Unhurried print-inspired editorial pacing using crisp horizontal rules instead of rounded SaaS cards.',
+      avoidCopying: 'Fragile hairline strokes or low-contrast warm-gray body text falling below WCAG AA 4.5:1.',
+    },
+    notablePatterns: ['optical-cap-height-trim', 'pretty-wrap-and-ste-copy', 'emotion-driven-captions'],
     palette: { bg: '#F4F1EA', surface: '#FAF8F4', accent: '#1E3A5F', ink: '#1D1C1A' },
     stylePrompt: `Design an editorial publication or catalog inspired by fine print publishing (original text and imagery):
 - Set canvas to a warm paper neutral (#F4F1EA) with crisp charcoal ink (#1D1C1A) and one deep heritage accent (#1E3A5F).
@@ -343,7 +344,13 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Human voice and confident bold color blocks that still maintain clean alignment and readable contrast.',
       'How distinctive layout rhythm breaks cookie-cutter SaaS uniformity without hurting clarity.',
     ],
-    notablePatterns: ['active-press-scale', 'staggered-fade-in', 'hover-feedback', 'balanced-headlines'],
+    breakdown: {
+      typography: 'Punchy, confident display typography paired with warm human microcopy instead of corporate filler.',
+      surfaces: 'Bright crisp off-white canvas (#FFFFFF / #F4F4F0) punctuated by unapologetic bold color blocks.',
+      signatureDetail: 'Asymmetrical product spotlights and tactile press compression breaking cookie-cutter SaaS uniformity.',
+      avoidCopying: 'Loud saturated hero blocks across every dashboard widget where calm rapid scanning matters.',
+    },
+    notablePatterns: ['active-press-scale', 'staggered-fade-in'],
     palette: { bg: '#FFFFFF', surface: '#F4F4F0', accent: '#FF4F00', ink: '#141414' },
     stylePrompt: `Create an independent software studio showcase with warm personality and tight craft (original brand and copy):
 - Commit to crisp bold color accents on clean off-white foundations with punchy display headers and human microcopy.
@@ -362,6 +369,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Ultra-disciplined modular grid lines where product photography provides nearly all visual emotion.',
       'Tiny purposeful color signals (safety orange, olive) standing out sharply against cool matte gray.',
     ],
+    breakdown: {
+      typography: 'Lowercase geometric technical sans paired with strict tabular-nums for model specs and dimensions.',
+      surfaces: 'Cool matte industrial gray (#EBEBEB) framing flat white hardware cells with zero drop shadows.',
+      signatureDetail: 'Strict 4px Swiss modular grid lines where tiny safety-orange (#FF5500) signals draw instant focus.',
+      avoidCopying: 'Raw utilitarian grids without accessible keyboard focus rings or readable mobile font sizes.',
+    },
     notablePatterns: ['tabular-numbers', 'alignment-line-reduction', 'concentric-border-radii', 'optical-icon-alignment'],
     palette: { bg: '#EBEBEB', surface: '#FFFFFF', accent: '#FF5500', ink: '#111111' },
     stylePrompt: `Build a utilitarian industrial-design catalog grounded in Swiss/Braun discipline (original content only):
@@ -381,7 +394,13 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Strict tabular organization and technical precision that reads effortlessly like an archival manual.',
       'Confident typography carrying the entire page with zero superfluous animations or fake glow.',
     ],
-    notablePatterns: ['tabular-numbers', 'balanced-headlines', 'pretty-wrap-and-ste-copy', 'focus-visible-polish'],
+    breakdown: {
+      typography: 'Authoritative archival grotesque and monospace specifications set on rigorous tabular columns.',
+      surfaces: 'Pale warm stone (#F2F2EF) and stark white frames accented strictly by vermilion rules (#D9381E).',
+      signatureDetail: 'Dense engineering-manual typography carrying full visual authority with zero synthetic glow or blur.',
+      avoidCopying: 'Rigid print-manual layouts without responsive reflow and stacking rules on 390px viewports.',
+    },
+    notablePatterns: ['tabular-numbers', 'pretty-wrap-and-ste-copy', 'focus-visible-polish'],
     palette: { bg: '#F2F2EF', surface: '#FFFFFF', accent: '#D9381E', ink: '#121212' },
     stylePrompt: `Design a technical type-specimen or engineering manual interface (original brand and copy):
 - Anchor layout on crisp horizontal hairline rules, high-contrast neutral ink on pale warm stone (#F2F2EF), and one restrained vermilion accent.
@@ -402,6 +421,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Energetic yet coherent visual storytelling that communicates product feel inside the first viewport.',
       'Sidebar-first spatial ergonomics and confident typography balancing warmth with modern utility.',
     ],
+    breakdown: {
+      typography: 'Expressive display sans paired with approachable conversational microcopy and crisp capsule buttons.',
+      surfaces: 'Warm cream backdrop (#FAF7F2) balanced by pure white framed viewports and one signature cobalt accent.',
+      signatureDetail: 'Collapsible sidebar-first spatial ergonomics with fluid view transitions and tactile sheet gestures.',
+      avoidCopying: 'Multi-color pastel gradients behind text or hiding essential navigation behind non-obvious hover edges.',
+    },
     notablePatterns: ['floating-tab-bar', 'view-transitions', 'collapsible-sidebar-rail', 'swipe-to-dismiss-sheets'],
     palette: { bg: '#FAF7F2', surface: '#FFFFFF', accent: '#3B4BFF', ink: '#18181B' },
     stylePrompt: `Design an expressive consumer app homepage with crisp editorial pacing (original brand and text):
@@ -421,6 +446,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'How bright pastel event accents remain serene when surrounded by pure white airy chrome.',
       'Seamless drag-and-drop scheduling feedback and snappy optimistic updates with effortless undo.',
     ],
+    breakdown: {
+      typography: 'Friendly crisp geometric sans with tightly aligned calendar timestamps set in tabular-nums.',
+      surfaces: 'Stark airy white chrome framing subtle #F5F6FA panels so pastel category tags stay legible.',
+      signatureDetail: 'Zero-lag optimistic toggles, velocity-tilted drag scheduling, and instant undo toasts.',
+      avoidCopying: 'Rainbow category palettes without contrast-checked ink colors across light and dark modes.',
+    },
     notablePatterns: ['physics-drag-and-drop', 'optimistic-updates', 'undo-toasts', 'swipe-row-actions'],
     palette: { bg: '#FFFFFF', surface: '#F5F6FA', accent: '#4F46E5', ink: '#111827' },
     stylePrompt: `Create a lively, calm calendar and inbox interface (original brand and copy):
@@ -440,6 +471,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'How crisp hairline grid geometry keeps a 7-day calendar readable across narrow and wide viewports.',
       'Consistent light/dark semantic tokens and fast zero-distraction time-zone inspection.',
     ],
+    breakdown: {
+      typography: 'Ultra-crisp 12-13px UI typography with aligned tabular timestamps and clean multi-timezone columns.',
+      surfaces: 'Whisper-thin hairline temporal grids maintaining strict light/dark semantic token parity.',
+      signatureDetail: 'Resizable side inspector panels, unobtrusive footer sync cues, and one sharp crimson current-time line.',
+      avoidCopying: 'Hyper-dense 12px tables onto touch screens without enlarged 44px tap targets.',
+    },
     notablePatterns: ['resizable-split-pane', 'status-bar-background-sync', 'vim-master-detail-list', 'tabular-numbers'],
     palette: { bg: '#FFFFFF', surface: '#F7F7F5', accent: '#E03E3E', ink: '#2F3437' },
     stylePrompt: `Design a dense time-grid workspace with crisp light/dark parity (original brand and text):
@@ -459,7 +496,13 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Scannable critical-data hierarchy: live gate/delay status instantly readable from arm’s length.',
       'Live Activities, Dynamic Island morphing, and high-contrast status pills designed for dim cabins.',
     ],
-    notablePatterns: ['dynamic-island-morph', 'ios-rubber-band-overscroll', 'pull-to-refresh-spring', 'safe-area-insets'],
+    breakdown: {
+      typography: 'Bold oversized tabular-nums for gate numbers, countdowns, and times legible from arm’s length.',
+      surfaces: 'Deep cabin-ready dark surfaces (#0A0B0E / #16181F) paired with strict semantic traffic-light status colors.',
+      signatureDetail: 'Live Activities, fluid Dynamic Island morphing, and one-handed thumb-arc bottom sheet detents.',
+      avoidCopying: 'High-density dark telemetry badges on daytime reading apps or pulsing red alerts for minor updates.',
+    },
+    notablePatterns: ['dynamic-island-morph', 'ios-rubber-band-overscroll', 'pull-to-refresh-spring'],
     palette: { bg: '#0A0B0E', surface: '#16181F', accent: '#34C759', ink: '#F5F5F7' },
     stylePrompt: `Build a real-time mobile status tracker tuned for glanceable outdoor/cabin legibility (original domain and copy):
 - Use dark high-contrast elevated cards (#16181F over #0A0B0E) with large tabular numbers for times, codes, and countdowns.
@@ -468,26 +511,7 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
     tags: ['ios', 'travel', 'telemetry', 'live-activity', 'dark-mode'],
   },
 
-  // --- Design Systems (4) ---
-  {
-    id: 'base-ui',
-    name: 'Base UI',
-    domain: 'base-ui.com',
-    url: 'https://base-ui.com/',
-    category: 'design-systems',
-    summary: 'Unstyled accessible React primitives presented with calm editorial clarity and sharp interactive demos.',
-    whatToStudy: [
-      'Documentation anatomy that puts clean interactive specimens ahead of dense API walls.',
-      'Accessible keyboard roving, focus trapping, and origin-aware floating positioning.',
-    ],
-    notablePatterns: ['origin-aware-popover', 'roving-tabindex', 'amazon-safe-triangle', 'css-anchor-flip-popover'],
-    palette: { bg: '#FFFFFF', surface: '#F4F4F5', accent: '#18181B', ink: '#18181B' },
-    stylePrompt: `Create accessible component documentation with serene technical balance (original brand and content):
-- Pair a clean sticky left tree sidebar with crisp unboxed live component previews and collapsible code tabs.
-- Enforce full ARIA semantics, roving tabindex, safe-triangle submenus, and Escape focus restoration on every interactive demo.
-- Use quiet neutral monochrome styling so component states (hover, focus, disabled) remain unmistakable.`,
-    tags: ['headless', 'primitives', 'a11y', 'docs', 'react'],
-  },
+  // --- Design Systems (3) ---
   {
     id: 'radix-ui',
     name: 'Radix UI',
@@ -499,7 +523,13 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       '12-step perceptual neutral and accent ramps that guarantee legible light/dark pairing.',
       'Clean interactive state previews demonstrating keyboard navigation and focus polish.',
     ],
-    notablePatterns: ['oklch-vs-rgb-gradient', 'focus-visible-polish', 'dropdown-menus', 'scroll-lock-no-shift'],
+    breakdown: {
+      typography: 'Clean technical sans documentation paired with crisp monospaced token tables and ARIA state labels.',
+      surfaces: '12-step perceptual neutral and accent color ramps engineered for guaranteed AA+ contrast across modes.',
+      signatureDetail: 'Accessible headless primitives with roving tabindex, origin-aware menus, and scrollbar-gutter: stable.',
+      avoidCopying: 'Raw unstyled primitive defaults straight into production without defining brand type and spacing voice.',
+    },
+    notablePatterns: ['oklch-vs-rgb-gradient', 'focus-visible-polish', 'dropdown-menus'],
     palette: { bg: '#FFFFFF', surface: '#F9F9FB', accent: '#3E63DD', ink: '#1C2024' },
     stylePrompt: `Structure a design-system foundation with perceptual color scales and accessible primitives (original branding):
 - Define explicit semantic token steps (canvas, subtle surface, border, strong border, muted text, primary text, solid accent) with verified AA+ contrast in light and dark.
@@ -518,7 +548,13 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Instant side-by-side live rendering beside minimal code blocks across breakpoints.',
       'Disciplined spacing scale, balanced grid structure, and crisp search command modal.',
     ],
-    notablePatterns: ['adaptive-nav-breakpoints', 'scroll-shadow-sticky-header', 'css-scroll-timeline-progress', 'mobile-16px-no-zoom-input'],
+    breakdown: {
+      typography: 'Sharp slate typography (#0F172A) paired with syntax-clean code snippets and concise utility tables.',
+      surfaces: 'Crisp white and cool slate (#F8FAFC) bands anchored by one clear sky-cyan technical accent.',
+      signatureDetail: 'Live inline responsive preview panes mounted directly beside minimal code examples and fast search.',
+      avoidCopying: 'Utility-class soup inside design-system briefs without defining semantic CSS custom properties first.',
+    },
+    notablePatterns: ['adaptive-nav-breakpoints', 'scroll-shadow-sticky-header', 'css-scroll-timeline-progress'],
     palette: { bg: '#FFFFFF', surface: '#F8FAFC', accent: '#0EA5E9', ink: '#0F172A' },
     stylePrompt: `Design crisp responsive technical documentation paired with live interactive examples (original content and tokens):
 - Use a 4px spacing scale, slate neutral ramp with one bright cyan/blue technical accent, and sticky top navigation with subtle scroll shadow.
@@ -537,6 +573,12 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
       'Precision desktop canvas craft: number scrubbers, clean inspector spacing, and non-blocking status cues.',
       'Playful yet sharp brand identity framing ultra-disciplined tool chrome.',
     ],
+    breakdown: {
+      typography: 'Ultra-compact 11-12px tabular inspector labels paired with crisp optical icons and explicit shortcut hints.',
+      surfaces: 'Neutral low-distraction tool chrome (#FFFFFF / #F5F5F5) framing a calm canvas with one blue accent (#0D99FF).',
+      signatureDetail: 'Direct-manipulation number scrubbers, marquee box selection, and reliable undo/redo history stacks.',
+      avoidCopying: 'Dense floating desktop inspector panels on narrow mobile viewports without collapsing into bottom sheets.',
+    },
     notablePatterns: ['figma-number-scrubber', 'desktop-marquee-selection', 'undo-redo-history-stack', 'inactive-window-dimming'],
     palette: { bg: '#FFFFFF', surface: '#F5F5F5', accent: '#0D99FF', ink: '#1E1E1E' },
     stylePrompt: `Craft a direct-manipulation design or canvas inspector interface (original brand and content):

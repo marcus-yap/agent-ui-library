@@ -22,7 +22,7 @@ export function PromptLibraryView({
   const [query, setQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() =>
-    focusedPromptId ? new Set([focusedPromptId]) : new Set(['root-bug-first-vs-100x-prove-it']),
+    focusedPromptId ? new Set([focusedPromptId]) : new Set(['design-md-brief-gate']),
   );
 
   useEffect(() => {

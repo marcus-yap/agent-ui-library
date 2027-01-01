@@ -43,8 +43,21 @@ leftPane.style.width = \`\${pct}%\`;`,
       'Do not remove standard numeric keyboard entry.',
       'Do not forget min/max clamping.',
     ],
-    codeSnippet: `const step = e.shiftKey ? 10 : 1;
-setValue(clamp(startVal + Math.round((e.clientX - startX) / 2) * step));`,
+    codeSnippet: `function onScrubberDown(e: React.PointerEvent<HTMLLabelElement>, startVal: number) {
+  e.currentTarget.setPointerCapture(e.pointerId);
+  const startX = e.clientX;
+  const onMove = (ev: PointerEvent) => {
+    const mult = ev.shiftKey ? 10 : ev.altKey ? 0.1 : 1;
+    const next = startVal + Math.round((ev.clientX - startX) / 2) * mult;
+    setValue(Math.min(max, Math.max(min, Number(next.toFixed(1)))));
+  };
+  const onUp = () => {
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+  };
+  window.addEventListener('pointermove', onMove);
+  window.addEventListener('pointerup', onUp);
+}`,
     tags: ['desktop', 'figma', 'inspector', 'input', 'scrub'],
   },
   {
@@ -137,7 +150,14 @@ if (e.key === 'k' || e.key === 'ArrowUp') setIdx(i => Math.max(0, i - 1));`,
       'Do not accidentally trigger browser text highlighting while dragging (use select-none).',
       'Do not leave stale selection rects stuck if pointer releases outside the window.',
     ],
-    codeSnippet: `const intersects = !(b.right < a.left || b.left > a.right || b.bottom < a.top || b.top > a.bottom);`,
+    codeSnippet: `type Rect = { left: number; top: number; right: number; bottom: number };
+function rectFromDrag(x0: number, y0: number, x1: number, y1: number): Rect {
+  return { left: Math.min(x0, x1), top: Math.min(y0, y1), right: Math.max(x0, x1), bottom: Math.max(y0, y1) };
+}
+function intersects(a: Rect, b: DOMRect): boolean {
+  return !(b.right < a.left || b.left > a.right || b.bottom < a.top || b.top > a.bottom);
+}
+const nextSelected = itemRefs.flatMap((el, i) => (el && intersects(dragRect, el.getBoundingClientRect()) ? [i] : []));`,
     tags: ['desktop', 'finder', 'figma', 'canvas', 'select'],
   },
   {
@@ -182,10 +202,15 @@ onDragLeave={() => { depth.current--; if (depth.current <= 0) setDraggingFile(fa
       'Do not shift the whole document layout sideways every time the pointer grazes the left edge.',
       'Do not hide the reopen button from touch/keyboard users.',
     ],
-    codeSnippet: `.sidebar-peek {
-  position: absolute; inset-y: 0; left: 0;
-  transform: translateX(peeking ? 0 : '-100%');
-}`,
+    codeSnippet: `.workspace[data-collapsed="true"] { grid-template-columns: 0px minmax(0, 1fr); }
+.sidebar-peek {
+  position: fixed; inset: 0 auto 0 0; width: 240px;
+  transform: translateX(-100%);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 12px 0 32px -12px rgba(0, 0, 0, 0.25);
+}
+.sidebar-peek[data-open="true"] { transform: translateX(0); }
+@media (prefers-reduced-motion: reduce) { .sidebar-peek { transition-duration: 0.01ms; } }`,
     tags: ['desktop', 'sidebar', 'arc', 'navigation', 'layout'],
   },
   {
@@ -208,7 +233,35 @@ onDragLeave={() => { depth.current--; if (depth.current <= 0) setDraggingFile(fa
       'Do not animate on touch screens.',
     ],
     codeSnippet: `const d = Math.abs(pointerX - iconCenterX);
-const scale = d < 72 ? 1 + Math.cos((d / 72) * (Math.PI / 2)) * 0.42 : 1;`,
+const scale = d < 72 ? 1 + Math.cos((d / 72) * (Math.PI / 2)) * 0.42 : 1;
+icon.style.transformOrigin = 'bottom center';
+icon.style.transform = \`scale(\${scale.toFixed(3)})\`;`,
+    swiftUiSnippet: `struct DockIconBar: View {
+  let icons: [String]
+  @State private var hoverX: CGFloat?
+  @Environment(\\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    HStack(alignment: .bottom, spacing: 10) {
+      ForEach(Array(icons.enumerated()), id: \\.offset) { idx, symbol in
+        let center = CGFloat(idx) * 50 + 20
+        let dist = hoverX.map { abs($0 - center) } ?? 999
+        let factor = !reduceMotion && dist < 80 ? 1 + cos((dist / 80) * (.pi / 2)) * 0.42 : 1
+        Image(systemName: symbol)
+          .frame(width: 40 * factor, height: 40 * factor)
+          .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10 * factor))
+      }
+    }
+    .padding(10)
+    .onContinuousHover { phase in
+      switch phase {
+      case .active(let location): hoverX = location.x
+      case .ended: hoverX = nil
+      }
+    }
+    .animation(.interactiveSpring(response: 0.18, dampingFraction: 0.78), value: hoverX)
+  }
+}`,
     tags: ['desktop', 'macos', 'dock', 'magnification', 'physics'],
   },
   {
@@ -301,7 +354,12 @@ setHistory(nextHistory); setIndex(nextHistory.length - 1);`,
       'Do not put two competing filled primary buttons side-by-side.',
       'Do not swap Cancel and Delete without unmistakable color contrast.',
     ],
-    codeSnippet: `// macOS: [Cancel] [Save]  |  Windows (Fluent 2): [Save] [Cancel]`,
+    codeSnippet: `const isMac = /mac/i.test(navigator.userAgentData?.platform ?? navigator.platform);
+/* macOS: [Cancel] [Save]  |  Windows (Fluent 2): [Save] [Cancel] */
+<div className={\`flex gap-2 \${isMac ? 'justify-end flex-row' : 'justify-end flex-row-reverse'}\`}>
+  <button type="button" onClick={onCancel}>Cancel</button>
+  <button type="submit" className="btn-primary">Save changes</button>
+</div>`,
     tags: ['desktop', 'macos', 'windows', 'fluent', 'hig', 'dialogs'],
   },
   {

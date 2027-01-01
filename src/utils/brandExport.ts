@@ -250,6 +250,9 @@ export function buildDesignMd(resolved: ResolvedBrandBag): string {
       lines.push(`- Spec: ${p.timingSpec}`);
       lines.push(`- Build: ${p.prompt}`);
       lines.push(`- Avoid: ${p.donts.join(' ')}`);
+      if (p.swiftUiSnippet && (state.targetPlatform === 'ios' || state.targetPlatform === 'cross-platform')) {
+        lines.push('```swift', p.swiftUiSnippet, '```');
+      }
       lines.push('');
     }
   }
@@ -267,7 +270,17 @@ export function buildDesignMd(resolved: ResolvedBrandBag): string {
   if (websites.length > 0) {
     lines.push(`## 8. Website Direction References (${websites.length})`, '');
     for (const w of websites) {
-      lines.push(`### ${w.name} (${w.domain})`, '', w.stylePrompt, '');
+      lines.push(`### ${w.name} (${w.domain})`, '');
+      if (w.breakdown) {
+        lines.push(
+          `- **Typography:** ${w.breakdown.typography}`,
+          `- **Surfaces:** ${w.breakdown.surfaces}`,
+          `- **Signature detail:** ${w.breakdown.signatureDetail}`,
+          `- **Avoid copying:** ${w.breakdown.avoidCopying}`,
+          '',
+        );
+      }
+      lines.push(w.stylePrompt, '');
     }
   }
 
