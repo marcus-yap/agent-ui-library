@@ -77,6 +77,9 @@
         --ink-subtle: #6e6e73;
         --accent: #0071e3;
         --accent-text: #0066cc;
+        --on-accent: #ffffff;
+        --ok: #166534;
+        --err: #991b1b;
         --ring: rgba(0, 0, 0, 0.08);
       }
       html.dark {
@@ -87,6 +90,9 @@
         --ink-subtle: #98989d;
         --accent: #2997ff;
         --accent-text: #64b5ff;
+        --on-accent: #18181b;
+        --ok: #86efac;
+        --err: #fca5a5;
         --ring: rgba(255, 255, 255, 0.1);
       }
       * { box-sizing: border-box; }
@@ -100,7 +106,7 @@
         line-height: 1.55;
       }
       a { color: var(--accent-text); text-decoration: none; }
-      a:hover { text-decoration: underline; }
+      a:hover, main :is(p, li, td, dd) a { text-decoration: underline; text-underline-offset: 2px; }
       a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
       header {
         position: sticky;

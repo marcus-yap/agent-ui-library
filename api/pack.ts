@@ -18,7 +18,7 @@ const VALID_FORMATS = new Set(['json', 'md', 'markdown']);
 const VALID_EXPORTS = new Set(['design', 'claude', 'agents', 'cursorrules']);
 const MAX_IDS_RAW_LEN = 1600;
 const MAX_META_LEN = 80;
-const ACCENT_HEX_RE = /^#[0-9a-fA-F]{3,8}$/;
+const ACCENT_HEX_RE = /^#(?:[0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 
 function sanitizeMeta(raw: string): string {
   return raw
@@ -169,7 +169,7 @@ export async function GET(request: Request): Promise<Response> {
         title: 'Invalid Query Parameter',
         detail: `Parameter "accent" value "${rawAccent}" is not a valid hex color.`,
         resolution: 'Pass a valid hex color such as #0071e3 or omit the parameter.',
-        extraFields: { parameter: 'accent', received: rawAccent, allowed: '#RGB, #RRGGBB, or #RRGGBBAA' },
+        extraFields: { parameter: 'accent', received: rawAccent, allowed: '#RGB, #RGBA, #RRGGBB, or #RRGGBBAA' },
       });
     }
     const accentOverride = rawAccent;

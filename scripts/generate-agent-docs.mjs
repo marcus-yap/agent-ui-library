@@ -10,6 +10,8 @@ const SITE_URL = (process.env.SITE_URL || 'https://uimd.dev').replace(/\/$/, '')
 const REPO_URL = 'https://github.com/marcus-yap/agent-ui-library';
 const ISSUES_URL = `${REPO_URL}/issues`;
 const SECURITY_REPORT_URL = `${REPO_URL}/security/advisories/new`;
+// package.json is the only place the version is set; the API, OpenAPI spec, and JSON-LD follow it.
+const APP_VERSION = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8')).version;
 const ORG_ID = `${SITE_URL}/#organization`;
 
 async function importStripped(relPath, replacements = []) {
@@ -205,7 +207,7 @@ writeBoth(
   JSON.stringify(
     {
       name: 'uimd-dictionary',
-      version: '5.1.0',
+      version: APP_VERSION,
       homepage: SITE_URL,
       totalTerms: dictionary.length,
       categories: dictionaryCategories,
@@ -590,7 +592,7 @@ writeGenerated(
     {
       schemaVersion: '1.0',
       name: 'uimd',
-      version: '5.1.0',
+      version: APP_VERSION,
       description: 'Cross-platform interactive UI craft, Apple HIG & platform guidelines, AI coding agent prompts, ecosystem directory, and anti-slop reference.',
       homepage: `${SITE_URL}/`,
       repository: REPO_URL,
@@ -708,7 +710,7 @@ const openApiSpec = {
   openapi: '3.1.0',
   info: {
     title: 'ui.md API',
-    version: '5.1.0',
+    version: APP_VERSION,
     summary: 'Versioned (/api/v1/*) read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.',
     description:
       'Public, zero-authentication, read-only REST API for humans and AI coding agents. Canonical routes live under `/api/v1/*` (unversioned `/api/*` paths remain live as backward-compatible aliases to `v1`). Accepts optional `X-API-Version` (`v1` or `2026-01-01`). Breaking changes ship only under `/api/v2/*` with at least 180 days notice via RFC 9745 `Deprecation` and RFC 8594 `Sunset` headers. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), emits IETF `RateLimit-Policy` / `RateLimit` headers (`120` requests per `60s` per IP, `Retry-After` on `429`), enables CORS (`*`), and returns RFC 9457 `application/problem+json` error payloads.',
@@ -926,8 +928,8 @@ const openApiSpec = {
             name: 'accent',
             in: 'query',
             required: false,
-            description: 'Optional brand accent hex override metadata label (#RGB, #RRGGBB, or #RRGGBBAA).',
-            schema: { type: 'string', maxLength: 9, pattern: '^#[0-9a-fA-F]{3,8}$' },
+            description: 'Optional brand accent hex override metadata label (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).',
+            schema: { type: 'string', maxLength: 9, pattern: '^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$' },
             example: '#0071e3',
           },
           {
@@ -1785,7 +1787,7 @@ writeGenerated(path.join(publicDir, 'robots.txt'), robotsLines.join('\n'));
 const escapeAttr = (str) =>
   String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function renderTrustPage({ slug, title, fullTitle, description, heading, lead, sections, jsonLd, maxWidth = 720, extraStyles = '', extraScripts = '' }) {
+function renderTrustPage({ slug, title, fullTitle, description, heading, lead, sections, jsonLd, indexed = true, maxWidth = 720, extraStyles = '', extraScripts = '' }) {
   const canonicalUrl = `${SITE_URL}/${slug}`;
   const docTitle = fullTitle || `${title} — ui.md`;
   const navActive = (name) => (name === slug ? ' aria-current="page" class="active"' : '');
@@ -1802,7 +1804,7 @@ function renderTrustPage({ slug, title, fullTitle, description, heading, lead, s
     <meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="${escapeAttr(description)}" />
-    <link rel="canonical" href="${escapeAttr(canonicalUrl)}" />
+    ${indexed ? `<link rel="canonical" href="${escapeAttr(canonicalUrl)}" />` : '<meta name="robots" content="noindex" />'}
     <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
     <link rel="api-catalog" type="application/linkset+json" href="/.well-known/api-catalog" />
     <meta property="og:type" content="website" />
@@ -1828,6 +1830,9 @@ ${JSON.stringify(jsonLd, null, 2)}
         --ink-subtle: #6e6e73;
         --accent: #0071e3;
         --accent-text: #0066cc;
+        --on-accent: #ffffff;
+        --ok: #166534;
+        --err: #991b1b;
         --ring: rgba(0, 0, 0, 0.08);
       }
       html.dark {
@@ -1838,6 +1843,9 @@ ${JSON.stringify(jsonLd, null, 2)}
         --ink-subtle: #98989d;
         --accent: #2997ff;
         --accent-text: #64b5ff;
+        --on-accent: #18181b;
+        --ok: #86efac;
+        --err: #fca5a5;
         --ring: rgba(255, 255, 255, 0.1);
       }
       * { box-sizing: border-box; }
@@ -1851,7 +1859,7 @@ ${JSON.stringify(jsonLd, null, 2)}
         line-height: 1.55;
       }
       a { color: var(--accent-text); text-decoration: none; }
-      a:hover { text-decoration: underline; }
+      a:hover, main :is(p, li, td, dd) a { text-decoration: underline; text-underline-offset: 2px; }
       a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
       header {
         position: sticky;
@@ -2154,7 +2162,7 @@ writeGenerated(
         <h2>Analytics and fonts</h2>
         <ul>
           <li><strong>Vercel Web Analytics:</strong> Cookieless aggregate pageview metrics may be collected on <code>uimd.dev</code> via <code>/_vercel/insights</code> without cookies or personal identifiers.</li>
-          <li><strong>Google Fonts CDN:</strong> Font specimen previews request selected open-source typefaces from <code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>.</li>
+          <li><strong>Google Fonts CDN:</strong> Font specimen previews (the Styles tab, search, and the brand bag) request selected open-source typefaces when you open them, from <code>fonts.googleapis.com</code> and <code>fonts.gstatic.com</code>.</li>
         </ul>
       </section>
       <section>
@@ -2245,7 +2253,7 @@ const devExtraStyles = `
         border-radius: 8px;
         border: 0;
         background: var(--accent);
-        color: #ffffff;
+        color: var(--on-accent);
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
@@ -2269,8 +2277,8 @@ const devExtraStyles = `
         background: rgba(0, 113, 227, 0.12);
         color: var(--accent-text);
       }
-      .status-pill.ok { background: rgba(22, 163, 74, 0.14); color: #15803d; }
-      .status-pill.err { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
+      .status-pill.ok { background: rgba(22, 163, 74, 0.14); color: var(--ok); }
+      .status-pill.err { background: rgba(220, 38, 38, 0.14); color: var(--err); }
       .sandbox pre { margin: 0; max-height: 340px; background: var(--bg); }
       .err-list dt { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 12px; }
       .err-list dd { margin: 2px 0 0; font-size: 14px; color: var(--ink-muted); }
@@ -2430,26 +2438,26 @@ writeGenerated(
             <span id="sandbox-ct"></span>
             <span id="sandbox-time"></span>
           </div>
-          <pre><code id="sandbox-output">Click Run Request to call the live API.</code></pre>
+          <pre tabindex="0"><code id="sandbox-output">Click Run Request to call the live API.</code></pre>
         </div>
       </section>
       <section id="quickstart">
         <h2>Quickstart guides</h2>
         <p><strong>curl</strong></p>
-        <pre><code>curl -sS "${SITE_URL}/api/v1/search?q=liquid+glass&amp;limit=3"</code></pre>
+        <pre tabindex="0"><code>curl -sS "${SITE_URL}/api/v1/search?q=liquid+glass&amp;limit=3"</code></pre>
         <p><strong>TypeScript / Node.js 18+</strong></p>
-        <pre><code>const res = await fetch('${SITE_URL}/api/v1/search?q=apple+hig&amp;limit=3', {
+        <pre tabindex="0"><code>const res = await fetch('${SITE_URL}/api/v1/search?q=apple+hig&amp;limit=3', {
   headers: { 'X-API-Version': '2026-01-01' },
 });
 const data = await res.json();
 console.log(data.results.map((r) =&gt; r.id));</code></pre>
         <p><strong>Python</strong></p>
-        <pre><code>import json, urllib.request
+        <pre tabindex="0"><code>import json, urllib.request
 with urllib.request.urlopen('${SITE_URL}/api/v1/tokens?preset=apple-hig&amp;format=json') as resp:
     tokens = json.loads(resp.read().decode())
 print(tokens['tokens']['light']['--accent'])</code></pre>
         <p><strong>Official CLI</strong> (see <a href="/cli">/cli</a> for full options)</p>
-        <pre><code>npx uimd-dev search "sf pro" --limit 3 --json
+        <pre tabindex="0"><code>npx uimd-dev search "sf pro" --limit 3 --json
 npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</code></pre>
       </section>
       <section id="endpoints">
@@ -2476,7 +2484,7 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
       <section id="errors">
         <h2>Structured JSON error responses (RFC 9457)</h2>
         <p>Every API <code>4xx</code> and <code>5xx</code> failure — including unknown <code>/api/*</code> paths and unsupported HTTP methods — returns <code>Content-Type: application/problem+json; charset=utf-8</code> with deterministic error codes and remediation hints:</p>
-        <pre><code>{
+        <pre tabindex="0"><code>{
   "type": "${SITE_URL}/developers#error-invalid_parameter",
   "title": "Invalid Query Parameter",
   "status": 400,
@@ -2545,12 +2553,12 @@ writeGenerated(
     sections: `      <section>
         <h2>Install and run immediately</h2>
         <p>The CLI ships in the official npm package <code>uimd-dev</code> and GitHub repository at <code>bin/uimd.mjs</code> (with <code>bin/agent-ui-library.mjs</code> as an alias) with zero runtime dependencies. Run it directly via <code>npx</code> or install globally to use the <code>uimd</code> command:</p>
-        <pre><code>npx uimd-dev --help
+        <pre tabindex="0"><code>npx uimd-dev --help
 npm install -g uimd-dev
 uimd health --json
 uimd search "apple hig" --limit 5 --json</code></pre>
         <p>Or run straight from GitHub without npm:</p>
-        <pre><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json</code></pre>
+        <pre tabindex="0"><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json</code></pre>
       </section>
       <section>
         <h2>Commands and flags</h2>
@@ -2573,10 +2581,10 @@ uimd search "apple hig" --limit 5 --json</code></pre>
       <section>
         <h2>Agent and scripting workflows</h2>
         <p>Generate a self-contained <code>AGENTS.md</code> or <code>DESIGN.md</code> straight into your repository:</p>
-        <pre><code>npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export agents --name "My App" &gt; AGENTS.md
+        <pre tabindex="0"><code>npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export agents --name "My App" &gt; AGENTS.md
 npx uimd-dev tokens all --format tailwind &gt; src/tokens.css</code></pre>
         <p>Pipe structured JSON into <code>jq</code> or coding-agent scripts:</p>
-        <pre><code>npx uimd-dev search "micro-click" --type sound --json | jq '.results[0].id'</code></pre>
+        <pre tabindex="0"><code>npx uimd-dev search "micro-click" --type sound --json | jq '.results[0].id'</code></pre>
       </section>
       <section>
         <h2>Exit codes and structured errors</h2>
@@ -2586,6 +2594,30 @@ npx uimd-dev tokens all --format tailwind &gt; src/tokens.css</code></pre>
           <li><code>2</code> — Invalid subcommand or missing required positional argument.</li>
         </ul>
         <p>Return to the <a href="/developers">Developer Portal</a>, inspect <a href="/openapi.json">/openapi.json</a>, or browse the <a href="${REPO_URL}" target="_blank" rel="noreferrer">GitHub repository</a>.</p>
+      </section>`,
+  }),
+);
+
+// 10b. public/404.html (Vercel serves it with a 404 status for unknown paths)
+writeGenerated(
+  path.join(publicDir, '404.html'),
+  renderTrustPage({
+    slug: '404',
+    title: 'Page not found',
+    description: 'This page does not exist on ui.md.',
+    heading: 'Page not found',
+    lead: 'No page exists at this address. Check the link, or start from one of these pages.',
+    indexed: false,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Page not found' },
+    sections: `      <section>
+        <h2>Go to</h2>
+        <ul>
+          <li><a href="/">Pattern library</a>: ${items.length} live UI patterns</li>
+          <li><a href="/?tab=dictionary">Dictionary</a>: exact words for vague design requests</li>
+          <li><a href="/?tab=guidelines">Guidelines</a>: platform rules and accessibility</li>
+          <li><a href="/developers">Developers</a>: API reference and sandbox</li>
+        </ul>
+        <p>If a link on this site brought you here, <a href="${ISSUES_URL}" target="_blank" rel="noreferrer">report it on GitHub</a>.</p>
       </section>`,
   }),
 );
@@ -2663,6 +2695,29 @@ const rootFallbackHtml = `      <main style="max-width: 760px; margin: 48px auto
 
 syncMarkedBlock('index.html', 'ROOT_FALLBACK', rootFallbackHtml);
 
+// Small generated modules, so the site header and API do not load full datasets for a number.
+writeGenerated(
+  path.join(rootDir, 'src', 'data', 'counts.ts'),
+  `// Generated by scripts/generate-agent-docs.mjs. Do not edit.
+export const LIBRARY_COUNTS = {
+  patterns: ${items.length},
+  dictionary: ${dictionary.length},
+  sounds: ${sounds.length},
+  styleKits: ${styleKits.length},
+  foundations: ${foundations.length},
+  prompts: ${prompts.length},
+  websites: ${websites.length},
+  ecosystem: ${ecosystem.length},
+} as const;
+`,
+);
+writeGenerated(
+  path.join(rootDir, 'api', '_version.ts'),
+  `// Generated by scripts/generate-agent-docs.mjs from package.json. Do not edit.
+export const APP_VERSION = '${APP_VERSION}';
+`,
+);
+
 // Mirror root docs only after their counts are synced, so one run is always enough.
 for (const docFile of ['AGENTS.md', 'CLAUDE.md', 'ECOSYSTEM.md']) {
   copyToPublic(docFile);
@@ -2676,6 +2731,7 @@ const ogSummaryDesc = `${items.length} live UI patterns, ${dictionary.length} UI
 const twSummaryDesc = `${items.length} live UI patterns, ${sounds.length} UI sound recipes, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${foundations.length} HIG chapters, ${prompts.length} self-contained prompts, and ${websites.length} exemplar websites.`;
 const datasetDesc = `Machine-readable catalog of ${items.length} cross-platform UI patterns, ${dictionary.length} UI/UX dictionary terms, ${sounds.length} procedural Web Audio UI sounds, ${styleKits.length} brand style kits, ${fontPairings.length} font pairings, ${layoutBlueprints.length} layout blueprints, ${foundations.length} Guidelines & HIG chapters, ${prompts.length} self-contained AI coding agent prompts, ${websites.length} exemplar websites, and ${ecosystem.length} ecosystem resources.`;
 indexSrc = indexSrc
+  .replace(/("softwareVersion":\s*")[^"]*(")/, `$1${APP_VERSION}$2`)
   .replace(/(<meta\s+name="description"\s+content=")[^"]*(")/i, `$1${escapeAttr(fullSummaryDesc)}$2`)
   .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/i, `$1${escapeAttr(ogSummaryDesc)}$2`)
   .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i, `$1${escapeAttr(twSummaryDesc)}$2`)

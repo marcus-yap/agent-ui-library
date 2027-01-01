@@ -15,6 +15,7 @@ import {
   getWebsites,
 } from './_data.js';
 import { SITE_URL, jsonProblemError } from './_errors.js';
+import { APP_VERSION } from './_version.js';
 
 export async function GET(): Promise<Response> {
   try {
@@ -35,7 +36,7 @@ export async function GET(): Promise<Response> {
       status: 'ok',
       service: 'uimd',
       brand: 'ui.md',
-      version: '5.1.0',
+      version: APP_VERSION,
       api_version: API_VERSION,
       api_version_date: API_VERSION_DATE,
       versioning_policy_url: `${SITE_URL}/developers#versioning`,
