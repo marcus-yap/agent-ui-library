@@ -25,6 +25,11 @@ const SRC_T9 = {
   label: '10 Premium UI Animations',
   url: 'https://www.tiktok.com/@charles.unemployed/video/7722951106547961094',
 };
+const SRC_T10 = {
+  creator: '@charles.unemployed',
+  label: '10 High Craft UI Effects',
+  url: 'https://www.tiktok.com/@charles.unemployed/video/7725523991057714452',
+};
 
 export const SPATIAL_MOTION_ITEMS: CatalogItem[] = [
   {
@@ -694,29 +699,27 @@ if (!reduce) {
     category: 'spatial-motion',
     renderMode: 'css',
     origin: 'curated',
-    summary: 'A draggable vertical clip divider reveals Before vs. After design or image states seamlessly.',
+    summary: 'A draggable vertical clip divider reveals Before vs. After states seamlessly, with optional velocity-driven follow-through spring curvature while dragging.',
     whenToUse: 'Design case studies, image editors, unslop showcases, and feature demos.',
-    prompt: 'Build an accessible before/after comparison slider using clip-path: inset(0 calc(100% - var(--pos)) 0 0) coupled to pointer drag and keyboard range input.',
-    timingSpec: '0ms clip tracking · arrow keys supported',
-    interactionHint: 'Drag vertical handle',
+    prompt: 'Build an accessible before/after comparison slider using clip-path driven by pointer drag and a full-overlay keyboard <input type="range">. Optionally add follow-through spring curvature: track horizontal drag velocity via a requestAnimationFrame critically damped spring so the top and bottom edges of an SVG <clipPath clipPathUnits="objectBoundingBox"> quadratic Bezier divider lag subtly behind the midpoint handle while dragging and settle straight when paused. Respect prefers-reduced-motion: reduce by keeping the divider straight.',
+    timingSpec: '0ms midpoint tracking · spring lag settle',
+    interactionHint: 'Drag handle · compare Rigid',
     dos: [
       'Use clip-path instead of changing image width so inner pixels never squash.',
       'Pair pointer drag with a real range slider for keyboard/screen-reader parity.',
+      'Use React useId() for SVG <clipPath> IDs so multiple sliders on one page never collide.',
     ],
     donts: [
       'Do not stretch or reflow the clipped layer as the handle moves.',
       'Do not hide which side is Before vs. After.',
     ],
-    codeSnippet: `.compare { position: relative; overflow: hidden; }
-.compare .after-layer {
-  position: absolute; inset: 0;
-  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
-}
-.compare .divider {
-  position: absolute; inset: 0 auto 0 var(--pos, 50%); width: 2px; background: #fff;
-}
-.compare input[type="range"] { position: absolute; inset: 0; opacity: 0; cursor: ew-resize; }`,
-    tags: ['slider', 'compare', 'clip-path', 'showcase'],
+    codeSnippet: `// Follow-through curve: midpoint tracks cursor while top/bottom lag by spring bend
+const edgeX = clamp((pct - bend * 0.55) / 100, 0.04, 0.96);
+const midX = pct / 100;
+const ctrlX = clamp(2 * midX - edgeX, 0, 1);
+const d = \`M 0 0 L \${edgeX} 0 Q \${ctrlX} 0.5 \${edgeX} 1 L 0 1 Z\`;
+// Apply clipPath: url(#uniqueId) (or inset(0 calc(100% - var(--pos)) 0 0) for rigid / reduced-motion)`,
+    tags: ['slider', 'compare', 'clip-path', 'showcase', 'follow-through', 'spring', 'curve'],
   },
   {
     id: 'animated-beam-flow',
@@ -1140,5 +1143,34 @@ pill.style.transform = visible ? 'translateY(0)' : 'translateY(140%)';`,
 const y = (b.cy + Math.cos(t * b.speed * 0.9) * b.ry) * h;
 const g = ctx.createRadialGradient(x, y, 0, x, y, r);`,
     tags: ['stripe', 'mesh', 'canvas', 'gradient', 'hero', 'fluid', 'ambient'],
+  },
+  {
+    id: 'image-accordion',
+    title: 'Image accordion',
+    category: 'spatial-motion',
+    renderMode: 'css',
+    origin: 'tiktok',
+    summary: 'A horizontal row of vertical media strips smoothly expands the hovered or focused panel while neighbors compress into narrow preview slices.',
+    whenToUse: 'Editorial lookbooks, portfolio showcases, product colorways, and compact feature galleries.',
+    prompt: 'Build a horizontal image accordion: render 4–5 vertical <button aria-expanded> panels inside a flex row. Grow the active panel to flex-grow: 3.4 while siblings compress to flex-grow: 0.85, transitioning strictly flex-grow over 360ms cubic-bezier(0.22, 1, 0.36, 1). Support pointer hover, keyboard focus, and click activation; show compact numeric indexes on collapsed strips and reveal captions over an eased bottom dark scrim on the active strip. Disable transitions under prefers-reduced-motion: reduce.',
+    timingSpec: '360ms cubic-bezier(0.22, 1, 0.36, 1) · flex-grow',
+    interactionHint: 'Hover or tap strip · compare Snap',
+    dos: [
+      'Use real <button> elements with aria-expanded so keyboard users can step across strips cleanly.',
+      'Fade captions in over a smooth dark bottom scrim only on the active expanded strip.',
+    ],
+    donts: [
+      'Do not compress inactive strips so narrow that users lose track of clickable targets.',
+      'Do not put critical navigation or dense paragraphs inside collapsing media slices.',
+    ],
+    codeSnippet: `.accordion-strip {
+  flex: 0.85 1 0%; min-width: 28px; overflow: hidden; border-radius: 10px;
+  transition: flex-grow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.accordion-strip[aria-expanded="true"] { flex-grow: 3.4; }
+.accordion-scrim { background: linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0.18) 52%, transparent); }
+@media (prefers-reduced-motion: reduce) { .accordion-strip { transition: none; } }`,
+    tags: ['accordion', 'gallery', 'media', 'flex', 'hover', 'showcase', 'editorial'],
+    source: SRC_T10,
   },
 ];

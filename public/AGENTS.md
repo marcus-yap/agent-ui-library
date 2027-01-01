@@ -29,7 +29,7 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 
 1. **Live HTML/CSS + minimal JS (~97% of UI):** Default choice. Accessible, crisp at any DPI, and directly reusable.
 <!-- AUTO:CANVAS_ISLANDS:START -->
-2. **Targeted `<canvas>` islands (6 demos):** Only for pixel/particle/mesh/curve effects DOM handles poorly (`gravity-dissolve`, `dot-field-reveal`, `blurhash-placeholders`, `slop-dithering`, `stripe-animated-mesh-canvas`, `spring-vs-easing-curves`).
+2. **Targeted `<canvas>` islands (6 demos):** Only for pixel/particle/mesh/curve effects DOM handles poorly (`gravity-dissolve`, `spring-vs-easing-curves`, `stripe-animated-mesh-canvas`, `dot-field-reveal`, `blurhash-placeholders`, `slop-dithering`).
 <!-- AUTO:CANVAS_ISLANDS:END -->
 3. **Avoid video/GIF specs:** Keep UI references interactive and code-readable.
 
