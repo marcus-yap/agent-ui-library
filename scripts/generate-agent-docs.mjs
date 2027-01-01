@@ -8,7 +8,8 @@ const rootDir = path.resolve(__dirname, '..');
 const publicDir = path.join(rootDir, 'public');
 const SITE_URL = (process.env.SITE_URL || 'https://uimd.dev').replace(/\/$/, '');
 const REPO_URL = 'https://github.com/marcus-yap/agent-ui-library';
-const CONTACT_EMAIL = 'marcus-yap@users.noreply.github.com';
+const ISSUES_URL = `${REPO_URL}/issues`;
+const SECURITY_REPORT_URL = `${REPO_URL}/security/advisories/new`;
 const ORG_ID = `${SITE_URL}/#organization`;
 
 async function importStripped(relPath, replacements = []) {
@@ -26,11 +27,22 @@ async function importStripped(relPath, replacements = []) {
   }
 }
 
+// Tracks whether this run changed any output, so an unchanged run keeps the sitemap dates
+// and CI can compare regenerated files with the committed ones.
+let outputChanged = false;
+
+function writeGenerated(filePath, content) {
+  const previous = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : null;
+  if (previous === content) return;
+  outputChanged = true;
+  fs.writeFileSync(filePath, content, 'utf8');
+}
+
 function writeBoth(relPath, content) {
-  fs.writeFileSync(path.join(rootDir, relPath), content, 'utf8');
+  writeGenerated(path.join(rootDir, relPath), content);
   const pubTarget = path.join(publicDir, relPath);
   fs.mkdirSync(path.dirname(pubTarget), { recursive: true });
-  fs.writeFileSync(pubTarget, content, 'utf8');
+  writeGenerated(pubTarget, content);
 }
 
 function copyToPublic(relPath) {
@@ -38,7 +50,7 @@ function copyToPublic(relPath) {
   if (!fs.existsSync(src)) return;
   const dest = path.join(publicDir, relPath);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
-  fs.copyFileSync(src, dest);
+  writeGenerated(dest, fs.readFileSync(src, 'utf8'));
 }
 
 function syncMarkedBlock(relPath, marker, replacement) {
@@ -53,7 +65,7 @@ function syncMarkedBlock(relPath, marker, replacement) {
   }
   const before = src.slice(0, startIdx + startTag.length);
   const after = src.slice(endIdx);
-  fs.writeFileSync(fullPath, `${before}\n${replacement}\n${after}`, 'utf8');
+  writeGenerated(fullPath, `${before}\n${replacement}\n${after}`);
 }
 
 const catMod = await importStripped('src/data/categories.ts', [
@@ -340,7 +352,7 @@ const llmsLines = [
   '## Site Information',
   '',
   `- [About ui.md](${SITE_URL}/about): Purpose, craft methodology, MIT maintenance, and catalog totals.`,
-  `- [Contact](${SITE_URL}/contact): Maintainer email (${CONTACT_EMAIL}), GitHub Issues, security reports, and content removal requests.`,
+  `- [Contact](${SITE_URL}/contact): GitHub Issues, private security reports, and content removal requests.`,
   `- [Privacy Policy](${SITE_URL}/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.`,
   '',
   '## Live Vercel API Endpoints (Canonical `/api/v1/*`)',
@@ -565,9 +577,6 @@ fullLines.push('');
 writeBoth('llms-full.txt', fullLines.join('\n'));
 
 // 7. Mirror static agent docs & skill packs into public/
-for (const docFile of ['AGENTS.md', 'CLAUDE.md', 'ECOSYSTEM.md']) {
-  copyToPublic(docFile);
-}
 for (const skill of SKILLS) {
   copyToPublic(skill.path);
 }
@@ -575,7 +584,7 @@ for (const skill of SKILLS) {
 // 8. public/.well-known/agent-skills/index.json
 const skillsManifestPath = path.join(publicDir, '.well-known', 'agent-skills', 'index.json');
 fs.mkdirSync(path.dirname(skillsManifestPath), { recursive: true });
-fs.writeFileSync(
+writeGenerated(
   skillsManifestPath,
   JSON.stringify(
     {
@@ -638,7 +647,6 @@ fs.writeFileSync(
     null,
     2,
   ) + '\n',
-  'utf8',
 );
 
 // 8b. openapi.json & public/openapi.json (OpenAPI 3.1.0)
@@ -707,7 +715,6 @@ const openApiSpec = {
     termsOfService: `${SITE_URL}/privacy`,
     contact: {
       name: 'Marcus Yap (ui.md)',
-      email: CONTACT_EMAIL,
       url: `${SITE_URL}/contact`,
     },
     license: {
@@ -871,7 +878,7 @@ const openApiSpec = {
         operationId: 'build_prompt_pack',
         tags: ['Bundles'],
         summary: 'Bundle selected IDs into a self-contained spec',
-        description: 'Combines up to 40 IDs from patterns, sounds, style kits, font pairings, blueprints, guidelines, prompts, and websites into one self-contained `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, or JSON bundle. Omit `ids` to receive usage instructions.',
+        description: 'Combines up to 40 IDs from patterns, sounds, style kits, font pairings, blueprints, guidelines, prompts, websites, and ecosystem tools into one self-contained `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, or JSON bundle. Omit `ids` to receive usage instructions.',
         security: [],
         parameters: [
           apiVersionParam(),
@@ -1399,7 +1406,7 @@ const openApiSpec = {
       },
       PromptPackResponse: {
         type: 'object',
-        required: ['requestedCount', 'matchedCount', 'missingIds', 'exportMode', 'foundations', 'patterns', 'dictionary', 'sounds', 'styles', 'fonts', 'blueprints', 'prompts', 'websites'],
+        required: ['requestedCount', 'matchedCount', 'missingIds', 'exportMode', 'foundations', 'patterns', 'dictionary', 'sounds', 'styles', 'fonts', 'blueprints', 'prompts', 'websites', 'ecosystem'],
         properties: {
           requestedCount: { type: 'integer' },
           matchedCount: { type: 'integer' },
@@ -1418,6 +1425,7 @@ const openApiSpec = {
           blueprints: { type: 'array', items: { $ref: '#/components/schemas/LayoutBlueprintItem' } },
           prompts: { type: 'array', items: { $ref: '#/components/schemas/PromptItem' } },
           websites: { type: 'array', items: { $ref: '#/components/schemas/WebsiteItem' } },
+          ecosystem: { type: 'array', items: { $ref: '#/components/schemas/EcosystemResourceItem' } },
         },
       },
       TokenPresetJsonResponse: {
@@ -1690,7 +1698,7 @@ writeBoth('openapi.json', JSON.stringify(openApiSpec, null, 2) + '\n');
 // 8c. public/.well-known/api-catalog (RFC 9727 linkset+json)
 const apiCatalogPath = path.join(publicDir, '.well-known', 'api-catalog');
 fs.mkdirSync(path.dirname(apiCatalogPath), { recursive: true });
-fs.writeFileSync(
+writeGenerated(
   apiCatalogPath,
   JSON.stringify(
     {
@@ -1733,7 +1741,6 @@ fs.writeFileSync(
     null,
     2,
   ) + '\n',
-  'utf8',
 );
 
 // 9. public/robots.txt
@@ -1772,7 +1779,7 @@ const robotsLines = [
   `Sitemap: ${SITE_URL}/sitemap.xml`,
   '',
 ];
-fs.writeFileSync(path.join(publicDir, 'robots.txt'), robotsLines.join('\n'), 'utf8');
+writeGenerated(path.join(publicDir, 'robots.txt'), robotsLines.join('\n'));
 
 // 10. Static trust anchor HTML pages (public/about.html, public/contact.html, public/privacy.html)
 const escapeAttr = (str) =>
@@ -2004,7 +2011,6 @@ const orgSchema = {
   alternateName: 'uimd',
   url: `${SITE_URL}/`,
   logo: `${SITE_URL}/api/og`,
-  email: CONTACT_EMAIL,
   founder: {
     '@type': 'Person',
     name: 'Marcus Yap',
@@ -2014,7 +2020,6 @@ const orgSchema = {
   contactPoint: {
     '@type': 'ContactPoint',
     contactType: 'technical support',
-    email: CONTACT_EMAIL,
     url: `${SITE_URL}/contact`,
     availableLanguage: ['English'],
   },
@@ -2025,7 +2030,7 @@ const orgSchema = {
   },
 };
 
-fs.writeFileSync(
+writeGenerated(
   path.join(publicDir, 'about.html'),
   renderTrustPage({
     slug: 'about',
@@ -2074,10 +2079,9 @@ fs.writeFileSync(
         <p>For questions, corrections, or site-entry requests, visit the <a href="/contact">Contact page</a>. To understand how the site handles browser storage and server requests, read the <a href="/privacy">Privacy Policy</a>. Return to the <a href="/">main interactive library</a> to explore all patterns and prompts.</p>
       </section>`,
   }),
-  'utf8',
 );
 
-fs.writeFileSync(
+writeGenerated(
   path.join(publicDir, 'contact.html'),
   renderTrustPage({
     slug: 'contact',
@@ -2092,15 +2096,15 @@ fs.writeFileSync(
           '@type': 'ContactPage',
           name: 'Contact ui.md',
           url: `${SITE_URL}/contact`,
-          description: 'Maintainer email, GitHub Issues, security disclosure instructions, and location for ui.md.',
+          description: 'GitHub Issues, private security reporting, and location for ui.md.',
           mainEntity: orgSchema,
         },
       ],
     },
     sections: `      <section>
-        <h2>Direct maintainer email</h2>
-        <p>For general questions, copyright notices, or private inquiries, email the maintainer directly at <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>.</p>
-        <p>Maintainer location: <strong>Singapore (SG)</strong>. Support language: English. Because ui.md is an independent open-source project, expect email replies within a few business days.</p>
+        <h2>Contact the maintainer</h2>
+        <p>For general questions, copyright notices, and removal requests, open a <a href="${ISSUES_URL}" target="_blank" rel="noreferrer">GitHub issue</a>. Issues are public, so do not include private information.</p>
+        <p>Maintainer location: <strong>Singapore (SG)</strong>. Support language: English. Because ui.md is an independent open-source project, expect replies within a few business days.</p>
       </section>
       <section>
         <h2>Bugs, suggestions, and pattern requests</h2>
@@ -2113,14 +2117,14 @@ fs.writeFileSync(
       </section>
       <section>
         <h2>Security disclosures and removal requests</h2>
-        <p>If you find a security issue in any hosted endpoint or preview handler, or if you represent a website listed in the Great Websites directory and want its entry or preview image updated or removed, email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> with the relevant URL and details. Verified removal requests are processed promptly.</p>
+        <p>If you find a security issue in any hosted endpoint or preview handler, <a href="${SECURITY_REPORT_URL}" target="_blank" rel="noreferrer">report it privately on GitHub</a>. Do not open a public issue.</p>
+        <p>If you represent a website listed in the Great Websites directory and want its entry or preview image updated or removed, open a <a href="${ISSUES_URL}" target="_blank" rel="noreferrer">GitHub issue</a> with the relevant URL and details. Verified removal requests are processed promptly.</p>
         <p>Learn more about the project on the <a href="/about">About page</a> or review data handling on the <a href="/privacy">Privacy Policy</a>.</p>
       </section>`,
   }),
-  'utf8',
 );
 
-fs.writeFileSync(
+writeGenerated(
   path.join(publicDir, 'privacy.html'),
   renderTrustPage({
     slug: 'privacy',
@@ -2171,10 +2175,9 @@ fs.writeFileSync(
       <section>
         <h2>External links and contact</h2>
         <p>Pages in this library link out to external resources including GitHub, official platform documentation, and curated exemplar websites. Those sites maintain their own privacy policies and data practices outside our control.</p>
-        <p>If you have questions about this policy or want to request removal of a listed entry, email <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> or visit the <a href="/contact">Contact page</a>. Effective date: January 1, 2027.</p>
+        <p>If you have questions about this policy or want to request removal of a listed entry, open a <a href="${ISSUES_URL}" target="_blank" rel="noreferrer">GitHub issue</a> or visit the <a href="/contact">Contact page</a>. Effective date: January 1, 2027.</p>
       </section>`,
   }),
-  'utf8',
 );
 
 // 10b. public/developers.html (Developer Portal with OpenAPI, Quickstarts, Error Reference & Live Sandbox)
@@ -2342,7 +2345,7 @@ const devSandboxScript = `    <script>
       })();
     </script>`;
 
-fs.writeFileSync(
+writeGenerated(
   path.join(publicDir, 'developers.html'),
   renderTrustPage({
     slug: 'developers',
@@ -2507,11 +2510,10 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
         </dl>
       </section>`,
   }),
-  'utf8',
 );
 
 // 10c. public/cli.html (Official CLI Documentation)
-fs.writeFileSync(
+writeGenerated(
   path.join(publicDir, 'cli.html'),
   renderTrustPage({
     slug: 'cli',
@@ -2586,56 +2588,9 @@ npx uimd-dev tokens all --format tailwind &gt; src/tokens.css</code></pre>
         <p>Return to the <a href="/developers">Developer Portal</a>, inspect <a href="/openapi.json">/openapi.json</a>, or browse the <a href="${REPO_URL}" target="_blank" rel="noreferrer">GitHub repository</a>.</p>
       </section>`,
   }),
-  'utf8',
 );
 
-// 11. public/sitemap.xml (HTML pages listed first for crawler sampling)
-const today = new Date().toISOString().slice(0, 10);
-const sitemapUrls = [
-  `${SITE_URL}/`,
-  `${SITE_URL}/developers`,
-  `${SITE_URL}/cli`,
-  `${SITE_URL}/about`,
-  `${SITE_URL}/contact`,
-  `${SITE_URL}/privacy`,
-  `${SITE_URL}/?tab=dictionary`,
-  `${SITE_URL}/?tab=sound`,
-  `${SITE_URL}/?tab=styles`,
-  `${SITE_URL}/?tab=guidelines`,
-  `${SITE_URL}/?tab=prompts`,
-  `${SITE_URL}/?tab=explore`,
-  `${SITE_URL}/openapi.json`,
-  `${SITE_URL}/.well-known/api-catalog`,
-  `${SITE_URL}/llms.txt`,
-  `${SITE_URL}/llms-full.txt`,
-  `${SITE_URL}/catalog.json`,
-  `${SITE_URL}/dictionary.json`,
-  `${SITE_URL}/sounds.json`,
-  `${SITE_URL}/styles.json`,
-  `${SITE_URL}/foundations.json`,
-  `${SITE_URL}/prompts.json`,
-  `${SITE_URL}/websites.json`,
-  `${SITE_URL}/ecosystem.json`,
-  `${SITE_URL}/AGENTS.md`,
-  `${SITE_URL}/CLAUDE.md`,
-  `${SITE_URL}/ECOSYSTEM.md`,
-  `${SITE_URL}/.well-known/agent-skills/index.json`,
-  ...SKILLS.map((s) => `${SITE_URL}/${s.path}`),
-];
-
-const escapeXml = (str) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const sitemapXml = [
-  '<?xml version="1.0" encoding="UTF-8"?>',
-  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-  ...sitemapUrls.map(
-    (u) => `  <url><loc>${escapeXml(u)}</loc><lastmod>${today}</lastmod></url>`,
-  ),
-  '</urlset>',
-  '',
-].join('\n');
-fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf8');
-
-// 12. Auto-sync README.md, AGENTS.md, and index.html counts from live source datasets
+// 11. Auto-sync README.md, AGENTS.md, and index.html counts from live source datasets
 syncMarkedBlock(
   'README.md',
   'WHATS_INSIDE',
@@ -2700,13 +2655,18 @@ const rootFallbackHtml = `      <main style="max-width: 760px; margin: 48px auto
             <li><a href="/developers">Developer Portal</a> — ui.md API reference and sandbox</li>
             <li><a href="/cli">CLI Tool</a> — <code>uimd</code> command-line usage for coding agents</li>
             <li><a href="/about">About ui.md</a> — Mission, methodology, open-source MIT maintenance, and catalog totals</li>
-            <li><a href="/contact">Contact</a> — Maintainer email, GitHub Issues, security disclosures, and removal requests</li>
+            <li><a href="/contact">Contact</a> — GitHub Issues, private security reports, and removal requests</li>
             <li><a href="/privacy">Privacy Policy</a> — Zero tracking cookies, cookieless aggregate Vercel Web Analytics, local preferences only</li>
           </ul>
         </nav>
       </main>`;
 
 syncMarkedBlock('index.html', 'ROOT_FALLBACK', rootFallbackHtml);
+
+// Mirror root docs only after their counts are synced, so one run is always enough.
+for (const docFile of ['AGENTS.md', 'CLAUDE.md', 'ECOSYSTEM.md']) {
+  copyToPublic(docFile);
+}
 
 // Also keep index.html meta/OG/Twitter/JSON-LD descriptions synced
 const indexPath = path.join(rootDir, 'index.html');
@@ -2720,7 +2680,57 @@ indexSrc = indexSrc
   .replace(/(<meta\s+property="og:description"\s+content=")[^"]*(")/i, `$1${escapeAttr(ogSummaryDesc)}$2`)
   .replace(/(<meta\s+name="twitter:description"\s+content=")[^"]*(")/i, `$1${escapeAttr(twSummaryDesc)}$2`)
   .replace(/("description":\s*")Machine-readable catalog of [^"]*(")/, `$1${datasetDesc}$2`);
-fs.writeFileSync(indexPath, indexSrc, 'utf8');
+writeGenerated(indexPath, indexSrc);
+
+// 12. public/sitemap.xml (HTML pages listed first for crawler sampling). Runs last: lastmod advances only when other output changed.
+const sitemapPath = path.join(publicDir, 'sitemap.xml');
+const previousLastmod = fs.existsSync(sitemapPath)
+  ? fs.readFileSync(sitemapPath, 'utf8').match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]
+  : undefined;
+const lastmod = outputChanged || !previousLastmod ? new Date().toISOString().slice(0, 10) : previousLastmod;
+const sitemapUrls = [
+  `${SITE_URL}/`,
+  `${SITE_URL}/developers`,
+  `${SITE_URL}/cli`,
+  `${SITE_URL}/about`,
+  `${SITE_URL}/contact`,
+  `${SITE_URL}/privacy`,
+  `${SITE_URL}/?tab=dictionary`,
+  `${SITE_URL}/?tab=sound`,
+  `${SITE_URL}/?tab=styles`,
+  `${SITE_URL}/?tab=guidelines`,
+  `${SITE_URL}/?tab=prompts`,
+  `${SITE_URL}/?tab=explore`,
+  `${SITE_URL}/openapi.json`,
+  `${SITE_URL}/.well-known/api-catalog`,
+  `${SITE_URL}/llms.txt`,
+  `${SITE_URL}/llms-full.txt`,
+  `${SITE_URL}/catalog.json`,
+  `${SITE_URL}/dictionary.json`,
+  `${SITE_URL}/sounds.json`,
+  `${SITE_URL}/styles.json`,
+  `${SITE_URL}/foundations.json`,
+  `${SITE_URL}/prompts.json`,
+  `${SITE_URL}/websites.json`,
+  `${SITE_URL}/ecosystem.json`,
+  `${SITE_URL}/AGENTS.md`,
+  `${SITE_URL}/CLAUDE.md`,
+  `${SITE_URL}/ECOSYSTEM.md`,
+  `${SITE_URL}/.well-known/agent-skills/index.json`,
+  ...SKILLS.map((s) => `${SITE_URL}/${s.path}`),
+];
+
+const escapeXml = (str) => str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const sitemapXml = [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...sitemapUrls.map(
+    (u) => `  <url><loc>${escapeXml(u)}</loc><lastmod>${lastmod}</lastmod></url>`,
+  ),
+  '</urlset>',
+  '',
+].join('\n');
+writeGenerated(sitemapPath, sitemapXml);
 
 console.log(
   `Generated catalog.json (${items.length}), dictionary.json (${dictionary.length}), foundations.json (${foundations.length}), prompts.json (${prompts.length}), websites.json (${websites.length}), ecosystem.json (${ecosystem.length}), openapi.json (${Object.keys(openApiSpec.paths).length} paths), .well-known/api-catalog, llms.txt, llms-full.txt, developers/cli/about/contact/privacy HTML pages, public/ mirrors, robots.txt, sitemap.xml, and .well-known/agent-skills/index.json for ${SITE_URL}.`,

@@ -8,7 +8,6 @@
     "termsOfService": "https://uimd.dev/privacy",
     "contact": {
       "name": "Marcus Yap (ui.md)",
-      "email": "marcus-yap@users.noreply.github.com",
       "url": "https://uimd.dev/contact"
     },
     "license": {
@@ -423,7 +422,7 @@
           "Bundles"
         ],
         "summary": "Bundle selected IDs into a self-contained spec",
-        "description": "Combines up to 40 IDs from patterns, sounds, style kits, font pairings, blueprints, guidelines, prompts, and websites into one self-contained `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, or JSON bundle. Omit `ids` to receive usage instructions.",
+        "description": "Combines up to 40 IDs from patterns, sounds, style kits, font pairings, blueprints, guidelines, prompts, websites, and ecosystem tools into one self-contained `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, or JSON bundle. Omit `ids` to receive usage instructions.",
         "security": [],
         "parameters": [
           {
@@ -1903,7 +1902,8 @@
           "fonts",
           "blueprints",
           "prompts",
-          "websites"
+          "websites",
+          "ecosystem"
         ],
         "properties": {
           "requestedCount": {
@@ -2003,6 +2003,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WebsiteItem"
+            }
+          },
+          "ecosystem": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EcosystemResourceItem"
             }
           }
         }

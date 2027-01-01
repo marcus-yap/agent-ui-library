@@ -12,7 +12,7 @@
   --header-glass: rgba(247, 247, 249, 0.88);
   --ink: #242428;
   --ink-muted: #5b5b64;
-  --ink-subtle: #787883;
+  --ink-subtle: #6a6a74;
   --ring: rgba(20, 20, 26, 0.08);
   --ring-strong: rgba(20, 20, 26, 0.15);
   --stage-dot: rgba(20, 20, 26, 0.045);
@@ -40,7 +40,7 @@
   --header-glass: rgba(24, 24, 27, 0.88);
   --ink: #ececf0;
   --ink-muted: #a6a6b0;
-  --ink-subtle: #83838e;
+  --ink-subtle: #92929d;
   --ring: rgba(255, 255, 255, 0.09);
   --ring-strong: rgba(255, 255, 255, 0.17);
   --stage-dot: rgba(255, 255, 255, 0.045);
@@ -877,6 +877,7 @@
   .demo-orb-drift,
   .demo-marquee-track,
   .demo-beam-line,
+  .demo-dot-pulse,
   .page-scroll-next,
   .page-scroll-prev,
   .page-scroll-enter,

@@ -287,6 +287,7 @@ export function WebsitesView({
                 href={site.url}
                 target="_blank"
                 rel="noreferrer"
+                aria-label={`Open ${site.name}`}
                 className="block transition-transform duration-200 ease-out group-hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-[16px]"
               >
                 <WebsitePreviewStage site={site} />

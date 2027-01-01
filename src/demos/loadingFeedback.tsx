@@ -20,7 +20,7 @@ function EdgeGlowDemo() {
           }}
         />
         <div className="relative z-10 w-full h-full rounded-[14px] bg-[var(--surface)] flex items-center justify-center gap-2 px-3">
-          <Sparkles className={`w-4 h-4 ${active ? 'text-[var(--accent)]' : 'text-[var(--ink-subtle)]'}`} />
+          <Sparkles className={`w-4 h-4 ${active ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`} />
           <span className="text-xs font-medium text-[var(--ink)]">
             {active ? 'Drafting reply...' : 'Idle'}
           </span>
@@ -61,7 +61,7 @@ function DotMatrixLoadersDemo() {
           {delays.map((d, i) => (
             <span
               key={`${selected}-${tempo}-${i}`}
-              className="w-2 h-2 rounded-[2px] bg-white"
+              className="demo-dot-pulse w-2 h-2 rounded-[2px] bg-white"
               style={{
                 animation: `ui-dot-pulse ${duration} ease-in-out ${Math.round(d * delayScale)}ms infinite`,
               }}
@@ -189,7 +189,7 @@ function TextMorphDemo() {
     <button
       type="button"
       onClick={cycle}
-      className={`h-10 px-5 rounded-full text-sm font-medium inline-flex items-center justify-center overflow-hidden transition-all duration-220 ease-out active:scale-95 cursor-pointer ${
+      className={`h-10 px-5 rounded-full text-sm font-medium inline-flex items-center justify-center overflow-hidden transition-[min-width,background-color,color,scale] duration-220 ease-out active:scale-95 cursor-pointer ${
         idx === 2
           ? 'bg-emerald-600 text-white'
           : 'bg-[var(--ink)] text-[var(--bg)]'
@@ -386,7 +386,7 @@ function StaleWhileRevalidateDemo() {
     <div className="w-56 p-3.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex flex-col gap-2">
       <div className="flex items-center justify-between">
         <span className="text-xs text-[var(--ink-muted)]">Visits today</span>
-        <span className="text-[10px] text-[var(--accent)] font-medium">
+        <span className="text-[10px] text-[var(--accent-text)] font-medium">
           {updating ? 'Revalidating...' : 'Cached'}
         </span>
       </div>
@@ -585,7 +585,7 @@ function DelayedSpinnerThresholdDemo() {
       <div className="h-6 flex items-center gap-1.5 text-xs text-[var(--ink-muted)] tabular-nums">
         {status === 'pending' && showSpinner && (
           <>
-            <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent)]" />
+            <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent-text)]" />
             <span>Spinner shown (&gt;200ms)</span>
           </>
         )}
@@ -677,7 +677,7 @@ function OptimisticErrorRollbackDemo() {
         {error && (
           <>
             <span className="text-red-600 dark:text-red-400">Save failed. Rolled back.</span>
-            <button type="button" onClick={attempt} className="font-medium text-[var(--accent)] cursor-pointer">
+            <button type="button" onClick={attempt} className="font-medium text-[var(--accent-text)] cursor-pointer">
               Retry
             </button>
           </>
@@ -719,7 +719,7 @@ function SonnerStackedToastsDemo() {
               opacity: isFanned ? 1 : Math.max(0.55, 1 - depth * 0.2),
               zIndex: 10 - depth,
             }}
-            className="absolute inset-x-0 bottom-1 h-8 px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_6px_16px_-8px_rgba(0,0,0,0.22)] flex items-center justify-between text-[11px] text-[var(--ink)] font-medium transition-all duration-240 ease-out"
+            className="absolute inset-x-0 bottom-1 h-8 px-3 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_6px_16px_-8px_rgba(0,0,0,0.22)] flex items-center justify-between text-[11px] text-[var(--ink)] font-medium transition-[transform,opacity] duration-240 ease-out"
           >
             <span>{msg}</span>
             <span className="text-[9.5px] text-[var(--ink-subtle)]">Now</span>
@@ -742,7 +742,7 @@ function AiStarterPromptChipsDemo() {
             key={s}
             type="button"
             onClick={() => setValue(s)}
-            className="px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent)] text-[10px] font-medium text-[var(--ink-muted)] transition-colors cursor-pointer"
+            className="px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] text-[10px] font-medium text-[var(--ink-muted)] transition-colors cursor-pointer"
           >
             {s}
           </button>
@@ -774,7 +774,7 @@ function OriginAwareCitationPopoverDemo() {
           type="button"
           onClick={() => setOpenIdx((c) => (c === 0 ? null : 0))}
           className={`px-1 rounded text-[10px] font-mono font-semibold cursor-pointer ${
-            openIdx === 0 ? 'bg-[var(--accent)] text-white' : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+            openIdx === 0 ? 'bg-[var(--accent)] text-white' : 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
           }`}
         >
           1
@@ -784,7 +784,7 @@ function OriginAwareCitationPopoverDemo() {
           type="button"
           onClick={() => setOpenIdx((c) => (c === 1 ? null : 1))}
           className={`px-1 rounded text-[10px] font-mono font-semibold cursor-pointer ${
-            openIdx === 1 ? 'bg-[var(--accent)] text-white' : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+            openIdx === 1 ? 'bg-[var(--accent)] text-white' : 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
           }`}
         >
           2
@@ -818,7 +818,7 @@ function ToastPauseOnHoverDemo() {
         <span className="font-medium text-[var(--ink)]">
           {paused ? 'Timer paused' : 'Archived item'}
         </span>
-        <span className="text-[var(--accent)] font-medium">Undo</span>
+        <span className="text-[var(--accent-text)] font-medium">Undo</span>
         <span
           key={runId}
           aria-hidden="true"
@@ -829,7 +829,7 @@ function ToastPauseOnHoverDemo() {
       <button
         type="button"
         onClick={() => setRunId((r) => r + 1)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         Replay countdown
       </button>

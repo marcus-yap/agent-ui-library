@@ -582,7 +582,7 @@ function DictionaryCard({
 
       <div className="flex flex-col gap-1.5 px-0.5">
         <div className="flex flex-wrap items-baseline gap-1.5 text-[14px] leading-snug">
-          <span className="line-through text-[var(--ink-subtle)] opacity-70 text-[12.5px]">
+          <span className="line-through text-[var(--ink-subtle)] text-[12.5px]">
             &ldquo;{entry.vaguePrompt}&rdquo;
           </span>
           <span aria-hidden="true" className="text-[var(--ink-subtle)] text-[12px]">→</span>

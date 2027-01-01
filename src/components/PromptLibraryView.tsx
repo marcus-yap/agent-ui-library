@@ -167,7 +167,7 @@ export function PromptLibraryView({
                     <div className="flex flex-wrap items-center gap-2 font-mono text-[10.5px] text-[var(--ink-subtle)]">
                       <span>{catMeta?.label}</span>
                       <span>·</span>
-                      <span className="opacity-75">{entry.id}</span>
+                      <span>{entry.id}</span>
                     </div>
                     <h2 className="font-display text-[17px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
                       {entry.title}

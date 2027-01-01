@@ -77,20 +77,21 @@ function FigmaNumberScrubberDemo() {
   return (
     <div className="flex gap-2.5">
       {[
-        { id: 'w' as const, label: 'W', val: w, set: setW },
-        { id: 'r' as const, label: 'R', val: r, set: setR },
+        { id: 'w' as const, label: 'W', name: 'Width', val: w, set: setW },
+        { id: 'r' as const, label: 'R', name: 'Corner radius', val: r, set: setR },
       ].map((f) => (
         <div key={f.id} className="flex items-center rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden">
           <label
             onPointerDown={(e) => start(e, f.id)}
             onPointerMove={move}
             onPointerUp={() => { dragRef.current = null; }}
-            className="w-7 h-8 flex items-center justify-center text-[11px] font-semibold text-[var(--ink-subtle)] hover:text-[var(--accent)] cursor-ew-resize select-none touch-none"
+            className="w-7 h-8 flex items-center justify-center text-[11px] font-semibold text-[var(--ink-subtle)] hover:text-[var(--accent-text)] cursor-ew-resize select-none touch-none"
           >
             {f.label}
           </label>
           <input
             type="text"
+            aria-label={f.name}
             value={f.val}
             onChange={(e) => {
               const n = Number(e.target.value);
@@ -189,7 +190,7 @@ function VimMasterDetailListDemo() {
             type="button"
             onClick={() => setIdx(i)}
             className={`px-2 py-1 rounded-md text-left text-[10.5px] truncate cursor-pointer ${
-              i === idx ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-medium' : 'text-[var(--ink-muted)]'
+              i === idx ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium' : 'text-[var(--ink-muted)]'
             }`}
           >
             {r.title}
@@ -210,7 +211,7 @@ function RaycastActionBarDemo() {
   return (
     <div className="relative w-60 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_8px_20px_-12px_rgba(0,0,0,0.2)] overflow-hidden">
       <div className="p-2 space-y-1">
-        <div className="px-2 py-1.5 rounded-lg bg-[var(--accent-soft)] text-xs font-medium text-[var(--accent)]">
+        <div className="px-2 py-1.5 rounded-lg bg-[var(--accent-soft)] text-xs font-medium text-[var(--accent-text)]">
           agent-ui-library
         </div>
         <div className="px-2 py-1 rounded-lg text-xs text-[var(--ink-muted)]">
@@ -301,7 +302,7 @@ function DesktopMarqueeSelectionDemo() {
             ref={(el) => { tileRefs.current[i] = el; }}
             className={`rounded-lg flex items-center justify-center text-[10px] font-medium transition-colors ${
               hit
-                ? 'bg-[var(--accent-soft)] text-[var(--accent)] ring-1 ring-[var(--accent)]'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] ring-1 ring-[var(--accent)]'
                 : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
             }`}
           >
@@ -332,14 +333,14 @@ function WindowFileDropzoneDemo() {
             dragging ? 'opacity-100' : 'opacity-0 pointer-events-none'
           }`}
         >
-          <Upload className="w-4 h-4 text-[var(--accent)]" />
-          <span className="text-[11px] font-medium text-[var(--accent)]">Drop .fig, .png, or .svg</span>
+          <Upload className="w-4 h-4 text-[var(--accent-text)]" />
+          <span className="text-[11px] font-medium text-[var(--accent-text)]">Drop .fig, .png, or .svg</span>
         </div>
       </div>
       <button
         type="button"
         onClick={() => setDragging((d) => !d)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {dragging ? 'Hide drop overlay' : 'Simulate file drag'}
       </button>
@@ -382,7 +383,7 @@ function CollapsibleSidebarRailDemo() {
         <button
           type="button"
           onClick={() => { setCollapsed((c) => !c); setPeek(false); }}
-          className="self-start inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--accent)] cursor-pointer"
+          className="self-start inline-flex items-center gap-1 text-[10.5px] font-medium text-[var(--accent-text)] cursor-pointer"
         >
           <PanelLeft className="w-3.5 h-3.5" />
           {collapsed ? 'Pin rail' : 'Collapse'}
@@ -490,7 +491,7 @@ function InactiveWindowDimmingDemo() {
   return (
     <div className="flex flex-col items-center gap-2.5">
       <div
-        className={`w-56 rounded-xl bg-[var(--surface)] overflow-hidden transition-all duration-180 ${
+        className={`w-56 rounded-xl bg-[var(--surface)] overflow-hidden transition-[box-shadow,opacity] duration-180 ${
           active
             ? 'shadow-[0_0_0_1px_var(--ring-strong),0_12px_28px_-10px_rgba(0,0,0,0.28)]'
             : 'shadow-[0_0_0_1px_var(--ring)] opacity-85'
@@ -511,7 +512,7 @@ function InactiveWindowDimmingDemo() {
       <button
         type="button"
         onClick={() => setActive((a) => !a)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         Toggle {active ? 'inactive' : 'active'} window
       </button>
@@ -598,13 +599,14 @@ function UnsavedChangesGuardDemo() {
         <button
           type="button"
           onClick={() => (dirty ? setPrompt(true) : setSaved(text))}
-          className="text-[10.5px] text-[var(--accent)] font-medium cursor-pointer"
+          className="text-[10.5px] text-[var(--accent-text)] font-medium cursor-pointer"
         >
           Close
         </button>
       </div>
       <input
         type="text"
+        aria-label="Note"
         value={text}
         onChange={(e) => { setText(e.target.value); setPrompt(false); }}
         className="w-full px-2 py-1 rounded-md bg-[var(--surface-subtle)] text-xs text-[var(--ink)] outline-none"
@@ -661,7 +663,7 @@ function ThemeSwitchNoTransitionFlashDemo() {
       <button
         type="button"
         onClick={() => setAtomic((a) => !a)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {atomic ? 'Atomic swap (0ms)' : 'Laggy mismatched fades'}
       </button>
