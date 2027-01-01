@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ChevronDown, Copy, Plus, Search } from 'lucide-react';
+import { Check, ChevronDown, Copy, Plus } from 'lucide-react';
 import { PROMPT_CATEGORIES } from '../data/categories';
 import type { PromptCategoryId, PromptEntry } from '../types/catalog';
 import { rankPrompts } from '../utils/smartSearch';
+import { ClearableSearchInput } from './ClearableSearchInput';
 
 interface PromptLibraryViewProps {
   prompts: PromptEntry[];
@@ -87,7 +88,7 @@ export function PromptLibraryView({
               Prompts
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
-              {prompts.length}
+              {cat !== 'all' || query.trim() ? `${filtered.length} of ${prompts.length}` : prompts.length}
             </span>
           </div>
           <p className="text-[13.5px] text-[var(--ink-muted)]">
@@ -95,18 +96,13 @@ export function PromptLibraryView({
           </p>
         </div>
 
-        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full sm:w-64 shrink-0 transition-shadow">
-          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search prompts…"
-            aria-label="Search prompts"
-            spellCheck={false}
-            className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
-          />
-        </div>
+        <ClearableSearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder="Search prompts…"
+          ariaLabel="Search prompts"
+          className="h-9 w-full sm:w-64 shrink-0"
+        />
       </div>
 
       {/* Apple Filter Capsules */}

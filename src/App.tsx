@@ -13,8 +13,8 @@ import {
   Sun,
   Terminal,
   Volume2,
-  X,
 } from 'lucide-react';
+import { ClearableSearchInput } from './components/ClearableSearchInput';
 import { CATALOG } from './data/catalog';
 import { DICTIONARY_ENTRIES } from './data/dictionary';
 import { FOUNDATION_CHAPTERS } from './data/foundations';
@@ -1262,18 +1262,14 @@ export function App() {
                 aria-label="Pattern index filters"
                 className="hidden lg:block sticky top-[76px] max-h-[calc(100vh-96px)] overflow-y-auto demo-no-scrollbar pr-1 pb-10 space-y-6"
               >
-                <div className="h-8 px-2.5 rounded-[9px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 transition-shadow duration-150">
-                  <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
-                  <input
-                    type="search"
-                    value={query}
-                    onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Filter name, app, tag…"
-                    aria-label="Filter patterns"
-                    spellCheck={false}
-                    className="w-full bg-transparent text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
-                  />
-                </div>
+                <ClearableSearchInput
+                  value={query}
+                  onChange={setQuery}
+                  placeholder="Filter name, app, tag…"
+                  ariaLabel="Filter patterns"
+                  className="h-8 px-2.5 rounded-[9px]"
+                  inputClassName="text-[13px]"
+                />
 
                 <div>
                   <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
@@ -1324,18 +1320,13 @@ export function App() {
               {/* Mobile & Tablet Compact Filter Controls */}
               <div className="lg:hidden pb-4 mb-6 border-b border-[var(--ring)] space-y-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="relative flex-1">
-                    <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                    <input
-                      type="search"
-                      value={query}
-                      onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Filter name, app, tag…"
-                      aria-label="Filter patterns"
-                      spellCheck={false}
-                      className="w-full h-10 pl-8 pr-3 rounded-[10px] bg-[var(--surface-subtle)] text-base text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
-                    />
-                  </div>
+                  <ClearableSearchInput
+                    value={query}
+                    onChange={setQuery}
+                    placeholder="Filter name, app, tag…"
+                    ariaLabel="Filter patterns"
+                    className="h-10 flex-1"
+                  />
                   <button
                     type="button"
                     onClick={() => setMobileFiltersOpen((o) => !o)}
@@ -1472,6 +1463,18 @@ export function App() {
                           })}
                         </div>
                       </div>
+
+                      {hasActiveFilters && (
+                        <div className="pt-1">
+                          <button
+                            type="button"
+                            onClick={resetAllFilters}
+                            className="h-8 px-3.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+                          >
+                            Clear filters
+                          </button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -1521,16 +1524,6 @@ export function App() {
                     <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
                       {hasActiveFilters ? `${filtered.length} of ${CATALOG.length}` : CATALOG.length}
                     </span>
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        onClick={resetAllFilters}
-                        className="inline-flex items-center gap-0.5 text-[12.5px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                        Reset
-                      </button>
-                    )}
                   </div>
 
                   {/* Inline desktop filter dropdowns */}
@@ -1542,7 +1535,11 @@ export function App() {
                         setUseCase(e.target.value as 'all' | UseCaseId);
                         setCatTab('all');
                       }}
-                      className="h-8 pl-3 pr-7 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer"
+                      className={`h-8 pl-3 pr-7 rounded-full text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
+                        useCase !== 'all'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
+                          : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
+                      }`}
                     >
                       <option value="all">Use case: All</option>
                       {USE_CASES.map((uc) => (
@@ -1556,7 +1553,11 @@ export function App() {
                       aria-label="Filter by platform"
                       value={platform}
                       onChange={(e) => setPlatform(e.target.value as 'all' | Platform)}
-                      className="h-8 pl-3 pr-7 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer"
+                      className={`h-8 pl-3 pr-7 rounded-full text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
+                        platform !== 'all'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
+                          : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
+                      }`}
                     >
                       <option value="all">Platform: All</option>
                       {PLATFORMS.map((p) => (
@@ -1570,7 +1571,11 @@ export function App() {
                       aria-label="Filter by topic"
                       value={topicFilter}
                       onChange={(e) => setTopicFilter(e.target.value as 'all' | QuickTopicId)}
-                      className="h-8 pl-3 pr-7 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer"
+                      className={`h-8 pl-3 pr-7 rounded-full text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
+                        topicFilter !== 'all'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
+                          : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
+                      }`}
                     >
                       <option value="all">Topic: All</option>
                       {PATTERN_QUICK_TOPICS.map((t) => (
@@ -1584,7 +1589,11 @@ export function App() {
                       aria-label="Filter by render mode"
                       value={renderModeFilter}
                       onChange={(e) => setRenderModeFilter(e.target.value as RenderFilter)}
-                      className="h-8 pl-3 pr-7 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer"
+                      className={`h-8 pl-3 pr-7 rounded-full text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
+                        renderModeFilter !== 'all'
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
+                          : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
+                      }`}
                     >
                       <option value="all">Render: All</option>
                       <option value="css">Render: CSS</option>
@@ -1596,11 +1605,25 @@ export function App() {
                         aria-label="Sort patterns"
                         value={sortMode}
                         onChange={(e) => setSortMode(e.target.value as SortMode)}
-                        className="h-8 pl-3 pr-7 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer"
+                        className={`h-8 pl-3 pr-7 rounded-full text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
+                          sortMode !== 'default'
+                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
+                            : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
+                        }`}
                       >
                         <option value="default">Sort: Curated</option>
                         <option value="az">Sort: A–Z</option>
                       </select>
+                    )}
+
+                    {hasActiveFilters && (
+                      <button
+                        type="button"
+                        onClick={resetAllFilters}
+                        className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap"
+                      >
+                        Clear
+                      </button>
                     )}
                   </div>
                 </div>
@@ -1618,7 +1641,7 @@ export function App() {
                       onClick={resetAllFilters}
                       className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
                     >
-                      Reset filters
+                      Clear filters
                     </button>
                   </div>
                 ) : (

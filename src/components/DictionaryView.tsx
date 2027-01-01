@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Search, X } from 'lucide-react';
+import { ArrowUpRight, Check, Copy, X } from 'lucide-react';
 import type { DictionaryCategoryId, DictionaryEntry } from '../types/catalog';
 import { DICTIONARY_CATEGORIES } from '../data/dictionary';
 import { rankDictionary } from '../utils/smartSearch';
+import { ClearableSearchInput } from './ClearableSearchInput';
 
 interface DictionaryViewProps {
   entries: DictionaryEntry[];
@@ -671,39 +672,21 @@ export function DictionaryView({
               UI/UX Dictionary
             </h2>
             <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
-              {entries.length}
+              {cat !== 'all' || query.trim() ? `${filtered.length} of ${entries.length}` : entries.length}
             </span>
-            {(cat !== 'all' || query.trim()) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setCat('all');
-                  setQuery('');
-                }}
-                className="inline-flex items-center gap-0.5 text-[12.5px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
-              >
-                <X className="w-3 h-3" />
-                Reset
-              </button>
-            )}
           </div>
           <p className="text-[13.5px] text-[var(--ink-muted)]">
             Use the exact word, not &ldquo;make it pop&rdquo;.
           </p>
         </div>
 
-        <div className="h-9 px-3 rounded-[10px] bg-[var(--surface-subtle)] focus-within:ring-2 focus-within:ring-[var(--accent)]/40 flex items-center gap-2 w-full sm:w-64 shrink-0 transition-shadow">
-          <Search className="w-3.5 h-3.5 text-[var(--ink-subtle)] shrink-0" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search term or vague phrase…"
-            aria-label="Search dictionary"
-            spellCheck={false}
-            className="w-full bg-transparent text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
-          />
-        </div>
+        <ClearableSearchInput
+          value={query}
+          onChange={setQuery}
+          placeholder="Search term or vague phrase…"
+          ariaLabel="Search dictionary"
+          className="h-9 w-full sm:w-64 shrink-0"
+        />
       </div>
 
       {/* Single Level-2 category strip */}
@@ -744,9 +727,19 @@ export function DictionaryView({
       </div>
 
       {filtered.length === 0 ? (
-        <div className="rounded-[18px] bg-[var(--surface-subtle)] py-16 text-center space-y-2">
+        <div className="rounded-[18px] bg-[var(--surface-subtle)] py-16 text-center space-y-2.5">
           <p className="font-display text-lg font-semibold text-[var(--ink)]">No matching terms</p>
           <p className="text-[13px] text-[var(--ink-muted)]">Try searching &ldquo;optical&rdquo; or &ldquo;make it pop&rdquo;.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setCat('all');
+              setQuery('');
+            }}
+            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
+          >
+            Clear filters
+          </button>
         </div>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-9">
