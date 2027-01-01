@@ -10,10 +10,11 @@
 ## How Coding Agents Should Use This Site
 
 1. Start with this compact index (`https://uimd.dev/llms.txt`), OpenAPI spec (`https://uimd.dev/openapi.json`), or send `Accept: text/markdown` to `https://uimd.dev/`.
-2. Use `https://uimd.dev/api/search?q=<topic>&format=md` to fetch only the patterns, HIG rules, prompts, or reference sites needed.
-3. Use `https://uimd.dev/api/pack?ids=<id1,id2>` to bundle selected IDs into one self-contained Markdown brief.
-4. Use `https://uimd.dev/api/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json` for starter tokens.
+2. Use `https://uimd.dev/api/v1/search?q=<topic>&format=md` to fetch only the patterns, HIG rules, prompts, or reference sites needed.
+3. Use `https://uimd.dev/api/v1/pack?ids=<id1,id2>` to bundle selected IDs into one self-contained Markdown brief.
+4. Use `https://uimd.dev/api/v1/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json` for starter tokens.
 5. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.
+6. Versioned `/api/v1/*` paths are canonical (optional `X-API-Version: v1` or `2026-01-01`); unversioned `/api/*` paths remain live aliases. See `/developers#versioning` for rate-limit headers (`RateLimit-Policy`, `RateLimit`, `Retry-After`) and the 180-day `Deprecation`/`Sunset` policy.
 
 ## Developer Portal, OpenAPI & CLI
 
@@ -29,15 +30,17 @@
 - [Contact](https://uimd.dev/contact): Maintainer email (marcus-yap@users.noreply.github.com), GitHub Issues, security reports, and content removal requests.
 - [Privacy Policy](https://uimd.dev/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.
 
-## Live Vercel API Endpoints
+## Live Vercel API Endpoints (Canonical `/api/v1/*`)
 
-- [Health API](https://uimd.dev/api/health): Service status, version, and live catalog counts.
-- [Search API](https://uimd.dev/api/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (`q`, `type`, `platform`, `render`, `format=json|md`, `limit`).
-- [Prompt Pack API](https://uimd.dev/api/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.
-- [Starter Token API](https://uimd.dev/api/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (`css`, `tailwind`, `json`, `download=1`).
-- [Website Preview API](https://uimd.dev/api/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.
-- [Markdown Index API](https://uimd.dev/api/md): Serves `llms.txt` with `Content-Type: text/markdown`.
-- [OpenGraph Image](https://uimd.dev/api/og): Dynamic 1200×630 showcase social card.
+Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
+
+- [Health API](https://uimd.dev/api/v1/health): Service status, API version, rate limits, and live catalog counts.
+- [Search API](https://uimd.dev/api/v1/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (`q`, `type`, `platform`, `render`, `format=json|md`, `limit`).
+- [Prompt Pack API](https://uimd.dev/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.
+- [Starter Token API](https://uimd.dev/api/v1/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (`css`, `tailwind`, `json`, `download=1`).
+- [Website Preview API](https://uimd.dev/api/v1/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.
+- [Markdown Index API](https://uimd.dev/api/v1/md): Serves `llms.txt` with `Content-Type: text/markdown`.
+- [OpenGraph Image](https://uimd.dev/api/v1/og): Dynamic 1200×630 showcase social card.
 
 ## Machine-Readable Endpoints
 

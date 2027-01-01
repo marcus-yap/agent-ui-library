@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>ui.md — UI Patterns, Apple HIG, Sound &amp; Anti-Slop API</title>
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta name="theme-color" content="#f7f7f9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#18181b" media="(prefers-color-scheme: dark)" />
     <meta
       name="description"
       content="ui.md (uimd.dev), curated by Marcus — 173 interactive UI patterns, 28 UI/UX dictionary terms, 14 procedural Web Audio UI sounds, 12 brand style kits, 12 font pairings, 6 layout blueprints, 11 Guidelines &amp; HIG chapters, 22 self-contained prompts, 23 exemplar websites, and 40 ecosystem tools."
@@ -110,7 +116,7 @@
             "@type": "SoftwareApplication",
             "@id": "https://uimd.dev/#app",
             "name": "ui.md",
-            "softwareVersion": "5.0.0",
+            "softwareVersion": "5.1.0",
             "applicationCategory": "DeveloperApplication",
             "operatingSystem": "Web",
             "url": "https://uimd.dev/",
@@ -139,18 +145,19 @@
               "price": "0",
               "priceCurrency": "USD"
             },
-            "description": "Interactive UI pattern catalog, Apple HIG / Material 3 / Fluent 2 reference, Web Audio sound specs, copy-ready self-contained agent prompts, curated websites, official uimd CLI, and live API endpoints (/api/health, /api/search, /api/pack, /api/tokens)."
+            "description": "Interactive UI pattern catalog, Apple HIG / Material 3 / Fluent 2 reference, Web Audio sound specs, copy-ready self-contained agent prompts, curated websites, official uimd CLI, and versioned live API endpoints (/api/v1/health, /api/v1/search, /api/v1/pack, /api/v1/tokens)."
           },
           {
             "@type": "WebAPI",
             "@id": "https://uimd.dev/#api",
             "name": "ui.md API",
-            "url": "https://uimd.dev/developers",
+            "url": "https://uimd.dev/api/v1",
             "documentation": "https://uimd.dev/developers",
+            "termsOfService": "https://uimd.dev/privacy",
             "provider": {
               "@id": "https://uimd.dev/#organization"
             },
-            "description": "Public read-only REST API with OpenAPI 3.1.0 specification, RFC 9727 api-catalog, RFC 9457 JSON errors, and official uimd CLI."
+            "description": "Public read-only versioned REST API (/api/v1/*) with OpenAPI 3.1.0 specification, RFC 9727 api-catalog, RFC 9457 JSON errors, IETF RateLimit headers, deprecation/sunset policy, and official uimd CLI."
           },
           {
             "@type": "Dataset",
@@ -272,12 +279,12 @@
           <li><a href="/cli">/cli</a> — ui.md CLI (<code>uimd</code> zero-dependency Node.js tool for search, prompt packs, and design tokens)</li>
           <li><a href="/openapi.json">/openapi.json</a> — OpenAPI 3.1.0 specification with 15 typed operations for LLM function calling</li>
           <li><a href="/.well-known/api-catalog">/.well-known/api-catalog</a> — RFC 9727 API Catalog linkset</li>
-          <li><a href="/api/health">/api/health</a> — Service status and live catalog totals</li>
+          <li><a href="/api/v1/health">/api/v1/health</a> — Service status, API version, rate limits, and live catalog totals</li>
           <li><a href="/llms.txt">/llms.txt</a> — Compact llmstxt.org Markdown index</li>
           <li><a href="/llms-full.txt">/llms-full.txt</a> — Complete single-file reference</li>
-          <li><a href="/api/search?q=glass&amp;format=md">/api/search</a> — Search patterns, dictionary terms, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
-          <li><a href="/api/pack?ids=liquid-glass-control-layer,overshoot-toggle">/api/pack</a> — Shareable Markdown/JSON prompt pack builder</li>
-          <li><a href="/api/tokens?preset=apple-hig">/api/tokens</a> — Downloadable Apple HIG, dark ladder, and motion CSS/Tailwind token presets</li>
+          <li><a href="/api/v1/search?q=glass&amp;format=md">/api/v1/search</a> — Search patterns, dictionary terms, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
+          <li><a href="/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle">/api/v1/pack</a> — Shareable Markdown/JSON prompt pack builder</li>
+          <li><a href="/api/v1/tokens?preset=apple-hig">/api/v1/tokens</a> — Downloadable Apple HIG, dark ladder, and motion CSS/Tailwind token presets</li>
           <li><a href="/catalog.json">/catalog.json</a> — 173 UI patterns JSON</li>
           <li><a href="/dictionary.json">/dictionary.json</a> — 28 UI/UX dictionary terms JSON</li>
           <li><a href="/foundations.json">/foundations.json</a> — 11 Foundations &amp; HIG chapters JSON</li>

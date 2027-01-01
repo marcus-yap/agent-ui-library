@@ -1,19 +1,100 @@
-import { next, rewrite } from '@vercel/functions';
+import { ipAddress, next, rewrite } from '@vercel/functions';
 
 const SITE_URL = 'https://uimd.dev';
-const KNOWN_API_PATHS = new Set([
-  '/api/health',
-  '/api/search',
-  '/api/pack',
-  '/api/tokens',
-  '/api/preview',
-  '/api/md',
-  '/api/og',
+const API_VERSION = 'v1';
+const API_VERSION_DATE = '2026-01-01';
+const SUPPORTED_API_VERSIONS = new Set(['v1', '1', '2026-01-01']);
+const RATE_LIMIT_MAX = 120;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+const RATE_LIMIT_WINDOW_SECONDS = 60;
+const MAX_RATE_LIMIT_BUCKETS = 2000;
+
+interface RateLimitBucket {
+  count: number;
+  resetAt: number;
+}
+
+const rateLimitBuckets = new Map<string, RateLimitBucket>();
+
+function getClientIp(request: Request): string {
+  const ip = ipAddress(request);
+  if (ip) return ip;
+  const xff = request.headers.get('x-forwarded-for');
+  if (xff) {
+    const first = xff.split(',')[0]?.trim();
+    if (first) return first;
+  }
+  return 'anonymous';
+}
+
+function consumeRateLimit(ip: string, now = Date.now()): {
+  allowed: boolean;
+  remaining: number;
+  resetSeconds: number;
+  headers: Record<string, string>;
+} {
+  if (rateLimitBuckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+    for (const [k, v] of rateLimitBuckets) {
+      if (now >= v.resetAt) rateLimitBuckets.delete(k);
+    }
+    if (rateLimitBuckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+      const oldestKey = rateLimitBuckets.keys().next().value;
+      if (oldestKey !== undefined) rateLimitBuckets.delete(oldestKey);
+    }
+  }
+
+  let bucket = rateLimitBuckets.get(ip);
+  if (!bucket || now >= bucket.resetAt) {
+    bucket = { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS };
+    rateLimitBuckets.set(ip, bucket);
+  } else {
+    bucket.count += 1;
+  }
+
+  const remaining = Math.max(0, RATE_LIMIT_MAX - bucket.count);
+  const resetSeconds = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000));
+
+  return {
+    allowed: bucket.count <= RATE_LIMIT_MAX,
+    remaining,
+    resetSeconds,
+    headers: {
+      'API-Version': API_VERSION_DATE,
+      'X-API-Version': API_VERSION,
+      'RateLimit-Policy': `"default";q=${RATE_LIMIT_MAX};w=${RATE_LIMIT_WINDOW_SECONDS}`,
+      'RateLimit': `"default";r=${remaining};t=${resetSeconds}`,
+      'X-RateLimit-Limit': String(RATE_LIMIT_MAX),
+      'X-RateLimit-Remaining': String(remaining),
+      'X-RateLimit-Reset': String(resetSeconds),
+    },
+  };
+}
+
+const KNOWN_API_SLUGS = new Set([
+  'health',
+  'search',
+  'pack',
+  'tokens',
+  'preview',
+  'md',
+  'og',
 ]);
+const KNOWN_API_PATHS = new Set(Array.from(KNOWN_API_SLUGS, (s) => `/api/${s}`));
+const KNOWN_V1_API_PATHS = new Set(Array.from(KNOWN_API_SLUGS, (s) => `/api/v1/${s}`));
+const ALL_AVAILABLE_API_ENDPOINTS = [
+  ...Array.from(KNOWN_V1_API_PATHS),
+  ...Array.from(KNOWN_API_PATHS),
+];
 const API_CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
-  'Access-Control-Allow-Headers': 'Accept, Content-Type',
+  'Access-Control-Allow-Headers': 'Accept, Content-Type, X-API-Version, If-None-Match',
+  'Access-Control-Expose-Headers':
+    'RateLimit-Policy, RateLimit, Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining, X-RateLimit-Reset, API-Version, X-API-Version, Deprecation, Sunset',
+  'API-Version': API_VERSION_DATE,
+  'X-API-Version': API_VERSION,
+  'RateLimit-Policy': `"default";q=${RATE_LIMIT_MAX};w=${RATE_LIMIT_WINDOW_SECONDS}`,
+  'X-RateLimit-Limit': String(RATE_LIMIT_MAX),
 };
 
 function apiProblemResponse(opts: {
@@ -69,21 +150,30 @@ const TRUST_MARKDOWN: Record<string, string> = {
     '',
     'No API key, OAuth flow, or account is required. All endpoints are public, read-only (`GET`, `HEAD`, `OPTIONS`), CORS-enabled (`*`), and CDN-cached with a soft rate limit guideline of 120 requests/minute per IP.',
     '',
-    '## Endpoints',
+    '## Endpoints (Canonical `/api/v1/*`)',
     '',
-    '- `GET /api/health` — Service status, version, and live catalog totals',
-    '- `GET /api/search?q=<topic>&type=<t>&platform=<p>&render=<r>&limit=<1..50>&format=<json|md>` — Cross-catalog search (`q` max 120 chars; types include `dictionary`)',
-    '- `GET /api/pack?ids=<id1,id2>&export=<design|claude|agents|cursorrules>&format=<md|json>` — Bundle up to 40 IDs (1600 chars) into one spec',
-    '- `GET /api/tokens?preset=<apple-hig|dark-ladder|motion|all>&format=<css|tailwind|json>&download=<0|1>` — Starter design tokens',
-    '- `GET /api/preview?id=<website-id>` — Allowlisted website OG preview image with SVG fallback',
-    '- `GET /api/md` — Compact `llms.txt` Markdown index',
-    '- `GET /api/og` — Dynamic 1200×630 OpenGraph social card',
+    'Unversioned `/api/*` paths remain live as backward-compatible aliases to `v1`.',
+    '',
+    '- `GET /api/v1/health` — Service status, API version, rate limits, and live catalog totals',
+    '- `GET /api/v1/search?q=<topic>&type=<t>&platform=<p>&render=<r>&limit=<1..50>&format=<json|md>` — Cross-catalog search (`q` max 120 chars; types include `dictionary`)',
+    '- `GET /api/v1/pack?ids=<id1,id2>&export=<design|claude|agents|cursorrules>&format=<md|json>` — Bundle up to 40 IDs (1600 chars) into one spec',
+    '- `GET /api/v1/tokens?preset=<apple-hig|dark-ladder|motion|all>&format=<css|tailwind|json>&download=<0|1>` — Starter design tokens',
+    '- `GET /api/v1/preview?id=<website-id>` — Allowlisted website OG preview image with SVG fallback',
+    '- `GET /api/v1/md` — Compact `llms.txt` Markdown index',
+    '- `GET /api/v1/og` — Dynamic 1200×630 OpenGraph social card',
+    '',
+    '## Versioning, Rate Limits, and Deprecation Policy',
+    '',
+    '- **URL path versioning:** Canonical endpoints live under `/api/v1/*`. Breaking changes will ship only under `/api/v2/*`.',
+    '- **Header versioning:** Optional `X-API-Version` header accepts `v1` or `2026-01-01`. Responses return `API-Version: 2026-01-01` and `X-API-Version: v1`.',
+    '- **Deprecation & Sunset:** Deprecated endpoints receive at least **180 days** notice via RFC 9745 `Deprecation`, RFC 8594 `Sunset`, and `Link; rel="sunset"` headers.',
+    '- **Rate-limit headers:** `proxy.ts` enforces live per-IP fixed-window counters (`120` req/`60s` per regional instance) and emits dynamic IETF `RateLimit-Policy: "default";q=120;w=60`, `RateLimit`, and `X-RateLimit-*` countdown headers. Requests over quota receive RFC 9457 HTTP `429` (`rate_limit_exceeded`) with `Retry-After`.',
     '',
     '## Structured Error Responses (RFC 9457)',
     '',
     'All API `4xx` and `5xx` errors return `Content-Type: application/problem+json` with `type`, `title`, `status`, `code`, `error`, `message`, `detail`, `resolution`, `docs_url`, and `openapi_url`.',
     '',
-    'Error codes: `missing_parameter`, `invalid_parameter`, `too_many_ids`, `items_not_found`, `website_not_found`, `endpoint_not_found`, `method_not_allowed`, `internal_error`.',
+    'Error codes: `missing_parameter`, `invalid_parameter`, `too_many_ids`, `items_not_found`, `website_not_found`, `endpoint_not_found`, `method_not_allowed`, `rate_limit_exceeded`, `internal_error`.',
     '',
     '- [Home](/) | [CLI](/cli) | [About](/about) | [Contact](/contact) | [Privacy](/privacy)',
     '',
@@ -254,9 +344,72 @@ export default function proxy(request: Request): Response {
 
   if (normPath === '/api' || normPath.startsWith('/api/')) {
     const method = request.method.toUpperCase();
+    if (method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: API_CORS_HEADERS });
+    }
+
+    const rl = consumeRateLimit(getClientIp(request));
+    if (!rl.allowed) {
+      return apiProblemResponse({
+        status: 429,
+        code: 'rate_limit_exceeded',
+        title: 'Rate Limit Exceeded',
+        detail: 'Too many requests from this IP within the current 60-second window.',
+        resolution: `Wait ${rl.resetSeconds} seconds (see Retry-After) before retrying, or cache static JSON feeds such as /catalog.json.`,
+        extraHeaders: {
+          ...rl.headers,
+          'Retry-After': String(rl.resetSeconds),
+        },
+        extraFields: { retry_after_seconds: rl.resetSeconds },
+      });
+    }
+
+    const versionHeader = request.headers.get('x-api-version');
+    if (versionHeader !== null && versionHeader.trim() !== '') {
+      const normalizedVersion = versionHeader.trim().toLowerCase();
+      if (!SUPPORTED_API_VERSIONS.has(normalizedVersion)) {
+        return apiProblemResponse({
+          status: 400,
+          code: 'invalid_parameter',
+          title: 'Unsupported API Version',
+          detail: `Header "X-API-Version" value "${versionHeader.trim()}" is not supported.`,
+          resolution: 'Pass X-API-Version: v1 or 2026-01-01, or omit the header to use the default stable v1.',
+          extraHeaders: rl.headers,
+          extraFields: { header: 'X-API-Version', received: versionHeader.trim(), allowed: ['v1', '2026-01-01'] },
+        });
+      }
+    }
+
+    if (normPath.startsWith('/api/v1/')) {
+      const slug = normPath.slice('/api/v1/'.length);
+      if (KNOWN_API_SLUGS.has(slug)) {
+        if (method === 'GET' || method === 'HEAD') {
+          return rewrite(new URL(`/api/${slug}${url.search}`, request.url), { headers: rl.headers });
+        }
+        return apiProblemResponse({
+          status: 405,
+          code: 'method_not_allowed',
+          title: 'Method Not Allowed',
+          detail: `HTTP ${method} is not supported on ${normPath}. This API is public and read-only.`,
+          resolution: 'Retry using HTTP GET or consult /openapi.json for supported operations.',
+          extraHeaders: { ...rl.headers, Allow: 'GET, HEAD, OPTIONS' },
+          extraFields: { method, path: normPath, allowed_methods: ['GET', 'HEAD', 'OPTIONS'] },
+        });
+      }
+      return apiProblemResponse({
+        status: 404,
+        code: 'endpoint_not_found',
+        title: 'API Endpoint Not Found',
+        detail: `No versioned API endpoint exists at ${url.pathname}.`,
+        resolution: 'Use one of the canonical /api/v1/* endpoints in available_endpoints or inspect /openapi.json.',
+        extraHeaders: rl.headers,
+        extraFields: { path: url.pathname, available_endpoints: ALL_AVAILABLE_API_ENDPOINTS },
+      });
+    }
+
     if (KNOWN_API_PATHS.has(normPath)) {
-      if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') {
-        return next();
+      if (method === 'GET' || method === 'HEAD') {
+        return next({ headers: rl.headers });
       }
       return apiProblemResponse({
         status: 405,
@@ -264,12 +417,9 @@ export default function proxy(request: Request): Response {
         title: 'Method Not Allowed',
         detail: `HTTP ${method} is not supported on ${normPath}. This API is public and read-only.`,
         resolution: 'Retry using HTTP GET or consult /openapi.json for supported operations.',
-        extraHeaders: { Allow: 'GET, HEAD, OPTIONS' },
+        extraHeaders: { ...rl.headers, Allow: 'GET, HEAD, OPTIONS' },
         extraFields: { method, path: normPath, allowed_methods: ['GET', 'HEAD', 'OPTIONS'] },
       });
-    }
-    if (method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: API_CORS_HEADERS });
     }
     return apiProblemResponse({
       status: 404,
@@ -277,7 +427,8 @@ export default function proxy(request: Request): Response {
       title: 'API Endpoint Not Found',
       detail: `No API endpoint exists at ${url.pathname}.`,
       resolution: 'Use one of the endpoints in available_endpoints or inspect /openapi.json.',
-      extraFields: { path: url.pathname, available_endpoints: Array.from(KNOWN_API_PATHS) },
+      extraHeaders: rl.headers,
+      extraFields: { path: url.pathname, available_endpoints: ALL_AVAILABLE_API_ENDPOINTS },
     });
   }
 
