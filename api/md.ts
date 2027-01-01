@@ -1,4 +1,5 @@
-import { CORS_HEADERS, getLlmsTxt, prefersMarkdown } from './_data.js';
+import { CORS_HEADERS, prefersMarkdown } from './_contract.js';
+import { getLlmsTxt } from './_data.js';
 import { jsonProblemError } from './_errors.js';
 
 export async function GET(request?: Request): Promise<Response> {

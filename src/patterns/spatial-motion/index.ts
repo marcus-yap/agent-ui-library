@@ -1,0 +1,53 @@
+import type { CatalogItem } from '../../types/catalog';
+import { inOrder } from '../collect';
+
+/** Display order. A pattern folder that is not listed here goes last. */
+const ORDER = [
+  'arc-paths',
+  'staggered-fade-in',
+  'genie-effect',
+  'physics-drag-and-drop',
+  'gap-opening-reorder',
+  'bending-photo-zoom',
+  'blurred-page-slide',
+  'ease-out-resize',
+  'gravity-dissolve',
+  'view-transitions',
+  'swipe-to-dismiss-sheets',
+  'interruptible-animations',
+  'predictive-back',
+  'scroll-reveal',
+  'tilt-card',
+  'sticky-frosted-nav',
+  'back-to-top-button',
+  'custom-cursor',
+  'asymmetric-enter-exit',
+  'origin-aware-popover',
+  'spring-vs-easing-curves',
+  'shared-element-flip',
+  'reduced-motion-fallback',
+  'progressive-blur-header',
+  'before-after-slider',
+  'animated-beam-flow',
+  'marquee-edge-fade',
+  'depth-layered-hero-type',
+  'css-scroll-timeline-progress',
+  'css-anchor-flip-popover',
+  'fluted-glass-refraction',
+  'step-directional-slide',
+  'hero-scroll-resistance-snap',
+  'apple-sticky-scroll-scrub',
+  'scroll-text-highlight-reveal',
+  'scroll-card-depth-stack',
+  'scroll-horizontal-parallax',
+  'apple-carousel-progress-pill',
+  'apple-floating-closer-look-bar',
+  'border-tracking-grid',
+  'stripe-animated-mesh-canvas',
+  'image-accordion',
+];
+
+export const SPATIAL_MOTION_ITEMS: CatalogItem[] = inOrder(
+  import.meta.glob<CatalogItem>('./*/meta.ts', { eager: true, import: 'meta' }),
+  ORDER,
+);

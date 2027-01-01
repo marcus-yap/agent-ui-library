@@ -255,6 +255,46 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
   const tokensMod = await loadTs('api/tokens.ts');
   const errorsMod = await loadTs('api/_errors.ts');
 
+  const { API_SCHEMAS } = await loadTs('src/schemas/api.ts');
+  const contract = await loadTs('api/_contract.ts');
+
+  await checkAsync('JSON API responses and static feeds match their documented schemas', async () => {
+    const get = async (mod, query) => (await mod.GET(new Request(`${SITE_URL}/api/x${query}`))).json();
+    const ids = [];
+    for (const [file, key] of Object.entries({ catalog: 'items', dictionary: 'terms', foundations: 'chapters', prompts: 'prompts', websites: 'websites', sounds: 'sounds', ecosystem: 'resources' })) {
+      ids.push(JSON.parse(fs.readFileSync(path.join(publicDir, `${file}.json`), 'utf8'))[key][0].id);
+    }
+    const feed = (name) => JSON.parse(fs.readFileSync(path.join(publicDir, name), 'utf8'));
+    const samples = [
+      ['HealthResponse', await get(healthMod, '')],
+      ['SearchResponse', await get(searchMod, '?q=glass&limit=50')],
+      ['PromptPackResponse', await get(packMod, `?ids=${ids.join(',')}&format=json`)],
+      ...(await Promise.all(contract.QUERY.tokens.preset.schema.enum.map(async (preset) => ['TokenPresetJsonResponse', await get(tokensMod, `?preset=${preset}&format=json`)]))),
+      ['ProblemError', await get(searchMod, '?type=bogus')],
+      ['CatalogFeedResponse', feed('catalog.json')],
+      ['DictionaryFeedResponse', feed('dictionary.json')],
+      ['FoundationsFeedResponse', feed('foundations.json')],
+      ['PromptsFeedResponse', feed('prompts.json')],
+      ['WebsitesFeedResponse', feed('websites.json')],
+      ['SoundsFeedResponse', feed('sounds.json')],
+      ['StylesFeedResponse', feed('styles.json')],
+      ['EcosystemFeedResponse', feed('ecosystem.json')],
+    ];
+    for (const [name, body] of samples) {
+      // Problem details may carry extra members (RFC 9457). Everything else must be documented.
+      const schema = name === 'ProblemError' ? API_SCHEMAS[name] : API_SCHEMAS[name].strict();
+      const issue = schema.safeParse(body).error?.issues[0];
+      assert.ok(!issue, `${name} ${issue?.path.join('.')}: ${issue?.message}`);
+    }
+  });
+
+  check('vercel.json API headers match the API contract', () => {
+    const vc = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
+    for (const { key, value } of vc.headers.find((h) => h.source === '/api/:path*').headers) {
+      assert.equal(value, contract.CORS_HEADERS[key], `vercel.json ${key} differs from api/_contract.ts`);
+    }
+  });
+
   const assertApiStdHeaders = (res, label) => {
     for (const h of [
       'ratelimit-policy',

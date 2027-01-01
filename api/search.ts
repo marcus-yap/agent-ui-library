@@ -1,34 +1,9 @@
-import {
-  CORS_HEADERS,
-  getCatalog,
-  getDictionary,
-  getEcosystem,
-  getFonts,
-  getFoundations,
-  getPrompts,
-  getSounds,
-  getStyles,
-  getWebsites,
-  prefersMarkdown,
-} from './_data.js';
+import { CORS_HEADERS, QUERY, prefersMarkdown } from './_contract.js';
+import { getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
 import { jsonProblemError } from './_errors.js';
+import { parseQuery } from './_query.js';
+import type { Platform } from '../src/types/catalog.js';
 
-const VALID_TYPES = new Set([
-  'all',
-  'pattern',
-  'dictionary',
-  'sound',
-  'style',
-  'font',
-  'foundation',
-  'prompt',
-  'website',
-  'ecosystem',
-]);
-const VALID_PLATFORMS = new Set(['web', 'mobile', 'desktop']);
-const VALID_RENDERS = new Set(['all', 'css', 'canvas']);
-const VALID_FORMATS = new Set(['json', 'md', 'markdown']);
-const MAX_QUERY_LEN = 120;
 import {
   rankDictionary,
   rankEcosystem,
@@ -59,99 +34,15 @@ interface SearchResult {
 
 export async function GET(request: Request): Promise<Response> {
   try {
-    const url = new URL(request.url);
-    const q = (url.searchParams.get('q') ?? '').trim();
-    if (q.length > MAX_QUERY_LEN) {
-      return jsonProblemError({
-        status: 400,
-        code: 'invalid_parameter',
-        title: 'Query Too Long',
-        detail: `Parameter "q" exceeds the ${MAX_QUERY_LEN}-character limit.`,
-        resolution: `Shorten your search query to ${MAX_QUERY_LEN} characters or fewer.`,
-        extraFields: { parameter: 'q', max_length: MAX_QUERY_LEN, received_length: q.length },
-      });
-    }
-    const rawType = (url.searchParams.get('type') ?? '').trim().toLowerCase();
-    const rawPlatform = (url.searchParams.get('platform') ?? '').trim().toLowerCase();
-    const rawRender = (url.searchParams.get('render') ?? '').trim().toLowerCase();
-    const rawLimitStr = (url.searchParams.get('limit') ?? '').trim();
-    const rawFormat = (url.searchParams.get('format') ?? '').trim().toLowerCase();
+    const { query, error } = parseQuery(QUERY.search, request);
+    if (error) return error;
+    const q = query.q;
+    const limit = Number.parseInt(query.limit, 10) || QUERY.search.limit.schema.default;
 
-    if (rawType && !VALID_TYPES.has(rawType)) {
-      const allowed = Array.from(VALID_TYPES);
-      return jsonProblemError({
-        status: 400,
-        code: 'invalid_parameter',
-        title: 'Invalid Query Parameter',
-        detail: `Parameter "type" value "${rawType}" is not supported.`,
-        resolution: `Pass one of: ${allowed.join(', ')}.`,
-        extraFields: { parameter: 'type', received: rawType, allowed },
-      });
-    }
-    if (rawPlatform && !VALID_PLATFORMS.has(rawPlatform)) {
-      const allowed = Array.from(VALID_PLATFORMS);
-      return jsonProblemError({
-        status: 400,
-        code: 'invalid_parameter',
-        title: 'Invalid Query Parameter',
-        detail: `Parameter "platform" value "${rawPlatform}" is not supported.`,
-        resolution: `Pass one of: ${allowed.join(', ')}.`,
-        extraFields: { parameter: 'platform', received: rawPlatform, allowed },
-      });
-    }
-    if (rawRender && !VALID_RENDERS.has(rawRender)) {
-      const allowed = Array.from(VALID_RENDERS);
-      return jsonProblemError({
-        status: 400,
-        code: 'invalid_parameter',
-        title: 'Invalid Query Parameter',
-        detail: `Parameter "render" value "${rawRender}" is not supported.`,
-        resolution: `Pass one of: ${allowed.join(', ')}.`,
-        extraFields: { parameter: 'render', received: rawRender, allowed },
-      });
-    }
-    if (rawFormat && !VALID_FORMATS.has(rawFormat)) {
-      const allowed = Array.from(VALID_FORMATS);
-      return jsonProblemError({
-        status: 400,
-        code: 'invalid_parameter',
-        title: 'Invalid Query Parameter',
-        detail: `Parameter "format" value "${rawFormat}" is not supported.`,
-        resolution: `Pass one of: ${allowed.join(', ')}.`,
-        extraFields: { parameter: 'format', received: rawFormat, allowed },
-      });
-    }
-
-    let limit = 15;
-    if (rawLimitStr) {
-      if (!/^\d+$/.test(rawLimitStr)) {
-        return jsonProblemError({
-          status: 400,
-          code: 'invalid_parameter',
-          title: 'Invalid Query Parameter',
-          detail: `Parameter "limit" value "${rawLimitStr}" must be an integer between 1 and 50.`,
-          resolution: 'Pass an integer limit between 1 and 50.',
-          extraFields: { parameter: 'limit', received: rawLimitStr, allowed: 'integer 1..50' },
-        });
-      }
-      const parsedLimit = Number.parseInt(rawLimitStr, 10);
-      if (parsedLimit < 1 || parsedLimit > 50) {
-        return jsonProblemError({
-          status: 400,
-          code: 'invalid_parameter',
-          title: 'Invalid Query Parameter',
-          detail: `Parameter "limit" value ${parsedLimit} is out of range (1..50).`,
-          resolution: 'Pass an integer limit between 1 and 50.',
-          extraFields: { parameter: 'limit', received: parsedLimit, allowed: 'integer 1..50' },
-        });
-      }
-      limit = parsedLimit;
-    }
-
-    const typeFilter = rawType || 'all';
-    const platformFilter = rawPlatform;
-    const renderFilter = rawRender === 'all' ? '' : rawRender;
-    const formatParam = rawFormat;
+    const typeFilter = query.type || 'all';
+    const platformFilter = query.platform as Platform | '';
+    const renderFilter = query.render === 'all' ? '' : query.render;
+    const formatParam = query.format;
     const asMarkdown =
       formatParam === 'md' ||
       formatParam === 'markdown' ||

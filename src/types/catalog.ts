@@ -1,317 +1,49 @@
-export type Platform = 'web' | 'mobile' | 'desktop';
+import type { z } from 'zod';
+import type * as s from '../schemas/content';
 
-export type UseCaseId =
-  | 'landing-page'
-  | 'saas-dashboard'
-  | 'mobile-app'
-  | 'desktop-tool'
-  | 'ai-app'
-  | 'forms-checkout'
-  | 'design-audit';
+// Content types come from the schemas. Edit src/schemas/content.ts, not this list.
+export type CategoryId = z.infer<typeof s.CategoryIdSchema>;
+export type DictionaryCategoryId = z.infer<typeof s.DictionaryCategoryIdSchema>;
+export type DictionaryEntry = z.infer<typeof s.DictionaryEntrySchema>;
+export type EcosystemCategoryId = z.infer<typeof s.EcosystemCategoryIdSchema>;
+export type EcosystemResource = z.infer<typeof s.EcosystemResourceSchema>;
+export type FontCategoryId = z.infer<typeof s.FontCategoryIdSchema>;
+export type FontPairing = z.infer<typeof s.FontPairingSchema>;
+export type FoundationCategoryId = z.infer<typeof s.FoundationCategoryIdSchema>;
+export type FoundationChapter = z.infer<typeof s.FoundationChapterSchema>;
+export type FoundationMetric = z.infer<typeof s.FoundationMetricSchema>;
+export type FoundationRule = z.infer<typeof s.FoundationRuleSchema>;
+export type LayoutBlueprint = z.infer<typeof s.LayoutBlueprintSchema>;
+export type PatternEnrichment = z.infer<typeof s.PatternEnrichmentSchema>;
+export type Platform = z.infer<typeof s.PlatformSchema>;
+export type PromptCategoryId = z.infer<typeof s.PromptCategoryIdSchema>;
+export type PromptComparison = z.infer<typeof s.PromptComparisonSchema>;
+export type PromptEntry = z.infer<typeof s.PromptEntrySchema>;
+export type RenderMode = z.infer<typeof s.RenderModeSchema>;
+export type SoundCategoryId = z.infer<typeof s.SoundCategoryIdSchema>;
+export type SoundEntry = z.infer<typeof s.SoundEntrySchema>;
+export type SoundPresetId = z.infer<typeof s.SoundPresetIdSchema>;
+export type SourceOrigin = z.infer<typeof s.SourceOriginSchema>;
+export type SourceRef = z.infer<typeof s.SourceRefSchema>;
+export type StyleKit = z.infer<typeof s.StyleKitSchema>;
+export type StylePalette = z.infer<typeof s.StylePaletteSchema>;
+export type StylePreviewKind = z.infer<typeof s.StylePreviewKindSchema>;
+export type UseCaseId = z.infer<typeof s.UseCaseIdSchema>;
+export type WebsiteBreakdown = z.infer<typeof s.WebsiteBreakdownSchema>;
+export type WebsiteCategoryId = z.infer<typeof s.WebsiteCategoryIdSchema>;
+export type WebsiteEntry = z.infer<typeof s.WebsiteEntrySchema>;
+export type WebsitePalette = z.infer<typeof s.WebsitePaletteSchema>;
 
-export type CategoryId =
-  | 'micro-interactions'
-  | 'spatial-motion'
-  | 'loading-feedback'
-  | 'navigation-ergonomics'
-  | 'typography-forms'
-  | 'mobile-patterns'
-  | 'desktop-patterns'
-  | 'anti-patterns';
+/** A pattern as authored. `enrichPattern` fills in the optional fields. */
+export type CatalogItem = z.infer<typeof s.PatternSourceSchema> & Partial<PatternEnrichment>;
 
-export type RenderMode = 'css' | 'canvas';
-
-export type SourceOrigin = 'tiktok' | 'curated';
-
-export interface SourceRef {
-  creator: string;
-  label: string;
-  url: string;
-}
-
-export interface CatalogItem {
-  id: string;
-  title: string;
-  category: CategoryId;
-  renderMode: RenderMode;
-  origin: SourceOrigin;
-  summary: string;
-  whenToUse: string;
-  prompt: string;
-  timingSpec: string;
-  interactionHint: string;
-  dos: string[];
-  donts: string[];
-  codeSnippet: string;
-  swiftUiSnippet?: string;
-  tags: string[];
-  source?: SourceRef;
-  // Enriched v2 verbose fields (populated via patternEnrichment.ts)
-  platforms?: Platform[];
-  useCases?: UseCaseId[];
-  whyItWorks?: string;
-  implementationGuide?: string;
-  accessibilityNotes?: string;
-  realWorldExamples?: string[];
-  verbosePrompt?: string;
-}
-
-export interface PatternEnrichment {
-  platforms: Platform[];
-  useCases: UseCaseId[];
-  whyItWorks: string;
-  implementationGuide: string;
-  accessibilityNotes: string;
-  realWorldExamples: string[];
-  verbosePrompt: string;
-}
-
+// App-only types.
 export interface CategoryMeta {
   id: CategoryId;
   title: string;
   shortTitle: string;
   description: string;
   skillPath: string;
-}
-
-export type PromptCategoryId =
-  | 'writing-copy'
-  | 'design-anti-slop'
-  | 'motion-platform'
-  | 'verification-workflow'
-  | 'prompt-anti-patterns';
-
-export interface PromptComparison {
-  weakLabel: string;
-  weakPrompt: string;
-  strongLabel: string;
-  strongPrompt: string;
-}
-
-export interface PromptEntry {
-  id: string;
-  title: string;
-  category: PromptCategoryId;
-  origin: SourceOrigin;
-  summary: string;
-  whenToUse: string;
-  prompt: string;
-  whyItWorks: string;
-  caseStudy?: string;
-  recommendedSkills?: string[];
-  pitfalls: string[];
-  tags: string[];
-  comparison?: PromptComparison;
-  source?: SourceRef;
-}
-
-export type EcosystemCategoryId =
-  | 'component-libraries'
-  | 'agent-skills'
-  | 'motion-guides'
-  | 'platform-higs'
-  | 'inspiration-archives';
-
-export interface EcosystemResource {
-  id: string;
-  name: string;
-  category: EcosystemCategoryId;
-  platforms: Platform[];
-  summary: string;
-  bestFor: string;
-  agentUsage: string;
-  installOrRef: string;
-  url: string;
-  pricing: 'Free' | 'Free / Pro' | 'Paid';
-  tags: string[];
-}
-
-export type FoundationCategoryId =
-  | 'platform-hig'
-  | 'web-interface'
-  | 'color-surface'
-  | 'typography-layout'
-  | 'accessibility'
-  | 'ux-laws';
-
-export interface FoundationMetric {
-  label: string;
-  value: string;
-  note?: string;
-}
-
-export interface FoundationRule {
-  rule: string;
-  rationale: string;
-  bad?: string;
-  good?: string;
-}
-
-export interface FoundationChapter {
-  id: string;
-  title: string;
-  shortTitle: string;
-  category: FoundationCategoryId;
-  platforms: Platform[];
-  authority: string;
-  summary: string;
-  whenToApply: string;
-  metrics: FoundationMetric[];
-  rules: FoundationRule[];
-  pitfalls: string[];
-  agentRules: string;
-  sourceUrl: string;
-  sourceLabel: string;
-  tags: string[];
-}
-
-export type WebsiteCategoryId =
-  | 'apple-native'
-  | 'dev-tools'
-  | 'craft-labs'
-  | 'editorial-type'
-  | 'consumer-mobile'
-  | 'design-systems';
-
-export interface WebsitePalette {
-  bg: string;
-  surface: string;
-  accent: string;
-  ink: string;
-}
-
-export interface WebsiteBreakdown {
-  typography: string;
-  surfaces: string;
-  signatureDetail: string;
-  avoidCopying: string;
-}
-
-export interface WebsiteEntry {
-  id: string;
-  name: string;
-  domain: string;
-  url: string;
-  category: WebsiteCategoryId;
-  summary: string;
-  whatToStudy: string[];
-  breakdown: WebsiteBreakdown;
-  notablePatterns: string[];
-  palette: WebsitePalette;
-  stylePrompt: string;
-  tags: string[];
-}
-
-export type SoundCategoryId =
-  | 'tactile-controls'
-  | 'state-feedback'
-  | 'gestures-navigation'
-  | 'sound-anti-patterns';
-
-export type SoundPresetId =
-  | 'micro-click'
-  | 'soft-toggle-pop'
-  | 'detent-dial-tick'
-  | 'mechanical-key-thock'
-  | 'checkbox-snap'
-  | 'confirm-chime'
-  | 'soft-error-thud'
-  | 'glass-notification-ping'
-  | 'upload-complete-bloom'
-  | 'pull-refresh-pop'
-  | 'swipe-archive-whoosh'
-  | 'hold-confirm-tension'
-  | 'slop-harsh-buzzer'
-  | 'slop-hover-spam-audio';
-
-export interface SoundEntry {
-  id: string;
-  title: string;
-  category: SoundCategoryId;
-  preset: SoundPresetId;
-  summary: string;
-  whenToUse: string;
-  timingSpec: string;
-  frequencySpec: string;
-  hapticPairing: string;
-  prompt: string;
-  dos: string[];
-  donts: string[];
-  codeSnippet: string;
-  swiftUiSnippet?: string;
-  tags: string[];
-  isAntiPattern?: boolean;
-}
-
-export interface StylePalette {
-  bg: string;
-  surface: string;
-  accent: string;
-  ink: string;
-  muted: string;
-  border: string;
-}
-
-export type StylePreviewKind =
-  | 'apple-hig'
-  | 'linear-dark'
-  | 'swiss-braun'
-  | 'editorial-press'
-  | 'japandi-stone'
-  | 'arch-mono'
-  | 'cobalt-consumer'
-  | 'brutalist'
-  | 'clay3d'
-  | 'maison'
-  | 'crt-terminal'
-  | 'spatial-glass';
-
-export interface StyleKit {
-  id: string;
-  name: string;
-  vibe: string;
-  summary: string;
-  fontPair: string;
-  radiusSpec: string;
-  motionSpec: string;
-  light: StylePalette;
-  dark?: StylePalette;
-  defaultDark?: boolean;
-  previewKind?: StylePreviewKind;
-  displayFontCss?: string;
-  bodyFontCss?: string;
-  radiusPx?: number;
-  designMdPrompt: string;
-  cssTokens: string;
-  tags: string[];
-}
-
-export type FontCategoryId =
-  | 'apple-sf'
-  | 'sans-saas'
-  | 'editorial-serif'
-  | 'expressive-brand'
-  | 'technical-mono';
-
-export interface FontPairing {
-  id: string;
-  name: string;
-  category: FontCategoryId;
-  summary: string;
-  displayFont: string;
-  bodyFont: string;
-  monoFont?: string;
-  displayCss: string;
-  bodyCss: string;
-  monoCss?: string;
-  trackingSpec: string;
-  leadingSpec: string;
-  googleFontsImport?: string;
-  swiftUiSnippet?: string;
-  bestFor: string;
-  prompt: string;
-  cssTokens: string;
-  tags: string[];
 }
 
 export interface CustomAccentSelection {
@@ -338,42 +70,4 @@ export interface BrandBagState {
   websiteIds: string[];
   promptIds: string[];
   previewTintOnSite: boolean;
-}
-
-export interface LayoutBlueprint {
-  id: string;
-  name: string;
-  bestFor: string;
-  summary: string;
-  gridSpec: string;
-  kind:
-    | 'source-list'
-    | 'bento-hero'
-    | 'split-ide'
-    | 'settings-sheet'
-    | 'editorial-reader'
-    | 'mobile-dock';
-  prompt: string;
-  tailwindSnippet: string;
-  tags: string[];
-}
-
-export type DictionaryCategoryId =
-  | 'visual-layout'
-  | 'behavior-feedback'
-  | 'performance-media'
-  | 'systems-copy';
-
-export interface DictionaryEntry {
-  id: string;
-  term: string;
-  category: DictionaryCategoryId;
-  vaguePrompt: string;
-  shortDef: string;
-  prompt: string;
-  badLabel: string;
-  goodLabel: string;
-  relatedPatternId?: string;
-  relatedFoundationId?: string;
-  tags: string[];
 }
