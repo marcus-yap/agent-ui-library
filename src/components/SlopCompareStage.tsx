@@ -39,7 +39,7 @@ export function SlopCompareStage({ slop, crafted, defaultMode = 'slop' }: SlopCo
             onClick={() => setMode('slop')}
             aria-pressed={mode === 'slop'}
             className={`relative z-10 px-3 py-1 rounded-full transition-colors cursor-pointer ${
-              mode === 'slop' ? 'text-red-600 dark:text-red-400' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              mode === 'slop' ? 'text-red-700 dark:text-red-400' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
             Slop

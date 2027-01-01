@@ -48,7 +48,7 @@ function CommandMenuDemo() {
               onPointerEnter={() => setSelected(i)}
               className={`w-full px-2 py-1.5 rounded-lg flex items-center justify-between text-xs cursor-pointer ${
                 i === activeIdx
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-medium'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
                   : 'text-[var(--ink)]'
               }`}
             >
@@ -136,7 +136,7 @@ function TravelingTooltipDemo() {
       <div className="relative pt-8">
         <div
           role="tooltip"
-          className="pointer-events-none absolute top-0 left-0 px-2 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-medium whitespace-nowrap transition-all duration-200 ease-out"
+          className="pointer-events-none absolute top-0 left-0 px-2 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-medium whitespace-nowrap transition-[opacity,transform] duration-200 ease-out"
           style={{
             opacity: hovered !== null ? 1 : 0,
             transform: `translateX(${((hovered ?? 0) * btnWidth) + btnWidth / 2}px) translateX(-50%)`,
@@ -188,7 +188,7 @@ function DropdownMenusDemo() {
       </div>
       <div
         role="menu"
-        className={`w-40 p-1 rounded-xl bg-[var(--surface)] shadow-lg ring-1 ring-black/10 dark:ring-white/10 transition-all ${
+        className={`w-40 p-1 rounded-xl bg-[var(--surface)] shadow-lg ring-1 ring-black/10 dark:ring-white/10 transition-[opacity,transform] ${
           crafted ? 'origin-top-left' : 'origin-center'
         }`}
         style={{
@@ -233,7 +233,7 @@ function AmazonSafeTriangleDemo() {
               type="button"
               onPointerEnter={() => setActive(cat)}
               className={`px-2 py-1 rounded-md text-[11px] flex items-center justify-between cursor-pointer ${
-                active === cat ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-medium' : 'text-[var(--ink-muted)]'
+                active === cat ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium' : 'text-[var(--ink-muted)]'
               }`}
             >
               <span>{cat}</span>
@@ -261,7 +261,7 @@ function AmazonSafeTriangleDemo() {
       <button
         type="button"
         onClick={() => setShowOverlay((s) => !s)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {showOverlay ? 'Hide triangle corridor' : 'Show triangle corridor'}
       </button>
@@ -283,7 +283,7 @@ function HitSlopDemo() {
         >
           <span
             aria-hidden="true"
-            className={`absolute -inset-3 rounded-xl transition-all ${
+            className={`absolute -inset-3 rounded-xl transition-[background-color,box-shadow] ${
               reveal
                 ? 'bg-blue-500/18 ring-1 ring-dashed ring-[var(--accent)]'
                 : 'bg-transparent'
@@ -293,7 +293,7 @@ function HitSlopDemo() {
         </button>
         <div className="text-xs text-[var(--ink-muted)] leading-snug">
           <div>Visual: <span className="tabular-nums text-[var(--ink)] font-medium">20×20px</span></div>
-          <div>Hit area: <span className="tabular-nums text-[var(--accent)] font-medium">44×44px</span> ({clicks} taps)</div>
+          <div>Hit area: <span className="tabular-nums text-[var(--accent-text)] font-medium">44×44px</span> ({clicks} taps)</div>
         </div>
       </div>
       <button
@@ -426,7 +426,7 @@ function UrlSyncedFilterStateDemo() {
   const queryPreview = tab === 'all' ? '/issues' : `/issues?status=${tab}`;
   return (
     <div className="w-56 flex flex-col items-center gap-2.5">
-      <div className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] font-mono text-[10.5px] text-[var(--accent)] truncate">
+      <div className="w-full px-2.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] font-mono text-[10.5px] text-[var(--accent-text)] truncate">
         {queryPreview}
       </div>
       <div className="flex gap-1.5">
@@ -492,7 +492,7 @@ function AlignmentLineReductionDemo() {
       <button
         type="button"
         onClick={() => setSnapped((s) => !s)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {snapped ? '3 snapped rails (show 6 messy)' : '6 messy rails (snap to 3)'}
       </button>
@@ -522,7 +522,7 @@ function ZeroFlickerHoverGapsDemo() {
             <div
               className={`px-2.5 py-1 rounded-lg text-[11px] font-medium transition-colors ${
                 hovered === i
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
                   : 'text-[var(--ink-muted)]'
               }`}
             >
@@ -538,7 +538,7 @@ function ZeroFlickerHoverGapsDemo() {
         <button
           type="button"
           onClick={() => setBridged((b) => !b)}
-          className="text-[var(--accent)] font-medium cursor-pointer"
+          className="text-[var(--accent-text)] font-medium cursor-pointer"
         >
           {bridged ? 'Zero-gap (show gap)' : 'Gapped (fix)'}
         </button>
@@ -555,7 +555,7 @@ function DetailsFragmentDeepLinkDemo() {
       <button
         type="button"
         onClick={() => setOpened(true)}
-        className="self-start text-[11px] font-medium text-[var(--accent)] underline underline-offset-2 cursor-pointer"
+        className="self-start text-[11px] font-medium text-[var(--accent-text)] underline underline-offset-2 cursor-pointer"
       >
         Jump to #refund-answer
       </button>
@@ -614,7 +614,7 @@ function BrushingAndLinkingDemo() {
             key={it.id}
             onPointerEnter={() => setActive(it.id)}
             className={`px-1.5 py-0.5 rounded flex justify-between text-[10.5px] cursor-pointer ${
-              active === it.id ? 'bg-[var(--accent-soft)] text-[var(--accent)] font-semibold' : 'text-[var(--ink-muted)]'
+              active === it.id ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-semibold' : 'text-[var(--ink-muted)]'
             }`}
           >
             <span>{it.label}</span>

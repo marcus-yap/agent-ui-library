@@ -192,7 +192,7 @@ function SlopEyebrows() {
     <SlopCompareStage
       slop={
         <div className="w-56 text-center space-y-1.5">
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/10 text-[var(--accent)] text-[9px] font-semibold uppercase tracking-wider">
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-blue-500/10 text-[var(--accent-text)] text-[9px] font-semibold uppercase tracking-wider">
             <Sparkles className="w-2.5 h-2.5" /> Next-gen engine
           </span>
           <div className="text-sm font-semibold text-[var(--ink)]">Keyboard shortcuts</div>
@@ -234,7 +234,7 @@ function SlopSquircles() {
       slop={
         <div className="flex gap-2.5">
           {[Zap, Shield, Bell].map((Icon, i) => (
-            <div key={i} className="w-12 h-12 rounded-[18px] bg-blue-500/12 ring-1 ring-blue-500/20 flex items-center justify-center text-[var(--accent)]">
+            <div key={i} className="w-12 h-12 rounded-[18px] bg-blue-500/12 ring-1 ring-blue-500/20 flex items-center justify-center text-[var(--accent-text)]">
               <Icon className="w-4 h-4" />
             </div>
           ))}
@@ -310,7 +310,7 @@ function SlopThreeColumnIconGrid() {
         <div className="w-56 grid grid-cols-3 gap-1.5 text-center">
           {['Speed', 'Scale', 'Smart'].map((t) => (
             <div key={t} className="p-2 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex flex-col items-center gap-1">
-              <span className="w-6 h-6 rounded-md bg-blue-500/15 text-[var(--accent)] flex items-center justify-center">
+              <span className="w-6 h-6 rounded-md bg-blue-500/15 text-[var(--accent-text)] flex items-center justify-center">
                 <Zap className="w-3 h-3" />
               </span>
               <span className="text-[10px] font-medium text-[var(--ink)]">{t}</span>

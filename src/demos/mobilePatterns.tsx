@@ -174,7 +174,7 @@ function PullToRefreshSpringDemo() {
             style={{ opacity: pull > 6 || refreshing ? 1 : 0 }}
           >
             {refreshing ? (
-              <Loader2 className="w-4 h-4 text-[var(--accent)] animate-spin" />
+              <Loader2 className="w-4 h-4 text-[var(--accent-text)] animate-spin" />
             ) : (
               <svg viewBox="0 0 24 24" className="w-4 h-4 -rotate-90">
                 <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(113,113,122,0.25)" strokeWidth="2.5" />
@@ -299,7 +299,7 @@ function SwipeRowActionsDemo() {
         <button
           type="button"
           onClick={() => { setArchived(false); setX(0); }}
-          className="text-[var(--accent)] font-medium cursor-pointer"
+          className="text-[var(--accent-text)] font-medium cursor-pointer"
         >
           Undo
         </button>
@@ -384,7 +384,7 @@ function FloatingTabBarDemo() {
         ))}
       </div>
       <div
-        className="absolute bottom-2 left-1/2 flex p-1 rounded-full bg-zinc-900/92 dark:bg-zinc-100/92 text-white dark:text-zinc-900 shadow-lg backdrop-blur-md transition-all duration-240 ease-out"
+        className="absolute bottom-2 left-1/2 flex p-1 rounded-full bg-zinc-900/92 dark:bg-zinc-100/92 text-white dark:text-zinc-900 shadow-lg backdrop-blur-md transition-[opacity,transform] duration-240 ease-out"
         style={{
           transform: hidden ? 'translate(-50%, 140%)' : 'translate(-50%, 0)',
           opacity: hidden ? 0 : 1,
@@ -519,7 +519,7 @@ function ThumbZoneErgonomicsDemo() {
         />
         <button
           type="button"
-          className={`absolute px-2.5 py-1 rounded-lg text-[10px] font-semibold transition-all duration-260 ease-out ${
+          className={`absolute px-2.5 py-1 rounded-lg text-[10px] font-semibold transition-[background-color] duration-260 ease-out ${
             good
               ? 'bottom-2.5 inset-x-3 bg-emerald-600 text-white'
               : 'top-2.5 left-2.5 bg-red-600 text-white'
@@ -531,7 +531,7 @@ function ThumbZoneErgonomicsDemo() {
       <button
         type="button"
         onClick={() => setGood((g) => !g)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {good ? 'Good: thumb arc' : 'Poor: top-left stretch'}
       </button>
@@ -584,7 +584,7 @@ function FabSpeedDialDemo() {
         {items.map(({ label, Icon }, i) => (
           <div
             key={label}
-            className="flex items-center gap-2 transition-all duration-200 ease-out"
+            className="flex items-center gap-2 transition-[opacity,transform] duration-200 ease-out"
             style={{
               opacity: open ? 1 : 0,
               transform: open ? 'translateY(0) scale(1)' : 'translateY(10px) scale(0.85)',
@@ -597,6 +597,7 @@ function FabSpeedDialDemo() {
             </span>
             <button
               type="button"
+              aria-label={label}
               onClick={() => setOpen(false)}
               className="w-8 h-8 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center text-[var(--ink)] cursor-pointer"
             >
@@ -698,9 +699,9 @@ function HapticTickWheelPickerDemo() {
               key={opt}
               type="button"
               onClick={() => listRef.current?.scrollTo({ top: i * 32, behavior: 'smooth' })}
-              className={`w-full h-8 snap-center flex items-center justify-center text-xs tabular-nums transition-all cursor-pointer ${
+              className={`w-full h-8 snap-center flex items-center justify-center text-xs tabular-nums transition-[color,scale] cursor-pointer ${
                 i === selected
-                  ? 'font-semibold text-[var(--accent)] scale-105'
+                  ? 'font-semibold text-[var(--accent-text)] scale-105'
                   : 'text-[var(--ink-subtle)] scale-95 hover:text-[var(--ink-muted)]'
               }`}
             >
@@ -749,7 +750,7 @@ function BiometricAuthSheetDemo() {
         className={`relative w-12 h-12 rounded-full flex items-center justify-center transition-colors duration-240 ${
           state === 'verified'
             ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-            : 'bg-[var(--accent-soft)] text-[var(--accent)]'
+            : 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
         }`}
       >
         {state === 'scanning' && (
@@ -821,7 +822,7 @@ function LiquidGlassControlLayerDemo() {
               : 'bg-white/60 dark:bg-zinc-900/55 backdrop-blur-lg shadow-[0_0_0_1px_rgba(255,255,255,0.5),0_6px_16px_-6px_rgba(0,0,0,0.22)]'
           }`}
         >
-          <Home className="w-3.5 h-3.5 text-[var(--accent)]" />
+          <Home className="w-3.5 h-3.5 text-[var(--accent-text)]" />
           <Search className="w-3.5 h-3.5 text-[var(--ink)]" />
           <User className="w-3.5 h-3.5 text-[var(--ink)]" />
         </div>
@@ -829,7 +830,7 @@ function LiquidGlassControlLayerDemo() {
       <button
         type="button"
         onClick={() => setOpaque((o) => !o)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {opaque ? 'Solid fallback ON' : 'Simulate Reduce Transparency'}
       </button>
@@ -851,7 +852,7 @@ function AdaptiveNavBreakpointsDemo() {
           )}
           {cls === 'expanded' && (
             <div className="w-16 bg-[var(--surface-subtle)] border-r border-[var(--ring)] p-1.5 space-y-1 text-[9px]">
-              <div className="px-1 rounded bg-[var(--accent-soft)] text-[var(--accent)] font-medium">Home</div>
+              <div className="px-1 rounded bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium">Home</div>
               <div className="px-1 text-[var(--ink-subtle)]">Search</div>
             </div>
           )}

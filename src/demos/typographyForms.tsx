@@ -17,7 +17,7 @@ function TabularNumbersDemo() {
         </span>
       </div>
       <div className="flex items-center justify-between px-3 py-2 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--accent)]">
-        <span className="text-[11px] text-[var(--accent)] font-medium">Tabular</span>
+        <span className="text-[11px] text-[var(--accent-text)] font-medium">Tabular</span>
         <span className="text-sm font-semibold text-[var(--ink)] tabular-nums">
           ${formatted}1
         </span>
@@ -97,7 +97,7 @@ function OneTimeCodeAutofillDemo() {
         <button
           type="button"
           onClick={() => setDigits('482910'.split(''))}
-          className="text-[11px] font-medium text-[var(--accent)] cursor-pointer hover:underline"
+          className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer hover:underline"
         >
           Paste 482910
         </button>
@@ -120,11 +120,11 @@ function ConcentricBorderRadiiDemo() {
   return (
     <div className="flex flex-col items-center gap-2.5">
       <div
-        className="bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] transition-all"
+        className="bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] transition-[padding,border-radius]"
         style={{ padding: pad, borderRadius: outerR }}
       >
         <div
-          className="w-36 h-12 bg-[var(--accent-soft)] shadow-[inset_0_0_0_1px_rgba(37,99,235,0.3)] flex items-center justify-center text-[11px] font-medium text-[var(--accent)] tabular-nums"
+          className="w-36 h-12 bg-[var(--accent-soft)] shadow-[inset_0_0_0_1px_rgba(37,99,235,0.3)] flex items-center justify-center text-[11px] font-medium text-[var(--accent-text)] tabular-nums"
           style={{ borderRadius: innerR }}
         >
           outer {outerR}px · inner {innerR}px
@@ -143,7 +143,7 @@ function ConcentricBorderRadiiDemo() {
         <button
           type="button"
           onClick={() => setMatched((m) => !m)}
-          className="text-[11px] font-medium text-[var(--accent)] shrink-0 cursor-pointer"
+          className="text-[11px] font-medium text-[var(--accent-text)] shrink-0 cursor-pointer"
         >
           {matched ? 'Concentric' : 'Equal'}
         </button>
@@ -193,7 +193,7 @@ function HairlineTranslucentBordersDemo() {
       <button
         type="button"
         onClick={() => setTranslucent((t) => !t)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {translucent ? 'Compare harsh solid border' : 'Use translucent hairline'}
       </button>
@@ -274,7 +274,7 @@ function PrettyWrapAndSteCopyDemo() {
       <button
         type="button"
         onClick={() => setSte((s) => !s)}
-        className="self-center px-3 py-1 rounded-full text-[11px] font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--accent)] cursor-pointer"
+        className="self-center px-3 py-1 rounded-full text-[11px] font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--accent-text)] cursor-pointer"
       >
         {ste ? 'Show bloated copy' : 'Show ASD-STE100'}
       </button>
@@ -347,6 +347,7 @@ function CmdEnterTextareaSubmitDemo() {
     <div className="w-56 flex flex-col gap-1.5">
       <textarea
         rows={2}
+        aria-label="Message"
         value={val}
         onChange={(e) => setVal(e.target.value)}
         onKeyDown={(e) => {
@@ -403,7 +404,7 @@ function DarkModeElevationLadderDemo() {
       <button
         type="button"
         onClick={() => setLadder((l) => !l)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {ladder ? 'Compare flat #000000' : 'Show luminance ladder'}
       </button>
@@ -445,7 +446,7 @@ function ConcreteProofCardDemo() {
       <button
         type="button"
         onClick={() => setConcrete((c) => !c)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {concrete ? 'Compare vague emoji claims' : 'Show concrete proof card'}
       </button>
@@ -466,7 +467,7 @@ function EmotionDrivenCaptionsDemo() {
       okay: 'text-xs font-normal tracking-[0.14em] text-[var(--ink-muted)]',
     },
     excited: {
-      wow: 'text-2xl font-bold tracking-[-0.04em] text-[var(--accent)] inline-block -rotate-2',
+      wow: 'text-2xl font-bold tracking-[-0.04em] text-[var(--accent-text)] inline-block -rotate-2',
       okay: 'text-base font-semibold text-[var(--ink)]',
     },
     whisper: {
@@ -478,8 +479,8 @@ function EmotionDrivenCaptionsDemo() {
   return (
     <div className="w-56 flex flex-col items-center gap-3">
       <div className="w-full h-14 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center gap-1.5">
-        <span className={`transition-all duration-200 ease-out ${styles[tone].wow}`}>wow,</span>
-        <span className={`transition-all duration-200 ease-out ${styles[tone].okay}`}>okay</span>
+        <span className={`transition-[font-size,line-height,font-weight,letter-spacing,color,rotate] duration-200 ease-out ${styles[tone].wow}`}>wow,</span>
+        <span className={`transition-[font-size,line-height,font-weight,letter-spacing,color] duration-200 ease-out ${styles[tone].okay}`}>okay</span>
       </div>
       <div className="flex flex-wrap justify-center gap-1">
         {(['neutral', 'sarcastic', 'excited', 'whisper'] as Tone[]).map((t) => (
@@ -515,7 +516,7 @@ function MiddleTruncationFilenamesDemo() {
         </div>
         <div style={{ width }} className="px-2 py-1 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--accent)] text-[10.5px] font-mono text-[var(--ink)] flex min-w-0">
           <span className="truncate">{stem}</span>
-          <span className="shrink-0 font-semibold text-[var(--accent)]">{suffix}</span>
+          <span className="shrink-0 font-semibold text-[var(--accent-text)]">{suffix}</span>
         </div>
       </div>
       <input
@@ -557,7 +558,7 @@ function EasedScrimGradientDemo() {
       <button
         type="button"
         onClick={() => setEased((e) => !e)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {eased ? '6-stop eased scrim' : 'Harsh 2-stop fade'}
       </button>
@@ -577,13 +578,13 @@ function OklchVsRgbGradientDemo() {
         <div className="h-6 rounded-lg" style={{ background: `linear-gradient(90deg, ${from}, ${to})` }} />
       </div>
       <div className="space-y-1">
-        <div className="text-[10px] font-medium text-[var(--accent)]">in oklch (vivid midpoint)</div>
+        <div className="text-[10px] font-medium text-[var(--accent-text)]">in oklch (vivid midpoint)</div>
         <div className="h-6 rounded-lg" style={{ background: `linear-gradient(90deg in oklch, ${from}, ${to})` }} />
       </div>
       <button
         type="button"
         onClick={() => setPair((p) => (p === 'bo' ? 'pg' : 'bo'))}
-        className="self-center text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="self-center text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         Switch: {pair === 'bo' ? 'Purple → Green' : 'Blue → Orange'}
       </button>
@@ -607,7 +608,7 @@ function OpticalCapHeightTrimDemo() {
       <button
         type="button"
         onClick={() => setTrimmed((t) => !t)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {trimmed ? 'text-box-trim (centered)' : 'Default line-box (low)'}
       </button>
@@ -644,7 +645,7 @@ function RoundedGradientBorderAreaDemo() {
       <button
         type="button"
         onClick={() => setClean((c) => !c)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
+        className="text-[11px] font-medium text-[var(--accent-text)] cursor-pointer"
       >
         {clean ? 'Compare broken border-image' : 'Fix with rounded border-area'}
       </button>

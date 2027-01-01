@@ -91,6 +91,12 @@ check('index.html non-JS #root content & trust/dev/org links', () => {
   }
 });
 
+check('contact routes do not use a GitHub no-reply address, which cannot receive mail', () => {
+  for (const rel of ['SECURITY.md', 'index.html', 'proxy.ts', 'llms.txt', 'openapi.json', 'public/contact.html', 'public/privacy.html', 'public/about.html']) {
+    assert.doesNotMatch(fs.readFileSync(path.join(rootDir, rel), 'utf8'), /users\.noreply\.github\.com/i, `${rel} lists a no-reply address`);
+  }
+});
+
 check('index.html JSON-LD Organization, SoftwareApplication, WebAPI, WebSite, Dataset', () => {
   const ldMatch = indexHtml.match(/<script\s+type="application\/ld\+json">([\s\S]*?)<\/script>/i);
   assert.ok(ldMatch, 'Missing JSON-LD block');
@@ -101,8 +107,7 @@ check('index.html JSON-LD Organization, SoftwareApplication, WebAPI, WebSite, Da
   const org = byType.get('Organization');
   assert.ok(org, 'Missing Organization node');
   assert.equal(org.name, 'ui.md');
-  assert.equal(org.email, 'marcus-yap@users.noreply.github.com');
-  assert.equal(org.contactPoint?.email, 'marcus-yap@users.noreply.github.com');
+  assert.equal(org.contactPoint?.url, `${SITE_URL}/contact`);
   assert.ok(org.contactPoint?.contactType, 'Missing contactPoint.contactType');
   assert.equal(org.address?.['@type'], 'PostalAddress');
   assert.equal(org.address?.addressLocality, 'Singapore');
@@ -551,6 +556,17 @@ const rewrite = (url, opts) => new Response(String(url), { status: 200, headers:
     assert.equal(rOk.status, 200);
     assertApiStdHeaders(rOk, 'api/pack 200');
     assert.equal((await rOk.json()).matchedCount, 1);
+  });
+
+  await checkAsync('api/search "Bundle top results" links resolve fully in api/pack for every type', async () => {
+    for (const type of ['pattern', 'dictionary', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'ecosystem']) {
+      const md = await (await searchMod.GET(new Request(`${SITE_URL}/api/search?type=${type}&format=md`))).text();
+      const link = md.match(/Bundle top results: `([^`]+)`/)?.[1];
+      assert.ok(link, `No bundle link for type=${type}`);
+      const res = await packMod.GET(new Request(`${SITE_URL}${link}&format=json`));
+      assert.equal(res.status, 200, `type=${type} bundle link returned ${res.status}`);
+      assert.deepEqual((await res.json()).missingIds, [], `type=${type} bundle link has unmatched IDs`);
+    }
   });
 } finally {
   fs.rmSync(tmpRuntimeDir, { recursive: true, force: true });

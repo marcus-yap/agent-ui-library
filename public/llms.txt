@@ -27,7 +27,7 @@
 ## Site Information
 
 - [About ui.md](https://uimd.dev/about): Purpose, craft methodology, MIT maintenance, and catalog totals.
-- [Contact](https://uimd.dev/contact): Maintainer email (marcus-yap@users.noreply.github.com), GitHub Issues, security reports, and content removal requests.
+- [Contact](https://uimd.dev/contact): GitHub Issues, private security reports, and content removal requests.
 - [Privacy Policy](https://uimd.dev/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.
 
 ## Live Vercel API Endpoints (Canonical `/api/v1/*`)

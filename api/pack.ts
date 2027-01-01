@@ -3,6 +3,7 @@ import {
   getBlueprints,
   getCatalog,
   getDictionary,
+  getEcosystem,
   getFonts,
   getFoundations,
   getPrompts,
@@ -100,7 +101,7 @@ export async function GET(request: Request): Promise<Response> {
       const guide = [
         '# ui.md — Shareable Prompt Pack API',
         '',
-        'Pass comma-separated IDs (up to 40) from patterns, foundations, prompts, or websites:',
+        'Pass comma-separated IDs (up to 40) from any collection (patterns, foundations, prompts, websites, ecosystem tools, and more):',
         '',
         '```text',
         '/api/pack?ids=liquid-glass-control-layer,overshoot-toggle,asd-ste100-plain-technical-english',
@@ -144,7 +145,7 @@ export async function GET(request: Request): Promise<Response> {
       });
     }
 
-    const [catalog, dictionary, foundations, prompts, websites, sounds, styles, fonts, blueprints] = await Promise.all([
+    const [catalog, dictionary, foundations, prompts, websites, sounds, styles, fonts, blueprints, ecosystem] = await Promise.all([
       getCatalog(),
       getDictionary(),
       getFoundations(),
@@ -154,6 +155,7 @@ export async function GET(request: Request): Promise<Response> {
       getStyles(),
       getFonts(),
       getBlueprints(),
+      getEcosystem(),
     ]);
 
     const projectName = sanitizeMeta(url.searchParams.get('name') ?? '');
@@ -183,6 +185,7 @@ export async function GET(request: Request): Promise<Response> {
     const matchedStyles = styles.filter((st) => idSet.has(st.id));
     const matchedFonts = fonts.filter((fn) => idSet.has(fn.id));
     const matchedBlueprints = blueprints.filter((bp) => idSet.has(bp.id));
+    const matchedEcosystem = ecosystem.filter((e) => idSet.has(e.id));
 
     const foundSet = new Set([
       ...matchedFoundations.map((f) => f.id),
@@ -194,6 +197,7 @@ export async function GET(request: Request): Promise<Response> {
       ...matchedStyles.map((st) => st.id),
       ...matchedFonts.map((fn) => fn.id),
       ...matchedBlueprints.map((bp) => bp.id),
+      ...matchedEcosystem.map((e) => e.id),
     ]);
     const missingIds = ids.filter((id) => !foundSet.has(id));
 
@@ -229,6 +233,7 @@ export async function GET(request: Request): Promise<Response> {
             blueprints: matchedBlueprints,
             prompts: matchedPrompts,
             websites: matchedWebsites,
+            ecosystem: matchedEcosystem,
           },
           null,
           2,
@@ -342,6 +347,17 @@ export async function GET(request: Request): Promise<Response> {
       lines.push(`## Agent Prompts (${matchedPrompts.length})`, '');
       for (const pr of matchedPrompts) {
         lines.push(`### ${pr.title} (\`${pr.id}\`)`, '', pr.prompt, '');
+      }
+    }
+
+    if (matchedEcosystem.length > 0) {
+      lines.push(`## Ecosystem Tools (${matchedEcosystem.length})`, '');
+      for (const e of matchedEcosystem) {
+        lines.push(`### ${e.name} (\`${e.id}\`)`);
+        lines.push(`- Best for: ${e.bestFor}`);
+        lines.push(`- Instruction: ${e.agentUsage}`);
+        lines.push(`- Install or reference: ${e.installOrRef}`);
+        lines.push(`- URL: ${e.url}`, '');
       }
     }
 
