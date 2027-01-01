@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import ts from 'typescript';
+import { stripTsToEsm } from './_stripTs.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -47,16 +47,9 @@ function stripHtmlText(html) {
 
 function transpileTs(relPath, outPath, transformSource = (s) => s) {
   const raw = transformSource(fs.readFileSync(path.join(rootDir, relPath), 'utf8'));
-  const result = ts.transpileModule(raw, {
-    compilerOptions: {
-      module: ts.ModuleKind.ESNext,
-      target: ts.ScriptTarget.ES2022,
-      moduleResolution: ts.ModuleResolutionKind.Bundler,
-    },
-    fileName: relPath,
-  });
+  const outputText = stripTsToEsm(raw, relPath);
   fs.mkdirSync(path.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, result.outputText, 'utf8');
+  fs.writeFileSync(outPath, outputText, 'utf8');
 }
 
 // 1. Validate index.html metadata, pre-rendered #root HTML, discovery links, and JSON-LD

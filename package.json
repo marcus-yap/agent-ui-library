@@ -11,6 +11,9 @@
     "type": "git",
     "url": "git+https://github.com/marcus-yap/agent-ui-library.git"
   },
+  "bugs": {
+    "url": "https://github.com/marcus-yap/agent-ui-library/issues"
+  },
   "bin": {
     "uimd": "bin/uimd.mjs",
     "uimd-dev": "bin/uimd.mjs",
@@ -29,12 +32,17 @@
   "keywords": [
     "uimd",
     "ui-patterns",
+    "ui-ux",
     "apple-hig",
     "design-system",
     "ai-agents",
+    "claude-code",
+    "cursor",
     "cli",
     "openapi",
-    "llms-txt"
+    "llms-txt",
+    "web-audio",
+    "anti-slop"
   ],
   "description": "ui.md (uimd.dev) — Interactive UI craft, Web Audio sounds, Apple HIG foundations, brand kits, anti-slop reference, and CLI for humans and AI coding agents.",
   "scripts": {
