@@ -349,13 +349,13 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - **Clerk** (`clerk`, clerk.com): Polished authentication components demonstrating crisp micro-states, OTP flows, and reassuring error motion.
 - **Emil Kowalski** (`emil-kowalski`, emilkowal.ski): Precision web-animation writing paired with live interactive demos for drawers, toasts, and spring tuning.
 - **Paco Coursey** (`paco-coursey`, paco.me): Ultra-minimal typographic index demonstrating speed, quiet confidence, and keyboard-centric elegance.
-- **Stripe Press** (`stripe-press`, press.stripe.com): Bookish digital editorial design combining classical serif elegance, warm paper neutrals, and restrained pacing.
+- **Stripe Press** (`stripe-press`, stripe.press): Bookish digital editorial design combining classical serif elegance, warm paper neutrals, and restrained pacing.
 - **Panic** (`panic`, panic.com): Playful independent software craft balancing unmistakable personality with crisp usable structure.
 - **Teenage Engineering** (`teenage-engineering`, teenage.engineering): Industrial Braun-inspired digital catalog with strict grid geometry, monochrome restraint, and tiny signal accents.
 - **U.S. Graphics Company** (`us-graphics`, usgraphics.com): High-craft typographic foundry celebrating honest grid rules, technical clarity, and bold specimen layout.
 - **Arc** (`arc-net`, arc.net): Expressive consumer browser identity pairing playful tactile motion with fresh sidebar spatial ergonomics.
 - **Amie** (`amie-so`, amie.so): Joyful calendar-and-email craft combining playful color coding, crisp dragging, and zero-lag optimism.
-- **Notion Calendar** (`notion-calendar`, notion.so): Dense temporal grid rendered razor-sharp with clean light/dark parity and instant keyboard velocity.
+- **Notion Calendar** (`notion-calendar`, notion.com): Dense temporal grid rendered razor-sharp with clean light/dark parity and instant keyboard velocity.
 - **Flighty** (`flighty`, flighty.com): Real-time travel telemetry elevated to native iOS excellence with Dynamic Island clarity and scannable hierarchy.
 - **Radix UI** (`radix-ui`, radix-ui.com): Perceptual color ramps and accessible web primitives setting the bar for design-system clarity.
 - **Tailwind CSS** (`tailwind-css`, tailwindcss.com): High-clarity technical docs combining tight visual utility previews with clean responsive code architecture.

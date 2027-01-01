@@ -125,6 +125,136 @@
   text-wrap: pretty;
 }
 
+/*
+ * Homepage hero. The layout follows the shape of the screen, not the device:
+ * portrait stacks intro, specimen, and index; landscape puts the specimen beside them.
+ * Everything fits one screen from 500px tall in portrait and 340px tall in landscape.
+ */
+.hero-layout {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.hero-title {
+  font-size: clamp(26px, 6.4vmin, 44px);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.hero-lead {
+  margin-top: 4px;
+  font-size: clamp(14px, 2.6vmin, 17px);
+  line-height: 1.4;
+  letter-spacing: -0.011em;
+}
+
+/* Takes the height that is left over, up to a limit. */
+.hero-specimen {
+  flex: 1 0 auto;
+  max-height: 400px;
+}
+
+.hero-prompt p {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Tall portrait screens: more air, and the whole prompt. */
+@media (min-height: 640px) {
+  .hero-layout {
+    gap: 18px;
+  }
+
+  .hero-index button {
+    padding-block: 14px;
+  }
+
+  .hero-prompt p {
+    -webkit-line-clamp: 3;
+  }
+}
+
+@media (max-height: 639px) {
+  .hero-cue {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) {
+  .hero-layout {
+    gap: 8px;
+  }
+
+  .hero-index button {
+    padding-block: 7px;
+  }
+}
+
+@media (min-width: 600px) and (orientation: landscape) {
+  .hero-layout {
+    display: grid;
+    grid-template:
+      ". specimen" 1fr
+      "intro specimen" auto
+      "index specimen" auto
+      ". specimen" 1fr / minmax(0, 5fr) minmax(0, 6fr);
+    gap: 0 clamp(16px, 4vw, 64px);
+    max-width: none;
+  }
+
+  .hero-intro {
+    grid-area: intro;
+  }
+
+  .hero-index {
+    grid-area: index;
+    margin-top: clamp(12px, 4vh, 32px);
+  }
+
+  .hero-specimen {
+    grid-area: specimen;
+    align-self: stretch;
+    max-height: 520px;
+    margin-block: auto;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-title {
+    font-size: clamp(26px, 4.6vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.036em;
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 640px) and (orientation: landscape) {
+  .hero-lead {
+    margin-top: 14px;
+  }
+
+  .hero-demo {
+    scale: 1.4;
+  }
+
+  .hero-prompt {
+    align-items: flex-end;
+    padding: 12px 6px 6px 10px;
+  }
+
+  .hero-prompt p {
+    font-size: 13.5px;
+    line-height: 1.5;
+    -webkit-line-clamp: 5;
+  }
+}
+
 /* Custom demo keyframes */
 @keyframes ui-shimmer {
   0% {
