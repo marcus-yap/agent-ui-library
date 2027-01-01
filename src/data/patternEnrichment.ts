@@ -87,7 +87,7 @@ const CATEGORY_DEFAULTS: Record<
     whyItWorks:
       'LLMs converge toward the statistical center of SaaS templates unless explicitly constrained with negative refusals. Naming and removing slop tells instantly raises perceived trust, clarity, and uniqueness.',
     implementationGuide:
-      'Audit generated UI against `skills/ui-unslop/SKILL.md` before shipping. Enforce a locked `DESIGN.md` brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.',
+      'Run a pre-ship anti-slop pass against the 18 visual, layout, typography, and motion clichés. Enforce a locked DESIGN.md brief with explicit Banned vs. Required lists, one disciplined neutral ramp, one accent color, and ASD-STE100 copy.',
     accessibilityNotes:
       'Many AI-slop tells (low-contrast glassmorphism, noisy dithering, harsh ALL-CAPS tracking, muddy pastel alpha tints) directly harm legibility and WCAG AA contrast compliance.',
     realWorldExamples: ['Braun Design Archive', 'Linear', 'Stripe Docs', 'heydamir/unslop'],
@@ -157,20 +157,6 @@ const SPECIFIC_OVERRIDES: Record<string, Partial<PatternEnrichment>> = {
       'Separating primary selection (`Enter`) from contextual secondary actions (`⌘K`) keeps every search result row ultra-scannable while exposing dozens of power actions without clutter.',
     realWorldExamples: ['Raycast', 'Linear', 'Alfred', 'Arc Command Bar'],
   },
-  'slop-bento-and-em-dash-overload': {
-    platforms: ['web', 'mobile', 'desktop'],
-    useCases: ['design-audit', 'landing-page'],
-    whyItWorks:
-      'Individually, bento grids, frosted glass, and em dashes can look refined. AI slop happens when a model piles every trendy ornament onto the same page at once, creating synthetic visual noise.',
-    realWorldExamples: ['@charles.unemployed AI Slop Tells Part 3', 'heydamir/unslop'],
-  },
-  'slop-fake-testimonials-and-pricing-glow': {
-    platforms: ['web'],
-    useCases: ['design-audit', 'landing-page', 'forms-checkout'],
-    whyItWorks:
-      'Experienced buyers recognize placeholder names like "Sarah, Head of Growth" and glowing inflated pricing cards instantly, eroding trust before they ever read your real product value.',
-    realWorldExamples: ['murphmaxxing.com/vault 10/10 Slop Signs', 'Stripe Pricing'],
-  },
   'pretty-wrap-and-ste-copy': {
     platforms: ['web', 'mobile', 'desktop'],
     useCases: ['design-audit', 'ai-app', 'landing-page', 'forms-checkout'],
@@ -192,13 +178,6 @@ const SPECIFIC_OVERRIDES: Record<string, Partial<PatternEnrichment>> = {
       'Stacking the label and spinner in the same CSS grid cell keeps the hit box width identical during async submits, eliminating distracting sibling shifts and accidental mis-clicks.',
     realWorldExamples: ['Stripe Checkout', 'Vercel Dashboard', 'GitHub'],
   },
-  'instant-subsequent-tooltips': {
-    platforms: ['web', 'desktop'],
-    useCases: ['desktop-tool', 'saas-dashboard'],
-    whyItWorks:
-      'A single warmup delay prevents accidental flashes while moving across the screen, and instant 0ms swaps across siblings let users scan unfamiliar icon toolbars rapidly.',
-    realWorldExamples: ['Linear', 'Figma', 'Radix TooltipProvider', 'GitHub'],
-  },
   'checkbox-no-dead-zone': {
     platforms: ['web', 'mobile', 'desktop'],
     useCases: ['forms-checkout', 'saas-dashboard', 'design-audit'],
@@ -219,13 +198,6 @@ const SPECIFIC_OVERRIDES: Record<string, Partial<PatternEnrichment>> = {
     whyItWorks:
       'Users expect Enter to break lines in multi-line editors. Reserving ⌘/Ctrl+Enter for submit prevents half-written messages while keeping keyboard-only workflows fast.',
     realWorldExamples: ['GitHub PR comments', 'Linear', 'Slack composer option', 'Notion'],
-  },
-  'mobile-16px-no-zoom-input': {
-    platforms: ['mobile', 'web'],
-    useCases: ['mobile-app', 'forms-checkout', 'design-audit'],
-    whyItWorks:
-      'iOS Safari automatically zooms any focused form field below 16px, breaking page framing without resetting cleanly. Using 16px on mobile fixes it while preserving pinch-zoom.',
-    realWorldExamples: ['Vercel Web Interface Guidelines', 'Stripe Mobile Checkout', 'Apple WebKit'],
   },
   'dark-mode-elevation-ladder': {
     platforms: ['web', 'mobile', 'desktop'],
@@ -382,18 +354,6 @@ const SPECIFIC_OVERRIDES: Record<string, Partial<PatternEnrichment>> = {
       'Trimming asymmetric font leading aligns labels on true cap-height so buttons and icon pills look visually dead-center.',
     realWorldExamples: ['CSS Inline Layout L3', 'Figma optical vertical trim', 'Apple SF Pro'],
   },
-  'overscroll-contain-modal': {
-    platforms: ['mobile', 'web'],
-    whyItWorks:
-      'Stopping scroll chaining at sheet boundaries preserves page position underneath and feels native on iOS and Android browsers.',
-    realWorldExamples: ['iOS bottom sheets', 'Vaul drawers', 'Linear modals'],
-  },
-  'dvh-mobile-viewport': {
-    platforms: ['mobile', 'web'],
-    whyItWorks:
-      '100dvh adapts live as mobile Safari and Chrome show or collapse address bars, ensuring primary CTAs never get pushed below the fold.',
-    realWorldExamples: ['Mobile web auth screens', 'Chat composers', 'Checkout flows'],
-  },
   'hero-scroll-resistance-snap': {
     platforms: ['web', 'desktop', 'mobile'],
     whyItWorks:
@@ -411,7 +371,6 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'hero-scroll-resistance-snap',
     'depth-layered-hero-type',
     'concrete-proof-card',
-    'balanced-headlines',
     'fluted-glass-refraction',
     'eased-scrim-gradient',
     'oklch-vs-rgb-gradient',
@@ -425,17 +384,14 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'magnetic-button',
     'rim-glow-button',
     'tilt-card',
-    'cursor-spotlight',
+    'border-tracking-grid',
     'concentric-border-radii',
     'hairline-translucent-borders',
     'slop-claude-terracotta-template',
     'slop-autonomous-bouncing-ui',
-    'slop-fake-testimonials-and-pricing-glow',
-    'slop-bento-and-em-dash-overload',
     'slop-three-column-icon-grid',
     'slop-purple-cyan-glow',
     'back-to-top-button',
-    'smooth-scrolling',
   ],
   'saas-dashboard': [
     'command-menu',
@@ -457,7 +413,7 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'sonner-stacked-toasts',
     'undo-toasts',
     'pre-rendering',
-    'instant-subsequent-tooltips',
+    'traveling-tooltip',
     'sliding-segmented-control',
     'inline-click-to-rename',
     'actionable-empty-state',
@@ -471,8 +427,6 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'ios-rubber-band-overscroll',
     'pull-to-refresh-spring',
     'liquid-glass-control-layer',
-    'overscroll-contain-modal',
-    'dvh-mobile-viewport',
     'step-directional-slide',
     'dynamic-island-morph',
     'bottom-sheet-detents',
@@ -480,8 +434,6 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'floating-tab-bar',
     'thumb-zone-ergonomics',
     'adaptive-nav-breakpoints',
-    'mobile-16px-no-zoom-input',
-    'safe-area-insets',
     'hit-slop',
     'material-ripple-feedback',
     'fab-speed-dial',
@@ -516,16 +468,14 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'amazon-safe-triangle',
     'shortcut-hints',
     'traveling-tooltip',
-    'instant-subsequent-tooltips',
     'roving-tabindex',
     'unsaved-changes-guard',
-    'scroll-lock-no-shift',
   ],
   'ai-app': [
     'reasoning-scroll',
     'ai-starter-prompt-chips',
     'origin-aware-citation-popover',
-    'blur-crossfade-icon-swap',
+    'icon-swap',
     'toast-pause-on-hover',
     'edge-glow',
     'dot-field-reveal',
@@ -547,7 +497,6 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
   ],
   'forms-checkout': [
     'one-time-code-autofill',
-    'idempotency-keys',
     'wrong-password-shake',
     'step-directional-slide',
     'optical-cap-height-trim',
@@ -555,7 +504,6 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'blur-time-validation',
     'checkbox-no-dead-zone',
     'loading-button-width-lock',
-    'mobile-16px-no-zoom-input',
     'unsaved-changes-guard',
     'cmd-enter-textarea-submit',
     'auto-growing-textarea',
@@ -576,17 +524,13 @@ export const USE_CASE_CURATED_IDS: Record<UseCaseId, string[]> = {
     'oklch-vs-rgb-gradient',
     'eased-scrim-gradient',
     'zero-flicker-hover-gaps',
-    'dvh-mobile-viewport',
-    'overscroll-contain-modal',
     'theme-switch-no-transition-flash',
     'dark-mode-elevation-ladder',
     'never-scale-from-zero',
     'hit-slop',
     'focus-visible-polish',
     'reduced-motion-fallback',
-    'scroll-lock-no-shift',
     'checkbox-no-dead-zone',
-    'mobile-16px-no-zoom-input',
     'pretty-wrap-and-ste-copy',
   ],
 };
@@ -633,6 +577,7 @@ export function enrichPattern(item: CatalogItem): CatalogItem {
       `- Must do: ${item.dos.join(' ')}`,
       `- Avoid: ${item.donts.join(' ')}`,
       `- Accessibility: ${accessibilityNotes}`,
+      `- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback.`,
     ].join('\n');
 
   return {

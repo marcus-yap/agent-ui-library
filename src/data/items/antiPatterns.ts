@@ -25,27 +25,30 @@ export const ANTI_PATTERN_ITEMS: CatalogItem[] = [
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Use a pill only when it signals actionable filter state or urgent status.'],
     donts: ['Do not wrap every category, date, version, and keyword in a bordered pill.'],
-    codeSnippet: `/* Crafted: quiet metadata row */
-<p className="text-xs text-zinc-500">Motion · Updated 2d ago · CSS</p>`,
+    codeSnippet: `<article className="p-4 rounded-xl bg-white dark:bg-zinc-900 space-y-1">
+  <h3 className="text-sm font-semibold">Deploy workflow</h3>
+  <p className="text-xs text-zinc-500">Actions · Updated 2d ago · v2.1</p>
+</article>`,
     tags: ['anti-pattern', 'slop', 'badges', 'noise'],
     source: SRC_T3,
   },
   {
     id: 'slop-excessive-italics',
-    title: 'Excessive italics',
+    title: 'Typography noise (italics, caps & kerning)',
     category: 'anti-patterns',
     renderMode: 'css',
     origin: 'tiktok',
-    summary: 'Over-italicizing words inside headlines and subheads looks forced and hurts scanning speed.',
-    whenToUse: 'Reserve italics for citations, quotes, or rare single-word emphasis.',
-    prompt: 'Remove decorative italics from headings and UI labels. Build hierarchy with weight, size, and neutral color contrast instead.',
+    summary: 'Mixing forced italics, wide-tracked ALL CAPS subtitles, and crushed negative kerning (-0.08em) breaks reading rhythm.',
+    whenToUse: 'Use sentence case, upright headings, and gentle tracking (-0.02em max on display titles).',
+    prompt: 'Remove decorative italics from headings, convert ALL CAPS wide-tracked subtitles to sentence case, set body tracking to 0em, and cap display headline tracking at -0.02em.',
     timingSpec: 'Anti-pattern · toggle Slop / Crafted',
     interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Use font-weight (500-600) and scale for emphasis in UI.'],
-    donts: ['Do not alternate upright and italic words in every hero title.'],
-    codeSnippet: `/* Crafted */
-<h2 className="text-lg font-semibold tracking-tight not-italic">Build faster interfaces</h2>`,
-    tags: ['anti-pattern', 'slop', 'typography', 'italics'],
+    dos: ['Use font-weight (500-600), size, and sentence case for crisp hierarchy.'],
+    donts: ['Do not alternate upright/italic words, track uppercase subtitles wide, or crush kerning below -0.03em.'],
+    codeSnippet: `/* Crafted typography defaults */
+.headline { font-style: normal; letter-spacing: -0.02em; }
+.subtitle { text-transform: none; letter-spacing: 0; }`,
+    tags: ['anti-pattern', 'slop', 'typography', 'italics', 'uppercase', 'tracking'],
     source: SRC_T3,
   },
   {
@@ -61,49 +64,12 @@ export const ANTI_PATTERN_ITEMS: CatalogItem[] = [
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Match font personality to the actual product domain.'],
     donts: ['Do not inject italic editorial serif words inside technical dashboards by default.'],
-    codeSnippet: `/* Pick an intentional, domain-appropriate font pair */
-font-family: 'Inter', system-ui, sans-serif;`,
+    codeSnippet: `:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+}
+h1, h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.025em; }`,
     tags: ['anti-pattern', 'slop', 'fonts', 'serif'],
-    source: SRC_T3,
-  },
-  {
-    id: 'slop-negative-kerning',
-    title: 'Negative kerning',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Crushing letter-spacing (-0.08em) causes characters to collide and ruins legibility.',
-    whenToUse: 'Keep tracking gentle (-0.015em to -0.025em max on large display text only).',
-    prompt: 'Fix overly tight negative tracking. Set body text to normal (0em) and cap display headline tracking at -0.02em.',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Test tight headings across bold weights and uppercase letters.'],
-    donts: ['Do not apply -0.06em or tighter letter-spacing to buttons or small text.'],
-    codeSnippet: `/* Safe display tracking */
-.headline { letter-spacing: -0.02em; }
-.body     { letter-spacing: 0; }`,
-    tags: ['anti-pattern', 'slop', 'typography', 'tracking'],
-    source: SRC_T3,
-  },
-  {
-    id: 'slop-over-detailed-ui',
-    title: 'Over-the-top detailed UI',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Packing decorative telemetry bars, mini sparklines, and status LEDs onto simple cards creates visual fatigue.',
-    whenToUse: 'Show only the 2-3 facts needed for the user decision.',
-    prompt: 'Strip out fake telemetry, mini charts, and decorative chrome. Keep one clear metric, one label, and one action per card.',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Earn every pixel on the card with a real user task.'],
-    donts: ['Do not invent filler CPU gauges or fake "latency 12ms" pills for visual spice.'],
-    codeSnippet: `/* Crafted: focused summary card */
-<div className="p-4">
-  <div className="text-xs text-zinc-500">Active users</div>
-  <div className="text-2xl font-semibold tabular-nums mt-1">1,482</div>
-</div>`,
-    tags: ['anti-pattern', 'slop', 'clutter', 'minimalism'],
     source: SRC_T3,
   },
   {
@@ -119,8 +85,11 @@ font-family: 'Inter', system-ui, sans-serif;`,
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Reserve hairlines strictly for distinct major sections or dense data tables.'],
     donts: ['Do not wrap every line of a card with a 1px solid border-b.'],
-    codeSnippet: `/* Whitespace over lines */
-<ul className="flex flex-col gap-2.5">...</ul>`,
+    codeSnippet: `<ul className="flex flex-col gap-3" role="list">
+  {items.map((item) => (
+    <li key={item.id} className="py-1 text-sm text-zinc-800 dark:text-zinc-200">{item.label}</li>
+  ))}
+</ul>`,
     tags: ['anti-pattern', 'slop', 'dividers', 'spacing'],
     source: SRC_T3,
   },
@@ -137,67 +106,35 @@ font-family: 'Inter', system-ui, sans-serif;`,
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Check text contrast ratios >= 4.5:1 for normal copy.'],
     donts: ['Do not assign blue, teal, amber, pink, and purple to sibling feature items.'],
-    codeSnippet: `:root { --bg: #fafafa; --surface: #fff; --ink: #111113; --accent: #2563eb; }`,
+    codeSnippet: `:root {
+  --bg: #f7f7f9;
+  --surface: #ffffff;
+  --ink: #1d1d1f;
+  --ink-muted: #63636c;
+  --accent: #0071e3; /* 1 focused accent */
+}`,
     tags: ['anti-pattern', 'slop', 'color', 'contrast'],
     source: SRC_T3,
   },
   {
     id: 'slop-containers-with-borders',
-    title: 'Containers with borders everywhere',
+    title: 'Bordered card soup & visual clutter',
     category: 'anti-patterns',
     renderMode: 'css',
     origin: 'tiktok',
-    summary: 'Nesting bordered box inside bordered box inside bordered box creates "card soup".',
-    whenToUse: 'Keep surface nesting to 1-2 gentle elevation levels maximum.',
-    prompt: 'Flatten nested bordered boxes. Remove inner container borders and rely on spacing, typography weight, and subtle surface shifts.',
+    summary: 'Nesting bordered boxes inside bordered boxes, fake telemetry widgets, and unreadable 9-box diagrams fatigues users.',
+    whenToUse: 'Keep surface nesting to 1-2 levels, 1 core fact per card, and 3-5 clear nodes per diagram.',
+    prompt: 'Flatten nested bordered boxes, strip fake CPU/latency gauges, and simplify box-and-arrow diagrams to 3-5 scannable nodes using whitespace and subtle surface shifts.',
     timingSpec: 'Anti-pattern · toggle Slop / Crafted',
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Use open layouts with subtle hairline rings only on top-level cards.'],
-    donts: ['Do not put a 1px border around every heading, icon, stat, and note inside a card.'],
-    codeSnippet: `/* Flatten inner wrappers */
-<article className="card-shell p-4 space-y-3">
-  <h3 className="font-semibold">Billing</h3>
-  <p className="text-sm text-zinc-500">Next invoice on Jan 12.</p>
+    donts: ['Do not put borders on every heading/stat, fake telemetry chrome, or 8px spaghetti diagrams.'],
+    codeSnippet: `/* Flatten inner wrappers and show one real metric */
+<article className="card-shell p-4 space-y-1">
+  <div className="text-xs text-zinc-500">Active users</div>
+  <div className="text-2xl font-semibold tabular-nums">1,482</div>
 </article>`,
-    tags: ['anti-pattern', 'slop', 'borders', 'nesting'],
-    source: SRC_T3,
-  },
-  {
-    id: 'slop-overly-detailed-diagrams',
-    title: 'Overly detailed diagrams',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Cramming 9 tiny connected boxes and dashed arrows into a card explains nothing at a glance.',
-    whenToUse: 'Summarize architecture visually in 3-5 clear nodes.',
-    prompt: 'Simplify overly complex box-and-arrow diagrams into a crisp 3-step horizontal flow with clear labels and generous whitespace.',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Keep only the key stages a reader needs to remember.'],
-    donts: ['Do not render unreadable 8px labels inside spaghetti flowcharts.'],
-    codeSnippet: `/* Input -> Process -> Output */
-<div className="flex items-center gap-2 text-xs">
-  <span>Input</span><span>→</span><span>Process</span><span>→</span><span>Output</span>
-</div>`,
-    tags: ['anti-pattern', 'slop', 'diagrams', 'clarity'],
-    source: SRC_T3,
-  },
-  {
-    id: 'slop-verbose-redundant-text',
-    title: 'Verbose, redundant text',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Repeating the heading three different ways in filler subtitles wastes reading time.',
-    whenToUse: 'Write one concrete sentence explaining what the control actually does.',
-    prompt: 'Cut redundant filler sentences. Each UI description must add one concrete fact in 15 words or fewer.',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Follow ASD-STE100: direct verbs, concrete nouns, zero repetition.'],
-    donts: ['Do not write "Easily manage your settings with our simple settings management panel."'],
-    codeSnippet: `/* Crafted */
-<p className="text-xs text-zinc-500">Export invoices as CSV or PDF.</p>`,
-    tags: ['anti-pattern', 'slop', 'copy', 'brevity'],
+    tags: ['anti-pattern', 'slop', 'borders', 'nesting', 'clutter', 'diagrams'],
     source: SRC_T3,
   },
   {
@@ -208,7 +145,7 @@ font-family: 'Inter', system-ui, sans-serif;`,
     origin: 'tiktok',
     summary: 'Pasting fake file paths like "src / core / engine.ts" on non-code cards mimics AI dev templates.',
     whenToUse: 'Show file paths only inside real editors, code diffs, or file explorers.',
-    prompt: 'Remove decorative fake file-path breadcrumbs from cards and marketing sections.',
+    prompt: 'Remove decorative fake file-path breadcrumbs (such as "src / core / auth.ts") from marketing cards and non-code UI. Show real human headings and navigation breadcrumbs only where route hierarchy matters.',
     timingSpec: 'Anti-pattern · toggle Slop / Crafted',
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Use real human titles and navigation breadcrumbs when hierarchy matters.'],
@@ -219,39 +156,23 @@ font-family: 'Inter', system-ui, sans-serif;`,
     source: SRC_T3,
   },
   {
-    id: 'slop-section-numbering',
-    title: 'Arbitrary section numbering',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Prefixing unordered sections with "01 /", "02 /", "03 /" adds fake rigor without helping navigation.',
-    whenToUse: 'Number steps only when order truly matters (tutorials, wizards, checklists).',
-    prompt: 'Remove arbitrary "01 /", "02 /", "03 /" prefixes from unordered sections and cards.',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Use clear scannable headings; reserve numbers for sequential instructions.'],
-    donts: ['Do not write "01 · Features", "02 · Pricing", "03 · Contact".'],
-    codeSnippet: `/* Crafted */
-<h3>Features</h3>  <h3>Pricing</h3>  <h3>Docs</h3>`,
-    tags: ['anti-pattern', 'slop', 'numbers', 'headings'],
-    source: SRC_T3,
-  },
-  {
     id: 'slop-eyebrows',
-    title: 'Eyebrow spam',
+    title: 'Eyebrow & section-number spam',
     category: 'anti-patterns',
     renderMode: 'css',
     origin: 'tiktok',
-    summary: 'Placing a mini uppercase sparkled eyebrow pill above every single heading feels repetitive and noisy.',
-    whenToUse: 'Use direct headings. Save a rare eyebrow strictly for genuine release tags.',
-    prompt: 'Delete decorative eyebrow labels and sparkle badges placed above section headings. Let the heading speak directly.',
+    summary: 'Sparkled uppercase eyebrow pills and arbitrary "01 /", "02 /" prefixes on unordered sections add synthetic noise.',
+    whenToUse: 'Start sections straight with a direct heading; reserve numbers for sequential steps.',
+    prompt: 'Delete decorative sparkle eyebrow labels and arbitrary "01 /", "02 /" prefixes from unordered sections and cards.',
     timingSpec: 'Anti-pattern · toggle Slop / Crafted',
     interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Start sections straight with a strong, concise heading.'],
-    donts: ['Do not put "✦ NEXT-GEN PLATFORM" above every card title.'],
-    codeSnippet: `/* Crafted: straight to the point */
-<h2 className="text-lg font-semibold">Keyboard shortcuts</h2>`,
-    tags: ['anti-pattern', 'slop', 'eyebrow', 'headings'],
+    dos: ['Use clear scannable headings; reserve numbers for ordered instructions.'],
+    donts: ['Do not put "✦ NEXT-GEN" eyebrows or "01 · Features" on unordered blocks.'],
+    codeSnippet: `<section className="space-y-1.5">
+  <h2 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Keyboard shortcuts</h2>
+  <p className="text-sm text-zinc-600 dark:text-zinc-400">Press Command+K anywhere to jump.</p>
+</section>`,
+    tags: ['anti-pattern', 'slop', 'eyebrow', 'numbers', 'headings'],
     source: SRC_T3,
   },
   {
@@ -267,8 +188,11 @@ font-family: 'Inter', system-ui, sans-serif;`,
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Keep text backgrounds smooth and high-contrast.'],
     donts: ['Do not overlay pixel-noise dithering across entire dashboards.'],
-    codeSnippet: `/* Clean background without noisy dither overlays */
-background-color: var(--surface);`,
+    codeSnippet: `.surface-clean {
+  background-color: var(--surface, #ffffff);
+  color: var(--ink, #1d1d1f);
+  box-shadow: 0 0 0 1px rgba(17, 17, 19, 0.08);
+}`,
     tags: ['anti-pattern', 'slop', 'canvas', 'texture'],
     source: SRC_T3,
   },
@@ -280,12 +204,15 @@ background-color: var(--surface);`,
     origin: 'tiktok',
     summary: 'Filler ASCII art blocks take up prime hero real estate while communicating nothing useful.',
     whenToUse: 'Show real product previews, interactive demos, or crisp typography.',
-    prompt: 'Replace decorative ASCII art filler with an authentic UI preview, concise diagram, or clean whitespace.',
+    prompt: 'Replace decorative ASCII art filler blocks with an authentic interactive UI preview, a crisp 3-node architecture diagram, or calm negative space that communicates real product state.',
     timingSpec: 'Anti-pattern · toggle Slop / Crafted',
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Use ASCII art only in genuine CLI README banners or retro games.'],
     donts: ['Do not dump unreadable ASCII boxes on marketing landing cards.'],
-    codeSnippet: `/* Crafted: purposeful live preview over filler art */`,
+    codeSnippet: `<div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 flex items-center justify-between text-xs">
+  <span className="font-medium">Build status</span>
+  <span className="font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">100% passing</span>
+</div>`,
     tags: ['anti-pattern', 'slop', 'ascii', 'filler'],
     source: SRC_T3,
   },
@@ -326,75 +253,22 @@ code, pre, kbd { font-family: 'JetBrains Mono', monospace; }`,
     source: SRC_T3,
   },
   {
-    id: 'slop-all-caps-subtitles',
-    title: 'ALL CAPS subtitles',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Wide-tracked uppercase subtitles read slowly and look like generic landing-page boilerplate.',
-    whenToUse: 'Use natural sentence case across subtitles, buttons, and section descriptions.',
-    prompt: 'Convert ALL CAPS wide-tracked subtitles and labels to natural sentence case with normal letter-spacing.',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Use sentence case everywhere except rare 1-2 word micro-badges or acronyms.'],
-    donts: ['Do not write "DISCOVER HOW TEAMS SHIP FASTER" as uppercase tracked subtitles.'],
-    codeSnippet: `/* Crafted */
-<p className="text-sm text-zinc-500">Ship faster with keyboard-first workflows.</p>`,
-    tags: ['anti-pattern', 'slop', 'typography', 'uppercase'],
-    source: SRC_T3,
-  },
-  {
-    id: 'slop-gradient-backgrounds',
-    title: 'Generic gradient backgrounds',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Washed-out multi-stop pastel gradients muddy text contrast and scream default AI template.',
-    whenToUse: 'Anchor apps on crisp solid neutral surfaces with deliberate hierarchy.',
-    prompt: 'Replace generic multi-stop pastel/mesh backgrounds with solid neutral surfaces (#FAFAFA light / #0B0B0D dark).',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Use elevation, contrast, and whitespace to separate layers.'],
-    donts: ['Do not flood every hero and card background with pink-blue-peach wash.'],
-    codeSnippet: `/* Crisp neutral base */
-background-color: var(--bg);`,
-    tags: ['anti-pattern', 'slop', 'gradients', 'color'],
-    source: SRC_T3,
-  },
-  {
-    id: 'slop-periods-in-titles',
-    title: 'Periods in titles',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Choppy slogan titles like "Plans first. Acts second." overuse periods as synthetic punch.',
-    whenToUse: 'Write natural, scannable headings without trailing periods.',
-    prompt: 'Remove trailing and mid-title punch periods from headings, nav labels, and card titles.',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Keep headings natural, clear, and direct without period cadence gimmicks.'],
-    donts: ['Do not title cards "Fast. Smart. Effortless."'],
-    codeSnippet: `/* Crafted */
-<h2>Plan before execution</h2>`,
-    tags: ['anti-pattern', 'slop', 'copy', 'headings'],
-    source: SRC_T3,
-  },
-  {
     id: 'slop-purple-cyan-glow',
-    title: 'Purple-to-cyan SaaS glow cliché',
+    title: 'Neon SaaS glow, ambient orbs & fake hype',
     category: 'anti-patterns',
     renderMode: 'css',
     origin: 'curated',
-    summary: 'Dark indigo surfaces lit with purple-to-cyan neon buttons are the single most overused AI default.',
-    whenToUse: 'Pick a restrained, high-contrast palette anchored to the actual product brand.',
-    prompt: 'Remove purple-to-cyan neon gradients and glowing buttons. Use one solid high-contrast accent color on crisp neutral surfaces.',
+    summary: 'Purple-to-cyan gradients, drifting ambient orbs, pastel wash backgrounds, glowing pricing tiers, and invented testimonials scream AI template.',
+    whenToUse: 'Anchor UI on solid neutral surfaces, one honest accent, equal-height pricing tiers, and real grounded metrics.',
+    prompt: 'Remove purple-cyan gradients, washed pastel backgrounds, drifting blurred orbs, glowing "MOST POPULAR" cards, and placeholder testimonials ("Sarah, Head of Growth"). Use crisp solid surfaces, one solid accent button, and real attributed stats.',
     timingSpec: 'Anti-pattern · toggle Slop / Crafted',
     interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Use strong ink/surface contrast and restrained accent buttons.'],
-    donts: ['Do not generate dark indigo + #a855f7 -> #06b6d4 hero themes unprompted.'],
-    codeSnippet: `/* Crafted solid button */
+    dos: ['Highlight recommended plans quietly with one crisp border ring and show real units/sources.'],
+    donts: ['Do not generate dark indigo neon glow themes, fake metrics, or invented quotes unprompted.'],
+    codeSnippet: `/* Crafted: crisp neutral base + solid button */
+.surface { background: var(--bg); }
 .btn-primary { background: #111113; color: #fff; }`,
-    tags: ['anti-pattern', 'slop', 'neon', 'color'],
+    tags: ['anti-pattern', 'slop', 'neon', 'gradients', 'orbs', 'pricing', 'testimonials', 'color'],
   },
   {
     id: 'slop-three-column-icon-grid',
@@ -409,7 +283,13 @@ background-color: var(--bg);`,
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Vary layout rhythm based on the real importance of each feature.'],
     donts: ['Do not give every feature an identical colored icon square + buzzword blurb.'],
-    codeSnippet: `/* Crafted compact list with real detail */`,
+    codeSnippet: `<div className="p-4 rounded-xl bg-white dark:bg-zinc-900 flex items-center justify-between">
+  <div>
+    <h3 className="text-sm font-semibold">Search latency</h3>
+    <p className="text-xs text-zinc-500">Median query response</p>
+  </div>
+  <span className="text-lg font-semibold tabular-nums">14 ms</span>
+</div>`,
     tags: ['anti-pattern', 'slop', 'layout', 'grid'],
   },
   {
@@ -420,92 +300,35 @@ background-color: var(--bg);`,
     origin: 'curated',
     summary: 'Translucent frosted panels over busy saturated art drop contrast below readable thresholds.',
     whenToUse: 'Reserve backdrop-filter blur strictly for sticky navs and floating bars.',
-    prompt: 'Replace low-contrast glassmorphic cards with crisp opaque surfaces that maintain >= 4.5:1 text contrast.',
+    prompt: 'Replace low-contrast glassmorphic cards with crisp opaque surfaces maintaining >= 4.5:1 body contrast and >= 3:1 UI borders. Reserve backdrop-filter blur strictly for floating navigation chrome with a Reduce Transparency fallback.',
     timingSpec: 'Anti-pattern · toggle Slop / Crafted',
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Limit backdrop blur to navigation overlays above scrolled text.'],
     donts: ['Do not stack translucent white cards over loud diagonal photos.'],
-    codeSnippet: `/* High-contrast solid card */
-.surface-card { background: var(--surface); box-shadow: var(--shadow-card); }`,
+    codeSnippet: `.surface-card {
+  background: var(--surface, #ffffff);
+  color: var(--ink, #1d1d1f);
+  box-shadow: 0 0 0 1px rgba(17, 17, 19, 0.08), 0 4px 14px -8px rgba(0, 0, 0, 0.14);
+}`,
     tags: ['anti-pattern', 'slop', 'glassmorphism', 'contrast'],
   },
   {
-    id: 'slop-floating-ambient-orbs',
-    title: 'Floating ambient orbs & fake metrics',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'curated',
-    summary: 'Drifting blurred neon circles paired with invented vanity stats ("99.99% AI Synergy") reduce trust.',
-    whenToUse: 'Display grounded real numbers on calm, distraction-free backgrounds.',
-    prompt: 'Remove floating blurred background orbs and fake vanity stats. Show only real grounded metrics with clear labels and units.',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Show source, timeframe, and unit next to every metric.'],
-    donts: ['Do not decorate dashboards with drifting blurred gradient circles.'],
-    codeSnippet: `/* Real metric row */
-<div><span className="tabular-nums font-semibold">142 ms</span> <span className="text-xs text-zinc-500">p95 search latency</span></div>`,
-    tags: ['anti-pattern', 'slop', 'animation', 'metrics'],
-    source: undefined,
-  },
-  {
     id: 'slop-generic-ai-buzzwords',
-    title: 'Generic AI buzzword copy',
+    title: 'Buzzwords, filler & choppy titles',
     category: 'anti-patterns',
     renderMode: 'css',
     origin: 'tiktok',
-    summary: 'Hollow slogans like "Supercharge your workflow. Less work, more control." say zero concrete facts.',
-    whenToUse: 'Apply ASD-STE100 Simplified Technical English: short, direct, factual statements.',
-    prompt: 'Rewrite hollow AI copy ("supercharge", "unlock", "effortless", "less work, more control") into concrete ASD-STE100 Simplified Technical English describing what the tool does.',
+    summary: 'Hollow slogans ("Supercharge your workflow"), redundant subtitles, and punch-period titles ("Fast. Smart. Easy.") say zero concrete facts.',
+    whenToUse: 'Apply ASD-STE100 Simplified Technical English: one direct sentence adding one concrete fact.',
+    prompt: 'Rewrite hollow buzzwords ("supercharge", "unlock", "effortless"), redundant filler subtitles, em-dash slogan chains, and choppy period titles into plain ASD-STE100 English naming the exact input, action, and output.',
     timingSpec: 'Anti-pattern · toggle Slop / Crafted',
     interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Name the exact input, action, and output in plain words.'],
-    donts: ['Do not ship "Decide what comes to you" when "Filter alerts by priority" is clearer.'],
+    dos: ['Name the exact input, action, and output in 15 words or fewer.'],
+    donts: ['Do not write "Easily export CSV", "Fast. Smart. Effortless.", or "Less work, more control."'],
     codeSnippet: `/* Slop:    "Less work, more control. Supercharge your inbox." */
 /* Crafted: "Sort emails into receipts, failed payments, and drafts." */`,
-    tags: ['anti-pattern', 'slop', 'copy', 'ste100'],
+    tags: ['anti-pattern', 'slop', 'copy', 'brevity', 'headings', 'ste100'],
     source: SRC_T10,
-  },
-  {
-    id: 'slop-bento-and-em-dash-overload',
-    title: 'Bento + glass + em-dash overload',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Each trend worked alone once, but AI throws bento grids, frosted glass, and em-dash prose spam onto one card.',
-    whenToUse: 'Edit ruthlessly to 1–2 intentional visual ideas per screen and plain punctuation.',
-    prompt: 'Avoid stacking bento boxes, frosted glass, and em-dash-heavy copy in the same section. Pick one clear layout structure and direct sentences with periods or commas.',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Use restraint — one strong visual signature beats five stacked trends.'],
-    donts: ['Do not write "Built for speed — crafted for scale — designed for you."'],
-    codeSnippet: `/* Crafted: one clear hierarchy, clean punctuation */`,
-    tags: ['anti-pattern', 'slop', 'bento', 'em-dash', 'glass'],
-    source: {
-      creator: '@charles.unemployed',
-      label: 'AI Slop Tells Part 3',
-      url: 'https://www.tiktok.com/@charles.unemployed/video/7724747865041554694',
-    },
-  },
-  {
-    id: 'slop-fake-testimonials-and-pricing-glow',
-    title: 'Fake testimonials & glowing pricing tier',
-    category: 'anti-patterns',
-    renderMode: 'css',
-    origin: 'curated',
-    summary: 'Placeholder quotes ("Sarah, Head of Growth") beside a scaled-up neon "MOST POPULAR" pricing card erode trust.',
-    whenToUse: 'Use equal-height honest comparison cards and real attributed quotes (or omit until real).',
-    prompt: 'Do not invent fake testimonials ("Sarah, Head of Growth") or scale up a glowing "MOST POPULAR" pricing card. Use equal-height pricing tiers with calm hairline rings and one crisp highlight label.',
-    timingSpec: 'Anti-pattern · toggle Slop / Crafted',
-    interactionHint: 'Toggle Slop vs Crafted',
-    dos: ['Highlight the recommended plan quietly with one subtle border ring or badge.'],
-    donts: ['Do not fabricate quotes or inflate card height with glowing shadows.'],
-    codeSnippet: `/* Equal-height calm comparison cards */`,
-    tags: ['anti-pattern', 'slop', 'pricing', 'testimonials', 'trust'],
-    source: {
-      creator: 'murphmaxxing.com',
-      label: '10/10 Signs Website Is AI Slop',
-      url: 'https://www.murphmaxxing.com/vault',
-    },
   },
   {
     id: 'slop-claude-terracotta-template',
@@ -520,7 +343,12 @@ background-color: var(--bg);`,
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Use real photography or concrete domain metrics instead of mock KPI dashboards.'],
     donts: ['Do not put one italic serif word inside every sans-serif hero headline.'],
-    codeSnippet: `/* Crafted: palette sampled from real photography */`,
+    codeSnippet: `:root {
+  --bg: #1c2620;      /* sampled from pine shadow */
+  --ink: #f4f1e9;     /* crisp warm off-white */
+  --muted: #c6c4bc;   /* >= 7:1 contrast on dark moss */
+  --accent: #e5b869;  /* sampled sunlight highlight */
+}`,
     tags: ['anti-pattern', 'slop', 'palette', 'typography', 'dashboard'],
   },
   {
@@ -536,7 +364,14 @@ background-color: var(--bg);`,
     interactionHint: 'Toggle Slop vs Crafted',
     dos: ['Reserve expressive animation for 1-2 intentional user-driven moments.'],
     donts: ['Do not attach animate-bounce or animate-pulse to static landing buttons.'],
-    codeSnippet: `/* Motion responds to user intent, never idle distraction */`,
+    codeSnippet: `.cta-button {
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 140ms ease;
+}
+.cta-button:active { transform: scale(0.97); }
+@media (prefers-reduced-motion: reduce) {
+  .cta-button { transition: none; }
+  .cta-button:active { transform: none; }
+}`,
     tags: ['anti-pattern', 'slop', 'motion', 'distraction', 'pulse'],
   },
 ];

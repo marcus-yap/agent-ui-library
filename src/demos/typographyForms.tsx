@@ -26,37 +26,6 @@ function TabularNumbersDemo() {
   );
 }
 
-function BalancedHeadlinesDemo() {
-  const [width, setWidth] = useState(195);
-  return (
-    <div className="w-56 flex flex-col items-center gap-2.5">
-      <div className="flex flex-col gap-2 items-center w-full">
-        <div style={{ width }} className="px-2 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]">
-          <div className="text-[9px] text-[var(--ink-subtle)]">Default</div>
-          <div className="text-xs font-semibold leading-snug text-[var(--ink)]" style={{ textWrap: 'wrap' }}>
-            Ship calm interfaces faster
-          </div>
-        </div>
-        <div style={{ width }} className="px-2 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--accent)]">
-          <div className="text-[9px] text-[var(--accent)] font-medium">text-wrap: balance</div>
-          <div className="text-xs font-semibold leading-snug text-[var(--ink)] text-balance">
-            Ship calm interfaces faster
-          </div>
-        </div>
-      </div>
-      <input
-        type="range"
-        min={130}
-        max={220}
-        value={width}
-        onChange={(e) => setWidth(Number(e.target.value))}
-        aria-label="Headline container width"
-        className="w-full accent-[var(--accent)] cursor-pointer"
-      />
-    </div>
-  );
-}
-
 function ContinuousCornersDemo() {
   const [smooth, setSmooth] = useState(true);
   return (
@@ -136,71 +105,6 @@ function OneTimeCodeAutofillDemo() {
           <span className="inline-flex items-center gap-0.5 text-[11px] text-emerald-600 dark:text-emerald-400 font-medium">
             <Check className="w-3 h-3" /> Verified
           </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function IdempotencyKeysDemo() {
-  const [safe, setSafe] = useState(true);
-  const [charges, setCharges] = useState(0);
-  const seenKeys = useRef(new Set<string>());
-  const currentKey = useRef('key-01');
-
-  const pay = () => {
-    if (safe) {
-      if (!seenKeys.current.has(currentKey.current)) {
-        seenKeys.current.add(currentKey.current);
-        setCharges((c) => c + 1);
-      }
-    } else {
-      setCharges((c) => c + 1);
-    }
-  };
-
-  const reset = () => {
-    setCharges(0);
-    seenKeys.current.clear();
-    currentKey.current = `key-${Math.floor(Math.random() * 90 + 10)}`;
-  };
-
-  return (
-    <div className="w-56 flex flex-col items-center gap-2.5">
-      <div className="inline-flex rounded-full p-0.5 bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[11px] font-medium">
-        <button
-          type="button"
-          onClick={() => { setSafe(true); reset(); }}
-          className={`px-2.5 py-0.5 rounded-full cursor-pointer ${safe ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)]'}`}
-        >
-          Idempotent
-        </button>
-        <button
-          type="button"
-          onClick={() => { setSafe(false); reset(); }}
-          className={`px-2.5 py-0.5 rounded-full cursor-pointer ${!safe ? 'bg-red-600 text-white' : 'text-[var(--ink-muted)]'}`}
-        >
-          Unsafe
-        </button>
-      </div>
-      <div className="flex items-center gap-2.5">
-        <button
-          type="button"
-          onClick={pay}
-          className="px-4 py-1.5 rounded-lg bg-[var(--accent)] text-white text-xs font-medium active:scale-95 transition cursor-pointer"
-        >
-          Pay $24 (click 2×)
-        </button>
-      </div>
-      <div className="text-[11px] tabular-nums text-[var(--ink-muted)]">
-        Charges created:{' '}
-        <span className={charges > 1 ? 'text-red-600 dark:text-red-400 font-semibold' : 'text-[var(--ink)] font-semibold'}>
-          {charges}
-        </span>{' '}
-        {charges > 0 && (
-          <button type="button" onClick={reset} className="ml-1 underline cursor-pointer">
-            Reset
-          </button>
         )}
       </div>
     </div>
@@ -465,28 +369,6 @@ function CmdEnterTextareaSubmitDemo() {
           Send <kbd className="font-mono opacity-80 ml-0.5">⌘↵</kbd>
         </button>
       </div>
-    </div>
-  );
-}
-
-function Mobile16pxNoZoomInputDemo() {
-  const [safe, setSafe] = useState(true);
-  return (
-    <div className="w-56 flex flex-col items-center gap-2.5">
-      <input
-        type="text"
-        defaultValue="hello@domain.com"
-        spellCheck={false}
-        style={{ fontSize: safe ? 16 : 12 }}
-        className="w-full px-3 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink)] outline-none focus:shadow-[0_0_0_2px_var(--accent)] transition-all"
-      />
-      <button
-        type="button"
-        onClick={() => setSafe((s) => !s)}
-        className="px-3 py-1 rounded-full text-[11px] font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--accent)] cursor-pointer"
-      >
-        {safe ? '16px (no iOS zoom)' : '12px (triggers zoom!)'}
-      </button>
     </div>
   );
 }
@@ -772,10 +654,8 @@ function RoundedGradientBorderAreaDemo() {
 
 export const TYPOGRAPHY_FORMS_DEMOS = {
   'tabular-numbers': TabularNumbersDemo,
-  'balanced-headlines': BalancedHeadlinesDemo,
   'continuous-corners': ContinuousCornersDemo,
   'one-time-code-autofill': OneTimeCodeAutofillDemo,
-  'idempotency-keys': IdempotencyKeysDemo,
   'concentric-border-radii': ConcentricBorderRadiiDemo,
   'optical-icon-alignment': OpticalIconAlignmentDemo,
   'hairline-translucent-borders': HairlineTranslucentBordersDemo,
@@ -784,7 +664,6 @@ export const TYPOGRAPHY_FORMS_DEMOS = {
   'pretty-wrap-and-ste-copy': PrettyWrapAndSteCopyDemo,
   'inline-click-to-rename': InlineClickToRenameDemo,
   'cmd-enter-textarea-submit': CmdEnterTextareaSubmitDemo,
-  'mobile-16px-no-zoom-input': Mobile16pxNoZoomInputDemo,
   'dark-mode-elevation-ladder': DarkModeElevationLadderDemo,
   'concrete-proof-card': ConcreteProofCardDemo,
   'emotion-driven-captions': EmotionDrivenCaptionsDemo,

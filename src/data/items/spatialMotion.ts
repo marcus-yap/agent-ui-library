@@ -37,7 +37,7 @@ export const SPATIAL_MOTION_ITEMS: CatalogItem[] = [
     whenToUse: 'Add-to-cart thumbnails, bookmark pins, and saving items into a dock icon.',
     prompt: 'Animate this item along a curved arc path into the target cart badge by applying linear timing to translateX and cubic-bezier(0.2, 0.9, 0.4, 1.3) or quadratic Bezier motion to translateY.',
     timingSpec: '520ms · X: ease-in-out · Y: arc lift curve',
-    interactionHint: 'Click Add to cart',
+    interactionHint: 'Toggle Arc / Straight & add',
     dos: [
       'Split horizontal and vertical transforms on nested wrappers for pure CSS arcs.',
       'Pop the destination badge briefly on arrival.',
@@ -47,34 +47,11 @@ export const SPATIAL_MOTION_ITEMS: CatalogItem[] = [
       'Do not block clicking Add again while the previous item flies.',
     ],
     codeSnippet: `.fly-x { transition: transform 520ms cubic-bezier(0.25, 0.46, 0.45, 0.94); }
-.fly-y { transition: transform 520ms cubic-bezier(0.18, -0.45, 0.4, 1.0); }`,
-    tags: ['arc', 'bezier', 'cart', 'spatial'],
-    source: SRC_T1,
-  },
-  {
-    id: 'stagger',
-    title: 'Stagger',
-    category: 'spatial-motion',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Group items fan out sequentially with a short per-item delay so the eye follows direction.',
-    whenToUse: 'Radial quick menus, dropdown item groups, and compact card reveals.',
-    prompt: 'Reveal sibling items with a 40ms stagger delay (transition-delay: calc(var(--i) * 40ms)) combining translate and opacity.',
-    timingSpec: '220ms each · 40ms stagger step',
-    interactionHint: 'Click trigger',
-    dos: [
-      'Keep stagger steps tight (30-50ms) and cap total sequence wait at ~300ms.',
-      'Exit all items together or reverse quickly without sluggish delays.',
-    ],
-    donts: [
-      'Do not stagger 40 rows by 80ms (3+ seconds wait).',
-      'Do not delay clickability on the first item.',
-    ],
-    codeSnippet: `.stagger-item {
-  transition: opacity 220ms ease-out, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: calc(var(--i) * 40ms);
+.fly-y { transition: transform 520ms cubic-bezier(0.18, -0.45, 0.4, 1.0); }
+@media (prefers-reduced-motion: reduce) {
+  .fly-x, .fly-y { transition-duration: 0.01ms; }
 }`,
-    tags: ['stagger', 'menu', 'sequence', 'delay'],
+    tags: ['arc', 'bezier', 'cart', 'spatial'],
     source: SRC_T1,
   },
   {
@@ -83,25 +60,28 @@ export const SPATIAL_MOTION_ITEMS: CatalogItem[] = [
     category: 'spatial-motion',
     renderMode: 'css',
     origin: 'tiktok',
-    summary: 'Words reveal progressively with a soft upward shift and blur-to-sharp opacity fade.',
-    whenToUse: 'Short headlines, AI streaming output headers, and onboarding callouts.',
-    prompt: 'Create a staggered word-by-word fade-in: animate each word from opacity 0, translateY(6px), blur(4px) to crisp rest with 55ms delay per word.',
-    timingSpec: '360ms per word · 55ms step',
-    interactionHint: 'Click Animate',
+    summary: 'Reveals headline words or sibling list items sequentially with tight 30–55ms steps (capped at 300ms total).',
+    whenToUse: 'Short hero headlines, dropdown groups, radial menus, and compact card reveals.',
+    prompt: 'Stagger sibling items or headline words with transition-delay: calc(var(--i) * 40ms) (30-50ms step, capped around 300ms total). Combine opacity 0->1, translateY(6px->0), and optional blur(4px->0) on short headings; disable blur and offsets under prefers-reduced-motion.',
+    timingSpec: '220-360ms each · 30-55ms step (cap 300ms)',
+    interactionHint: 'Toggle Headline / List & replay',
     dos: [
+      'Keep stagger steps tight (30-50ms) and cap total sequence wait at ~300ms.',
       'Reserve blur-fade reveals for short phrases under 16 words.',
-      'Keep the layout space reserved before animation begins.',
     ],
     donts: [
-      'Do not apply word-by-word blur reveals to dense documentation pages.',
+      'Do not stagger 40 rows by 80ms (3+ seconds wait).',
       'Do not leave text invisible if JS fails to run.',
     ],
-    codeSnippet: `.word {
-  transition: opacity 360ms ease-out, transform 360ms cubic-bezier(0.22,1,0.36,1), filter 360ms ease-out;
-  transition-delay: calc(var(--i) * 55ms);
+    codeSnippet: `.stagger-item {
+  transition: opacity 280ms ease-out, transform 280ms cubic-bezier(0.22, 1, 0.36, 1), filter 280ms ease-out;
+  transition-delay: calc(min(var(--i), 6) * 45ms);
 }
-.hidden .word { opacity: 0; transform: translateY(6px); filter: blur(4px); }`,
-    tags: ['text', 'stagger', 'blur', 'reveal'],
+.is-hidden .stagger-item { opacity: 0; transform: translateY(6px); filter: blur(4px); }
+@media (prefers-reduced-motion: reduce) {
+  .stagger-item { transition-delay: 0ms; filter: none; transform: none; }
+}`,
+    tags: ['stagger', 'text', 'list', 'menu', 'blur', 'reveal'],
     source: SRC_T9,
   },
   {
@@ -127,7 +107,11 @@ export const SPATIAL_MOTION_ITEMS: CatalogItem[] = [
   transform-origin: bottom right;
   transition: transform 320ms cubic-bezier(0.4, 0, 0.2, 1), opacity 240ms ease;
 }
-.panel.minimized { transform: translate(24px, 24px) scale(0.12) skewX(-18deg); opacity: 0; }`,
+.panel.minimized { transform: translate(24px, 24px) scale(0.12) skewX(-18deg); opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .panel { transition: opacity 140ms ease; }
+  .panel.minimized { transform: none; }
+}`,
     tags: ['minimize', 'dock', 'window', 'origin'],
     source: SRC_T1,
   },
@@ -141,7 +125,7 @@ export const SPATIAL_MOTION_ITEMS: CatalogItem[] = [
     whenToUse: 'Kanban boards, photo uploads, inbox triage, and deck interactions.',
     prompt: 'Add velocity-based tilt to this draggable card: compute pointer vx = dx / dt, map to rotate(clamp(vx * 8, -14, 14)deg), and highlight the drop target on overlap.',
     timingSpec: 'Drag: 0ms lag · Release: 280ms spring settle',
-    interactionHint: 'Drag card to drop zone',
+    interactionHint: 'Drag card · compare Flat',
     dos: [
       'Smooth or clamp rotation between -14deg and +14deg.',
       'Always capture the pointer with setPointerCapture for reliable dragging.',
@@ -150,8 +134,9 @@ export const SPATIAL_MOTION_ITEMS: CatalogItem[] = [
       'Do not spin cards wildly on fast flicks.',
       'Do not skip keyboard or click-to-move alternatives in real apps.',
     ],
-    codeSnippet: `const tilt = Math.max(-14, Math.min(14, velocityX * 14));
-card.style.transform = \`translate(\${x}px, \${y}px) rotate(\${tilt}deg) scale(1.03)\`;`,
+    codeSnippet: `const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tilt = reduce ? 0 : Math.max(-14, Math.min(14, velocityX * 14));
+card.style.transform = \`translate(\${x}px, \${y}px) rotate(\${tilt}deg) scale(\${reduce ? 1 : 1.03})\`;`,
     tags: ['drag', 'physics', 'tilt', 'velocity'],
     source: SRC_T2,
   },
@@ -165,7 +150,7 @@ card.style.transform = \`translate(\${x}px, \${y}px) rotate(\${tilt}deg) scale(1
     whenToUse: 'Sortable task lists, playlist editors, and priority queues.',
     prompt: 'Build a gap-opening reorderable list: elevate the dragged row, track its target index, and translate sibling rows smoothly by ±rowHeight to open the drop gap.',
     timingSpec: '200ms · cubic-bezier(0.22, 1, 0.36, 1)',
-    interactionHint: 'Drag rows up/down',
+    interactionHint: 'Drag row · compare Instant',
     dos: [
       'Animate sibling displacement with transform only (zero reflow).',
       'Elevate the active row slightly with shadow and scale(1.02).',
@@ -176,7 +161,8 @@ card.style.transform = \`translate(\${x}px, \${y}px) rotate(\${tilt}deg) scale(1
     ],
     codeSnippet: `// Each non-dragged row computes its visual slot shift
 const shiftY = getVisualShift(index, fromIdx, overIdx) * ROW_HEIGHT;
-row.style.transform = \`translateY(\${shiftY}px)\`;`,
+row.style.transform = \`translateY(\${shiftY}px)\`;
+/* @media (prefers-reduced-motion: reduce) { .reorder-row { transition-duration: 0.01ms; } } */`,
     tags: ['reorder', 'sortable', 'drag', 'list'],
     source: SRC_T9,
   },
@@ -204,6 +190,10 @@ row.style.transform = \`translateY(\${shiftY}px)\`;`,
 }
 .photo-card[data-zoomed="true"] {
   transform: perspective(700px) rotateX(0deg) scale(1.22);
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-card { transition: opacity 160ms ease; }
+  .photo-card[data-zoomed="true"] { transform: scale(1.06); }
 }`,
     tags: ['photo', 'zoom', 'perspective', '3d'],
     source: SRC_T9,
@@ -228,32 +218,11 @@ row.style.transform = \`translateY(\${shiftY}px)\`;`,
       'Do not animate large full-4K canvases with heavy CSS blur filters.',
     ],
     codeSnippet: `.view-enter { opacity: 0; transform: translateX(28px); filter: blur(4px); }
-.view-active { opacity: 1; transform: translateX(0); filter: blur(0); }`,
+.view-active { opacity: 1; transform: translateX(0); filter: blur(0); }
+@media (prefers-reduced-motion: reduce) {
+  .view-enter { transform: none; filter: none; }
+}`,
     tags: ['slide', 'blur', 'navigation', 'wizard'],
-    source: SRC_T9,
-  },
-  {
-    id: 'fast-exit-modal',
-    title: 'Fast-exit modal',
-    category: 'spatial-motion',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'The modal enters gracefully at 220ms ease-out and exits snappily at 120ms ease-in.',
-    whenToUse: 'Dialogs, confirmation sheets, and command palettes.',
-    prompt: 'Give this modal asymmetric timing: enter with 220ms ease-out scale(0.95 -> 1), exit with 120ms ease-in scale(1 -> 0.96).',
-    timingSpec: 'Enter: 220ms ease-out · Exit: 120ms ease-in',
-    interactionHint: 'Open and close modal',
-    dos: [
-      'Exit 30-45% faster than enter so closing feels instant.',
-      'Close on Escape key and backdrop click.',
-    ],
-    donts: [
-      'Do not bounce modals on exit.',
-      'Do not trap focus outside the open dialog.',
-    ],
-    codeSnippet: `.modal-open { transition: opacity 220ms ease-out, transform 220ms cubic-bezier(0.16, 1, 0.3, 1); }
-.modal-closing { transition: opacity 120ms ease-in, transform 120ms ease-in; }`,
-    tags: ['modal', 'asymmetric', 'dialog', 'exit'],
     source: SRC_T9,
   },
   {
@@ -277,32 +246,11 @@ row.style.transform = \`translateY(\${shiftY}px)\`;`,
     ],
     codeSnippet: `.card-resize {
   transition: width 360ms cubic-bezier(0.16, 1, 0.3, 1), height 360ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-resize { transition-duration: 0.01ms; }
 }`,
     tags: ['resize', 'ease-out', 'layout', 'card'],
-    source: SRC_T2,
-  },
-  {
-    id: 'stacking-banners',
-    title: 'Stacking banners',
-    category: 'spatial-motion',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Adding a new banner pushes it to the front while older banners scale down and dim behind it.',
-    whenToUse: 'Toast queues, stacked alerts, and notification feeds.',
-    prompt: 'Implement stacking banners: offset older items upward with translateY(depth * -8px), scale(1 - depth * 0.05), and reduced opacity behind the newest banner.',
-    timingSpec: '280ms · cubic-bezier(0.22, 1, 0.36, 1)',
-    interactionHint: 'Click Add banner',
-    dos: [
-      'Cap visible depth to 3 cards so the stack stays clean.',
-      'Keep only the top card interactive until expanded or dismissed.',
-    ],
-    donts: [
-      'Do not let stacked banners cover key navigation controls.',
-      'Do not animate height jumpily when removing the top card.',
-    ],
-    codeSnippet: `transform: translateY(\${depth * -9}px) scale(\${1 - depth * 0.055});
-opacity: \${Math.max(0, 1 - depth * 0.25)};`,
-    tags: ['banners', 'toast', 'stack', 'depth'],
     source: SRC_T2,
   },
   {
@@ -395,7 +343,7 @@ else resetWithSpring();`,
     whenToUse: 'Tabs, active indicators, hover menus, and fast keyboard navigation.',
     prompt: 'Use interruptible CSS transitions (or spring physics) instead of locked keyframe animations so rapid clicks retarget smoothly from the element current position.',
     timingSpec: '320ms · retargets from live matrix',
-    interactionHint: 'Rapidly click slots 1-4',
+    interactionHint: 'Click fast · test Queued',
     dos: [
       'Use CSS transitions on transform for instant mid-flight retargeting.',
       'Compare rapid taps during implementation to verify zero jitter.',
@@ -443,7 +391,7 @@ background.style.transform = \`translateX(\${-24 + p * 24}px)\`;`,
     whenToUse: 'Long landing pages, case studies, and editorial showcases.',
     prompt: 'Animate sections into view once using IntersectionObserver (threshold: 0.2): fade from opacity 0, translateY(14px) to rest and unobserve after reveal.',
     timingSpec: '380ms · cubic-bezier(0.22, 1, 0.36, 1)',
-    interactionHint: 'Scroll inside frame',
+    interactionHint: 'Scroll & switch style',
     dos: [
       'Call observer.unobserve(entry.target) after revealing once.',
       'Keep travel short (10-16px) so content stays readable fast.',
@@ -457,7 +405,8 @@ background.style.transform = \`translateX(\${-24 + p * 24}px)\`;`,
     e.target.dataset.visible = 'true';
     io.unobserve(e.target);
   }
-}, { threshold: 0.2 });`,
+}, { threshold: 0.2 });
+/* @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; } } */`,
     tags: ['scroll', 'intersection-observer', 'reveal', 'landing'],
     source: SRC_T4,
   },
@@ -480,33 +429,11 @@ background.style.transform = \`translateX(\${-24 + p * 24}px)\`;`,
       'Do not tilt data-heavy interactive forms or spreadsheets.',
       'Do not apply harsh white glare that ruins text contrast.',
     ],
-    codeSnippet: `const rx = (0.5 - py) * 18;
-const ry = (px - 0.5) * 18;
+    codeSnippet: `const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rx = reduce ? 0 : (0.5 - py) * 18;
+const ry = reduce ? 0 : (px - 0.5) * 18;
 card.style.transform = \`perspective(700px) rotateX(\${rx}deg) rotateY(\${ry}deg)\`;`,
     tags: ['3d', 'tilt', 'perspective', 'card'],
-    source: SRC_T4,
-  },
-  {
-    id: 'cursor-spotlight',
-    title: 'Cursor spotlight',
-    category: 'spatial-motion',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'A soft radial light tracks the pointer and reveals borders on nearby grid cards.',
-    whenToUse: 'Feature grids, developer documentation cards, and pricing comparisons.',
-    prompt: 'Add a cursor-spotlight border glow across this card grid by updating --mx and --my CSS variables on pointermove and rendering a radial-gradient overlay per card.',
-    timingSpec: 'Zero-latency CSS var update · 200ms opacity fade',
-    interactionHint: 'Move pointer over grid',
-    dos: [
-      'Update CSS custom properties directly instead of re-rendering React state on every frame.',
-      'Keep the radial tint subtle (8-14% alpha).',
-    ],
-    donts: [
-      'Do not use blinding bright spotlights that overpower typography.',
-      'Do not render spotlight tracks on mobile touch screens.',
-    ],
-    codeSnippet: `background: radial-gradient(200px circle at var(--x) var(--y), rgba(37,99,235,0.14), transparent 65%);`,
-    tags: ['spotlight', 'pointer', 'grid', 'gradient'],
     source: SRC_T4,
   },
   {
@@ -519,7 +446,7 @@ card.style.transform = \`perspective(700px) rotateX(\${rx}deg) rotateY(\${ry}deg
     whenToUse: 'App headers, documentation navs, and sticky toolbars.',
     prompt: 'Create a sticky header that transitions height (56px -> 44px), semi-transparent surface, backdrop-filter: blur(12px), and a bottom hairline ring once scrollTop > 16.',
     timingSpec: '200ms · ease-out',
-    interactionHint: 'Scroll inside frame',
+    interactionHint: 'Scroll · compare Static',
     dos: [
       'Use opaque-enough background alpha (0.78-0.88) so scrolled text never hurts nav legibility.',
       'Keep scrollTop listener passive or lightweight.',
@@ -533,34 +460,9 @@ card.style.transform = \`perspective(700px) rotateX(\${rx}deg) rotateY(\${ry}deg
   backdrop-filter: blur(12px);
   background: color-mix(in srgb, var(--surface) 82%, transparent);
   box-shadow: 0 1px 0 var(--ring);
-}`,
-    tags: ['nav', 'sticky', 'blur', 'scroll'],
-    source: SRC_T4,
-  },
-  {
-    id: 'smooth-scrolling',
-    title: 'Smooth scrolling',
-    category: 'spatial-motion',
-    renderMode: 'css',
-    origin: 'tiktok',
-    summary: 'Anchor jumps glide smoothly to target sections instead of teleporting instantly.',
-    whenToUse: 'In-page table of contents, jump links, and long-form guide navigation.',
-    prompt: 'Enable smooth anchor scrolling on the scroll container with scroll-behavior: smooth and scroll-margin-top, disabling it under prefers-reduced-motion: reduce.',
-    timingSpec: 'Browser smooth curve (~350-550ms)',
-    interactionHint: 'Toggle mode and click A / B / C',
-    dos: [
-      'Add scroll-margin-top equal to sticky header height.',
-      'Disable smooth scrolling when prefers-reduced-motion is reduce.',
-    ],
-    donts: [
-      'Do not override wheel scrolling with custom sluggish JS momentum.',
-      'Do not trap focus outside the scrolled target section.',
-    ],
-    codeSnippet: `@media (prefers-reduced-motion: no-preference) {
-  .scroller { scroll-behavior: smooth; }
 }
-.section { scroll-margin-top: 56px; }`,
-    tags: ['scroll', 'anchor', 'smooth', 'a11y'],
+@media (prefers-reduced-motion: reduce) { .nav { transition-duration: 0.01ms; } }`,
+    tags: ['nav', 'sticky', 'blur', 'scroll'],
     source: SRC_T4,
   },
   {
@@ -609,7 +511,16 @@ card.style.transform = \`perspective(700px) rotateX(\${rx}deg) rotateY(\${ry}deg
       'Do not hijack the cursor in productivity tools, checkouts, or dashboards.',
       'Do not add lag above 120ms; it feels broken.',
     ],
-    codeSnippet: `cursorEl.style.transform = \`translate3d(\${x}px, \${y}px, 0) translate(-50%, -50%)\`;`,
+    codeSnippet: `.custom-cursor {
+  position: fixed; top: 0; left: 0;
+  pointer-events: none;
+  z-index: 999;
+  transition: width 160ms ease-out, height 160ms ease-out, opacity 120ms ease;
+}
+/* Update via rAF: cursorEl.style.transform = translate3d(x, y, 0) translate(-50%, -50%) */
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .custom-cursor { display: none; }
+}`,
     tags: ['cursor', 'pointer', 'interactive', 'portfolio'],
     source: SRC_T4,
   },
@@ -632,8 +543,11 @@ card.style.transform = \`perspective(700px) rotateX(\${rx}deg) rotateY(\${ry}deg
       'Do not leave exits dragging at 350-500ms.',
       'Do not use identical slow cubic-beziers for both open and close.',
     ],
-    codeSnippet: `.popover-enter { transition: all 240ms cubic-bezier(0.16, 1, 0.3, 1); }
-.popover-exit  { transition: all 130ms ease-in; }`,
+    codeSnippet: `.popover-enter { transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 220ms ease-out; }
+.popover-exit  { transition: transform 130ms ease-in, opacity 110ms ease-in; }
+@media (prefers-reduced-motion: reduce) {
+  .popover-enter, .popover-exit { transition: opacity 120ms ease; transform: none; }
+}`,
     tags: ['timing', 'easing', 'popover', 'asymmetric'],
   },
   {
@@ -658,6 +572,9 @@ card.style.transform = \`perspective(700px) rotateX(\${rx}deg) rotateY(\${ry}deg
     codeSnippet: `.menu {
   transform-origin: top right;
   transition: opacity 160ms ease, transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu { transform: none; transition: opacity 120ms ease; }
 }`,
     tags: ['popover', 'origin', 'dropdown', 'scale'],
   },
@@ -665,13 +582,13 @@ card.style.transform = \`perspective(700px) rotateX(\${rx}deg) rotateY(\${ry}deg
     id: 'spring-vs-easing-curves',
     title: 'Spring vs. easing curves',
     category: 'spatial-motion',
-    renderMode: 'css',
+    renderMode: 'canvas',
     origin: 'curated',
-    summary: 'Side-by-side race contrasting robotic linear motion, crisp ease-out, and lively spring overshoot.',
+    summary: 'Interactive canvas curve plotter comparing linear, ease-out, spring overshoot, and ease-in-out across Slide, Pop, and Drawer previews.',
     whenToUse: 'Selecting the right motion curve before implementing a new component.',
     prompt: 'Use ease-out (cubic-bezier(0.16, 1, 0.3, 1)) for entrances and state changes, ease-in for exits, spring overshoot sparingly for tactile controls, and reserve linear for spinners/progress.',
-    timingSpec: '700ms demo race',
-    interactionHint: 'Click Race',
+    timingSpec: '720ms canvas curve plot',
+    interactionHint: 'Pick curve or scenario',
     dos: [
       'Default to ease-out for almost every UI movement.',
       'Use linear only for constant-rate spinners, timers, or color cycles.',
@@ -680,9 +597,15 @@ card.style.transform = \`perspective(700px) rotateX(\${rx}deg) rotateY(\${ry}deg
       'Do not animate modals or drawers with linear timing.',
       'Do not use bouncy springs on serious financial alerts.',
     ],
-    codeSnippet: `linear:    linear
-ease-out:  cubic-bezier(0.16, 1, 0.3, 1)
-spring:    cubic-bezier(0.34, 1.56, 0.64, 1)`,
+    codeSnippet: `:root {
+  --ease-linear: linear;                        /* spinners, timers, progress */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);    /* entrances, state changes */
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);        /* exits (~40% faster) */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* tactile toggles only */
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --ease-out: linear; --ease-spring: linear; }
+}`,
     tags: ['easing', 'spring', 'linear', 'playbook'],
   },
   {
@@ -704,10 +627,12 @@ spring:    cubic-bezier(0.34, 1.56, 0.64, 1)`,
       'Do not animate width/height/top/left directly during card morphs.',
       'Do not skip requestAnimationFrame between invert and play.',
     ],
-    codeSnippet: `const dx = first.left - last.left;
-const dy = first.top - last.top;
-el.style.transform = \`translate(\${dx}px, \${dy}px) scale(\${first.width / last.width})\`;
-requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; el.style.transform = 'none'; });`,
+    codeSnippet: `const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (!reduce) {
+  const dx = first.left - last.left, dy = first.top - last.top;
+  el.style.transform = \`translate(\${dx}px, \${dy}px) scale(\${first.width / last.width})\`;
+  requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; el.style.transform = 'none'; });
+}`,
     tags: ['flip', 'shared-element', 'morph', 'layout'],
   },
   {
@@ -755,7 +680,11 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
     ],
     codeSnippet: `.prog-blur {
   backdrop-filter: blur(12px);
+  -webkit-mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
   mask-image: linear-gradient(to bottom, black 35%, transparent 100%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .prog-blur { backdrop-filter: none; background: var(--surface); }
 }`,
     tags: ['blur', 'scroll', 'header', 'apple', 'rauno'],
   },
@@ -778,9 +707,15 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
       'Do not stretch or reflow the clipped layer as the handle moves.',
       'Do not hide which side is Before vs. After.',
     ],
-    codeSnippet: `.after-layer {
-  clip-path: inset(0 \${100 - pct}% 0 0);
-}`,
+    codeSnippet: `.compare { position: relative; overflow: hidden; }
+.compare .after-layer {
+  position: absolute; inset: 0;
+  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
+}
+.compare .divider {
+  position: absolute; inset: 0 auto 0 var(--pos, 50%); width: 2px; background: #fff;
+}
+.compare input[type="range"] { position: absolute; inset: 0; opacity: 0; cursor: ew-resize; }`,
     tags: ['slider', 'compare', 'clip-path', 'showcase'],
   },
   {
@@ -803,7 +738,10 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
       'Do not strobe beams faster than 1s.',
     ],
     codeSnippet: `.beam { stroke-dasharray: 12 52; animation: beam-flow 1.4s linear infinite; }
-@keyframes beam-flow { from { stroke-dashoffset: 64; } to { stroke-dashoffset: 0; } }`,
+@keyframes beam-flow { from { stroke-dashoffset: 64; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .beam { animation: none; stroke-dashoffset: 24; }
+}`,
     tags: ['svg', 'diagram', 'ai', 'pipeline', 'flow'],
   },
   {
@@ -826,7 +764,10 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
       'Do not run high-speed marquees under 8s.',
     ],
     codeSnippet: `.marquee-wrap { mask-image: linear-gradient(to right, transparent, black 14%, black 86%, transparent); }
-.marquee-wrap:hover .track { animation-play-state: paused; }`,
+.marquee-wrap:hover .track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .marquee-wrap .track { animation: none; transform: none; }
+}`,
     tags: ['marquee', 'ticker', 'mask', 'landing'],
   },
   {
@@ -899,9 +840,15 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
       'Do not ship downward-only menus that clip off the bottom of short laptops.',
       'Do not write fragile hardcoded pixel offsets for menu flip thresholds.',
     ],
-    codeSnippet: `.menu[popover] {
+    codeSnippet: `.menu-trigger { anchor-name: --menu-btn; }
+.menu[popover] {
+  position-anchor: --menu-btn;
   position-area: block-end span-inline-end;
-  position-try-fallbacks: flip-block;
+  position-try-fallbacks: flip-block, flip-inline;
+  margin-block: 6px;
+}
+@supports not (position-anchor: --a) {
+  .menu[popover] { position: fixed; inset: auto 16px 16px auto; }
 }`,
     tags: ['popover', 'css', 'anchor', 'menu', 'navigation'],
   },
@@ -945,7 +892,7 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
     whenToUse: 'Onboarding wizards, checkout flows, multi-page forms, and setup dialogs.',
     prompt: 'In multi-step flows, track travel direction (+1 forward, -1 back) and slide incoming content from ±18px with opacity fade over 220ms ease-out instead of a flat crossfade.',
     timingSpec: '220ms · cubic-bezier(0.22, 1, 0.36, 1)',
-    interactionHint: 'Click Back / Next',
+    interactionHint: 'Click Back/Next · compare',
     dos: [
       'Pair slide direction with clear step progress readout (1 / 3).',
       'Honor prefers-reduced-motion with a simple opacity fade.',
@@ -954,7 +901,18 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
       'Do not slide every step leftward even when the user clicks Back.',
       'Do not animate massive 400px slides on small modal cards.',
     ],
-    codeSnippet: `// Track direction (+1 forward, -1 back) and translateX from dir * 18px to 0`,
+    codeSnippet: `.step-pane[data-dir="1"]  { --from-x: 18px; }
+.step-pane[data-dir="-1"] { --from-x: -18px; }
+.step-pane {
+  animation: step-slide 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes step-slide {
+  from { opacity: 0; transform: translateX(var(--from-x, 18px)); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step-pane { --from-x: 0px; animation-duration: 120ms; }
+}`,
     tags: ['wizard', 'stepper', 'direction', 'forms', 'mobile'],
   },
   {
@@ -979,10 +937,11 @@ requestAnimationFrame(() => { el.style.transition = 'transform 300ms ease-out'; 
       'Do not force fixed height overflow: hidden if mobile cards need room to grow.',
       'Do not trap keyboard users or remove click-to-jump buttons.',
     ],
-    codeSnippet: `// Clamp tick delta, drive damped transform (heroPull: 0..1), snap at threshold
-const pull = Math.min(1, accum / 135);
+    codeSnippet: `// Skip resistance under prefers-reduced-motion: reduce
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pull = reduce ? 1 : Math.min(1, accum / 135);
 hero.style.transform = \`translateY(\${-pull * 22}px) scale(\${1 - pull * 0.024})\`;
-if (pull >= 1) window.scrollTo({ top: tabsTop, behavior: 'smooth' });`,
+if (pull >= 1) window.scrollTo({ top: tabsTop, behavior: reduce ? 'auto' : 'smooth' });`,
     tags: ['scroll', 'snap', 'hero', 'resistance', 'apple', 'chapter', 'landing'],
   },
   {
@@ -1005,7 +964,8 @@ if (pull >= 1) window.scrollTo({ top: tabsTop, behavior: 'smooth' });`,
       'Do not trigger one-shot intersection animations when the design calls for continuous scrubbing.',
       'Do not animate blur or box-shadow every scroll frame on mobile devices.',
     ],
-    codeSnippet: `const p = Math.min(1, Math.max(0, el.scrollTop / (el.scrollHeight - el.clientHeight)));
+    codeSnippet: `const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const p = reduce ? 1 : Math.min(1, Math.max(0, el.scrollTop / (el.scrollHeight - el.clientHeight)));
 stage.style.transform = \`perspective(900px) rotateX(\${(1 - p) * 22}deg) scale(\${0.86 + p * 0.14})\`;`,
     tags: ['apple', 'scroll', 'scrub', 'sticky', 'parallax', '3d', 'landing'],
   },
@@ -1028,9 +988,9 @@ stage.style.transform = \`perspective(900px) rotateX(\${(1 - p) * 22}deg) scale(
       'Do not apply word-by-word dimming to dense documentation or body articles.',
       'Do not hijack wheel momentum to force sentence pacing.',
     ],
-    codeSnippet: `words.forEach((word, i) => {
-  const start = i / words.length;
-  const active = Math.min(1, Math.max(0, (progress - start) * words.length));
+    codeSnippet: `const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+words.forEach((word, i) => {
+  const active = reduce ? 1 : Math.min(1, Math.max(0, (progress - i / words.length) * words.length));
   word.style.opacity = String(0.2 + active * 0.8);
 });`,
     tags: ['apple', 'scroll', 'scrub', 'typography', 'highlight', 'reveal', 'editorial'],
@@ -1054,9 +1014,10 @@ stage.style.transform = \`perspective(900px) rotateX(\${(1 - p) * 22}deg) scale(
       'Do not stack more than 4–5 cards without an exit link.',
       'Do not use translucent glass on stacked content cards.',
     ],
-    codeSnippet: `// Each sticky card shrinks gently as cards above it enter view
-card.style.transform = \`scale(\${1 - depth * 0.07})\`;
-card.style.opacity = String(1 - depth * 0.16);`,
+    codeSnippet: `// Disable burial transform under prefers-reduced-motion: reduce
+const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+card.style.transform = reduce ? 'none' : \`scale(\${1 - depth * 0.07})\`;
+card.style.opacity = String(reduce ? 1 : 1 - depth * 0.16);`,
     tags: ['apple', 'scroll', 'scrub', 'stack', 'cards', 'sticky', 'depth'],
   },
   {
@@ -1078,8 +1039,9 @@ card.style.opacity = String(1 - depth * 0.16);`,
       'Do not run high-velocity parallax on text blocks users need to read.',
       'Do not animate layout properties like margin-left.',
     ],
-    codeSnippet: `rowA.style.transform = \`translate3d(\${-p * 42}%, 0, 0)\`;
-rowB.style.transform = \`translate3d(\${(p - 1) * 42}%, 0, 0)\`;`,
+    codeSnippet: `const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+rowA.style.transform = reduce ? 'none' : \`translate3d(\${-p * 42}%, 0, 0)\`;
+rowB.style.transform = reduce ? 'none' : \`translate3d(\${(p - 1) * 42}%, 0, 0)\`;`,
     tags: ['apple', 'scroll', 'scrub', 'parallax', 'horizontal', 'gallery', 'showcase'],
   },
   {
@@ -1103,7 +1065,8 @@ rowB.style.transform = \`translate3d(\${(p - 1) * 42}%, 0, 0)\`;`,
     ],
     codeSnippet: `.dot { width: 8px; transition: width 260ms cubic-bezier(0.22,1,0.36,1); }
 .dot[aria-current="true"] { width: 36px; }
-.dot-fill { transform-origin: left; transform: scaleX(var(--progress)); }`,
+.dot-fill { transform-origin: left; transform: scaleX(var(--progress)); }
+@media (prefers-reduced-motion: reduce) { .dot { transition-duration: 0.01ms; } }`,
     tags: ['apple', 'carousel', 'pill', 'progress', 'glass', 'landing', 'gallery'],
   },
   {

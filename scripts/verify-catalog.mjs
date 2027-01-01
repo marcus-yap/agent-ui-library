@@ -95,6 +95,15 @@ for (const item of items) {
   for (const field of ['id', 'title', 'category', 'renderMode', 'origin', 'summary', 'whenToUse', 'prompt', 'timingSpec', 'interactionHint', 'codeSnippet']) {
     if (!item[field] || String(item[field]).trim() === '') errors.push(`Missing "${field}" on ${item.id}`);
   }
+  if (String(item.codeSnippet ?? '').trim().length < 110) {
+    errors.push(`Pattern "${item.id}" codeSnippet must be >= 110 chars (got ${String(item.codeSnippet ?? '').trim().length})`);
+  }
+  if (String(item.prompt ?? '').trim().length < 110) {
+    errors.push(`Pattern "${item.id}" prompt must be >= 110 chars (got ${String(item.prompt ?? '').trim().length})`);
+  }
+  if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(item.prompt ?? '')) {
+    errors.push(`Pattern "${item.id}" prompt references local skills/*.md path`);
+  }
   if (!Array.isArray(item.dos) || item.dos.length === 0) errors.push(`Empty dos on ${item.id}`);
   if (!Array.isArray(item.donts) || item.donts.length === 0) errors.push(`Empty donts on ${item.id}`);
   if (!registryIds.has(item.id)) errors.push(`Catalog item "${item.id}" missing from DEMO_REGISTRY`);
@@ -146,6 +155,14 @@ for (const w of websites) {
   }
   if (!VALID_WEBSITE_CATS.has(w.category)) errors.push(`Invalid website category "${w.category}" on ${w.id}`);
   if (!Array.isArray(w.whatToStudy) || w.whatToStudy.length === 0) errors.push(`Empty whatToStudy on website ${w.id}`);
+  if (!w.breakdown || typeof w.breakdown !== 'object') {
+    errors.push(`Missing breakdown object on website ${w.id}`);
+  } else {
+    for (const key of ['typography', 'surfaces', 'signatureDetail', 'avoidCopying']) {
+      const val = String(w.breakdown[key] ?? '').trim();
+      if (val.length < 20) errors.push(`Missing/short breakdown.${key} (<20 chars) on website ${w.id}`);
+    }
+  }
   if (!Array.isArray(w.notablePatterns) || w.notablePatterns.length === 0) {
     errors.push(`Empty notablePatterns on website ${w.id}`);
   } else {
@@ -251,6 +268,11 @@ for (const d of dictionary) {
   }
 }
 
+const enrichmentSrc = fs.readFileSync(path.join(rootDir, 'src', 'data', 'patternEnrichment.ts'), 'utf8');
+if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(enrichmentSrc)) {
+  errors.push('src/data/patternEnrichment.ts still references local skills/*.md path');
+}
+
 if (errors.length > 0) {
   console.error('Verification FAILED:');
   for (const err of errors) console.error(' - ' + err);
@@ -258,6 +280,7 @@ if (errors.length > 0) {
 }
 
 const canvasCount = items.filter((i) => i.renderMode === 'canvas').length;
+const swiftUiCount = items.filter((i) => Boolean(i.swiftUiSnippet)).length;
 console.log(
-  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas), ${dictionary.length} dictionary terms, ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
+  `Verification PASSED: ${items.length}/${registryIds.size} patterns matched 1-to-1 (${canvasCount} canvas, ${swiftUiCount} SwiftUI), ${dictionary.length} dictionary terms, ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
 );

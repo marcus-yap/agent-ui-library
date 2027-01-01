@@ -14,11 +14,17 @@ import {
   Trash2,
   Truck,
   User,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
+import { DemoModeToggle } from './DemoModeToggle';
+import { playUiSound } from '../utils/uiSoundEngine';
 
 function IosRubberBandOverscrollDemo() {
   const [offset, setOffset] = useState(0);
   const [dragging, setDragging] = useState(false);
+  const [crafted, setCrafted] = useState(true);
+  const [blocked, setBlocked] = useState(false);
   const startY = useRef(0);
 
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -29,35 +35,58 @@ function IosRubberBandOverscrollDemo() {
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragging) return;
     const raw = e.clientY - startY.current;
-    const damped = Math.sign(raw) * Math.min(54, Math.log1p(Math.abs(raw) * 0.08) * 28);
+    if (!crafted) {
+      setOffset(0);
+      setBlocked(Math.abs(raw) > 6);
+      return;
+    }
+    setBlocked(false);
+    const damped = Math.sign(raw) * Math.min(48, Math.log1p(Math.abs(raw) * 0.08) * 26);
     setOffset(damped);
   };
   const onUp = () => {
     setDragging(false);
     setOffset(0);
+    setBlocked(false);
   };
 
   return (
-    <div
-      onPointerDown={onDown}
-      onPointerMove={onMove}
-      onPointerUp={onUp}
-      onPointerCancel={onUp}
-      className="w-48 h-32 rounded-2xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden p-2 flex flex-col justify-center cursor-grab active:cursor-grabbing select-none touch-none"
-    >
-      <div
-        className="space-y-1.5"
-        style={{
-          transform: `translateY(${offset}px)`,
-          transition: dragging ? 'none' : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+    <div className="flex flex-col items-center gap-2">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={(v) => {
+          setCrafted(v);
+          setOffset(0);
+          setBlocked(false);
         }}
+        craftedLabel="Rubber-band"
+        naiveLabel="Hard stop"
+      />
+      <div
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        className={`w-48 h-28 rounded-2xl bg-[var(--surface)] overflow-hidden p-2 flex flex-col justify-center cursor-grab active:cursor-grabbing select-none touch-none transition-shadow ${
+          blocked
+            ? 'shadow-[0_0_0_2px_rgba(225,29,72,0.7)]'
+            : 'shadow-[0_0_0_1px_var(--ring-strong)]'
+        }`}
       >
-        {['Messages', 'Drafts', 'Pinned'].map((row) => (
-          <div key={row} className="h-7 px-2.5 rounded-lg bg-[var(--surface-subtle)] flex items-center justify-between text-[11px] text-[var(--ink)] font-medium">
-            <span>{row}</span>
-            <span className="text-[10px] text-[var(--ink-subtle)]">Pull</span>
-          </div>
-        ))}
+        <div
+          className="space-y-1.5"
+          style={{
+            transform: `translateY(${offset}px)`,
+            transition: dragging || !crafted ? 'none' : 'transform 320ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          {['Messages', 'Drafts', 'Pinned'].map((row) => (
+            <div key={row} className="h-7 px-2.5 rounded-lg bg-[var(--surface-subtle)] flex items-center justify-between text-[11px] text-[var(--ink)] font-medium">
+              <span>{row}</span>
+              <span className="text-[10px] text-[var(--ink-subtle)]">{blocked ? 'Dead stop' : 'Pull'}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -67,10 +96,27 @@ function PullToRefreshSpringDemo() {
   const [pull, setPull] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [crafted, setCrafted] = useState(true);
   const [version, setVersion] = useState(1);
   const startY = useRef(0);
-  const threshold = 48;
+  const refreshTimerRef = useRef<number | null>(null);
+  const threshold = 44;
   const pct = Math.min(1, pull / threshold);
+
+  useEffect(() => () => {
+    if (refreshTimerRef.current !== null) clearTimeout(refreshTimerRef.current);
+  }, []);
+
+  const finishRefresh = () => {
+    setRefreshing(true);
+    setPull(crafted ? 36 : 0);
+    if (refreshTimerRef.current !== null) clearTimeout(refreshTimerRef.current);
+    refreshTimerRef.current = window.setTimeout(() => {
+      setRefreshing(false);
+      setPull(0);
+      setVersion((v) => v + 1);
+    }, crafted ? 700 : 240);
+  };
 
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (refreshing) return;
@@ -81,67 +127,86 @@ function PullToRefreshSpringDemo() {
   const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragging) return;
     const raw = Math.max(0, e.clientY - startY.current);
-    setPull(Math.min(64, raw * 0.55));
+    if (!crafted) {
+      if (raw >= 24) {
+        setDragging(false);
+        finishRefresh();
+      }
+      return;
+    }
+    setPull(Math.min(58, raw * 0.55));
   };
   const onUp = () => {
     setDragging(false);
+    if (!crafted) {
+      setPull(0);
+      return;
+    }
     if (pull >= threshold) {
-      setRefreshing(true);
-      setPull(38);
-      window.setTimeout(() => {
-        setRefreshing(false);
-        setPull(0);
-        setVersion((v) => v + 1);
-      }, 750);
+      finishRefresh();
     } else {
       setPull(0);
     }
   };
 
   return (
-    <div
-      onPointerDown={onDown}
-      onPointerMove={onMove}
-      onPointerUp={onUp}
-      onPointerCancel={onUp}
-      className="relative w-52 h-32 rounded-2xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing"
-    >
-      <div
-        className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center justify-center"
-        style={{ opacity: pull > 6 || refreshing ? 1 : 0 }}
-      >
-        {refreshing ? (
-          <Loader2 className="w-4 h-4 text-[var(--accent)] animate-spin" />
-        ) : (
-          <svg viewBox="0 0 24 24" className="w-4 h-4 -rotate-90">
-            <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(113,113,122,0.25)" strokeWidth="2.5" />
-            <circle
-              cx="12"
-              cy="12"
-              r="9"
-              fill="none"
-              stroke="var(--accent)"
-              strokeWidth="2.5"
-              strokeDasharray="56.5"
-              strokeDashoffset={56.5 * (1 - pct)}
-              strokeLinecap="round"
-            />
-          </svg>
-        )}
-      </div>
-      <div
-        className="p-2.5 space-y-1.5"
-        style={{
-          transform: `translateY(${pull}px)`,
-          transition: dragging ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+    <div className="flex flex-col items-center gap-2">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={(v) => {
+          setCrafted(v);
+          setPull(0);
+          setRefreshing(false);
         }}
+        craftedLabel="Damped ring"
+        naiveLabel="Instant"
+      />
+      <div
+        onPointerDown={onDown}
+        onPointerMove={onMove}
+        onPointerUp={onUp}
+        onPointerCancel={onUp}
+        className="relative w-52 h-28 rounded-2xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden select-none touch-none cursor-grab active:cursor-grabbing"
       >
-        <div className="h-9 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center justify-between text-[11px]">
-          <span className="font-medium text-[var(--ink)]">Feed v{version}</span>
-          <span className="text-[10px] text-[var(--ink-subtle)]">{refreshing ? 'Refreshing...' : 'Pull down'}</span>
-        </div>
-        <div className="h-9 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center text-[11px] text-[var(--ink-muted)]">
-          Latest design notes
+        {crafted && (
+          <div
+            className="absolute top-2 left-1/2 -translate-x-1/2 flex items-center justify-center"
+            style={{ opacity: pull > 6 || refreshing ? 1 : 0 }}
+          >
+            {refreshing ? (
+              <Loader2 className="w-4 h-4 text-[var(--accent)] animate-spin" />
+            ) : (
+              <svg viewBox="0 0 24 24" className="w-4 h-4 -rotate-90">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(113,113,122,0.25)" strokeWidth="2.5" />
+                <circle
+                  cx="12"
+                  cy="12"
+                  r="9"
+                  fill="none"
+                  stroke="var(--accent)"
+                  strokeWidth="2.5"
+                  strokeDasharray="56.5"
+                  strokeDashoffset={56.5 * (1 - pct)}
+                  strokeLinecap="round"
+                />
+              </svg>
+            )}
+          </div>
+        )}
+        <div
+          className="p-2.5 space-y-1.5"
+          style={{
+            transform: `translateY(${crafted ? pull : 0}px)`,
+            transition: dragging || !crafted ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+          }}
+        >
+          <div className="h-9 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center justify-between text-[11px]">
+            <span className="font-medium text-[var(--ink)]">Feed v{version}</span>
+            <span className="text-[10px] text-[var(--ink-subtle)]">{refreshing ? 'Refreshing...' : 'Pull down'}</span>
+          </div>
+          <div className="h-9 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center text-[11px] text-[var(--ink-muted)]">
+            {crafted ? 'Latest design notes' : 'Snaps with no progress cue'}
+          </div>
         </div>
       </div>
     </div>
@@ -593,33 +658,70 @@ function DoubleTapZoomMediaDemo() {
 function HapticTickWheelPickerDemo() {
   const options = ['5 min', '10 min', '15 min', '20 min', '30 min', '45 min', '60 min'];
   const [selected, setSelected] = useState(2);
+  const [soundOn, setSoundOn] = useState(false);
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const lastIdxRef = useRef(2);
+
+  const toggleSound = () => {
+    setSoundOn((prev) => {
+      const next = !prev;
+      if (next) {
+        playUiSound('detent-dial-tick', { volume: 0.35 });
+      }
+      return next;
+    });
+  };
 
   return (
-    <div className="relative w-40 h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 h-8 rounded-lg bg-[var(--accent-soft)]"
-      />
-      <div
-        onScroll={(e) => {
-          const idx = Math.max(0, Math.min(options.length - 1, Math.round(e.currentTarget.scrollTop / 32)));
-          setSelected(idx);
-        }}
-        className="h-full overflow-y-auto demo-no-scrollbar snap-y snap-mandatory py-10 demo-fade-mask-y"
-      >
-        {options.map((opt, i) => (
-          <div
-            key={opt}
-            className={`h-8 snap-center flex items-center justify-center text-xs tabular-nums transition-all ${
-              i === selected
-                ? 'font-semibold text-[var(--accent)] scale-105'
-                : 'text-[var(--ink-subtle)] scale-95'
-            }`}
-          >
-            {opt}
-          </div>
-        ))}
+    <div className="flex flex-col items-center gap-2">
+      <div className="relative w-40 h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 h-8 rounded-lg bg-[var(--accent-soft)]"
+        />
+        <div
+          ref={listRef}
+          onScroll={(e) => {
+            const idx = Math.max(0, Math.min(options.length - 1, Math.round(e.currentTarget.scrollTop / 32)));
+            if (idx !== lastIdxRef.current) {
+              lastIdxRef.current = idx;
+              setSelected(idx);
+              if (soundOn) {
+                playUiSound('detent-dial-tick', { volume: 0.4, pitchJitter: true });
+              }
+            }
+          }}
+          className="h-full overflow-y-auto demo-no-scrollbar snap-y snap-mandatory py-10 demo-fade-mask-y"
+        >
+          {options.map((opt, i) => (
+            <button
+              key={opt}
+              type="button"
+              onClick={() => listRef.current?.scrollTo({ top: i * 32, behavior: 'smooth' })}
+              className={`w-full h-8 snap-center flex items-center justify-center text-xs tabular-nums transition-all cursor-pointer ${
+                i === selected
+                  ? 'font-semibold text-[var(--accent)] scale-105'
+                  : 'text-[var(--ink-subtle)] scale-95 hover:text-[var(--ink-muted)]'
+              }`}
+            >
+              {opt}
+            </button>
+          ))}
+        </div>
       </div>
+      <button
+        type="button"
+        aria-pressed={soundOn}
+        onClick={toggleSound}
+        className={`px-2.5 py-0.5 rounded-full text-[10px] font-medium inline-flex items-center gap-1 transition cursor-pointer ${
+          soundOn
+            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+            : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)] hover:text-[var(--ink)]'
+        }`}
+      >
+        {soundOn ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+        <span>{soundOn ? 'Tick sound: ON' : 'Tick sound: OFF'}</span>
+      </button>
     </div>
   );
 }
@@ -783,75 +885,6 @@ function AdaptiveNavBreakpointsDemo() {
   );
 }
 
-function OverscrollContainModalDemo() {
-  const [contain, setContain] = useState(true);
-  return (
-    <div className="w-56 flex flex-col items-center gap-2">
-      <div
-        className="w-full h-24 rounded-xl bg-[var(--surface-subtle)] shadow-[0_0_0_1px_var(--ring-strong)] p-2 overflow-y-auto demo-no-scrollbar"
-      >
-        <div
-          className="h-20 rounded-lg bg-[var(--surface)] shadow-sm p-2 overflow-y-auto demo-no-scrollbar space-y-1"
-          style={{ overscrollBehavior: contain ? 'contain' : 'auto' }}
-        >
-          {['Sheet item 1', 'Sheet item 2', 'Sheet item 3', 'Sheet item 4'].map((r) => (
-            <div key={r} className="text-[10.5px] text-[var(--ink)] py-0.5">{r}</div>
-          ))}
-        </div>
-        <div className="mt-2 h-8 rounded-lg bg-zinc-300/40 dark:bg-zinc-800/60 px-2 flex items-center text-[10px] text-[var(--ink-subtle)]">
-          Background feed row
-        </div>
-      </div>
-      <button
-        type="button"
-        onClick={() => setContain((c) => !c)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
-      >
-        overscroll-behavior: {contain ? 'contain (locked)' : 'auto (chains)'}
-      </button>
-    </div>
-  );
-}
-
-function DvhMobileViewportDemo() {
-  const [toolbarOpen, setToolbarOpen] = useState(true);
-  const [useDvh, setUseDvh] = useState(true);
-
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="relative w-36 h-28 rounded-2xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden flex flex-col">
-        <div
-          className="relative flex-1 p-2 flex flex-col justify-between transition-all duration-200"
-          style={{
-            paddingBottom: useDvh ? 8 : 0,
-            marginBottom: !useDvh && toolbarOpen ? -16 : 0,
-          }}
-        >
-          <span className="text-[9.5px] font-medium text-[var(--ink-muted)]">
-            {useDvh ? '100dvh' : '100vh'}
-          </span>
-          <span className={`px-2 py-1 rounded-md text-white text-[10px] font-medium text-center ${useDvh ? 'bg-emerald-600' : 'bg-red-600'}`}>
-            {useDvh || !toolbarOpen ? 'Continue' : 'Clipped!'}
-          </span>
-        </div>
-        {toolbarOpen && (
-          <div className="h-5 bg-zinc-200/90 dark:bg-zinc-800 border-t border-[var(--ring)] flex items-center justify-center text-[8.5px] text-[var(--ink-subtle)] shrink-0">
-            Safari URL bar
-          </div>
-        )}
-      </div>
-      <div className="flex gap-1.5 text-[10.5px]">
-        <button type="button" onClick={() => setUseDvh((u) => !u)} className="px-2 py-0.5 rounded-full bg-[var(--ink)] text-[var(--bg)] font-medium cursor-pointer">
-          {useDvh ? '100dvh' : '100vh'}
-        </button>
-        <button type="button" onClick={() => setToolbarOpen((t) => !t)} className="px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[var(--ink-muted)] cursor-pointer">
-          {toolbarOpen ? 'Hide bar' : 'Show bar'}
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function AppleLargeTitleCollapseDemo() {
   const [p, setP] = useState(0);
   return (
@@ -910,7 +943,5 @@ export const MOBILE_PATTERN_DEMOS = {
   'mobile-snackbar-vs-banner': MobileSnackbarVsBannerDemo,
   'liquid-glass-control-layer': LiquidGlassControlLayerDemo,
   'adaptive-nav-breakpoints': AdaptiveNavBreakpointsDemo,
-  'overscroll-contain-modal': OverscrollContainModalDemo,
-  'dvh-mobile-viewport': DvhMobileViewportDemo,
   'apple-large-title-collapse': AppleLargeTitleCollapseDemo,
 };

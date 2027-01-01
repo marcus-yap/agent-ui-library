@@ -16,7 +16,7 @@ Load only the skill that matches your task:
 - **Mobile (iOS/Android) & Desktop (macOS/Windows) craft:** [skills/ui-mobile-desktop/SKILL.md](skills/ui-mobile-desktop/SKILL.md)
 - **Product polish & UX engineering:** [skills/ui-product-polish/SKILL.md](skills/ui-product-polish/SKILL.md)
 - **Anti-slop audit, `DESIGN.md` gate & ASD-STE100 copy:** [skills/ui-unslop/SKILL.md](skills/ui-unslop/SKILL.md)
-- **Agent prompt playbook & prompt anti-patterns:** [skills/agent-prompts/SKILL.md](skills/agent-prompts/SKILL.md)
+- **Frontend & design prompt playbook:** [skills/agent-prompts/SKILL.md](skills/agent-prompts/SKILL.md)
 
 ## Machine-Readable Endpoints (served at root on uimd.dev)
 

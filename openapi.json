@@ -720,7 +720,7 @@
           "Static Feeds"
         ],
         "summary": "List all UI craft patterns",
-        "description": "Returns the complete static catalog of 195 cross-platform UI patterns, timing specs, accessibility notes, Do/Avoid rules, and code snippets.",
+        "description": "Returns the complete static catalog of 169 cross-platform UI patterns, timing specs, accessibility notes, Do/Avoid rules, and code snippets.",
         "security": [],
         "responses": {
           "200": {
@@ -766,7 +766,7 @@
           "Static Feeds"
         ],
         "summary": "List all Foundations and HIG chapters",
-        "description": "Returns all 10 chapters covering Apple HIG, Material 3 Expressive, Fluent 2, Vercel guidelines, motion laws, OKLCH color, typography, WCAG 2.2 AA, and Gestalt.",
+        "description": "Returns all 11 chapters covering Apple HIG, Material 3 Expressive, Fluent 2, Vercel guidelines, motion laws, OKLCH color, typography, WCAG 2.2 AA, and Gestalt.",
         "security": [],
         "responses": {
           "200": {
@@ -789,7 +789,7 @@
           "Static Feeds"
         ],
         "summary": "List all self-contained AI coding agent prompts",
-        "description": "Returns all 38 copy-ready prompts with zero external local file path dependencies.",
+        "description": "Returns all 22 copy-ready prompts with zero external local file path dependencies.",
         "security": [],
         "responses": {
           "200": {
@@ -812,7 +812,7 @@
           "Static Feeds"
         ],
         "summary": "List all curated exemplar websites",
-        "description": "Returns all 28 production websites with study notes, palettes, notable pattern IDs, and style prompts.",
+        "description": "Returns all 23 production websites with study notes, palettes, notable pattern IDs, and style prompts.",
         "security": [],
         "responses": {
           "200": {
@@ -858,7 +858,7 @@
           "Static Feeds"
         ],
         "summary": "List all brand style kits, font pairings, and layout blueprints",
-        "description": "Returns 16 brand style kits, 12 font pairings (including Apple SF SwiftUI pairings), and 6 responsive layout blueprints.",
+        "description": "Returns 12 brand style kits, 12 font pairings (including Apple SF SwiftUI pairings), and 6 responsive layout blueprints.",
         "security": [],
         "responses": {
           "200": {
@@ -881,7 +881,7 @@
           "Static Feeds"
         ],
         "summary": "List all curated UI ecosystem resources",
-        "description": "Returns 44 component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.",
+        "description": "Returns 40 component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.",
         "security": [],
         "responses": {
           "200": {

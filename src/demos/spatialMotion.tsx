@@ -1,112 +1,172 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ArrowUp, ChevronLeft, GripVertical, Pause, Play, Plus, RotateCcw, ShoppingBag, X } from 'lucide-react';
+import { ArrowUp, ChevronLeft, GripVertical, Pause, Play, RotateCcw, ShoppingBag } from 'lucide-react';
 import { GravityDissolveDemo } from './canvas/GravityDissolveDemo';
 import { StripeMeshCanvasDemo } from './canvas/StripeMeshCanvasDemo';
+import { SpringCurvesCanvasDemo } from './canvas/SpringCurvesCanvasDemo';
+import { DemoModeToggle } from './DemoModeToggle';
 
 function ArcPathsDemo() {
   const [count, setCount] = useState(0);
   const [flying, setFlying] = useState(false);
+  const [curved, setCurved] = useState(true);
+  const [target, setTarget] = useState<'cart' | 'dock'>('cart');
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => () => {
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+  }, []);
 
   const trigger = () => {
     if (flying) return;
     setFlying(true);
-    window.setTimeout(() => {
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => {
       setCount((c) => c + 1);
       setFlying(false);
     }, 520);
   };
 
+  const dx = target === 'cart' ? 152 : 12;
+  const dy = -82;
+
   return (
-    <div className="relative w-60 h-36 flex flex-col justify-between p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-[var(--ink)]">Ceramics</span>
-        <span className="relative inline-flex items-center gap-1 text-xs font-medium text-[var(--ink)]">
-          <ShoppingBag className="w-4 h-4" />
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="flex items-center gap-1.5">
+        <DemoModeToggle
+          crafted={curved}
+          onChange={setCurved}
+          craftedLabel="Arc"
+          naiveLabel="Straight"
+        />
+        <div
+          role="group"
+          aria-label="Arc destination"
+          className="inline-flex rounded-full p-0.5 bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10px] font-medium"
+        >
+          {(['cart', 'dock'] as const).map((dest) => (
+            <button
+              key={dest}
+              type="button"
+              aria-pressed={target === dest}
+              onClick={() => setTarget(dest)}
+              className={`px-2 py-0.5 rounded-full capitalize cursor-pointer ${
+                target === dest ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'
+              }`}
+            >
+              {dest}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative w-60 h-[126px] flex flex-col justify-between p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
+        {/* Dotted trajectory guide */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 240 126"
+          className="pointer-events-none absolute inset-0 w-full h-full"
+        >
+          {target === 'cart' ? (
+            <path
+              d={curved ? 'M 32 94 Q 58 10 198 22' : 'M 32 94 L 198 22'}
+              fill="none"
+              stroke="var(--accent)"
+              strokeOpacity="0.45"
+              strokeWidth="1.5"
+              strokeDasharray="3 3"
+            />
+          ) : (
+            <path
+              d={curved ? 'M 32 94 Q 90 36 32 22' : 'M 32 94 L 32 22'}
+              fill="none"
+              stroke="var(--accent)"
+              strokeOpacity="0.45"
+              strokeWidth="1.5"
+              strokeDasharray="3 3"
+            />
+          )}
+        </svg>
+
+        <div className="relative z-10 flex items-center justify-between">
           <span
-            key={count}
-            className={`min-w-4 h-4 px-1 rounded-full bg-[var(--accent)] text-white text-[10px] tabular-nums flex items-center justify-center ${
-              count > 0 ? 'demo-badge-pop' : ''
+            className={`px-1.5 py-0.5 rounded-md text-[10px] font-medium transition ${
+              target === 'dock'
+                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                : 'text-[var(--ink-muted)]'
             }`}
           >
-            {count}
+            Dock {target === 'dock' && count > 0 ? `(${count})` : ''}
           </span>
-        </span>
-      </div>
-
-      {/* Flying dot split across X and Y easing wrappers for curved arc */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-6 bottom-5"
-        style={{
-          opacity: flying ? 1 : 0,
-          transform: flying ? 'translateX(152px)' : 'translateX(0px)',
-          transition: flying ? 'transform 520ms cubic-bezier(0.25, 0.46, 0.45, 0.94)' : 'none',
-        }}
-      >
-        <div
-          className="w-5 h-5 rounded-md bg-gradient-to-br from-amber-400 to-blue-600 shadow-md"
-          style={{
-            transform: flying ? 'translateY(-86px) scale(0.55)' : 'translateY(0px) scale(1)',
-            transition: flying ? 'transform 520ms cubic-bezier(0.18, -0.55, 0.35, 1)' : 'none',
-          }}
-        />
-      </div>
-
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <div className="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-400 to-blue-600 shrink-0" />
-          <div className="text-[11px] leading-tight">
-            <div className="font-medium text-[var(--ink)]">Tea bowl</div>
-            <div className="text-[var(--ink-muted)] tabular-nums">$32</div>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={trigger}
-          className="px-2.5 py-1.5 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-[11px] font-medium active:scale-95 transition cursor-pointer"
-        >
-          Add to cart
-        </button>
-      </div>
-    </div>
-  );
-}
-
-function StaggerDemo() {
-  const [open, setOpen] = useState(true);
-  const items = ['Copy', 'Share', 'Save', 'Edit'];
-  return (
-    <div className="flex flex-col items-center gap-3">
-      <div className="flex gap-2">
-        {items.map((item, i) => (
-          <div
-            key={item}
-            className="px-2.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium text-[var(--ink)]"
-            style={{
-              opacity: open ? 1 : 0,
-              transform: open ? 'translateY(0) scale(1)' : 'translateY(10px) scale(0.9)',
-              transition: 'opacity 220ms ease-out, transform 240ms cubic-bezier(0.22, 1, 0.36, 1)',
-              transitionDelay: open ? `${i * 45}ms` : `${(items.length - 1 - i) * 20}ms`,
-            }}
+          <span
+            className={`relative inline-flex items-center gap-1 text-xs font-medium ${
+              target === 'cart' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)]'
+            }`}
           >
-            {item}
+            <ShoppingBag className="w-3.5 h-3.5" />
+            <span
+              key={count}
+              className={`min-w-4 h-4 px-1 rounded-full bg-[var(--accent)] text-white text-[10px] tabular-nums flex items-center justify-center ${
+                count > 0 && target === 'cart' ? 'demo-badge-pop' : ''
+              }`}
+            >
+              {count}
+            </span>
+          </span>
+        </div>
+
+        {/* Flying dot split across X and Y easing wrappers for curved arc */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-6 bottom-5 z-20"
+          style={{
+            opacity: flying ? 1 : 0,
+            transform: flying ? `translateX(${dx}px)` : 'translateX(0px)',
+            transition: flying
+              ? curved
+                ? 'transform 520ms cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                : 'transform 520ms linear'
+              : 'none',
+          }}
+        >
+          <div
+            className="w-4 h-4 rounded-md bg-gradient-to-br from-amber-400 to-blue-600 shadow-md"
+            style={{
+              transform: flying ? `translateY(${dy}px) scale(0.6)` : 'translateY(0px) scale(1)',
+              transition: flying
+                ? curved
+                  ? 'transform 520ms cubic-bezier(0.18, -0.55, 0.35, 1)'
+                  : 'transform 520ms linear'
+                : 'none',
+            }}
+          />
+        </div>
+
+        <div className="relative z-10 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-blue-600 shrink-0" />
+            <div className="text-[11px] leading-tight">
+              <div className="font-medium text-[var(--ink)]">Tea bowl</div>
+              <div className="text-[var(--ink-muted)] tabular-nums">$32</div>
+            </div>
           </div>
-        ))}
+          <button
+            type="button"
+            onClick={trigger}
+            className="px-2.5 py-1 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-[10.5px] font-medium active:scale-95 transition cursor-pointer"
+          >
+            Add
+          </button>
+        </div>
       </div>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--ink)] text-[var(--bg)] active:scale-95 transition cursor-pointer"
-      >
-        {open ? 'Hide group' : 'Reveal stagger'}
-      </button>
     </div>
   );
 }
 
 function StaggeredFadeInDemo() {
   const [shown, setShown] = useState(true);
+  const [mode, setMode] = useState<'headline' | 'list'>('headline');
   const words = 'Small motion details make software feel calm and direct'.split(' ');
+  const items = ['Copy', 'Share', 'Save', 'Edit'];
 
   const replay = () => {
     setShown(false);
@@ -115,30 +175,66 @@ function StaggeredFadeInDemo() {
 
   return (
     <div className="w-60 flex flex-col items-center gap-3 text-center">
-      <p className="text-sm font-medium leading-snug text-[var(--ink)]">
-        {words.map((word, i) => (
-          <span
-            key={`${word}-${i}`}
-            className="inline-block mr-1"
-            style={{
-              opacity: shown ? 1 : 0,
-              transform: shown ? 'translateY(0)' : 'translateY(6px)',
-              filter: shown ? 'blur(0px)' : 'blur(4px)',
-              transition: shown
-                ? `opacity 320ms ease-out ${i * 50}ms, transform 320ms cubic-bezier(0.22,1,0.36,1) ${i * 50}ms, filter 320ms ease-out ${i * 50}ms`
-                : 'none',
-            }}
-          >
-            {word}
-          </span>
-        ))}
-      </p>
+      <div className="inline-flex rounded-full p-0.5 bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10.5px] font-medium">
+        <button
+          type="button"
+          onClick={() => { setMode('headline'); replay(); }}
+          className={`px-2.5 py-0.5 rounded-full cursor-pointer ${mode === 'headline' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)]'}`}
+        >
+          Headline
+        </button>
+        <button
+          type="button"
+          onClick={() => { setMode('list'); replay(); }}
+          className={`px-2.5 py-0.5 rounded-full cursor-pointer ${mode === 'list' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)]'}`}
+        >
+          List
+        </button>
+      </div>
+      {mode === 'headline' ? (
+        <p className="text-sm font-medium leading-snug text-[var(--ink)] min-h-[38px]">
+          {words.map((word, i) => (
+            <span
+              key={`${word}-${i}`}
+              className="inline-block mr-1"
+              style={{
+                opacity: shown ? 1 : 0,
+                transform: shown ? 'translateY(0)' : 'translateY(6px)',
+                filter: shown ? 'blur(0px)' : 'blur(4px)',
+                transition: shown
+                  ? `opacity 320ms ease-out ${Math.min(i * 45, 300)}ms, transform 320ms cubic-bezier(0.22,1,0.36,1) ${Math.min(i * 45, 300)}ms, filter 320ms ease-out ${Math.min(i * 45, 300)}ms`
+                  : 'none',
+              }}
+            >
+              {word}
+            </span>
+          ))}
+        </p>
+      ) : (
+        <div className="flex gap-2 min-h-[38px] items-center">
+          {items.map((item, i) => (
+            <div
+              key={item}
+              className="px-2.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium text-[var(--ink)]"
+              style={{
+                opacity: shown ? 1 : 0,
+                transform: shown ? 'translateY(0) scale(1)' : 'translateY(10px) scale(0.9)',
+                transition: shown
+                  ? `opacity 220ms ease-out ${Math.min(i * 45, 300)}ms, transform 240ms cubic-bezier(0.22, 1, 0.36, 1) ${Math.min(i * 45, 300)}ms`
+                  : 'none',
+              }}
+            >
+              {item}
+            </div>
+          ))}
+        </div>
+      )}
       <button
         type="button"
         onClick={replay}
         className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink)] active:scale-95 transition cursor-pointer"
       >
-        Animate
+        Replay stagger
       </button>
     </div>
   );
@@ -194,6 +290,7 @@ function PhysicsDragAndDropDemo() {
   const [tilt, setTilt] = useState(0);
   const [dragging, setDragging] = useState(false);
   const [dropped, setDropped] = useState(false);
+  const [crafted, setCrafted] = useState(true);
   const prevRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const startRef = useRef({ x: 0, y: 0 });
 
@@ -213,7 +310,7 @@ function PhysicsDragAndDropDemo() {
     const nextX = Math.max(-24, Math.min(130, e.clientX - startRef.current.x));
     const nextY = Math.max(-24, Math.min(24, e.clientY - startRef.current.y));
     setPos({ x: nextX, y: nextY });
-    setTilt(Math.max(-15, Math.min(15, vx * 14)));
+    setTilt(crafted ? Math.max(-15, Math.min(15, vx * 14)) : 0);
     prevRef.current = { x: e.clientX, y: e.clientY, t: now };
   };
 
@@ -229,30 +326,50 @@ function PhysicsDragAndDropDemo() {
   };
 
   return (
-    <div className="relative w-60 h-28 flex items-center justify-between px-3">
-      <div
-        className={`absolute right-3 w-24 h-20 rounded-xl border-2 border-dashed flex items-center justify-center text-[10px] font-medium transition-colors ${
-          dragging && pos.x > 68
-            ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-            : 'border-zinc-300 dark:border-zinc-700 text-[var(--ink-subtle)]'
-        }`}
-      >
-        {dropped ? '' : 'Drop here'}
-      </div>
-
-      <div
-        onPointerDown={onDown}
-        onPointerMove={onMove}
-        onPointerUp={onUp}
-        onPointerCancel={onUp}
-        style={{
-          transform: `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${tilt}deg) scale(${dragging ? 1.05 : 1})`,
-          transition: dragging ? 'none' : 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+    <div className="flex flex-col items-center gap-2">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={(v) => {
+          setCrafted(v);
+          setTilt(0);
         }}
-        className="relative z-10 w-24 h-20 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-2.5 flex flex-col justify-between shadow-lg cursor-grab active:cursor-grabbing select-none touch-none"
-      >
-        <span className="text-[10px] opacity-85">Drag me</span>
-        <span className="text-xs font-semibold">Photo.jpg</span>
+        craftedLabel="Physics"
+        naiveLabel="Flat"
+      />
+      <div className="relative w-60 h-24 flex items-center justify-between px-3">
+        <div
+          className={`absolute right-3 w-24 h-20 rounded-xl border-2 border-dashed flex items-center justify-center text-[10px] font-medium transition-colors ${
+            dragging && pos.x > 68
+              ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+              : 'border-zinc-300 dark:border-zinc-700 text-[var(--ink-subtle)]'
+          }`}
+        >
+          {dropped ? '' : 'Drop here'}
+        </div>
+
+        <div
+          onPointerDown={onDown}
+          onPointerMove={onMove}
+          onPointerUp={onUp}
+          onPointerCancel={onUp}
+          style={{
+            transform: `translate3d(${pos.x}px, ${pos.y}px, 0) rotate(${crafted ? tilt : 0}deg) scale(${crafted && dragging ? 1.05 : 1})`,
+            transition: dragging
+              ? 'none'
+              : crafted
+                ? 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)'
+                : 'transform 140ms linear',
+          }}
+          className="relative z-10 w-24 h-20 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-2.5 flex flex-col justify-between shadow-lg cursor-grab active:cursor-grabbing select-none touch-none"
+        >
+          <div className="flex items-center justify-between text-[10px] opacity-85">
+            <span>Drag me</span>
+            {crafted && dragging && (
+              <span className="font-mono tabular-nums">{tilt.toFixed(0)}°</span>
+            )}
+          </div>
+          <span className="text-xs font-semibold">Photo.jpg</span>
+        </div>
       </div>
     </div>
   );
@@ -263,11 +380,12 @@ function GapOpeningReorderDemo() {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [overIdx, setOverIdx] = useState<number | null>(null);
   const [dragY, setDragY] = useState(0);
+  const [crafted, setCrafted] = useState(true);
   const startYRef = useRef(0);
-  const rowH = 38;
+  const rowH = 34;
 
   const getVisualShift = (i: number) => {
-    if (dragIdx === null || overIdx === null || i === dragIdx) return 0;
+    if (!crafted || dragIdx === null || overIdx === null || i === dragIdx) return 0;
     if (dragIdx < overIdx && i > dragIdx && i <= overIdx) return -rowH;
     if (dragIdx > overIdx && i >= overIdx && i < dragIdx) return rowH;
     return 0;
@@ -304,35 +422,43 @@ function GapOpeningReorderDemo() {
   };
 
   return (
-    <div className="relative w-52" style={{ height: items.length * rowH }}>
-      {items.map((label, i) => {
-        const isDragging = dragIdx === i;
-        const shift = isDragging ? dragY : getVisualShift(i);
-        return (
-          <div
-            key={label}
-            onPointerDown={(e) => startDrag(e, i)}
-            onPointerMove={moveDrag}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            style={{
-              top: i * rowH,
-              height: rowH - 6,
-              transform: `translateY(${shift}px) scale(${isDragging ? 1.03 : 1})`,
-              transition: isDragging ? 'none' : 'transform 190ms cubic-bezier(0.22, 1, 0.36, 1)',
-              zIndex: isDragging ? 20 : 1,
-            }}
-            className={`absolute left-0 right-0 px-2.5 rounded-lg bg-[var(--surface)] flex items-center gap-2 text-xs font-medium text-[var(--ink)] select-none touch-none cursor-grab active:cursor-grabbing ${
-              isDragging
-                ? 'shadow-[0_0_0_1px_var(--accent),0_10px_22px_-10px_rgba(0,0,0,0.3)]'
-                : 'shadow-[0_0_0_1px_var(--ring)]'
-            }`}
-          >
-            <GripVertical className="w-3.5 h-3.5 text-[var(--ink-subtle)]" />
-            <span>{label}</span>
-          </div>
-        );
-      })}
+    <div className="flex flex-col items-center gap-2">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={setCrafted}
+        craftedLabel="Gap slide"
+        naiveLabel="Instant"
+      />
+      <div className="relative w-52" style={{ height: items.length * rowH }}>
+        {items.map((label, i) => {
+          const isDragging = dragIdx === i;
+          const shift = isDragging ? dragY : getVisualShift(i);
+          return (
+            <div
+              key={label}
+              onPointerDown={(e) => startDrag(e, i)}
+              onPointerMove={moveDrag}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              style={{
+                top: i * rowH,
+                height: rowH - 6,
+                transform: `translateY(${shift}px) scale(${crafted && isDragging ? 1.03 : 1})`,
+                transition: isDragging || !crafted ? 'none' : 'transform 190ms cubic-bezier(0.22, 1, 0.36, 1)',
+                zIndex: isDragging ? 20 : 1,
+              }}
+              className={`absolute left-0 right-0 px-2.5 rounded-lg bg-[var(--surface)] flex items-center gap-2 text-xs font-medium text-[var(--ink)] select-none touch-none cursor-grab active:cursor-grabbing ${
+                isDragging
+                  ? 'shadow-[0_0_0_1px_var(--accent),0_10px_22px_-10px_rgba(0,0,0,0.3)]'
+                  : 'shadow-[0_0_0_1px_var(--ring)]'
+              }`}
+            >
+              <GripVertical className="w-3.5 h-3.5 text-[var(--ink-subtle)]" />
+              <span>{label}</span>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -409,49 +535,6 @@ function BlurredPageSlideDemo() {
   );
 }
 
-function FastExitModalDemo() {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="relative w-full h-full flex items-center justify-center">
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="px-3.5 py-1.5 rounded-lg bg-[var(--ink)] text-[var(--bg)] text-xs font-medium active:scale-95 transition cursor-pointer"
-      >
-        Open modal
-      </button>
-      <div
-        className="absolute inset-0 bg-black/25 dark:bg-black/50 flex items-center justify-center transition-opacity"
-        style={{
-          opacity: open ? 1 : 0,
-          pointerEvents: open ? 'auto' : 'none',
-          transitionDuration: open ? '220ms' : '120ms',
-        }}
-        onClick={() => setOpen(false)}
-      >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="w-52 p-3.5 rounded-xl bg-[var(--surface)] shadow-xl transition-all"
-          style={{
-            opacity: open ? 1 : 0,
-            transform: open ? 'scale(1) translateY(0)' : 'scale(0.95) translateY(4px)',
-            transitionDuration: open ? '220ms' : '120ms',
-            transitionTimingFunction: open ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'ease-in',
-          }}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[var(--ink)]">Fast exit</span>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close modal" className="text-[var(--ink-subtle)] hover:text-[var(--ink)] cursor-pointer">
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </div>
-          <p className="text-[11px] text-[var(--ink-muted)] mt-1">220ms in · 120ms out.</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function EaseOutResizeDemo() {
   const [expanded, setExpanded] = useState(false);
   return (
@@ -481,48 +564,6 @@ function EaseOutResizeDemo() {
         className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--ink)] text-[var(--bg)] active:scale-95 transition cursor-pointer"
       >
         Animate
-      </button>
-    </div>
-  );
-}
-
-function StackingBannersDemo() {
-  const [banners, setBanners] = useState([
-    { id: 1, label: 'Backup saved' },
-    { id: 2, label: 'Cache warmed' },
-  ]);
-  const counterRef = useRef(3);
-
-  const add = () => {
-    const id = counterRef.current++;
-    setBanners((prev) => [{ id, label: `Build #${id} passed` }, ...prev].slice(0, 3));
-  };
-
-  return (
-    <div className="flex flex-col items-center gap-3 w-56">
-      <div className="relative w-full h-16">
-        {banners.map((b, depth) => (
-          <div
-            key={b.id}
-            style={{
-              transform: `translateY(${depth * -9}px) scale(${1 - depth * 0.055})`,
-              opacity: Math.max(0, 1 - depth * 0.25),
-              zIndex: 10 - depth,
-            }}
-            className="absolute inset-x-0 bottom-0 h-11 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong),0_6px_16px_-8px_rgba(0,0,0,0.2)] px-3 flex items-center justify-between text-xs transition-all duration-260 ease-out"
-          >
-            <span className="font-medium text-[var(--ink)]">{b.label}</span>
-            <span className="text-[10px] text-[var(--ink-subtle)]">Now</span>
-          </div>
-        ))}
-      </div>
-      <button
-        type="button"
-        onClick={add}
-        className="px-3 py-1 rounded-full text-xs font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink)] inline-flex items-center gap-1 active:scale-95 transition cursor-pointer"
-      >
-        <Plus className="w-3 h-3" />
-        Add banner
       </button>
     </div>
   );
@@ -616,15 +657,71 @@ function SwipeToDismissSheetsDemo() {
 
 function InterruptibleAnimationsDemo() {
   const [slot, setSlot] = useState(0);
+  const [crafted, setCrafted] = useState(true);
+  const [pendingCount, setPendingCount] = useState(0);
+  const queueRef = useRef<number[]>([]);
+  const busyRef = useRef(false);
+  const timerRef = useRef<number | null>(null);
   const slots = [0, 1, 2, 3];
+
+  const clearQueue = () => {
+    queueRef.current = [];
+    busyRef.current = false;
+    setPendingCount(0);
+    if (timerRef.current !== null) {
+      clearTimeout(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  useEffect(() => () => {
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+  }, []);
+
+  const drainQueue = () => {
+    const next = queueRef.current.shift();
+    setPendingCount(queueRef.current.length);
+    if (next === undefined) {
+      busyRef.current = false;
+      return;
+    }
+    busyRef.current = true;
+    setSlot(next);
+    timerRef.current = window.setTimeout(drainQueue, 380);
+  };
+
+  const selectSlot = (s: number) => {
+    if (crafted) {
+      setSlot(s);
+      return;
+    }
+    queueRef.current.push(s);
+    if (!busyRef.current) {
+      drainQueue();
+    } else {
+      setPendingCount(queueRef.current.length);
+    }
+  };
+
   return (
-    <div className="w-56 flex flex-col gap-3">
-      <div className="relative h-10 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-1 grid grid-cols-4">
+    <div className="w-56 flex flex-col items-center gap-2.5">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={(v) => {
+          clearQueue();
+          setCrafted(v);
+        }}
+        craftedLabel="Interruptible"
+        naiveLabel="Queued"
+      />
+      <div className="w-full relative h-10 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-1 grid grid-cols-4">
         <span
           aria-hidden="true"
-          className="absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/4)] rounded-lg bg-[var(--accent)] transition-transform duration-360"
+          className={`absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/4)] rounded-lg transition-transform duration-360 ${
+            crafted ? 'bg-[var(--accent)]' : 'bg-rose-600/90'
+          }`}
           style={{
-            transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            transitionTimingFunction: crafted ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'linear',
             transform: `translateX(${slot * 100}%)`,
           }}
         />
@@ -632,7 +729,7 @@ function InterruptibleAnimationsDemo() {
           <button
             key={s}
             type="button"
-            onClick={() => setSlot(s)}
+            onClick={() => selectSlot(s)}
             className={`relative z-10 text-xs font-medium transition-colors cursor-pointer ${
               slot === s ? 'text-white' : 'text-[var(--ink-muted)]'
             }`}
@@ -641,8 +738,12 @@ function InterruptibleAnimationsDemo() {
           </button>
         ))}
       </div>
-      <span className="text-[11px] text-center text-[var(--ink-muted)]">
-        Click rapidly — retargets mid-flight.
+      <span className="text-[10.5px] text-center text-[var(--ink-muted)] tabular-nums">
+        {crafted
+          ? 'Click rapidly — retargets mid-flight.'
+          : pendingCount > 0
+            ? `Queue: ${pendingCount} waiting (laggy)`
+            : 'Click 1 → 4 → 2 fast to queue lag.'}
       </span>
     </div>
   );
@@ -719,6 +820,7 @@ function ScrollRevealDemo() {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState<number[]>([0]);
   const [seed, setSeed] = useState(0);
+  const [variant, setVariant] = useState<'rise' | 'scale' | 'blur'>('rise');
 
   useEffect(() => {
     const root = scrollRef.current;
@@ -746,33 +848,71 @@ function ScrollRevealDemo() {
     setSeed((s) => s + 1);
   };
 
+  const getHiddenStyle = () => {
+    if (variant === 'scale') {
+      return { transform: 'scale(0.92)', filter: 'blur(0px)' };
+    }
+    if (variant === 'blur') {
+      return { transform: 'translateY(6px)', filter: 'blur(6px)' };
+    }
+    return { transform: 'translateY(14px)', filter: 'blur(0px)' };
+  };
+
   return (
-    <div className="relative w-56 h-36 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
-      <button
-        type="button"
-        onClick={reset}
-        aria-label="Replay scroll reveal"
-        className="absolute top-1.5 right-1.5 z-10 p-1 rounded-md bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
-      >
-        <RotateCcw className="w-3 h-3" />
-      </button>
-      <div ref={scrollRef} className="h-full overflow-y-auto demo-scroll p-3 space-y-2.5">
-        {['Intro block', 'Layout rhythm', 'Typography scale', 'Motion curve'].map((label, i) => {
-          const shown = visible.includes(i);
-          return (
-            <div
-              key={`${seed}-${label}`}
-              data-reveal-idx={i}
-              className="h-14 rounded-lg bg-[var(--surface-subtle)] px-3 flex items-center text-xs font-medium text-[var(--ink)] transition-all duration-380 ease-out"
-              style={{
-                opacity: shown ? 1 : 0,
-                transform: shown ? 'translateY(0)' : 'translateY(14px)',
+    <div className="w-56 flex flex-col gap-1.5">
+      <div className="flex items-center justify-between gap-2">
+        <div
+          role="group"
+          aria-label="Scroll reveal variant"
+          className="inline-flex rounded-full p-0.5 bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10px] font-medium"
+        >
+          {(['rise', 'scale', 'blur'] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={variant === v}
+              onClick={() => {
+                setVariant(v);
+                reset();
               }}
+              className={`px-2 py-0.5 rounded-full capitalize cursor-pointer ${
+                variant === v ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+              }`}
             >
-              {label}
-            </div>
-          );
-        })}
+              {v}
+            </button>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={reset}
+          aria-label="Replay scroll reveal"
+          className="p-1 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+        >
+          <RotateCcw className="w-3 h-3" />
+        </button>
+      </div>
+      <div className="relative w-56 h-[118px] rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-hidden">
+        <div ref={scrollRef} className="h-full overflow-y-auto demo-scroll p-2.5 space-y-2">
+          {['Intro block', 'Layout rhythm', 'Typography scale', 'Motion curve'].map((label, i) => {
+            const shown = visible.includes(i);
+            const hidden = getHiddenStyle();
+            return (
+              <div
+                key={`${seed}-${label}`}
+                data-reveal-idx={i}
+                className="h-12 rounded-lg bg-[var(--surface-subtle)] px-3 flex items-center text-xs font-medium text-[var(--ink)] transition-all duration-380 ease-out"
+                style={{
+                  opacity: shown ? 1 : 0,
+                  transform: shown ? 'translateY(0) scale(1)' : hidden.transform,
+                  filter: shown ? 'blur(0px)' : hidden.filter,
+                }}
+              >
+                {label}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
@@ -818,113 +958,42 @@ function TiltCardDemo() {
   );
 }
 
-function CursorSpotlightDemo() {
-  const [pos, setPos] = useState({ x: -100, y: -100, inside: false });
-  const containerRef = useRef<HTMLDivElement | null>(null);
-
-  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    setPos({ x: e.clientX - r.left, y: e.clientY - r.top, inside: true });
-  };
-
-  return (
-    <div
-      ref={containerRef}
-      onPointerMove={onMove}
-      onPointerLeave={() => setPos((p) => ({ ...p, inside: false }))}
-      className="relative grid grid-cols-2 gap-2 w-56 p-1 rounded-xl"
-    >
-      {['Fast', 'Calm', 'Sharp', 'Clear'].map((label) => (
-        <div
-          key={label}
-          className="relative h-14 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center text-xs font-medium text-[var(--ink)] overflow-hidden"
-        >
-          {label}
-        </div>
-      ))}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 rounded-xl transition-opacity duration-200"
-        style={{
-          opacity: pos.inside ? 1 : 0,
-          background: `radial-gradient(110px circle at ${pos.x}px ${pos.y}px, rgba(37,99,235,0.18), transparent 70%)`,
-        }}
-      />
-    </div>
-  );
-}
-
 function StickyFrostedNavDemo() {
   const [scrolled, setScrolled] = useState(false);
+  const [crafted, setCrafted] = useState(true);
   return (
-    <div
-      onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 14)}
-      className="relative w-56 h-36 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto demo-scroll"
-    >
+    <div className="flex flex-col items-center gap-2">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={setCrafted}
+        craftedLabel="Frosted"
+        naiveLabel="Static"
+      />
       <div
-        className={`sticky top-0 z-10 px-3 flex items-center justify-between transition-all duration-200 ease-out ${
-          scrolled
-            ? 'h-8 backdrop-blur-md bg-white/75 dark:bg-zinc-900/75 shadow-[0_1px_0_var(--ring)]'
-            : 'h-11 bg-[var(--surface)]'
-        }`}
+        onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 14)}
+        className="relative w-56 h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto demo-scroll"
       >
-        <span className="text-xs font-semibold text-[var(--ink)]">Brand</span>
-        <span className="text-[10px] text-[var(--ink-muted)]">{scrolled ? 'Frosted' : 'Top'}</span>
-      </div>
-      <div className="p-3 space-y-2">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} className="h-9 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center text-[11px] text-[var(--ink-muted)]">
-            Section {i + 1}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function SmoothScrollingDemo() {
-  const boxRef = useRef<HTMLDivElement | null>(null);
-  const [smooth, setSmooth] = useState(true);
-
-  const jump = (id: string) => {
-    const target = boxRef.current?.querySelector<HTMLElement>(`[data-sec="${id}"]`);
-    if (target && boxRef.current) {
-      boxRef.current.scrollTo({
-        top: target.offsetTop - 8,
-        behavior: smooth ? 'smooth' : 'auto',
-      });
-    }
-  };
-
-  return (
-    <div className="w-56 flex flex-col gap-2">
-      <div className="flex items-center justify-between text-[11px]">
-        <div className="flex gap-1">
-          {['A', 'B', 'C'].map((k) => (
-            <button
-              key={k}
-              type="button"
-              onClick={() => jump(k)}
-              className="px-2 py-0.5 rounded bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] font-medium text-[var(--ink)] cursor-pointer"
-            >
-              {k}
-            </button>
+        <div
+          className={`sticky top-0 z-10 px-3 flex items-center justify-between transition-all duration-200 ease-out ${
+            crafted && scrolled
+              ? 'h-7 backdrop-blur-md bg-white/75 dark:bg-zinc-900/75 shadow-[0_1px_0_var(--ring)]'
+              : crafted
+                ? 'h-10 bg-[var(--surface)]'
+                : 'h-10 bg-[var(--surface)] border-b border-[var(--ring-strong)]'
+          }`}
+        >
+          <span className="text-xs font-semibold text-[var(--ink)]">Brand</span>
+          <span className="text-[10px] text-[var(--ink-muted)]">
+            {crafted ? (scrolled ? 'Frosted' : 'Top') : 'Opaque'}
+          </span>
+        </div>
+        <div className="p-2.5 space-y-2">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <div key={i} className="h-9 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center text-[11px] text-[var(--ink-muted)]">
+              Section {i + 1}
+            </div>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={() => setSmooth((s) => !s)}
-          className="text-[var(--accent)] font-medium cursor-pointer"
-        >
-          {smooth ? 'Smooth' : 'Instant'}
-        </button>
-      </div>
-      <div ref={boxRef} className="relative h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto demo-scroll p-2 space-y-2">
-        {['A', 'B', 'C'].map((k) => (
-          <div key={k} data-sec={k} className="h-20 rounded-lg bg-[var(--surface-subtle)] p-2.5 text-xs font-medium text-[var(--ink)]">
-            Section {k}
-          </div>
-        ))}
       </div>
     </div>
   );
@@ -1079,41 +1148,6 @@ function OriginAwarePopoverDemo() {
         <div className="px-1.5 py-1 rounded hover:bg-[var(--surface-subtle)]">Duplicate</div>
         <div className="px-1.5 py-1 rounded hover:bg-[var(--surface-subtle)]">Share link</div>
       </div>
-    </div>
-  );
-}
-
-function SpringVsEasingCurvesDemo() {
-  const [go, setGo] = useState(false);
-  const rows = [
-    { label: 'linear', timing: 'linear', color: 'bg-zinc-500' },
-    { label: 'ease-out', timing: 'cubic-bezier(0.16, 1, 0.3, 1)', color: 'bg-[var(--accent)]' },
-    { label: 'spring', timing: 'cubic-bezier(0.34, 1.56, 0.64, 1)', color: 'bg-emerald-500' },
-  ];
-
-  return (
-    <div className="w-56 flex flex-col gap-2.5">
-      {rows.map((row) => (
-        <div key={row.label} className="flex items-center gap-2">
-          <span className="w-14 text-[10px] font-mono text-[var(--ink-muted)] shrink-0">{row.label}</span>
-          <div className="flex-1 h-4 rounded-full bg-zinc-200/80 dark:bg-zinc-800 relative">
-            <span
-              className={`block w-4 h-4 rounded-full ${row.color} transition-transform duration-700`}
-              style={{
-                transitionTimingFunction: row.timing,
-                transform: go ? 'translateX(126px)' : 'translateX(0px)',
-              }}
-            />
-          </div>
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={() => setGo((g) => !g)}
-        className="self-center px-3 py-1 rounded-full text-xs font-medium bg-[var(--ink)] text-[var(--bg)] active:scale-95 transition cursor-pointer"
-      >
-        Race
-      </button>
     </div>
   );
 }
@@ -1476,6 +1510,7 @@ function FlutedGlassRefractionDemo() {
 function StepDirectionalSlideDemo() {
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState(1);
+  const [crafted, setCrafted] = useState(true);
   const labels = ['1 · Account', '2 · Preferences', '3 · Ready'];
 
   const go = (next: number) => {
@@ -1484,20 +1519,28 @@ function StepDirectionalSlideDemo() {
   };
 
   return (
-    <div className="w-56 flex flex-col gap-2">
-      <div className="h-14 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden relative flex items-center justify-center">
+    <div className="w-56 flex flex-col items-center gap-2">
+      <DemoModeToggle
+        crafted={crafted}
+        onChange={setCrafted}
+        craftedLabel="Directional"
+        naiveLabel="Static fade"
+      />
+      <div className="w-full h-14 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden relative flex items-center justify-center">
         <div
-          key={step}
-          className="text-xs font-semibold text-[var(--ink)]"
-          style={{
-            animation: 'ui-fade-in 200ms ease-out',
-            transform: `translateX(${dir * 0}px)`,
-          }}
+          key={`${step}-${crafted}`}
+          className={`text-xs font-semibold text-[var(--ink)] ${
+            crafted
+              ? dir > 0
+                ? 'demo-slide-from-right'
+                : 'demo-slide-from-left'
+              : 'demo-fade-in'
+          }`}
         >
           {labels[step]} {dir > 0 ? '→' : '←'}
         </div>
       </div>
-      <div className="flex items-center justify-between text-[11px]">
+      <div className="w-full flex items-center justify-between text-[11px]">
         <button
           type="button"
           disabled={step === 0}
@@ -1985,16 +2028,13 @@ function BorderTrackingGridDemo() {
 
 export const SPATIAL_MOTION_DEMOS = {
   'arc-paths': ArcPathsDemo,
-  stagger: StaggerDemo,
   'staggered-fade-in': StaggeredFadeInDemo,
   'genie-effect': GenieEffectDemo,
   'physics-drag-and-drop': PhysicsDragAndDropDemo,
   'gap-opening-reorder': GapOpeningReorderDemo,
   'bending-photo-zoom': BendingPhotoZoomDemo,
   'blurred-page-slide': BlurredPageSlideDemo,
-  'fast-exit-modal': FastExitModalDemo,
   'ease-out-resize': EaseOutResizeDemo,
-  'stacking-banners': StackingBannersDemo,
   'gravity-dissolve': GravityDissolveDemo,
   'view-transitions': ViewTransitionsDemo,
   'swipe-to-dismiss-sheets': SwipeToDismissSheetsDemo,
@@ -2002,14 +2042,12 @@ export const SPATIAL_MOTION_DEMOS = {
   'predictive-back': PredictiveBackDemo,
   'scroll-reveal': ScrollRevealDemo,
   'tilt-card': TiltCardDemo,
-  'cursor-spotlight': CursorSpotlightDemo,
   'sticky-frosted-nav': StickyFrostedNavDemo,
-  'smooth-scrolling': SmoothScrollingDemo,
   'back-to-top-button': BackToTopButtonDemo,
   'custom-cursor': CustomCursorDemo,
   'asymmetric-enter-exit': AsymmetricEnterExitDemo,
   'origin-aware-popover': OriginAwarePopoverDemo,
-  'spring-vs-easing-curves': SpringVsEasingCurvesDemo,
+  'spring-vs-easing-curves': SpringCurvesCanvasDemo,
   'shared-element-flip': SharedElementFlipDemo,
   'reduced-motion-fallback': ReducedMotionFallbackDemo,
   'progressive-blur-header': ProgressiveBlurHeaderDemo,

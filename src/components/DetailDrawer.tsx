@@ -16,6 +16,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
   const closingRef = useRef(false);
   const [drawerScrolled, setDrawerScrolled] = useState(false);
   const [promptMode, setPromptMode] = useState<'quick' | 'verbose'>('quick');
+  const [codeLang, setCodeLang] = useState<'web' | 'swiftui'>('web');
   const [copiedField, setCopiedField] = useState<'prompt' | 'code' | null>(null);
   const timerRef = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
@@ -50,6 +51,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
     setClosing(false);
     setDrawerScrolled(false);
     setPromptMode('quick');
+    setCodeLang('web');
     const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -76,6 +78,8 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
   const Demo = DEMO_REGISTRY[item.id];
   const cat = CATEGORY_MAP[item.category];
   const activePrompt = promptMode === 'verbose' && item.verbosePrompt ? item.verbosePrompt : item.prompt;
+  const hasSwiftUi = Boolean(item.swiftUiSnippet);
+  const activeCode = codeLang === 'swiftui' && item.swiftUiSnippet ? item.swiftUiSnippet : item.codeSnippet;
 
   const copyText = async (text: string, field: 'prompt' | 'code') => {
     try {
@@ -282,11 +286,40 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
           </section>
 
           <section className="space-y-2">
-            <div className="flex items-center justify-between">
-              <h3 className="text-xs font-semibold text-[var(--ink)]">Reference snippet</h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h3 className="text-xs font-semibold text-[var(--ink)]">Reference snippet</h3>
+                {hasSwiftUi && (
+                  <div className="relative inline-grid grid-cols-2 p-[2px] rounded-full bg-[var(--surface-subtle)] text-[10.5px] font-medium">
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-[2px] bottom-[2px] left-[2px] w-[calc((100%-4px)/2)] rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-[0_1px_3px_rgba(0,0,0,0.08),0_0_0_0.5px_rgba(0,0,0,0.04)] transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                      style={{ transform: `translateX(${codeLang === 'swiftui' ? '100%' : '0%'})` }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setCodeLang('web')}
+                      className={`relative z-10 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+                        codeLang === 'web' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      Web
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCodeLang('swiftui')}
+                      className={`relative z-10 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
+                        codeLang === 'swiftui' ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      SwiftUI
+                    </button>
+                  </div>
+                )}
+              </div>
               <button
                 type="button"
-                onClick={() => copyText(item.codeSnippet, 'code')}
+                onClick={() => copyText(activeCode, 'code')}
                 className="min-w-[88px] text-xs font-medium text-[var(--accent-text)] inline-flex items-center justify-end gap-1 hover:underline cursor-pointer"
               >
                 <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
@@ -307,7 +340,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
               </button>
             </div>
             <pre className="p-3.5 rounded-[14px] bg-[#1d1d1f] text-[#f5f5f7] text-[11.5px] leading-relaxed whitespace-pre-wrap break-words font-mono shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
-              <code>{item.codeSnippet}</code>
+              <code>{activeCode}</code>
             </pre>
           </section>
 

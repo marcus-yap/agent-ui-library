@@ -348,20 +348,40 @@ export function WebsitesView({
 
                 <details className="group/notes pt-0.5 text-[12px] text-[var(--ink-muted)]">
                   <summary className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--ink-subtle)] hover:text-[var(--ink)] cursor-pointer list-none select-none">
-                    <span>Notes ({site.whatToStudy.length})</span>
+                    <span>Craft breakdown</span>
                     <ChevronDown className="w-3 h-3 transition-transform duration-150 group-open/notes:rotate-180" />
                   </summary>
-                  <ul className="mt-2 space-y-1 text-[12px] leading-[1.45]">
-                    {site.whatToStudy.map((point) => (
-                      <li key={point} className="flex items-start gap-2">
-                        <span
-                          aria-hidden="true"
-                          className="mt-[7px] w-1 h-1 rounded-full bg-[var(--ink-subtle)] shrink-0"
-                        />
-                        <span>{point}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="mt-2.5 p-3 rounded-xl bg-[var(--surface-subtle)] space-y-2.5 text-[11.5px] leading-[1.45]">
+                    <dl className="space-y-2">
+                      <div>
+                        <dt className="font-semibold text-[var(--ink)]">Typography</dt>
+                        <dd className="text-[var(--ink-muted)] mt-0.5">{site.breakdown.typography}</dd>
+                      </div>
+                      <div>
+                        <dt className="font-semibold text-[var(--ink)]">Surfaces</dt>
+                        <dd className="text-[var(--ink-muted)] mt-0.5">{site.breakdown.surfaces}</dd>
+                      </div>
+                      <div>
+                        <dt className="font-semibold text-[var(--ink)]">Signature detail</dt>
+                        <dd className="text-[var(--ink-muted)] mt-0.5">{site.breakdown.signatureDetail}</dd>
+                      </div>
+                      <div>
+                        <dt className="font-semibold text-amber-700 dark:text-amber-400">Avoid copying</dt>
+                        <dd className="text-[var(--ink-muted)] mt-0.5">{site.breakdown.avoidCopying}</dd>
+                      </div>
+                    </dl>
+                    <ul className="pt-2 border-t border-[var(--ring)] space-y-1 text-[11.5px] leading-[1.45]">
+                      {site.whatToStudy.map((point) => (
+                        <li key={point} className="flex items-start gap-2">
+                          <span
+                            aria-hidden="true"
+                            className="mt-[6px] w-1 h-1 rounded-full bg-[var(--ink-subtle)] shrink-0"
+                          />
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </details>
 
                 <div className="pt-1.5 mt-auto flex flex-wrap items-center gap-1.5">

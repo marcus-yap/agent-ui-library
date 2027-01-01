@@ -84,12 +84,11 @@ export const USE_CASES: { id: UseCaseId; label: string; description: string }[] 
   { id: 'desktop-tool', label: 'Desktop Tool', description: 'Keyboard-first workflows, split panes, scrubbers, and context menus.' },
   { id: 'ai-app', label: 'AI / Agent App', description: 'Edge glow, reasoning scroll, dot loaders, optimistic state, and STE copy.' },
   { id: 'forms-checkout', label: 'Forms & Checkout', description: 'OTP autofill, idempotency keys, blur validation, and hold-to-confirm.' },
-  { id: 'design-audit', label: 'Design Audit', description: '29 AI-slop comparisons plus reduced-motion and accessibility checks.' },
+  { id: 'design-audit', label: 'Design Audit', description: '18 AI-slop comparisons plus reduced-motion and accessibility checks.' },
 ];
 
 export const PROMPT_CATEGORIES: { id: PromptCategoryId; label: string; description: string }[] = [
   { id: 'writing-copy', label: 'Writing & UI Copy', description: 'Clear, direct prose rules like ASD-STE100 Simplified Technical English.' },
-  { id: 'code-craft', label: 'Code Craft & Performance', description: 'Root-bug-first debugging, Boris Cherny rewrites, and legacy AI code audits.' },
   { id: 'design-anti-slop', label: 'Design & Anti-Slop', description: 'DESIGN.md briefs, 3-step unslop workflows, and typography/color locks.' },
   { id: 'motion-platform', label: 'Motion, Mobile & Desktop', description: 'Exact animation specs, Jakub Krehel 10% audits, and native-feeling polish passes.' },
   { id: 'verification-workflow', label: 'Verification & Workflows', description: 'Real-browser verification loops, interview-first scoping, and artifact shipping.' },

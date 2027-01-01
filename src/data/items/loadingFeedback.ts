@@ -46,6 +46,9 @@ export const LOADING_FEEDBACK_ITEMS: CatalogItem[] = [
   position: absolute; inset: -60%;
   background: conic-gradient(from 0deg, transparent 50%, #f59e0b 70%, #2563eb 88%, transparent);
   animation: spin 3.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .edge-aura { animation: none; opacity: 0.55; }
 }`,
     tags: ['ai', 'glow', 'loading', 'status'],
     source: SRC_T1,
@@ -84,7 +87,7 @@ ctx.fillStyle = \`rgba(161, 161, 170, \${alpha})\`;`,
     whenToUse: 'Inline status badges, CLI-style AI widgets, and minimal toolbar spinners.',
     prompt: 'Build a 4x4 dot-matrix loader component that accepts a pattern prop (wave, pulse, spiral, corners) using staggered animation-delay on opacity and scale.',
     timingSpec: '1.1s ease-in-out infinite',
-    interactionHint: 'Click pattern pill',
+    interactionHint: 'Switch pattern & tempo',
     dos: [
       'Use identical matrix dimensions so loader swaps never shift layout.',
       'Respect prefers-reduced-motion with a static partial opacity state.',
@@ -187,7 +190,7 @@ ctx.fillStyle = \`rgba(161, 161, 170, \${alpha})\`;`,
     whenToUse: 'Profile cards, feeds, tables, and initial dashboard loads.',
     prompt: 'Replace generic spinners with layout-matching skeleton loaders using subtle shimmer bars that crossfade into real content with zero CLS.',
     timingSpec: '1.4s shimmer · 180ms content fade',
-    interactionHint: 'Click Reload',
+    interactionHint: 'Compare Skeleton vs Spinner',
     dos: [
       'Match avatar, heading, and paragraph heights closely to prevent layout shift.',
       'Keep shimmer contrast soft (12-24% neutral alpha).',
@@ -302,7 +305,23 @@ const refresh = async () => { setRefreshing(true); setData(await fetchFresh()); 
       'Do not prefetch heavy destructive endpoints or huge video files.',
       'Do not forget to abort or cache results cleanly.',
     ],
-    codeSnippet: `<button onPointerEnter={() => prefetch(tabId)} onFocus={() => prefetch(tabId)} onClick={() => select(tabId)}>`,
+    codeSnippet: `const prefetchCache = new Set<string>();
+function prefetchTab(tabId: string) {
+  if (prefetchCache.has(tabId)) return;
+  if (navigator.connection?.saveData) return;
+  prefetchCache.add(tabId);
+  void fetch(\`/api/tab/\${encodeURIComponent(tabId)}\`, { priority: 'low' }).catch(() => {
+    prefetchCache.delete(tabId);
+  });
+}
+<button
+  type="button"
+  onPointerEnter={() => prefetchTab(tabId)}
+  onFocus={() => prefetchTab(tabId)}
+  onClick={() => select(tabId)}
+>
+  Overview
+</button>`,
     tags: ['prefetch', 'performance', 'tabs', 'latency'],
     source: SRC_T5,
   },
@@ -403,11 +422,17 @@ setShowSpinner(false);`,
       'Do not silently swallow errors while leaving fake checked state.',
       'Do not wipe the user typed input on network failure.',
     ],
-    codeSnippet: `try {
-  await api.save(next);
-} catch {
-  setEnabled(prev);
-  setError('Save failed. Retry.');
+    codeSnippet: `async function toggleWithRollback(next: boolean) {
+  const prev = enabled;
+  setEnabled(next);
+  setError(null);
+  try {
+    const res = await fetch('/api/pref', { method: 'PATCH', body: JSON.stringify({ enabled: next }) });
+    if (!res.ok) throw new Error('Request failed');
+  } catch {
+    setEnabled(prev);
+    setError('Save failed. Retry.');
+  }
 }`,
     tags: ['optimistic', 'error', 'rollback', 'resilience'],
   },
@@ -421,7 +446,7 @@ setShowSpinner(false);`,
     whenToUse: 'Apps emitting concurrent background notifications without cluttering the viewport corner.',
     prompt: 'Build Sonner-style expandable stacked toasts: stack items vertically with depth scaling (scale 1 - i*0.05, translateY -i*8px) at rest, then fan out to full gap height cleanly on hover.',
     timingSpec: '240ms · cubic-bezier(0.22, 1, 0.36, 1)',
-    interactionHint: 'Hover stack to expand',
+    interactionHint: 'Hover deck or compare Flat',
     dos: [
       'Limit visible collapsed depth to 3 notifications.',
       'Allow keyboard focus and individual close buttons when expanded.',
@@ -454,9 +479,21 @@ setShowSpinner(false);`,
       'Do not flood the input with 12 noisy emoji starter cards.',
       'Do not send the prompt unexpectedly if the user wanted to edit it first.',
     ],
-    codeSnippet: `{STARTERS.map(label => (
-  <button key={label} onClick={() => setPrompt(label)}>{label}</button>
-))}`,
+    codeSnippet: `const STARTERS = ['Audit contrast ratios', 'Shorten hero copy', 'Add reduced-motion'];
+{messages.length === 0 && (
+  <div role="group" aria-label="Starter prompts" className="flex flex-wrap gap-2">
+    {STARTERS.map((label) => (
+      <button
+        key={label}
+        type="button"
+        onClick={() => { setPrompt(label); inputRef.current?.focus(); }}
+        className="px-3 py-1.5 rounded-full text-xs font-medium bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800"
+      >
+        {label}
+      </button>
+    ))}
+  </div>
+)}`,
     tags: ['ai', 'chips', 'empty-state', 'ux', 'input'],
   },
   {
@@ -478,7 +515,16 @@ setShowSpinner(false);`,
       'Do not hijack the full viewport with a modal just to show one footnote.',
       'Do not scale citation popovers from screen center.',
     ],
-    codeSnippet: `.citation-pop { transform-origin: top left; transition: opacity 160ms ease-out, transform 170ms ease-out; }`,
+    codeSnippet: `.citation-pop {
+  transform-origin: top left;
+  opacity: 0;
+  transform: scale(0.95) translateY(-2px);
+  transition: opacity 150ms ease-out, transform 170ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.citation-pop[data-open="true"] { opacity: 1; transform: scale(1) translateY(0); }
+@media (prefers-reduced-motion: reduce) {
+  .citation-pop { transform: none; transition: opacity 120ms ease; }
+}`,
     tags: ['ai', 'citation', 'popover', 'origin', 'feedback'],
   },
   {
@@ -500,7 +546,21 @@ setShowSpinner(false);`,
       'Do not yank a toast away right as the user moves to click Undo.',
       'Do not auto-dismiss critical errors requiring user intervention.',
     ],
-    codeSnippet: `.toast:hover .timer { animation-play-state: paused; }`,
+    codeSnippet: `@keyframes toast-progress {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+.toast .timer {
+  transform-origin: left;
+  animation: toast-progress 4.5s linear forwards;
+}
+.toast:hover .timer,
+.toast:focus-within .timer {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast .timer { animation: none; }
+}`,
     tags: ['toast', 'timer', 'ux', 'hover', 'feedback'],
   },
   {

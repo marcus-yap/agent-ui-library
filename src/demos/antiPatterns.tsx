@@ -89,62 +89,6 @@ function SlopInstrumentSerif() {
   );
 }
 
-function SlopNegativeKerning() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div className="w-56 text-center">
-          <div className="text-xl font-bold text-[var(--ink)]" style={{ letterSpacing: '-0.09em' }}>
-            LET&apos;S MAKE IT move
-          </div>
-          <div className="text-[10px] text-red-600 dark:text-red-400 mt-1 font-mono">tracking: -0.09em</div>
-        </div>
-      }
-      crafted={
-        <div className="w-56 text-center">
-          <div className="text-lg font-semibold text-[var(--ink)]" style={{ letterSpacing: '-0.02em' }}>
-            Make interfaces clear
-          </div>
-          <div className="text-[10px] text-emerald-700 dark:text-emerald-400 mt-1 font-mono">tracking: -0.02em</div>
-        </div>
-      }
-    />
-  );
-}
-
-function SlopOverDetailedUi() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div className="w-56 p-2.5 rounded-xl bg-zinc-950 text-zinc-200 text-[9px] font-mono space-y-1.5 shadow">
-          <div className="flex justify-between">
-            <span>SYS: OK</span>
-            <span>LAT: 12ms</span>
-            <span>MEM: 41%</span>
-          </div>
-          <div className="grid grid-cols-4 gap-1">
-            {['TX', 'RX', 'IO', 'HZ'].map((k) => (
-              <div key={k} className="p-1 rounded bg-zinc-900 border border-zinc-800 text-center">
-                {k} 98
-              </div>
-            ))}
-          </div>
-          <div className="text-[8px] text-emerald-400">● NODE_04 SYNCED · 4.2GB/S</div>
-        </div>
-      }
-      crafted={
-        <div className="w-56 p-3.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-baseline justify-between">
-          <div>
-            <div className="text-[11px] text-[var(--ink-muted)]">Active users</div>
-            <div className="text-xl font-semibold tabular-nums text-[var(--ink)]">1,482</div>
-          </div>
-          <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Healthy</span>
-        </div>
-      }
-    />
-  );
-}
-
 function SlopOverusingDividers() {
   return (
     <SlopCompareStage
@@ -224,54 +168,6 @@ function SlopContainersWithBorders() {
   );
 }
 
-function SlopOverlyDetailedDiagrams() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div className="w-56 grid grid-cols-3 gap-1 text-[8px] font-mono text-[var(--ink)]">
-          {['AUTH', 'EDGE', 'GW', 'SVC1', 'BUS', 'SVC2', 'DB1', 'CACHE', 'LOG'].map((n) => (
-            <div key={n} className="py-1.5 rounded border border-dashed border-zinc-400 dark:border-zinc-600 text-center">
-              {n} →
-            </div>
-          ))}
-        </div>
-      }
-      crafted={
-        <div className="w-56 flex items-center justify-between text-[11px] font-medium text-[var(--ink)]">
-          <span className="px-2.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]">Input</span>
-          <span className="text-[var(--ink-subtle)]">→</span>
-          <span className="px-2.5 py-1.5 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">Process</span>
-          <span className="text-[var(--ink-subtle)]">→</span>
-          <span className="px-2.5 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]">Output</span>
-        </div>
-      }
-    />
-  );
-}
-
-function SlopVerboseRedundantText() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div className="w-56 p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]">
-          <div className="text-xs font-semibold text-[var(--ink)]">Export CSV</div>
-          <p className="text-[10px] text-[var(--ink-muted)] mt-1 leading-snug">
-            Easily export your CSV data using our simple CSV export tool so you can download your CSV quickly.
-          </p>
-        </div>
-      }
-      crafted={
-        <div className="w-56 p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]">
-          <div className="text-xs font-semibold text-[var(--ink)]">Export CSV</div>
-          <p className="text-[11px] text-[var(--ink-muted)] mt-1">
-            Download the current table rows.
-          </p>
-        </div>
-      }
-    />
-  );
-}
-
 function SlopCodeBreadcrumbs() {
   return (
     <SlopCompareStage
@@ -285,27 +181,6 @@ function SlopCodeBreadcrumbs() {
         <div className="w-56 p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]">
           <div className="text-xs font-semibold text-[var(--ink)]">Team scheduling</div>
           <div className="text-[11px] text-[var(--ink-muted)] mt-0.5">Share weekly availability links.</div>
-        </div>
-      }
-    />
-  );
-}
-
-function SlopSectionNumbering() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div className="w-52 space-y-1.5 text-xs">
-          {['01 / FEATURES', '02 / PRICING', '03 / CONTACT'].map((t) => (
-            <div key={t} className="font-mono text-[var(--ink-muted)]">{t}</div>
-          ))}
-        </div>
-      }
-      crafted={
-        <div className="w-52 space-y-1.5 text-xs font-medium text-[var(--ink)]">
-          <div>Features</div>
-          <div>Pricing</div>
-          <div>Contact</div>
         </div>
       }
     />
@@ -399,70 +274,6 @@ function SlopExcessiveMonoFonts() {
   );
 }
 
-function SlopAllCapsSubtitles() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div className="w-56 text-center space-y-1">
-          <div className="text-sm font-semibold text-[var(--ink)]">Design system</div>
-          <div className="text-[9px] uppercase tracking-[0.16em] text-[var(--ink-muted)]">
-            Build faster with total confidence
-          </div>
-        </div>
-      }
-      crafted={
-        <div className="w-56 text-center space-y-1">
-          <div className="text-sm font-semibold text-[var(--ink)]">Design system</div>
-          <div className="text-[11px] text-[var(--ink-muted)]">
-            Build faster with clear defaults.
-          </div>
-        </div>
-      }
-    />
-  );
-}
-
-function SlopGradientBackgrounds() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div
-          className="w-56 h-24 rounded-xl p-3 flex items-center justify-center text-center"
-          style={{
-            background: 'linear-gradient(120deg, #fbcfe8 0%, #c7d2fe 50%, #fde68a 100%)',
-          }}
-        >
-          <span className="text-xs font-semibold text-zinc-900">Washed mesh template</span>
-        </div>
-      }
-      crafted={
-        <div className="w-56 h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-3 flex items-center justify-center text-center">
-          <span className="text-xs font-semibold text-[var(--ink)]">Solid neutral surface</span>
-        </div>
-      }
-    />
-  );
-}
-
-function SlopPeriodsInTitles() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div className="w-56 text-center">
-          <div className="text-sm font-bold text-[var(--ink)]">Plans first. Acts second.</div>
-          <div className="text-[11px] text-[var(--ink-muted)] mt-1">Diff-first, always.</div>
-        </div>
-      }
-      crafted={
-        <div className="w-56 text-center">
-          <div className="text-sm font-semibold text-[var(--ink)]">Plan before execution</div>
-          <div className="text-[11px] text-[var(--ink-muted)] mt-1">Review every diff before applying.</div>
-        </div>
-      }
-    />
-  );
-}
-
 function SlopPurpleCyanGlow() {
   return (
     <SlopCompareStage
@@ -545,27 +356,6 @@ function SlopLowContrastGlassmorphism() {
   );
 }
 
-function SlopFloatingAmbientOrbs() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div className="relative w-56 h-24 rounded-xl bg-zinc-950 overflow-hidden flex flex-col items-center justify-center text-white">
-          <div aria-hidden="true" className="demo-orb-drift absolute -top-4 -left-4 w-20 h-20 rounded-full bg-purple-600/50 blur-xl" />
-          <div aria-hidden="true" className="demo-orb-drift absolute -bottom-4 -right-4 w-20 h-20 rounded-full bg-cyan-500/50 blur-xl" />
-          <div className="relative z-10 text-lg font-bold tabular-nums">99.99%</div>
-          <div className="relative z-10 text-[9px] text-zinc-300">AI Synergy Score</div>
-        </div>
-      }
-      crafted={
-        <div className="w-56 h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-3.5 flex flex-col justify-center">
-          <div className="text-[10px] text-[var(--ink-muted)]">p95 search latency · Nov 29</div>
-          <div className="text-xl font-semibold tabular-nums text-[var(--ink)] mt-0.5">142 ms</div>
-        </div>
-      }
-    />
-  );
-}
-
 function SlopGenericAiBuzzwords() {
   return (
     <SlopCompareStage
@@ -583,61 +373,6 @@ function SlopGenericAiBuzzwords() {
           <p className="text-[11px] text-[var(--ink-muted)] mt-1">
             Sorts emails into receipts, failed payments, and reply drafts.
           </p>
-        </div>
-      }
-    />
-  );
-}
-
-function SlopBentoAndEmDashOverload() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div
-          className="w-56 p-2 rounded-xl grid grid-cols-2 gap-1.5 text-[9.5px]"
-          style={{ background: 'linear-gradient(120deg, #e0e7ff, #fae8ff)' }}
-        >
-          <div className="col-span-2 p-2 rounded-lg bg-white/45 backdrop-blur border border-white/50 text-zinc-900 font-medium">
-            Built for speed — crafted for scale — made for you.
-          </div>
-          <div className="p-1.5 rounded-lg bg-white/45 backdrop-blur text-zinc-800">Glass tile</div>
-          <div className="p-1.5 rounded-lg bg-white/45 backdrop-blur text-zinc-800">Bento box</div>
-        </div>
-      }
-      crafted={
-        <div className="w-56 p-3.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] space-y-1">
-          <div className="text-xs font-semibold text-[var(--ink)]">Built for fast teams</div>
-          <p className="text-[11px] text-[var(--ink-muted)]">One layout, calm surfaces, plain punctuation.</p>
-        </div>
-      }
-    />
-  );
-}
-
-function SlopFakeTestimonialsAndPricingGlow() {
-  return (
-    <SlopCompareStage
-      slop={
-        <div className="w-56 space-y-1.5 text-center">
-          <div className="p-2 rounded-lg bg-indigo-950 text-white shadow-[0_0_16px_rgba(168,85,247,0.5)] scale-[1.03]">
-            <div className="text-[8px] font-bold text-cyan-300 uppercase">Most popular</div>
-            <div className="text-xs font-bold tabular-nums">$29 / mo</div>
-          </div>
-          <div className="text-[9.5px] italic text-[var(--ink-muted)]">
-            &ldquo;Game changer!&rdquo; — Sarah, Head of Growth
-          </div>
-        </div>
-      }
-      crafted={
-        <div className="w-56 grid grid-cols-2 gap-2 text-left">
-          <div className="p-2.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]">
-            <div className="text-[10.5px] font-medium text-[var(--ink-muted)]">Starter</div>
-            <div className="text-sm font-semibold tabular-nums text-[var(--ink)] mt-0.5">$0</div>
-          </div>
-          <div className="p-2.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1.5px_var(--accent)]">
-            <div className="text-[10.5px] font-medium text-[var(--accent)]">Pro</div>
-            <div className="text-sm font-semibold tabular-nums text-[var(--ink)] mt-0.5">$29</div>
-          </div>
         </div>
       }
     />
@@ -712,30 +447,19 @@ export const ANTI_PATTERN_DEMOS = {
   'slop-tags-and-pills': SlopTagsAndPills,
   'slop-excessive-italics': SlopExcessiveItalics,
   'slop-instrument-serif': SlopInstrumentSerif,
-  'slop-negative-kerning': SlopNegativeKerning,
-  'slop-over-detailed-ui': SlopOverDetailedUi,
   'slop-overusing-dividers': SlopOverusingDividers,
   'slop-color-shades-opacities': SlopColorShadesOpacities,
   'slop-containers-with-borders': SlopContainersWithBorders,
-  'slop-overly-detailed-diagrams': SlopOverlyDetailedDiagrams,
-  'slop-verbose-redundant-text': SlopVerboseRedundantText,
   'slop-code-breadcrumbs': SlopCodeBreadcrumbs,
-  'slop-section-numbering': SlopSectionNumbering,
   'slop-eyebrows': SlopEyebrows,
   'slop-dithering': DitheringSlopDemo,
   'slop-ascii-images': SlopAsciiImages,
   'slop-squircles': SlopSquircles,
   'slop-excessive-mono-fonts': SlopExcessiveMonoFonts,
-  'slop-all-caps-subtitles': SlopAllCapsSubtitles,
-  'slop-gradient-backgrounds': SlopGradientBackgrounds,
-  'slop-periods-in-titles': SlopPeriodsInTitles,
   'slop-purple-cyan-glow': SlopPurpleCyanGlow,
   'slop-three-column-icon-grid': SlopThreeColumnIconGrid,
   'slop-low-contrast-glassmorphism': SlopLowContrastGlassmorphism,
-  'slop-floating-ambient-orbs': SlopFloatingAmbientOrbs,
   'slop-generic-ai-buzzwords': SlopGenericAiBuzzwords,
-  'slop-bento-and-em-dash-overload': SlopBentoAndEmDashOverload,
-  'slop-fake-testimonials-and-pricing-glow': SlopFakeTestimonialsAndPricingGlow,
   'slop-claude-terracotta-template': SlopClaudeTerracottaTemplate,
   'slop-autonomous-bouncing-ui': SlopAutonomousBouncingUi,
 };

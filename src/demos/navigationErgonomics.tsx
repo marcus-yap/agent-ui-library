@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Bold, ChevronDown, ChevronRight, Italic, Link2, Search, Underline, X } from 'lucide-react';
+import { DemoModeToggle } from './DemoModeToggle';
 
 function CommandMenuDemo() {
   const [query, setQuery] = useState('');
@@ -106,61 +107,95 @@ function TravelingTooltipDemo() {
     { label: 'Link', Icon: Link2 },
   ];
   const [hovered, setHovered] = useState<number | null>(null);
+  const [warm, setWarm] = useState(false);
+  const delayRef = useRef<number | null>(null);
+  const coolRef = useRef<number | null>(null);
   const btnWidth = 40;
 
+  const enter = (i: number) => {
+    if (coolRef.current !== null) clearTimeout(coolRef.current);
+    if (delayRef.current !== null) clearTimeout(delayRef.current);
+    if (warm) {
+      setHovered(i);
+    } else {
+      delayRef.current = window.setTimeout(() => {
+        setWarm(true);
+        setHovered(i);
+      }, 300);
+    }
+  };
+
+  const leaveGroup = () => {
+    if (delayRef.current !== null) clearTimeout(delayRef.current);
+    setHovered(null);
+    coolRef.current = window.setTimeout(() => setWarm(false), 500);
+  };
+
   return (
-    <div className="relative pt-8">
-      <div
-        role="tooltip"
-        className="pointer-events-none absolute top-0 left-0 px-2 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-medium whitespace-nowrap transition-all duration-200 ease-out"
-        style={{
-          opacity: hovered !== null ? 1 : 0,
-          transform: `translateX(${((hovered ?? 0) * btnWidth) + btnWidth / 2}px) translateX(-50%)`,
-        }}
-      >
-        {hovered !== null ? items[hovered].label : ''}
+    <div className="flex flex-col items-center gap-1.5">
+      <div className="relative pt-8">
+        <div
+          role="tooltip"
+          className="pointer-events-none absolute top-0 left-0 px-2 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-medium whitespace-nowrap transition-all duration-200 ease-out"
+          style={{
+            opacity: hovered !== null ? 1 : 0,
+            transform: `translateX(${((hovered ?? 0) * btnWidth) + btnWidth / 2}px) translateX(-50%)`,
+          }}
+        >
+          {hovered !== null ? items[hovered].label : ''}
+        </div>
+        <div
+          onPointerLeave={leaveGroup}
+          className="inline-flex rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] p-1"
+        >
+          {items.map(({ label, Icon }, i) => (
+            <button
+              key={label}
+              type="button"
+              aria-label={label}
+              onPointerEnter={() => enter(i)}
+              onFocus={() => enter(i)}
+              className="w-10 h-8 rounded-lg hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink)] cursor-pointer"
+            >
+              <Icon className="w-4 h-4" />
+            </button>
+          ))}
+        </div>
       </div>
-      <div
-        onPointerLeave={() => setHovered(null)}
-        className="inline-flex rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] p-1"
-      >
-        {items.map(({ label, Icon }, i) => (
-          <button
-            key={label}
-            type="button"
-            aria-label={label}
-            onPointerEnter={() => setHovered(i)}
-            onFocus={() => setHovered(i)}
-            className="w-10 h-8 rounded-lg hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink)] cursor-pointer"
-          >
-            <Icon className="w-4 h-4" />
-          </button>
-        ))}
-      </div>
+      <span className="text-[10.5px] text-[var(--ink-subtle)]">
+        {warm ? 'Warm: 0ms glide between siblings' : 'Cold: 300ms delay · 500ms warm window'}
+      </span>
     </div>
   );
 }
 
 function DropdownMenusDemo() {
   const [open, setOpen] = useState(false);
+  const [crafted, setCrafted] = useState(true);
   return (
-    <div className="relative w-44 flex flex-col items-start">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        className="px-3 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5 cursor-pointer"
-      >
-        Actions
-        <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
-      </button>
+    <div className="relative w-48 flex flex-col items-start gap-2">
+      <div className="w-full flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          className="px-3 py-1.5 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5 cursor-pointer"
+        >
+          Actions
+          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
+        </button>
+        <DemoModeToggle crafted={crafted} onChange={setCrafted} />
+      </div>
       <div
         role="menu"
-        className="w-full mt-1.5 p-1 rounded-xl bg-[var(--surface)] shadow-lg ring-1 ring-black/10 dark:ring-white/10 origin-top-left transition-all"
+        className={`w-40 p-1 rounded-xl bg-[var(--surface)] shadow-lg ring-1 ring-black/10 dark:ring-white/10 transition-all ${
+          crafted ? 'origin-top-left' : 'origin-center'
+        }`}
         style={{
           opacity: open ? 1 : 0,
-          transform: open ? 'scale(1)' : 'scale(0.94)',
-          transitionDuration: open ? '160ms' : '110ms',
+          transform: open ? 'scale(1)' : crafted ? 'scale(0.94)' : 'scale(0.65)',
+          transitionDuration: crafted ? (open ? '160ms' : '110ms') : '340ms',
+          transitionTimingFunction: crafted ? (open ? 'cubic-bezier(0.16, 1, 0.3, 1)' : 'ease-in') : 'linear',
           pointerEvents: open ? 'auto' : 'none',
         }}
       >
@@ -272,35 +307,6 @@ function HitSlopDemo() {
   );
 }
 
-function SafeAreaInsetsDemo() {
-  const [padded, setPadded] = useState(true);
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="relative w-44 h-28 rounded-2xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden flex flex-col justify-end">
-        <div
-          className={`px-3 pt-2 bg-[var(--surface-subtle)] border-t border-[var(--ring)] flex items-center justify-between text-[11px] font-medium text-[var(--ink)] transition-all duration-200 ${
-            padded ? 'pb-5' : 'pb-0.5'
-          }`}
-        >
-          <span>Checkout</span>
-          <span className="px-2 py-0.5 rounded bg-[var(--accent)] text-white text-[10px]">Pay</span>
-        </div>
-        <div
-          aria-hidden="true"
-          className="absolute bottom-1.5 left-1/2 -translate-x-1/2 w-16 h-1 rounded-full bg-zinc-900/75 dark:bg-white/75"
-        />
-      </div>
-      <button
-        type="button"
-        onClick={() => setPadded((p) => !p)}
-        className="text-[11px] font-medium text-[var(--accent)] cursor-pointer"
-      >
-        {padded ? 'Safe inset: ON' : 'Safe inset: OFF (clipped)'}
-      </button>
-    </div>
-  );
-}
-
 function RovingTabindexDemo() {
   const labels = ['All', 'Open', 'Done'];
   const [active, setActive] = useState(0);
@@ -365,38 +371,6 @@ function FocusVisiblePolishDemo() {
   );
 }
 
-function ScrollLockNoShiftDemo() {
-  const [locked, setLocked] = useState(false);
-  const [stable, setStable] = useState(true);
-  return (
-    <div className="flex flex-col items-center gap-2.5 w-56">
-      <div className="w-full h-16 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex overflow-hidden">
-        <div
-          className="flex-1 flex items-center justify-center text-xs font-medium text-[var(--ink)] transition-all duration-150"
-          style={{ paddingRight: !stable && locked ? 12 : 0 }}
-        >
-          Centered title
-        </div>
-        <div
-          className={`w-3 h-full border-l border-[var(--ring)] flex items-start justify-center p-0.5 transition-opacity ${
-            locked && !stable ? 'opacity-0 w-0 border-0 p-0' : 'opacity-100'
-          }`}
-        >
-          {!locked && <span className="w-1.5 h-8 rounded-full bg-zinc-400/60" />}
-        </div>
-      </div>
-      <div className="flex gap-2 text-[11px]">
-        <button type="button" onClick={() => setLocked((l) => !l)} className="px-2.5 py-0.5 rounded-full bg-[var(--ink)] text-[var(--bg)] font-medium cursor-pointer">
-          {locked ? 'Unlock' : 'Open modal'}
-        </button>
-        <button type="button" onClick={() => setStable((s) => !s)} className="px-2.5 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[var(--ink-muted)] cursor-pointer">
-          {stable ? 'Gutter: stable' : 'Gutter: auto'}
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function ScrollShadowStickyHeaderDemo() {
   const [stuck, setStuck] = useState(false);
   return (
@@ -417,66 +391,6 @@ function ScrollShadowStickyHeaderDemo() {
             <span className="text-[var(--ink)]">{row}</span>
             <span>OK</span>
           </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function InstantSubsequentTooltipsDemo() {
-  const buttons = ['Bold', 'Italic', 'Link', 'Clear'];
-  const [active, setActive] = useState<number | null>(null);
-  const [warm, setWarm] = useState(false);
-  const delayRef = useRef<number | null>(null);
-  const coolRef = useRef<number | null>(null);
-
-  const enter = (i: number) => {
-    if (coolRef.current !== null) clearTimeout(coolRef.current);
-    if (delayRef.current !== null) clearTimeout(delayRef.current);
-    if (warm) {
-      setActive(i);
-    } else {
-      delayRef.current = window.setTimeout(() => {
-        setWarm(true);
-        setActive(i);
-      }, 420);
-    }
-  };
-
-  const leaveGroup = () => {
-    if (delayRef.current !== null) clearTimeout(delayRef.current);
-    setActive(null);
-    coolRef.current = window.setTimeout(() => setWarm(false), 600);
-  };
-
-  return (
-    <div className="flex flex-col items-center gap-2">
-      <div className="h-5 flex items-center">
-        {active !== null ? (
-          <span className="px-2 py-0.5 rounded-md bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-[10px] font-medium">
-            {buttons[active]} {warm ? '(0ms)' : ''}
-          </span>
-        ) : (
-          <span className="text-[10.5px] text-[var(--ink-subtle)]">
-            {warm ? 'Warm: next hover is instant' : 'Cold: first hover waits 420ms'}
-          </span>
-        )}
-      </div>
-      <div
-        onPointerLeave={leaveGroup}
-        className="inline-flex gap-1 p-1 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)]"
-      >
-        {buttons.map((b, i) => (
-          <button
-            key={b}
-            type="button"
-            onPointerEnter={() => enter(i)}
-            className={`px-2 py-1 rounded-lg text-[10.5px] font-medium cursor-pointer ${
-              active === i ? 'bg-[var(--accent-soft)] text-[var(--accent)]' : 'text-[var(--ink)] hover:bg-[var(--surface-subtle)]'
-            }`}
-          >
-            {b}
-          </button>
         ))}
       </div>
     </div>
@@ -793,12 +707,9 @@ export const NAVIGATION_ERGONOMICS_DEMOS = {
   'dropdown-menus': DropdownMenusDemo,
   'amazon-safe-triangle': AmazonSafeTriangleDemo,
   'hit-slop': HitSlopDemo,
-  'safe-area-insets': SafeAreaInsetsDemo,
   'roving-tabindex': RovingTabindexDemo,
   'focus-visible-polish': FocusVisiblePolishDemo,
-  'scroll-lock-no-shift': ScrollLockNoShiftDemo,
   'scroll-shadow-sticky-header': ScrollShadowStickyHeaderDemo,
-  'instant-subsequent-tooltips': InstantSubsequentTooltipsDemo,
   'checkbox-no-dead-zone': CheckboxNoDeadZoneDemo,
   'url-synced-filter-state': UrlSyncedFilterStateDemo,
   'alignment-line-reduction': AlignmentLineReductionDemo,

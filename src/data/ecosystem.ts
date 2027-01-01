@@ -1,7 +1,7 @@
 import type { EcosystemResource } from '../types/catalog';
 
 export const ECOSYSTEM_RESOURCES: EcosystemResource[] = [
-  // --- Copy-Paste UI Libraries for Agents (11) ---
+  // --- Copy-Paste UI Libraries for Agents (12) ---
   {
     id: 'shadcn-ui',
     name: 'shadcn/ui',
@@ -27,19 +27,6 @@ export const ECOSYSTEM_RESOURCES: EcosystemResource[] = [
     url: 'https://base-ui.com/',
     pricing: 'Free',
     tags: ['headless', 'a11y', 'primitives', 'react'],
-  },
-  {
-    id: '21st-dev',
-    name: '21st.dev',
-    category: 'component-libraries',
-    platforms: ['web'],
-    summary: 'Open component registry and marketplace built specifically for copy-paste Tailwind + AI-native UI blocks.',
-    bestFor: 'Pulling pre-built chat streams, tool-call cards, navbars, and refined Tailwind micro-blocks.',
-    agentUsage: 'Pair with `@21st-dev/magic` MCP or copy specific registry components, then restyle strictly to your app tokens.',
-    installOrRef: 'https://21st.dev (Magic MCP: @21st-dev/magic@latest)',
-    url: 'https://21st.dev/',
-    pricing: 'Free / Pro',
-    tags: ['registry', 'mcp', 'ai-ui', 'tailwind'],
   },
   {
     id: 'motion-primitives',
@@ -171,34 +158,7 @@ export const ECOSYSTEM_RESOURCES: EcosystemResource[] = [
     pricing: 'Free',
     tags: ['shaders', 'webgl', 'halftone', 'dither', 'export'],
   },
-  {
-    id: 'aceternity-ui',
-    name: 'Aceternity UI',
-    category: 'component-libraries',
-    platforms: ['web'],
-    summary: 'Dramatic animated showcase components (3D tilt cards, parallax grids, beam connectors) built on Tailwind + Motion.',
-    bestFor: 'High-impact portfolio or product showcase moments used sparingly.',
-    agentUsage: 'Warning: pair with `skills/ui-unslop/SKILL.md` so you adopt 1–2 restrained effects instead of heavy neon clutter.',
-    installOrRef: 'https://ui.aceternity.com',
-    url: 'https://ui.aceternity.com/',
-    pricing: 'Free / Pro',
-    tags: ['animations', 'showcase', '3d', 'tailwind'],
-  },
-
-  // --- Agent Skills & Plugins (6) ---
-  {
-    id: 'agent-ui-library-self',
-    name: 'agent-ui-library (this repo)',
-    category: 'agent-skills',
-    platforms: ['web', 'mobile', 'desktop'],
-    summary: '180 live CSS/canvas demos, 10 interactive Foundations & HIG chapters, 36 prompts, and 6 SKILL.md packs.',
-    bestFor: 'Cross-agent frontend craft reference usable by Claude Code, Cursor, Codex, Antigravity, and Copilot.',
-    agentUsage: 'Reference `AGENTS.md`, `llms.txt`, `catalog.json`, `foundations.json`, `prompts.json`, or load files under `skills/`.',
-    installOrRef: 'https://github.com/marcus-yap/agent-ui-library',
-    url: 'https://github.com/marcus-yap/agent-ui-library',
-    pricing: 'Free',
-    tags: ['skills', 'agents', 'anti-slop', 'prompts'],
-  },
+  // --- Agent Skills & Plugins (8) ---
   {
     id: 'heydamir-unslop',
     name: 'unslop (heydamir)',
@@ -289,19 +249,6 @@ export const ECOSYSTEM_RESOURCES: EcosystemResource[] = [
     url: 'https://github.com/emilkowalski/skills',
     pricing: 'Free',
     tags: ['skill', 'emil-kowalski', 'prototype', 'break-ui', 'qa'],
-  },
-  {
-    id: 'janestreet-socratic-tutor',
-    name: 'Socratic Tutor (Jane Street)',
-    category: 'agent-skills',
-    platforms: ['web', 'desktop'],
-    summary: 'Open-source agent skill that quizzes you on what the coding agent just built to prevent passive blind approvals.',
-    bestFor: 'Verifying you actually understand complex agent-generated frontend state, auth, or performance logic.',
-    agentUsage: 'Install the skill and ask "quiz me on what you just built" after big PRs.',
-    installOrRef: 'https://github.com/janestreet/agent_skills',
-    url: 'https://github.com/janestreet/agent_skills',
-    pricing: 'Free',
-    tags: ['skill', 'learning', 'comprehension', 'review'],
   },
   {
     id: 'chrome-devtools-mcp',

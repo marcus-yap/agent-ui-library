@@ -212,49 +212,6 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
     );
   }
 
-  if (kind === 'hardware-te') {
-    return (
-      <div
-        className="h-44 p-4 flex flex-col justify-between"
-        style={{
-          backgroundColor: palette.bg,
-          color: palette.ink,
-          borderRadius: '14px',
-          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.65), inset 0 -2px 0 rgba(0,0,0,0.12), 0 0 0 1px rgba(0,0,0,0.16)',
-          fontFamily: bodyFont,
-        }}
-      >
-        <div className="flex items-center justify-between text-[9.5px] font-medium tracking-wide opacity-75">
-          <span>OP-04 FIELD</span>
-          <span>BPM 124</span>
-        </div>
-        <div
-          className="h-14 rounded-[4px] px-3 flex items-center justify-between"
-          style={{ backgroundColor: '#C4CEB5', color: '#1B2418', boxShadow: 'inset 0 2px 4px rgba(0,0,0,0.22)' }}
-        >
-          <span className="text-[18px] font-semibold tracking-tight tabular-nums">04:18.2</span>
-          <div className="flex items-end gap-1 h-7">
-            {[40, 80, 55, 100, 65].map((h, i) => (
-              <span key={i} className="w-1.5 bg-[#1B2418]" style={{ height: `${h}%` }} />
-            ))}
-          </div>
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex gap-2">
-            {['#FF4F00', '#232623', '#F5F5F0', '#F5C400'].map((c, i) => (
-              <span
-                key={i}
-                className="w-7 h-7 rounded-full"
-                style={{ backgroundColor: c, boxShadow: '0 2px 0 rgba(0,0,0,0.28), inset 0 1px 1px rgba(255,255,255,0.35)' }}
-              />
-            ))}
-          </div>
-          <span className="text-[9px] font-semibold opacity-70">REC ●</span>
-        </div>
-      </div>
-    );
-  }
-
   if (kind === 'maison') {
     return (
       <div
@@ -310,7 +267,7 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
         </div>
         <div className="relative space-y-1 text-[11px] leading-snug">
           <div><span style={{ color: palette.accent }}>&gt;</span> mount --tokens --amber</div>
-          <div className="opacity-75">OK: 16 kits loaded in 4ms</div>
+          <div className="opacity-75">OK: 12 kits loaded in 4ms</div>
           <div><span style={{ color: palette.accent }}>&gt;</span> status _</div>
         </div>
         <div className="relative text-[9.5px] flex justify-between opacity-75">
@@ -383,7 +340,7 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
     );
   }
 
-  if (kind === 'swiss-braun' || kind === 'archival-manual') {
+  if (kind === 'swiss-braun') {
     return (
       <div
         className="h-44 p-4 flex flex-col justify-between"
@@ -402,9 +359,9 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
         </div>
         <div className="flex items-end justify-between gap-2">
           <div className="text-[19px] font-semibold leading-none tracking-[-0.03em]" style={{ fontFamily: displayFont }}>
-            {kind === 'swiss-braun' ? 'Form follows grid.' : 'Spec Sheet 2.1'}
+            Form follows grid.
           </div>
-          <span className="w-7 h-7 shrink-0" style={{ backgroundColor: palette.accent, borderRadius: kind === 'swiss-braun' ? '9999px' : '2px' }} />
+          <span className="w-7 h-7 shrink-0" style={{ backgroundColor: palette.accent, borderRadius: '9999px' }} />
         </div>
         <div className="grid grid-cols-3 gap-2 pt-2 text-[9px] font-mono tabular-nums" style={{ borderTop: `1px solid ${palette.border}` }}>
           <div><div style={{ color: palette.muted }}>TOL</div><div>±0.2mm</div></div>
@@ -415,30 +372,7 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
     );
   }
 
-  if (kind === 'telemetry-night') {
-    return (
-      <div
-        className="h-44 p-4 flex flex-col justify-between"
-        style={{ backgroundColor: palette.bg, color: palette.ink, borderRadius: '14px', boxShadow: `inset 0 0 0 1px ${palette.border}`, fontFamily: bodyFont }}
-      >
-        <div className="flex items-center justify-between text-[10px]">
-          <span className="font-semibold">SQ 21 → EWR</span>
-          <span className="px-2 py-0.5 rounded-full text-[9.5px] font-semibold" style={{ backgroundColor: 'rgba(52,199,89,0.16)', color: '#34C759' }}>
-            ON TIME
-          </span>
-        </div>
-        <div className="flex items-baseline justify-between">
-          <span className="text-[28px] font-bold font-mono tabular-nums leading-none" style={{ fontFamily: displayFont }}>06:14</span>
-          <span className="text-[11px] font-mono" style={{ color: palette.muted }}>GATE B4</span>
-        </div>
-        <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-          <div className="h-full w-2/3 rounded-full" style={{ backgroundColor: palette.accent }} />
-        </div>
-      </div>
-    );
-  }
-
-  // Distinct default/remaining layouts (apple-hig, linear-dark, arch-mono, cobalt-consumer, fintech-slate)
+  // Distinct default/remaining layouts (apple-hig, linear-dark, arch-mono, cobalt-consumer)
   return (
     <div
       className="h-44 p-4 flex flex-col justify-between transition-colors duration-200"
@@ -466,7 +400,7 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
             <span
               className="px-2.5 py-1 text-[10px] font-semibold"
               style={{
-                borderRadius: kind === 'linear-dark' || kind === 'fintech-slate' ? '6px' : '9999px',
+                borderRadius: kind === 'linear-dark' ? '6px' : '9999px',
                 backgroundColor: palette.accent,
                 color: accentInk,
               }}
@@ -484,10 +418,10 @@ function KitScene({ kit, palette, onToggleDark, darkVariant }: { kit: StyleKit; 
           }}
         >
           <span className="text-[8.5px] font-mono" style={{ color: palette.muted }}>
-            {kind === 'fintech-slate' ? 'SETTLED' : 'LATENCY'}
+            LATENCY
           </span>
           <span className="text-[15px] font-semibold font-mono tabular-nums leading-none">
-            {kind === 'fintech-slate' ? '$48.2k' : '14ms'}
+            14ms
           </span>
         </div>
       </div>

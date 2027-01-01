@@ -22,7 +22,7 @@ export const MOBILE_PATTERN_ITEMS: CatalogItem[] = [
     whenToUse: 'Mobile lists, bottom sheets, carousels, and bounded drag gestures.',
     prompt: 'Add iOS-style rubber-band overscroll resistance when dragging past list bounds: move content by 0.5x pointer distance with logarithmic damping, then spring back cleanly over 320ms cubic-bezier(0.22, 1, 0.36, 1) on release.',
     timingSpec: '0.5× damping drag · 320ms spring return',
-    interactionHint: 'Drag list up/down',
+    interactionHint: 'Pull list · compare Stop',
     dos: [
       'Signal scroll limits immediately (Jakob Nielsen heuristic #1: visibility of system status).',
       'Clamp maximum overscroll so headers never detach wildly.',
@@ -33,6 +33,12 @@ export const MOBILE_PATTERN_ITEMS: CatalogItem[] = [
     ],
     codeSnippet: `const damped = Math.sign(over) * Math.min(64, Math.log1p(Math.abs(over) * 0.08) * 34);
 list.style.transform = \`translateY(\${damped}px)\`;`,
+    swiftUiSnippet: `ScrollView {
+  LazyVStack(spacing: 12) {
+    ForEach(items) { item in ItemRow(item: item) }
+  }
+}
+.scrollBounceBehavior(.always, axes: .vertical)`,
     tags: ['ios', 'scroll', 'overscroll', 'physics', 'mobile'],
     source: SRC_RUBBER,
   },
@@ -46,7 +52,7 @@ list.style.transform = \`translateY(\${damped}px)\`;`,
     whenToUse: 'Mobile inboxes, social feeds, weather apps, and live status lists.',
     prompt: 'Implement pull-to-refresh: track downward drag at scrollTop === 0 with 0.5x resistance, rotate/fill a circular arc toward 52px threshold, show a spinner while refreshing, then collapse smoothly.',
     timingSpec: '52px trigger threshold · 280ms settle',
-    interactionHint: 'Drag feed down',
+    interactionHint: 'Pull down · compare Instant',
     dos: [
       'Pair threshold crossing with a crisp visual tick (and haptic impact on native iOS/Android).',
       'Keep a quiet Refresh button or auto-refresh fallback for desktop/keyboard users.',
@@ -57,6 +63,13 @@ list.style.transform = \`translateY(\${damped}px)\`;`,
     ],
     codeSnippet: `const progress = Math.min(1, Math.max(0, pull / 52));
 arc.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - progress));`,
+    swiftUiSnippet: `List(items) { item in
+  ItemRow(item: item)
+}
+.refreshable {
+  await store.reload()
+}
+.sensoryFeedback(.impact(weight: .light), trigger: store.lastRefreshedAt)`,
     tags: ['ios', 'android', 'refresh', 'gesture', 'mobile'],
     source: SRC_PTR,
   },
@@ -83,6 +96,29 @@ arc.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - progress));`,
   transition: width 340ms cubic-bezier(0.34, 1.32, 0.64, 1),
               height 340ms cubic-bezier(0.34, 1.32, 0.64, 1),
               border-radius 280ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .island { transition-duration: 0.01ms; }
+}`,
+    swiftUiSnippet: `struct StatusIsland: View {
+  let expanded: Bool
+  @Environment(\\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    Capsule()
+      .fill(.black)
+      .frame(width: expanded ? 220 : 96, height: expanded ? 52 : 28)
+      .overlay {
+        if expanded {
+          Label("3 min away", systemImage: "box.truck.fill")
+            .font(.caption.weight(.semibold)).foregroundStyle(.green)
+        }
+      }
+      .animation(
+        reduceMotion ? .easeOut(duration: 0.14) : .spring(response: 0.34, dampingFraction: 0.72),
+        value: expanded
+      )
+  }
 }`,
     tags: ['ios', 'morph', 'capsule', 'live-activity', 'mobile'],
   },
@@ -105,8 +141,29 @@ arc.style.strokeDashoffset = String(CIRCUMFERENCE * (1 - progress));`,
       'Do not make swipe the only way to delete or archive (always offer menu/keyboard parity).',
       'Do not trigger swipe when the user is scrolling vertically.',
     ],
-    codeSnippet: `const dx = Math.min(0, Math.max(-180, clientX - startX));
-row.style.transform = \`translateX(\${dx}px)\`;`,
+    codeSnippet: `.swipe-row {
+  touch-action: pan-y;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+function onPointerUp(dx: number) {
+  if (dx < -170) archiveItem();
+  else setOffset(dx < -58 ? -116 : 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .swipe-row { transition-duration: 0.01ms; }
+}`,
+    swiftUiSnippet: `List(messages) { msg in
+  MessageRow(message: msg)
+    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+      Button(role: .destructive) { delete(msg) } label: {
+        Label("Delete", systemImage: "trash")
+      }
+      Button { archive(msg) } label: {
+        Label("Archive", systemImage: "archivebox")
+      }
+      .tint(.blue)
+    }
+}`,
     tags: ['ios', 'android', 'swipe', 'inbox', 'mobile'],
   },
   {
@@ -128,10 +185,17 @@ row.style.transform = \`translateX(\${dx}px)\`;`,
       'Do not hide the tab bar permanently after scrolling; bring it back on any upward flick.',
       'Do not place dense secondary controls inside the floating pill.',
     ],
-    codeSnippet: `.tab-bar[data-hidden="true"] {
-  transform: translate(-50%, 140%);
-  opacity: 0;
-}`,
+    codeSnippet: `.tab-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  transform: translate(-50%, 0);
+  backdrop-filter: blur(20px) saturate(180%);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+}
+.tab-bar[data-hidden="true"] { transform: translate(-50%, 140%); opacity: 0; }
+@media (prefers-reduced-transparency: reduce) { .tab-bar { backdrop-filter: none; background: var(--surface); } }
+@media (prefers-reduced-motion: reduce) { .tab-bar { transition: opacity 120ms ease; } }`,
     tags: ['ios', 'android', 'navigation', 'tab-bar', 'mobile'],
   },
   {
@@ -155,6 +219,12 @@ row.style.transform = \`translateX(\${dx}px)\`;`,
     ],
     codeSnippet: `const DETENTS = [26, 56, 90];
 const nearest = DETENTS.reduce((a, b) => Math.abs(b - pct) < Math.abs(a - pct) ? b : a);`,
+    swiftUiSnippet: `.sheet(isPresented: $showFilters) {
+  FilterSheetView()
+    .presentationDetents([.fraction(0.26), .medium, .large])
+    .presentationDragIndicator(.visible)
+    .presentationCornerRadius(24)
+}`,
     tags: ['ios', 'sheet', 'detents', 'vaul', 'mobile'],
   },
   {
@@ -176,8 +246,17 @@ const nearest = DETENTS.reduce((a, b) => Math.abs(b - pct) < Math.abs(a - pct) ?
       'Do not trigger accidental peeks during quick scrolling.',
       'Do not exceed 800ms hold duration or users assume it is broken.',
     ],
-    codeSnippet: `pressTimer = setTimeout(() => setPeeking(true), 320);
-// Clear on pointerup / pointercancel before 320ms`,
+    codeSnippet: `let timer: number | undefined;
+let startPos = { x: 0, y: 0 };
+function onDown(e: React.PointerEvent) {
+  startPos = { x: e.clientX, y: e.clientY };
+  timer = window.setTimeout(() => setPeeking(true), 320);
+}
+function onMove(e: React.PointerEvent) {
+  if (Math.hypot(e.clientX - startPos.x, e.clientY - startPos.y) > 8) clearTimeout(timer);
+}
+function onUp() { clearTimeout(timer); }
+/* Always include a visible aria-haspopup="menu" button alternative */`,
     tags: ['ios', 'context-menu', 'long-press', 'peek', 'mobile'],
   },
   {
@@ -284,7 +363,7 @@ img.style.transformOrigin = \`\${ox}% \${oy}%\`;`,
     whenToUse: 'Time pickers, alarm intervals, tip amounts, and compact mobile numeric inputs.',
     prompt: 'Create a CSS scroll-snap wheel picker using scroll-snap-type: y mandatory, top/bottom gradient fade mask, centered highlight band, and scale/opacity falloff by distance from center.',
     timingSpec: 'Native scroll-snap + subtle haptic tick',
-    interactionHint: 'Scroll wheel vertically',
+    interactionHint: 'Scroll or click · toggle tick',
     dos: [
       'Show the active center band clearly with subtle tint or hairline bounds.',
       'Pair native scroll changes with navigator.vibrate?.(5) only when supported and subtle.',
@@ -295,6 +374,13 @@ img.style.transformOrigin = \`\${ox}% \${oy}%\`;`,
     ],
     codeSnippet: `.wheel { overflow-y: auto; scroll-snap-type: y mandatory; }
 .wheel-item { scroll-snap-align: center; height: 32px; }`,
+    swiftUiSnippet: `Picker("Reminder", selection: $minutes) {
+  ForEach([5, 10, 15, 20, 30, 45, 60], id: \\.self) { min in
+    Text("\\(min) min").tag(min)
+  }
+}
+.pickerStyle(.wheel)
+.sensoryFeedback(.selection, trigger: minutes)`,
     tags: ['ios', 'picker', 'scroll-snap', 'mobile'],
   },
   {
@@ -316,7 +402,30 @@ img.style.transformOrigin = \`\${ox}% \${oy}%\`;`,
       'Do not block auth with theatrical multi-second spinning animations.',
       'Do not shake aggressively on cancel; simply reset calmly.',
     ],
-    codeSnippet: `// State machine: 'idle' -> 'scanning' -> 'verified' (draw SVG check path)`,
+    codeSnippet: `type AuthState = 'idle' | 'scanning' | 'verified' | 'failed';
+async function verifyPasskey() {
+  setState('scanning');
+  try {
+    const cred = await navigator.credentials.get({ publicKey: options });
+    setState(cred ? 'verified' : 'failed');
+  } catch {
+    setState('failed');
+  }
+}
+<p role="status" aria-live="polite">
+  {state === 'scanning' ? 'Waiting for passkey…' : state === 'verified' ? 'Verified' : ''}
+</p>`,
+    swiftUiSnippet: `import LocalAuthentication
+
+func authenticate() async -> Bool {
+  let ctx = LAContext()
+  var error: NSError?
+  guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else { return false }
+  return (try? await ctx.evaluatePolicy(
+    .deviceOwnerAuthentication,
+    localizedReason: "Confirm this action"
+  )) ?? false
+}`,
     tags: ['mobile', 'auth', 'passkey', 'biometric', 'ios'],
   },
   {
@@ -365,6 +474,13 @@ img.style.transformOrigin = \`\${ox}% \${oy}%\`;`,
 @media (prefers-reduced-transparency: reduce) {
   .nav-glass { backdrop-filter: none; background: #ffffff; }
 }`,
+    swiftUiSnippet: `TabView {
+  FeedView().tabItem { Label("Home", systemImage: "house") }
+  SearchView().tabItem { Label("Search", systemImage: "magnifyingglass") }
+  ProfileView().tabItem { Label("You", systemImage: "person") }
+}
+.tabBarMinimizeBehavior(.onScrollDown)
+/* iOS 26: keep glass strictly on floating bar chrome via .glassEffect() */`,
     tags: ['ios', 'apple', 'hig', 'liquid-glass', 'mobile'],
   },
   {
@@ -386,58 +502,20 @@ img.style.transformOrigin = \`\${ox}% \${oy}%\`;`,
       'Do not stretch a 4-icon bottom bar across a 1440px desktop monitor.',
       'Do not squeeze a fixed 240px sidebar onto a 390px phone.',
     ],
-    codeSnippet: `/* Compact: bottom bar | Medium (600px): rail | Expanded (840px): drawer */`,
+    codeSnippet: `/* Material 3 Window Size Classes */
+.app-shell { display: grid; grid-template-rows: 1fr auto; }
+.nav-rail, .nav-drawer { display: none; }
+@media (min-width: 600px) {
+  .app-shell { grid-template-columns: 72px 1fr; grid-template-rows: 1fr; }
+  .nav-bottom { display: none; }
+  .nav-rail { display: flex; }
+}
+@media (min-width: 840px) {
+  .app-shell { grid-template-columns: 240px 1fr; }
+  .nav-rail { display: none; }
+  .nav-drawer { display: flex; }
+}`,
     tags: ['android', 'material', 'm3', 'responsive', 'mobile', 'navigation'],
-  },
-  {
-    id: 'overscroll-contain-modal',
-    title: 'Scroll-contained sheets (overscroll)',
-    category: 'mobile-patterns',
-    renderMode: 'css',
-    origin: 'curated',
-    summary: 'Prevents mobile sheets and modals from chaining scroll momentum into the background page via overscroll-behavior: contain.',
-    whenToUse: 'Bottom sheets, filter drawers, modals, chat panels, and sidebars.',
-    prompt: 'Add overscroll-behavior: contain to every scrollable modal, bottom sheet, and drawer body so reaching the end never scrolls the page underneath.',
-    timingSpec: 'CSS overscroll-behavior: contain',
-    interactionHint: 'Scroll inside inner box',
-    dos: [
-      'Apply contain on scrollable inner panels inside fixed overlays.',
-      'Combine with touch-action: pan-y where horizontal gestures also live.',
-    ],
-    donts: [
-      'Do not leave nested lists pulling the entire feed downward on mobile Safari.',
-      'Do not forget keyboard focus locks inside full modal sheets.',
-    ],
-    codeSnippet: `.sheet-body {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}`,
-    tags: ['mobile', 'scroll', 'modal', 'sheet', 'css'],
-  },
-  {
-    id: 'dvh-mobile-viewport',
-    title: 'Dynamic viewport height (100dvh)',
-    category: 'mobile-patterns',
-    renderMode: 'css',
-    origin: 'curated',
-    summary: 'Uses 100dvh instead of 100vh on mobile browsers so expanding URL bars never push bottom CTAs off-screen.',
-    whenToUse: 'Full-screen onboarding steps, mobile chat composers, hero frames, and auth views.',
-    prompt: 'Replace min-h-screen / 100vh on full-height mobile layouts with 100dvh (with 100vh fallback above) so bottom actions stay visible above mobile Safari and Chrome address bars.',
-    timingSpec: 'Native CSS dynamic viewport unit',
-    interactionHint: 'Toggle Safari toolbar',
-    dos: [
-      'Keep a 100vh fallback line immediately above 100dvh for legacy browsers.',
-      'Pair cleanly with env(safe-area-inset-bottom) padding.',
-    ],
-    donts: [
-      'Do not rely on bare 100vh for sticky mobile checkout or chat screens.',
-      'Do not clip primary buttons beneath collapsing mobile toolbars.',
-    ],
-    codeSnippet: `.full-screen {
-  min-height: 100vh;
-  min-height: 100dvh;
-}`,
-    tags: ['mobile', 'ios', 'viewport', 'dvh', 'css'],
   },
   {
     id: 'apple-large-title-collapse',
@@ -462,6 +540,13 @@ img.style.transformOrigin = \`\${ox}% \${oy}%\`;`,
 largeTitle.style.opacity = String(1 - p);
 navTitle.style.opacity = String(p);
 navBar.style.borderBottomColor = \`rgba(0,0,0,\${p * 0.08})\`;`,
+    swiftUiSnippet: `NavigationStack {
+  List(items) { item in
+    ItemRow(item: item)
+  }
+  .navigationTitle("Inbox")
+  .navigationBarTitleDisplayMode(.large)
+}`,
     tags: ['apple', 'ios', 'macos', 'header', 'scroll', 'large-title', 'mobile'],
   },
 ];

@@ -43,6 +43,7 @@ export interface CatalogItem {
   dos: string[];
   donts: string[];
   codeSnippet: string;
+  swiftUiSnippet?: string;
   tags: string[];
   source?: SourceRef;
   // Enriched v2 verbose fields (populated via patternEnrichment.ts)
@@ -75,7 +76,6 @@ export interface CategoryMeta {
 
 export type PromptCategoryId =
   | 'writing-copy'
-  | 'code-craft'
   | 'design-anti-slop'
   | 'motion-platform'
   | 'verification-workflow'
@@ -180,6 +180,13 @@ export interface WebsitePalette {
   ink: string;
 }
 
+export interface WebsiteBreakdown {
+  typography: string;
+  surfaces: string;
+  signatureDetail: string;
+  avoidCopying: string;
+}
+
 export interface WebsiteEntry {
   id: string;
   name: string;
@@ -188,6 +195,7 @@ export interface WebsiteEntry {
   category: WebsiteCategoryId;
   summary: string;
   whatToStudy: string[];
+  breakdown: WebsiteBreakdown;
   notablePatterns: string[];
   palette: WebsitePalette;
   stylePrompt: string;
@@ -230,6 +238,7 @@ export interface SoundEntry {
   dos: string[];
   donts: string[];
   codeSnippet: string;
+  swiftUiSnippet?: string;
   tags: string[];
   isAntiPattern?: boolean;
 }
@@ -249,14 +258,10 @@ export type StylePreviewKind =
   | 'swiss-braun'
   | 'editorial-press'
   | 'japandi-stone'
-  | 'archival-manual'
   | 'arch-mono'
   | 'cobalt-consumer'
-  | 'telemetry-night'
-  | 'fintech-slate'
   | 'brutalist'
   | 'clay3d'
-  | 'hardware-te'
   | 'maison'
   | 'crt-terminal'
   | 'spatial-glass';

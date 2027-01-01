@@ -30,7 +30,7 @@ import type { BrandBagState, CatalogItem, CategoryId, CustomAccentSelection, Pla
 import { PatternCard } from './components/PatternCard';
 import { DetailDrawer } from './components/DetailDrawer';
 import { CommandMenuModal } from './components/CommandMenuModal';
-import { BrandCheckoutDrawer } from './components/BrandCheckoutDrawer';
+import { BrandCheckoutDrawer, type BrandPresetId } from './components/BrandCheckoutDrawer';
 import { DictionaryView } from './components/DictionaryView';
 import { SoundView } from './components/SoundView';
 import { StylesView, type StylesSubView } from './components/StylesView';
@@ -240,11 +240,24 @@ export function App() {
     setBrandBag((prev) => ({ ...prev, [slot]: null }));
   };
 
-  const applyBrandPreset = (preset: 'apple-native' | 'warm-editorial' | 'dark-devtool') => {
+  const PRESET_DEFAULT_NAMES = new Set([
+    '',
+    'Native Studio',
+    'Editorial Press',
+    'Obsidian Console',
+    'Braun System',
+    'Bento Consumer',
+    'Atelier Maison',
+  ]);
+
+  const applyBrandPreset = (preset: BrandPresetId) => {
+    const nextName = (prevName: string, fallback: string) =>
+      PRESET_DEFAULT_NAMES.has(prevName.trim()) ? fallback : prevName;
+
     if (preset === 'apple-native') {
       setBrandBag((prev) => ({
         ...prev,
-        projectName: prev.projectName || 'Native Studio',
+        projectName: nextName(prev.projectName, 'Native Studio'),
         targetPlatform: 'ios',
         colorMode: 'both',
         styleKitId: 'apple-hig-clean',
@@ -254,29 +267,29 @@ export function App() {
         patternIds: ['liquid-glass-control-layer', 'apple-carousel-progress-pill', 'sliding-segmented-control'],
         soundIds: ['micro-click', 'soft-toggle-pop'],
         foundationIds: ['apple-hig-liquid-glass'],
-        websiteIds: ['apple'],
+        websiteIds: ['apple-dot-com'],
         promptIds: ['asd-ste100-plain-technical-english'],
       }));
     } else if (preset === 'warm-editorial') {
       setBrandBag((prev) => ({
         ...prev,
-        projectName: prev.projectName || 'Editorial Press',
+        projectName: nextName(prev.projectName, 'Editorial Press'),
         targetPlatform: 'web',
         colorMode: 'light',
         styleKitId: 'stripe-editorial',
         fontPairingId: 'newsreader-inter',
         customAccent: null,
         blueprintId: 'editorial-reader',
-        patternIds: ['scroll-text-highlight-reveal', 'balanced-headlines'],
+        patternIds: ['scroll-text-highlight-reveal', 'pretty-wrap-and-ste-copy'],
         soundIds: [],
-        foundationIds: ['typography-and-layout-math'],
+        foundationIds: ['typography-spacing-zindex'],
         websiteIds: ['stripe-press'],
-        promptIds: ['unslop-3-step-audit'],
+        promptIds: ['three-step-unslop-workflow'],
       }));
-    } else {
+    } else if (preset === 'dark-devtool') {
       setBrandBag((prev) => ({
         ...prev,
-        projectName: prev.projectName || 'Obsidian Console',
+        projectName: nextName(prev.projectName, 'Obsidian Console'),
         targetPlatform: 'desktop',
         colorMode: 'dark',
         styleKitId: 'linear-obsidian',
@@ -285,9 +298,57 @@ export function App() {
         blueprintId: 'split-pane-ide',
         patternIds: ['command-menu', 'border-tracking-grid', 'vim-master-detail-list'],
         soundIds: ['micro-click'],
-        foundationIds: ['oklch-dark-mode-contrast'],
+        foundationIds: ['oklch-color-dark-mode'],
         websiteIds: ['linear'],
-        promptIds: ['root-bug-first-vs-100x-prove-it'],
+        promptIds: ['twenty-point-ux-audit'],
+      }));
+    } else if (preset === 'swiss-minimal') {
+      setBrandBag((prev) => ({
+        ...prev,
+        projectName: nextName(prev.projectName, 'Braun System'),
+        targetPlatform: 'web',
+        colorMode: 'light',
+        styleKitId: 'swiss-braun',
+        fontPairingId: 'helvetica-ibm-mono',
+        customAccent: null,
+        blueprintId: 'source-list-workspace',
+        patternIds: ['tabular-numbers', 'alignment-line-reduction', 'concentric-border-radii'],
+        soundIds: ['detent-dial-tick'],
+        foundationIds: ['production-css-baseline', 'vercel-web-interface-guidelines'],
+        websiteIds: ['teenage-engineering', 'us-graphics'],
+        promptIds: ['design-md-brief-gate'],
+      }));
+    } else if (preset === 'playful-consumer') {
+      setBrandBag((prev) => ({
+        ...prev,
+        projectName: nextName(prev.projectName, 'Bento Consumer'),
+        targetPlatform: 'cross-platform',
+        colorMode: 'both',
+        styleKitId: 'expressive-consumer',
+        fontPairingId: 'sf-pro-rounded',
+        customAccent: null,
+        blueprintId: 'full-viewport-bento-hero',
+        patternIds: ['overshoot-toggle', 'ease-out-resize', 'physics-drag-and-drop'],
+        soundIds: ['soft-toggle-pop', 'confirm-chime'],
+        foundationIds: ['motion-vocabulary-and-sync-rules'],
+        websiteIds: ['family-co', 'amie-so'],
+        promptIds: ['mobile-native-feel-pass'],
+      }));
+    } else {
+      setBrandBag((prev) => ({
+        ...prev,
+        projectName: nextName(prev.projectName, 'Atelier Maison'),
+        targetPlatform: 'web',
+        colorMode: 'light',
+        styleKitId: 'luxury-maison',
+        fontPairingId: 'cormorant-instrument',
+        customAccent: null,
+        blueprintId: 'editorial-reader',
+        patternIds: ['optical-cap-height-trim', 'depth-layered-hero-type', 'eased-scrim-gradient'],
+        soundIds: [],
+        foundationIds: ['accent-color-and-non-ai-typography'],
+        websiteIds: ['stripe-press', 'apple-dot-com'],
+        promptIds: ['one-feeling-master-prompt'],
       }));
     }
   };
@@ -1063,7 +1124,7 @@ export function App() {
                 <div className="h-9 sm:h-11 flex items-center" aria-hidden="true">
                   <div className="w-full px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-[9px] sm:rounded-[10px] bg-[#1d1d1f] text-[#f5f5f7] font-mono text-[9.5px] sm:text-[10.5px] flex items-center gap-1.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]">
                     <span className="text-[#43D16A]">›</span>
-                    <span className="truncate">STE100 · Root Bug</span>
+                    <span className="truncate">DESIGN.md · Unslop</span>
                   </div>
                 </div>
                 <div className="space-y-0.5">

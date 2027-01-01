@@ -137,12 +137,12 @@ const SKILLS = [
   {
     name: 'ui-unslop',
     path: 'skills/ui-unslop/SKILL.md',
-    description: '29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.',
+    description: '18 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.',
   },
   {
     name: 'agent-prompts',
     path: 'skills/agent-prompts/SKILL.md',
-    description: `${prompts.length} proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.`,
+    description: `${prompts.length} self-contained frontend & design prompts including ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, and HIG/WCAG/Vercel audits.`,
   },
 ];
 
@@ -454,7 +454,13 @@ for (const cat of categories) {
     fullLines.push(`- Avoid: ${item.donts.join(' ')}`);
     fullLines.push('```css');
     fullLines.push(item.codeSnippet);
-    fullLines.push('```', '');
+    fullLines.push('```');
+    if (item.swiftUiSnippet) {
+      fullLines.push('```swift');
+      fullLines.push(item.swiftUiSnippet);
+      fullLines.push('```');
+    }
+    fullLines.push('');
   }
 }
 
@@ -487,6 +493,12 @@ for (const w of websites) {
   fullLines.push(`### ${w.name} (\`${w.id}\` · ${w.domain})`);
   fullLines.push(`- Category: ${w.category} | URL: ${w.url}`);
   fullLines.push(`- Summary: ${w.summary}`);
+  if (w.breakdown) {
+    fullLines.push(`- Typography: ${w.breakdown.typography}`);
+    fullLines.push(`- Surfaces: ${w.breakdown.surfaces}`);
+    fullLines.push(`- Signature detail: ${w.breakdown.signatureDetail}`);
+    fullLines.push(`- Avoid copying: ${w.breakdown.avoidCopying}`);
+  }
   fullLines.push(`- What to study: ${w.whatToStudy.join(' ')}`);
   fullLines.push(`- Notable patterns: ${w.notablePatterns.join(', ')}`);
   fullLines.push('```text');

@@ -106,7 +106,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     tags: ['z-index', 'stacking', 'layer', 'overlay', 'modal', 'dropdown', 'context'],
   },
 
-  // Behavior & Feedback (7)
+  // Behavior & Feedback (8)
   {
     id: 'affordance',
     term: 'Affordance',
@@ -191,6 +191,18 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     relatedPatternId: 'ios-rubber-band-overscroll',
     tags: ['rubber', 'bounce', 'overscroll', 'ios', 'spring', 'edge', 'resistance'],
   },
+  {
+    id: 'empty-state',
+    term: 'Empty state',
+    category: 'behavior-feedback',
+    vaguePrompt: 'show something when empty',
+    shortDef: 'Calm message plus one clear action when lists have zero rows.',
+    prompt: 'Replace bare blank containers or dead "No data" text with an actionable empty state: state why the view is empty in one line and offer one direct primary action (create, import, or clear active filters).',
+    badLabel: 'No data',
+    goodLabel: 'Why + action',
+    relatedPatternId: 'actionable-empty-state',
+    tags: ['empty', 'state', 'zero', 'blank', 'onboarding', 'clear', 'cta', 'no results'],
+  },
 
   // Performance & Media (6)
   {
@@ -236,7 +248,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     prompt: 'Eliminate Cumulative Layout Shift (CLS): set explicit aspect-ratio or width/height on images, ads, and embeds; use scrollbar-gutter: stable; and reserve banner/error slot heights before content loads.',
     badLabel: 'Content jumps',
     goodLabel: 'Reserved space',
-    relatedPatternId: 'scroll-lock-no-shift',
+    relatedFoundationId: 'production-css-baseline',
     tags: ['layout shift', 'cls', 'jump', 'jank', 'reserve', 'height', 'stable', 'scrollbar'],
   },
   {
@@ -264,7 +276,7 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     tags: ['compositor', '60fps', 'gpu', 'jank', 'lag', 'transform', 'opacity', 'animation'],
   },
 
-  // Systems & Copy (7)
+  // Systems & Copy (6)
   {
     id: 'microcopy',
     term: 'Microcopy',
@@ -335,17 +347,5 @@ export const DICTIONARY_ENTRIES: DictionaryEntry[] = [
     goodLabel: 'Calm fade',
     relatedPatternId: 'reduced-motion-fallback',
     tags: ['reduced motion', 'a11y', 'accessibility', 'vestibular', 'wcag', 'media query'],
-  },
-  {
-    id: 'plain-language',
-    term: 'Plain technical copy',
-    category: 'systems-copy',
-    vaguePrompt: 'sound less AI',
-    shortDef: 'Short active verbs, zero buzzwords or filler adjectives.',
-    prompt: 'Write all UI labels and descriptions in ASD-STE100 plain English: short sentences, active verbs, concrete measurements, and zero buzzwords ("seamless", "supercharge", "elevate", "unlock").',
-    badLabel: 'Seamless magic',
-    goodLabel: 'Direct verbs',
-    relatedPatternId: 'pretty-wrap-and-ste-copy',
-    tags: ['plain language', 'ste100', 'ai slop', 'buzzwords', 'copy', 'active voice'],
   },
 ];

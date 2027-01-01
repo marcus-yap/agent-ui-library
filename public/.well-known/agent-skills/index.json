@@ -7,16 +7,16 @@
   "repository": "https://github.com/marcus-yap/agent-ui-library",
   "license": "MIT",
   "totals": {
-    "patterns": 195,
+    "patterns": 169,
     "dictionary": 28,
     "sounds": 14,
-    "styleKits": 16,
+    "styleKits": 12,
     "fonts": 12,
     "blueprints": 6,
-    "foundations": 10,
-    "prompts": 38,
-    "websites": 28,
-    "ecosystem": 44,
+    "foundations": 11,
+    "prompts": 22,
+    "websites": 23,
+    "ecosystem": 40,
     "skills": 6
   },
   "endpoints": {
@@ -67,12 +67,12 @@
     },
     {
       "name": "ui-unslop",
-      "description": "29 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.",
+      "description": "18 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.",
       "url": "https://uimd.dev/skills/ui-unslop/SKILL.md"
     },
     {
       "name": "agent-prompts",
-      "description": "38 proven AI coding agent prompts including ASD-STE100, ISO 24495-1, implicit state machines, root-bug-first, modern CSS audit, security audit, and HIG/WCAG/Vercel audits.",
+      "description": "22 self-contained frontend & design prompts including ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, and HIG/WCAG/Vercel audits.",
       "url": "https://uimd.dev/skills/agent-prompts/SKILL.md"
     }
   ]
