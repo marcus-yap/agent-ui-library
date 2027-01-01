@@ -1,0 +1,62 @@
+---
+// One catalog entry per page: /patterns/<id>, /dictionary/<id>, /hig/<id>.
+import SiteShell from './SiteShell.astro';
+import { ORGANIZATION, SITE_URL } from '../site';
+
+interface Props {
+  collection: { path: string; label: string; section: string };
+  id: string;
+  title: string;
+  /** Text after the title in the browser tab and search results. */
+  titleSuffix: string;
+  description: string;
+  lead: string;
+  meta: string[];
+  keywords: string[];
+}
+
+const { collection, id, title, titleSuffix, description, lead, meta, keywords } = Astro.props;
+const path = `${collection.path}/${id}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'TechArticle',
+      headline: title,
+      description,
+      url: `${SITE_URL}${path}`,
+      keywords,
+      inLanguage: 'en',
+      isAccessibleForFree: true,
+      license: 'https://opensource.org/licenses/MIT',
+      publisher: ORGANIZATION,
+    },
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'ui.md', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 2, name: collection.label, item: `${SITE_URL}${collection.path}` },
+        { '@type': 'ListItem', position: 3, name: title, item: `${SITE_URL}${path}` },
+      ],
+    },
+  ],
+};
+---
+
+<SiteShell title={`${title}: ${titleSuffix} — ui.md`} section={collection.section} maxWidth={760} {path} {description} {jsonLd}>
+  <div class="doc">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">ui.md</a> / <a href={collection.path}>{collection.label}</a>
+    </nav>
+    <h1>{title}</h1>
+    <p class="lead">{lead}</p>
+    <p class="entry-meta">{meta.join(' · ')}</p>
+  </div>
+  <slot name="stage" />
+  <div class="doc">
+    <slot />
+  </div>
+  <script>
+    import '../scripts/copyButtons';
+  </script>
+</SiteShell>

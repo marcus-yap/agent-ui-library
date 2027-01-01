@@ -224,7 +224,7 @@ function luminance(hex) {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
-const indexCss = fs.readFileSync(path.join(rootDir, 'src', 'index.css'), 'utf8');
+const indexCss = fs.readFileSync(path.join(rootDir, 'src', 'styles', 'tokens.css'), 'utf8');
 for (const selector of [':root', '.dark']) {
   const block = indexCss.match(new RegExp(`^\\${selector} \\{([^}]*)\\}`, 'm'))?.[1] ?? '';
   const token = (name) => block.match(new RegExp(`--${name}: (#[0-9a-f]{6});`, 'i'))?.[1];
@@ -232,12 +232,12 @@ for (const selector of [':root', '.dark']) {
     for (const bg of ['bg', 'surface', 'surface-subtle', 'stage']) {
       const [fgHex, bgHex] = [token(ink), token(bg)];
       if (!fgHex || !bgHex) {
-        errors.push(`src/index.css ${selector} is missing a hex value for --${ink} or --${bg}`);
+        errors.push(`src/styles/tokens.css ${selector} is missing a hex value for --${ink} or --${bg}`);
         continue;
       }
       const [hi, lo] = [luminance(fgHex), luminance(bgHex)].sort((a, b) => b - a);
       const ratio = (hi + 0.05) / (lo + 0.05);
-      if (ratio < 4.5) errors.push(`src/index.css ${selector} --${ink} on --${bg} is ${ratio.toFixed(2)}:1; WCAG AA needs 4.5:1`);
+      if (ratio < 4.5) errors.push(`src/styles/tokens.css ${selector} --${ink} on --${bg} is ${ratio.toFixed(2)}:1; WCAG AA needs 4.5:1`);
     }
   }
 }
@@ -248,13 +248,13 @@ for (const [, selector, body] of indexCss.matchAll(/^([^\n{}]+) \{([^}]*--accent
   const themeBlock = indexCss.match(new RegExp(`^\\${theme} \\{([^}]*)\\}`, 'm'))?.[1] ?? '';
   const onAccent = themeBlock.match(/--on-accent: (#[0-9a-f]{6});/i)?.[1];
   if (!onAccent) {
-    errors.push(`src/index.css ${theme} is missing --on-accent`);
+    errors.push(`src/styles/tokens.css ${theme} is missing --on-accent`);
     continue;
   }
   for (const [, name, hex] of body.matchAll(/--(accent|accent-hover): (#[0-9a-f]{6});/gi)) {
     const [hi, lo] = [luminance(onAccent), luminance(hex)].sort((a, b) => b - a);
     const ratio = (hi + 0.05) / (lo + 0.05);
-    if (ratio < 4.5) errors.push(`src/index.css ${selector} --on-accent on --${name} is ${ratio.toFixed(2)}:1; WCAG AA needs 4.5:1`);
+    if (ratio < 4.5) errors.push(`src/styles/tokens.css ${selector} --on-accent on --${name} is ${ratio.toFixed(2)}:1; WCAG AA needs 4.5:1`);
   }
 }
 

@@ -1,18 +1,27 @@
-// Entry point for `npm run generate:docs`. The modules under ./generate build
+// Entry point for `npm run generate:docs`: feeds, specs, and indexes. Astro builds
+// the HTML pages from src/pages. The modules under ./generate build
 // content as plain values; this file and syncDocs() are the only writers.
 import fs from 'node:fs';
 import path from 'node:path';
 import { APP_VERSION, SITE_URL, publicDir } from './generate/config.mjs';
-import { SKILLS, dictionary, ecosystem, foundations, items, prompts, sounds, styleKits, websites } from './generate/data.mjs';
+import {
+  SKILLS,
+  dictionary,
+  ecosystem,
+  fontPairings,
+  foundations,
+  items,
+  layoutBlueprints,
+  prompts,
+  sounds,
+  styleKits,
+  websites,
+} from './generate/data.mjs';
 import { agentSkillsManifest, apiCatalog, renderSitemap, robotsTxt } from './generate/discovery.mjs';
 import { feeds } from './generate/feeds.mjs';
 import { copyToPublic, hasChanges, toJson, writePublic, writeRoot } from './generate/io.mjs';
 import { llmsFullTxt, llmsTxt } from './generate/llms.mjs';
 import { openApiSpec } from './generate/openapi.mjs';
-import { cliHtml } from './generate/pages/cli.mjs';
-import { developersHtml } from './generate/pages/developers.mjs';
-import { notFoundHtml } from './generate/pages/not-found.mjs';
-import { aboutHtml, contactHtml, privacyHtml } from './generate/pages/trust.mjs';
 import { syncDocs } from './generate/sync-docs.mjs';
 
 // Mirror root docs only after their counts are synced, so one run is always enough.
@@ -22,7 +31,18 @@ for (const file of ['AGENTS.md', 'CLAUDE.md', 'ECOSYSTEM.md', ...SKILLS.map((s) 
 }
 
 // Small generated modules, so the site header and API do not load full datasets for a number.
-const counts = Object.entries({ patterns: items, dictionary, sounds, styleKits, foundations, prompts, websites, ecosystem })
+const counts = Object.entries({
+  patterns: items,
+  dictionary,
+  sounds,
+  styleKits,
+  fonts: fontPairings,
+  blueprints: layoutBlueprints,
+  foundations,
+  prompts,
+  websites,
+  ecosystem,
+})
   .map(([name, list]) => `  ${name}: ${list.length},`)
   .join('\n');
 writeRoot(
@@ -41,16 +61,6 @@ writePublic('llms-full.txt', llmsFullTxt);
 writePublic('.well-known/agent-skills/index.json', toJson(agentSkillsManifest));
 writePublic('.well-known/api-catalog', toJson(apiCatalog));
 writePublic('robots.txt', robotsTxt);
-
-const pages = {
-  about: aboutHtml,
-  contact: contactHtml,
-  privacy: privacyHtml,
-  developers: developersHtml,
-  cli: cliHtml,
-  404: notFoundHtml,
-};
-for (const [slug, html] of Object.entries(pages)) writePublic(`${slug}.html`, html);
 
 // Runs last: lastmod advances only when other output changed.
 const sitemapPath = path.join(publicDir, 'sitemap.xml');

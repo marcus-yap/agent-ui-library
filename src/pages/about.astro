@@ -1,0 +1,56 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { LIBRARY_COUNTS } from '../data/counts';
+import { ORGANIZATION, REPO_URL, SITE_URL } from '../site';
+
+const page = {
+  slug: 'about',
+  title: 'About',
+  description: 'About ui.md (uimd.dev): open-source cross-platform UI craft patterns, Web Audio sounds, HIG foundations, self-contained agent prompts, curated by Marcus in Singapore.',
+  heading: 'About ui.md',
+  lead: 'An open-source reference at uimd.dev, curated by Marcus, that helps designers, frontend engineers, and AI coding agents build calm, accessible, high-craft interfaces across Web, Mobile, and Desktop.',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'AboutPage',
+        name: 'About ui.md',
+        url: `${SITE_URL}/about`,
+        description: 'Mission, methodology, catalog coverage, and open-source maintenance for ui.md.',
+        mainEntity: ORGANIZATION,
+      },
+    ],
+  },
+};
+---
+
+<PageLayout {...page}>
+  <div class="meta-strip" aria-label="Catalog summary">
+    <div><div class="meta-label">Live Patterns</div><div class="meta-value">{LIBRARY_COUNTS.patterns}</div></div>
+    <div><div class="meta-label">Dictionary</div><div class="meta-value">{LIBRARY_COUNTS.dictionary}</div></div>
+    <div><div class="meta-label">UI Sounds</div><div class="meta-value">{LIBRARY_COUNTS.sounds}</div></div>
+    <div><div class="meta-label">Style Kits</div><div class="meta-value">{LIBRARY_COUNTS.styleKits}</div></div>
+    <div><div class="meta-label">Font Pairings</div><div class="meta-value">{LIBRARY_COUNTS.fonts}</div></div>
+    <div><div class="meta-label">HIG Chapters</div><div class="meta-value">{LIBRARY_COUNTS.foundations}</div></div>
+    <div><div class="meta-label">Agent Prompts</div><div class="meta-value">{LIBRARY_COUNTS.prompts}</div></div>
+  </div>
+  <section>
+    <h2>Why this library exists</h2>
+    <p>Default AI-generated interfaces often converge on the same predictable clichés: purple neon glows, nested borders, vague buzzword copy, and cramped touch targets. ui.md collects concrete, working examples alongside exact timing curves, platform rules, and anti-slop checklists so builders can inspect real behavior and give coding agents precise direction.</p>
+    <p>Every resource is free to browse and released under the MIT license. The entire site is structured for both human inspection and direct machine consumption through clean semantic HTML, Markdown responses, and structured JSON endpoints.</p>
+  </section>
+  <section>
+    <h2>Craft methodology</h2>
+    <ul>
+      <li><strong>Live code over static video:</strong> Almost every pattern ships as live HTML, CSS, and minimal JavaScript so developers and agents can inspect and adapt real compositor-safe motion.</li>
+      <li><strong>Cross-platform foundations:</strong> Guidance spans Apple Human Interface Guidelines and Liquid Glass, Google Material 3 Expressive, Microsoft Fluent 2, Vercel Web Interface Guidelines, OKLCH color physics, and WCAG 2.2 AA accessibility.</li>
+      <li><strong>Self-contained copy-ready prompts:</strong> Every prompt works cleanly when pasted into Claude Code, Cursor, Codex, Antigravity, or Copilot with zero broken local file paths.</li>
+      <li><strong>Clear plain language:</strong> Documentation follows ASD-STE100 and ISO 24495-1 plain-language principles for short, direct instructions.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Maintenance and ownership</h2>
+    <p>ui.md is created and curated by Marcus Yap in Singapore as an independent open-source project. Source code, catalog updates, and issue tracking live in the public GitHub repository at <a href={REPO_URL} target="_blank" rel="noreferrer">github.com/marcus-yap/agent-ui-library</a>.</p>
+    <p>For questions, corrections, or site-entry requests, visit the <a href="/contact">Contact page</a>. To understand how the site handles browser storage and server requests, read the <a href="/privacy">Privacy Policy</a>. Return to the <a href="/">main interactive library</a> to explore all patterns and prompts.</p>
+  </section>
+</PageLayout>

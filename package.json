@@ -23,9 +23,9 @@
     "node": ">=22.0.0"
   },
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
     "cli": "node packages/cli/bin/uimd.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.api.json --noEmit && tsc -p tsconfig.e2e.json --noEmit",
     "test:e2e": "playwright test",
@@ -33,7 +33,7 @@
     "verify:catalog": "node scripts/verify-catalog.mjs",
     "verify:agentic": "node scripts/verify-agentic.mjs",
     "verify:search": "node scripts/verify-search.mjs",
-    "check": "npm run verify:catalog && npm run verify:agentic && npm run verify:search && npm run typecheck && npm run build"
+    "check": "npm run build && npm run verify:catalog && npm run verify:agentic && npm run verify:search && npm run typecheck"
   },
   "dependencies": {
     "@vercel/functions": "^4.0.10",
@@ -45,7 +45,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "@vitejs/plugin-react": "^6.4.0",
+    "astro": "^7.5.8",
     "axe-core": "^4.14.1",
     "lucide-react": "^1.0.0",
     "react": "^19.1.0",

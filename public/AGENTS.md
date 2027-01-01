@@ -46,11 +46,12 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 
 ## Repo Commands
 
-- `npm run generate:docs` — regenerates `public/` from `src/data/` and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, static HTML pages (`/developers`, `/cli`, `/about`, `/contact`, `/privacy`), `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
+- `npm run generate:docs` — regenerates `public/` from `src/data/` and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
 <!-- AUTO:VERIFY_TOTALS:START -->
 - `npm run verify:catalog` — verifies 1-to-1 match for all 173 patterns, 28 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 11 guidelines, 22 self-contained prompts, 23 websites, and 40 ecosystem resources.
 <!-- AUTO:VERIFY_TOTALS:END -->
-- `npm run verify:agentic` — validates OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
+- `npm run verify:agentic` — validates the build in `dist/`, OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.
-- `npm run check` — runs all verification scripts, TypeScript check, and production build.
+- `npm run build` — builds every HTML page with Astro: the app (`src/pages/index.astro`), site pages, and one page per pattern (`/patterns/<id>`), dictionary term (`/dictionary/<id>`), and guideline (`/hig/<id>`).
+- `npm run check` — runs the production build, all verification scripts, and the TypeScript check.
 - `npm run test:e2e` — builds the site, then runs the Playwright and axe browser tests in `e2e/` (every tab, every demo, light and dark).

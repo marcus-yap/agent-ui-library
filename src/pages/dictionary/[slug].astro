@@ -1,0 +1,66 @@
+---
+import '../../index.css';
+import type { InferGetStaticPropsType } from 'astro';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import CopyBlock from '../../layouts/CopyBlock.astro';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import { COLLECTIONS } from '../../collections';
+import { DictionaryVisual } from '../../components/DictionaryVisual';
+import { CATALOG_MAP } from '../../data/catalog';
+import { DICTIONARY_CATEGORIES, DICTIONARY_ENTRIES } from '../../data/dictionary';
+import { FOUNDATION_CHAPTERS } from '../../data/foundations';
+
+export function getStaticPaths() {
+  return DICTIONARY_ENTRIES.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { entry } = Astro.props;
+const visual = (good: boolean) => renderToStaticMarkup(createElement(DictionaryVisual, { id: entry.id, good }));
+const category = DICTIONARY_CATEGORIES.find((c) => c.id === entry.category);
+const pattern = entry.relatedPatternId ? CATALOG_MAP[entry.relatedPatternId] : undefined;
+const chapter = FOUNDATION_CHAPTERS.find((f) => f.id === entry.relatedFoundationId);
+const related = DICTIONARY_ENTRIES.filter((other) => other.category === entry.category && other !== entry);
+---
+
+<EntryLayout
+  collection={COLLECTIONS.dictionary}
+  id={entry.id}
+  title={entry.term}
+  titleSuffix="UI/UX term, example, and prompt"
+  description={`${entry.term}: ${entry.shortDef} What to say instead of “${entry.vaguePrompt}”, with a visual example and a copy-ready prompt.`}
+  lead={entry.shortDef}
+  meta={[category?.label ?? 'UI term', `Say this instead of “${entry.vaguePrompt}”`]}
+  keywords={entry.tags}
+>
+  <div slot="stage" class="entry-compare">
+    <figure>
+      <div class="specimen-stage" set:html={visual(false)} />
+      <figcaption><strong>Avoid:</strong> {entry.badLabel}</figcaption>
+    </figure>
+    <figure>
+      <div class="specimen-stage" set:html={visual(true)} />
+      <figcaption><strong>Better:</strong> {entry.goodLabel}</figcaption>
+    </figure>
+  </div>
+  <section>
+    <h2>Prompt for your coding agent</h2>
+    <CopyBlock text={entry.prompt} label="prompt" />
+  </section>
+  {
+    (pattern || chapter) && (
+      <section>
+        <h2>See it applied</h2>
+        <ul>
+          {pattern && <li><a href={`/patterns/${pattern.id}`}>{pattern.title}</a>: {pattern.summary}</li>}
+          {chapter && <li><a href={`/hig/${chapter.id}`}>{chapter.title}</a>: {chapter.summary}</li>}
+        </ul>
+      </section>
+    )
+  }
+  <section>
+    <h2>Related terms</h2>
+    <ul>{related.map((other) => <li><a href={`/dictionary/${other.id}`}>{other.term}</a>: {other.shortDef}</li>)}</ul>
+  </section>
+</EntryLayout>

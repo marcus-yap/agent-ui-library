@@ -9,7 +9,8 @@ updates:
       vite-toolchain:
         patterns:
           - "vite"
-          - "@vitejs/plugin-react"
+          - "astro"
+          - "@tailwindcss/vite"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

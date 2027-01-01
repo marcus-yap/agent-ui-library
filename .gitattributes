@@ -5,7 +5,6 @@
 
 # Output of `npm run generate:docs`: collapsed in GitHub diffs and language stats.
 public/*.json linguist-generated
-public/*.html linguist-generated
 public/llms*.txt linguist-generated
 public/robots.txt linguist-generated
 public/sitemap.xml linguist-generated

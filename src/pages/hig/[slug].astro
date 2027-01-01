@@ -1,0 +1,67 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import CopyBlock from '../../layouts/CopyBlock.astro';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+import { COLLECTIONS } from '../../collections';
+import { FOUNDATION_CHAPTERS } from '../../data/foundations';
+
+export function getStaticPaths() {
+  return FOUNDATION_CHAPTERS.map((chapter) => ({ params: { slug: chapter.id }, props: { chapter } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { chapter } = Astro.props;
+const related = FOUNDATION_CHAPTERS.filter((other) => other !== chapter);
+---
+
+<EntryLayout
+  collection={COLLECTIONS.hig}
+  id={chapter.id}
+  title={chapter.title}
+  titleSuffix="rules, metrics, and agent prompt"
+  description={chapter.summary}
+  lead={chapter.summary}
+  meta={[chapter.authority, ...chapter.platforms]}
+  keywords={chapter.tags}
+>
+  <section>
+    <h2>When to apply it</h2>
+    <p>{chapter.whenToApply}</p>
+  </section>
+  <section>
+    <h2>Key numbers</h2>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Key numbers">
+      <table>
+        <thead><tr><th>Metric</th><th>Value</th><th>Note</th></tr></thead>
+        <tbody>{chapter.metrics.map((m) => <tr><td>{m.label}</td><td>{m.value}</td><td>{m.note}</td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+  <section>
+    <h2>Rules</h2>
+    <ul class="entry-list">
+      {
+        chapter.rules.map((r) => (
+          <li>
+            <strong>{r.rule}</strong> {r.rationale}
+            {r.bad && <p class="rule-example">Avoid: {r.bad}</p>}
+            {r.good && <p class="rule-example">Better: {r.good}</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+  <section>
+    <h2>Common mistakes</h2>
+    <ul>{chapter.pitfalls.map((text) => <li>{text}</li>)}</ul>
+  </section>
+  <section>
+    <h2>Rules for your coding agent</h2>
+    <CopyBlock text={chapter.agentRules} label="agent rules" />
+    <p>Source: <a href={chapter.sourceUrl} target="_blank" rel="noreferrer">{chapter.sourceLabel}</a></p>
+  </section>
+  <section>
+    <h2>Other chapters</h2>
+    <ul>{related.map((other) => <li><a href={`/hig/${other.id}`}>{other.title}</a></li>)}</ul>
+  </section>
+</EntryLayout>

@@ -8,6 +8,7 @@
   "include": [
     "e2e",
     "playwright.config.ts",
-    "vite.config.ts"
+    "astro.config.ts",
+    "scripts/astro"
   ]
 }
