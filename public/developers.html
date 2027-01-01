@@ -143,6 +143,9 @@
         --ink-subtle: #6e6e73;
         --accent: #0071e3;
         --accent-text: #0066cc;
+        --on-accent: #ffffff;
+        --ok: #166534;
+        --err: #991b1b;
         --ring: rgba(0, 0, 0, 0.08);
       }
       html.dark {
@@ -153,6 +156,9 @@
         --ink-subtle: #98989d;
         --accent: #2997ff;
         --accent-text: #64b5ff;
+        --on-accent: #18181b;
+        --ok: #86efac;
+        --err: #fca5a5;
         --ring: rgba(255, 255, 255, 0.1);
       }
       * { box-sizing: border-box; }
@@ -166,7 +172,7 @@
         line-height: 1.55;
       }
       a { color: var(--accent-text); text-decoration: none; }
-      a:hover { text-decoration: underline; }
+      a:hover, main :is(p, li, td, dd) a { text-decoration: underline; text-underline-offset: 2px; }
       a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
       header {
         position: sticky;
@@ -343,7 +349,7 @@
         border-radius: 8px;
         border: 0;
         background: var(--accent);
-        color: #ffffff;
+        color: var(--on-accent);
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
@@ -367,8 +373,8 @@
         background: rgba(0, 113, 227, 0.12);
         color: var(--accent-text);
       }
-      .status-pill.ok { background: rgba(22, 163, 74, 0.14); color: #15803d; }
-      .status-pill.err { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
+      .status-pill.ok { background: rgba(22, 163, 74, 0.14); color: var(--ok); }
+      .status-pill.err { background: rgba(220, 38, 38, 0.14); color: var(--err); }
       .sandbox pre { margin: 0; max-height: 340px; background: var(--bg); }
       .err-list dt { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 12px; }
       .err-list dd { margin: 2px 0 0; font-size: 14px; color: var(--ink-muted); }
@@ -445,26 +451,26 @@
             <span id="sandbox-ct"></span>
             <span id="sandbox-time"></span>
           </div>
-          <pre><code id="sandbox-output">Click Run Request to call the live API.</code></pre>
+          <pre tabindex="0"><code id="sandbox-output">Click Run Request to call the live API.</code></pre>
         </div>
       </section>
       <section id="quickstart">
         <h2>Quickstart guides</h2>
         <p><strong>curl</strong></p>
-        <pre><code>curl -sS "https://uimd.dev/api/v1/search?q=liquid+glass&amp;limit=3"</code></pre>
+        <pre tabindex="0"><code>curl -sS "https://uimd.dev/api/v1/search?q=liquid+glass&amp;limit=3"</code></pre>
         <p><strong>TypeScript / Node.js 18+</strong></p>
-        <pre><code>const res = await fetch('https://uimd.dev/api/v1/search?q=apple+hig&amp;limit=3', {
+        <pre tabindex="0"><code>const res = await fetch('https://uimd.dev/api/v1/search?q=apple+hig&amp;limit=3', {
   headers: { 'X-API-Version': '2026-01-01' },
 });
 const data = await res.json();
 console.log(data.results.map((r) =&gt; r.id));</code></pre>
         <p><strong>Python</strong></p>
-        <pre><code>import json, urllib.request
+        <pre tabindex="0"><code>import json, urllib.request
 with urllib.request.urlopen('https://uimd.dev/api/v1/tokens?preset=apple-hig&amp;format=json') as resp:
     tokens = json.loads(resp.read().decode())
 print(tokens['tokens']['light']['--accent'])</code></pre>
         <p><strong>Official CLI</strong> (see <a href="/cli">/cli</a> for full options)</p>
-        <pre><code>npx uimd-dev search "sf pro" --limit 3 --json
+        <pre tabindex="0"><code>npx uimd-dev search "sf pro" --limit 3 --json
 npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</code></pre>
       </section>
       <section id="endpoints">
@@ -491,7 +497,7 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
       <section id="errors">
         <h2>Structured JSON error responses (RFC 9457)</h2>
         <p>Every API <code>4xx</code> and <code>5xx</code> failure — including unknown <code>/api/*</code> paths and unsupported HTTP methods — returns <code>Content-Type: application/problem+json; charset=utf-8</code> with deterministic error codes and remediation hints:</p>
-        <pre><code>{
+        <pre tabindex="0"><code>{
   "type": "https://uimd.dev/developers#error-invalid_parameter",
   "title": "Invalid Query Parameter",
   "status": 400,

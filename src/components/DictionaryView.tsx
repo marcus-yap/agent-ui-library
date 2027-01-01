@@ -99,7 +99,7 @@ function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
           <span
             className={`px-3.5 py-2 rounded-full text-[11.5px] font-semibold transition-[transform,background-color,color,box-shadow] duration-200 ${
               good
-                ? 'bg-[var(--accent)] text-white shadow-sm scale-105'
+                ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm scale-105'
                 : 'bg-[var(--surface)] text-[var(--ink-muted)] border border-[var(--ring)]'
             }`}
           >
@@ -183,7 +183,7 @@ function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
       return (
         <div className="w-40 h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden flex items-center justify-center">
           <div
-            className="rounded-full bg-[var(--accent)]/85 flex items-center justify-center text-white text-[10px] font-mono transition-transform duration-200"
+            className="rounded-full bg-[var(--accent)] flex items-center justify-center text-[var(--on-accent)] text-[10px] font-mono transition-transform duration-200"
             style={{
               width: '54px',
               height: '54px',
@@ -219,7 +219,7 @@ function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
           <span
             className={`text-[12.5px] font-medium transition-[background-color,color,padding,box-shadow] duration-200 ${
               good
-                ? 'px-4 py-2 rounded-full bg-[var(--accent)] text-white shadow-[0_2px_10px_-3px_var(--accent)]'
+                ? 'px-4 py-2 rounded-full bg-[var(--accent)] text-[var(--on-accent)] shadow-[0_2px_10px_-3px_var(--accent)]'
                 : 'text-[var(--ink-muted)]'
             }`}
           >
@@ -293,7 +293,7 @@ function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
             }`}
           >
             <span>{good ? 'Saved' : 'Saving…'}</span>
-            <span className="font-mono text-[10px] opacity-75">{good ? '0ms' : '420ms'}</span>
+            <span className="font-mono text-[10px]">{good ? '0ms' : '420ms'}</span>
           </span>
         </div>
       );
@@ -304,7 +304,7 @@ function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
           <div
             className={`absolute transition-[background-color,color,width,height] duration-200 rounded-lg flex items-center justify-center text-[9.5px] font-semibold ${
               good
-                ? 'inset-x-2 bottom-2 h-8 bg-[var(--accent)] text-white'
+                ? 'inset-x-2 bottom-2 h-8 bg-[var(--accent)] text-[var(--on-accent)]'
                 : 'top-2 left-2 w-8 h-4 bg-rose-500/20 text-rose-700 dark:text-rose-300'
             }`}
           >
@@ -479,7 +479,7 @@ function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
           {(good ? ['#121212', '#1e1e1e', '#2d2d2d', '#3e3e44'] : ['#000000', '#000000', '#000000', '#000000']).map((bg, i) => (
             <div
               key={i}
-              className="w-9 rounded-t-lg border border-white/12 flex items-center justify-center text-[9px] font-mono text-zinc-400"
+              className="w-9 rounded-t-lg border border-white/12 flex items-center justify-center text-[9px] font-mono text-zinc-300"
               style={{ backgroundColor: bg, height: `${30 + i * 13}px` }}
             >
               L{i}
@@ -502,7 +502,7 @@ function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
           {good ? (
             <>
               <span className="text-[11px] font-medium text-[var(--ink)]">No projects yet</span>
-              <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-white text-[10px] font-medium">
+              <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-[10px] font-medium">
                 New project
               </span>
             </>
@@ -538,25 +538,19 @@ function DictionaryCard({
     >
       <div
         onClick={() => setMode((m) => (m === 'good' ? 'bad' : 'good'))}
-        role="button"
-        tabIndex={0}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setMode((m) => (m === 'good' ? 'bad' : 'good'));
-          }
-        }}
-        aria-label={`${entry.term}: toggle ${entry.badLabel} vs ${entry.goodLabel}`}
         className="relative h-48 rounded-[18px] specimen-stage p-4 flex flex-col items-center justify-center overflow-hidden cursor-pointer"
       >
         <div
+          role="group"
+          aria-label={`${entry.term} comparison`}
           onClick={(e) => e.stopPropagation()}
           className="absolute top-3 right-3 inline-flex items-center p-[2px] rounded-full bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] text-[10.5px] font-medium"
         >
           <button
             type="button"
+            aria-pressed={!isGood}
             onClick={() => setMode('bad')}
-            className={`px-2 py-0.5 rounded-full transition-colors cursor-pointer ${
+            className={`min-h-6 px-2 rounded-full transition-colors cursor-pointer ${
               !isGood ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'text-[var(--ink-subtle)] hover:text-[var(--ink)]'
             }`}
           >
@@ -564,8 +558,9 @@ function DictionaryCard({
           </button>
           <button
             type="button"
+            aria-pressed={isGood}
             onClick={() => setMode('good')}
-            className={`px-2 py-0.5 rounded-full transition-colors cursor-pointer ${
+            className={`min-h-6 px-2 rounded-full transition-colors cursor-pointer ${
               isGood ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]' : 'text-[var(--ink-subtle)] hover:text-[var(--ink)]'
             }`}
           >
@@ -741,7 +736,7 @@ export function DictionaryView({
               setCat('all');
               setQuery('');
             }}
-            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
+            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-medium cursor-pointer"
           >
             Clear filters
           </button>

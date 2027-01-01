@@ -8,6 +8,7 @@ interface GlassIslandActionGroupProps {
   themeGlyph: ReactNode;
   onOpenCheckout: () => void;
   onOpenSearch: () => void;
+  onSearchIntent: () => void;
   onToggleSound: () => void;
   onToggleTheme: () => void;
 }
@@ -25,6 +26,7 @@ export function GlassIslandActionGroup({
   themeGlyph,
   onOpenCheckout,
   onOpenSearch,
+  onSearchIntent,
   onToggleSound,
   onToggleTheme,
 }: GlassIslandActionGroupProps) {
@@ -100,7 +102,7 @@ export function GlassIslandActionGroup({
       >
         <ShoppingBag className="w-3.5 h-3.5" />
         {totalPack > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[var(--accent)] text-white text-[9px] font-bold leading-none flex items-center justify-center tabular-nums">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] px-0.5 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-[9px] font-bold leading-none flex items-center justify-center tabular-nums">
             {totalPack}
           </span>
         )}
@@ -110,8 +112,14 @@ export function GlassIslandActionGroup({
         ref={(el) => { btnRefs.current[1] = el; }}
         type="button"
         onClick={onOpenSearch}
-        onPointerEnter={() => enter(1)}
-        onFocus={() => enter(1)}
+        onPointerEnter={() => {
+          enter(1);
+          onSearchIntent();
+        }}
+        onFocus={() => {
+          enter(1);
+          onSearchIntent();
+        }}
         onBlur={leaveGroup}
         aria-label="Search library"
         className="hit-slop-touch w-7 h-7 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer"
@@ -152,7 +160,7 @@ export function GlassIslandActionGroup({
 
       {/* Shared warm-window traveling tooltip */}
       <div
-        role="tooltip"
+        aria-hidden="true"
         className="pointer-events-none absolute top-full mt-2.5 left-0 px-2 py-1 rounded-lg bg-[#242428] dark:bg-[#ececf0] text-[#f5f5f7] dark:text-[#18181b] text-[10.5px] font-medium whitespace-nowrap shadow-[0_6px_16px_-6px_rgba(0,0,0,0.35)] inline-flex items-center gap-1.5 transition-[transform,opacity] duration-[170ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
         style={{
           opacity: active ? 1 : 0,

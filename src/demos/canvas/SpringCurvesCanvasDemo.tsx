@@ -7,8 +7,8 @@ type ScenarioId = 'slide' | 'pop' | 'drawer';
 const CURVES: { id: CurveId; label: string; color: string }[] = [
   { id: 'linear', label: 'linear', color: '#71717a' },
   { id: 'ease-out', label: 'ease-out', color: '#2563eb' },
-  { id: 'spring', label: 'spring', color: '#10b981' },
-  { id: 'ease-in-out', label: 'in-out', color: '#8b5cf6' },
+  { id: 'spring', label: 'spring', color: '#047857' },
+  { id: 'ease-in-out', label: 'in-out', color: '#7c3aed' },
 ];
 
 const SCENARIOS: { id: ScenarioId; label: string }[] = [
@@ -124,7 +124,7 @@ export function SpringCurvesCanvasDemo() {
       }
 
       // Full active curve track (dimmed ahead of playhead)
-      const color = CURVES.find((c) => c.id === activeCurve)?.color ?? '#10b981';
+      const color = CURVES.find((c) => c.id === activeCurve)?.color ?? '#047857';
       ctx.beginPath();
       for (let i = 0; i <= 60; i++) {
         const t = i / 60;

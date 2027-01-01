@@ -51,3 +51,4 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 - `npm run verify:agentic` — validates OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.
 - `npm run check` — runs all verification scripts, TypeScript check, and production build.
+- `npm run test:e2e` — builds the site, then runs the Playwright and axe browser tests in `e2e/` (every tab, every demo, light and dark).

@@ -505,11 +505,11 @@
             "name": "accent",
             "in": "query",
             "required": false,
-            "description": "Optional brand accent hex override metadata label (#RGB, #RRGGBB, or #RRGGBBAA).",
+            "description": "Optional brand accent hex override metadata label (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).",
             "schema": {
               "type": "string",
               "maxLength": 9,
-              "pattern": "^#[0-9a-fA-F]{3,8}$"
+              "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"
             },
             "example": "#0071e3"
           },

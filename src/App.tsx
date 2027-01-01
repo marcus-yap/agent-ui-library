@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MutableRefObject } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type MutableRefObject } from 'react';
 import {
   ArrowUp,
   BookA,
@@ -14,35 +14,41 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { ClearableSearchInput } from './components/ClearableSearchInput';
-import { CATALOG } from './data/catalog';
-import { DICTIONARY_ENTRIES } from './data/dictionary';
-import { FOUNDATION_CHAPTERS } from './data/foundations';
+import { LIBRARY_COUNTS } from './data/counts';
 import { CATEGORIES, PLATFORMS, USE_CASES } from './data/categories';
-import { USE_CASE_CURATED_IDS } from './data/patternEnrichment';
-import { PROMPT_LIBRARY } from './data/prompts';
-import { ECOSYSTEM_RESOURCES } from './data/ecosystem';
-import { WEBSITES_LIBRARY } from './data/websites';
-import { SOUND_LIBRARY } from './data/sounds';
-import { LAYOUT_BLUEPRINTS, STYLE_KITS } from './data/styles';
-import { FONT_PAIRINGS } from './data/fonts';
-import type { BrandBagState, CatalogItem, CategoryId, CustomAccentSelection, Platform, UseCaseId } from './types/catalog';
-import { PatternCard } from './components/PatternCard';
-import { DetailDrawer } from './components/DetailDrawer';
-import { CommandMenuModal } from './components/CommandMenuModal';
-import { BrandCheckoutDrawer, type BrandPresetId } from './components/BrandCheckoutDrawer';
-import { DictionaryView } from './components/DictionaryView';
-import { SoundView } from './components/SoundView';
-import { StylesView, type StylesSubView } from './components/StylesView';
-import { FoundationsView } from './components/FoundationsView';
-import { PromptLibraryView } from './components/PromptLibraryView';
-import { ExploreView, type ExploreSubTab } from './components/ExploreView';
+import { loadLibrary, type Library } from './data/library';
+import type {
+  BrandBagState,
+  CatalogItem,
+  CategoryId,
+  CustomAccentSelection,
+  Platform,
+  SoundPresetId,
+  UseCaseId,
+} from './types/catalog';
+import type { BrandPresetId } from './components/BrandCheckoutDrawer';
+import type { RenderFilter, SortMode } from './components/PatternsView';
+import type { StylesSubView } from './components/StylesView';
+import type { ExploreSubTab } from './components/ExploreView';
+import { LoadBoundary } from './components/LoadBoundary';
+import {
+  LazyBrandCheckoutDrawer,
+  LazyCommandMenu,
+  LazyDetailDrawer,
+  LazyDictionaryView,
+  LazyExploreView,
+  LazyFoundationsView,
+  LazyPatternsView,
+  LazyPromptLibraryView,
+  LazySoundView,
+  LazyStylesView,
+  preloadCommandMenu,
+  preloadSection,
+} from './components/lazyViews';
 import { PromptPackBar } from './components/PromptPackBar';
 import { UndoToast, type ToastNotice } from './components/UndoToast';
 import { GlassIslandActionGroup } from './components/GlassIslandActionGroup';
 import { playUiSound, type PlaySoundOptions } from './utils/uiSoundEngine';
-import type { SoundPresetId } from './types/catalog';
-import { UnslopBanner } from './components/UnslopBanner';
 import { useHeroScrollSnap } from './hooks/useHeroScrollSnap';
 import {
   EMPTY_BRAND_BAG,
@@ -50,16 +56,9 @@ import {
   countBrandBagItems,
   type ResolvedBrandBag,
 } from './utils/brandExport';
-import {
-  PATTERN_QUICK_TOPICS,
-  matchesQuickTopic,
-  rankPatterns,
-  type QuickTopicId,
-} from './utils/smartSearch';
+import { PATTERN_QUICK_TOPICS, type QuickTopicId } from './utils/smartSearch';
 
 type Section = 'patterns' | 'dictionary' | 'sound' | 'styles' | 'guidelines' | 'prompts' | 'explore';
-type RenderFilter = 'all' | 'css' | 'canvas';
-type SortMode = 'default' | 'az';
 
 const SECTION_ORDER: Section[] = ['patterns', 'dictionary', 'sound', 'styles', 'guidelines', 'prompts', 'explore'];
 const VALID_SECTIONS = new Set<Section>(SECTION_ORDER);
@@ -135,13 +134,39 @@ function hasInitialDeepLink(): boolean {
   return ['tab', 'sub', 'cat', 'use', 'platform', 'q', 'render', 'topic', 'sort'].some((k) => p.has(k));
 }
 
-function formatPatternHint(matchedIn: string | null, matchedVia: 'exact' | 'synonym' | 'fuzzy' | null): string | null {
-  if (matchedIn && matchedVia === 'synonym') return `Matched in ${matchedIn} · synonym`;
-  if (matchedIn && matchedVia === 'fuzzy') return `Matched in ${matchedIn} · fuzzy`;
-  if (matchedIn) return `Matched in ${matchedIn}`;
-  if (matchedVia === 'synonym') return 'Synonym match';
-  if (matchedVia === 'fuzzy') return 'Fuzzy match';
-  return null;
+// Start the first tab's download right away instead of waiting for the first render.
+preloadSection[resolveInitialSection().section]();
+
+function SectionFallback() {
+  return (
+    <div role="status" className="min-h-[100dvh]">
+      <span className="sr-only">Loading</span>
+    </div>
+  );
+}
+
+function OverlayLoading({ label }: { label: string }) {
+  return (
+    <div role="status" className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] bg-black/20">
+      <span className="px-4 py-2 rounded-full elevated-surface text-[13px] font-medium text-[var(--ink-muted)]">{label}</span>
+    </div>
+  );
+}
+
+function LoadFailed() {
+  return (
+    <div role="alert" className="min-h-[100dvh] py-16 text-center space-y-2.5">
+      <p className="font-display text-lg font-semibold text-[var(--ink)]">This section did not load</p>
+      <p className="text-[13px] text-[var(--ink-muted)]">Check your connection, then reload the page.</p>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-medium cursor-pointer"
+      >
+        Reload
+      </button>
+    </div>
+  );
 }
 
 export function App() {
@@ -177,7 +202,6 @@ export function App() {
   });
   const [query, setQuery] = useState(() => readInitialParams().get('q') ?? '');
   const [startAtWorkspace] = useState(() => hasInitialDeepLink());
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [selected, setSelected] = useState<CatalogItem | null>(null);
   const [focusedPatternId, setFocusedPatternId] = useState<string | null>(null);
   const [focusedDictId, setFocusedDictId] = useState<string | null>(null);
@@ -190,6 +214,11 @@ export function App() {
   const [focusedEcosystemId, setFocusedEcosystemId] = useState<string | null>(null);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  // Overlays mount on first open and then stay mounted so their close animation can run.
+  const [overlaysUsed, setOverlaysUsed] = useState({ cmd: false, checkout: false, detail: false });
+  if (cmdOpen && !overlaysUsed.cmd) setOverlaysUsed((u) => ({ ...u, cmd: true }));
+  if (checkoutOpen && !overlaysUsed.checkout) setOverlaysUsed((u) => ({ ...u, checkout: true }));
+  if (selected && !overlaysUsed.detail) setOverlaysUsed((u) => ({ ...u, detail: true }));
 
   const { heroPull, upPull, inWorkspace, scrollToWorkspace, scrollToHero } = useHeroScrollSnap({
     disabled: cmdOpen || checkoutOpen || selected !== null,
@@ -546,56 +575,6 @@ export function App() {
     };
   }, [section, inWorkspace]);
 
-  const scopedRanked = useMemo(() => {
-    const q = query.trim();
-    const prefiltered = CATALOG.filter((item) => {
-      if (useCase !== 'all' && !(item.useCases ?? []).includes(useCase)) return false;
-      if (platform !== 'all' && !(item.platforms ?? []).includes(platform)) return false;
-      if (renderModeFilter !== 'all' && item.renderMode !== renderModeFilter) return false;
-      if (topicFilter !== 'all' && !matchesQuickTopic(item, topicFilter)) return false;
-      return true;
-    });
-    return rankPatterns(prefiltered, q);
-  }, [useCase, platform, renderModeFilter, topicFilter, query]);
-
-  const scopedByUseCaseAndQuery = useMemo(() => scopedRanked.map((m) => m.item), [scopedRanked]);
-
-  const matchHintById = useMemo(() => {
-    const map: Record<string, string | null> = {};
-    if (!query.trim()) return map;
-    for (const m of scopedRanked) {
-      map[m.item.id] = formatPatternHint(m.matchedIn, m.matchedVia);
-    }
-    return map;
-  }, [scopedRanked, query]);
-
-  const filtered = useMemo(() => {
-    const base =
-      catTab === 'all'
-        ? scopedByUseCaseAndQuery
-        : scopedByUseCaseAndQuery.filter((item) => item.category === catTab);
-    if (query.trim()) return base;
-    if (sortMode === 'az') {
-      return [...base].sort((a, b) => a.title.localeCompare(b.title));
-    }
-    if (useCase === 'all') return base;
-    const order = USE_CASE_CURATED_IDS[useCase] ?? [];
-    const rank = new Map(order.map((id, idx) => [id, idx]));
-    return [...base].sort((a, b) => {
-      const ra = rank.has(a.id) ? rank.get(a.id)! : order.length + 1000;
-      const rb = rank.has(b.id) ? rank.get(b.id)! : order.length + 1000;
-      return ra - rb;
-    });
-  }, [scopedByUseCaseAndQuery, catTab, useCase, query, sortMode]);
-
-  const scopedCategoryCounts = useMemo(() => {
-    const byCat: Record<string, number> = {};
-    for (const item of scopedByUseCaseAndQuery) {
-      byCat[item.category] = (byCat[item.category] ?? 0) + 1;
-    }
-    return byCat;
-  }, [scopedByUseCaseAndQuery]);
-
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showTopBtn, setShowTopBtn] = useState(false);
   useEffect(() => {
@@ -619,21 +598,49 @@ export function App() {
     };
   }, [section]);
 
-  const activeCategoryMeta = catTab !== 'all' ? CATEGORIES.find((c) => c.id === catTab) : null;
-  const activeUseCaseMeta = useCase !== 'all' ? USE_CASES.find((u) => u.id === useCase) : null;
+  // The brand bag stores IDs only. Load the full records when the bag is used.
+  const [library, setLibrary] = useState<Library | null>(null);
+  const needsLibrary = !library && (checkoutOpen || countBrandBagItems(brandBag) > 0);
+  useEffect(() => {
+    if (!needsLibrary) return;
+    let active = true;
+    loadLibrary().then(
+      (loaded) => {
+        if (active) setLibrary(loaded);
+      },
+      () => {
+        if (active) pushToast('Brand bag did not load. Check your connection.');
+      },
+    );
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [needsLibrary, brandBag]);
+
+  const openPatternById = (id: string) => {
+    import('./data/catalog').then(
+      ({ CATALOG }) => {
+        const match = CATALOG.find((item) => item.id === id);
+        if (match) setSelected(match);
+      },
+      () => pushToast('Pattern did not load. Check your connection.'),
+    );
+  };
+
   const resolvedBrandBag = useMemo<ResolvedBrandBag>(() => {
     return {
       state: brandBag,
-      styleKit: STYLE_KITS.find((s) => s.id === brandBag.styleKitId) ?? null,
-      fontPairing: FONT_PAIRINGS.find((f) => f.id === brandBag.fontPairingId) ?? null,
-      blueprint: LAYOUT_BLUEPRINTS.find((b) => b.id === brandBag.blueprintId) ?? null,
-      patterns: CATALOG.filter((p) => brandBag.patternIds.includes(p.id)),
-      sounds: SOUND_LIBRARY.filter((s) => brandBag.soundIds.includes(s.id)),
-      foundations: FOUNDATION_CHAPTERS.filter((f) => brandBag.foundationIds.includes(f.id)),
-      websites: WEBSITES_LIBRARY.filter((w) => brandBag.websiteIds.includes(w.id)),
-      prompts: PROMPT_LIBRARY.filter((pr) => brandBag.promptIds.includes(pr.id)),
+      styleKit: library?.styleKits.find((s) => s.id === brandBag.styleKitId) ?? null,
+      fontPairing: library?.fonts.find((f) => f.id === brandBag.fontPairingId) ?? null,
+      blueprint: library?.blueprints.find((b) => b.id === brandBag.blueprintId) ?? null,
+      patterns: library?.patterns.filter((p) => brandBag.patternIds.includes(p.id)) ?? [],
+      sounds: library?.sounds.filter((s) => brandBag.soundIds.includes(s.id)) ?? [],
+      foundations: library?.foundations.filter((f) => brandBag.foundationIds.includes(f.id)) ?? [],
+      websites: library?.websites.filter((w) => brandBag.websiteIds.includes(w.id)) ?? [],
+      prompts: library?.prompts.filter((pr) => brandBag.promptIds.includes(pr.id)) ?? [],
     };
-  }, [brandBag]);
+  }, [brandBag, library]);
 
   const siteTintStyle = useMemo(() => {
     if (!brandBag.previewTintOnSite) return undefined;
@@ -658,37 +665,14 @@ export function App() {
     topicFilter !== 'all' ||
     sortMode !== 'default' ||
     query.trim().length > 0;
-  const mobileActiveFilterCount =
-    (useCase !== 'all' ? 1 : 0) +
-    (platform !== 'all' ? 1 : 0) +
-    (renderModeFilter !== 'all' ? 1 : 0) +
-    (topicFilter !== 'all' ? 1 : 0);
   const totalPack = countBrandBagItems(brandBag);
 
   const jumpToPatternCard = (item: CatalogItem) => {
     resetAllFilters();
     navigateSection('patterns', !inWorkspace);
     setFocusedPatternId(null);
-    window.setTimeout(() => {
-      setFocusedPatternId(item.id);
-      const scrollEl = () => {
-        const el = document.getElementById(`pattern-${item.id}`);
-        if (!el) return;
-        window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 96), behavior: 'smooth' });
-      };
-      window.requestAnimationFrame(() => window.requestAnimationFrame(scrollEl));
-      window.setTimeout(scrollEl, 220);
-      window.setTimeout(() => setFocusedPatternId((curr) => (curr === item.id ? null : curr)), 1600);
-    }, 0);
+    window.setTimeout(() => setFocusedPatternId(item.id), 0);
   };
-
-  const streamHeading = activeCategoryMeta && activeUseCaseMeta
-    ? `${activeCategoryMeta.title} · ${activeUseCaseMeta.label}`
-    : activeCategoryMeta
-    ? activeCategoryMeta.title
-    : activeUseCaseMeta
-    ? `Building a ${activeUseCaseMeta.label}`
-    : 'All patterns';
 
   const navigateSection = (id: Section, fromBannerTile = false) => {
     if (id === section) {
@@ -813,7 +797,8 @@ export function App() {
           {!inWorkspace && (
             <button
               type="button"
-              onClick={() => setCmdOpen(true)}
+              onPointerEnter={preloadCommandMenu}
+          onClick={() => setCmdOpen(true)}
               aria-label="Search library"
               className="hit-slop-touch w-8 h-8 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)] flex items-center justify-center active:scale-95 transition-[background-color,color,transform] duration-150 cursor-pointer"
             >
@@ -890,6 +875,7 @@ export function App() {
               aria-selected={section === id}
               tabIndex={section === id ? 0 : -1}
               onClick={() => navigateSection(id)}
+              onPointerEnter={preloadSection[id]}
               onKeyDown={(e) => handleTabKeyDown(e, id, navBtnRefs)}
               className={`relative z-10 px-3.5 py-1.5 rounded-full text-[12.5px] whitespace-nowrap transition-colors duration-150 cursor-pointer ${
                 section === id
@@ -916,6 +902,7 @@ export function App() {
           themeGlyph={ThemeGlyph}
           onOpenCheckout={() => setCheckoutOpen(true)}
           onOpenSearch={() => setCmdOpen(true)}
+          onSearchIntent={preloadCommandMenu}
           onToggleSound={toggleSound}
           onToggleTheme={toggleTheme}
         />
@@ -975,6 +962,7 @@ export function App() {
 
         <button
           type="button"
+          onPointerEnter={preloadCommandMenu}
           onClick={() => setCmdOpen(true)}
           aria-label="Search library"
           className="w-10 h-10 rounded-full shrink-0 glass-chrome shadow-[var(--shadow-elevated)] flex items-center justify-center text-[var(--ink)] active:scale-95 transition-transform cursor-pointer"
@@ -1016,6 +1004,7 @@ export function App() {
                   resetAllFilters();
                   navigateSection('patterns', true);
                 }}
+                onPointerEnter={preloadSection.patterns}
                 aria-pressed={section === 'patterns'}
                 className={`col-span-2 lg:col-span-4 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
                   section === 'patterns'
@@ -1042,7 +1031,7 @@ export function App() {
                       Patterns
                     </span>
                     <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#0060C2] dark:text-[#62B1FF] shrink-0">
-                      {CATALOG.length}
+                      {LIBRARY_COUNTS.patterns}
                     </span>
                   </div>
                   <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
@@ -1055,6 +1044,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => navigateSection('dictionary', true)}
+                onPointerEnter={preloadSection.dictionary}
                 aria-pressed={section === 'dictionary'}
                 className={`lg:col-span-4 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
                   section === 'dictionary'
@@ -1075,7 +1065,7 @@ export function App() {
                       Dictionary
                     </span>
                     <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#B82E48] dark:text-[#FF8098] shrink-0">
-                      {DICTIONARY_ENTRIES.length}
+                      {LIBRARY_COUNTS.dictionary}
                     </span>
                   </div>
                   <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
@@ -1088,6 +1078,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => navigateSection('sound', true)}
+                onPointerEnter={preloadSection.sound}
                 aria-pressed={section === 'sound'}
                 className={`lg:col-span-4 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
                   section === 'sound'
@@ -1115,7 +1106,7 @@ export function App() {
                       Sound
                     </span>
                     <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#B24C10] dark:text-[#FFA262] shrink-0">
-                      {SOUND_LIBRARY.length}
+                      {LIBRARY_COUNTS.sounds}
                     </span>
                   </div>
                   <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
@@ -1128,6 +1119,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => navigateSection('styles', true)}
+                onPointerEnter={preloadSection.styles}
                 aria-pressed={section === 'styles'}
                 className={`lg:col-span-3 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
                   section === 'styles'
@@ -1155,7 +1147,7 @@ export function App() {
                       Styles
                     </span>
                     <span className="text-[11px] sm:text-[12px] font-semibold tabular-nums text-[#7E346B] dark:text-[#E193CF] shrink-0">
-                      {STYLE_KITS.length}
+                      {LIBRARY_COUNTS.styleKits}
                     </span>
                   </div>
                   <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
@@ -1168,6 +1160,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => navigateSection('guidelines', true)}
+                onPointerEnter={preloadSection.guidelines}
                 aria-pressed={section === 'guidelines'}
                 className={`lg:col-span-3 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
                   section === 'guidelines'
@@ -1189,7 +1182,7 @@ export function App() {
                       Guidelines
                     </span>
                     <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#0B6B5C] dark:text-[#4DD8C2] shrink-0">
-                      {FOUNDATION_CHAPTERS.length}
+                      {LIBRARY_COUNTS.foundations}
                     </span>
                   </div>
                   <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
@@ -1202,6 +1195,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => navigateSection('prompts', true)}
+                onPointerEnter={preloadSection.prompts}
                 aria-pressed={section === 'prompts'}
                 className={`lg:col-span-3 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
                   section === 'prompts'
@@ -1221,7 +1215,7 @@ export function App() {
                       Prompts
                     </span>
                     <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#196B2E] dark:text-[#56D779] shrink-0">
-                      {PROMPT_LIBRARY.length}
+                      {LIBRARY_COUNTS.prompts}
                     </span>
                   </div>
                   <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
@@ -1234,6 +1228,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => navigateSection('explore', true)}
+                onPointerEnter={preloadSection.explore}
                 aria-pressed={section === 'explore'}
                 className={`lg:col-span-3 group rounded-[16px] sm:rounded-[18px] p-3 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3.5 text-left transition-[background-color,box-shadow,transform] duration-200 active:scale-[0.99] cursor-pointer ${
                   section === 'explore'
@@ -1261,7 +1256,7 @@ export function App() {
                       Explore
                     </span>
                     <span className="text-[11.5px] sm:text-[12px] font-semibold tabular-nums text-[#384EC0] dark:text-[#92A4FF] shrink-0">
-                      {WEBSITES_LIBRARY.length + ECOSYSTEM_RESOURCES.length}
+                      {LIBRARY_COUNTS.websites + LIBRARY_COUNTS.ecosystem}
                     </span>
                   </div>
                   <p className="text-[11.5px] sm:text-[12.5px] text-[var(--ink-muted)] truncate">
@@ -1321,14 +1316,12 @@ export function App() {
                 : 'page-scroll-enter'
             }
           >
+          <LoadBoundary fallback={<LoadFailed />}>
+          <Suspense fallback={<SectionFallback />}>
           {section === 'dictionary' && (
-            <DictionaryView
-              entries={DICTIONARY_ENTRIES}
+            <LazyDictionaryView
               focusedTermId={focusedDictId}
-              onOpenPattern={(id) => {
-                const match = CATALOG.find((item) => item.id === id);
-                if (match) setSelected(match);
-              }}
+              onOpenPattern={openPatternById}
               onOpenFoundation={(id) => {
                 navigateSection('guidelines', !inWorkspace);
                 setFocusedFoundationId(null);
@@ -1338,8 +1331,7 @@ export function App() {
           )}
 
           {section === 'sound' && (
-            <SoundView
-              sounds={SOUND_LIBRARY}
+            <LazySoundView
               focusedSoundId={focusedSoundId}
               selectedSoundIds={packSoundSet}
               onToggleBrandSound={(id) => toggleBrandMulti('soundIds', id)}
@@ -1347,10 +1339,7 @@ export function App() {
           )}
 
           {section === 'styles' && (
-            <StylesView
-              styleKits={STYLE_KITS}
-              fontPairings={FONT_PAIRINGS}
-              blueprints={LAYOUT_BLUEPRINTS}
+            <LazyStylesView
               initialSubView={stylesSub}
               onSubViewChange={setStylesSub}
               focusedStyleId={focusedStyleId}
@@ -1367,8 +1356,7 @@ export function App() {
           )}
 
           {section === 'guidelines' && (
-            <FoundationsView
-              chapters={FOUNDATION_CHAPTERS}
+            <LazyFoundationsView
               selectedFoundationIds={packFoundationSet}
               onTogglePack={toggleFoundationPack}
               focusedFoundationId={focusedFoundationId}
@@ -1376,8 +1364,7 @@ export function App() {
           )}
 
           {section === 'prompts' && (
-            <PromptLibraryView
-              prompts={PROMPT_LIBRARY}
+            <LazyPromptLibraryView
               selectedPromptIds={packPromptSet}
               onTogglePack={togglePromptPack}
               focusedPromptId={focusedPromptId}
@@ -1385,432 +1372,44 @@ export function App() {
           )}
 
           {section === 'explore' && (
-            <ExploreView
-              websites={WEBSITES_LIBRARY}
-              ecosystem={ECOSYSTEM_RESOURCES}
+            <LazyExploreView
               initialSubTab={exploreSub}
               onSubTabChange={setExploreSub}
               focusedWebsiteId={focusedWebsiteId}
               focusedEcosystemId={focusedEcosystemId}
               selectedWebsiteIds={packWebsiteSet}
               onToggleBrandWebsite={(id) => toggleBrandMulti('websiteIds', id)}
-              onOpenPattern={(id) => {
-                const match = CATALOG.find((item) => item.id === id);
-                if (match) setSelected(match);
-              }}
+              onOpenPattern={openPatternById}
             />
           )}
 
           {section === 'patterns' && (
-            <div
-              id="patterns-gallery"
-              className="scroll-mt-24 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-10 xl:gap-12 items-start"
-            >
-              {/* macOS Source-List Sticky Left Sidebar */}
-              <aside
-                aria-label="Pattern index filters"
-                className="hidden lg:block sticky top-[76px] max-h-[calc(100dvh-96px)] overflow-y-auto demo-no-scrollbar pr-1 pb-10 space-y-6"
-              >
-                <ClearableSearchInput
-                  value={query}
-                  onChange={setQuery}
-                  placeholder="Filter name, app, tag…"
-                  ariaLabel="Filter patterns"
-                  className="h-8 px-2.5 rounded-[9px]"
-                  inputClassName="text-[13px]"
-                />
-
-                <div>
-                  <div className="text-[11px] font-semibold text-[var(--ink-subtle)] px-2.5 mb-1.5">
-                    Categories
-                  </div>
-                  <nav aria-label="Categories" className="flex flex-col">
-                    <button
-                      type="button"
-                      onClick={() => setCatTab('all')}
-                      className={`px-2.5 py-[6px] rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] transition-colors duration-150 cursor-pointer ${
-                        catTab === 'all'
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                          : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-                      }`}
-                    >
-                      <span className="truncate">All</span>
-                      <span className={`text-[11.5px] tabular-nums ${catTab === 'all' ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`}>
-                        {scopedByUseCaseAndQuery.length}
-                      </span>
-                    </button>
-                    {CATEGORIES.map((cat) => {
-                      const catCount = scopedCategoryCounts[cat.id] ?? 0;
-                      const active = catTab === cat.id;
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => setCatTab(cat.id)}
-                          className={`px-2.5 py-[6px] rounded-[8px] flex items-center justify-between gap-2 text-left text-[13px] transition-[background-color,color,opacity] duration-150 cursor-pointer ${
-                            active
-                              ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                              : catCount === 0
-                              ? 'text-[var(--ink-subtle)] opacity-40 hover:opacity-80'
-                              : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-                          }`}
-                        >
-                          <span className="truncate">{cat.shortTitle}</span>
-                          <span className={`text-[11.5px] tabular-nums ${active ? 'text-[var(--accent-text)]' : 'text-[var(--ink-subtle)]'}`}>
-                            {catCount}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </nav>
-                </div>
-              </aside>
-
-              {/* Mobile & Tablet Compact Filter Controls */}
-              <div className="lg:hidden pb-4 mb-6 border-b border-[var(--ring)] space-y-3">
-                <div className="flex items-center gap-2.5">
-                  <ClearableSearchInput
-                    value={query}
-                    onChange={setQuery}
-                    placeholder="Filter name, app, tag…"
-                    ariaLabel="Filter patterns"
-                    className="h-10 flex-1"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setMobileFiltersOpen((o) => !o)}
-                    aria-expanded={mobileFiltersOpen}
-                    className="h-10 px-3.5 rounded-full bg-[var(--surface-subtle)] text-xs font-medium text-[var(--ink)] inline-flex items-center gap-1.5 shrink-0 cursor-pointer"
-                  >
-                    <span>Filters</span>
-                    {mobileActiveFilterCount > 0 && (
-                      <span className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] tabular-nums">
-                        {mobileActiveFilterCount}
-                      </span>
-                    )}
-                    <ChevronDown
-                      className={`w-3.5 h-3.5 text-[var(--ink-muted)] transition-transform duration-200 ${
-                        mobileFiltersOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                <div
-                  className="grid transition-[grid-template-rows] duration-[220ms] ease-out"
-                  style={{ gridTemplateRows: mobileFiltersOpen ? '1fr' : '0fr' }}
-                  aria-hidden={!mobileFiltersOpen}
-                >
-                  <div
-                    className="overflow-hidden"
-                    style={{ visibility: mobileFiltersOpen ? 'visible' : 'hidden' }}
-                  >
-                    <div className="pt-2 pb-1 space-y-4">
-                      <div className="space-y-1.5">
-                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Building a</div>
-                        <div className="flex flex-wrap gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setUseCase('all');
-                              setCatTab('all');
-                            }}
-                            className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
-                              useCase === 'all'
-                                ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                                : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                            }`}
-                          >
-                            Everything
-                          </button>
-                          {USE_CASES.map((uc) => (
-                            <button
-                              key={uc.id}
-                              type="button"
-                              onClick={() => {
-                                setUseCase(uc.id);
-                                setCatTab('all');
-                              }}
-                              className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
-                                useCase === uc.id
-                                  ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                                  : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                              }`}
-                            >
-                              {uc.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Platform</div>
-                        <div className="flex flex-wrap gap-1.5">
-                          <button
-                            type="button"
-                            onClick={() => setPlatform('all')}
-                            className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
-                              platform === 'all'
-                                ? 'bg-[var(--ink)] text-[var(--bg)] font-medium'
-                                : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                            }`}
-                          >
-                            All
-                          </button>
-                          {PLATFORMS.map((p) => (
-                            <button
-                              key={p.id}
-                              type="button"
-                              onClick={() => setPlatform(p.id)}
-                              className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
-                                platform === p.id
-                                  ? 'bg-[var(--ink)] text-[var(--bg)] font-medium'
-                                  : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                              }`}
-                            >
-                              {p.label}
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Render &amp; Focus</div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {([['all', 'All render'], ['css', 'CSS'], ['canvas', 'Canvas']] as [RenderFilter, string][]).map(
-                            ([id, label]) => (
-                              <button
-                                key={id}
-                                type="button"
-                                onClick={() => setRenderModeFilter(id)}
-                                className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
-                                  renderModeFilter === id
-                                    ? 'bg-[var(--ink)] text-[var(--bg)] font-medium'
-                                    : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                                }`}
-                              >
-                                {label}
-                              </button>
-                            ),
-                          )}
-                          {PATTERN_QUICK_TOPICS.map((t) => {
-                            const active = topicFilter === t.id;
-                            return (
-                              <button
-                                key={t.id}
-                                type="button"
-                                onClick={() => setTopicFilter(active ? 'all' : t.id)}
-                                className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
-                                  active
-                                    ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
-                                    : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                                }`}
-                              >
-                                {t.label}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
-
-                      {hasActiveFilters && (
-                        <div className="pt-1">
-                          <button
-                            type="button"
-                            onClick={resetAllFilters}
-                            className="h-8 px-3.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
-                          >
-                            Clear filters
-                          </button>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="overflow-x-auto demo-no-scrollbar flex items-center gap-1.5 border-t border-[var(--ring)]/70 pt-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setCatTab('all')}
-                    className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      catTab === 'all'
-                        ? 'bg-[var(--ink)] text-[var(--bg)]'
-                        : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                    }`}
-                  >
-                    All <span className="text-[10.5px] opacity-70 tabular-nums ml-0.5">{scopedByUseCaseAndQuery.length}</span>
-                  </button>
-                  {CATEGORIES.map((cat) => {
-                    const catCount = scopedCategoryCounts[cat.id] ?? 0;
-                    return (
-                      <button
-                        key={cat.id}
-                        type="button"
-                        onClick={() => setCatTab(cat.id)}
-                        className={`px-3 py-1 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                          catTab === cat.id
-                            ? 'bg-[var(--ink)] text-[var(--bg)]'
-                            : catCount === 0
-                            ? 'bg-[var(--surface-subtle)] text-[var(--ink-subtle)] opacity-45'
-                            : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
-                        }`}
-                      >
-                        {cat.shortTitle}{' '}
-                        <span className="text-[10.5px] opacity-70 tabular-nums ml-0.5">{catCount}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Right Main Specimen Stream */}
-              <div className="min-w-0">
-                <div className="pb-5 mb-7 border-b border-[var(--ring)] flex flex-col gap-3.5">
-                  <div className="flex flex-wrap items-baseline gap-2.5">
-                    <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-                      {streamHeading}
-                    </h2>
-                    <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
-                      {hasActiveFilters ? `${filtered.length} of ${CATALOG.length}` : CATALOG.length}
-                    </span>
-                  </div>
-
-                  {/* Inline desktop filter dropdowns */}
-                  <div className="hidden lg:flex flex-wrap items-center gap-2">
-                    <select
-                      aria-label="Filter by use case"
-                      value={useCase}
-                      onChange={(e) => {
-                        setUseCase(e.target.value as 'all' | UseCaseId);
-                        setCatTab('all');
-                      }}
-                      className={`h-8 pl-3 pr-7 rounded-full text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
-                        useCase !== 'all'
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
-                          : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
-                      }`}
-                    >
-                      <option value="all">Use case: All</option>
-                      {USE_CASES.map((uc) => (
-                        <option key={uc.id} value={uc.id}>
-                          Use case: {uc.label}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Filter by platform"
-                      value={platform}
-                      onChange={(e) => setPlatform(e.target.value as 'all' | Platform)}
-                      className={`h-8 pl-3 pr-7 rounded-full text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
-                        platform !== 'all'
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
-                          : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
-                      }`}
-                    >
-                      <option value="all">Platform: All</option>
-                      {PLATFORMS.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          Platform: {p.label}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Filter by topic"
-                      value={topicFilter}
-                      onChange={(e) => setTopicFilter(e.target.value as 'all' | QuickTopicId)}
-                      className={`h-8 pl-3 pr-7 rounded-full text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
-                        topicFilter !== 'all'
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
-                          : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
-                      }`}
-                    >
-                      <option value="all">Topic: All</option>
-                      {PATTERN_QUICK_TOPICS.map((t) => (
-                        <option key={t.id} value={t.id}>
-                          Topic: {t.label}
-                        </option>
-                      ))}
-                    </select>
-
-                    <select
-                      aria-label="Filter by render mode"
-                      value={renderModeFilter}
-                      onChange={(e) => setRenderModeFilter(e.target.value as RenderFilter)}
-                      className={`h-8 pl-3 pr-7 rounded-full text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
-                        renderModeFilter !== 'all'
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
-                          : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
-                      }`}
-                    >
-                      <option value="all">Render: All</option>
-                      <option value="css">Render: CSS</option>
-                      <option value="canvas">Render: Canvas</option>
-                    </select>
-
-                    {!query.trim() && (
-                      <select
-                        aria-label="Sort patterns"
-                        value={sortMode}
-                        onChange={(e) => setSortMode(e.target.value as SortMode)}
-                        className={`h-8 pl-3 pr-7 rounded-full text-[12px] font-medium outline-none focus:ring-2 focus:ring-[var(--accent)]/40 cursor-pointer transition-colors ${
-                          sortMode !== 'default'
-                            ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] shadow-[inset_0_0_0_1px_var(--accent)]'
-                            : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)]'
-                        }`}
-                      >
-                        <option value="default">Sort: Curated</option>
-                        <option value="az">Sort: A–Z</option>
-                      </select>
-                    )}
-
-                    {hasActiveFilters && (
-                      <button
-                        type="button"
-                        onClick={resetAllFilters}
-                        className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer whitespace-nowrap"
-                      >
-                        Clear
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                {catTab === 'anti-patterns' && <UnslopBanner />}
-
-                {filtered.length === 0 ? (
-                  <div className="rounded-[18px] bg-[var(--surface-subtle)] py-16 text-center space-y-2.5">
-                    <p className="font-display text-lg font-semibold text-[var(--ink)]">No matching patterns</p>
-                    <p className="text-[13px] text-[var(--ink-muted)]">
-                      Clear your search, platform, or preset filter to browse all {CATALOG.length} patterns.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={resetAllFilters}
-                      className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
-                    >
-                      Clear filters
-                    </button>
-                  </div>
-                ) : (
-                  <div className="grid sm:grid-cols-2 gap-x-7 gap-y-10">
-                    {filtered.map((item) => (
-                      <PatternCard
-                        key={item.id}
-                        item={item}
-                        inPack={packPatternSet.has(item.id)}
-                        onTogglePack={togglePatternPack}
-                        onOpenDetail={setSelected}
-                        matchHint={matchHintById[item.id] ?? null}
-                        highlighted={focusedPatternId === item.id}
-                      />
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+            <LazyPatternsView
+              catTab={catTab}
+              setCatTab={setCatTab}
+              useCase={useCase}
+              setUseCase={setUseCase}
+              platform={platform}
+              setPlatform={setPlatform}
+              renderModeFilter={renderModeFilter}
+              setRenderModeFilter={setRenderModeFilter}
+              topicFilter={topicFilter}
+              setTopicFilter={setTopicFilter}
+              sortMode={sortMode}
+              setSortMode={setSortMode}
+              query={query}
+              setQuery={setQuery}
+              hasActiveFilters={hasActiveFilters}
+              resetAllFilters={resetAllFilters}
+              packPatternSet={packPatternSet}
+              togglePatternPack={togglePatternPack}
+              onOpenDetail={setSelected}
+              focusedPatternId={focusedPatternId}
+              onFocusHandled={(id) => setFocusedPatternId((curr) => (curr === id ? null : curr))}
+            />
           )}
+          </Suspense>
+          </LoadBoundary>
           </div>
         </div>
       </main>
@@ -1873,117 +1472,128 @@ export function App() {
         </button>
       )}
 
-      <PromptPackBar
-        resolved={resolvedBrandBag}
-        onOpenCheckout={() => setCheckoutOpen(true)}
-        onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
-        aboveMobileDock={inWorkspace}
-      />
+      {library && (
+        <PromptPackBar
+          resolved={resolvedBrandBag}
+          onOpenCheckout={() => setCheckoutOpen(true)}
+          onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
+          aboveMobileDock={inWorkspace}
+        />
+      )}
 
-      <BrandCheckoutDrawer
-        open={checkoutOpen}
-        resolved={resolvedBrandBag}
-        onClose={() => setCheckoutOpen(false)}
-        onUpdateMeta={(patch) => setBrandBag((prev) => ({ ...prev, ...patch }))}
-        onClearSlot={clearBrandSlot}
-        onRemoveItem={(kind, id) => toggleBrandMulti(kind, id, true)}
-        onClearAll={() => {
-          const snapshot = brandBag;
-          setBrandBag(EMPTY_BRAND_BAG);
-          playSiteSound('swipe-archive-whoosh', { volume: 0.26 });
-          pushToast('Brand bag cleared', () => setBrandBag(snapshot));
-        }}
-        onApplyPreset={applyBrandPreset}
-        onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
-        onJumpToTab={(tab) => {
-          if (tab === 'fonts' || tab === 'colors' || tab === 'blueprints') {
-            setStylesSub(tab);
-            navigateSection('styles', !inWorkspace);
-          } else if (tab === 'styles') {
-            setStylesSub('kits');
-            navigateSection('styles', !inWorkspace);
-          } else {
-            navigateSection(tab, !inWorkspace);
-          }
-        }}
-      />
+      {overlaysUsed.checkout && library && (
+        <LoadBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <LazyBrandCheckoutDrawer
+              open={checkoutOpen}
+              resolved={resolvedBrandBag}
+              onClose={() => setCheckoutOpen(false)}
+              onUpdateMeta={(patch) => setBrandBag((prev) => ({ ...prev, ...patch }))}
+              onClearSlot={clearBrandSlot}
+              onRemoveItem={(kind, id) => toggleBrandMulti(kind, id, true)}
+              onClearAll={() => {
+                const snapshot = brandBag;
+                setBrandBag(EMPTY_BRAND_BAG);
+                playSiteSound('swipe-archive-whoosh', { volume: 0.26 });
+                pushToast('Brand bag cleared', () => setBrandBag(snapshot));
+              }}
+              onApplyPreset={applyBrandPreset}
+              onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
+              onJumpToTab={(tab) => {
+                if (tab === 'fonts' || tab === 'colors' || tab === 'blueprints') {
+                  setStylesSub(tab);
+                  navigateSection('styles', !inWorkspace);
+                } else if (tab === 'styles') {
+                  setStylesSub('kits');
+                  navigateSection('styles', !inWorkspace);
+                } else {
+                  navigateSection(tab, !inWorkspace);
+                }
+              }}
+            />
+          </Suspense>
+        </LoadBoundary>
+      )}
 
-      <DetailDrawer
-        item={selected}
-        inPack={selected ? packPatternSet.has(selected.id) : false}
-        onTogglePack={togglePatternPack}
-        onClose={() => setSelected(null)}
-      />
+      {overlaysUsed.detail && (
+        <LoadBoundary fallback={null}>
+          <Suspense fallback={null}>
+            <LazyDetailDrawer
+              item={selected}
+              inPack={selected ? packPatternSet.has(selected.id) : false}
+              onTogglePack={togglePatternPack}
+              onClose={() => setSelected(null)}
+            />
+          </Suspense>
+        </LoadBoundary>
+      )}
 
       <UndoToast toasts={toasts} onDismiss={dismissToast} />
 
-      <CommandMenuModal
-        open={cmdOpen}
-        items={CATALOG}
-        dictionary={DICTIONARY_ENTRIES}
-        sounds={SOUND_LIBRARY}
-        styleKits={STYLE_KITS}
-        fonts={FONT_PAIRINGS}
-        foundations={FOUNDATION_CHAPTERS}
-        prompts={PROMPT_LIBRARY}
-        websites={WEBSITES_LIBRARY}
-        ecosystem={ECOSYSTEM_RESOURCES}
-        brandBag={brandBag}
-        onClose={() => setCmdOpen(false)}
-        onJumpToPattern={jumpToPatternCard}
-        onInspectPattern={(item) => setSelected(item)}
-        onSelectDictionary={(d) => {
-          navigateSection('dictionary', !inWorkspace);
-          setFocusedDictId(null);
-          window.setTimeout(() => setFocusedDictId(d.id), 0);
-        }}
-        onSelectSound={(s) => {
-          navigateSection('sound', !inWorkspace);
-          setFocusedSoundId(null);
-          window.setTimeout(() => setFocusedSoundId(s.id), 0);
-        }}
-        onSelectStyle={(kit) => {
-          setStylesSub('kits');
-          navigateSection('styles', !inWorkspace);
-          setFocusedStyleId(null);
-          window.setTimeout(() => setFocusedStyleId(kit.id), 0);
-        }}
-        onSelectFont={(font) => {
-          setStylesSub('fonts');
-          navigateSection('styles', !inWorkspace);
-          setFocusedFontId(null);
-          window.setTimeout(() => setFocusedFontId(font.id), 0);
-        }}
-        onSelectFoundation={(f) => {
-          navigateSection('guidelines', !inWorkspace);
-          setFocusedFoundationId(null);
-          window.setTimeout(() => setFocusedFoundationId(f.id), 0);
-        }}
-        onSelectPrompt={(p) => {
-          navigateSection('prompts', !inWorkspace);
-          setFocusedPromptId(null);
-          window.setTimeout(() => setFocusedPromptId(p.id), 0);
-        }}
-        onSelectWebsite={(w) => {
-          setExploreSub('websites');
-          navigateSection('explore', !inWorkspace);
-          setFocusedWebsiteId(null);
-          window.setTimeout(() => setFocusedWebsiteId(w.id), 0);
-        }}
-        onSelectEcosystem={(e) => {
-          setExploreSub('ecosystem');
-          navigateSection('explore', !inWorkspace);
-          setFocusedEcosystemId(null);
-          window.setTimeout(() => setFocusedEcosystemId(e.id), 0);
-        }}
-        onToggleBrandPattern={(id) => toggleBrandMulti('patternIds', id)}
-        onToggleBrandSound={(id) => toggleBrandMulti('soundIds', id)}
-        onSelectBrandStyle={(id) => selectBrandSingle('styleKitId', id)}
-        onSelectBrandFont={(id) => selectBrandSingle('fontPairingId', id)}
-        onToggleBrandFoundation={(id) => toggleBrandMulti('foundationIds', id)}
-        onToggleBrandPrompt={(id) => toggleBrandMulti('promptIds', id)}
-        onToggleBrandWebsite={(id) => toggleBrandMulti('websiteIds', id)}
-      />
+      {overlaysUsed.cmd && (
+        <LoadBoundary fallback={null}>
+          <Suspense fallback={cmdOpen ? <OverlayLoading label="Loading search" /> : null}>
+            <LazyCommandMenu
+              open={cmdOpen}
+              brandBag={brandBag}
+              onClose={() => setCmdOpen(false)}
+              onJumpToPattern={jumpToPatternCard}
+              onInspectPattern={(item) => setSelected(item)}
+              onSelectDictionary={(d) => {
+                navigateSection('dictionary', !inWorkspace);
+                setFocusedDictId(null);
+                window.setTimeout(() => setFocusedDictId(d.id), 0);
+              }}
+              onSelectSound={(s) => {
+                navigateSection('sound', !inWorkspace);
+                setFocusedSoundId(null);
+                window.setTimeout(() => setFocusedSoundId(s.id), 0);
+              }}
+              onSelectStyle={(kit) => {
+                setStylesSub('kits');
+                navigateSection('styles', !inWorkspace);
+                setFocusedStyleId(null);
+                window.setTimeout(() => setFocusedStyleId(kit.id), 0);
+              }}
+              onSelectFont={(font) => {
+                setStylesSub('fonts');
+                navigateSection('styles', !inWorkspace);
+                setFocusedFontId(null);
+                window.setTimeout(() => setFocusedFontId(font.id), 0);
+              }}
+              onSelectFoundation={(f) => {
+                navigateSection('guidelines', !inWorkspace);
+                setFocusedFoundationId(null);
+                window.setTimeout(() => setFocusedFoundationId(f.id), 0);
+              }}
+              onSelectPrompt={(p) => {
+                navigateSection('prompts', !inWorkspace);
+                setFocusedPromptId(null);
+                window.setTimeout(() => setFocusedPromptId(p.id), 0);
+              }}
+              onSelectWebsite={(w) => {
+                setExploreSub('websites');
+                navigateSection('explore', !inWorkspace);
+                setFocusedWebsiteId(null);
+                window.setTimeout(() => setFocusedWebsiteId(w.id), 0);
+              }}
+              onSelectEcosystem={(e) => {
+                setExploreSub('ecosystem');
+                navigateSection('explore', !inWorkspace);
+                setFocusedEcosystemId(null);
+                window.setTimeout(() => setFocusedEcosystemId(e.id), 0);
+              }}
+              onToggleBrandPattern={(id) => toggleBrandMulti('patternIds', id)}
+              onToggleBrandSound={(id) => toggleBrandMulti('soundIds', id)}
+              onSelectBrandStyle={(id) => selectBrandSingle('styleKitId', id)}
+              onSelectBrandFont={(id) => selectBrandSingle('fontPairingId', id)}
+              onToggleBrandFoundation={(id) => toggleBrandMulti('foundationIds', id)}
+              onToggleBrandPrompt={(id) => toggleBrandMulti('promptIds', id)}
+              onToggleBrandWebsite={(id) => toggleBrandMulti('websiteIds', id)}
+            />
+          </Suspense>
+        </LoadBoundary>
+      )}
     </div>
   );
 }

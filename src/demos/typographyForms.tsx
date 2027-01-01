@@ -365,7 +365,7 @@ function CmdEnterTextareaSubmitDemo() {
         <button
           type="button"
           onClick={submit}
-          className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-white text-[10.5px] font-medium cursor-pointer"
+          className="px-2.5 py-1 rounded-md bg-[var(--accent)] text-[var(--on-accent)] text-[10.5px] font-medium cursor-pointer"
         >
           Send <kbd className="font-mono opacity-80 ml-0.5">⌘↵</kbd>
         </button>
@@ -438,7 +438,7 @@ function ConcreteProofCardDemo() {
           <div className="flex gap-2">
             <span>Fast</span><span>·</span><span>Secure</span><span>·</span><span>Easy</span>
           </div>
-          <span className="px-3 py-1 rounded-lg bg-[var(--accent)] text-white font-medium">
+          <span className="px-3 py-1 rounded-lg bg-[var(--accent)] text-[var(--on-accent)] font-medium">
             Get Started
           </span>
         </div>
@@ -489,7 +489,7 @@ function EmotionDrivenCaptionsDemo() {
             type="button"
             aria-pressed={tone === t}
             onClick={() => setTone(t)}
-            className={`px-2 py-0.5 rounded-full text-[10.5px] font-medium capitalize cursor-pointer ${
+            className={`min-h-6 px-2 rounded-full text-[10.5px] font-medium capitalize cursor-pointer ${
               tone === t
                 ? 'bg-[var(--ink)] text-[var(--bg)]'
                 : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'

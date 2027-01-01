@@ -106,10 +106,10 @@ for (const item of items) {
   }
   if (!Array.isArray(item.dos) || item.dos.length === 0) errors.push(`Empty dos on ${item.id}`);
   if (!Array.isArray(item.donts) || item.donts.length === 0) errors.push(`Empty donts on ${item.id}`);
-  if (!registryIds.has(item.id)) errors.push(`Catalog item "${item.id}" missing from DEMO_REGISTRY`);
+  if (!registryIds.has(item.id)) errors.push(`Catalog item "${item.id}" missing from the src/demos exports`);
 }
 for (const id of registryIds) {
-  if (!seenItems.has(id)) errors.push(`DEMO_REGISTRY entry "${id}" missing from catalog`);
+  if (!seenItems.has(id)) errors.push(`Demo "${id}" missing from catalog`);
 }
 
 const seenFoundations = new Set();
@@ -277,8 +277,12 @@ if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(enrichmentSrc)) {
 for (const dir of ['src', 'src/components', 'src/demos']) {
   for (const file of fs.readdirSync(path.join(rootDir, dir))) {
     if (!file.endsWith('.tsx')) continue;
-    if (/\btransition-all\b/.test(fs.readFileSync(path.join(rootDir, dir, file), 'utf8'))) {
+    const source = fs.readFileSync(path.join(rootDir, dir, file), 'utf8');
+    if (/\btransition-all\b/.test(source)) {
       errors.push(`${dir}/${file} uses transition-all; list exact properties instead`);
+    }
+    if (/["'`\s]bg-\[var\(--accent\)\][^"'`\n]*\stext-white\b/.test(source)) {
+      errors.push(`${dir}/${file} puts text-white on --accent; use text-[var(--on-accent)] instead`);
     }
   }
 }
@@ -305,6 +309,22 @@ for (const selector of [':root', '.dark']) {
       const ratio = (hi + 0.05) / (lo + 0.05);
       if (ratio < 4.5) errors.push(`src/index.css ${selector} --${ink} on --${bg} is ${ratio.toFixed(2)}:1; WCAG AA needs 4.5:1`);
     }
+  }
+}
+
+// Text on filled accent buttons: every section accent (and its hover) must pass with --on-accent.
+for (const [, selector, body] of indexCss.matchAll(/^([^\n{}]+) \{([^}]*--accent: #[^}]*)\}/gm)) {
+  const theme = selector.startsWith('.dark') ? '.dark' : ':root';
+  const themeBlock = indexCss.match(new RegExp(`^\\${theme} \\{([^}]*)\\}`, 'm'))?.[1] ?? '';
+  const onAccent = themeBlock.match(/--on-accent: (#[0-9a-f]{6});/i)?.[1];
+  if (!onAccent) {
+    errors.push(`src/index.css ${theme} is missing --on-accent`);
+    continue;
+  }
+  for (const [, name, hex] of body.matchAll(/--(accent|accent-hover): (#[0-9a-f]{6});/gi)) {
+    const [hi, lo] = [luminance(onAccent), luminance(hex)].sort((a, b) => b - a);
+    const ratio = (hi + 0.05) / (lo + 0.05);
+    if (ratio < 4.5) errors.push(`src/index.css ${selector} --on-accent on --${name} is ${ratio.toFixed(2)}:1; WCAG AA needs 4.5:1`);
   }
 }
 

@@ -87,6 +87,9 @@
         --ink-subtle: #6e6e73;
         --accent: #0071e3;
         --accent-text: #0066cc;
+        --on-accent: #ffffff;
+        --ok: #166534;
+        --err: #991b1b;
         --ring: rgba(0, 0, 0, 0.08);
       }
       html.dark {
@@ -97,6 +100,9 @@
         --ink-subtle: #98989d;
         --accent: #2997ff;
         --accent-text: #64b5ff;
+        --on-accent: #18181b;
+        --ok: #86efac;
+        --err: #fca5a5;
         --ring: rgba(255, 255, 255, 0.1);
       }
       * { box-sizing: border-box; }
@@ -110,7 +116,7 @@
         line-height: 1.55;
       }
       a { color: var(--accent-text); text-decoration: none; }
-      a:hover { text-decoration: underline; }
+      a:hover, main :is(p, li, td, dd) a { text-decoration: underline; text-underline-offset: 2px; }
       a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
       header {
         position: sticky;
@@ -287,7 +293,7 @@
         border-radius: 8px;
         border: 0;
         background: var(--accent);
-        color: #ffffff;
+        color: var(--on-accent);
         font-size: 13px;
         font-weight: 600;
         cursor: pointer;
@@ -311,8 +317,8 @@
         background: rgba(0, 113, 227, 0.12);
         color: var(--accent-text);
       }
-      .status-pill.ok { background: rgba(22, 163, 74, 0.14); color: #15803d; }
-      .status-pill.err { background: rgba(220, 38, 38, 0.14); color: #b91c1c; }
+      .status-pill.ok { background: rgba(22, 163, 74, 0.14); color: var(--ok); }
+      .status-pill.err { background: rgba(220, 38, 38, 0.14); color: var(--err); }
       .sandbox pre { margin: 0; max-height: 340px; background: var(--bg); }
       .err-list dt { font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 600; color: var(--ink); margin-top: 12px; }
       .err-list dd { margin: 2px 0 0; font-size: 14px; color: var(--ink-muted); }
@@ -339,12 +345,12 @@
       <section>
         <h2>Install and run immediately</h2>
         <p>The CLI ships in the official npm package <code>uimd-dev</code> and GitHub repository at <code>bin/uimd.mjs</code> (with <code>bin/agent-ui-library.mjs</code> as an alias) with zero runtime dependencies. Run it directly via <code>npx</code> or install globally to use the <code>uimd</code> command:</p>
-        <pre><code>npx uimd-dev --help
+        <pre tabindex="0"><code>npx uimd-dev --help
 npm install -g uimd-dev
 uimd health --json
 uimd search "apple hig" --limit 5 --json</code></pre>
         <p>Or run straight from GitHub without npm:</p>
-        <pre><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json</code></pre>
+        <pre tabindex="0"><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json</code></pre>
       </section>
       <section>
         <h2>Commands and flags</h2>
@@ -367,10 +373,10 @@ uimd search "apple hig" --limit 5 --json</code></pre>
       <section>
         <h2>Agent and scripting workflows</h2>
         <p>Generate a self-contained <code>AGENTS.md</code> or <code>DESIGN.md</code> straight into your repository:</p>
-        <pre><code>npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export agents --name "My App" &gt; AGENTS.md
+        <pre tabindex="0"><code>npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export agents --name "My App" &gt; AGENTS.md
 npx uimd-dev tokens all --format tailwind &gt; src/tokens.css</code></pre>
         <p>Pipe structured JSON into <code>jq</code> or coding-agent scripts:</p>
-        <pre><code>npx uimd-dev search "micro-click" --type sound --json | jq '.results[0].id'</code></pre>
+        <pre tabindex="0"><code>npx uimd-dev search "micro-click" --type sound --json | jq '.results[0].id'</code></pre>
       </section>
       <section>
         <h2>Exit codes and structured errors</h2>

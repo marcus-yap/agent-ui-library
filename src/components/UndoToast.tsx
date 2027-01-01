@@ -107,7 +107,7 @@ export function UndoToast({ toasts, onDismiss }: UndoToastProps) {
                   toast.onAction?.();
                   onDismiss(toast.id);
                 }}
-                className="h-7 px-2.5 rounded-full bg-[var(--accent-soft)] hover:bg-[var(--accent)] hover:text-white text-[var(--accent-text)] text-[11.5px] font-semibold inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
+                className="h-7 px-2.5 rounded-full bg-[var(--accent-soft)] hover:bg-[var(--accent)] hover:text-[var(--on-accent)] text-[var(--accent-text)] text-[11.5px] font-semibold inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
               >
                 <Undo2 className="w-3 h-3" />
                 <span>{toast.actionLabel ?? 'Undo'}</span>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Plus } from 'lucide-react';
 import type { CatalogItem } from '../types/catalog';
-import { DEMO_REGISTRY } from '../demos/registry';
+import { useNearViewport } from '../hooks/useNearViewport';
+import { PatternDemo } from './PatternDemo';
 
 interface PatternCardProps {
   item: CatalogItem;
@@ -15,7 +16,7 @@ interface PatternCardProps {
 export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHint, highlighted = false }: PatternCardProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
-  const Demo = DEMO_REGISTRY[item.id];
+  const [stageRef, stageNear] = useNearViewport<HTMLDivElement>();
 
   useEffect(() => () => {
     if (timerRef.current !== null) clearTimeout(timerRef.current);
@@ -42,13 +43,9 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
       id={`pattern-${item.id}`}
       className={`group flex flex-col gap-3 rounded-[18px] scroll-mt-24 ${highlighted ? 'focus-highlight' : ''}`}
     >
-      {/* Smooth satin Apple HIG showcase stage */}
-      <div className="relative h-52 rounded-[18px] specimen-stage overflow-hidden flex items-center justify-center">
-        {Demo ? (
-          <Demo />
-        ) : (
-          <span className="text-xs text-[var(--ink-subtle)]">Demo missing</span>
-        )}
+      {/* Smooth satin Apple HIG showcase stage. The demo runs only while the stage is near the viewport. */}
+      <div ref={stageRef} className="relative h-52 rounded-[18px] specimen-stage overflow-hidden flex items-center justify-center">
+        {stageNear && <PatternDemo id={item.id} category={item.category} />}
 
         {item.renderMode === 'canvas' && (
           <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] text-[10.5px] font-medium text-[var(--ink-muted)] pointer-events-none">
