@@ -665,6 +665,8 @@ check('public/robots.txt, llms files, and agent-skills manifest include API refs
 
 check('vercel.json security headers, enforced CSP, and API maxDuration', () => {
   const vc = JSON.parse(fs.readFileSync(path.join(rootDir, 'vercel.json'), 'utf8'));
+  // Vercel rejects a custom proxy next to a framework preset that builds its own middleware, such as Astro's.
+  assert.equal(vc.framework, null, 'framework must stay null while vercel.json sets proxy');
   const maxDur = vc.functions?.['api/*.ts']?.maxDuration;
   assert.ok(typeof maxDur === 'number' && maxDur > 0 && maxDur <= 30, `Expected maxDuration <= 30, got ${maxDur}`);
   const globalHeaders = vc.headers?.find((h) => h.source === '/(.*)')?.headers ?? [];
