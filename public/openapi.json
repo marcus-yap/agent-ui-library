@@ -1228,7 +1228,7 @@
           "Static Feeds"
         ],
         "summary": "List all interactive UI/UX dictionary terms",
-        "description": "Returns all 28 UI/UX dictionary terms mapping vague prompts (such as \"make it pop\") to exact terminology, Bad/Good labels, and copy-ready prompts.",
+        "description": "Returns all 52 UI/UX dictionary terms mapping vague prompts (such as \"make it pop\") to exact terminology, Bad/Good labels, and copy-ready prompts.",
         "security": [],
         "parameters": [
           {
@@ -1263,7 +1263,7 @@
           "Static Feeds"
         ],
         "summary": "List all Foundations and HIG chapters",
-        "description": "Returns all 11 chapters covering Apple HIG, Material 3 Expressive, Fluent 2, Vercel guidelines, motion laws, OKLCH color, typography, WCAG 2.2 AA, and Gestalt.",
+        "description": "Returns all 15 chapters covering Apple HIG, Material 3 Expressive, Fluent 2, Vercel guidelines, motion laws, OKLCH color, typography, WCAG 2.2 AA, and Gestalt.",
         "security": [],
         "parameters": [
           {
@@ -1298,7 +1298,7 @@
           "Static Feeds"
         ],
         "summary": "List all self-contained AI coding agent prompts",
-        "description": "Returns all 22 copy-ready prompts with zero external local file path dependencies.",
+        "description": "Returns all 28 copy-ready prompts with zero external local file path dependencies.",
         "security": [],
         "parameters": [
           {
@@ -1333,7 +1333,7 @@
           "Static Feeds"
         ],
         "summary": "List all curated exemplar websites",
-        "description": "Returns all 23 production websites with study notes, palettes, notable pattern IDs, and style prompts.",
+        "description": "Returns all 27 production websites with study notes, palettes, notable pattern IDs, and style prompts.",
         "security": [],
         "parameters": [
           {
@@ -1438,7 +1438,7 @@
           "Static Feeds"
         ],
         "summary": "List all curated UI ecosystem resources",
-        "description": "Returns 40 component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.",
+        "description": "Returns 46 component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.",
         "security": [],
         "parameters": [
           {

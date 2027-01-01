@@ -2,7 +2,7 @@
   "name": "uimd-ecosystem",
   "version": "5.0.0",
   "homepage": "https://uimd.dev",
-  "totalResources": 40,
+  "totalResources": 46,
   "categories": [
     {
       "id": "component-libraries",
@@ -276,6 +276,72 @@
       ]
     },
     {
+      "id": "react-aria",
+      "name": "React Aria Components",
+      "category": "component-libraries",
+      "platforms": [
+        "web",
+        "mobile"
+      ],
+      "summary": "Adobe’s library of more than 50 unstyled React components with built-in accessibility, keyboard, and touch behavior.",
+      "bestFor": "Hard widgets that agents often get wrong: date pickers, combo boxes, grids with selection, and drag and drop.",
+      "agentUsage": "Ask the agent to use the React Aria part for the behavior and your tokens for the style. The docs also offer llms.txt, an MCP server, and agent skills.",
+      "installOrRef": "npm install react-aria-components",
+      "url": "https://react-aria.adobe.com/",
+      "pricing": "Free",
+      "tags": [
+        "headless",
+        "a11y",
+        "react",
+        "date-picker",
+        "combobox",
+        "adobe"
+      ]
+    },
+    {
+      "id": "tanstack-table",
+      "name": "TanStack Table",
+      "category": "component-libraries",
+      "platforms": [
+        "web"
+      ],
+      "summary": "Headless table engine with sorting, filtering, grouping, pagination, selection, and column pinning. You write the markup.",
+      "bestFor": "Data tables that need real features but must use your own <table> markup and design tokens.",
+      "agentUsage": "Give the agent the table rules first (caption, scope, aria-sort, number alignment), because the library does not add markup or ARIA for you.",
+      "installOrRef": "npm install @tanstack/react-table",
+      "url": "https://tanstack.com/table/latest",
+      "pricing": "Free",
+      "tags": [
+        "table",
+        "data-grid",
+        "headless",
+        "sorting",
+        "dashboard"
+      ]
+    },
+    {
+      "id": "assistant-ui",
+      "name": "assistant-ui",
+      "category": "component-libraries",
+      "platforms": [
+        "web",
+        "mobile"
+      ],
+      "summary": "Open-source chat parts and a runtime for AI assistants: threads, composer, streaming, and tool calls, with adapters for common backends.",
+      "bestFor": "Products that need a complete assistant thread without building streaming and scroll behavior from zero.",
+      "agentUsage": "Let the CLI copy the chat source into the repo, then ask the agent to restyle it with your tokens and add your approval and citation states.",
+      "installOrRef": "npm install @assistant-ui/react",
+      "url": "https://www.assistant-ui.com/",
+      "pricing": "Free / Pro",
+      "tags": [
+        "ai",
+        "chat",
+        "streaming",
+        "agent",
+        "react"
+      ]
+    },
+    {
       "id": "heydamir-unslop",
       "name": "unslop (heydamir)",
       "category": "agent-skills",
@@ -441,6 +507,28 @@
         "devtools",
         "browser",
         "debugging",
+        "verification"
+      ]
+    },
+    {
+      "id": "playwright-mcp",
+      "name": "Playwright MCP",
+      "category": "agent-skills",
+      "platforms": [
+        "web"
+      ],
+      "summary": "Microsoft’s MCP server that lets an agent drive a real browser through the accessibility tree instead of screenshots.",
+      "bestFor": "Clicking through flows, testing forms and keyboard paths, and checking that controls have accessible names.",
+      "agentUsage": "Ask the agent to walk the main flow after each UI change. If a control is missing from the snapshot, a screen reader cannot use it well either.",
+      "installOrRef": "claude mcp add playwright npx @playwright/mcp@latest",
+      "url": "https://github.com/microsoft/playwright-mcp",
+      "pricing": "Free",
+      "tags": [
+        "mcp",
+        "playwright",
+        "browser",
+        "testing",
+        "a11y",
         "verification"
       ]
     },
@@ -660,6 +748,27 @@
       ]
     },
     {
+      "id": "utopia-fluid",
+      "name": "Utopia",
+      "category": "motion-guides",
+      "platforms": [
+        "web"
+      ],
+      "summary": "Free calculators for fluid type, space, and grid scales that grow between two screen widths without breakpoints.",
+      "bestFor": "Setting one type and spacing scale that works from a small phone to a wide desktop.",
+      "agentUsage": "Choose your smallest and largest screens and sizes, then give the resulting scale to the agent as tokens so that it stops writing one-off breakpoints.",
+      "installOrRef": "https://utopia.fyi",
+      "url": "https://utopia.fyi/",
+      "pricing": "Free",
+      "tags": [
+        "fluid-type",
+        "clamp",
+        "spacing",
+        "responsive",
+        "scale"
+      ]
+    },
+    {
       "id": "apple-hig",
       "name": "Apple Human Interface Guidelines",
       "category": "platform-higs",
@@ -721,6 +830,27 @@
         "desktop",
         "enterprise",
         "hig"
+      ]
+    },
+    {
+      "id": "wai-aria-apg",
+      "name": "W3C ARIA Authoring Practices Guide",
+      "category": "platform-higs",
+      "platforms": [
+        "web"
+      ],
+      "summary": "W3C patterns for dialogs, tabs, menus, combo boxes, grids, and more, with the expected keys, roles, and working examples.",
+      "bestFor": "Checking how a custom widget must behave with the keyboard and with a screen reader.",
+      "agentUsage": "Name the exact pattern (\"follow the APG modal dialog pattern\") and ask the agent to test each listed key. Prefer a native HTML element when one does the job.",
+      "installOrRef": "https://www.w3.org/WAI/ARIA/apg/patterns/",
+      "url": "https://www.w3.org/WAI/ARIA/apg/",
+      "pricing": "Free",
+      "tags": [
+        "aria",
+        "a11y",
+        "keyboard",
+        "w3c",
+        "widgets"
       ]
     },
     {

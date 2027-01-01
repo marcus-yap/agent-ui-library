@@ -190,6 +190,15 @@
   <url><loc>https://uimd.dev/dictionary/hairline-border</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/aspect-ratio-lock</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/stacking-scale</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/truncation-vs-wrapping</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/gutter</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/measure</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/vertical-rhythm</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/density</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/sticky-vs-fixed</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/scrim</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/safe-area</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/container-query</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/affordance</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/signifier</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/progressive-disclosure</loc><lastmod>2027-01-01</lastmod></url>
@@ -198,18 +207,33 @@
   <url><loc>https://uimd.dev/dictionary/fitts-law</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/rubber-banding</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/empty-state</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/focus-trap</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/inert</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/focus-ring</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/inline-validation</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/destructive-action</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/toast-banner-dialog</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/stagger</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/easing</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/open-graph</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/hidpi-images</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/blurhash</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/layout-shift</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/skeleton-screen</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/compositor-properties</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/debounce-vs-throttle</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/determinate-progress</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/lazy-loading</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/microcopy</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/front-loading</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/semantic-tokens</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/tabular-numerals</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/elevation-ladder</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/dictionary/reduced-motion</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/design-token</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/accessible-name</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/contrast-ratio</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/dictionary/color-only-signal</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/hig/apple-hig-liquid-glass</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/hig/material-design-3-expressive</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/hig/fluent-2-desktop-conventions</loc><lastmod>2027-01-01</lastmod></url>
@@ -221,6 +245,10 @@
   <url><loc>https://uimd.dev/hig/accent-color-and-non-ai-typography</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/hig/motion-vocabulary-and-sync-rules</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/hig/production-css-baseline</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/hig/responsive-adaptive-layout</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/hig/forms-and-validation</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/hig/ai-agent-interfaces</loc><lastmod>2027-01-01</lastmod></url>
+  <url><loc>https://uimd.dev/hig/tables-data-display</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/?tab=dictionary</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/?tab=sound</loc><lastmod>2027-01-01</lastmod></url>
   <url><loc>https://uimd.dev/?tab=styles</loc><lastmod>2027-01-01</lastmod></url>
