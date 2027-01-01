@@ -2,7 +2,7 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security vulnerability in **ui.md** (`https://uimd.dev`), its serverless API endpoints (especially `/api/preview`), or its CLI (`bin/uimd.mjs`), please report it privately rather than opening a public issue:
+If you discover a security vulnerability in **ui.md** (`https://uimd.dev`), its serverless API endpoints (especially `/api/preview`), or its CLI (`packages/cli/bin/uimd.mjs`), please report it privately rather than opening a public issue:
 
 - **GitHub private report:** https://github.com/marcus-yap/agent-ui-library/security/advisories/new
 - **Contact page:** https://uimd.dev/contact

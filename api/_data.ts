@@ -8,8 +8,6 @@ async function readPublicText(filename: string): Promise<string> {
   const candidates = [
     path.join(process.cwd(), 'public', filename),
     path.resolve(__dirname, '..', 'public', filename),
-    path.join(process.cwd(), filename),
-    path.resolve(__dirname, '..', filename),
   ];
 
   for (const filePath of candidates) {

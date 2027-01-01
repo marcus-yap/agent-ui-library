@@ -79,7 +79,7 @@
       "name": "agent-prompts",
       "description": "22 self-contained frontend & design prompts including ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, and HIG/WCAG/Vercel audits.",
       "url": "https://uimd.dev/skills/agent-prompts/SKILL.md",
-      "digest": "sha256-ebfa5b3fb2c7428474697f264f866a58907c8fd03cf71edf0102e97590c099dc"
+      "digest": "sha256-6277f384d80f266096698edc364270e7a7286f7d3e7f4aeab2c1df5ed893ec93"
     }
   ]
 }

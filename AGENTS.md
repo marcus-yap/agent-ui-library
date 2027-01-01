@@ -4,7 +4,7 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 
 - **Live Site:** https://uimd.dev/
 - **API & Developer Portal:** https://uimd.dev/developers
-- **CLI (`uimd`):** https://uimd.dev/cli (`node bin/uimd.mjs`)
+- **CLI (`uimd`):** https://uimd.dev/cli (`node packages/cli/bin/uimd.mjs`)
 - **OpenAPI 3.1.0 Spec:** https://uimd.dev/openapi.json
 - **RFC 9727 API Catalog:** https://uimd.dev/.well-known/api-catalog
 - **HTTP Discovery Endpoints:** `/llms.txt` · `/llms-full.txt` · `/api/health` · `/api/search` · `/api/pack` · `/api/tokens` · `/catalog.json` · `/dictionary.json` · `/sounds.json` · `/styles.json` · `/foundations.json` · `/prompts.json` · `/websites.json` · `/ecosystem.json` · `/.well-known/agent-skills/index.json` · `/skills/*/SKILL.md`
@@ -19,11 +19,13 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 | Loading states, SWR, optimistic UI, ⌘K menus, hit slop, forms, typography | `skills/ui-product-polish/SKILL.md` |
 | Visual review, removing AI-generated slop, `DESIGN.md` gate, UI copy | `skills/ui-unslop/SKILL.md` |
 | Copy-ready prompts (ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, HIG/WCAG/Vercel reviews) | `skills/agent-prompts/SKILL.md` |
-| UI/UX dictionary terms (`"make it pop"` → exact term) | `dictionary.json` |
-| Procedural Web Audio sounds, style kits, font pairings, blueprints, websites | `sounds.json`, `styles.json`, `websites.json` |
-| Libraries, skills, platform HIGs & inspiration archives | `ECOSYSTEM.md` or `ecosystem.json` |
+| UI/UX dictionary terms (`"make it pop"` → exact term) | `public/dictionary.json` |
+| Procedural Web Audio sounds, style kits, font pairings, blueprints, websites | `public/sounds.json`, `public/styles.json`, `public/websites.json` |
+| Libraries, skills, platform HIGs & inspiration archives | `ECOSYSTEM.md` or `public/ecosystem.json` |
 | Targeted low-token retrieval | `GET https://uimd.dev/api/search?q=<topic>&format=md` |
-| Complete verbose reference (single file) | `llms-full.txt` |
+| Complete verbose reference (single file) | `public/llms-full.txt` |
+
+Generated files live only in `public/`, which the site serves at its root (`public/catalog.json` → `https://uimd.dev/catalog.json`). Edit `src/data/`, not `public/`.
 
 ## Default Rendering Strategy
 
@@ -44,7 +46,7 @@ Use this repository and live site as a compact, cross-platform frontend referenc
 
 ## Repo Commands
 
-- `npm run generate:docs` — regenerates all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, static HTML pages (`/developers`, `/cli`, `/about`, `/contact`, `/privacy`), `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
+- `npm run generate:docs` — regenerates `public/` from `src/data/` and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, static HTML pages (`/developers`, `/cli`, `/about`, `/contact`, `/privacy`), `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
 <!-- AUTO:VERIFY_TOTALS:START -->
 - `npm run verify:catalog` — verifies 1-to-1 match for all 173 patterns, 28 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 11 guidelines, 22 self-contained prompts, 23 websites, and 40 ecosystem resources.
 <!-- AUTO:VERIFY_TOTALS:END -->
