@@ -1,11 +1,11 @@
 import { LIBRARY_COUNTS } from '../src/data/counts';
 import { HERO_PICKS, STARTER_IDS } from '../src/data/featured';
-import { TABS, expect, openTab, test } from './fixtures';
+import { SECTIONS, SECTION_IDS, expect, openSection, sectionContent, test } from './fixtures';
 
-test('the Patterns tab does not download other tabs, overlays, or preview fonts', async ({ page }) => {
+test('the Patterns section does not download other sections, overlays, or preview fonts', async ({ page }) => {
   const requests: string[] = [];
   page.on('request', (req) => requests.push(req.url()));
-  await openTab(page, 'patterns');
+  await openSection(page, 'patterns');
   await page.waitForLoadState('networkidle');
   const unwanted =
     /fonts\.googleapis|(Dictionary|Sound|Styles|Foundations|PromptLibrary|Explore)View|CommandMenu|BrandCheckout|DetailDrawer/;
@@ -13,7 +13,7 @@ test('the Patterns tab does not download other tabs, overlays, or preview fonts'
 });
 
 test('only demos near the screen are mounted', async ({ page }) => {
-  await openTab(page, 'patterns');
+  await openSection(page, 'patterns');
   const stages = page.locator('article[id^="pattern-"] .specimen-stage');
   const total = await stages.count();
   const mounted = () => stages.evaluateAll((els) => els.filter((el) => el.querySelector(':scope > :not(span)')).length);
@@ -27,35 +27,167 @@ test('only demos near the screen are mounted', async ({ page }) => {
   expect(await mounted()).toBeLessThan(total / 4);
 });
 
-test('every tab opens from the navigation', async ({ page }) => {
-  await openTab(page, 'patterns');
-  const nav = page.getByRole('tablist').first().getByRole('tab');
-  await expect(nav).toHaveCount(TABS.length);
-  for (const tab of await nav.all()) {
-    await tab.click();
-    await expect(tab).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('#workspace-tabs h2, #workspace-tabs article').first()).toBeVisible();
+test('the navigation is links that open sections without a page load', async ({ page, context }) => {
+  await openSection(page, 'explore');
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }));
+  const nav = page.getByRole('navigation', { name: 'Primary sections' });
+  for (const id of SECTION_IDS) {
+    const { label, path, title } = SECTIONS[id];
+    const link = nav.getByRole('link', { name: label, exact: true });
+    await expect(link).toHaveAttribute('href', path);
+    await link.click();
+    await expect(page).toHaveURL(path);
+    await expect(page).toHaveTitle(`${title} — ui.md`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://uimd.dev${path}`);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
+    await expect(nav.locator('[aria-current="page"]')).toHaveText([new RegExp(label)]);
+    await expect(sectionContent(page)).toBeInViewport();
   }
+  expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true);
+
+  const [tab] = await Promise.all([
+    context.waitForEvent('page'),
+    nav.getByRole('link', { name: 'Sound', exact: true }).click({ modifiers: ['ControlOrMeta'] }),
+  ]);
+  await expect(tab).toHaveURL('/sound');
+  await expect(page).toHaveURL('/explore');
+});
+
+for (const id of SECTION_IDS) {
+  test(`${SECTIONS[id].path} opens on its section, with no hero, loading state, or jump`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const seen: string[] = [];
+      Object.assign(window, { seen });
+      new MutationObserver(() => {
+        if (document.querySelector('#home-banner')) seen.push('hero');
+        if (document.querySelector('#root [role="status"].min-h-\\[100dvh\\]')) seen.push('loading');
+        if (document.querySelector('#root')?.childElementCount === 0) seen.push('blank');
+      }).observe(document, { childList: true, subtree: true });
+      addEventListener('scroll', () => seen.push('scroll'));
+    });
+    await openSection(page, id);
+    expect(await page.evaluate(() => (window as unknown as { seen: string[] }).seen)).toEqual([]);
+    await expect(page).toHaveURL(SECTIONS[id].path);
+    await expect(page.getByRole('navigation', { name: 'Primary sections' }).locator('[aria-current="page"]')).toHaveText(
+      new RegExp(SECTIONS[id].label),
+    );
+  });
+}
+
+const OLD_LINKS = {
+  ...Object.fromEntries(SECTION_IDS.map((id) => [`/?tab=${id}`, SECTIONS[id].path])),
+  '/?tab=foundations': '/hig',
+  '/?tab=playbook': '/styles?sub=colors',
+  '/?tab=websites': '/explore',
+  '/?tab=ecosystem': '/explore?sub=ecosystem',
+  '/?tab=styles&sub=fonts': '/styles?sub=fonts',
+  '/?tab=styles&sub=motion': '/styles?sub=colors',
+  '/?tab=explore&sub=ecosystem': '/explore?sub=ecosystem',
+  '/?tab=patterns&cat=mobile-patterns&utm_source=x': '/patterns?cat=mobile-patterns&utm_source=x',
+  '/?tab=sound&ref=newsletter#top': '/sound?ref=newsletter#top',
+  '/?tab=unknown': '/patterns',
+  '/?q=liquid&platform=web': '/patterns?q=liquid&platform=web',
+  '/index.html?tab=prompts': '/prompts',
+};
+for (const [from, to] of Object.entries(OLD_LINKS)) {
+  test(`old link ${from} becomes ${to}`, async ({ page }) => {
+    await page.goto(from);
+    await expect(sectionContent(page)).toBeVisible();
+    await expect(page).toHaveURL(to);
+    await expect(page.locator('#home-banner')).toHaveCount(0);
+    // Rewritten in place, so Back leaves the site instead of repeating the old link.
+    expect(await page.evaluate(() => history.length)).toBe(2);
+  });
+}
+
+test('other parameters on the homepage do not skip the hero', async ({ page }) => {
+  await page.goto('/?utm_source=x');
+  await expect(page.getByRole('region', { name: 'Try a pattern' })).toBeInViewport();
+  await expect(page).toHaveURL('/?utm_source=x');
+});
+
+test('Back and Forward move between sections and restore them', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Library sections' }).getByRole('button', { name: 'Patterns' }).click();
+  await expect(page).toHaveURL('/patterns');
+  await expect(page.locator('#home-banner')).toHaveCount(0);
+
+  await page.getByLabel('Filter by use case').selectOption('mobile-app');
+  await expect(page).toHaveURL('/patterns?use=mobile-app');
+  await page.evaluate(() => window.scrollTo(0, 1200));
+  await expect.poll(() => page.evaluate(() => history.state?.scrollY)).toBe(1200);
+
+  const nav = page.getByRole('navigation', { name: 'Primary sections' });
+  await nav.getByRole('link', { name: 'Styles', exact: true }).click();
+  await expect(page).toHaveURL('/styles');
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  await page.getByRole('tab', { name: /Fonts/ }).click();
+  await expect(page).toHaveURL('/styles?sub=fonts');
+  await nav.getByRole('link', { name: 'Sound', exact: true }).click();
+  await expect(page).toHaveURL('/sound');
+
+  await page.goBack();
+  await expect(page).toHaveURL('/styles?sub=fonts');
+  await expect(page.getByRole('tab', { name: /Fonts/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(nav.locator('[aria-current="page"]')).toHaveText(/Styles/);
+  await page.goBack();
+  await expect(page).toHaveURL('/patterns?use=mobile-app');
+  await expect(page.getByLabel('Filter by use case')).toHaveValue('mobile-app');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(1200);
+  await page.goBack();
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('#home-banner')).toBeInViewport();
+  await expect(page).toHaveTitle(/Anti-Slop API/);
+  await page.goForward();
+  await expect(page).toHaveURL('/patterns?use=mobile-app');
+  await expect(page.getByLabel('Filter by use case')).toHaveValue('mobile-app');
+});
+
+test('a reload keeps the section, filters, and scroll position', async ({ page }) => {
+  await openSection(page, 'patterns', '?cat=mobile-patterns');
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await expect.poll(() => page.evaluate(() => history.state?.scrollY)).toBe(900);
+  await page.reload();
+  await expect(sectionContent(page)).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(900);
+  await expect(page).toHaveURL('/patterns?cat=mobile-patterns');
+});
+
+test('the logo returns to the homepage', async ({ page }) => {
+  await openSection(page, 'patterns', '?q=toggle');
+  await page.getByRole('navigation', { name: 'Primary sections' }).getByRole('link', { name: 'ui.md home' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.locator('#home-banner')).toBeInViewport();
+  // The bar is hidden over the hero, so it must not take keyboard focus there.
+  await expect(page.locator('nav[aria-label="Primary sections"]').first()).toHaveAttribute('inert');
+});
+
+test('keyboard focus moves to the section heading when the pressed control is gone', async ({ page }) => {
+  await page.goto('/');
+  const tile = page.getByRole('navigation', { name: 'Library sections' }).getByRole('button', { name: 'Sound' });
+  await tile.press('Enter');
+  await expect(page.getByRole('heading', { level: 1, name: SECTIONS.sound.title })).toBeFocused();
 });
 
 test('search opens with the keyboard and jumps to a pattern', async ({ page }) => {
-  await openTab(page, 'dictionary');
+  await openSection(page, 'dictionary');
   await page.keyboard.press('ControlOrMeta+k');
   const dialog = page.getByRole('dialog');
   await dialog.getByRole('textbox').or(dialog.getByRole('combobox')).first().fill('overshoot');
   await dialog.getByText('Overshoot', { exact: false }).first().click();
   await expect(page.locator('#pattern-overshoot-toggle')).toBeInViewport();
+  await expect(page).toHaveURL('/patterns');
   await expect(page.getByRole('dialog', { name: /search|command/i })).toHaveCount(0);
 });
 
 test('a shared link restores the category and search', async ({ page }) => {
-  await openTab(page, 'patterns', '&cat=&q=liquid');
+  await openSection(page, 'patterns', '?cat=&q=liquid');
   await expect(page.locator('#pattern-liquid-glass-control-layer')).toBeVisible();
   await expect(page.locator('#pattern-overshoot-toggle')).toHaveCount(0);
 });
 
 test('accent buttons use dark text in dark mode', async ({ page }) => {
-  await openTab(page, 'patterns');
+  await openSection(page, 'patterns');
   const onAccent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--on-accent').trim());
   expect(await onAccent()).toMatch(/^#fff(fff)?$/);
   await page.evaluate(() => localStorage.setItem('agent-ui-theme', 'dark'));
@@ -81,18 +213,48 @@ test('entry pages are readable without JavaScript', async ({ browser }) => {
   }
 });
 
+test('section pages are readable without JavaScript', async ({ browser }) => {
+  const page = await (await browser.newContext({ javaScriptEnabled: false })).newPage();
+  for (const id of SECTION_IDS) {
+    await page.goto(SECTIONS[id].path);
+    const main = page.getByRole('main');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveText(SECTIONS[id].title);
+    await expect(main.getByRole('heading', { level: 2 }).first()).toBeVisible();
+    await expect(main.getByRole('listitem').first()).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Primary sections' }).getByRole('link')).toHaveCount(SECTION_IDS.length + 1);
+    await expect(page.getByRole('button')).toHaveCount(0);
+  }
+  await page.goto('/patterns');
+  await expect(page.locator('main a[href^="/patterns/"]')).toHaveCount(LIBRARY_COUNTS.patterns);
+  await page.goto('/dictionary');
+  await page.getByRole('navigation', { name: 'Primary sections' }).getByRole('link', { name: 'Guidelines' }).click();
+  await page.getByRole('main').getByRole('link').first().click();
+  await expect(page).toHaveURL(/\/hig\/./);
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Guidelines' }).click();
+  await expect(page).toHaveURL('/hig');
+});
+
 test.describe('phone', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
-  for (const tab of TABS) {
-    test(`${tab} tab fits the screen width`, async ({ page }) => {
-      await openTab(page, tab);
+  for (const id of SECTION_IDS) {
+    test(`${id} section fits the screen width`, async ({ page }) => {
+      await openSection(page, id);
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow).toBeLessThanOrEqual(0);
     });
   }
-  for (const path of ['patterns', 'patterns/overshoot-toggle', 'dictionary/visual-hierarchy', 'hig/apple-hig-liquid-glass', 'developers']) {
+  test('the dock opens sections', async ({ page }) => {
+    await openSection(page, 'patterns');
+    const dock = page.getByRole('navigation', { name: 'Primary sections' });
+    await dock.getByRole('link', { name: 'Guides' }).tap();
+    await expect(page).toHaveURL('/hig');
+    await expect(dock.locator('[aria-current="page"]')).toHaveText('Guides');
+    await expect(sectionContent(page)).toBeInViewport();
+  });
+
+  for (const path of ['patterns/overshoot-toggle', 'dictionary/visual-hierarchy', 'hig/apple-hig-liquid-glass', 'developers']) {
     test(`/${path} page fits the screen width`, async ({ page }) => {
       await page.route('**/api/v1/**', (route) => route.fulfill({ json: { status: 'ok' } }));
       await page.goto(`/${path}.html`);
@@ -123,7 +285,7 @@ test.describe('homepage', () => {
       await page.setViewportSize({ width, height });
       await page.goto('/');
       const tiles = page.getByRole('navigation', { name: 'Library sections' }).getByRole('button');
-      await expect(tiles).toHaveCount(TABS.length + 1);
+      await expect(tiles).toHaveCount(SECTION_IDS.length + 1);
       const copy = page.getByRole('button', { name: 'Copy prompt' });
       for (const el of [...(await tiles.all()), copy]) await expect(el).toBeInViewport({ ratio: 1 });
       const overflow = await page.evaluate(
@@ -159,18 +321,18 @@ test.describe('homepage', () => {
   test('a section tile opens that section', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('navigation', { name: 'Library sections' }).getByRole('button', { name: 'Sound' }).click();
-    await expect(page).toHaveURL(/tab=sound/);
+    await expect(page).toHaveURL('/sound');
     await expect(page.locator('#workspace-tabs h2').first()).toBeInViewport();
   });
 });
 
 test('picks lead the gallery until a filter is used', async ({ page }) => {
-  await openTab(page, 'patterns');
+  await openSection(page, 'patterns');
   const cards = page.locator('article[id^="pattern-"]');
   const ids = await cards.evaluateAll((els) => els.map((el) => el.id.slice('pattern-'.length)));
   expect(ids.slice(0, STARTER_IDS.length)).toEqual(STARTER_IDS);
   expect(new Set(ids).size).toBe(LIBRARY_COUNTS.patterns);
   expect(ids).toHaveLength(LIBRARY_COUNTS.patterns);
-  await openTab(page, 'patterns', '&cat=mobile-patterns');
+  await openSection(page, 'patterns', '?cat=mobile-patterns');
   await expect(page.getByRole('heading', { name: 'Start here' })).toHaveCount(0);
 });
