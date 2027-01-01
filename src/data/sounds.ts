@@ -59,7 +59,7 @@ gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);`,
     preset: 'soft-toggle-pop',
     summary: 'Directional pitch bend that rises subtly for ON and drops gently for OFF so state is audible with eyes closed.',
     whenToUse: 'Switch controls, dark-mode toggles, bookmarking, and binary settings.',
-    timingSpec: '3ms attack · 55ms pitch sweep',
+    timingSpec: '3ms attack · 48ms pitch sweep',
     frequencySpec: 'ON 320→620 Hz · OFF 430→220 Hz',
     hapticPairing: 'iOS: UIImpactFeedbackGenerator(.soft) · Android: VIRTUAL_KEY',
     prompt: `Build a directional toggle sound with Web Audio API sine oscillator:

@@ -1,6 +1,6 @@
 ---
 name: agent-prompts
-description: 22 self-contained frontend and design prompts for AI coding agents covering ASD-STE100 plain technical copy, DESIGN.md gates, 3-step unslop workflows, modern CSS audits, Apple HIG/WCAG/Vercel audits, browser verification loops, and prompt anti-patterns.
+description: Self-contained frontend and design prompts for AI coding agents covering ASD-STE100 plain technical copy, DESIGN.md gates, 3-step unslop workflows, modern CSS audits, Apple HIG/WCAG/Vercel audits, browser verification loops, and prompt anti-patterns.
 ---
 
 # AI Coding Agent Prompt Playbook

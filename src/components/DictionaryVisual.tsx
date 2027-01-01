@@ -156,7 +156,7 @@ export function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
                 : 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/40 z-0'
             }`}
           >
-            {good ? 'modal: z-50' : 'z-index: 9999'}
+            {good ? 'modal: 300' : 'z-index: 9999'}
           </div>
         </div>
       );

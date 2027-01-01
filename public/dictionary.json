@@ -169,7 +169,7 @@
       "category": "visual-layout",
       "vaguePrompt": "put it on top",
       "shortDef": "Fixed numeric tiers beat arbitrary z-index: 99999 hacks.",
-      "prompt": "Define a documented z-index stacking scale (base 0, sticky 10, dropdown 20, nav 30, backdrop 40, modal/drawer 50, toast 60) and isolate local overlays with isolation: isolate. Never use z-index: 9999.",
+      "prompt": "Define a documented z-index stacking scale (base 0, sticky 10, popover 100, drawer 200, modal 300, toast 999) and isolate local overlays with isolation: isolate. Never use z-index: 9999.",
       "badLabel": "z: 99999",
       "goodLabel": "Tier scale",
       "relatedFoundationId": "typography-spacing-zindex",

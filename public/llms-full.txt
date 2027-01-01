@@ -932,7 +932,7 @@ struct FinishSwatchPicker: View {
 - Avoid: Do not spin cards wildly on fast flicks. Do not skip keyboard or click-to-move alternatives in real apps.
 ```css
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tilt = reduce ? 0 : Math.max(-14, Math.min(14, velocityX * 14));
+const tilt = reduce ? 0 : Math.max(-14, Math.min(14, velocityX * 8));
 card.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg) scale(${reduce ? 1 : 1.03})`;
 ```
 
@@ -4053,7 +4053,7 @@ Lock media containers to explicit aspect ratios (aspect-video, aspect-[16/10], o
 - Summary: Fixed numeric tiers beat arbitrary z-index: 99999 hacks.
 - Avoid: z: 99999 | Use: Tier scale
 ```text
-Define a documented z-index stacking scale (base 0, sticky 10, dropdown 20, nav 30, backdrop 40, modal/drawer 50, toast 60) and isolate local overlays with isolation: isolate. Never use z-index: 9999.
+Define a documented z-index stacking scale (base 0, sticky 10, popover 100, drawer 200, modal 300, toast 999) and isolate local overlays with isolation: isolate. Never use z-index: 9999.
 ```
 
 ### Truncation vs wrapping (`truncation-vs-wrapping`)
@@ -5340,7 +5340,7 @@ Synthesize a crisp 18ms UI micro-click using Web Audio API (no MP3 assets):
 ```
 
 ### Soft toggle pop (ON vs OFF) (`soft-toggle-pop`)
-- Spec: 3ms attack · 55ms pitch sweep | ON 320→620 Hz · OFF 430→220 Hz | Haptics: iOS: UIImpactFeedbackGenerator(.soft) · Android: VIRTUAL_KEY
+- Spec: 3ms attack · 48ms pitch sweep | ON 320→620 Hz · OFF 430→220 Hz | Haptics: iOS: UIImpactFeedbackGenerator(.soft) · Android: VIRTUAL_KEY
 - Summary: Directional pitch bend that rises subtly for ON and drops gently for OFF so state is audible with eyes closed.
 ```text
 Build a directional toggle sound with Web Audio API sine oscillator:
@@ -5529,7 +5529,7 @@ Adopt an Architectural Monochrome aesthetic:
 Adopt an Expressive Cobalt consumer-app aesthetic:
 - Colors: Clean off-white #FAF9F6 canvas, crisp #FFFFFF sheets, #14151A ink, bold cobalt #2E4BFF primary buttons.
 - Controls: Generous 48px tap targets, rounded-full CTAs, soft layered elevation on sheets and floating docks.
-- Motion: Tactile spring overshoot strictly on switches, pops, and tray reveals (<320ms).
+- Motion: Tactile spring overshoot strictly on switches, pops, and tray reveals (320ms or less).
 ```
 
 ### Neo-Brutalist Zine (`neo-brutalist-zine` · Loud · Hard-Shadow · Print)
