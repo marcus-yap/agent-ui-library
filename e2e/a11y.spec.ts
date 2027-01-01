@@ -1,0 +1,73 @@
+import { CATEGORIES } from '../src/data/categories';
+import { TABS, THEMES, auditA11y, expect, openTab, test } from './fixtures';
+
+// Contrast is not checked where low contrast is the subject of the demo. Every other rule still runs.
+const LOW_CONTRAST_ON_PURPOSE = [
+  /^pattern-slop-/, // anti-patterns that show what to avoid
+  /^pattern-scroll-text-highlight-reveal$/, // words start dim and light up on scroll
+  /^pattern-reduced-motion-fallback$/, // shows the faded half of a transition
+  /^pattern-asymmetric-enter-exit$/, // shows the faded half of a transition
+];
+
+for (const theme of THEMES) {
+  test.describe(`${theme} theme`, () => {
+    test.use({ colorScheme: theme });
+
+    for (const tab of TABS) {
+      test(`${tab} tab has no WCAG A or AA failures`, async ({ page }) => {
+        await openTab(page, tab);
+        // Pattern demos are audited one by one below.
+        expect(await auditA11y(page, undefined, ['article[id^="pattern-"] .specimen-stage'])).toEqual([]);
+      });
+    }
+
+    for (const { id } of CATEGORIES) {
+      test(`${id} demos have no WCAG A or AA failures`, async ({ page }) => {
+        await openTab(page, 'patterns', `&cat=${id}`);
+        const failures: string[] = [];
+        for (const card of await page.locator('article[id^="pattern-"]').all()) {
+          const name = (await card.getAttribute('id'))!;
+          await card.scrollIntoViewIfNeeded();
+          const stage = card.locator('.specimen-stage');
+          await expect(stage.locator(':scope > :not(span)').first()).toBeAttached();
+          const found = (await auditA11y(page, stage)).filter(
+            (f) => !(f.startsWith('color-contrast') && LOW_CONTRAST_ON_PURPOSE.some((re) => re.test(name))),
+          );
+          failures.push(...found.map((f) => `${name} ${f}`));
+        }
+        expect(failures).toEqual([]);
+      });
+    }
+
+    test('details, search, and brand checkout have no WCAG A or AA failures', async ({ page }) => {
+      await openTab(page, 'patterns');
+      const card = page.locator('#pattern-overshoot-toggle');
+      const dialog = page.getByRole('dialog');
+
+      await card.getByRole('button', { name: 'Inspect Overshoot toggle' }).click();
+      await expect(dialog).toBeVisible();
+      expect(await auditA11y(page, dialog)).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+
+      await page.getByRole('button', { name: 'Search library' }).click();
+      await dialog.locator('input').first().fill('toggle');
+      expect(await auditA11y(page, dialog)).toEqual([]);
+      await page.keyboard.press('Escape');
+      await expect(dialog).toHaveCount(0);
+
+      await card.getByRole('button', { name: 'Brand' }).click();
+      await page.getByRole('button', { name: 'Open Brand Checkout' }).click();
+      await expect(dialog.getByText('Overshoot toggle').first()).toBeVisible();
+      expect(await auditA11y(page, dialog)).toEqual([]);
+    });
+
+    for (const slug of ['about', 'cli', 'contact', 'developers', 'privacy', '404']) {
+      test(`/${slug} page has no WCAG A or AA failures`, async ({ page }) => {
+        await page.route('**/api/v1/**', (route) => route.fulfill({ json: { status: 'ok' } }));
+        await page.goto(`/${slug}.html`);
+        expect(await auditA11y(page)).toEqual([]);
+      });
+    }
+  });
+}

@@ -31,6 +31,7 @@ Regenerate derived docs and run the full verification suite:
 ```bash
 npm run generate:docs
 npm run check
+npm run test:e2e
 ```
 
 Keep API changes aligned with `openapi.json` and return RFC 9457 `application/problem+json` via `api/_errors.ts` on all error responses.
