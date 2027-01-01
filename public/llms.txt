@@ -5,7 +5,7 @@
 - Live Showcase: https://uimd.dev/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - Curated by: Marcus Yap · MIT License
-- Totals: 169 patterns | 28 dictionary terms | 14 UI sounds | 12 style kits | 12 font pairings | 6 blueprints | 11 guidelines | 22 prompts | 23 websites | 40 ecosystem resources
+- Totals: 173 patterns | 28 dictionary terms | 14 UI sounds | 12 style kits | 12 font pairings | 6 blueprints | 11 guidelines | 22 prompts | 23 websites | 40 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
@@ -43,7 +43,7 @@
 
 - [LLMs Index](https://uimd.dev/llms.txt): Compact Markdown index following llmstxt.org.
 - [Full LLM Reference](https://uimd.dev/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
-- [Pattern Catalog JSON](https://uimd.dev/catalog.json): 169 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
+- [Pattern Catalog JSON](https://uimd.dev/catalog.json): 173 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
 - [UI/UX Dictionary JSON](https://uimd.dev/dictionary.json): 28 interactive UI/UX dictionary terms mapping vague prompts to precise agent specs.
 - [Foundations & HIG JSON](https://uimd.dev/foundations.json): 11 design system and accessibility foundation chapters.
 - [Prompt Library JSON](https://uimd.dev/prompts.json): 22 self-contained copy-ready AI coding agent prompts.
@@ -103,7 +103,7 @@
 - **Zero-shift bold tabs (inline-grid)** (`zero-shift-bold-tabs`, web/desktop, css): Reserves bold text width using a hidden inline-grid ::after copy so active tab weight changes cause 0px layout shift.
 - **Apple finish swatch switcher** (`apple-finish-swatch-switcher`, web/mobile/desktop, css): Uses recessed metallic double-ring swatches that crossfade a product preview and update the finish label with zero layout shift.
 
-## Spatial Motion, Transitions & Physics (41)
+## Spatial Motion, Transitions & Physics (42)
 
 - **Arc paths** (`arc-paths`, web/desktop, css): Elements fly along a curved arc by giving X and Y different easing curves.
 - **Staggered fade-in** (`staggered-fade-in`, web/desktop, css): Reveals headline words or sibling list items sequentially with tight 30–55ms steps (capped at 300ms total).
@@ -129,7 +129,7 @@
 - **Shared-element FLIP morph** (`shared-element-flip`, web/desktop, css): Measures First and Last bounding rects, Inverts with transform, and Plays smoothly to rest at 60fps.
 - **Reduced-motion fallback** (`reduced-motion-fallback`, web/desktop, css): Replaces large slides and bounces with a gentle opacity crossfade when reduced motion is active.
 - **Progressive multi-layer blur** (`progressive-blur-header`, web/desktop, css): Stacks masked backdrop-filter layers so scrolled content fades smoothly into blur without a sharp header seam.
-- **Before / after comparison slider** (`before-after-slider`, web/desktop, css): A draggable vertical clip divider reveals Before vs. After design or image states seamlessly.
+- **Before / after comparison slider** (`before-after-slider`, web/desktop, css): A draggable vertical clip divider reveals Before vs. After states seamlessly, with optional velocity-driven follow-through spring curvature while dragging.
 - **Animated beam data flow** (`animated-beam-flow`, web/desktop, css): A quiet luminous dash travels along a clean 3-node SVG path to illustrate live pipeline flow.
 - **Infinite ticker with edge fade** (`marquee-edge-fade`, web/desktop, css): Smooth horizontal loop with soft transparent edge masks that pauses cleanly on hover.
 - **3-layer depth hero typography** (`depth-layered-hero-type`, web/desktop, css): Sandwiches oversized display lettering (-4% tracking) between a scenic background and a foreground ridge cutout for editorial depth.
@@ -146,8 +146,9 @@
 - **Apple floating "Closer look" pill** (`apple-floating-closer-look-bar`, web/desktop, css): Glides a section-scoped frosted action pill into view while the reader is inside a chapter and tucks it away cleanly past the boundary.
 - **Shared border-tracking bento grid** (`border-tracking-grid`, web/desktop, css): Uses one shared pointer coordinate on the parent grid so moving the cursor illuminates the 1px borders of adjacent cards simultaneously.
 - **Stripe organic flowing mesh canvas** (`stripe-animated-mesh-canvas`, web/desktop, canvas): Renders a calm, low-frequency multi-point gradient mesh on a single 2D canvas loop with smooth sinusoidal drift and pause support.
+- **Image accordion** (`image-accordion`, web/desktop, css): A horizontal row of vertical media strips smoothly expands the hovered or focused panel while neighbors compress into narrow preview slices.
 
-## Loading, Perceived Performance & Feedback (20)
+## Loading, Perceived Performance & Feedback (22)
 
 - **Edge glow** (`edge-glow`, web/mobile/desktop, css): A rotating luminous aura hugs the perimeter of a frame while AI processing or voice capture is active.
 - **Dot field reveal** (`dot-field-reveal`, web/mobile/desktop, canvas): A canvas grid of asynchronously blinking dots acts as a calm placeholder before dissolving into the photo.
@@ -169,8 +170,10 @@
 - **Origin-aware citation popover** (`origin-aware-citation-popover`, web/desktop, css): Expands inline citation details directly from the clicked [1] or [2] badge instead of flashing a detached centered modal.
 - **Pause-on-hover toast countdown** (`toast-pause-on-hover`, web/mobile/desktop, css): Freezes an auto-dismiss toast timer the instant the user hovers or focuses it, then resumes smoothly on leave.
 - **Smart auto-scroll pin (ChatGPT / iMessage)** (`smart-chat-auto-scroll`, web/mobile/desktop, css): Pins a streaming feed to the bottom only while the user is at the bottom — scrolling up disengages pin and reveals a Jump to latest pill.
+- **Border beam** (`border-beam`, web/mobile/desktop, css): A tight single-arc luminous comet orbits a 1.5px prompt-card hairline while AI processing is active, keeping waiting states focused without flooding the interior.
+- **Thinking orbs** (`thinking-orbs`, web/mobile/desktop, css): A compact dark AI status pill whose dot cluster switches motion choreography by agent phase (Listening, Working, Searching) so users read state at a glance.
 
-## Navigation, Menus & Ergonomics (16)
+## Navigation, Menus & Ergonomics (17)
 
 - **Command menu (⌘K)** (`command-menu`, web/desktop, css): A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.
 - **Shortcut hints** (`shortcut-hints`, web/desktop, css): Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.
@@ -188,6 +191,7 @@
 - **Native <details> fragment deep-link** (`details-fragment-deep-link`, web/desktop, css): Links directly to an id placed inside a collapsed <details> panel so native browser navigation opens the accordion without JS glue.
 - **Brushing & linking across panels** (`brushing-and-linking`, web/desktop, css): Hovering a chart bar highlights its matching table row at 0ms — and vice versa — linking visual summaries to exact records.
 - **Caret-anchored slash menu (/)** (`notion-slash-command-menu`, web/desktop, css): Opens a filterable inline command popover right beneath the composer when typing /, supporting Arrow Up/Down and Enter insertion.
+- **Create menu morph** (`create-menu-morph`, web/desktop, css): A compact + Create pill smoothly morphs its own surface dimensions and border radius into a multi-item creation card instead of spawning a detached popup.
 
 ## Typography, Forms & Surface Details (19)
 

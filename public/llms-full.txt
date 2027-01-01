@@ -2,7 +2,7 @@
 
 Live showcase: https://uimd.dev/ | Curated by Marcus Yap | Repository: https://github.com/marcus-yap/agent-ui-library
 API Portal: https://uimd.dev/developers | CLI: https://uimd.dev/cli | OpenAPI 3.1: https://uimd.dev/openapi.json | API Catalog: https://uimd.dev/.well-known/api-catalog
-Total patterns: 169 | Dictionary terms: 28 | Sounds: 14 | Style kits: 12 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 11 | Prompts: 22 | Websites: 23 | Ecosystem resources: 40
+Total patterns: 173 | Dictionary terms: 28 | Sounds: 14 | Style kits: 12 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 11 | Prompts: 22 | Websites: 23 | Ecosystem resources: 40
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -1255,26 +1255,23 @@ if (!reduce) {
 ```
 
 ### Before / after comparison slider (`before-after-slider`)
-- Platforms: web, desktop | Use cases: landing-page | Render: css | Spec: 0ms clip tracking · arrow keys supported
-- Summary: A draggable vertical clip divider reveals Before vs. After design or image states seamlessly.
+- Platforms: web, desktop | Use cases: landing-page | Render: css | Spec: 0ms midpoint tracking · spring lag settle
+- Summary: A draggable vertical clip divider reveals Before vs. After states seamlessly, with optional velocity-driven follow-through spring curvature while dragging.
 - Use when: Design case studies, image editors, unslop showcases, and feature demos.
 - Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
 - Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
 - Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
 - Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
-- Quick prompt: Build an accessible before/after comparison slider using clip-path: inset(0 calc(100% - var(--pos)) 0 0) coupled to pointer drag and keyboard range input.
-- Do: Use clip-path instead of changing image width so inner pixels never squash. Pair pointer drag with a real range slider for keyboard/screen-reader parity.
+- Quick prompt: Build an accessible before/after comparison slider using clip-path driven by pointer drag and a full-overlay keyboard <input type="range">. Optionally add follow-through spring curvature: track horizontal drag velocity via a requestAnimationFrame critically damped spring so the top and bottom edges of an SVG <clipPath clipPathUnits="objectBoundingBox"> quadratic Bezier divider lag subtly behind the midpoint handle while dragging and settle straight when paused. Respect prefers-reduced-motion: reduce by keeping the divider straight.
+- Do: Use clip-path instead of changing image width so inner pixels never squash. Pair pointer drag with a real range slider for keyboard/screen-reader parity. Use React useId() for SVG <clipPath> IDs so multiple sliders on one page never collide.
 - Avoid: Do not stretch or reflow the clipped layer as the handle moves. Do not hide which side is Before vs. After.
 ```css
-.compare { position: relative; overflow: hidden; }
-.compare .after-layer {
-  position: absolute; inset: 0;
-  clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0);
-}
-.compare .divider {
-  position: absolute; inset: 0 auto 0 var(--pos, 50%); width: 2px; background: #fff;
-}
-.compare input[type="range"] { position: absolute; inset: 0; opacity: 0; cursor: ew-resize; }
+// Follow-through curve: midpoint tracks cursor while top/bottom lag by spring bend
+const edgeX = clamp((pct - bend * 0.55) / 100, 0.04, 0.96);
+const midX = pct / 100;
+const ctrlX = clamp(2 * midX - edgeX, 0, 1);
+const d = `M 0 0 L ${edgeX} 0 Q ${ctrlX} 0.5 ${edgeX} 1 L 0 1 Z`;
+// Apply clipPath: url(#uniqueId) (or inset(0 calc(100% - var(--pos)) 0 0) for rigid / reduced-motion)
 ```
 
 ### Animated beam data flow (`animated-beam-flow`)
@@ -1582,6 +1579,27 @@ pill.style.transform = visible ? 'translateY(0)' : 'translateY(140%)';
 const x = (b.cx + Math.sin(t * b.speed) * b.rx) * w;
 const y = (b.cy + Math.cos(t * b.speed * 0.9) * b.ry) * h;
 const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+```
+
+### Image accordion (`image-accordion`)
+- Platforms: web, desktop | Use cases:  | Render: css | Spec: 360ms cubic-bezier(0.22, 1, 0.36, 1) · flex-grow
+- Summary: A horizontal row of vertical media strips smoothly expands the hovered or focused panel while neighbors compress into narrow preview slices.
+- Use when: Editorial lookbooks, portfolio showcases, product colorways, and compact feature galleries.
+- Why it works: Continuous spatial motion preserves object permanence across state changes. Instead of forcing the eye to re-scan a teleported screen, movement explains where elements came from and where they go next.
+- Seen in: Vercel, Apple macOS, Framer, Emil Kowalski / animations.dev
+- Cross-platform implementation: Web: Strictly animate compositor properties (`transform`, `opacity`, `clip-path`). Avoid animating `width`, `height`, `top`, or `left` directly — use FLIP, CSS grid rows, or View Transitions. Mobile/Desktop: Pair with native gesture velocity where applicable.
+- Accessibility: Never trap focus mid-transition, allow immediate interruption on rapid clicks, and replace large translations with fast 120–150ms opacity crossfades under `prefers-reduced-motion: reduce`.
+- Quick prompt: Build a horizontal image accordion: render 4–5 vertical <button aria-expanded> panels inside a flex row. Grow the active panel to flex-grow: 3.4 while siblings compress to flex-grow: 0.85, transitioning strictly flex-grow over 360ms cubic-bezier(0.22, 1, 0.36, 1). Support pointer hover, keyboard focus, and click activation; show compact numeric indexes on collapsed strips and reveal captions over an eased bottom dark scrim on the active strip. Disable transitions under prefers-reduced-motion: reduce.
+- Do: Use real <button> elements with aria-expanded so keyboard users can step across strips cleanly. Fade captions in over a smooth dark bottom scrim only on the active expanded strip.
+- Avoid: Do not compress inactive strips so narrow that users lose track of clickable targets. Do not put critical navigation or dense paragraphs inside collapsing media slices.
+```css
+.accordion-strip {
+  flex: 0.85 1 0%; min-width: 28px; overflow: hidden; border-radius: 10px;
+  transition: flex-grow 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.accordion-strip[aria-expanded="true"] { flex-grow: 3.4; }
+.accordion-scrim { background: linear-gradient(to top, rgba(0,0,0,0.72), rgba(0,0,0,0.18) 52%, transparent); }
+@media (prefers-reduced-motion: reduce) { .accordion-strip { transition: none; } }
 ```
 
 ## Loading, Perceived Performance & Feedback
@@ -1999,6 +2017,52 @@ setPinned(nearBottom);
 if (pinned) el.scrollTop = el.scrollHeight;
 ```
 
+### Border beam (`border-beam`)
+- Platforms: web, mobile, desktop | Use cases:  | Render: css | Spec: 2.6s linear infinite · 1.5px masked arc
+- Summary: A tight single-arc luminous comet orbits a 1.5px prompt-card hairline while AI processing is active, keeping waiting states focused without flooding the interior.
+- Use when: AI prompt boxes, composer inputs, and active reasoning cards where a full-perimeter glow feels too loud.
+- Why it works: Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.
+- Seen in: Gmail, Vercel Dashboard, Linear, Wolt / BlurHash
+- Cross-platform implementation: Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.
+- Accessibility: Announce state changes concisely using `role="status"` or `aria-live="polite"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.
+- Quick prompt: Add a focused single-arc border beam around a dark AI prompt card while processing: mask a narrow conic-gradient comet inside a 1.5px padding border over a solid inner surface with matching inner border-radius (calc(16px - 1.5px)). Rotate strictly via transform: rotate(), fade out cleanly on idle, and freeze to a calm static hairline under prefers-reduced-motion: reduce.
+- Do: Keep the luminous arc tight (15–25% of the circle) so the beam reads as a crisp comet rather than a neon box. Fade the beam smoothly to opacity 0 once processing finishes so idle cards stay quiet.
+- Avoid: Do not leave border beams orbiting idle inputs or marketing cards permanently. Do not animate border-color gradients with heavy blur that lowers text contrast inside the card.
+```css
+.beam-card { position: relative; border-radius: 16px; padding: 1.5px; overflow: hidden; }
+.beam-arc {
+  position: absolute; inset: -100%;
+  background: conic-gradient(from 0deg, transparent 0deg 275deg, rgba(255,255,255,0.2) 315deg, #60a5fa 345deg, #ffffff 356deg, transparent 360deg);
+  animation: border-beam 2.6s linear infinite;
+}
+.beam-inner { position: relative; z-index: 1; border-radius: calc(16px - 1.5px); background: #09090b; }
+@keyframes border-beam { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .beam-arc { animation: none; opacity: 0.35; } }
+```
+
+### Thinking orbs (`thinking-orbs`)
+- Platforms: web, mobile, desktop | Use cases:  | Render: css | Spec: 0.85s–1.15s staggered per phase
+- Summary: A compact dark AI status pill whose dot cluster switches motion choreography by agent phase (Listening, Working, Searching) so users read state at a glance.
+- Use when: Voice assistants, coding agent status pills, streaming composers, and multi-stage tool-call indicators.
+- Why it works: Perceived speed matters more than raw server time. Immediate feedback, stable placeholder geometry, and optimistic state updates remove uncertainty and prevent double-clicks caused by dead interfaces.
+- Seen in: Gmail, Vercel Dashboard, Linear, Wolt / BlurHash
+- Cross-platform implementation: Web: Keep skeleton geometry matched to loaded DOM to maintain zero CLS. Wrap async writes in try/catch rollback (`useOptimistic` in React 19 or TanStack Query). Mobile: Match loading transitions with subtle opacity crossfades rather than jarring full-screen spinners.
+- Accessibility: Announce state changes concisely using `role="status"` or `aria-live="polite"`. Never auto-dismiss error states requiring user action, and include plain-text status labels alongside animated dots.
+- Quick prompt: Build a compact dark status pill containing 5 thinking orb dots and a concise phase label (Listening, Working, Searching). Assign distinct staggered CSS transform/opacity keyframes per phase (symmetric vertical wave for Listening, breathing pulse cascade for Working, left-to-right scan sweep for Searching). Expose role="status" and aria-live="polite", and stop dot animations under prefers-reduced-motion: reduce.
+- Do: Pair distinct dot choreography with a plain-text status label so color is never the sole cue. Keep dot size and capsule width steady so switching phases avoids layout jump.
+- Avoid: Do not reuse the exact same generic spinner across listening, working, and searching states. Do not strobe dots rapidly or omit aria-live="polite" status announcements.
+```css
+<div role="status" aria-live="polite" className="inline-flex items-center gap-2 rounded-full bg-zinc-950 px-3.5 py-2">
+  <span className="flex items-center gap-1" aria-hidden="true">
+    {[0, 1, 2, 3, 4].map((i) => (
+      <span key={i} className={`h-1.5 w-1.5 rounded-full ${orbClass}`} style={{ animationDelay: `${i * delayMs}ms` }} />
+    ))}
+  </span>
+  <span className="text-xs font-medium text-zinc-100">{label}</span>
+</div>
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; opacity: 0.7; } }
+```
+
 ## Navigation, Menus & Ergonomics
 
 ### Command menu (⌘K) (`command-menu`)
@@ -2304,6 +2368,27 @@ if (value.includes('/')) {
   const q = value.slice(value.lastIndexOf('/') + 1).toLowerCase();
   setMatches(BLOCKS.filter(b => b.label.toLowerCase().includes(q)));
 }
+```
+
+### Create menu morph (`create-menu-morph`)
+- Platforms: web, desktop | Use cases:  | Render: css | Spec: 240ms cubic-bezier(0.22, 1, 0.36, 1) · shared surface
+- Summary: A compact + Create pill smoothly morphs its own surface dimensions and border radius into a multi-item creation card instead of spawning a detached popup.
+- Use when: Workspace headers, document toolbars, kanban boards, and desktop sidebars with primary creation actions.
+- Why it works: Predictable navigation ergonomics lower Fitts’s Law aiming cost and eliminate friction for both keyboard power users and touch users. Small geometric details (safe triangles, hit slop, stable gutters) remove invisible annoyance.
+- Seen in: Linear, Superhuman, Amazon Mega-Menu, Raycast
+- Cross-platform implementation: Web: Use native `<button>`/`<kbd>` elements, `scrollbar-gutter: stable`, and `:focus-visible`. Desktop: Map `⌘K`/`Ctrl+K` cleanly and guard single-key shortcuts while inputs are focused. Mobile: Expand hit targets to `>= 44×44pt` (iOS) / `48×48dp` (Android).
+- Accessibility: Support full keyboard traversal (Tab, Arrow keys, Escape), restore focus to the triggering element after closing menus or palettes, and keep focus rings at `>= 3:1` contrast.
+- Quick prompt: Build a Create menu morph button: morph one shared container between a compact "+ Create" pill (104x34px, border-radius: 9999px) and an expanded action card (216x132px, border-radius: 16px) listing Document, Spreadsheet, Board, and Folder. Transition width, height, border-radius, background-color, and box-shadow over 240ms cubic-bezier(0.22, 1, 0.36, 1) without transition-all. Rotate the + icon 45deg into a close icon, stagger rows in slightly, close on Escape or item selection, restore focus to the trigger button, and disable transitions under prefers-reduced-motion: reduce.
+- Do: Rotate the same + icon 45deg into close (×) so the trigger remains spatially anchored. Close cleanly on Escape or item click and restore keyboard focus back to the trigger.
+- Avoid: Do not use transition-all or bounce excessively when opening everyday creation menus. Do not let overflowing labels clip visibly during the height expansion.
+```css
+.create-surface {
+  width: 104px; height: 34px; border-radius: 9999px; overflow: hidden;
+  transition: width 240ms cubic-bezier(0.22,1,0.36,1), height 240ms cubic-bezier(0.22,1,0.36,1),
+    border-radius 240ms cubic-bezier(0.22,1,0.36,1), background-color 200ms ease, box-shadow 200ms ease;
+}
+.create-surface[data-open="true"] { width: 216px; height: 132px; border-radius: 16px; }
+@media (prefers-reduced-motion: reduce) { .create-surface { transition: none; } }
 ```
 
 ## Typography, Forms & Surface Details
