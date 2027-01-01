@@ -20,9 +20,9 @@
   });
 
   async function runRequest() {
-    var rawPath = (pathEl.value || '/api/health').trim();
+    var rawPath = (pathEl.value || '/api/v1/health').trim();
     if (rawPath.charAt(0) !== '/') rawPath = '/' + rawPath;
-    if (rawPath.indexOf('//') === 0) rawPath = '/api/health';
+    if (rawPath.indexOf('//') === 0) rawPath = '/api/v1/health';
     runBtn.disabled = true;
     runBtn.textContent = 'Running...';
     statusEl.className = 'status-pill';
@@ -37,11 +37,16 @@
       });
       var ms = Math.round(performance.now() - t0);
       var ct = res.headers.get('content-type') || 'unknown';
+      var apiVer = res.headers.get('x-api-version') || res.headers.get('api-version');
+      var rl = res.headers.get('ratelimit') || res.headers.get('ratelimit-policy');
+      var metaParts = [ms + ' ms'];
+      if (apiVer) metaParts.push('v=' + apiVer);
+      if (rl) metaParts.push('RateLimit: ' + rl);
       var text = await res.text();
       statusEl.textContent = res.status + ' ' + res.statusText;
       statusEl.className = 'status-pill ' + (res.ok ? 'ok' : 'err');
       ctEl.textContent = ct;
-      timeEl.textContent = ms + ' ms';
+      timeEl.textContent = metaParts.join(' · ');
       if (ct.indexOf('json') !== -1) {
         try {
           outEl.textContent = JSON.stringify(JSON.parse(text), null, 2);

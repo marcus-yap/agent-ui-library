@@ -24,6 +24,10 @@
       ],
       "status": [
         {
+          "href": "https://uimd.dev/api/v1/health",
+          "type": "application/json"
+        },
+        {
           "href": "https://uimd.dev/api/health",
           "type": "application/json"
         }

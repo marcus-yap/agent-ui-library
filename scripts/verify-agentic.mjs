@@ -88,7 +88,7 @@ check('index.html non-JS #root content & trust/dev/org links', () => {
     '/cli',
     '/openapi.json',
     '/.well-known/api-catalog',
-    '/api/health',
+    '/api/v1/health',
     '/about',
     '/contact',
     '/privacy',
@@ -156,6 +156,12 @@ for (const slug of ['about', 'contact', 'privacy', 'developers', 'cli']) {
       assert.match(h1Match[1], /API/i, 'Developers h1 must include API');
       assert.ok(html.includes('id="sandbox-run"'), 'Developers page missing interactive sandbox controls');
       assert.ok(html.includes('id="error-invalid_parameter"'), 'Developers page missing error anchor docs');
+      assert.ok(html.includes('id="error-rate_limit_exceeded"'), 'Developers page missing rate_limit_exceeded docs');
+      assert.ok(html.includes('id="versioning"'), 'Developers page missing #versioning section');
+      assert.ok(html.includes('Deprecation'), 'Developers page missing Deprecation header policy');
+      assert.ok(html.includes('Sunset'), 'Developers page missing Sunset header policy');
+      assert.ok(html.includes('RateLimit-Policy'), 'Developers page missing RateLimit-Policy docs');
+      assert.ok(html.includes('Retry-After'), 'Developers page missing Retry-After docs');
     }
     if (slug === 'cli') {
       assert.match(html, /<title>[^<]*ui\.md CLI[^<]*<\/title>/i, 'CLI title must include ui.md CLI');
@@ -176,16 +182,25 @@ check('openapi.json & public/openapi.json OpenAPI 3.1.0 completeness', () => {
   assert.ok(spec.info?.version);
   assert.ok(Array.isArray(spec.servers) && spec.servers.length >= 1);
   assert.ok(spec.info?.['x-rate-limit']?.requestsPerMinute > 0, 'Missing documented rate limit');
+  assert.equal(spec.info?.['x-api-versioning']?.pathPrefix, '/api/v1', 'Missing x-api-versioning pathPrefix');
+  assert.equal(spec.info?.['x-api-versioning']?.headerName, 'X-API-Version', 'Missing x-api-versioning headerName');
+  assert.ok(spec.info?.['x-deprecation-policy']?.noticePeriodDays >= 180, 'Missing x-deprecation-policy noticePeriodDays');
+  assert.ok(spec.info?.['x-deprecation-policy']?.headers?.includes('Deprecation'), 'Missing Deprecation header in policy');
+  assert.ok(spec.info?.['x-deprecation-policy']?.headers?.includes('Sunset'), 'Missing Sunset header in policy');
 
   const problemSchema = spec.components?.schemas?.ProblemError;
   assert.ok(problemSchema, 'Missing ProblemError schema');
   for (const field of ['type', 'title', 'status', 'code', 'error', 'message', 'detail', 'resolution']) {
     assert.ok(problemSchema.required?.includes(field), `ProblemError missing required field "${field}"`);
   }
+  assert.ok(problemSchema.properties?.code?.enum?.includes('rate_limit_exceeded'), 'ProblemError enum missing rate_limit_exceeded');
 
   const seenOpIds = new Set();
   let opCount = 0;
   for (const [route, pathItem] of Object.entries(spec.paths ?? {})) {
+    if (route.startsWith('/api/')) {
+      assert.ok(route.startsWith('/api/v1/'), `OpenAPI API route ${route} must use /api/v1/ prefix`);
+    }
     for (const [method, op] of Object.entries(pathItem)) {
       if (!['get', 'post', 'put', 'patch', 'delete'].includes(method)) continue;
       opCount += 1;
@@ -195,11 +210,22 @@ check('openapi.json & public/openapi.json OpenAPI 3.1.0 completeness', () => {
       assert.ok(op.summary && op.summary.length >= 8, `Missing summary on ${route}`);
       assert.ok(op.description && op.description.length >= 20, `Missing description on ${route}`);
       assert.ok(op.responses?.['200'], `Missing 200 response on ${route}`);
-      for (const param of op.parameters ?? []) {
+      assert.ok(Array.isArray(op.parameters) && op.parameters.length >= 1, `Operation ${route} must declare >= 1 typed parameter`);
+      for (const param of op.parameters) {
         assert.ok(param.schema?.type, `Parameter ${param.name} on ${route} missing schema.type`);
         assert.ok(param.description, `Parameter ${param.name} on ${route} missing description`);
       }
-      if (route.startsWith('/api/')) {
+      if (route.startsWith('/api/v1/')) {
+        const resp200Headers = op.responses?.['200']?.headers ?? {};
+        for (const hName of ['RateLimit-Policy', 'RateLimit', 'API-Version', 'X-API-Version']) {
+          assert.ok(resp200Headers[hName], `API route ${route} 200 response missing header ${hName}`);
+        }
+        assert.equal(
+          op.responses?.['429']?.content?.['application/problem+json']?.schema?.$ref,
+          '#/components/schemas/ProblemError',
+          `API route ${route} missing 429 ProblemError response`,
+        );
+        assert.ok(op.responses?.['429']?.headers?.['Retry-After'], `API route ${route} 429 missing Retry-After header`);
         const hasProblemRef = Object.entries(op.responses ?? {}).some(
           ([st, resp]) =>
             Number(st) >= 400 &&
@@ -233,14 +259,16 @@ fs.mkdirSync(path.join(tmpRuntimeDir, 'src', 'utils'), { recursive: true });
 try {
   transpileTs('proxy.ts', path.join(tmpRuntimeDir, 'proxy.mjs'), (src) =>
     src.replace(
-      /import\s*\{\s*next\s*,\s*rewrite\s*\}\s*from\s*'@vercel\/functions';/,
-      `const next = (opts) => new Response('__NEXT__', { status: 200, headers: { 'x-mock': 'next', ...(opts?.headers ?? {}) } });
-const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-mock': 'rewrite', 'x-rewrite-url': String(url) } });`,
+      /import\s*\{\s*ipAddress\s*,\s*next\s*,\s*rewrite\s*\}\s*from\s*'@vercel\/functions';/,
+      `const ipAddress = (req) => req.headers.get('x-real-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || undefined;
+const next = (opts) => new Response('__NEXT__', { status: 200, headers: { 'x-mock': 'next', ...(opts?.headers ?? {}) } });
+const rewrite = (url, opts) => new Response(String(url), { status: 200, headers: { 'x-mock': 'rewrite', 'x-rewrite-url': String(url), ...(opts?.headers ?? {}) } });`,
     ),
   );
   transpileTs('api/_data.ts', path.join(tmpRuntimeDir, 'api', '_data.js'));
   transpileTs('api/_errors.ts', path.join(tmpRuntimeDir, 'api', '_errors.js'));
   transpileTs('api/health.ts', path.join(tmpRuntimeDir, 'api', 'health.mjs'));
+  transpileTs('api/md.ts', path.join(tmpRuntimeDir, 'api', 'md.mjs'));
   transpileTs('api/preview.ts', path.join(tmpRuntimeDir, 'api', 'preview.mjs'));
   transpileTs('api/search.ts', path.join(tmpRuntimeDir, 'api', 'search.mjs'));
   transpileTs('api/pack.ts', path.join(tmpRuntimeDir, 'api', 'pack.mjs'));
@@ -250,10 +278,29 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
   const toFileUrl = (p) => `file://${p.replace(/\\/g, '/')}`;
   const { default: proxy } = await import(toFileUrl(path.join(tmpRuntimeDir, 'proxy.mjs')));
   const healthMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'health.mjs')));
+  const mdMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'md.mjs')));
   const previewMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'preview.mjs')));
   const searchMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'search.mjs')));
   const packMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'pack.mjs')));
   const tokensMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', 'tokens.mjs')));
+  const errorsMod = await import(toFileUrl(path.join(tmpRuntimeDir, 'api', '_errors.js')));
+
+  const assertApiStdHeaders = (res, label) => {
+    for (const h of [
+      'ratelimit-policy',
+      'x-ratelimit-limit',
+      'api-version',
+      'x-api-version',
+    ]) {
+      assert.ok(res.headers.get(h), `${label} missing header ${h}`);
+    }
+  };
+  const assertDynamicRateLimitHeaders = (res, label) => {
+    assertApiStdHeaders(res, label);
+    for (const h of ['ratelimit', 'x-ratelimit-remaining', 'x-ratelimit-reset']) {
+      assert.ok(res.headers.get(h), `${label} missing dynamic header ${h}`);
+    }
+  };
 
   // proxy.ts checks
   check('proxy.ts GET / Accept: text/markdown -> rewrite /api/md', () => {
@@ -292,6 +339,82 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
     assert.equal(res.headers.get('x-mock'), 'next');
   });
 
+  check('proxy.ts GET /api/v1/health -> rewrite /api/health', () => {
+    const res = proxy(new Request(`${SITE_URL}/api/v1/health`));
+    assert.equal(res.headers.get('x-mock'), 'rewrite');
+    assert.equal(res.headers.get('x-rewrite-url'), `${SITE_URL}/api/health`);
+  });
+
+  check('proxy.ts GET /api/v1/search?q=glass -> rewrite preserves query string', () => {
+    const res = proxy(
+      new Request(`${SITE_URL}/api/v1/search?q=glass`, { headers: { 'X-API-Version': '2026-01-01' } }),
+    );
+    assert.equal(res.headers.get('x-mock'), 'rewrite');
+    assert.equal(res.headers.get('x-rewrite-url'), `${SITE_URL}/api/search?q=glass`);
+  });
+
+  await checkAsync('proxy.ts POST /api/v1/search -> 405 problem+json with rate-limit/version headers', async () => {
+    const res = proxy(new Request(`${SITE_URL}/api/v1/search`, { method: 'POST' }));
+    assert.equal(res.status, 405);
+    assert.match(res.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    assertDynamicRateLimitHeaders(res, 'POST /api/v1/search');
+    assert.equal((await res.json()).code, 'method_not_allowed');
+  });
+
+  await checkAsync('proxy.ts GET /api/v1/nonexistent -> 404 problem+json with rate-limit/version headers', async () => {
+    const res = proxy(new Request(`${SITE_URL}/api/v1/nonexistent`));
+    assert.equal(res.status, 404);
+    assert.match(res.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    assertDynamicRateLimitHeaders(res, 'GET /api/v1/nonexistent');
+    assert.equal((await res.json()).code, 'endpoint_not_found');
+  });
+
+  await checkAsync('proxy.ts invalid X-API-Version -> 400 invalid_parameter', async () => {
+    const res = proxy(
+      new Request(`${SITE_URL}/api/v1/search`, { headers: { 'X-API-Version': 'v99' } }),
+    );
+    assert.equal(res.status, 400);
+    assert.match(res.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    assertDynamicRateLimitHeaders(res, 'invalid X-API-Version');
+    assert.equal((await res.json()).code, 'invalid_parameter');
+  });
+
+  await checkAsync('proxy.ts dynamic per-IP rate-limit countdown & 429 enforcement', async () => {
+    const reqA1 = proxy(
+      new Request(`${SITE_URL}/api/v1/health`, { headers: { 'x-real-ip': '198.51.100.10' } }),
+    );
+    assertDynamicRateLimitHeaders(reqA1, 'ipA req1');
+    assert.equal(reqA1.headers.get('x-ratelimit-remaining'), '119');
+    assert.match(reqA1.headers.get('ratelimit') ?? '', /^"default";r=119;t=\d+$/);
+
+    const reqA2 = proxy(
+      new Request(`${SITE_URL}/api/v1/health`, { headers: { 'x-real-ip': '198.51.100.10' } }),
+    );
+    assert.equal(reqA2.headers.get('x-ratelimit-remaining'), '118');
+    assert.match(reqA2.headers.get('ratelimit') ?? '', /^"default";r=118;t=\d+$/);
+
+    const reqB1 = proxy(
+      new Request(`${SITE_URL}/api/health`, { headers: { 'x-real-ip': '198.51.100.11' } }),
+    );
+    assert.equal(reqB1.headers.get('x-ratelimit-remaining'), '119');
+
+    for (let i = 0; i < 120; i += 1) {
+      const ok = proxy(
+        new Request(`${SITE_URL}/api/v1/health`, { headers: { 'x-real-ip': '198.51.100.20' } }),
+      );
+      assert.equal(ok.status, 200, `Expected 200 on request #${i + 1}`);
+    }
+    const over = proxy(
+      new Request(`${SITE_URL}/api/v1/health`, { headers: { 'x-real-ip': '198.51.100.20' } }),
+    );
+    assert.equal(over.status, 429);
+    assert.match(over.headers.get('content-type') ?? '', /^application\/problem\+json/i);
+    assert.equal(over.headers.get('x-ratelimit-remaining'), '0');
+    assert.match(over.headers.get('ratelimit') ?? '', /^"default";r=0;t=\d+$/);
+    assert.match(over.headers.get('retry-after') ?? '', /^\d+$/);
+    assert.equal((await over.json()).code, 'rate_limit_exceeded');
+  });
+
   for (const slug of ['/about', '/contact', '/privacy', '/developers', '/cli']) {
     await checkAsync(`proxy.ts GET ${slug} Accept: text/markdown -> 200 Markdown`, async () => {
       const mdRes = proxy(new Request(`${SITE_URL}${slug}`, { headers: { Accept: 'text/markdown' } }));
@@ -325,18 +448,35 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
   });
 
   // Direct API handler tests
-  await checkAsync('api/health GET -> 200 ok with totals', async () => {
+  await checkAsync('api/health GET -> 200 ok with version, rate_limit, and headers', async () => {
     const res = await healthMod.GET();
     assert.equal(res.status, 200);
+    assertApiStdHeaders(res, 'api/health');
     const body = await res.json();
     assert.equal(body.status, 'ok');
+    assert.equal(body.api_version, 'v1');
+    assert.equal(body.api_version_date, '2026-01-01');
+    assert.ok(body.endpoints?.includes('/api/v1/health'), 'health endpoints missing /api/v1/health');
     assert.ok(body.totals.patterns >= 165);
     assert.ok(body.totals.dictionary >= 25, `Expected >= 25 dictionary terms, got ${body.totals.dictionary}`);
+  });
+
+  await checkAsync('api/md GET & rateLimitedProblemError -> standard headers + Retry-After', async () => {
+    const mdRes = await mdMod.GET(new Request(`${SITE_URL}/api/md`));
+    assert.equal(mdRes.status, 200);
+    assertApiStdHeaders(mdRes, 'api/md');
+    const r429 = errorsMod.rateLimitedProblemError(45);
+    assert.equal(r429.status, 429);
+    assertDynamicRateLimitHeaders(r429, 'rateLimitedProblemError');
+    assert.equal(r429.headers.get('x-ratelimit-remaining'), '0');
+    assert.equal(r429.headers.get('retry-after'), '45');
+    assert.equal((await r429.json()).code, 'rate_limit_exceeded');
   });
 
   await checkAsync('api/preview missing & unknown id -> 400 / 404 problem+json', async () => {
     const r400 = await previewMod.GET(new Request(`${SITE_URL}/api/preview`));
     assert.equal(r400.status, 400);
+    assertApiStdHeaders(r400, 'api/preview 400');
     assert.match(r400.headers.get('content-type') ?? '', /^application\/problem\+json/i);
     assert.equal((await r400.json()).code, 'missing_parameter');
 
@@ -349,6 +489,7 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
   await checkAsync('api/search validation & happy path', async () => {
     const rBadType = await searchMod.GET(new Request(`${SITE_URL}/api/search?type=bad`));
     assert.equal(rBadType.status, 400);
+    assertApiStdHeaders(rBadType, 'api/search 400');
     assert.match(rBadType.headers.get('content-type') ?? '', /^application\/problem\+json/i);
     assert.equal((await rBadType.json()).code, 'invalid_parameter');
 
@@ -362,6 +503,7 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
 
     const rOk = await searchMod.GET(new Request(`${SITE_URL}/api/search?q=glass&limit=3`));
     assert.equal(rOk.status, 200);
+    assertApiStdHeaders(rOk, 'api/search 200');
     const okBody = await rOk.json();
     assert.ok(okBody.returned <= 3 && okBody.returned > 0);
 
@@ -374,6 +516,7 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
   await checkAsync('api/tokens validation & happy path', async () => {
     const rBadPreset = tokensMod.GET(new Request(`${SITE_URL}/api/tokens?preset=bad`));
     assert.equal(rBadPreset.status, 400);
+    assertApiStdHeaders(rBadPreset, 'api/tokens 400');
     assert.match(rBadPreset.headers.get('content-type') ?? '', /^application\/problem\+json/i);
     assert.equal((await rBadPreset.json()).code, 'invalid_parameter');
 
@@ -383,12 +526,14 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
 
     const rOk = tokensMod.GET(new Request(`${SITE_URL}/api/tokens?preset=apple-hig&format=json`));
     assert.equal(rOk.status, 200);
+    assertApiStdHeaders(rOk, 'api/tokens 200');
     assert.equal((await rOk.json()).preset, 'apple-hig');
   });
 
   await checkAsync('api/pack validation, 404 missing IDs & happy path', async () => {
     const rBadFmt = await packMod.GET(new Request(`${SITE_URL}/api/pack?ids=overshoot-toggle&format=xml`));
     assert.equal(rBadFmt.status, 400);
+    assertApiStdHeaders(rBadFmt, 'api/pack 400');
     assert.match(rBadFmt.headers.get('content-type') ?? '', /^application\/problem\+json/i);
     assert.equal((await rBadFmt.json()).code, 'invalid_parameter');
 
@@ -411,6 +556,7 @@ const rewrite = (url) => new Response(String(url), { status: 200, headers: { 'x-
 
     const rOk = await packMod.GET(new Request(`${SITE_URL}/api/pack?ids=overshoot-toggle&format=json`));
     assert.equal(rOk.status, 200);
+    assertApiStdHeaders(rOk, 'api/pack 200');
     assert.equal((await rOk.json()).matchedCount, 1);
   });
 } finally {
@@ -482,7 +628,7 @@ check('public/robots.txt, llms files, and agent-skills manifest include API refs
   const robots = fs.readFileSync(path.join(publicDir, 'robots.txt'), 'utf8');
   assert.ok(robots.includes(`Sitemap: ${SITE_URL}/sitemap.xml`));
   const llms = fs.readFileSync(path.join(publicDir, 'llms.txt'), 'utf8');
-  for (const ref of ['/openapi.json', '/.well-known/api-catalog', '/developers', '/cli', '/api/health', '/about', '/contact', '/privacy']) {
+  for (const ref of ['/openapi.json', '/.well-known/api-catalog', '/developers', '/cli', '/api/v1/health', '/about', '/contact', '/privacy']) {
     assert.ok(llms.includes(`${SITE_URL}${ref}`), `llms.txt missing ${ref}`);
   }
   const llmsFull = fs.readFileSync(path.join(publicDir, 'llms-full.txt'), 'utf8');
@@ -515,6 +661,14 @@ check('vercel.json security headers, CSP report-only, and API maxDuration', () =
   assert.ok(headerMap.get('referrer-policy'), 'Missing Referrer-Policy');
   assert.ok(headerMap.get('permissions-policy'), 'Missing Permissions-Policy');
   assert.ok(headerMap.get('content-security-policy-report-only'), 'Missing Content-Security-Policy-Report-Only');
+  const apiHeaders = vc.headers?.find((h) => h.source === '/api/:path*')?.headers ?? [];
+  const apiHeaderMap = new Map(apiHeaders.map((h) => [h.key.toLowerCase(), h.value]));
+  for (const k of ['api-version', 'x-api-version', 'ratelimit-policy', 'x-ratelimit-limit']) {
+    assert.ok(apiHeaderMap.get(k), `vercel.json /api/:path* missing header ${k}`);
+  }
+  for (const k of ['ratelimit', 'x-ratelimit-remaining', 'x-ratelimit-reset']) {
+    assert.equal(apiHeaderMap.get(k), undefined, `vercel.json /api/:path* must not hardcode dynamic header ${k}`);
+  }
 });
 
 check('HTML pages contain zero executable inline script tags', () => {
@@ -531,6 +685,20 @@ check('HTML pages contain zero executable inline script tags', () => {
       const isExternal = /\bsrc\s*=\s*["'][^"']+["']/i.test(attrs);
       assert.ok(isJsonLd || isExternal, `Unexpected executable inline <script> in ${path.basename(fp)}: <script${attrs}>`);
     }
+  }
+});
+
+check('favicon assets exist and HTML pages declare icon links', () => {
+  for (const name of ['favicon.svg', 'favicon.ico', 'favicon-32x32.png', 'apple-touch-icon.png']) {
+    const fp = path.join(publicDir, name);
+    assert.ok(fs.existsSync(fp), `Missing public/${name}`);
+    assert.ok(fs.statSync(fp).size > 0, `Empty public/${name}`);
+  }
+  for (const fp of [path.join(rootDir, 'index.html'), path.join(publicDir, 'developers.html')]) {
+    const html = fs.readFileSync(fp, 'utf8');
+    assert.ok(html.includes('href="/favicon.svg"'), `${path.basename(fp)} missing /favicon.svg`);
+    assert.ok(html.includes('href="/favicon.ico"'), `${path.basename(fp)} missing /favicon.ico`);
+    assert.ok(html.includes('href="/apple-touch-icon.png"'), `${path.basename(fp)} missing /apple-touch-icon.png`);
   }
 });
 
