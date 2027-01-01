@@ -4,6 +4,7 @@ import type { WebsiteCategoryId, WebsiteEntry } from '../types/catalog';
 import { WEBSITE_CATEGORIES } from '../data/categories';
 import { rankWebsites } from '../utils/smartSearch';
 import { ClearableSearchInput } from './ClearableSearchInput';
+import { onColor } from '../utils/contrast';
 
 interface WebsitesViewProps {
   websites: WebsiteEntry[];
@@ -80,7 +81,7 @@ function WebsitePreviewStage({ site }: { site: WebsiteEntry }) {
           </div>
           <div
             className="flex-1 max-w-[68%] h-4 rounded-full px-2.5 flex items-center text-[9.5px] font-mono truncate mx-auto"
-            style={{ backgroundColor: `${ink}0D`, color: `${ink}99` }}
+            style={{ backgroundColor: `${ink}0D`, color: `${ink}CC` }}
           >
             {site.domain}
           </div>
@@ -104,7 +105,7 @@ function WebsitePreviewStage({ site }: { site: WebsiteEntry }) {
             <div className="flex items-center gap-1.5 pt-1.5">
               <span
                 className="h-5 px-2.5 rounded-full inline-flex items-center text-[9px] font-semibold"
-                style={{ backgroundColor: accent, color: accent.toLowerCase() === '#ffffff' || accent.toLowerCase() === '#ededed' || accent.toLowerCase() === '#facc15' ? '#111111' : '#FFFFFF' }}
+                style={{ backgroundColor: accent, color: onColor(accent) }}
               >
                 Explore
               </span>
@@ -138,7 +139,7 @@ function WebsitePreviewStage({ site }: { site: WebsiteEntry }) {
       {imgStatus !== 'error' && (
         <img
           src={`/api/preview?id=${encodeURIComponent(site.id)}`}
-          alt={`${site.name} preview`}
+          alt=""
           loading="lazy"
           decoding="async"
           onLoad={() => setImgStatus('loaded')}
@@ -268,7 +269,7 @@ export function WebsitesView({
               setCat('all');
               setQuery('');
             }}
-            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-xs font-medium cursor-pointer"
+            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-medium cursor-pointer"
           >
             Clear filters
           </button>
@@ -287,10 +288,10 @@ export function WebsitesView({
                 href={site.url}
                 target="_blank"
                 rel="noreferrer"
-                aria-label={`Open ${site.name}`}
                 className="block transition-transform duration-200 ease-out group-hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] rounded-[16px]"
               >
                 <WebsitePreviewStage site={site} />
+                <span className="sr-only">Open {site.name}</span>
               </a>
 
               {/* Unboxed Editorial Caption */}

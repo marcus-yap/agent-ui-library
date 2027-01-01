@@ -23,7 +23,7 @@ import type {
   WebsiteEntry,
 } from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
-import { DEMO_REGISTRY } from '../demos/registry';
+import { PatternDemo } from './PatternDemo';
 import { playUiSound } from '../utils/uiSoundEngine';
 import {
   STARTER_SEARCH_CHIPS,
@@ -380,12 +380,11 @@ export function CommandMenuModal({
 
   const renderPreview = (res: UnifiedResult) => {
     if (res.kind === 'pattern') {
-      const Demo = DEMO_REGISTRY[res.item.id];
       const inBrand = brandBag.patternIds.includes(res.item.id);
       return (
         <div className="flex flex-col h-full gap-3.5">
           <div className="h-44 rounded-2xl specimen-stage flex items-center justify-center overflow-hidden p-3">
-            {Demo ? <Demo /> : <span className="text-xs text-[var(--ink-subtle)]">Preview</span>}
+            <PatternDemo id={res.item.id} category={res.item.category} />
           </div>
           <div className="space-y-1">
             <div className="text-[15px] font-semibold text-[var(--ink)]">{res.item.title}</div>
@@ -393,7 +392,7 @@ export function CommandMenuModal({
             <p className="text-[12.5px] leading-[1.5] text-[var(--ink-muted)]">{res.item.summary}</p>
           </div>
           <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
               Jump to card <ArrowRight className="w-3 h-3" />
             </button>
             <button type="button" onClick={() => copyText(res.id, res.item.prompt)} className="min-w-[104px] h-8 px-3 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center justify-center gap-1 transition-[background-color,color] duration-150 cursor-pointer">
@@ -433,11 +432,11 @@ export function CommandMenuModal({
               <span>Use: {res.item.goodLabel}</span>
             </div>
           </div>
-          <pre className="flex-1 max-h-44 p-3 rounded-xl bg-[var(--surface-subtle)] font-mono text-[10.5px] leading-[1.5] text-[var(--ink-muted)] overflow-auto demo-scroll whitespace-pre-wrap">
+          <pre tabIndex={0} className="flex-1 max-h-44 p-3 rounded-xl bg-[var(--surface-subtle)] font-mono text-[10.5px] leading-[1.5] text-[var(--ink-muted)] overflow-auto demo-scroll whitespace-pre-wrap">
             {res.item.prompt}
           </pre>
           <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
               Jump to term <ArrowRight className="w-3 h-3" />
             </button>
             <button type="button" onClick={() => copyText(res.id, res.item.prompt)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
@@ -469,7 +468,7 @@ export function CommandMenuModal({
             <p className="text-[11px] text-[var(--ink-subtle)]">Haptics: {res.item.hapticPairing}</p>
           </div>
           <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
               Jump to card <ArrowRight className="w-3 h-3" />
             </button>
             <button type="button" onClick={() => copyText(res.id, res.item.prompt)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
@@ -504,7 +503,7 @@ export function CommandMenuModal({
             <p className="text-[11px] text-[var(--ink-subtle)]">{res.item.fontPair} · {res.item.radiusSpec}</p>
           </div>
           <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
               Jump to kit <ArrowRight className="w-3 h-3" />
             </button>
             <button type="button" onClick={() => copyText(res.id, res.item.designMdPrompt)} className="h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center gap-1 cursor-pointer">
@@ -537,7 +536,7 @@ export function CommandMenuModal({
             <div className="text-[11px] font-mono text-[var(--ink-subtle)]">{res.item.trackingSpec}</div>
           </div>
           <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+            <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
               Jump to font <ArrowRight className="w-3 h-3" />
             </button>
             <button type="button" onClick={() => copyText(res.id, res.item.cssTokens)} className="min-w-[96px] h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center justify-center gap-1 transition-[background-color,color] duration-150 cursor-pointer">
@@ -588,11 +587,11 @@ export function CommandMenuModal({
             {'summary' in res.item ? res.item.summary : res.subtitle}
           </p>
         </div>
-        <pre className="flex-1 max-h-48 p-3 rounded-xl bg-[var(--surface-subtle)] font-mono text-[10.5px] leading-[1.5] text-[var(--ink-muted)] overflow-auto demo-scroll whitespace-pre-wrap">
+        <pre tabIndex={0} className="flex-1 max-h-48 p-3 rounded-xl bg-[var(--surface-subtle)] font-mono text-[10.5px] leading-[1.5] text-[var(--ink-muted)] overflow-auto demo-scroll whitespace-pre-wrap">
           {copyBody.slice(0, 600)}
         </pre>
         <div className="mt-auto flex flex-wrap gap-1.5 pt-2">
-          <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-white text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
+          <button type="button" onClick={() => choose(res)} className="h-8 px-3 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-[11.5px] font-semibold inline-flex items-center gap-1 cursor-pointer">
             Jump to card <ArrowRight className="w-3 h-3" />
           </button>
           <button type="button" onClick={() => copyText(res.id, copyBody)} className="min-w-[78px] h-8 px-3 rounded-full bg-[var(--surface-subtle)] text-[var(--ink)] text-[11.5px] font-medium inline-flex items-center justify-center gap-1 transition-[background-color,color] duration-150 cursor-pointer">
@@ -767,7 +766,7 @@ export function CommandMenuModal({
                         <span className={`text-[13.5px] font-medium truncate ${isSelected ? 'text-[var(--accent-text)]' : 'text-[var(--ink)]'}`}>
                           {res.title}
                         </span>
-                        <span className="font-mono text-[9.5px] uppercase tracking-wide text-[var(--ink-subtle)] shrink-0">
+                        <span className="font-mono text-[9.5px] uppercase tracking-wide text-[var(--ink-muted)] shrink-0">
                           {res.kind}
                         </span>
                         {res.hint && (

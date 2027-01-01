@@ -221,7 +221,7 @@ export function BrandCheckoutDrawer({
               <button
                 type="button"
                 onClick={onClearAll}
-                className="hit-slop-touch h-8 px-2.5 rounded-full text-[11.5px] font-medium text-red-600 dark:text-red-400 hover:bg-red-500/10 inline-flex items-center gap-1 transition-[background-color,color] duration-150 cursor-pointer"
+                className="hit-slop-touch h-8 px-2.5 rounded-full text-[11.5px] font-medium text-red-700 dark:text-red-400 hover:bg-red-500/10 inline-flex items-center gap-1 transition-[background-color,color] duration-150 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Clear
@@ -528,7 +528,7 @@ export function BrandCheckoutDrawer({
               </div>
             </div>
 
-            <pre className="p-3.5 rounded-xl bg-[#18181b] text-[#ececf0] font-mono text-[11px] leading-[1.55] max-h-56 overflow-auto demo-scroll whitespace-pre-wrap">
+            <pre tabIndex={0} className="p-3.5 rounded-xl bg-[#18181b] text-[#ececf0] font-mono text-[11px] leading-[1.55] max-h-56 overflow-auto demo-scroll whitespace-pre-wrap">
               <code>{out.content}</code>
             </pre>
           </div>
@@ -539,7 +539,7 @@ export function BrandCheckoutDrawer({
           <button
             type="button"
             onClick={copyContent}
-            className="flex-1 h-9 px-4 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+            className="flex-1 h-9 px-4 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
           >
             <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
               <Copy

@@ -19,6 +19,7 @@
   --accent: #0071e3;
   --accent-hover: #0062c4;
   --accent-text: #0060c2;
+  --on-accent: #ffffff;
   --accent-soft: rgba(0, 113, 227, 0.10);
   --studio-wash: rgba(0, 113, 227, 0.065);
   --danger: #d70015;
@@ -47,6 +48,7 @@
   --accent: #3b9eff;
   --accent-hover: #5ab0ff;
   --accent-text: #62b1ff;
+  --on-accent: #18181b;
   --accent-soft: rgba(59, 158, 255, 0.16);
   --studio-wash: rgba(59, 158, 255, 0.10);
   --danger: #ff453a;
@@ -88,7 +90,7 @@
 }
 
 [data-section="sound"] {
-  --accent: #c85a17;
+  --accent: #bd5214;
   --accent-hover: #b34f12;
   --accent-text: #b24c10;
   --accent-soft: rgba(200, 90, 23, 0.11);

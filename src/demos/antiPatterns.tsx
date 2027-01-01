@@ -133,7 +133,7 @@ function SlopColorShadesOpacities() {
               key={lbl}
               className={`h-12 rounded-lg flex items-center justify-center text-[10px] font-semibold ${
                 i === 0
-                  ? 'bg-[var(--accent)] text-white'
+                  ? 'bg-[var(--accent)] text-[var(--on-accent)]'
                   : 'bg-[var(--surface)] text-[var(--ink-muted)] shadow-[0_0_0_1px_var(--ring)]'
               }`}
             >
@@ -421,7 +421,7 @@ function SlopAutonomousBouncingUi() {
             <span className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-ping" />
             Live AI magic
           </span>
-          <span className="px-3 py-1 rounded-lg bg-[var(--accent)] text-white text-[10.5px] font-medium animate-bounce">
+          <span className="px-3 py-1 rounded-lg bg-[var(--accent)] text-[var(--on-accent)] text-[10.5px] font-medium animate-bounce">
             Try it now!
           </span>
         </div>

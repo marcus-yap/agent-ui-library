@@ -73,7 +73,7 @@ function DotMatrixLoadersDemo() {
             type="button"
             aria-pressed={tempo === 'calm'}
             onClick={() => setTempo('calm')}
-            className={`px-2 py-1 rounded-lg cursor-pointer ${
+            className={`min-h-6 px-2 py-1 rounded-lg cursor-pointer ${
               tempo === 'calm' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
@@ -83,7 +83,7 @@ function DotMatrixLoadersDemo() {
             type="button"
             aria-pressed={tempo === 'snappy'}
             onClick={() => setTempo('snappy')}
-            className={`px-2 py-1 rounded-lg cursor-pointer ${
+            className={`min-h-6 px-2 py-1 rounded-lg cursor-pointer ${
               tempo === 'snappy' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
@@ -98,7 +98,7 @@ function DotMatrixLoadersDemo() {
             type="button"
             aria-pressed={selected === name}
             onClick={() => setSelected(name)}
-            className={`px-2 py-0.5 rounded-full text-[10.5px] font-medium capitalize transition cursor-pointer ${
+            className={`min-h-6 px-2 rounded-full text-[10.5px] font-medium capitalize transition cursor-pointer ${
               selected === name
                 ? 'bg-[var(--ink)] text-[var(--bg)]'
                 : 'text-[var(--ink-muted)] hover:text-[var(--ink)] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]'
@@ -191,7 +191,7 @@ function TextMorphDemo() {
       onClick={cycle}
       className={`h-10 px-5 rounded-full text-sm font-medium inline-flex items-center justify-center overflow-hidden transition-[min-width,background-color,color,scale] duration-220 ease-out active:scale-95 cursor-pointer ${
         idx === 2
-          ? 'bg-emerald-600 text-white'
+          ? 'bg-emerald-700 text-white'
           : 'bg-[var(--ink)] text-[var(--bg)]'
       }`}
       style={{ minWidth: idx === 1 ? 132 : 108 }}
@@ -286,7 +286,7 @@ function SkeletonLoadersDemo() {
           )
         ) : (
           <div className="flex items-center gap-3 w-full demo-fade-in">
-            <div className="w-9 h-9 rounded-full bg-[var(--accent)] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 rounded-full bg-[var(--accent)] text-[var(--on-accent)] text-xs font-semibold flex items-center justify-center shrink-0">
               CL
             </div>
             <div className="min-w-0">
@@ -742,7 +742,7 @@ function AiStarterPromptChipsDemo() {
             key={s}
             type="button"
             onClick={() => setValue(s)}
-            className="px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] text-[10px] font-medium text-[var(--ink-muted)] transition-colors cursor-pointer"
+            className="min-h-6 px-2 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-text)] text-[10px] font-medium text-[var(--ink-muted)] transition-colors cursor-pointer"
           >
             {s}
           </button>
@@ -774,7 +774,7 @@ function OriginAwareCitationPopoverDemo() {
           type="button"
           onClick={() => setOpenIdx((c) => (c === 0 ? null : 0))}
           className={`px-1 rounded text-[10px] font-mono font-semibold cursor-pointer ${
-            openIdx === 0 ? 'bg-[var(--accent)] text-white' : 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+            openIdx === 0 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
           }`}
         >
           1
@@ -784,7 +784,7 @@ function OriginAwareCitationPopoverDemo() {
           type="button"
           onClick={() => setOpenIdx((c) => (c === 1 ? null : 1))}
           className={`px-1 rounded text-[10px] font-mono font-semibold cursor-pointer ${
-            openIdx === 1 ? 'bg-[var(--accent)] text-white' : 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
+            openIdx === 1 ? 'bg-[var(--accent)] text-[var(--on-accent)]' : 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
           }`}
         >
           2
@@ -873,6 +873,9 @@ function SmartChatAutoScrollDemo() {
           const el = e.currentTarget;
           setPinned(el.scrollHeight - el.scrollTop - el.clientHeight < 22);
         }}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] p-2 overflow-y-auto demo-scroll overscroll-contain space-y-1 text-[10px] text-[var(--ink-muted)]"
       >
         {msgs.map((m, i) => (
@@ -913,7 +916,7 @@ function BorderBeamDemo() {
         <button
           type="button"
           onClick={() => setActive((a) => !a)}
-          className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer whitespace-nowrap"
+          className="min-h-6 px-2 rounded-full text-[10px] font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer whitespace-nowrap"
         >
           {active ? 'Set idle' : 'Active'}
         </button>
@@ -1014,7 +1017,7 @@ function ThinkingOrbsDemo() {
               type="button"
               aria-pressed={selected}
               onClick={() => setPhaseId(item.id)}
-              className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-6 px-2 rounded-full text-[10px] font-medium transition-colors cursor-pointer whitespace-nowrap ${
                 selected
                   ? 'bg-[var(--ink)] text-[var(--bg)]'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink)] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]'

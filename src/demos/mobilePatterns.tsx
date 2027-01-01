@@ -375,6 +375,9 @@ function FloatingTabBarDemo() {
           setHidden(top > lastTop.current && top > 28);
           lastTop.current = top;
         }}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="h-full overflow-y-auto demo-no-scrollbar p-2.5 pb-12 space-y-2"
       >
         {Array.from({ length: 6 }).map((_, i) => (
@@ -521,7 +524,7 @@ function ThumbZoneErgonomicsDemo() {
           type="button"
           className={`absolute px-2.5 py-1 rounded-lg text-[10px] font-semibold transition-[background-color] duration-260 ease-out ${
             good
-              ? 'bottom-2.5 inset-x-3 bg-emerald-600 text-white'
+              ? 'bottom-2.5 inset-x-3 bg-emerald-700 text-white'
               : 'top-2.5 left-2.5 bg-red-600 text-white'
           }`}
         >
@@ -610,7 +613,7 @@ function FabSpeedDialDemo() {
         type="button"
         aria-label="Toggle quick create menu"
         onClick={() => setOpen((o) => !o)}
-        className="w-10 h-10 rounded-2xl bg-[var(--accent)] text-white shadow-lg flex items-center justify-center active:scale-95 transition cursor-pointer"
+        className="w-10 h-10 rounded-2xl bg-[var(--accent)] text-[var(--on-accent)] shadow-lg flex items-center justify-center active:scale-95 transition cursor-pointer"
       >
         <Plus
           className="w-5 h-5 transition-transform duration-200 ease-out"
@@ -702,7 +705,7 @@ function HapticTickWheelPickerDemo() {
               className={`w-full h-8 snap-center flex items-center justify-center text-xs tabular-nums transition-[color,scale] cursor-pointer ${
                 i === selected
                   ? 'font-semibold text-[var(--accent-text)] scale-105'
-                  : 'text-[var(--ink-subtle)] scale-95 hover:text-[var(--ink-muted)]'
+                  : 'text-[var(--ink-muted)] scale-95 hover:text-[var(--ink)]'
               }`}
             >
               {opt}
@@ -895,6 +898,9 @@ function AppleLargeTitleCollapseDemo() {
           const t = e.currentTarget.scrollTop;
           setP(Math.min(1, Math.max(0, t / 44)));
         }}
+        tabIndex={0}
+        role="group"
+        aria-label="Scrollable example"
         className="relative w-full h-28 rounded-2xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-y-auto demo-no-scrollbar overscroll-contain"
       >
         <div
