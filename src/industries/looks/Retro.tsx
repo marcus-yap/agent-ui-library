@@ -13,8 +13,8 @@ export default function Retro({ industry }: LookProps) {
         <div className="absolute left-1/2 -translate-x-1/2 @lg:left-[54%] bottom-0 @lg:bottom-auto @lg:top-1/2 @lg:-translate-y-1/2 h-[88%] @lg:h-auto @lg:w-[78%] aspect-square">
           {STRIPES.map((color, i) => (
             <span key={color} aria-hidden="true" className="absolute rounded-full" style={{ inset: `${-(3 - i) * 7}%`, backgroundColor: color }}>
-              {/* At the bottom, each stripe leaves the circle and runs off the page. */}
-              <span className="absolute left-1/2 top-0 bottom-0 w-[120cqw]" style={{ backgroundColor: color, clipPath: `inset(${100 - [5.1, 5.6, 6.2][i]}% 0 0 0)` }} />
+              {/* In a wide space, each stripe leaves the circle at the bottom and runs off the page. */}
+              <span className="hidden @lg:block absolute left-1/2 top-0 bottom-0 w-[120cqw]" style={{ backgroundColor: color, clipPath: `inset(${100 - [5.1, 5.6, 6.2][i]}% 0 0 0)` }} />
             </span>
           ))}
           <div className="absolute inset-0 rounded-full overflow-hidden" style={{ backgroundColor: PALETTES[industry.id].paper }}>
