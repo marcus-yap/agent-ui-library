@@ -16,6 +16,7 @@ import {
   sounds,
   styleKits,
   websites,
+  industries,
 } from './generate/data.mjs';
 import { agentSkillsManifest, apiCatalog, renderSitemap, robotsTxt } from './generate/discovery.mjs';
 import { feeds } from './generate/feeds.mjs';
@@ -44,6 +45,7 @@ const counts = Object.entries({
   prompts,
   websites,
   ecosystem,
+  industries,
 })
   .map(([name, list]) => `  ${name}: ${list.length},`)
   .join('\n');

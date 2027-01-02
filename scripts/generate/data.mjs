@@ -1,4 +1,5 @@
 import { data } from '../_loadData.mjs';
+import { loadTs } from '../_loadTs.mjs';
 
 export const {
   items,
@@ -18,7 +19,12 @@ export const {
   styleKits,
   layoutBlueprints,
   websites,
+  industries,
+  industrySectors,
 } = data;
+
+/** One self-contained prompt for each industry, built from its fields. */
+export const { industryPrompt } = await loadTs('src/brand/industry.ts');
 
 export const antiPatternCount = items.filter((i) => i.category === 'anti-patterns').length;
 export const canvasItems = items.filter((i) => i.renderMode === 'canvas');

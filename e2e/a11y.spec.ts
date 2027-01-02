@@ -1,3 +1,4 @@
+import { INDUSTRY_IDS } from './catalogIds';
 import { CATEGORIES } from '../src/data/categories';
 import { HERO_PICKS } from '../src/data/featured';
 import { SECTIONS, SECTION_IDS, THEMES, auditA11y, expect, openSection, test } from './fixtures';
@@ -93,10 +94,13 @@ for (const theme of THEMES) {
       'patterns/overshoot-toggle',
       'dictionary/visual-hierarchy',
       'hig/apple-hig-liquid-glass',
+      ...INDUSTRY_IDS.map((id) => `industries/${id}`),
     ]) {
       test(`/${slug} page has no WCAG A or AA failures`, async ({ page }) => {
         await page.route('**/api/v1/**', (route) => route.fulfill({ json: { status: 'ok' } }));
         await page.goto(`/${slug}.html`);
+        // The preview loads after the page. Without this, the audit can finish before there is anything to check.
+        if (slug.startsWith('industries/')) await expect(page.locator('[data-industry]').getByRole('heading').first()).toBeVisible();
         expect(await auditA11y(page)).toEqual([]);
       });
     }

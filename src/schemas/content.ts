@@ -302,6 +302,46 @@ export const LayoutBlueprintSchema = z.object({
   tags: list,
 });
 
+export const IndustrySectorIdSchema = z.enum(['food-drink', 'beauty-health', 'services', 'products']);
+/** A template for one kind of business: its look, its words, and what it needs. */
+export const IndustrySchema = z.object({
+  id: text,
+  name: text,
+  sector: IndustrySectorIdSchema,
+  /** An invented business, used in the preview and the sample copy. */
+  business: text,
+  summary: text,
+  visitor: text,
+  /** The one thing people remember. The preview shows it. */
+  idea: text,
+  /** Fills "What are you building?" in the checkout. */
+  brief: text.max(300),
+  look: z.object({
+    /** The one mode this brand is made for. */
+    mode: z.enum(['light', 'dark']),
+    colors: StylePaletteSchema,
+    radiusPx: z.number(),
+    radiusSpec: text,
+    motionSpec: text,
+    direction: list,
+    displayFont: text,
+    bodyFont: text,
+    displayCss: text,
+    bodyCss: text,
+    fontImport: text,
+    trackingSpec: text,
+    leadingSpec: text,
+  }),
+  voice: z.object({ tone: text, say: list, avoid: list }),
+  copy: z.array(z.object({ where: text, text })).min(4),
+  sections: z.array(z.object({ name: text, purpose: text })).min(3),
+  mustHave: list,
+  avoid: list,
+  images: text,
+  picks: z.object({ patternIds: list, foundationIds: list, promptIds: list }),
+  tags: list,
+});
+
 export const EcosystemCategoryIdSchema = z.enum([
   'component-libraries',
   'agent-skills',

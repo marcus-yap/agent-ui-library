@@ -8,6 +8,7 @@ import {
   ecosystem,
   dictionary,
   websites,
+  industries,
   sounds,
   styleKits,
   layoutBlueprints,
@@ -123,6 +124,14 @@ const FEEDS = [
     description: `Returns all ${websites.length} production websites with study notes, palettes, notable pattern IDs, and style prompts.`,
     response: 'Curated websites JSON feed.',
     schema: 'WebsitesFeedResponse',
+  },
+  {
+    path: '/industries.json',
+    operationId: 'list_industry_templates',
+    summary: 'List all industry templates',
+    description: `Returns all ${industries.length} templates for kinds of business, each with colors, fonts, voice, sample copy, page sections, needs, and one self-contained prompt.`,
+    response: 'Industry templates JSON feed.',
+    schema: 'IndustriesFeedResponse',
   },
   {
     path: '/sounds.json',

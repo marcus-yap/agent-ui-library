@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { CATALOG_IDS } from './catalogIds';
+import { CATALOG_IDS, INDUSTRY_IDS } from './catalogIds';
 
 // A phone: a finger and no mouse.
 test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
@@ -85,6 +85,21 @@ for (let group = 0; group < GROUPS; group += 1) {
     expect(problems).toEqual([]);
   });
 }
+
+test('controls in every template preview are large enough to tap, and nothing is cut off', async ({ page }) => {
+  test.setTimeout(90_000);
+  const problems: string[] = [];
+  for (const id of INDUSTRY_IDS) {
+    await page.goto(`/industries/${id}`);
+    const stage = page.locator('[data-industry]');
+    await stage.scrollIntoViewIfNeeded();
+    await expect(stage.getByRole('heading').first()).toBeVisible();
+    problems.push(...(await tooSmall(stage, id)));
+    const spill = await stage.evaluate((el) => el.scrollWidth - el.clientWidth > 1 || [...el.querySelectorAll('button')].some((b) => b.getBoundingClientRect().bottom > el.getBoundingClientRect().bottom + 1));
+    if (spill) problems.push(`${id}: part of the preview is cut off`);
+  }
+  expect(problems).toEqual([]);
+});
 
 for (const path of ['/', '/patterns', '/dictionary', '/sound', '/styles', '/hig', '/prompts', '/explore', '/accessibility', '/developers']) {
   test(`controls on ${path} are large enough to tap`, async ({ page }) => {

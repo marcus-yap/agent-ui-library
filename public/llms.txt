@@ -52,6 +52,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - [Foundations & HIG JSON](https://uimd.dev/foundations.json): 17 design system and accessibility foundation chapters.
 - [Prompt Library JSON](https://uimd.dev/prompts.json): 28 self-contained copy-ready AI coding agent prompts.
 - [Curated Websites JSON](https://uimd.dev/websites.json): 27 exemplar production websites with style prompts and notable pattern IDs.
+- [Industry Templates JSON](https://uimd.dev/industries.json): 12 website templates for kinds of business, with colors, fonts, voice, sample copy, page sections, and a prompt.
 - [UI Sounds JSON](https://uimd.dev/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
 - [Styles & Blueprints JSON](https://uimd.dev/styles.json): 12 brand aesthetic kits and 6 responsive page layout blueprints.
 - [Ecosystem Directory JSON](https://uimd.dev/ecosystem.json): 46 curated UI libraries, agent skills, motion guides, and HIG references.
@@ -424,6 +425,21 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - **Tailwind CSS** (`tailwind-css`, tailwindcss.com): High-clarity technical docs combining tight visual utility previews with clean responsive code architecture.
 - **Figma** (`figma`, figma.com): Collaborative design-tool precision famous for tactile scrubbers, marquee selection, and direct manipulation.
 - **GOV.UK Design System** (`govuk-design-system`, design-system.service.gov.uk): Components and patterns for public services, where each page says when to use a thing, when not to, and what research found.
+
+## Industry Templates (12)
+
+- **Fast casual restaurant** (`restaurant-fast-casual`): A bowl and salad counter where the page lets people build their lunch before they join the line.
+- **Fast food restaurant** (`restaurant-fast-food`): A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.
+- **Neighborhood bistro** (`restaurant-bistro`): A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.
+- **Bakery and cafe** (`bakery-cafe`): A corner bakery that answers the only question people have: what is warm right now?
+- **Modern hair salon** (`hair-salon`): A color salon where people pick the shade they have and the shade they want, and see the time and price before they book.
+- **Dental clinic** (`dental-clinic`): A clinic page for people who do not like dentists. They choose how they want to be treated, and it goes to the dentist as a note.
+- **Fitness studio** (`fitness-studio`): A class studio where the timetable is the homepage, with real spots left and one tap to hold one.
+- **Marketing agency** (`marketing-agency`): A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed.
+- **Plumber and home services** (`home-services`): An emergency plumber whose first question is useful: is water running right now?
+- **Skincare product** (`skincare-product`): A serum sold by its formula: every ingredient, its share, and what it does, before any claim.
+- **Home speaker** (`audio-product`): A small speaker explained by your own room: move a slider to your room size and see how loud and how long.
+- **SaaS for small businesses** (`saas-invoicing`): Invoicing software that sells one moment: the client pays late, and you do not have to write that email.
 
 ## UI Sound Engineering (14)
 

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BRAND_PRESETS, PRESET_PROJECT_NAMES, type BrandPresetId } from '../app/brandPresets';
 import { loadLibrary, type Library } from '../data/library';
-import type { BrandBagState, CustomAccentSelection } from '../types/catalog';
+import type { BrandBagState, CustomAccentSelection, Industry } from '../types/catalog';
 import { EMPTY_BRAND_BAG, countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
 import type { PlaySiteSound } from './useSiteSound';
 import type { PushToast } from './useToasts';
@@ -68,6 +68,7 @@ export function useBrandBag({
       state: brandBag,
       styleKit: library?.styleKits.find((s) => s.id === brandBag.styleKitId) ?? null,
       fontPairing: library?.fonts.find((f) => f.id === brandBag.fontPairingId) ?? null,
+      industry: library?.industries.find((i) => i.id === brandBag.industryId) ?? null,
       blueprint: library?.blueprints.find((b) => b.id === brandBag.blueprintId) ?? null,
       patterns: library?.patterns.filter((p) => brandBag.patternIds.includes(p.id)) ?? [],
       sounds: library?.sounds.filter((s) => brandBag.soundIds.includes(s.id)) ?? [],
@@ -109,7 +110,7 @@ export function useBrandBag({
     setBrandBag((prev) => ({ ...prev, customAccent: accent }));
   };
 
-  const clearSlot = (slot: 'styleKitId' | 'fontPairingId' | 'customAccent' | 'blueprintId') => {
+  const clearSlot = (slot: 'styleKitId' | 'fontPairingId' | 'customAccent' | 'blueprintId' | 'industryId') => {
     setBrandBag((prev) => ({ ...prev, [slot]: null }));
     if (brandBag[slot] !== null) offerUndo('Removed from brand bag');
   };
@@ -127,13 +128,33 @@ export function useBrandBag({
       ...prev,
       ...bag,
       customAccent: null,
+      industryId: null,
       // Keep a name the user typed. Replace an empty one or another preset's.
       projectName: PRESET_PROJECT_NAMES.has(prev.projectName.trim()) ? bag.projectName : prev.projectName,
     }));
     if (total > 0) offerUndo(`Switched to ${label}`);
   };
 
+  /** Fill the bag from an industry template. What the user typed stays. */
+  const applyIndustry = (item: Industry, templates: Industry[]) => {
+    playSiteSound('confirm-chime', { volume: 0.22 });
+    setBrandBag((prev) => {
+      const ownBrief = prev.brief.trim() !== '' && !templates.some((t) => t.brief === prev.brief);
+      return {
+        ...EMPTY_BRAND_BAG,
+        ...item.picks,
+        previewTintOnSite: prev.previewTintOnSite,
+        industryId: item.id,
+        targetPlatform: 'web',
+        colorMode: item.look.mode,
+        projectName: PRESET_PROJECT_NAMES.has(prev.projectName.trim()) ? item.business : prev.projectName,
+        brief: ownBrief ? prev.brief : item.brief,
+      };
+    });
+    if (total > 0) offerUndo(`Switched to ${item.name}`);
+  };
+
   const updateMeta = (patch: Partial<BrandBagState>) => setBrandBag((prev) => ({ ...prev, ...patch }));
 
-  return { brandBag, total, resolved, libraryLoaded: library !== null, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, updateMeta };
+  return { brandBag, total, resolved, libraryLoaded: library !== null, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, applyIndustry, updateMeta };
 }

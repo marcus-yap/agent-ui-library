@@ -20,7 +20,7 @@ const SECTION_COUNTS: Record<Section, number> = {
   styles: LIBRARY_COUNTS.styleKits,
   guidelines: LIBRARY_COUNTS.foundations,
   prompts: LIBRARY_COUNTS.prompts,
-  explore: LIBRARY_COUNTS.websites + LIBRARY_COUNTS.ecosystem,
+  explore: LIBRARY_COUNTS.industries + LIBRARY_COUNTS.websites + LIBRARY_COUNTS.ecosystem,
 };
 
 /** A small drawing of what each section holds, in that section's accent color. */

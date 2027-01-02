@@ -1,0 +1,94 @@
+---
+import '../../index.css';
+import type { InferGetStaticPropsType } from 'astro';
+import { industryPrompt } from '../../brand/industry';
+import { CATALOG } from '../../data/catalog';
+import { INDUSTRIES } from '../../data/industries';
+import CopyBlock from '../../layouts/CopyBlock.astro';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+
+export function getStaticPaths() {
+  return INDUSTRIES.map((industry) => ({ params: { slug: industry.id }, props: { industry } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { industry } = Astro.props;
+const { look, voice, picks } = industry;
+const COLORS = [['Background', look.colors.bg], ['Surface', look.colors.surface], ['Text', look.colors.ink], ['Secondary text', look.colors.muted], ['Accent', look.colors.accent]];
+const patterns = picks.patternIds.map((id) => CATALOG.find((item) => item.id === id)!);
+const designMd = `/api/v1/pack?export=design&ids=${[industry.id, ...picks.foundationIds, ...picks.patternIds, ...picks.promptIds].join(',')}&name=${encodeURIComponent(industry.business)}&platform=web&mode=${look.mode}`;
+---
+
+<EntryLayout
+  section="explore"
+  basePath="/industries"
+  id={industry.id}
+  title={industry.name}
+  titleSuffix="website template, copy, and agent prompt"
+  description={`${industry.summary} Includes a live preview, colors, fonts, sample copy, page sections, and a copy-ready prompt.`}
+  lead={industry.summary}
+  meta={[`Sample business: ${industry.business}`, look.displayFont]}
+  keywords={industry.tags}
+>
+  <div slot="stage" class="industry-stage" data-industry={industry.id} style={`background:${look.colors.bg}`}>
+    <noscript>This preview needs JavaScript.</noscript>
+  </div>
+  <section>
+    <h2>The idea</h2>
+    <p>{industry.idea}</p>
+    <p>Who visits: {industry.visitor}</p>
+  </section>
+  <section>
+    <h2>Prompt for your coding agent</h2>
+    <CopyBlock text={industryPrompt(industry)} label="prompt" />
+    <p>Or take the <a href={designMd}>full DESIGN.md</a>, which adds tokens, components, and checks.</p>
+  </section>
+  <section>
+    <h2>Words</h2>
+    <p>{voice.tone}</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Sample copy">
+      <table>
+        <thead><tr><th>Where</th><th>Sample copy</th></tr></thead>
+        <tbody>{industry.copy.map((c) => <tr><td>{c.where}</td><td>{c.text}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <ul>
+      {voice.say.map((line) => <li>Do: {line}</li>)}
+      {voice.avoid.map((line) => <li>Do not write: {line}</li>)}
+    </ul>
+  </section>
+  <section>
+    <h2>Page sections, in order</h2>
+    <ol>{industry.sections.map((s) => <li><strong>{s.name}.</strong> {s.purpose}</li>)}</ol>
+  </section>
+  <section>
+    <h2>What this business needs</h2>
+    <ul>{industry.mustHave.map((line) => <li>{line}</li>)}</ul>
+    <h2>Leave out</h2>
+    <ul>{industry.avoid.map((line) => <li>{line}</li>)}</ul>
+  </section>
+  <section>
+    <h2>Look</h2>
+    <ul class="industry-colors">
+      {COLORS.map(([name, hex]) => <li><span aria-hidden="true" style={`background:${hex}`}></span>{name} <code>{hex}</code></li>)}
+    </ul>
+    <ul>
+      {look.direction.map((line) => <li>{line}</li>)}
+      <li>Fonts: {look.displayFont} for headings, {look.bodyFont} for the rest.</li>
+      <li>Corners: {look.radiusSpec}. Motion: {look.motionSpec}.</li>
+      <li>Images: {industry.images}</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Patterns that fit</h2>
+    <ul>{patterns.map((item) => <li><a href={`/patterns/${item.id}`}>{item.title}</a>: {item.summary}</li>)}</ul>
+  </section>
+  <section>
+    <h2>Other templates</h2>
+    <ul>{INDUSTRIES.filter((other) => other !== industry).map((other) => <li><a href={`/industries/${other.id}`}>{other.name}</a></li>)}</ul>
+    <p>The business, its people, and its prices are invented. Check the rules for your own trade and place.</p>
+  </section>
+  <script>
+    import '../../scripts/mountIndustry';
+  </script>
+</EntryLayout>

@@ -300,7 +300,7 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
   await checkAsync('JSON API responses and static feeds match their documented schemas', async () => {
     const get = async (mod, query) => (await mod.GET(new Request(`${SITE_URL}/api/x${query}`))).json();
     const ids = [];
-    for (const [file, key] of Object.entries({ catalog: 'items', dictionary: 'terms', foundations: 'chapters', prompts: 'prompts', websites: 'websites', sounds: 'sounds', ecosystem: 'resources' })) {
+    for (const [file, key] of Object.entries({ catalog: 'items', dictionary: 'terms', foundations: 'chapters', prompts: 'prompts', websites: 'websites', industries: 'industries', sounds: 'sounds', ecosystem: 'resources' })) {
       ids.push(JSON.parse(fs.readFileSync(path.join(publicDir, `${file}.json`), 'utf8'))[key][0].id);
     }
     const feed = (name) => JSON.parse(fs.readFileSync(path.join(publicDir, name), 'utf8'));
@@ -315,6 +315,7 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
       ['FoundationsFeedResponse', feed('foundations.json')],
       ['PromptsFeedResponse', feed('prompts.json')],
       ['WebsitesFeedResponse', feed('websites.json')],
+      ['IndustriesFeedResponse', feed('industries.json')],
       ['SoundsFeedResponse', feed('sounds.json')],
       ['StylesFeedResponse', feed('styles.json')],
       ['EcosystemFeedResponse', feed('ecosystem.json')],

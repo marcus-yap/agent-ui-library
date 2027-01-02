@@ -1,5 +1,5 @@
 import { CORS_HEADERS, QUERY, prefersMarkdown } from './_contract.js';
-import { getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
+import { getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getIndustries, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
 import { jsonProblemError } from './_errors.js';
 import { parseQuery } from './_query.js';
 import type { Platform } from '../src/types/catalog.js';
@@ -9,6 +9,7 @@ import {
   rankEcosystem,
   rankFonts,
   rankFoundations,
+  rankIndustries,
   rankPatterns,
   rankPrompts,
   rankSounds,
@@ -17,7 +18,7 @@ import {
 } from '../src/utils/smartSearch.js';
 
 interface SearchResult {
-  type: 'pattern' | 'dictionary' | 'sound' | 'style' | 'font' | 'foundation' | 'prompt' | 'website' | 'ecosystem';
+  type: 'pattern' | 'dictionary' | 'sound' | 'style' | 'font' | 'foundation' | 'prompt' | 'website' | 'industry' | 'ecosystem';
   id: string;
   title: string;
   summary: string;
@@ -128,6 +129,22 @@ export async function GET(request: Request): Promise<Response> {
           category: m.item.category,
           url: m.item.url,
           prompt: m.item.stylePrompt,
+          matchedIn: m.matchedIn,
+          matchedVia: m.matchedVia,
+          score: m.score,
+        });
+      }
+    }
+
+    if (want('industry')) {
+      for (const m of rankIndustries(await getIndustries(), q)) {
+        results.push({
+          type: 'industry',
+          id: m.item.id,
+          title: m.item.name,
+          summary: m.item.summary,
+          category: m.item.sector,
+          prompt: m.item.prompt,
           matchedIn: m.matchedIn,
           matchedVia: m.matchedVia,
           score: m.score,
