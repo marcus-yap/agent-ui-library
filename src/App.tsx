@@ -103,7 +103,11 @@ export function App() {
   const { barRef, showTopBtn } = useScrollProgress(section);
   const { brandBag, total, resolved, libraryLoaded, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, applyIndustry, setIndustryLook, updateMeta } =
     useBrandBag({ checkoutOpen, playSiteSound, pushToast });
-  const { inWorkspace, scrollToWorkspace, scrollToHero } = useWorkspaceScroll(home);
+  const { inWorkspace, upBarRef, scrollToWorkspace, scrollToHero } = useWorkspaceScroll({
+    home,
+    paused: cmdOpen || checkoutOpen || selected !== null,
+    onPass: () => playSiteSound('detent-dial-tick', { volume: 0.2 }),
+  });
   const togglePattern = useStableCallback((id: string) => toggleItem('patternIds', id));
 
   // The entry to scroll to and highlight. Views react when their ID changes, so clear it first
@@ -205,6 +209,8 @@ export function App() {
           className={`h-full bg-[var(--accent)] origin-left transition-opacity duration-[180ms] will-change-transform ${inWorkspace ? '' : 'opacity-0'}`}
         />
       </div>
+      {/* Fills while the visitor pushes up from the patterns to the hero */}
+      <div ref={upBarRef} aria-hidden="true" className="pull-up-bar" />
 
       <CornerChrome
         inWorkspace={inWorkspace}

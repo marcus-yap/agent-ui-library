@@ -20,7 +20,7 @@
     "date": "2027-01-02"
   },
   "/accessibility": {
-    "hash": "a94e5c6b23bd",
+    "hash": "08c6bd3614f1",
     "date": "2027-01-02"
   },
   "/privacy": {
@@ -284,7 +284,7 @@
     "date": "2027-01-02"
   },
   "/patterns/hero-scroll-resistance-snap": {
-    "hash": "7d52cb9293fd",
+    "hash": "b4b65f4a2128",
     "date": "2027-01-02"
   },
   "/patterns/apple-sticky-scroll-scrub": {
@@ -1080,7 +1080,7 @@
     "date": "2027-01-02"
   },
   "/hig/touch-and-gestures": {
-    "hash": "de1041f2a023",
+    "hash": "8af85bb2ddbc",
     "date": "2027-01-02"
   },
   "/hig/gestalt-laws-of-ux": {
@@ -1176,11 +1176,11 @@
     "date": "2027-01-02"
   },
   "/llms-full.txt": {
-    "hash": "40a2aa09af71",
+    "hash": "548334b487ac",
     "date": "2027-01-02"
   },
   "/catalog.json": {
-    "hash": "8c5a22aacc6e",
+    "hash": "d7ee584fff77",
     "date": "2027-01-02"
   },
   "/dictionary.json": {
@@ -1196,7 +1196,7 @@
     "date": "2027-01-02"
   },
   "/foundations.json": {
-    "hash": "5e57545ee967",
+    "hash": "b75126079c60",
     "date": "2027-01-02"
   },
   "/prompts.json": {
@@ -1216,11 +1216,11 @@
     "date": "2027-01-02"
   },
   "/AGENTS.md": {
-    "hash": "33d244b73a49",
+    "hash": "6fe93b9f0af7",
     "date": "2027-01-02"
   },
   "/CLAUDE.md": {
-    "hash": "33d244b73a49",
+    "hash": "6fe93b9f0af7",
     "date": "2027-01-02"
   },
   "/ECOSYSTEM.md": {
