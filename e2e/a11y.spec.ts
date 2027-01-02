@@ -1,6 +1,6 @@
 import { CATEGORIES } from '../src/data/categories';
 import { HERO_PICKS } from '../src/data/featured';
-import { TABS, THEMES, auditA11y, expect, openTab, test } from './fixtures';
+import { SECTIONS, SECTION_IDS, THEMES, auditA11y, expect, openSection, test } from './fixtures';
 
 // Contrast is not checked where low contrast is the subject of the demo. Every other rule still runs.
 const LOW_CONTRAST_ON_PURPOSE = [
@@ -14,13 +14,21 @@ for (const theme of THEMES) {
   test.describe(`${theme} theme`, () => {
     test.use({ colorScheme: theme });
 
-    for (const tab of TABS) {
-      test(`${tab} tab has no WCAG A or AA failures`, async ({ page }) => {
-        await openTab(page, tab);
+    for (const id of SECTION_IDS) {
+      test(`${id} section has no WCAG A or AA failures`, async ({ page }) => {
+        await openSection(page, id);
         // Pattern demos are audited one by one below.
         expect(await auditA11y(page, undefined, ['article[id^="pattern-"] .specimen-stage'])).toEqual([]);
       });
     }
+
+    test('a section page without JavaScript has no WCAG A or AA failures', async ({ page }) => {
+      await page.route('**/_astro/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));
+      for (const id of SECTION_IDS) {
+        await page.goto(SECTIONS[id].path);
+        expect(await auditA11y(page), id).toEqual([]);
+      }
+    });
 
     test('homepage and its picks have no WCAG A or AA failures', async ({ page }) => {
       await page.goto('/');
@@ -35,7 +43,7 @@ for (const theme of THEMES) {
 
     for (const { id } of CATEGORIES) {
       test(`${id} demos have no WCAG A or AA failures`, async ({ page }) => {
-        await openTab(page, 'patterns', `&cat=${id}`);
+        await openSection(page, 'patterns', `?cat=${id}`);
         const failures: string[] = [];
         for (const card of await page.locator('article[id^="pattern-"]').all()) {
           const name = (await card.getAttribute('id'))!;
@@ -52,7 +60,7 @@ for (const theme of THEMES) {
     }
 
     test('details, search, and brand checkout have no WCAG A or AA failures', async ({ page }) => {
-      await openTab(page, 'patterns');
+      await openSection(page, 'patterns');
       const card = page.locator('#pattern-overshoot-toggle');
       const dialog = page.getByRole('dialog');
 
@@ -69,7 +77,7 @@ for (const theme of THEMES) {
       await expect(dialog).toHaveCount(0);
 
       await card.getByRole('button', { name: 'Brand' }).click();
-      await page.getByRole('button', { name: 'Open Brand Checkout' }).click();
+      await page.getByRole('button', { name: 'Open brand checkout' }).click();
       await expect(dialog.getByText('Overshoot toggle').first()).toBeVisible();
       expect(await auditA11y(page, dialog)).toEqual([]);
     });
@@ -81,9 +89,6 @@ for (const theme of THEMES) {
       'developers',
       'privacy',
       '404',
-      'patterns',
-      'dictionary',
-      'hig',
       'patterns/overshoot-toggle',
       'dictionary/visual-hierarchy',
       'hig/apple-hig-liquid-glass',

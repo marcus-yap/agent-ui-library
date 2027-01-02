@@ -1,51 +1,111 @@
-import { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Download, Link2, Sparkles, Trash2, X } from 'lucide-react';
-import type { BrandColorMode, TargetPlatformMode } from '../types/catalog';
-import {
-  buildPackUrl,
-  countBrandBagItems,
-  generateBrandExport,
-  type BrandExportFormat,
-  type ResolvedBrandBag,
-} from '../utils/brandExport';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Check, Copy, Download, Link2, Trash2, X } from 'lucide-react';
+import { MAX_PACK_IDS } from '../../api/_contract';
+import { BRAND_PRESETS, type BrandPresetId } from '../app/brandPresets';
+import { buildPackUrl, toBrandSpec } from '../brand/bag';
+import { resolveThemes, type Theme } from '../brand/palette';
+import { buildBrandFile, type BrandExportFormat } from '../brand/spec';
+import { useCopy } from '../hooks/useCopy';
+import type { BrandBagState, BrandColorMode, TargetPlatformMode } from '../types/catalog';
+import { countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
 
-export type BrandPresetId =
-  | 'apple-native'
-  | 'warm-editorial'
-  | 'dark-devtool'
-  | 'swiss-minimal'
-  | 'playful-consumer'
-  | 'luxury-atelier';
+const PRESETS = Object.entries(BRAND_PRESETS) as [BrandPresetId, { label: string; note: string }][];
 
-const STARTER_PRESETS: readonly [BrandPresetId, string, string][] = [
-  ['apple-native', 'Apple Native', 'SF Pro + HIG + Sound'],
-  ['warm-editorial', 'Warm Editorial', 'Newsreader + Press'],
-  ['dark-devtool', 'Dark Devtool', 'Linear + Inter + Mono'],
-  ['swiss-minimal', 'Swiss Industrial', 'Braun + 4px Grid'],
-  ['playful-consumer', 'Playful Consumer', 'Springs + Tactile'],
-  ['luxury-atelier', 'Luxury Atelier', 'Cormorant + Quiet'],
+const FILES: { id: BrandExportFormat; label: string; note: string }[] = [
+  { id: 'design', label: 'DESIGN.md', note: 'The full spec. Best when an agent builds something new.' },
+  { id: 'claude', label: 'CLAUDE.md', note: 'Short rules that Claude Code reads on every task.' },
+  { id: 'agents', label: 'AGENTS.md', note: 'Short rules for Codex and other agents.' },
+  { id: 'cursorrules', label: 'Cursor', note: 'The same short rules, for .cursor/rules/ui.mdc.' },
+  { id: 'tokens', label: 'Tokens', note: 'Colors, fonts, radius, and motion only.' },
 ];
+
+type Slot = 'styleKitId' | 'fontPairingId' | 'customAccent' | 'blueprintId';
+type ListKey = 'patternIds' | 'soundIds' | 'foundationIds' | 'websiteIds' | 'promptIds';
+type Tab = 'styles' | 'fonts' | 'colors' | 'blueprints' | 'patterns' | 'sound' | 'guidelines' | 'prompts' | 'explore';
 
 interface BrandCheckoutDrawerProps {
   open: boolean;
   resolved: ResolvedBrandBag;
   onClose: () => void;
-  onUpdateMeta: (patch: Partial<Pick<ResolvedBrandBag['state'], 'projectName' | 'targetPlatform' | 'colorMode' | 'previewTintOnSite'>>) => void;
-  onClearSlot: (slot: 'styleKitId' | 'fontPairingId' | 'customAccent' | 'blueprintId') => void;
-  onRemoveItem: (kind: 'patternIds' | 'soundIds' | 'foundationIds' | 'websiteIds' | 'promptIds', id: string) => void;
+  onUpdateMeta: (patch: Partial<Pick<BrandBagState, 'projectName' | 'brief' | 'targetPlatform' | 'colorMode' | 'previewTintOnSite'>>) => void;
+  onClearSlot: (slot: Slot) => void;
+  onRemoveItem: (kind: ListKey, id: string) => void;
   onClearAll: () => void;
   onApplyPreset: (preset: BrandPresetId) => void;
   onCopySound?: () => void;
-  onJumpToTab: (tab: 'styles' | 'fonts' | 'colors' | 'blueprints' | 'patterns' | 'sound' | 'guidelines' | 'prompts' | 'explore') => void;
+  onJumpToTab: (tab: Tab) => void;
 }
 
-const EXPORT_TABS: { id: BrandExportFormat; label: string }[] = [
-  { id: 'design', label: 'DESIGN.md' },
-  { id: 'claude', label: 'CLAUDE.md' },
-  { id: 'agents', label: 'AGENTS.md' },
-  { id: 'cursorrules', label: '.cursorrules' },
-  { id: 'tokens', label: 'tokens.css' },
-];
+const FIELD =
+  'w-full rounded-[10px] bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--ring-strong)] text-base sm:text-[13px] text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none focus:shadow-[inset_0_0_0_2px_var(--accent)]';
+const SECONDARY =
+  'h-10 px-4 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[13px] font-medium text-[var(--ink)] inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer disabled:opacity-45 disabled:pointer-events-none';
+const REMOVE =
+  'hit-slop-touch w-6 h-6 rounded-full text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)] inline-flex items-center justify-center shrink-0 cursor-pointer';
+
+function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="flex items-baseline justify-between gap-2">
+        <span className="text-[12.5px] font-medium text-[var(--ink)]">{label}</span>
+        {hint && <span className="text-[11.5px] text-[var(--ink-muted)]">{hint}</span>}
+      </span>
+      {children}
+    </label>
+  );
+}
+
+/** The brand as a visitor would meet it, in one color mode. */
+function ThemeSample({ theme, mode, resolved }: { theme: Theme; mode: 'Light' | 'Dark'; resolved: ResolvedBrandBag }) {
+  const { state, styleKit, fontPairing } = resolved;
+  const radius = styleKit?.radiusPx ?? 14;
+  return (
+    <div
+      className="min-w-0 p-3.5 space-y-2.5"
+      style={{
+        borderRadius: Math.min(radius, 20),
+        backgroundColor: theme.bg,
+        color: theme.ink,
+        boxShadow: `inset 0 0 0 1px ${theme.border}`,
+        fontFamily: fontPairing?.bodyCss ?? styleKit?.bodyFontCss,
+      }}
+    >
+      <p
+        className="text-[19px] leading-tight font-semibold tracking-[-0.02em] truncate"
+        style={{ fontFamily: fontPairing?.displayCss ?? styleKit?.displayFontCss }}
+      >
+        {state.projectName.trim() || 'Your product'}
+      </p>
+      <p className="text-[12px] leading-snug" style={{ color: theme.muted }}>
+        {mode} mode, with a <span style={{ color: theme.accentText }} className="underline underline-offset-2">link</span>.
+      </p>
+      <span
+        className="inline-flex px-3 py-1.5 text-[12px] font-semibold"
+        style={{ backgroundColor: theme.accent, color: theme.onAccent, borderRadius: Math.min(radius, 12) }}
+      >
+        Continue
+      </span>
+    </div>
+  );
+}
+
+function PresetGrid({ onApply }: { onApply: (id: BrandPresetId) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {PRESETS.map(([id, { label, note }]) => (
+        <button
+          key={id}
+          type="button"
+          onClick={() => onApply(id)}
+          className="p-3 rounded-xl bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--ring)] hover:shadow-[inset_0_0_0_1.5px_var(--accent)] text-left transition-shadow cursor-pointer"
+        >
+          <span className="block text-[13px] font-semibold text-[var(--ink)]">{label}</span>
+          <span className="block mt-0.5 text-[11.5px] leading-snug text-[var(--ink-muted)]">{note}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
 export function BrandCheckoutDrawer({
   open,
@@ -60,16 +120,13 @@ export function BrandCheckoutDrawer({
   onJumpToTab,
 }: BrandCheckoutDrawerProps) {
   const [format, setFormat] = useState<BrandExportFormat>('design');
-  const [copied, setCopied] = useState(false);
-  const [urlCopied, setUrlCopied] = useState(false);
+  const fileCopy = useCopy();
+  const linkCopy = useCopy();
   const [closing, setClosing] = useState(false);
-  const [drawerScrolled, setDrawerScrolled] = useState(false);
   const closingRef = useRef(false);
   const closeTimerRef = useRef<number | null>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const { state, styleKit, fontPairing, blueprint, patterns, sounds, foundations, websites, prompts } = resolved;
-  const total = countBrandBagItems(state);
 
   const handleClose = () => {
     if (closingRef.current) return;
@@ -83,9 +140,7 @@ export function BrandCheckoutDrawer({
       onClose();
       const target = prevFocusRef.current;
       prevFocusRef.current = null;
-      if (target && target.isConnected) {
-        window.setTimeout(() => target.focus(), 0);
-      }
+      if (target && target.isConnected) window.setTimeout(() => target.focus(), 0);
     }, 135);
   };
 
@@ -98,7 +153,6 @@ export function BrandCheckoutDrawer({
     }
     closingRef.current = false;
     setClosing(false);
-    setDrawerScrolled(false);
     const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -120,69 +174,48 @@ export function BrandCheckoutDrawer({
 
   if (!open) return null;
 
-  const out = generateBrandExport(format, resolved);
-  const livePalette =
-    state.colorMode === 'dark' && styleKit?.dark
-      ? styleKit.dark
-      : styleKit?.light ?? { bg: '#f7f7f9', surface: '#ffffff', accent: '#0071e3', ink: '#242428', muted: '#5b5b64', border: 'rgba(0,0,0,0.1)' };
-  const previewAccent = state.customAccent?.hex ?? livePalette.accent;
+  const { state, styleKit, fontPairing, blueprint, patterns, sounds, foundations, websites, prompts } = resolved;
+  const total = countBrandBagItems(state);
+  const spec = toBrandSpec(resolved);
+  const themes = resolveThemes(spec.kit, spec.mode, spec.accent);
+  const file = buildBrandFile(format, spec);
+  const link = buildPackUrl(window.location.origin, state, format);
 
-  const copyContent = async () => {
-    try {
-      await navigator.clipboard.writeText(out.content);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = out.content;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    setCopied(true);
+  const copyFile = async () => {
+    await fileCopy.copy(file.content);
     onCopySound?.();
-    window.setTimeout(() => setCopied(false), 1600);
   };
-
-  const downloadContent = () => {
-    const blob = new Blob([out.content], { type: `${out.mime};charset=utf-8` });
-    const url = URL.createObjectURL(blob);
+  const copyLink = async () => {
+    if (!link) return;
+    await linkCopy.copy(link);
+    onCopySound?.();
+  };
+  const downloadFile = () => {
+    const url = URL.createObjectURL(new Blob([file.content], { type: `${file.mime};charset=utf-8` }));
     const a = document.createElement('a');
     a.href = url;
-    a.download = out.filename;
+    a.download = file.filename;
     a.click();
     URL.revokeObjectURL(url);
   };
-
-  const copyLiveUrl = async () => {
-    const url = buildPackUrl(window.location.origin, state, format);
-    try {
-      await navigator.clipboard.writeText(url);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = url;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    setUrlCopied(true);
-    onCopySound?.();
-    window.setTimeout(() => setUrlCopied(false), 1600);
+  const browse = (tab: Tab) => {
+    handleClose();
+    onJumpToTab(tab);
   };
 
-  const Chip = ({ label, onRemove }: { label: string; onRemove: () => void }) => (
-    <span className="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-[var(--surface-subtle)] text-[11.5px] text-[var(--ink)]">
-      <span className="truncate max-w-[200px]">{label}</span>
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={`Remove ${label}`}
-        className="w-4 h-4 rounded-full hover:bg-black/10 dark:hover:bg-white/10 inline-flex items-center justify-center cursor-pointer"
-      >
-        <X className="w-3 h-3" />
-      </button>
-    </span>
-  );
+  const slots: { slot: Slot; label: string; value?: string; tab: Tab; swatch?: string }[] = [
+    { slot: 'styleKitId', label: 'Style', value: styleKit?.name, tab: 'styles' },
+    { slot: 'fontPairingId', label: 'Fonts', value: fontPairing?.name, tab: 'fonts' },
+    { slot: 'customAccent', label: 'Accent', value: state.customAccent?.hex.toUpperCase(), tab: 'colors', swatch: state.customAccent?.hex },
+    { slot: 'blueprintId', label: 'Layout', value: blueprint?.name, tab: 'blueprints' },
+  ];
+  const lists: { kind: ListKey; label: string; tab: Tab; items: { id: string; label: string }[] }[] = [
+    { kind: 'patternIds', label: 'Patterns', tab: 'patterns', items: patterns.map((p) => ({ id: p.id, label: p.title })) },
+    { kind: 'foundationIds', label: 'Guidelines', tab: 'guidelines', items: foundations.map((f) => ({ id: f.id, label: f.shortTitle })) },
+    { kind: 'soundIds', label: 'Sounds', tab: 'sound', items: sounds.map((s) => ({ id: s.id, label: s.title })) },
+    { kind: 'websiteIds', label: 'References', tab: 'explore', items: websites.map((w) => ({ id: w.id, label: w.name })) },
+    { kind: 'promptIds', label: 'Follow-up prompts', tab: 'prompts', items: prompts.map((p) => ({ id: p.id, label: p.title })) },
+  ];
 
   return (
     <div
@@ -192,399 +225,242 @@ export function BrandCheckoutDrawer({
       onClick={handleClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Build Your Brand Checkout"
+      aria-labelledby="brand-checkout-title"
     >
       <div
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-xl h-full bg-[var(--bg)] shadow-[var(--shadow-elevated)] flex flex-col overflow-hidden ${
-          closing ? 'drawer-exit' : 'drawer-enter'
-        }`}
+          total > 0 ? 'lg:max-w-[1120px]' : ''
+        } ${closing ? 'drawer-exit' : 'drawer-enter'}`}
       >
-        {/* Header */}
-        <div
-          className={`relative z-20 px-5 h-14 flex items-center justify-between gap-3 shrink-0 transition-shadow duration-150 ${
-            drawerScrolled
-              ? 'shadow-[0_1px_0_var(--ring-strong),0_8px_18px_-10px_rgba(0,0,0,0.18)]'
-              : 'shadow-[0_1px_0_var(--ring)]'
-          }`}
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <h2 className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">
-              Brand Checkout
-            </h2>
-            <span className="px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent-text)] text-[11px] font-semibold tabular-nums">
-              {total}
-            </span>
-          </div>
+        <header className="px-5 h-14 flex items-center justify-between gap-3 shrink-0 border-b border-[var(--ring)]">
+          <h2 id="brand-checkout-title" className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">
+            Brand checkout
+          </h2>
           <div className="flex items-center gap-1">
             {total > 0 && (
               <button
                 type="button"
                 onClick={onClearAll}
-                className="hit-slop-touch h-8 px-2.5 rounded-full text-[11.5px] font-medium text-red-700 dark:text-red-400 hover:bg-red-500/10 inline-flex items-center gap-1 transition-[background-color,color] duration-150 cursor-pointer"
+                className="hit-slop-touch h-8 px-3 rounded-full text-[12.5px] font-medium text-red-700 dark:text-red-400 hover:bg-red-500/10 inline-flex items-center gap-1.5 transition-colors duration-150 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
-                Clear
+                Clear all
               </button>
             )}
             <button
               ref={closeBtnRef}
               type="button"
               onClick={handleClose}
-              aria-label="Close Brand Checkout"
-              className="hit-slop-touch w-8 h-8 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] transition-[background-color,color] duration-150 cursor-pointer"
+              aria-label="Close brand checkout"
+              className="hit-slop-touch w-8 h-8 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors duration-150 cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-        </div>
+        </header>
 
-        {/* Scrollable body */}
-        <div
-          onScroll={(e) => setDrawerScrolled(e.currentTarget.scrollTop > 4)}
-          className="flex-1 overflow-y-auto overscroll-contain demo-scroll p-5 space-y-6"
-        >
-          {/* Live Brand Preview Card */}
-          <div
-            className="rounded-[18px] p-4 space-y-3 transition-colors"
-            style={{
-              backgroundColor: livePalette.bg,
-              color: livePalette.ink,
-              boxShadow: `inset 0 0 0 1px ${livePalette.border}`,
-              fontFamily: fontPairing?.bodyCss ?? styleKit?.bodyFontCss,
-            }}
-          >
-            <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="font-semibold tracking-tight opacity-85">
-                {state.projectName.trim() || 'Your Brand Preview'}
-              </span>
-              <span className="font-mono text-[10px] opacity-70">
-                {styleKit?.name ?? 'Default'} · {fontPairing?.displayFont ?? 'SF Pro'}
-              </span>
+        {total === 0 ? (
+          <div className="flex-1 overflow-y-auto overscroll-contain p-5 space-y-5">
+            <div className="space-y-1">
+              <h3 className="font-display text-[20px] font-semibold tracking-[-0.022em] text-[var(--ink)]">Start with a bundle</h3>
+              <p className="text-[13px] leading-relaxed text-[var(--ink-muted)]">
+                Or close this and press Brand on anything you like. Your picks become one file that your coding agent can build from.
+              </p>
             </div>
-            <div
-              className="text-[20px] font-semibold tracking-[-0.028em] leading-tight"
-              style={{ fontFamily: fontPairing?.displayCss ?? styleKit?.displayFontCss }}
-            >
-              Built with taste, zero slop.
-            </div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span
-                  className="px-3 py-1 rounded-full text-[11px] font-semibold text-white"
-                  style={{ backgroundColor: previewAccent }}
-                >
-                  Primary Action
-                </span>
-                <span
-                  className="px-2.5 py-1 text-[11px]"
-                  style={{
-                    borderRadius: styleKit?.radiusPx ?? 10,
-                    backgroundColor: livePalette.surface,
-                    border: `1px solid ${livePalette.border}`,
-                    color: livePalette.muted,
-                  }}
-                >
-                  {previewAccent}
-                </span>
-              </div>
-              <label className="inline-flex items-center gap-1.5 text-[11px] cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={state.previewTintOnSite}
-                  onChange={(e) => onUpdateMeta({ previewTintOnSite: e.target.checked })}
-                  className="accent-[var(--accent)] cursor-pointer"
-                />
-                <span className="opacity-85">Preview tint on site</span>
-              </label>
-            </div>
+            <PresetGrid onApply={onApplyPreset} />
           </div>
+        ) : (
+          <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden overscroll-contain lg:grid lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
+            <div className="p-5 space-y-6 lg:overflow-y-auto lg:overscroll-contain demo-scroll">
+              <section aria-label="Project" className="space-y-3.5">
+                <Field label="Project name">
+                  <input
+                    type="text"
+                    value={state.projectName}
+                    onChange={(e) => onUpdateMeta({ projectName: e.target.value })}
+                    maxLength={80}
+                    placeholder="Acme Studio"
+                    className={`${FIELD} h-10 px-3`}
+                  />
+                </Field>
+                <Field label="What are you building?" hint="Improves the result most">
+                  <textarea
+                    value={state.brief}
+                    onChange={(e) => onUpdateMeta({ brief: e.target.value })}
+                    maxLength={300}
+                    rows={2}
+                    placeholder="A habit tracker for busy parents. People check off habits and see their week."
+                    className={`${FIELD} px-3 py-2.5 leading-snug resize-none`}
+                  />
+                </Field>
+                <div className="grid grid-cols-2 gap-3">
+                  <Field label="Platform">
+                    <select
+                      value={state.targetPlatform}
+                      onChange={(e) => onUpdateMeta({ targetPlatform: e.target.value as TargetPlatformMode })}
+                      className={`${FIELD} h-10 px-2.5`}
+                    >
+                      <option value="cross-platform">All platforms</option>
+                      <option value="web">Web</option>
+                      <option value="ios">iOS and macOS</option>
+                      <option value="desktop">Desktop app</option>
+                    </select>
+                  </Field>
+                  <Field label="Color mode">
+                    <select
+                      value={state.colorMode}
+                      onChange={(e) => onUpdateMeta({ colorMode: e.target.value as BrandColorMode })}
+                      className={`${FIELD} h-10 px-2.5`}
+                    >
+                      <option value="both">Light and dark</option>
+                      <option value="light">Light only</option>
+                      <option value="dark">Dark only</option>
+                    </select>
+                  </Field>
+                </div>
+              </section>
 
-          {/* Starter bundles: prominent grid when empty, compact switcher when populated */}
-          {total === 0 ? (
-            <div className="rounded-2xl bg-[var(--surface-subtle)] p-4 space-y-3">
-              <div className="flex items-center gap-1.5 text-[13px] font-semibold text-[var(--ink)]">
-                <Sparkles className="w-4 h-4 text-[var(--accent-text)]" />
-                <span>Start from a starter bundle</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {STARTER_PRESETS.map(([id, name, desc]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onApplyPreset(id)}
-                    className="p-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:shadow-[0_0_0_1.5px_var(--accent)] text-left transition cursor-pointer"
-                  >
-                    <div className="text-[12px] font-semibold text-[var(--ink)]">{name}</div>
-                    <div className="text-[10.5px] text-[var(--ink-muted)] mt-0.5">{desc}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : (
-            <details className="group/presets rounded-xl bg-[var(--surface-subtle)] px-3 py-2">
-              <summary className="flex items-center justify-between text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer list-none select-none">
-                <span className="inline-flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5 text-[var(--accent-text)]" />
-                  <span>Switch starter bundle</span>
-                </span>
-                <span className="text-[10.5px] text-[var(--ink-subtle)]">6 presets</span>
-              </summary>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-2.5 pb-0.5">
-                {STARTER_PRESETS.map(([id, name, desc]) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => onApplyPreset(id)}
-                    className="p-2 rounded-lg bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] hover:shadow-[0_0_0_1.5px_var(--accent)] text-left transition cursor-pointer"
-                  >
-                    <div className="text-[11.5px] font-semibold text-[var(--ink)]">{name}</div>
-                    <div className="text-[10px] text-[var(--ink-muted)] mt-0.5 truncate">{desc}</div>
-                  </button>
-                ))}
-              </div>
-            </details>
-          )}
-
-          {/* Project Context */}
-          <div className="grid sm:grid-cols-3 gap-2.5 text-[12px]">
-            <label className="space-y-1 sm:col-span-1">
-              <span className="text-[11px] font-medium text-[var(--ink-subtle)]">Project name</span>
-              <input
-                type="text"
-                value={state.projectName}
-                onChange={(e) => onUpdateMeta({ projectName: e.target.value })}
-                placeholder="Acme Studio"
-                className="w-full h-9 px-3 rounded-[9px] bg-[var(--surface-subtle)] text-base sm:text-[12.5px] text-[var(--ink)] outline-none focus:ring-2 focus:ring-[var(--accent)]/40"
-              />
-            </label>
-            <label className="space-y-1">
-              <span className="text-[11px] font-medium text-[var(--ink-subtle)]">Platform</span>
-              <select
-                value={state.targetPlatform}
-                onChange={(e) => onUpdateMeta({ targetPlatform: e.target.value as TargetPlatformMode })}
-                className="w-full h-9 px-2.5 rounded-[9px] bg-[var(--surface-subtle)] text-base sm:text-[12.5px] text-[var(--ink)] outline-none"
-              >
-                <option value="cross-platform">Cross-platform</option>
-                <option value="web">Web</option>
-                <option value="ios">iOS / macOS</option>
-                <option value="desktop">Desktop</option>
-              </select>
-            </label>
-            <label className="space-y-1">
-              <span className="text-[11px] font-medium text-[var(--ink-subtle)]">Color mode</span>
-              <select
-                value={state.colorMode}
-                onChange={(e) => onUpdateMeta({ colorMode: e.target.value as BrandColorMode })}
-                className="w-full h-9 px-2.5 rounded-[9px] bg-[var(--surface-subtle)] text-base sm:text-[12.5px] text-[var(--ink)] outline-none"
-              >
-                <option value="both">Light &amp; Dark</option>
-                <option value="light">Light only</option>
-                <option value="dark">Dark only</option>
-              </select>
-            </label>
-          </div>
-
-          {/* Selected Brand Slots */}
-          <div className="space-y-4 border-t border-[var(--ring)] pt-4">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-[11.5px]">
-                <span className="font-semibold text-[var(--ink-subtle)]">Foundation slots (1 each)</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-[12px]">
-                {[
-                  {
-                    label: 'Style Kit',
-                    value: styleKit?.name,
-                    onClear: () => onClearSlot('styleKitId'),
-                    onBrowse: () => { handleClose(); onJumpToTab('styles'); },
-                  },
-                  {
-                    label: 'Font Pairing',
-                    value: fontPairing?.name,
-                    onClear: () => onClearSlot('fontPairingId'),
-                    onBrowse: () => { handleClose(); onJumpToTab('fonts'); },
-                  },
-                  {
-                    label: 'OKLCH Accent',
-                    value: state.customAccent ? `${state.customAccent.hex} (${state.customAccent.hue}°)` : undefined,
-                    onClear: () => onClearSlot('customAccent'),
-                    onBrowse: () => { handleClose(); onJumpToTab('colors'); },
-                  },
-                  {
-                    label: 'Layout Blueprint',
-                    value: blueprint?.name,
-                    onClear: () => onClearSlot('blueprintId'),
-                    onBrowse: () => { handleClose(); onJumpToTab('blueprints'); },
-                  },
-                ].map((slot) => (
-                  <div
-                    key={slot.label}
-                    className="p-2.5 rounded-xl bg-[var(--surface-subtle)] flex items-center justify-between gap-2 min-w-0"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-[10px] text-[var(--ink-subtle)]">{slot.label}</div>
-                      {slot.value ? (
-                        <div className="text-[12px] font-medium text-[var(--ink)] truncate">{slot.value}</div>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={slot.onBrowse}
-                          className="text-[11.5px] text-[var(--accent-text)] font-medium hover:underline cursor-pointer"
-                        >
-                          Pick →
-                        </button>
-                      )}
+              <section aria-label="Look" className="space-y-2.5">
+                <div className={`grid gap-2 ${themes.light && themes.dark ? 'grid-cols-2' : ''}`}>
+                  {themes.light && <ThemeSample theme={themes.light} mode="Light" resolved={resolved} />}
+                  {themes.dark && <ThemeSample theme={themes.dark} mode="Dark" resolved={resolved} />}
+                </div>
+                {themes.derived && (
+                  <p className="text-[12px] leading-snug text-[var(--ink-muted)]">
+                    {styleKit?.name} has no {themes.derived} colors, so these were worked out from its own.
+                  </p>
+                )}
+                <label className="inline-flex items-center gap-2 text-[12.5px] text-[var(--ink)] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={state.previewTintOnSite}
+                    onChange={(e) => onUpdateMeta({ previewTintOnSite: e.target.checked })}
+                    className="w-4 h-4 accent-[var(--accent)] cursor-pointer"
+                  />
+                  Try this accent on ui.md
+                </label>
+                <dl className="divide-y divide-[var(--ring)]">
+                  {slots.map(({ slot, label, value, tab, swatch }) => (
+                    <div key={slot} className="min-h-10 flex items-center gap-3 text-[13px]">
+                      <dt className="w-16 shrink-0 text-[var(--ink-muted)]">{label}</dt>
+                      <dd className="flex-1 min-w-0 flex items-center justify-between gap-2">
+                        {value ? (
+                          <>
+                            <span className="min-w-0 inline-flex items-center gap-2 text-[var(--ink)]">
+                              {swatch && <span aria-hidden="true" className="w-3.5 h-3.5 rounded-full shrink-0" style={{ backgroundColor: swatch }} />}
+                              <span className="truncate">{value}</span>
+                            </span>
+                            <button type="button" onClick={() => onClearSlot(slot)} aria-label={`Remove ${label.toLowerCase()} ${value}`} className={REMOVE}>
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        ) : (
+                          <button type="button" onClick={() => browse(tab)} className="py-1.5 font-medium text-[var(--accent-text)] hover:underline cursor-pointer">
+                            Choose
+                          </button>
+                        )}
+                      </dd>
                     </div>
-                    {slot.value && (
-                      <button
-                        type="button"
-                        onClick={slot.onClear}
-                        aria-label={`Clear ${slot.label}`}
-                        className="w-5 h-5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 inline-flex items-center justify-center shrink-0 cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    )}
+                  ))}
+                </dl>
+              </section>
+
+              {lists.map(({ kind, label, tab, items }) => (
+                <section key={kind} aria-label={label}>
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-[13px] font-semibold text-[var(--ink)]">{label}</h3>
+                    <button
+                      type="button"
+                      onClick={() => browse(tab)}
+                      aria-label={`Add ${label.toLowerCase()}`}
+                      className="py-1 text-[12.5px] font-medium text-[var(--accent-text)] hover:underline cursor-pointer"
+                    >
+                      Add
+                    </button>
                   </div>
-                ))}
-              </div>
+                  {items.length > 0 && (
+                    <ul className="mt-1">
+                      {items.map((item) => (
+                        <li key={item.id} className="min-h-8 flex items-center justify-between gap-2 text-[13px] text-[var(--ink)]">
+                          <span className="truncate">{item.label}</span>
+                          <button type="button" onClick={() => onRemoveItem(kind, item.id)} aria-label={`Remove ${item.label}`} className={REMOVE}>
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </section>
+              ))}
+
+              <details>
+                <summary className="text-[13px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer">Switch to another bundle</summary>
+                <div className="pt-3">
+                  <PresetGrid onApply={onApplyPreset} />
+                </div>
+              </details>
             </div>
 
-            {patterns.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Patterns ({patterns.length})</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {patterns.map((p) => (
-                    <Chip key={p.id} label={p.title} onRemove={() => onRemoveItem('patternIds', p.id)} />
+            <section aria-label="Your file" className="p-5 pt-0 lg:pt-5 lg:border-l border-[var(--ring)] flex flex-col gap-3 min-h-0">
+              <div className="overflow-x-auto demo-no-scrollbar -mx-1 px-1">
+                <div role="group" aria-label="File type" className="inline-flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)] min-w-max">
+                  {FILES.map(({ id, label }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={format === id}
+                      onClick={() => {
+                        setFormat(id);
+                        fileCopy.reset();
+                        linkCopy.reset();
+                      }}
+                      className={`px-3 py-1.5 rounded-full text-[12.5px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
+                        format === id
+                          ? 'bg-[var(--surface)] dark:bg-[#3a3a3c] text-[var(--ink)] shadow-sm'
+                          : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                      }`}
+                    >
+                      {label}
+                    </button>
                   ))}
                 </div>
               </div>
-            )}
-
-            {sounds.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Sounds ({sounds.length})</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {sounds.map((s) => (
-                    <Chip key={s.id} label={s.title} onRemove={() => onRemoveItem('soundIds', s.id)} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {websites.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Website References ({websites.length})</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {websites.map((w) => (
-                    <Chip key={w.id} label={w.name} onRemove={() => onRemoveItem('websiteIds', w.id)} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {foundations.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Guidelines ({foundations.length})</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {foundations.map((f) => (
-                    <Chip key={f.id} label={f.shortTitle} onRemove={() => onRemoveItem('foundationIds', f.id)} />
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {prompts.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="text-[11px] font-semibold text-[var(--ink-subtle)]">Prompts ({prompts.length})</div>
-                <div className="flex flex-wrap gap-1.5">
-                  {prompts.map((pr) => (
-                    <Chip key={pr.id} label={pr.title} onRemove={() => onRemoveItem('promptIds', pr.id)} />
-                  ))}
-                </div>
-              </div>
-            )}
+              <p className="text-[12.5px] text-[var(--ink-muted)]">{FILES.find((f) => f.id === format)?.note}</p>
+              <pre
+                tabIndex={0}
+                aria-label={`${file.filename} contents`}
+                className="p-4 rounded-2xl bg-[#18181b] text-[#ececf0] font-mono text-[12px] leading-[1.6] max-h-[60vh] lg:max-h-none lg:flex-1 overflow-auto demo-scroll whitespace-pre-wrap [overflow-wrap:anywhere]"
+              >
+                <code>{file.content}</code>
+              </pre>
+              {!link && (
+                <p className="text-[12.5px] text-[var(--ink-muted)]">A link can hold {MAX_PACK_IDS} picks. Copy or download the file instead.</p>
+              )}
+            </section>
           </div>
+        )}
 
-          {/* Export Format Switcher & Preview */}
-          <div className="space-y-3 border-t border-[var(--ring)] pt-4">
-            <div className="overflow-x-auto demo-no-scrollbar">
-              <div className="inline-flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)] min-w-max">
-                {EXPORT_TABS.map((t) => (
-                  <button
-                    key={t.id}
-                    type="button"
-                    onClick={() => setFormat(t.id)}
-                    className={`px-3 py-1 rounded-full text-[11.5px] font-medium whitespace-nowrap cursor-pointer transition-colors ${
-                      format === t.id
-                        ? 'bg-[var(--surface)] dark:bg-[#3a3a3c] text-[var(--ink)] shadow-sm'
-                        : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <pre tabIndex={0} className="p-3.5 rounded-xl bg-[#18181b] text-[#ececf0] font-mono text-[11px] leading-[1.55] max-h-56 overflow-auto demo-scroll whitespace-pre-wrap">
-              <code>{out.content}</code>
-            </pre>
-          </div>
-        </div>
-
-        {/* Sticky Checkout Actions Footer */}
-        <div className="px-5 py-3.5 border-t border-[var(--ring)] bg-[var(--surface)] flex flex-wrap items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={copyContent}
-            className="flex-1 h-9 px-4 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
-          >
-            <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
-              <Copy
-                className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                  copied ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
-                }`}
-              />
-              <Check
-                className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                  copied ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
-                }`}
-              />
-            </span>
-            <span>{copied ? `Copied ${out.filename}` : `Copy ${out.filename}`}</span>
-          </button>
-          <button
-            type="button"
-            onClick={downloadContent}
-            className="h-9 px-3.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[12px] font-medium inline-flex items-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Download</span>
-          </button>
-          <button
-            type="button"
-            onClick={copyLiveUrl}
-            className="min-w-[104px] h-9 px-3.5 rounded-full bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink)] text-[12px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,color,transform] duration-150 cursor-pointer"
-          >
-            <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
-              <Link2
-                className={`w-3.5 h-3.5 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                  urlCopied ? 'opacity-0 scale-75 blur-[3px]' : 'opacity-100 scale-100 blur-0'
-                }`}
-              />
-              <Check
-                className={`w-3.5 h-3.5 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                  urlCopied ? 'opacity-100 scale-100 blur-0' : 'opacity-0 scale-75 blur-[3px]'
-                }`}
-              />
-            </span>
-            <span className={urlCopied ? 'text-emerald-700 dark:text-emerald-400' : ''}>
-              {urlCopied ? 'URL copied' : 'Live URL'}
-            </span>
-          </button>
-        </div>
+        {total > 0 && (
+          <footer className="px-5 py-3 border-t border-[var(--ring)] bg-[var(--surface)] flex flex-wrap lg:justify-end items-center gap-2 shrink-0">
+            <button type="button" onClick={copyLink} disabled={!link} className={SECONDARY}>
+              {linkCopy.copied ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />}
+              <span aria-live="polite">{linkCopy.copied ? 'Copied' : 'Copy link'}</span>
+            </button>
+            <button type="button" onClick={downloadFile} className={SECONDARY}>
+              <Download className="w-4 h-4" />
+              Download
+            </button>
+            <button
+              type="button"
+              onClick={copyFile}
+              className="flex-1 lg:flex-none lg:min-w-[190px] h-10 px-5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-[13px] font-semibold whitespace-nowrap inline-flex items-center justify-center gap-1.5 active:scale-[0.98] transition-[background-color,transform] duration-150 cursor-pointer"
+            >
+              {fileCopy.copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
+              <span aria-live="polite">{fileCopy.copied ? `Copied ${file.filename}` : `Copy ${file.filename}`}</span>
+            </button>
+          </footer>
+        )}
       </div>
     </div>
   );

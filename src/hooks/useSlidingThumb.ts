@@ -1,15 +1,15 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-/** Position of the sliding pill behind the active tab. `visible` re-measures when the bar appears. */
+/** Position of the sliding pill behind the active item. `visible` re-measures when the bar appears. */
 export function useSlidingThumb<Id extends string, Container extends HTMLElement>(active: Id, visible: boolean) {
   const containerRef = useRef<Container | null>(null);
-  const buttonRefs = useRef<Partial<Record<Id, HTMLButtonElement | null>>>({});
+  const itemRefs = useRef<Partial<Record<Id, HTMLElement | null>>>({});
   const [thumb, setThumb] = useState({ left: 0, width: 0 });
 
   useLayoutEffect(() => {
     const update = () => {
-      const button = buttonRefs.current[active];
-      setThumb(button?.offsetWidth ? { left: button.offsetLeft, width: button.offsetWidth } : { left: 0, width: 0 });
+      const item = itemRefs.current[active];
+      setThumb(item?.offsetWidth ? { left: item.offsetLeft, width: item.offsetWidth } : { left: 0, width: 0 });
     };
     update();
     const observer = new ResizeObserver(update);
@@ -22,5 +22,5 @@ export function useSlidingThumb<Id extends string, Container extends HTMLElement
     };
   }, [active, visible]);
 
-  return { containerRef, buttonRefs, thumb };
+  return { containerRef, itemRefs, thumb };
 }

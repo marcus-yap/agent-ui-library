@@ -1,14 +1,18 @@
-import { lazy, type ComponentProps, type ComponentType } from 'react';
+import { createElement, lazy, useState, type ComponentProps, type ComponentType } from 'react';
 import { loadLibrary } from '../data/library';
 import { loadSpecimenFonts } from '../utils/specimenFonts';
 
 // Each tab and overlay is its own chunk, fetched with the data it shows.
 // Call preload on hover or focus to start the download before the click.
 function lazyView<P extends object>(load: () => Promise<ComponentType<P>>) {
+  let loaded: ComponentType<P> | null = null;
   let pending: Promise<{ default: ComponentType<P> }> | null = null;
   const fetchOnce = () => {
     pending ??= load().then(
-      (component) => ({ default: component }),
+      (component) => {
+        loaded = component;
+        return { default: component };
+      },
       (err) => {
         pending = null;
         throw err;
@@ -16,10 +20,15 @@ function lazyView<P extends object>(load: () => Promise<ComponentType<P>>) {
     );
     return pending;
   };
-  const preload = () => {
-    fetchOnce().catch(() => {}); // the render path reports the failure
+  /** Settles when the view can render. The render path reports a failure. */
+  const preload = () => fetchOnce().then(() => {}, () => {});
+  const LazyView = lazy(fetchOnce);
+  // lazy() shows the Suspense fallback for a moment even when the chunk is here, so skip it then.
+  const View = (props: P) => {
+    const [Component] = useState<ComponentType<P>>(() => loaded ?? LazyView);
+    return createElement(Component, props);
   };
-  return { View: lazy(fetchOnce), preload };
+  return { View, preload };
 }
 
 const patterns = lazyView(() => import('./PatternsView').then((m) => m.PatternsView));

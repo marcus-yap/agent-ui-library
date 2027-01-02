@@ -82,6 +82,9 @@ const ALL_AVAILABLE_API_ENDPOINTS = [
 ];
 const KNOWN_API_PATHS = new Set(ALL_AVAILABLE_API_ENDPOINTS);
 
+/** One page per section in src/collections.ts. */
+const SECTION_PATHS = new Set(['/patterns', '/dictionary', '/sound', '/styles', '/hig', '/prompts', '/explore']);
+
 const TRUST_MARKDOWN: Record<string, string> = {
   '/developers': [
     '# ui.md API & Developer Portal',
@@ -387,10 +390,13 @@ export default function proxy(request: Request): Response {
     return next({ headers: { Vary: 'Accept' } });
   }
 
-  // Entry pages (/patterns/<id>) have a Markdown form in the pack API; index pages use the llms.txt index.
-  const entryPage = normPath.match(/^\/(?:patterns|dictionary|hig)(?:\/([a-z0-9-]+))?$/);
-  if (wantsMd && entryPage) {
-    return rewrite(new URL(entryPage[1] ? `/api/pack?ids=${entryPage[1]}&format=md` : '/api/md', request.url));
+  // Section pages use the llms.txt index. Entry pages (/patterns/<id>) have a Markdown form in the pack API.
+  if (wantsMd && SECTION_PATHS.has(normPath)) {
+    return rewrite(new URL('/api/md', request.url));
+  }
+  const entryId = normPath.match(/^\/(?:patterns|dictionary|hig)\/([a-z0-9-]+)$/)?.[1];
+  if (wantsMd && entryId) {
+    return rewrite(new URL(`/api/pack?ids=${entryId}&format=md`, request.url));
   }
 
   if (wantsMd) {

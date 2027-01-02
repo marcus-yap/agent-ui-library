@@ -1,7 +1,7 @@
 ---
-import '../index.css';
 import { readFileSync } from 'node:fs';
-import BaseHead from '../layouts/BaseHead.astro';
+import AppLayout from '../layouts/AppLayout.astro';
+import { HOME_TITLE, SECTIONS } from '../collections';
 import { CATALOG } from '../data/catalog';
 import { LIBRARY_COUNTS as n } from '../data/counts';
 import { ORGANIZATION } from '../site';
@@ -180,80 +180,67 @@ const jsonLd = {
 };
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <BaseHead
-      title="ui.md — UI Patterns, Apple HIG, Sound & Anti-Slop API"
-      path="/"
-      ogTitle="ui.md — UI Craft, Sound, Apple HIG & Anti-Slop Reference"
-      twitterTitle="ui.md — UI Craft, Sound, HIG & Anti-Slop Reference"
-      {description}
-      {ogDescription}
-      {twitterDescription}
-      {jsonLd}
-    >
-      <meta name="keywords" content="ui.md, uimd, UI patterns, Apple HIG, Material Design 3, Fluent 2, anti-slop UI, AI coding agent prompts, ui.md API" />
-      <link rel="alternate" type="text/markdown" href="/llms.txt" title="ui.md — LLMs.txt Index" />
-      <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="ui.md — Full LLM Reference" />
-      <link rel="alternate" type="application/json" href="/catalog.json" title="ui.md — Pattern Catalog JSON" />
-      <link rel="alternate" type="application/json" href="/websites.json" title="ui.md — Curated Websites JSON" />
-    </BaseHead>
-  </head>
-  <body>
-    <!-- Readable without JavaScript. The app replaces it on load. -->
-    <div id="root">
-      <main style="max-width: 760px; margin: 48px auto; padding: 0 24px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #1d1d1f; line-height: 1.55;">
-        <h1>ui.md — UI patterns, Apple HIG, sound, and anti-slop API</h1>
-        <p>Cross-platform interactive UI craft showcase at uimd.dev, curated by Marcus for humans and AI coding agents. Contains {n.patterns} live UI patterns across Web, Mobile, and Desktop, {n.dictionary} UI/UX dictionary terms, {n.sounds} procedural Web Audio UI sounds, {n.styleKits} brand style kits, {n.fonts} font pairings, {n.blueprints} layout blueprints, {n.foundations} Guidelines and Human Interface Guidelines chapters, {n.prompts} self-contained copy-ready AI coding agent prompts, {n.websites} curated exemplar websites, and {n.ecosystem} ecosystem tools.</p>
-        <h2>Live UI Pattern Catalog ({n.patterns} Patterns)</h2>
-        <p>Explore tactile micro-interactions, spatial transitions, perceived-performance loaders, keyboard navigation ergonomics, typography and form polish, native iOS/Android mobile gestures, macOS/Windows desktop patterns, and {antiPatternCount} side-by-side anti-slop UI comparisons. Every pattern includes timing specifications, accessibility notes, Do/Avoid rules, and CSS snippets.</p>
-        <h2>Foundations and Human Interface Guidelines ({n.foundations} Chapters)</h2>
-        <p>Structured reference rules covering Apple HIG and Liquid Glass, Material Design 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA contrast, Gestalt layout principles, and the production CSS baseline.</p>
-        <h2>Self-Contained Agent Prompts and Great Websites</h2>
-        <p>Every prompt copies completely self-contained with zero broken local file paths, including ASD-STE100 plain technical English, DESIGN.md brief gate, the 3-step unslop audit, modern CSS audits, and WCAG/HIG reviews. Browse {n.websites} real exemplar websites with structured craft tear-downs, clickable notable pattern tags, and original style prompts.</p>
-        <h2>Live Agent APIs and Machine-Readable Indexes</h2>
-        <ul>
-          <li><a href="/developers">/developers</a> — ui.md API Documentation &amp; Developer Portal (auth model, quickstarts, RFC 9457 errors, live sandbox)</li>
-          <li><a href="/cli">/cli</a> — ui.md CLI (<code>uimd</code> zero-dependency Node.js tool for search, prompt packs, and design tokens)</li>
-          <li><a href="/openapi.json">/openapi.json</a> — OpenAPI 3.1.0 specification with {apiPathCount} typed operations for LLM function calling</li>
-          <li><a href="/.well-known/api-catalog">/.well-known/api-catalog</a> — RFC 9727 API Catalog linkset</li>
-          <li><a href="/api/v1/health">/api/v1/health</a> — Service status, API version, rate limits, and live catalog totals</li>
-          <li><a href="/llms.txt">/llms.txt</a> — Compact llmstxt.org Markdown index</li>
-          <li><a href="/llms-full.txt">/llms-full.txt</a> — Complete single-file reference</li>
-          <li><a href="/api/v1/search?q=glass&amp;format=md">/api/v1/search</a> — Search patterns, dictionary terms, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
-          <li><a href="/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle">/api/v1/pack</a> — Shareable Markdown/JSON prompt pack builder</li>
-          <li><a href="/api/v1/tokens?preset=apple-hig">/api/v1/tokens</a> — Downloadable Apple HIG, dark ladder, and motion CSS/Tailwind token presets</li>
-          <li><a href="/catalog.json">/catalog.json</a> — {n.patterns} UI patterns JSON</li>
-          <li><a href="/dictionary.json">/dictionary.json</a> — {n.dictionary} UI/UX dictionary terms JSON</li>
-          <li><a href="/foundations.json">/foundations.json</a> — {n.foundations} Foundations &amp; HIG chapters JSON</li>
-          <li><a href="/prompts.json">/prompts.json</a> — {n.prompts} self-contained agent prompts JSON</li>
-          <li><a href="/websites.json">/websites.json</a> — {n.websites} curated exemplar websites JSON</li>
-          <li><a href="/sounds.json">/sounds.json</a> — {n.sounds} Web Audio UI sound engineering recipes JSON</li>
-          <li><a href="/styles.json">/styles.json</a> — {n.styleKits} brand style kits, {n.fonts} font pairings, and {n.blueprints} layout blueprints JSON</li>
-          <li><a href="/ecosystem.json">/ecosystem.json</a> — {n.ecosystem} ecosystem resources JSON</li>
-          <li><a href="https://github.com/marcus-yap">GitHub Organization (marcus-yap)</a> &amp; <a href="https://github.com/marcus-yap/agent-ui-library">Source Repository</a></li>
-        </ul>
-        <h2>Browse by page</h2>
-        <ul>
-          <li><a href="/patterns">All UI patterns</a></li>
-          <li><a href="/dictionary">UI dictionary</a></li>
-          <li><a href="/hig">Guidelines and HIG chapters</a></li>
-        </ul>
-        <h2>About, Contact, and Privacy</h2>
-        <nav aria-label="Site information">
-          <ul>
-            <li><a href="/developers">Developer Portal</a> — ui.md API reference and sandbox</li>
-            <li><a href="/cli">CLI Tool</a> — <code>uimd</code> command-line usage for coding agents</li>
-            <li><a href="/about">About ui.md</a> — Mission, methodology, open-source MIT maintenance, and catalog totals</li>
-            <li><a href="/contact">Contact</a> — GitHub Issues, private security reports, and removal requests</li>
-            <li><a href="/privacy">Privacy Policy</a> — Zero tracking cookies, cookieless aggregate Vercel Web Analytics, local preferences only</li>
-          </ul>
-        </nav>
-      </main>
-    </div>
-    <script>
-      import '../main';
-    </script>
-  </body>
-</html>
+<AppLayout
+  title={HOME_TITLE}
+  path="/"
+  ogTitle="ui.md — UI Craft, Sound, Apple HIG & Anti-Slop Reference"
+  twitterTitle="ui.md — UI Craft, Sound, HIG & Anti-Slop Reference"
+  {description}
+  {ogDescription}
+  {twitterDescription}
+  {jsonLd}
+>
+  <Fragment slot="head">
+    <meta name="keywords" content="ui.md, uimd, UI patterns, Apple HIG, Material Design 3, Fluent 2, anti-slop UI, AI coding agent prompts, ui.md API" />
+    <link rel="alternate" type="text/markdown" href="/llms.txt" title="ui.md — LLMs.txt Index" />
+    <link rel="alternate" type="text/markdown" href="/llms-full.txt" title="ui.md — Full LLM Reference" />
+    <link rel="alternate" type="application/json" href="/catalog.json" title="ui.md — Pattern Catalog JSON" />
+    <link rel="alternate" type="application/json" href="/websites.json" title="ui.md — Curated Websites JSON" />
+  </Fragment>
+  <main style="max-width: 760px; margin: 48px auto; padding: 0 24px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: #1d1d1f; line-height: 1.55;">
+    <h1>ui.md — UI patterns, Apple HIG, sound, and anti-slop API</h1>
+    <p>Cross-platform interactive UI craft showcase at uimd.dev, curated by Marcus for humans and AI coding agents. Contains {n.patterns} live UI patterns across Web, Mobile, and Desktop, {n.dictionary} UI/UX dictionary terms, {n.sounds} procedural Web Audio UI sounds, {n.styleKits} brand style kits, {n.fonts} font pairings, {n.blueprints} layout blueprints, {n.foundations} Guidelines and Human Interface Guidelines chapters, {n.prompts} self-contained copy-ready AI coding agent prompts, {n.websites} curated exemplar websites, and {n.ecosystem} ecosystem tools.</p>
+    <h2>Live UI Pattern Catalog ({n.patterns} Patterns)</h2>
+    <p>Explore tactile micro-interactions, spatial transitions, perceived-performance loaders, keyboard navigation ergonomics, typography and form polish, native iOS/Android mobile gestures, macOS/Windows desktop patterns, and {antiPatternCount} side-by-side anti-slop UI comparisons. Every pattern includes timing specifications, accessibility notes, Do/Avoid rules, and CSS snippets.</p>
+    <h2>Foundations and Human Interface Guidelines ({n.foundations} Chapters)</h2>
+    <p>Structured reference rules covering Apple HIG and Liquid Glass, Material Design 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA contrast, Gestalt layout principles, and the production CSS baseline.</p>
+    <h2>Self-Contained Agent Prompts and Great Websites</h2>
+    <p>Every prompt copies completely self-contained with zero broken local file paths, including ASD-STE100 plain technical English, DESIGN.md brief gate, the 3-step unslop audit, modern CSS audits, and WCAG/HIG reviews. Browse {n.websites} real exemplar websites with structured craft tear-downs, clickable notable pattern tags, and original style prompts.</p>
+    <h2>Live Agent APIs and Machine-Readable Indexes</h2>
+    <ul>
+      <li><a href="/developers">/developers</a> — ui.md API Documentation &amp; Developer Portal (auth model, quickstarts, RFC 9457 errors, live sandbox)</li>
+      <li><a href="/cli">/cli</a> — ui.md CLI (<code>uimd</code> zero-dependency Node.js tool for search, prompt packs, and design tokens)</li>
+      <li><a href="/openapi.json">/openapi.json</a> — OpenAPI 3.1.0 specification with {apiPathCount} typed operations for LLM function calling</li>
+      <li><a href="/.well-known/api-catalog">/.well-known/api-catalog</a> — RFC 9727 API Catalog linkset</li>
+      <li><a href="/api/v1/health">/api/v1/health</a> — Service status, API version, rate limits, and live catalog totals</li>
+      <li><a href="/llms.txt">/llms.txt</a> — Compact llmstxt.org Markdown index</li>
+      <li><a href="/llms-full.txt">/llms-full.txt</a> — Complete single-file reference</li>
+      <li><a href="/api/v1/search?q=glass&amp;format=md">/api/v1/search</a> — Search patterns, dictionary terms, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
+      <li><a href="/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle">/api/v1/pack</a> — Shareable Markdown/JSON prompt pack builder</li>
+      <li><a href="/api/v1/tokens?preset=apple-hig">/api/v1/tokens</a> — Downloadable Apple HIG, dark ladder, and motion CSS/Tailwind token presets</li>
+      <li><a href="/catalog.json">/catalog.json</a> — {n.patterns} UI patterns JSON</li>
+      <li><a href="/dictionary.json">/dictionary.json</a> — {n.dictionary} UI/UX dictionary terms JSON</li>
+      <li><a href="/foundations.json">/foundations.json</a> — {n.foundations} Foundations &amp; HIG chapters JSON</li>
+      <li><a href="/prompts.json">/prompts.json</a> — {n.prompts} self-contained agent prompts JSON</li>
+      <li><a href="/websites.json">/websites.json</a> — {n.websites} curated exemplar websites JSON</li>
+      <li><a href="/sounds.json">/sounds.json</a> — {n.sounds} Web Audio UI sound engineering recipes JSON</li>
+      <li><a href="/styles.json">/styles.json</a> — {n.styleKits} brand style kits, {n.fonts} font pairings, and {n.blueprints} layout blueprints JSON</li>
+      <li><a href="/ecosystem.json">/ecosystem.json</a> — {n.ecosystem} ecosystem resources JSON</li>
+      <li><a href="https://github.com/marcus-yap">GitHub Organization (marcus-yap)</a> &amp; <a href="https://github.com/marcus-yap/agent-ui-library">Source Repository</a></li>
+    </ul>
+    <h2>Browse by page</h2>
+    <ul>
+      {Object.values(SECTIONS).map(({ path, title }) => <li><a href={path}>{title}</a></li>)}
+    </ul>
+    <h2>About, Contact, and Privacy</h2>
+    <nav aria-label="Site information">
+      <ul>
+        <li><a href="/developers">Developer Portal</a> — ui.md API reference and sandbox</li>
+        <li><a href="/cli">CLI Tool</a> — <code>uimd</code> command-line usage for coding agents</li>
+        <li><a href="/about">About ui.md</a> — Mission, methodology, open-source MIT maintenance, and catalog totals</li>
+        <li><a href="/contact">Contact</a> — GitHub Issues, private security reports, and removal requests</li>
+        <li><a href="/privacy">Privacy Policy</a> — Zero tracking cookies, cookieless aggregate Vercel Web Analytics, local preferences only</li>
+      </ul>
+    </nav>
+  </main>
+</AppLayout>

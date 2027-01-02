@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 interface UseHeroScrollSnapOptions {
   disabled: boolean;
-  startAtWorkspace: boolean;
+  /** False on section pages, which have no hero and are always in the workspace. */
+  home: boolean;
   headerHeight?: number;
 }
 
@@ -27,12 +28,12 @@ function isIgnoredScrollTarget(target: EventTarget | null): boolean {
 
 export function useHeroScrollSnap({
   disabled,
-  startAtWorkspace,
+  home,
   headerHeight = 0,
 }: UseHeroScrollSnapOptions) {
   const [heroPull, setHeroPull] = useState(0);
   const [upPull, setUpPull] = useState(0);
-  const [inWorkspace, setInWorkspace] = useState(startAtWorkspace);
+  const [pastHero, setPastHero] = useState(false);
 
   const downAccumRef = useRef(0);
   const upAccumRef = useRef(0);
@@ -104,21 +105,12 @@ export function useHeroScrollSnap({
     [resetPulls],
   );
 
-  // Land deep links directly at #workspace-tabs on initial mount
-  useEffect(() => {
-    if (!startAtWorkspace) return;
-    const raf = window.requestAnimationFrame(() => {
-      const top = getTabsTop();
-      window.scrollTo({ top, behavior: 'auto' });
-    });
-    return () => window.cancelAnimationFrame(raf);
-  }, [startAtWorkspace, getTabsTop]);
-
   // Track deep scrolling + workspace visibility state
   useEffect(() => {
+    if (!home) return;
     const syncWorkspaceState = () => {
       const tabsTop = getTabsTop();
-      setInWorkspace(window.scrollY >= Math.max(120, tabsTop - 140));
+      setPastHero(window.scrollY >= Math.max(120, tabsTop - 140));
     };
     const onScroll = () => {
       const tabsTop = getTabsTop();
@@ -138,11 +130,11 @@ export function useHeroScrollSnap({
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', syncWorkspaceState);
     };
-  }, [getTabsTop]);
+  }, [home, getTabsTop]);
 
   // Desktop wheel + mobile touch boundary resistance
   useEffect(() => {
-    if (disabled) {
+    if (disabled || !home) {
       resetPulls();
       return;
     }
@@ -271,7 +263,7 @@ export function useHeroScrollSnap({
       window.removeEventListener('touchend', onTouchEnd);
       window.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [disabled, getTabsTop, resetPulls, scheduleRebound, scrollToHero, scrollToWorkspace]);
+  }, [disabled, home, getTabsTop, resetPulls, scheduleRebound, scrollToHero, scrollToWorkspace]);
 
-  return { heroPull, upPull, inWorkspace, scrollToWorkspace, scrollToHero };
+  return { heroPull, upPull, inWorkspace: !home || pastHero, scrollToWorkspace, scrollToHero };
 }
