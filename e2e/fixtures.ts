@@ -2,6 +2,7 @@ import { test as base, expect, type Locator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import type axe from 'axe-core';
+import { SECTIONS, SECTION_IDS, type Section } from '../src/collections';
 
 declare global {
   interface Window {
@@ -11,7 +12,7 @@ declare global {
 
 const axeSource = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
-export const TABS = ['patterns', 'dictionary', 'sound', 'styles', 'guidelines', 'prompts', 'explore'] as const;
+export { SECTIONS, SECTION_IDS };
 export const THEMES = ['light', 'dark'] as const;
 
 /** Fails a test on any page error, console error, or CSP violation. Stubs external fonts and API previews. */
@@ -41,9 +42,12 @@ export const test = base.extend<{ problems: string[] }>({
 
 export { expect };
 
-export async function openTab(page: Page, tab: (typeof TABS)[number], query = '') {
-  await page.goto(`/?tab=${tab}${query}`);
-  await expect(page.locator('#workspace-tabs h2, #workspace-tabs article').first()).toBeVisible();
+/** The app's own content. The server-rendered HTML that it replaces has no #workspace-tabs. */
+export const sectionContent = (page: Page) => page.locator('#workspace-tabs h2, #workspace-tabs article').first();
+
+export async function openSection(page: Page, id: Section, query = '') {
+  await page.goto(`${SECTIONS[id].path}${query}`);
+  await expect(sectionContent(page)).toBeVisible();
 }
 
 /** Runs the WCAG 2.2 A and AA rules and returns one readable line per failing element. */

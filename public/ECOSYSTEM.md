@@ -11,4 +11,4 @@ Machine-readable source: [ecosystem.json](https://uimd.dev/ecosystem.json)
 5. **Platform truth:** Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2.
 6. **Real-world inspiration:** Mobbin, Ripplix, Page Flows, `animations.dev`, `rauno.me/craft`, `jakub.kr`, `joshwcomeau.com`, Laws of UX.
 
-See the interactive filterable directory inside the **Explore** tab at https://uimd.dev/?tab=explore.
+See the interactive filterable directory in the **Explore** section at https://uimd.dev/explore?sub=ecosystem.

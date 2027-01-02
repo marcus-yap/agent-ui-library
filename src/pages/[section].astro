@@ -1,0 +1,142 @@
+---
+// /patterns, /dictionary, /sound, /styles, /hig, /prompts, and /explore.
+import type { InferGetStaticPropsType } from 'astro';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { SECTIONS, SECTION_IDS, sectionTitle, type Section } from '../collections';
+import { SiteFooter, StaticChrome } from '../components/SiteChrome';
+import { CATALOG } from '../data/catalog';
+import { CATEGORIES, ECOSYSTEM_CATEGORIES, PROMPT_CATEGORIES, SOUND_CATEGORIES, WEBSITE_CATEGORIES } from '../data/categories';
+import { DICTIONARY_CATEGORIES, DICTIONARY_ENTRIES } from '../data/dictionary';
+import { ECOSYSTEM_RESOURCES } from '../data/ecosystem';
+import { FONT_PAIRINGS } from '../data/fonts';
+import { FOUNDATION_CHAPTERS } from '../data/foundations';
+import { PROMPT_LIBRARY } from '../data/prompts';
+import { SOUND_LIBRARY } from '../data/sounds';
+import { LAYOUT_BLUEPRINTS, STYLE_KITS } from '../data/styles';
+import { WEBSITES_LIBRARY } from '../data/websites';
+import AppLayout from '../layouts/AppLayout.astro';
+import { ORGANIZATION, SITE_URL } from '../site';
+
+interface Entry {
+  name: string;
+  text: string;
+  href?: string;
+  /** Copy-ready prompt, for entries that have no page of their own. */
+  prompt?: string;
+}
+interface Group {
+  title: string;
+  intro?: string;
+  entries: Entry[];
+}
+
+export function getStaticPaths() {
+  return SECTION_IDS.map((id) => ({ params: { section: SECTIONS[id].path.slice(1) }, props: { id } }));
+}
+
+/** One group per category that has entries. */
+function byCategory<T extends { category: string }>(
+  categories: { id: string; title?: string; label?: string; description?: string }[],
+  items: T[],
+  toEntry: (item: T) => Entry,
+): Group[] {
+  return categories
+    .map((c) => ({
+      title: c.title ?? c.label ?? '',
+      intro: c.description,
+      entries: items.filter((item) => item.category === c.id).map(toEntry),
+    }))
+    .filter((group) => group.entries.length > 0);
+}
+
+const CONTENT: Record<Section, { description: string; groups: Group[] }> = {
+  patterns: {
+    description: `${CATALOG.length} live UI patterns for web, mobile, and desktop. Each has a demo, timing spec, accessibility notes, code, and a copy-ready prompt.`,
+    groups: byCategory(CATEGORIES, CATALOG, (e) => ({ name: e.title, text: e.summary, href: `/patterns/${e.id}` })),
+  },
+  dictionary: {
+    description: `${DICTIONARY_ENTRIES.length} exact UI and UX terms to use in place of vague requests such as “make it pop”. Each has a visual example and a copy-ready prompt.`,
+    groups: byCategory(DICTIONARY_CATEGORIES, DICTIONARY_ENTRIES, (e) => ({ name: e.term, text: e.shortDef, href: `/dictionary/${e.id}` })),
+  },
+  sound: {
+    description: `${SOUND_LIBRARY.length} short interface sounds made with the Web Audio API: clicks, chimes, and sounds to avoid. Each has timing, frequency, and a copy-ready prompt.`,
+    groups: byCategory(SOUND_CATEGORIES, SOUND_LIBRARY, (e) => ({ name: e.title, text: e.summary, prompt: e.prompt })),
+  },
+  styles: {
+    description: `${STYLE_KITS.length} style kits, ${FONT_PAIRINGS.length} font pairings, and ${LAYOUT_BLUEPRINTS.length} page layouts, each with a copy-ready prompt. Includes an OKLCH color tool and a contrast check.`,
+    groups: [
+      { title: 'Style kits', entries: STYLE_KITS.map((e) => ({ name: e.name, text: e.summary, prompt: e.designMdPrompt })) },
+      { title: 'Font pairings', entries: FONT_PAIRINGS.map((e) => ({ name: e.name, text: e.summary, prompt: e.prompt })) },
+      { title: 'Page layouts', entries: LAYOUT_BLUEPRINTS.map((e) => ({ name: e.name, text: e.summary, prompt: e.prompt })) },
+    ],
+  },
+  guidelines: {
+    description: `${FOUNDATION_CHAPTERS.length} chapters of platform rules, metrics, and accessibility limits, from Apple HIG and Material 3 to WCAG 2.2.`,
+    groups: [{ title: 'Chapters', entries: FOUNDATION_CHAPTERS.map((e) => ({ name: e.title, text: e.summary, href: `/hig/${e.id}` })) }],
+  },
+  prompts: {
+    description: `${PROMPT_LIBRARY.length} prompts for AI coding agents, ready to paste: plain writing, design briefs, motion and platform checks, and how to verify the result.`,
+    groups: byCategory(PROMPT_CATEGORIES, PROMPT_LIBRARY, (e) => ({ name: e.title, text: e.summary, prompt: e.prompt })),
+  },
+  explore: {
+    description: `${WEBSITES_LIBRARY.length} websites worth studying, with notes on their type, surfaces, and details, and ${ECOSYSTEM_RESOURCES.length} libraries, skills, and guides for building interfaces.`,
+    groups: [
+      ...byCategory(WEBSITE_CATEGORIES, WEBSITES_LIBRARY, (e) => ({ name: e.name, text: e.summary, href: e.url })),
+      ...byCategory(ECOSYSTEM_CATEGORIES, ECOSYSTEM_RESOURCES, (e) => ({ name: e.name, text: e.summary, href: e.url })),
+    ],
+  },
+};
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { id } = Astro.props;
+const { path, title } = SECTIONS[id];
+const { description, groups } = CONTENT[id];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: title,
+  description,
+  url: `${SITE_URL}${path}`,
+  isPartOf: { '@type': 'WebSite', name: 'ui.md', url: `${SITE_URL}/` },
+  publisher: ORGANIZATION,
+};
+---
+
+<AppLayout title={sectionTitle(id)} {path} {description} {jsonLd}>
+  <div data-section={id} class="relative min-h-[100dvh] flex flex-col">
+    <div aria-hidden="true" class="studio-ambient-wash"></div>
+    <Fragment set:html={renderToStaticMarkup(createElement(StaticChrome, { section: id }))} />
+    <main class="relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-16 md:pt-20 pb-28 md:pb-24">
+      <h1 class="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">{title}</h1>
+      <p class="mt-1 max-w-2xl text-[13.5px] text-[var(--ink-muted)] text-pretty">{description}</p>
+      {
+        groups.map((group) => (
+          <section class="mt-8 pt-6 border-t border-[var(--ring)]">
+            <h2 class="text-[17px] font-semibold tracking-[-0.015em] text-[var(--ink)]">{group.title}</h2>
+            {group.intro && <p class="mt-0.5 text-[13.5px] text-[var(--ink-muted)]">{group.intro}</p>}
+            <ul class="mt-4 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+              {group.entries.map(({ name, text, href, prompt }) => (
+                <li class="min-w-0 text-[13.5px] leading-[1.45] text-[var(--ink-muted)]">
+                  {href ? (
+                    <a href={href} class="font-medium text-[var(--accent-text)] underline underline-offset-2">{name}</a>
+                  ) : (
+                    <h3 class="font-medium text-[var(--ink)]">{name}</h3>
+                  )}
+                  <p>{text}</p>
+                  {prompt && (
+                    <details class="mt-1">
+                      <summary class="text-[var(--accent-text)]">Prompt</summary>
+                      <p class="mt-1 whitespace-pre-line [overflow-wrap:anywhere]">{prompt}</p>
+                    </details>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </main>
+    <Fragment set:html={renderToStaticMarkup(createElement(SiteFooter))} />
+  </div>
+</AppLayout>

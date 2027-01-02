@@ -3,7 +3,6 @@ import '../../index.css';
 import type { InferGetStaticPropsType } from 'astro';
 import CopyBlock from '../../layouts/CopyBlock.astro';
 import EntryLayout from '../../layouts/EntryLayout.astro';
-import { COLLECTIONS } from '../../collections';
 import { CATALOG } from '../../data/catalog';
 import { CATEGORY_MAP } from '../../data/categories';
 
@@ -21,7 +20,7 @@ const related = Array.from({ length: Math.min(6, siblings.length - 1) }, (_, i) 
 ---
 
 <EntryLayout
-  collection={COLLECTIONS.patterns}
+  section="patterns"
   id={item.id}
   title={item.title}
   titleSuffix="UI pattern, code, and agent prompt"
@@ -63,7 +62,7 @@ const related = Array.from({ length: Math.min(6, siblings.length - 1) }, (_, i) 
   <section>
     <h2>Related patterns</h2>
     <ul>{related.map((other) => <li><a href={`/patterns/${other.id}`}>{other.title}</a>: {other.summary}</li>)}</ul>
-    <p><a href={`/?q=${encodeURIComponent(item.title)}`}>Open this pattern in the library</a> to compare it with others or add it to a brand kit.</p>
+    <p><a href={`/patterns?q=${encodeURIComponent(item.title)}`}>Open this pattern in the library</a> to compare it with others or add it to a brand kit.</p>
   </section>
   <script>
     import '../../scripts/mountDemo';

@@ -2,7 +2,6 @@
 import type { InferGetStaticPropsType } from 'astro';
 import CopyBlock from '../../layouts/CopyBlock.astro';
 import EntryLayout from '../../layouts/EntryLayout.astro';
-import { COLLECTIONS } from '../../collections';
 import { FOUNDATION_CHAPTERS } from '../../data/foundations';
 
 export function getStaticPaths() {
@@ -15,7 +14,7 @@ const related = FOUNDATION_CHAPTERS.filter((other) => other !== chapter);
 ---
 
 <EntryLayout
-  collection={COLLECTIONS.hig}
+  section="guidelines"
   id={chapter.id}
   title={chapter.title}
   titleSuffix="rules, metrics, and agent prompt"
