@@ -1,9 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Check, Copy, ExternalLink } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { ExternalLink } from 'lucide-react';
 import { ECOSYSTEM_CATEGORIES, PLATFORMS } from '../data/categories';
 import type { EcosystemCategoryId, EcosystemResource, Platform } from '../types/catalog';
 import { rankEcosystem } from '../utils/smartSearch';
+import { useCopy } from '../hooks/useCopy';
+import { useFocusedEntry } from '../hooks/useFocusedEntry';
+import { CategoryStrip } from './CategoryFilter';
 import { ClearableSearchInput } from './ClearableSearchInput';
+import { CopyStatus } from './CopyButton';
+import { EmptyResults } from './EmptyResults';
+import { ViewHeader } from './ViewHeader';
 
 interface EcosystemViewProps {
   resources: EcosystemResource[];
@@ -14,33 +20,13 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
   const [cat, setCat] = useState<'all' | EcosystemCategoryId>('all');
   const [platform, setPlatform] = useState<'all' | Platform>('all');
   const [query, setQuery] = useState('');
-  const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [highlightedId, setHighlightedId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!focusedEcosystemId) return;
+  const { copiedKey, copy } = useCopy();
+  const clearFilters = () => {
     setCat('all');
     setPlatform('all');
     setQuery('');
-    setHighlightedId(focusedEcosystemId);
-    const scrollTarget = () => {
-      const el = document.getElementById(`eco-${focusedEcosystemId}`);
-      if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY - 96;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-    };
-    const r1 = window.requestAnimationFrame(() => window.requestAnimationFrame(scrollTarget));
-    const t1 = window.setTimeout(scrollTarget, 180);
-    const tClear = window.setTimeout(
-      () => setHighlightedId((curr) => (curr === focusedEcosystemId ? null : curr)),
-      1400,
-    );
-    return () => {
-      window.cancelAnimationFrame(r1);
-      window.clearTimeout(t1);
-      window.clearTimeout(tClear);
-    };
-  }, [focusedEcosystemId]);
+  };
+  const highlightedId = useFocusedEntry(focusedEcosystemId, 'eco-', clearFilters);
 
   const filtered = useMemo(() => {
     const scoped = resources.filter((r) => {
@@ -51,38 +37,17 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
     return rankEcosystem(scoped, query).map((m) => m.item);
   }, [resources, cat, platform, query]);
 
-  const copyRef = async (r: EcosystemResource) => {
-    try {
-      await navigator.clipboard.writeText(r.installOrRef);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = r.installOrRef;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    setCopiedId(r.id);
-    window.setTimeout(() => setCopiedId((c) => (c === r.id ? null : c)), 1500);
-  };
-
   return (
     <div className="space-y-6">
-      <div className="pb-5 border-b border-[var(--ring)] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-baseline gap-2.5">
-            <h2 className="font-display text-[22px] sm:text-[26px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
-              Tools
-            </h2>
-            <span className="text-[13px] text-[var(--ink-subtle)] tabular-nums">
-              {cat !== 'all' || platform !== 'all' || query.trim() ? `${filtered.length} of ${resources.length}` : resources.length}
-            </span>
-          </div>
-          <p className="text-[13.5px] text-[var(--ink-muted)]">
-            Libraries, skills, and official HIGs.
-          </p>
-        </div>
-
+      <ViewHeader
+        title="Tools"
+        subtitle="Libraries, skills, and official HIGs."
+        count={{
+          shown: filtered.length,
+          total: resources.length,
+          filtered: cat !== 'all' || platform !== 'all' || query.trim() !== '',
+        }}
+      >
         <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
           <select
             aria-label="Filter tools by platform"
@@ -110,69 +75,18 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
             className="h-9 flex-1 sm:w-56"
           />
         </div>
-      </div>
+      </ViewHeader>
 
-      {/* Apple Filter Capsules */}
-      <div className="overflow-x-auto demo-no-scrollbar pb-1">
-        <div className="flex items-center gap-1.5 min-w-max">
-          <button
-            type="button"
-            onClick={() => setCat('all')}
-            className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-              cat === 'all'
-                ? 'bg-[var(--ink)] text-[var(--bg)]'
-                : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-            }`}
-          >
-            All{' '}
-            <span className={`text-[11px] tabular-nums ml-0.5 ${cat === 'all' ? 'opacity-75' : 'text-[var(--ink-subtle)]'}`}>
-              {resources.length}
-            </span>
-          </button>
-          {ECOSYSTEM_CATEGORIES.map((c) => {
-            const count = resources.filter((r) => r.category === c.id).length;
-            const active = cat === c.id;
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => setCat(c.id)}
-                className={`px-3.5 py-1.5 rounded-full text-[12.5px] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
-                  active
-                    ? 'bg-[var(--ink)] text-[var(--bg)]'
-                    : 'bg-[var(--surface-subtle)] hover:bg-[var(--surface-hover)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                }`}
-              >
-                {c.label}{' '}
-                <span className={`text-[11px] tabular-nums ml-0.5 ${active ? 'opacity-75' : 'text-[var(--ink-subtle)]'}`}>
-                  {count}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Single Level-2 category bar (platform moved to inline dropdown) */}
+      <CategoryStrip categories={ECOSYSTEM_CATEGORIES} entries={resources} value={cat} onChange={setCat} />
 
       {filtered.length === 0 ? (
-        <div className="rounded-[18px] bg-[var(--surface-subtle)] py-16 text-center space-y-2.5">
-          <p className="font-display text-lg font-semibold text-[var(--ink)]">No matching tools</p>
-          <p className="text-[13px] text-[var(--ink-muted)]">Clear your search, platform, or category filter.</p>
-          <button
-            type="button"
-            onClick={() => {
-              setCat('all');
-              setPlatform('all');
-              setQuery('');
-            }}
-            className="mt-2 px-4 py-1.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-medium cursor-pointer"
-          >
-            Clear filters
-          </button>
-        </div>
+        <EmptyResults
+          title="No matching tools"
+          hint="Clear your search, platform, or category filter."
+          onClear={clearFilters}
+        />
       ) : (
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-8 pt-1">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 gap-x-8 gap-y-8 pt-1">
         {filtered.map((r) => (
           <article
             key={r.id}
@@ -211,29 +125,11 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   type="button"
-                  onClick={() => copyRef(r)}
+                  onClick={() => copy(r.installOrRef, r.id)}
                   title={r.installOrRef}
                   className="h-7 px-2 rounded-md hover:bg-[var(--surface-hover)] text-[11px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1 active:scale-[0.96] transition-[background-color,color,transform] duration-150 cursor-pointer"
                 >
-                  <span className="relative w-3 h-3 flex items-center justify-center shrink-0">
-                    <Copy
-                      className={`w-3 h-3 absolute transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                        copiedId === r.id
-                          ? 'opacity-0 scale-75 blur-[3px]'
-                          : 'opacity-100 scale-100 blur-0'
-                      }`}
-                    />
-                    <Check
-                      className={`w-3 h-3 absolute text-emerald-700 dark:text-emerald-400 transition-[opacity,transform,filter] duration-[180ms] ease-out ${
-                        copiedId === r.id
-                          ? 'opacity-100 scale-100 blur-0'
-                          : 'opacity-0 scale-75 blur-[3px]'
-                      }`}
-                    />
-                  </span>
-                  <span className={copiedId === r.id ? 'text-emerald-700 dark:text-emerald-400' : ''}>
-                    {copiedId === r.id ? 'Copied' : 'Copy ref'}
-                  </span>
+                  <CopyStatus copied={copiedKey === r.id} label="Copy ref" iconSize="w-3 h-3" />
                 </button>
                 <a
                   href={r.url}

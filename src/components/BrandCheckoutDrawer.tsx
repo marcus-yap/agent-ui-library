@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Check, Copy, Download, Link2, Trash2, X } from 'lucide-react';
 import { MAX_PACK_IDS } from '../../api/_contract';
 import { BRAND_PRESETS, type BrandPresetId } from '../app/brandPresets';
@@ -6,6 +6,7 @@ import { buildPackUrl, toBrandSpec } from '../brand/bag';
 import { resolveThemes, type Theme } from '../brand/palette';
 import { buildBrandFile, type BrandExportFormat } from '../brand/spec';
 import { useCopy } from '../hooks/useCopy';
+import { useDialog } from '../hooks/useDialog';
 import type { BrandBagState, BrandColorMode, TargetPlatformMode } from '../types/catalog';
 import { countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
 
@@ -122,55 +123,8 @@ export function BrandCheckoutDrawer({
   const [format, setFormat] = useState<BrandExportFormat>('design');
   const fileCopy = useCopy();
   const linkCopy = useCopy();
-  const [closing, setClosing] = useState(false);
-  const closingRef = useRef(false);
-  const closeTimerRef = useRef<number | null>(null);
-  const prevFocusRef = useRef<HTMLElement | null>(null);
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-
-  const handleClose = () => {
-    if (closingRef.current) return;
-    closingRef.current = true;
-    setClosing(true);
-    if (closeTimerRef.current !== null) clearTimeout(closeTimerRef.current);
-    closeTimerRef.current = window.setTimeout(() => {
-      closeTimerRef.current = null;
-      closingRef.current = false;
-      setClosing(false);
-      onClose();
-      const target = prevFocusRef.current;
-      prevFocusRef.current = null;
-      if (target && target.isConnected) window.setTimeout(() => target.focus(), 0);
-    }, 135);
-  };
-
-  useEffect(() => {
-    if (!open) return;
-    prevFocusRef.current = document.activeElement as HTMLElement | null;
-    if (closeTimerRef.current !== null) {
-      clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-    closingRef.current = false;
-    setClosing(false);
-    const focusTimer = window.setTimeout(() => closeBtnRef.current?.focus(), 0);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        handleClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => {
-      clearTimeout(focusTimer);
-      window.removeEventListener('keydown', onKey);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open]);
-
-  useEffect(() => () => {
-    if (closeTimerRef.current !== null) clearTimeout(closeTimerRef.current);
-  }, []);
+  const { dialogRef, closing, close } = useDialog({ open, exitMs: 135, initialFocusRef: closeBtnRef, onClose });
 
   if (!open) return null;
 
@@ -199,7 +153,7 @@ export function BrandCheckoutDrawer({
     URL.revokeObjectURL(url);
   };
   const browse = (tab: Tab) => {
-    handleClose();
+    onClose();
     onJumpToTab(tab);
   };
 
@@ -222,7 +176,8 @@ export function BrandCheckoutDrawer({
       className={`fixed inset-0 z-50 flex justify-end bg-black/35 dark:bg-black/65 backdrop-blur-[2px] transition-opacity duration-[135ms] ${
         closing ? 'opacity-0' : 'backdrop-enter'
       }`}
-      onClick={handleClose}
+      onClick={close}
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="brand-checkout-title"
@@ -251,7 +206,7 @@ export function BrandCheckoutDrawer({
             <button
               ref={closeBtnRef}
               type="button"
-              onClick={handleClose}
+              onClick={close}
               aria-label="Close brand checkout"
               className="hit-slop-touch w-8 h-8 rounded-full hover:bg-[var(--surface-subtle)] flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors duration-150 cursor-pointer"
             >

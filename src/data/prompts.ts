@@ -230,6 +230,39 @@ Strict craft rules:
     ],
     tags: ['oklch', 'color', 'gradient', 'scrim', 'contrast', 'accent'],
   },
+  {
+    id: 'screenshot-design-review',
+    title: 'Design review from a screenshot',
+    category: 'design-anti-slop',
+    origin: 'curated',
+    summary: 'Turns a screenshot into a short, ranked list of problems, each with evidence, a fix, and a way to check it.',
+    whenToUse: 'You have an image of a screen and want a critique you can act on, with or without the code.',
+    prompt: `Review the attached screenshot of [SCREEN]. Its user is [WHO], and the main task is [TASK].
+
+First, state what you see in 3 lines: the element that draws the eye first, the primary action, and the order in which a new user would read the screen. If this order does not match the main task, that is finding 1.
+
+Then list at most 7 findings, with the largest effect on the task first. For each one give:
+- Location: the exact text or position in the image.
+- Problem: what the user gets wrong or does slowly because of it.
+- Fix: one specific change, with values (size, space, color, or new wording).
+- Evidence: "visible" if the image proves it, or "check" if you need the code or the live page.
+
+Cover these areas, and skip any that have no real problem: hierarchy, grouping and spacing, alignment, text contrast, label wording, density, and missing states.
+
+Rules:
+- Do not guess exact contrast ratios, font names, or pixel values from the image. Mark them "check" and say how to measure them.
+- Do not suggest a new visual style unless the current one blocks the task.
+- List 2 things that work and must not change.
+
+Verify: read your list again next to the image. Remove each finding that you cannot point to. If you can edit the code, apply the first 3 fixes, take a new screenshot at the same size, and compare the two before you report.`,
+    whyItWorks:
+      'A model that reviews an image tends to give general advice and invented measurements. The split between "visible" and "check" keeps facts apart from guesses, and the limit of 7 makes it rank the findings.',
+    pitfalls: [
+      'One screenshot cannot show hover, focus, error, or small-screen behavior. Ask for those images, or review the live page.',
+      'Remove customer names and other private data from the image before you share it.',
+    ],
+    tags: ['design review', 'screenshot', 'critique', 'hierarchy', 'audit', 'feedback', 'visual'],
+  },
 
   // --- Motion, Mobile & Desktop ---
   {
@@ -342,6 +375,39 @@ Output a concise table: Pass / Fix needed (file & line) / Suggested patch.`,
       url: 'https://developer.apple.com/design/human-interface-guidelines/',
     },
   },
+  {
+    id: 'responsive-pass-across-screen-shapes',
+    title: 'Responsive pass across screen shapes',
+    category: 'motion-platform',
+    origin: 'curated',
+    summary: 'Tests one page at narrow, short, square, and wide sizes, then fixes the cause of each break.',
+    whenToUse: 'A page looks right on your laptop and one phone, but not on small phones, landscape, foldables, tablets, or half-width windows.',
+    prompt: `Make [PAGE] work on every screen shape, not only on one phone and one laptop.
+
+Result: at each size below there is no horizontal page scroll, nothing is cut off or overlaps, and the primary action is visible or one short scroll away.
+
+Sizes (CSS px, width x height): 320x568, 390x664, 466x548 (nearly square, such as a folded phone), 844x390 (phone in landscape), 768x1024, 960x600 (half-width window), 1280x720, 1920x1080. Also test 1280x720 at 200% and 400% browser zoom.
+
+Steps:
+1. Before you edit, take a screenshot at each size. List each break with its cause in the CSS, not only the symptom.
+2. Fix the cause. Use these in order: remove fixed widths and heights, use fluid grids (repeat(auto-fit, minmax(min(100%, 16rem), 1fr))), add a container query for a component that lives in different slots, then add a media query. Add a max-height query for short screens.
+3. Use 100dvh or svh with a 100vh fallback, safe-area insets on edge bars, and clamp() type with a rem part.
+4. Do not hide content to make it fit, and do not put overflow-x: hidden on the page.
+
+Verify at every size:
+- document.documentElement.scrollWidth <= document.documentElement.clientWidth is true.
+- Scroll from top to bottom and open each menu and dialog. Each one can scroll and can be closed.
+- Resize the window slowly from 320 to 1920 and look for widths between the sizes that break.
+
+Report a table: size, problem, cause, fix, and result. Show the before and after screenshots for the two worst sizes.`,
+    whyItWorks:
+      'Most responsive checks use two portrait widths, so short and square screens are never seen. A fixed list of sizes and one measurable overflow test give the agent a clear finish line.',
+    pitfalls: [
+      'Do not accept a separate breakpoint for each device. Ask for the content reason behind each query.',
+      'Browser emulation does not show real toolbars or the on-screen keyboard. Check one real phone before launch.',
+    ],
+    tags: ['responsive', 'viewport', 'landscape', 'foldable', 'reflow', 'zoom', 'container query', 'mobile', 'overflow'],
+  },
 
   // --- Verification & Workflows ---
   {
@@ -438,6 +504,146 @@ Report exact file:line violations with minimal diffs.`,
       url: 'https://github.com/vercel-labs/web-interface-guidelines',
     },
   },
+  {
+    id: 'empty-loading-error-state-pass',
+    title: 'Empty, loading, and error state pass',
+    category: 'verification-workflow',
+    origin: 'curated',
+    summary: 'Finds every view that loads data, and designs the states that normal test data never shows.',
+    whenToUse: 'The main flow works, but nobody has looked at slow networks, new accounts, failed requests, or very long data.',
+    prompt: `Complete the missing states for [VIEW OR FEATURE].
+
+1. List each place that loads or changes data. For each one, mark which of these states exist today: first load, refresh, empty because it is new, empty because of a filter, partial data, error, offline, no permission, and very long content.
+2. Build the missing states that can really happen. Use these rules:
+   - Loading: under about 1 second, show nothing or a skeleton with the same size as the content. For longer, name the step. On refresh, keep the old content on the screen.
+   - Empty and new: say what will appear here, and give one action that creates it.
+   - Empty and filtered: name the active filter, and offer to clear it.
+   - Error: say what failed in plain words, keep what the user typed, and offer Retry. Show one failed section as failed, not the whole page.
+   - Long content: wrap text that must be read. Truncate only names and IDs, and keep the full value reachable.
+3. Use the components and tokens that already exist. No new illustrations.
+
+Verify each state in the running app, not by reading the code. Force it: slow the network, block the request, return an empty list, return a 500, and insert a 200-character name. For each state check that:
+- The layout does not jump when the state changes.
+- The state is announced to screen readers (role="status" for loading and empty results, role="alert" for errors).
+- Focus is not lost, and Retry works with the keyboard.
+
+Report the table from step 1 with a screenshot for each new state, and list the states you left out with the reason.`,
+    whyItWorks:
+      'Agents build the success path, because it is the one in the request. A table of named states turns "handle errors" into cells that are either filled or empty, and forcing each state proves that it works.',
+    pitfalls: [
+      'Do not leave test delays, fake errors, or mock data in the code.',
+      'Do not add a state that cannot happen. An extra branch is code that nobody tests.',
+    ],
+    tags: ['empty state', 'loading', 'error', 'skeleton', 'offline', 'retry', 'edge cases', 'states', 'qa'],
+  },
+  {
+    id: 'forms-usability-pass',
+    title: 'Form usability and error pass',
+    category: 'verification-workflow',
+    origin: 'curated',
+    summary: 'Reworks a form so that people can fill it with autofill and the keyboard, and can recover from every error.',
+    whenToUse: 'Sign-up, checkout, settings, or any form that people leave before the end or ask for help with.',
+    prompt: `Improve [FORM] so that a first-time user can complete it on a phone without help.
+
+Before you edit, list every field with its purpose. Mark each field that could be removed, filled from data we already have, or asked later. Do not remove a field without my approval.
+
+Then apply this standard:
+- Each input has a visible label connected with for and id. Hints sit between the label and the input. Optional fields say "optional".
+- Set the right type, inputmode, and autocomplete. Input text is at least 16px. Paste works everywhere.
+- Show errors on submit, and on blur for formats. Never show one during the first entry. Clear it as soon as the value is valid.
+- Each message sits next to its field, says how to fix the problem, and is connected with aria-describedby and aria-invalid.
+- On a failed submit, keep every value and move focus to the first invalid field.
+- The submit button stays enabled, names the result ("Create account"), and cannot send twice while a request runs.
+- A server error shows in the form with Retry, and nothing is lost.
+
+Verify in a real browser at 390px and 1280px, and record the result of each test:
+1. Submit empty. Is focus on the first invalid field, and is its message clear when you read it alone?
+2. Complete the form with the keyboard only.
+3. Paste values with extra spaces, a phone number with dashes, and a name with an accent or apostrophe.
+4. Make the server return an error, then retry.
+5. Double-click submit. Is there exactly one request?
+6. Run an automated accessibility check, such as axe, and report the count of violations before and after.
+
+Finish with a before and after table of fields, messages, and test results.`,
+    whyItWorks:
+      'Form problems show up in the failure path, which a visual review never reaches. The six tests make the agent use the form in the way that real people break it.',
+    pitfalls: [
+      'Use test data only. Never enter real card numbers or personal data to test a form.',
+      'Keep the server checks. Validation in the browser helps the user, and it is not a security control.',
+    ],
+    tags: ['forms', 'validation', 'errors', 'autofill', 'checkout', 'sign-up', 'keyboard', 'a11y', 'qa'],
+  },
+  {
+    id: 'ai-chat-interface-build',
+    title: 'AI chat interface build',
+    category: 'verification-workflow',
+    origin: 'curated',
+    summary: 'Builds a streaming chat with Stop, visible tool steps, sources, approvals, and recovery from failure.',
+    whenToUse: 'Adding an assistant, copilot, or agent console to a product, or repairing one that only works in the demo.',
+    prompt: `Build a chat interface for [ASSISTANT AND ITS JOB]. Use our existing components and tokens. If no model endpoint exists, write a mock that streams text, calls one tool, asks for one approval, and can fail on demand.
+
+It is done when a user can:
+- Send with Enter, add a line with Shift+Enter, and keep a draft while an answer streams. Enter must not send while an input method editor (IME) is composing text.
+- Read from the top of a long answer while it streams. The thread follows new text only when the user is at the bottom. Otherwise it stays still and shows "Jump to latest".
+- Press Stop at any time. The request is cancelled, the partial answer stays, and the prompt can be edited and sent again.
+- See what the assistant is doing as real steps with a state: running, done, or failed. Details are closed by default. Show only steps that really happened.
+- Open the source of a claim from a citation next to it. An answer without sources says so.
+- Approve, edit, or reject an action that deletes, pays, sends, or shares. The card shows the exact action and target.
+- Recover from a lost connection with Retry, without typing the prompt again.
+
+Also:
+- Render Markdown safely: sanitize HTML, and do not load remote images from model output automatically.
+- Give the thread role="log" and a label. Set aria-live="off" on the message that is streaming, and use a separate role="status" element to announce "Generating" and then the finished answer, not each token. Keep focus in the input.
+- The first screen shows 3 or 4 example prompts that fit this product, not a generic greeting.
+
+Verify with the running app at 390px and 1280px, in light and dark: a 2,000-word answer with code and a wide table, scroll up during the stream, Stop during a tool call, reject an approval, cut the network during an answer, and use the keyboard only. Report each test as pass or fail, with a screenshot of the approval and error states.`,
+    whyItWorks:
+      'The list describes what the user can do, not which components to use, so the agent must build the hard parts: interruption, scrolling, approval, and failure. The mock makes each case repeatable.',
+    pitfalls: [
+      'Keep the API key on the server. Never put it in browser code.',
+      'Do not ask for approval on every step. People stop reading, and then approve the dangerous one.',
+    ],
+    tags: ['ai', 'chat', 'streaming', 'agent', 'stop', 'citations', 'approval', 'tool call', 'assistant', 'build'],
+  },
+  {
+    id: 'data-table-build',
+    title: 'Data table build',
+    category: 'verification-workflow',
+    origin: 'curated',
+    summary: 'Builds a table for real comparison work, with sorting, filters, selection, and a planned small-screen layout.',
+    whenToUse: 'Admin lists, orders, invoices, logs, or users, when a default table is hard to scan or breaks on phones.',
+    prompt: `Build a data table for [RECORDS]. The main question the user brings to it is [QUESTION, for example "which invoices are late?"].
+
+Start with the content. Propose the columns in order of use, the default sort, and the filters. Explain each in one line, and say which columns you left out. Every column must help to answer the main question.
+
+Then build it:
+- Real <table> markup with a <caption>, <th scope="col">, and a <th scope="row"> that names the record.
+- Text aligned to the start. Numbers aligned to the end, with tabular-nums, equal decimals, and the unit in the header.
+- Sort buttons inside the headers, with aria-sort on the active column only. Sort, filters, and page are in the URL.
+- A sticky header. If the table scrolls sideways, the first column is sticky too.
+- Row selection with a mixed state in the header checkbox, and a bar with the count and the bulk actions. Say if "Select all" covers this page or all results.
+- Different displays for zero, not set, loading, no results, and failed.
+- Under 640px: if users compare rows, keep the table in a labeled scroll region that can take focus. If they look for one record, use cards with the 2 or 3 key values. Tell me which one you chose and why.
+
+Use realistic test data: 0, 1, and 1,000 rows, one very long name, one negative amount, one missing value, and one date in another year.
+
+Verify in the browser:
+1. Answer the main question from the first screen in under 10 seconds, with no clicks. If you cannot, change the columns or the sort.
+2. Sort, filter, select, and open a row with the keyboard only.
+3. Reload the page. The sort and the filters are still there.
+4. At 320px wide the page does not scroll sideways. Only the table region does.
+5. An automated accessibility check, such as axe, reports no violations.
+
+Report the results, with screenshots at 390px and 1280px.`,
+    whyItWorks:
+      'Starting from the question decides the columns, the order, and the mobile layout, which are the choices that make a table useful. The test data includes the values that usually break alignment.',
+    pitfalls: [
+      'Do not build a custom grid if a table library is already in the project. Style that one.',
+      'Selection and bulk delete across pages needs a clear count and an undo or confirmation step.',
+    ],
+    tags: ['table', 'data grid', 'sorting', 'filters', 'bulk actions', 'dashboard', 'admin', 'tabular', 'build'],
+  },
+
   // --- Prompt Anti-Patterns (Weak vs. High-Craft) ---
   {
     id: 'prompt-antipattern-god-prompt',

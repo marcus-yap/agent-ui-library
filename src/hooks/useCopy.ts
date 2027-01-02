@@ -13,22 +13,28 @@ async function copyText(text: string) {
   }
 }
 
-/** Copy text and report success for 1.5 seconds. */
-export function useCopy() {
-  const [copied, setCopied] = useState(false);
+/**
+ * Copy text and report success for a moment.
+ * With several copy buttons, pass a key for each one and compare it with `copiedKey`.
+ */
+export function useCopy(resetMs = 1500) {
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
-  const copy = useCallback(async (text: string) => {
-    await copyText(text);
-    setCopied(true);
-    window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), 1500);
-  }, []);
+  const copy = useCallback(
+    async (text: string, key = '') => {
+      await copyText(text);
+      setCopiedKey(key);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => setCopiedKey(null), resetMs);
+    },
+    [resetMs],
+  );
   const reset = useCallback(() => {
     window.clearTimeout(timer.current);
-    setCopied(false);
+    setCopiedKey(null);
   }, []);
 
-  return { copied, copy, reset };
+  return { copied: copiedKey !== null, copiedKey, copy, reset };
 }

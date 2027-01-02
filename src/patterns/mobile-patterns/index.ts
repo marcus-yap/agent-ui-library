@@ -19,6 +19,7 @@ const ORDER = [
   'mobile-snackbar-vs-banner',
   'liquid-glass-control-layer',
   'adaptive-nav-breakpoints',
+  'container-query-card',
   'apple-large-title-collapse',
 ];
 

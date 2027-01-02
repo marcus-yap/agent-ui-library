@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useSlidingThumb } from '../hooks/useSlidingThumb';
 import type { EcosystemResource, WebsiteEntry } from '../types/catalog';
 import { WebsitesView } from './WebsitesView';
 import { EcosystemView } from './EcosystemView';
@@ -30,9 +31,7 @@ export function ExploreView({
 }: ExploreViewProps) {
   const [subTab, setSubTab] = useState<ExploreSubTab>(initialSubTab);
   const [subMotion, setSubMotion] = useState<{ dir: -1 | 0 | 1; seq: number }>({ dir: 0, seq: 0 });
-  const subPillRef = useRef<HTMLDivElement | null>(null);
-  const subBtnRefs = useRef<Partial<Record<ExploreSubTab, HTMLButtonElement | null>>>({});
-  const [subThumb, setSubThumb] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
+  const { containerRef, itemRefs, thumb } = useSlidingThumb<ExploreSubTab, HTMLDivElement>(subTab, true);
 
   useEffect(() => {
     setSubTab((prev) => {
@@ -42,26 +41,6 @@ export function ExploreView({
       return initialSubTab;
     });
   }, [initialSubTab]);
-
-  useLayoutEffect(() => {
-    const updateThumb = () => {
-      const btn = subBtnRefs.current[subTab];
-      if (!btn || btn.offsetWidth === 0) {
-        setSubThumb({ left: 0, width: 0 });
-        return;
-      }
-      setSubThumb({ left: btn.offsetLeft, width: btn.offsetWidth });
-    };
-    updateThumb();
-    const ro = new ResizeObserver(updateThumb);
-    if (subPillRef.current) ro.observe(subPillRef.current);
-    window.addEventListener('resize', updateThumb);
-    document.fonts?.ready?.then(updateThumb).catch(() => {});
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', updateThumb);
-    };
-  }, [subTab]);
 
   const switchSub = (next: ExploreSubTab) => {
     if (next === subTab) return;
@@ -75,7 +54,7 @@ export function ExploreView({
     <div className="space-y-6">
       <div className="flex items-center justify-center sm:justify-start">
         <div
-          ref={subPillRef}
+          ref={containerRef}
           role="tablist"
           aria-label="Explore sections"
           className="relative inline-flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)]"
@@ -84,14 +63,14 @@ export function ExploreView({
             aria-hidden="true"
             className="pointer-events-none absolute top-[3px] bottom-[3px] left-0 rounded-full bg-[var(--surface)] dark:bg-[#3a3a3c] shadow-sm transition-[transform,width,opacity] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
             style={{
-              transform: `translateX(${subThumb.left}px)`,
-              width: subThumb.width,
-              opacity: subThumb.width > 0 ? 1 : 0,
+              transform: `translateX(${thumb.left}px)`,
+              width: thumb.width,
+              opacity: thumb.width > 0 ? 1 : 0,
             }}
           />
           <button
             ref={(el) => {
-              subBtnRefs.current.websites = el;
+              itemRefs.current.websites = el;
             }}
             type="button"
             role="tab"
@@ -107,7 +86,7 @@ export function ExploreView({
           </button>
           <button
             ref={(el) => {
-              subBtnRefs.current.ecosystem = el;
+              itemRefs.current.ecosystem = el;
             }}
             type="button"
             role="tab"

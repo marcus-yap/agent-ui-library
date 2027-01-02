@@ -181,6 +181,51 @@ test('search opens with the keyboard and jumps to a pattern', async ({ page }) =
   await expect(page.getByRole('dialog', { name: /search|command/i })).toHaveCount(0);
 });
 
+for (const [name, trigger] of [
+  ['the detail drawer', 'Inspect Overshoot toggle'],
+  ['search', 'Search library'],
+] as const) {
+  test(`${name} keeps keyboard focus inside and returns it on Escape`, async ({ page }) => {
+    await openSection(page, 'patterns');
+    const opener = page.getByRole('button', { name: trigger }).first();
+    await opener.press('Enter');
+    const dialog = page.getByRole('dialog');
+    const focusIsInside = () => dialog.evaluate((el) => el.contains(document.activeElement));
+    await expect.poll(focusIsInside).toBe(true);
+    const first = dialog.locator('button, input').first();
+    await first.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(first).not.toBeFocused();
+    expect(await focusIsInside()).toBe(true);
+    await page.keyboard.press('Tab');
+    await expect(first).toBeFocused();
+    await dialog.getByRole('button').last().focus();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+  });
+}
+
+test('Escape closes only the newest dialog', async ({ page }) => {
+  await openSection(page, 'patterns');
+  await page.getByRole('button', { name: 'Inspect Overshoot toggle' }).click();
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByRole('dialog')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await expect(page.getByRole('dialog', { name: 'Overshoot toggle' })).toBeVisible();
+});
+
+test('every section adds entries with a Brand button', async ({ page }) => {
+  for (const id of ['sound', 'styles', 'guidelines', 'prompts', 'explore'] as const) {
+    await openSection(page, id);
+    const button = page.locator('#workspace-tabs article').first().getByRole('button', { name: /^(In brand|Brand)$/ });
+    await button.click();
+    await expect(button).toHaveText('In brand');
+    await expect(button).toHaveAttribute('aria-pressed', 'true');
+  }
+});
+
 test('a shared link restores the category and search', async ({ page }) => {
   await openSection(page, 'patterns', '?cat=&q=liquid');
   await expect(page.locator('#pattern-liquid-glass-control-layer')).toBeVisible();
@@ -338,6 +383,24 @@ test('the gallery is one list with the picks first', async ({ page }) => {
   expect(new Set(ids).size).toBe(LIBRARY_COUNTS.patterns);
   expect(ids).toHaveLength(LIBRARY_COUNTS.patterns);
 });
+
+// One button per card, so the number of different left edges is the number of columns.
+const WIDE_COLUMNS = [
+  ['/styles', 'Copy DESIGN.md', 3],
+  ['/sound', 'Copy Web Audio', 3],
+  ['/dictionary', 'Copy prompt', 4],
+  ['/explore', 'Copy style prompt', 4],
+] as const;
+for (const [path, button, columns] of WIDE_COLUMNS) {
+  test(`${path} uses ${columns} columns on a large monitor`, async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto(path);
+    const buttons = page.getByRole('button', { name: button });
+    await expect(buttons.nth(columns)).toBeVisible();
+    const edges = await buttons.evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
+    expect(new Set(edges).size).toBe(columns);
+  });
+}
 
 test.describe('brand checkout', () => {
   const openCheckout = async (page: Page) => {

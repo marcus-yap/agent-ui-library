@@ -297,3 +297,6 @@ export async function GET(request: Request): Promise<Response> {
 export function OPTIONS(): Response {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
+
+// Vercel answers 405 to any method without an export. It sends the headers only.
+export { GET as HEAD };
