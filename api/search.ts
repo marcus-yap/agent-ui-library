@@ -3,7 +3,7 @@ import { getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getI
 import { jsonProblemError } from './_errors.js';
 import { parseQuery } from './_query.js';
 import type { Platform } from '../src/types/catalog.js';
-
+import { fence } from '../src/utils/fence.js';
 import {
   rankDictionary,
   rankEcosystem,
@@ -51,6 +51,10 @@ export async function GET(request: Request): Promise<Response> {
 
     const want = (t: string) => typeFilter === 'all' || typeFilter === t;
     const results: SearchResult[] = [];
+    // The first request of an instance reads these files. Read them side by side, not one after the other.
+    if (typeFilter === 'all') {
+      await Promise.all([getFoundations(), getCatalog(), getPrompts(), getWebsites(), getIndustries(), getEcosystem(), getDictionary(), getSounds(), getStyles(), getFonts()]);
+    }
 
     if (want('foundation')) {
       const foundations = (await getFoundations()).filter(
@@ -266,7 +270,7 @@ export async function GET(request: Request): Promise<Response> {
         }
         if (r.url) lines.push(`- URL: ${r.url}`);
         if (r.prompt) {
-          lines.push('', '```text', r.prompt, '```');
+          lines.push('', fence(r.prompt, 'text'));
         }
         lines.push('');
       }

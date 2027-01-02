@@ -21,7 +21,7 @@ const page = {
         operatingSystem: 'macOS, Linux, Windows',
         softwareRequirements: 'Node.js 18+',
         url: `${SITE_URL}/cli`,
-        codeRepository: REPO_URL,
+        sameAs: [REPO_URL],
         license: 'https://opensource.org/licenses/MIT',
         author: ORGANIZATION,
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
@@ -39,8 +39,6 @@ const page = {
 npm install -g uimd-dev
 uimd health --json
 uimd search "apple hig" --limit 5 --json</code></pre>
-    <p>Or run straight from GitHub without npm:</p>
-    <pre tabindex="0"><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json</code></pre>
   </section>
   <section>
     <h2>Install the agent skills</h2>
@@ -58,7 +56,7 @@ npx skills add marcus-yap/agent-ui-library --skill ui-unslop</code></pre>
         <tbody>
           <tr><td><code>health</code></td><td>Check API availability and live collection totals</td><td><code>--json</code></td></tr>
           <tr><td><code>search [query]</code></td><td>Search patterns, sounds, styles, fonts, HIGs, prompts, websites, and tools</td><td><code>--type</code>, <code>--platform</code>, <code>--render</code>, <code>--limit</code>, <code>--format</code>, <code>--json</code></td></tr>
-          <tr><td><code>pack &lt;ids&gt;</code></td><td>Bundle up to 40 comma-separated IDs into one spec file</td><td><code>--export</code>, <code>--name</code>, <code>--platform</code>, <code>--mode</code>, <code>--accent</code>, <code>--format</code>, <code>--json</code></td></tr>
+          <tr><td><code>pack &lt;ids&gt;</code></td><td>Bundle up to 40 comma-separated IDs into one spec file</td><td><code>--export</code>, <code>--name</code>, <code>--brief</code>, <code>--platform</code>, <code>--mode</code>, <code>--accent</code>, <code>--format</code>, <code>--json</code></td></tr>
           <tr><td><code>tokens [preset]</code></td><td>Export <code>apple-hig</code>, <code>dark-ladder</code>, <code>motion</code>, or <code>all</code> tokens</td><td><code>--format css|tailwind|json</code>, <code>--json</code></td></tr>
           <tr><td><code>openapi</code></td><td>Print the live OpenAPI 3.1.0 specification</td><td><code>--base-url</code></td></tr>
         </tbody>
@@ -79,7 +77,7 @@ npx uimd-dev tokens all --format tailwind &gt; src/tokens.css</code></pre>
     <ul>
       <li><code>0</code> — Request succeeded and output was written to <code>stdout</code>.</li>
       <li><code>1</code> — API or network error. When <code>--json</code> is set, the raw RFC 9457 <code>application/problem+json</code> payload is written to <code>stderr</code>.</li>
-      <li><code>2</code> — Invalid subcommand or missing required positional argument.</li>
+      <li><code>2</code> — Unknown command, or a missing argument.</li>
     </ul>
     <p>Return to the <a href="/developers">Developer Portal</a>, inspect <a href="/openapi.json">/openapi.json</a>, or browse the <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub repository</a>.</p>
   </section>

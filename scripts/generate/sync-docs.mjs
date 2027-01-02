@@ -12,11 +12,26 @@ import {
   fontPairings,
   canvasItems,
   cssCount,
+  categories,
+  SKILLS,
 } from './data.mjs';
 import { syncMarkedBlock } from './io.mjs';
+import { SITE_URL } from './config.mjs';
 
-/** Sync README.md and AGENTS.md counts from the live source datasets. */
+/** The index at the end of each skill, so that every pattern, chapter, and prompt can be found from one. */
+function skillIndex({ name, path }) {
+  if (name === 'agent-prompts') return prompts.map((p) => `- \`${p.id}\`: ${p.title}. ${p.summary}`).join('\n');
+  if (name === 'ui-design-foundations') return foundations.map((f) => `- [${f.title}](${SITE_URL}/hig/${f.id}.md)`).join('\n');
+  return categories
+    .filter((category) => category.skillPath === path)
+    .map(({ id, title }) => `- **${title}:** ${items.filter((item) => item.category === id).map((item) => `\`${item.id}\``).join(', ')}`)
+    .join('\n');
+}
+
+/** Sync the counts in README.md and AGENTS.md, and the indexes in skills/, from the live source datasets. */
 export function syncDocs() {
+  for (const skill of SKILLS) syncMarkedBlock(skill.path, 'INDEX', skillIndex(skill));
+
   syncMarkedBlock(
     'README.md',
     'WHATS_INSIDE',

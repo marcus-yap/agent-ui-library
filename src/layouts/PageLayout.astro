@@ -18,7 +18,7 @@ interface Props {
 const { slug, title, fullTitle = `${title} — ui.md`, description, heading, lead, jsonLd, indexed, maxWidth } = Astro.props;
 ---
 
-<SiteShell title={fullTitle} path={`/${slug}`} {description} {jsonLd} {indexed} {maxWidth}>
+<SiteShell title={fullTitle} path={`/${slug}`} markdownPath={indexed === false ? undefined : `/${slug}.md`} {description} {jsonLd} {indexed} {maxWidth}>
   <div class="doc">
     <h1 set:html={heading} />
     <p class="lead" set:html={lead} />

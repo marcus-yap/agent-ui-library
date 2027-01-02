@@ -175,7 +175,7 @@ export const FOUNDATION_CHAPTERS: FoundationChapter[] = [
   },
   {
     id: 'vercel-web-interface-guidelines',
-    title: "Vercel Web Interface Guidelines & Emil's 7 Laws",
+    title: 'Vercel Web Interface Guidelines & 7 Motion Laws',
     shortTitle: 'Web & Motion Laws',
     category: 'web-interface',
     platforms: ['web', 'desktop', 'mobile'],

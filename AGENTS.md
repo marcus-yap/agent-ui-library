@@ -9,7 +9,7 @@ This is the only agent guide in the repository. `CLAUDE.md` imports it. Edit thi
 - **CLI (`uimd`):** https://uimd.dev/cli (`node packages/cli/bin/uimd.mjs`)
 - **OpenAPI 3.1.0 Spec:** https://uimd.dev/openapi.json
 - **RFC 9727 API Catalog:** https://uimd.dev/.well-known/api-catalog
-- **HTTP Discovery Endpoints:** `/llms.txt` · `/llms-full.txt` · `/api/health` · `/api/search` · `/api/pack` · `/api/tokens` · `/catalog.json` · `/dictionary.json` · `/sounds.json` · `/styles.json` · `/foundations.json` · `/prompts.json` · `/websites.json` · `/ecosystem.json` · `/.well-known/agent-skills/index.json` · `/skills/*/SKILL.md`
+- **HTTP Discovery Endpoints:** `/llms.txt` · `/llms-full.txt` · `/api/v1/health` · `/api/v1/search` · `/api/v1/pack` · `/api/v1/tokens` · `/catalog.json` · `/dictionary.json` · `/sounds.json` · `/styles.json` · `/foundations.json` · `/prompts.json` · `/websites.json` · `/industries.json` · `/ecosystem.json` · `/.well-known/agent-skills/index.json` · `/skills/*/SKILL.md`
 
 ## Quick Routing
 
@@ -23,11 +23,12 @@ This is the only agent guide in the repository. `CLAUDE.md` imports it. Edit thi
 | Copy-ready prompts (ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, HIG/WCAG/Vercel reviews) | `skills/agent-prompts/SKILL.md` |
 | UI/UX dictionary terms (`"make it pop"` → exact term) | `public/dictionary.json` |
 | Procedural Web Audio sounds, style kits, font pairings, blueprints, websites | `public/sounds.json`, `public/styles.json`, `public/websites.json` |
+| Websites for a kind of business (restaurant, clinic, trades, and more) | `public/industries.json`, or `https://uimd.dev/industries/<id>.md` |
 | Libraries, skills, platform HIGs & inspiration archives | `ECOSYSTEM.md` or `public/ecosystem.json` |
-| Targeted low-token retrieval | `GET https://uimd.dev/api/search?q=<topic>&format=md` |
+| Targeted low-token retrieval | `GET https://uimd.dev/api/v1/search?q=<topic>&format=md` |
 | Complete verbose reference (single file) | `public/llms-full.txt` |
 
-Generated files live only in `public/`, which the site serves at its root (`public/catalog.json` → `https://uimd.dev/catalog.json`). Edit `src/patterns/<category>/<id>/` (one folder per pattern) or `src/data/` (every other collection), not `public/`.
+Do not edit generated files. `npm run generate:docs` writes the feeds, indexes, and copies in `public/`, which the site serves at its root (`public/catalog.json` → `https://uimd.dev/catalog.json`), and also `src/data/counts.ts`, `src/data/pageDates.json`, `api/_entryIds.ts`, `api/_version.ts`, and the text between `AUTO` comments in `README.md`, `AGENTS.md`, and `skills/`. Edit `src/patterns/<category>/<id>/` (one folder per pattern) or `src/data/` (every other collection), not `public/`.
 
 ## Default Rendering Strategy
 
@@ -69,7 +70,7 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 - Use `ClearableSearchInput`, `CopyButton`, `BrandToggleButton`, and `useDialog`. Do not write new versions of them.
 - Every gesture is a shortcut. Give it a button or a key that does the same, and set `touch-action` (`touch-pan-y` for sideways swipes). Use `useDragAway` for sheets and toasts, and `releaseTouch` in demos that react to hover.
 - Do not block or change the page scroll. Do not put the scroll position in React state, because that renders the whole app on each frame.
-- Follow the rules the site teaches: no `transition: all`, `100dvh` and not `100vh`, 44px touch targets (`.hit-slop-touch`), focus returned on close, sound off by default, and a reduced-motion version of each animation.
+- Follow the rules the site teaches: no `transition: all`, `100dvh` and not `100vh`, touch areas of at least 28px on each control (`src/styles/touch.css`) and about 44px on main controls (`.hit-slop-touch` adds 8px on each side), focus returned on close, sound off by default, and a reduced-motion version of each animation.
 
 ## Content Rules
 
@@ -110,12 +111,12 @@ After you change content, docs, or the API, run `npm run generate:docs`, then `n
 
 - `npm run generate:docs` — regenerates `public/` from `src/patterns/`, `src/data/`, and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
 <!-- AUTO:VERIFY_TOTALS:START -->
-- `npm run verify:catalog` — verifies 1-to-1 match for all 196 patterns, 52 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 17 guidelines, 28 self-contained prompts, 27 websites, 12 industry templates, and 46 ecosystem resources.
+- `npm run verify:catalog` — verifies 1-to-1 match for all 196 patterns, 52 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 17 guidelines, 28 self-contained prompts, 27 websites, 12 industry templates, and 45 ecosystem resources.
 <!-- AUTO:VERIFY_TOTALS:END -->
 - `npm run verify:agentic` — validates the build in `dist/`, OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.
 - `npm run verify:brand` — builds every brand checkout file and checks color contrast, Markdown, and the `/api/pack` links.
 - `npm run verify:swift` — compiles `Theme.swift` and the SwiftUI snippets. Needs macOS with Xcode.
-- `npm run build` — builds every HTML page with Astro: the app (see Routing), site pages, and one page per pattern (`/patterns/<id>`), dictionary term (`/dictionary/<id>`), and guideline (`/hig/<id>`).
+- `npm run build` — builds every HTML page with Astro: the app (see Routing), site pages, and one page per pattern (`/patterns/<id>`), dictionary term (`/dictionary/<id>`), guideline (`/hig/<id>`), and industry template (`/industries/<id>`).
 - `npm run check` — runs the production build, all verification scripts except `verify:swift`, and the TypeScript check.
 - `npm run test:e2e` — builds the site, then runs the Playwright and axe browser tests in `e2e/` (every section, every demo, light and dark).

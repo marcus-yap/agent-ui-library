@@ -1,4 +1,4 @@
-import { CORS_HEADERS } from './_contract.js';
+import { CORS_HEADERS, SVG_HEADERS } from './_contract.js';
 import { ImageResponse } from '@vercel/og';
 import { getCatalog, getDictionary, getSounds, getStyles } from './_data.js';
 
@@ -217,8 +217,7 @@ export async function GET(): Promise<Response> {
       status: 200,
       headers: {
         ...CORS_HEADERS,
-        'Content-Type': 'image/svg+xml; charset=utf-8',
-        'X-Content-Type-Options': 'nosniff',
+        ...SVG_HEADERS,
         'Cache-Control': 'public, s-maxage=86400',
       },
     });
@@ -234,4 +233,8 @@ export function HEAD(): Response {
       'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
     },
   });
+}
+
+export function OPTIONS(): Response {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
 }

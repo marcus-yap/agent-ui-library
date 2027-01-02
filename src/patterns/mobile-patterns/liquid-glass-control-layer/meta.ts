@@ -28,7 +28,9 @@ export const meta: CatalogItem = {
   SearchView().tabItem { Label("Search", systemImage: "magnifyingglass") }
   ProfileView().tabItem { Label("You", systemImage: "person") }
 }
+#if os(iOS)
 .tabBarMinimizeBehavior(.onScrollDown)
+#endif
 /* iOS 26: keep glass strictly on floating bar chrome via .glassEffect() */`,
   tags: ['ios', 'apple', 'hig', 'liquid-glass', 'mobile'],
   platforms: ['mobile', 'desktop'],

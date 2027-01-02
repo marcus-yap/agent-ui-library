@@ -1,12 +1,15 @@
-import { CORS_HEADERS } from './_contract.js';
+import { CORS_HEADERS, SVG_HEADERS } from './_contract.js';
 import { getWebsites } from './_data.js';
-import { jsonProblemError } from './_errors.js';
+import { jsonProblemError, shorten } from './_errors.js';
+import { publicFetch, readCapped } from './_publicFetch.js';
 import type { WebsiteEntry } from '../src/types/catalog.js';
 
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024; // 3 MB ceiling
 const MAX_HTML_BYTES = 120_000;
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
-const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+/** For both downloads together, so that the SVG still goes out before the function limit of 15 seconds. */
+const FETCH_TIMEOUT_MS = 8000;
+const USER_AGENT = 'Mozilla/5.0 (compatible; uimdPreview/1.0; +https://uimd.dev)';
 
 function escapeXml(str: string): string {
   return str
@@ -56,116 +59,21 @@ function buildFallbackSvg(site: WebsiteEntry): string {
 </svg>`;
 }
 
-function isSafeExternalUrl(raw: string): boolean {
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') return false;
-    if (parsed.port !== '' && parsed.port !== '80' && parsed.port !== '443') return false;
-    if (parsed.username || parsed.password) return false;
-
-    const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
-    if (
-      !host ||
-      host === 'localhost' ||
-      host.endsWith('.local') ||
-      host.endsWith('.internal') ||
-      host === '0.0.0.0' ||
-      host === '::' ||
-      host === '::1' ||
-      host.startsWith('::ffff:') ||
-      /^f[cd][0-9a-f]{2}:/.test(host) ||
-      /^fe[89ab][0-9a-f]:/.test(host) ||
-      host.startsWith('127.') ||
-      host.startsWith('10.') ||
-      host.startsWith('0.') ||
-      host.startsWith('192.168.') ||
-      host.startsWith('169.254.') ||
-      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
-      /^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(host) ||
-      /^\d+$/.test(host) ||
-      /^0x[0-9a-f]+$/.test(host)
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-async function safeFetch(
-  initialUrl: string,
-  headers: Record<string, string>,
-  maxRedirects = 3,
-): Promise<{ res: Response; finalUrl: string } | null> {
-  let current = initialUrl;
-  for (let hop = 0; hop <= maxRedirects; hop++) {
-    if (!isSafeExternalUrl(current)) return null;
-    const res = await fetch(current, {
-      signal: AbortSignal.timeout(3500),
-      redirect: 'manual',
-      headers,
-    });
-    if (REDIRECT_STATUSES.has(res.status)) {
-      const location = res.headers.get('location');
-      if (!location || hop === maxRedirects) return null;
-      try {
-        current = new URL(location, current).href;
-      } catch {
-        return null;
-      }
-      if (!isSafeExternalUrl(current)) return null;
-      continue;
-    }
-    return { res, finalUrl: current };
-  }
+/** The type of a raster image from its first bytes, or null. The upstream Content-Type can be wrong, or can be SVG. */
+export function rasterType(bytes: Uint8Array): string | null {
+  const ascii = (from: number, to: number) => String.fromCharCode(...bytes.subarray(from, to));
+  if (ascii(0, 8) === '\x89PNG\r\n\x1a\n') return 'image/png';
+  if (ascii(0, 3) === '\xff\xd8\xff') return 'image/jpeg';
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 12) === 'WEBP') return 'image/webp';
+  if (ascii(4, 12) === 'ftypavif') return 'image/avif';
+  if (/^GIF8[79]a$/.test(ascii(0, 6))) return 'image/gif';
   return null;
 }
 
-async function readCappedBytes(
-  res: Response,
-  maxBytes: number,
-  truncate = false,
-): Promise<Uint8Array | null> {
-  const reader = res.body?.getReader();
-  if (!reader) return null;
-  const chunks: Uint8Array[] = [];
-  let total = 0;
-  try {
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      if (!value) continue;
-      if (total + value.byteLength > maxBytes) {
-        if (truncate) {
-          const take = maxBytes - total;
-          if (take > 0) {
-            chunks.push(value.subarray(0, take));
-            total += take;
-          }
-          await reader.cancel().catch(() => {});
-          break;
-        }
-        await reader.cancel().catch(() => {});
-        return null;
-      }
-      chunks.push(value);
-      total += value.byteLength;
-    }
-  } catch {
-    await reader.cancel().catch(() => {});
-    return null;
-  }
-  const merged = new Uint8Array(total);
-  let offset = 0;
-  for (const chunk of chunks) {
-    merged.set(chunk, offset);
-    offset += chunk.byteLength;
-  }
-  return merged;
-}
+const decodeAttribute = (value: string) =>
+  value.replace(/&(?:amp|#38|#x26);/gi, '&').replace(/&(?:#39|#x27);/gi, "'").replace(/&(?:#47|#x2f);/gi, '/');
 
-function extractMetaImage(html: string, baseUrl: string): string | null {
+export function extractMetaImage(html: string, baseUrl: string): string | null {
   const metaRegex = /<meta\s+[^>]*>/gi;
   let match: RegExpExecArray | null;
   let twitterCandidate: string | null = null;
@@ -176,7 +84,7 @@ function extractMetaImage(html: string, baseUrl: string): string | null {
     const contentMatch = tag.match(/content\s*=\s*["']([^"']+)["']/i);
     if (!propMatch || !contentMatch) continue;
     const key = propMatch[1].toLowerCase();
-    const content = contentMatch[1].trim();
+    const content = decodeAttribute(contentMatch[1].trim());
     if (!content) continue;
     if (key === 'og:image' || key === 'og:image:secure_url') {
       try {
@@ -196,88 +104,70 @@ function extractMetaImage(html: string, baseUrl: string): string | null {
   return twitterCandidate;
 }
 
+/** The preview image that the site itself publishes, or null. */
+async function fetchPreviewImage(site: WebsiteEntry): Promise<{ bytes: Buffer; type: string } | null> {
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS);
+  const page = await publicFetch(site.url, { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' }, signal);
+  const html = page && (await readCapped(page.res, MAX_HTML_BYTES, true));
+  const imageUrl = html && extractMetaImage(html.toString('utf8'), page.finalUrl);
+  if (!imageUrl) return null;
+  const image = await publicFetch(imageUrl, { 'User-Agent': USER_AGENT, Accept: 'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8' }, signal);
+  const bytes = image && (await readCapped(image.res, MAX_IMAGE_BYTES));
+  const type = bytes && rasterType(bytes);
+  // A smaller file is a tracking pixel or a placeholder.
+  return type && bytes.length > 1024 ? { bytes, type } : null;
+}
+
+/** The website for `?id=`, or the error to send. */
+async function findSite(request: Request): Promise<WebsiteEntry | Response> {
+  const id = (new URL(request.url).searchParams.get('id') ?? '').trim();
+  if (!id) {
+    return jsonProblemError({
+      status: 400,
+      code: 'missing_parameter',
+      title: 'Missing Required Parameter',
+      detail: 'Query parameter "id" is required.',
+      resolution: 'Pass an allowlisted website id, e.g. /api/preview?id=linear. List valid IDs at /websites.json.',
+    });
+  }
+  const site = (await getWebsites()).find((w) => w.id === id);
+  return (
+    site ??
+    jsonProblemError({
+      status: 404,
+      code: 'website_not_found',
+      title: 'Website Not Found',
+      detail: `Website id "${shorten(id)}" is not in the allowlist.`,
+      resolution: 'Fetch /websites.json or call /api/search?type=website to find valid website IDs.',
+      extraFields: { requested_id: shorten(id) },
+    })
+  );
+}
+
 export async function GET(request: Request): Promise<Response> {
   try {
-    const url = new URL(request.url);
-    const id = (url.searchParams.get('id') ?? '').trim();
-    if (!id) {
-      return jsonProblemError({
-        status: 400,
-        code: 'missing_parameter',
-        title: 'Missing Required Parameter',
-        detail: 'Query parameter "id" is required.',
-        resolution: 'Pass an allowlisted website id, e.g. /api/preview?id=linear. List valid IDs at /websites.json.',
+    const site = await findSite(request);
+    if (site instanceof Response) return site;
+
+    const image = await fetchPreviewImage(site).catch(() => null);
+    if (image) {
+      return new Response(image.bytes as BodyInit, {
+        status: 200,
+        headers: {
+          ...CORS_HEADERS,
+          'Content-Type': image.type,
+          'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
+          'X-Preview-Source': 'og-image',
+        },
       });
-    }
-
-    const websites = await getWebsites();
-    const site = websites.find((w) => w.id === id);
-    if (!site) {
-      return jsonProblemError({
-        status: 404,
-        code: 'website_not_found',
-        title: 'Website Not Found',
-        detail: `Website id "${id}" is not in the allowlist.`,
-        resolution: 'Fetch /websites.json or call /api/search?type=website to find valid website IDs.',
-        extraFields: { requested_id: id },
-      });
-    }
-
-    // Attempt fetching og:image / twitter:image from allowlisted origin with strict redirect & byte limits
-    try {
-      const pageResult = await safeFetch(site.url, {
-        'User-Agent': 'Mozilla/5.0 (compatible; uimdPreview/1.0; +https://uimd.dev)',
-        'Accept': 'text/html,application/xhtml+xml',
-      });
-
-      if (pageResult && pageResult.res.ok) {
-        const htmlBytes = await readCappedBytes(pageResult.res, MAX_HTML_BYTES, true);
-        if (htmlBytes && htmlBytes.byteLength > 0) {
-          const html = new TextDecoder('utf-8', { fatal: false }).decode(htmlBytes);
-          const imgUrl = extractMetaImage(html, pageResult.finalUrl);
-
-          if (imgUrl && isSafeExternalUrl(imgUrl)) {
-            const imgResult = await safeFetch(imgUrl, {
-              'User-Agent': 'Mozilla/5.0 (compatible; uimdPreview/1.0; +https://uimd.dev)',
-              'Accept': 'image/avif,image/webp,image/png,image/jpeg,image/*;q=0.8',
-            });
-
-            if (imgResult && imgResult.res.ok) {
-              const contentType = (imgResult.res.headers.get('content-type') ?? '').toLowerCase();
-              const contentLength = Number.parseInt(imgResult.res.headers.get('content-length') ?? '0', 10);
-              if (
-                contentType.startsWith('image/') &&
-                !contentType.includes('svg+xml') &&
-                (!contentLength || contentLength <= MAX_IMAGE_BYTES)
-              ) {
-                const imgBytes = await readCappedBytes(imgResult.res, MAX_IMAGE_BYTES, false);
-                if (imgBytes && imgBytes.byteLength > 1024) {
-                  return new Response(imgBytes as BodyInit, {
-                    status: 200,
-                    headers: {
-                      ...CORS_HEADERS,
-                      'Content-Type': contentType.split(';')[0].trim(),
-                      'X-Content-Type-Options': 'nosniff',
-                      'Cache-Control': 'public, s-maxage=86400, stale-while-revalidate=604800',
-                      'X-Preview-Source': 'og-image',
-                    },
-                  });
-                }
-              }
-            }
-          }
-        }
-      }
-    } catch {
-      // fall through to bespoke SVG preview
     }
 
     return new Response(buildFallbackSvg(site), {
       status: 200,
       headers: {
         ...CORS_HEADERS,
-        'Content-Type': 'image/svg+xml; charset=utf-8',
-        'X-Content-Type-Options': 'nosniff',
+        ...SVG_HEADERS,
         'Cache-Control': 'public, s-maxage=21600, stale-while-revalidate=86400',
         'X-Preview-Source': 'palette-svg',
       },
@@ -298,5 +188,8 @@ export function OPTIONS(): Response {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
-// Vercel answers 405 to any method without an export. It sends the headers only.
-export { GET as HEAD };
+/** Checks the id, but does not download the image. The type is left out, because only GET finds it. */
+export async function HEAD(request: Request): Promise<Response> {
+  const site = await findSite(request);
+  return site instanceof Response ? site : new Response(null, { status: 200, headers: CORS_HEADERS });
+}

@@ -15,11 +15,13 @@ if (process.platform !== 'darwin') {
 }
 
 const run = promisify(execFile);
-const [{ buildBrandFile }, { resolveThemes, flatten }, bag, { loadAll }] = await Promise.all([
+const [{ buildBrandFile }, { resolveThemes, flatten }, bag, { loadAll }, { industryKit }, { INDUSTRY_LOOKS, withLook }] = await Promise.all([
   loadTs('src/brand/spec.ts'),
   loadTs('src/brand/palette.ts'),
   loadTs('scripts/_brandBag.ts'),
   loadTs('scripts/_library.ts'),
+  loadTs('src/brand/industry.ts'),
+  loadTs('src/data/industryLooks.ts'),
 ]);
 const lib = loadAll();
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'uimd-swift-'));
@@ -30,7 +32,8 @@ const sdk = Object.fromEntries(
 );
 
 async function swiftc(dir, files, { ios = false, version = '17.0', language = '6', output = null }) {
-  const target = ios ? `arm64-apple-ios${version}-simulator` : 'arm64-apple-macosx14.0';
+  // macOS 14 came out with iOS 17, and both are on 26 now.
+  const target = ios ? `arm64-apple-ios${version}-simulator` : `arm64-apple-macosx${version === '26.0' ? version : '14.0'}`;
   const mode = output ? ['-o', output] : ['-typecheck'];
   const args = ['swiftc', '-swift-version', language, '-sdk', sdk[ios ? 'iphonesimulator' : 'macosx'], '-target', target];
   await run('xcrun', [...args, ...mode, ...files], { cwd: dir, maxBuffer: 1 << 24 });
@@ -99,6 +102,26 @@ exit(wrong == 0 ? 0 : 1)
   ];
 }
 
+/** The themes of every industry template in every look, in one file. Each has the same code as the ones above, with other values. */
+function industryThemesCase() {
+  return [
+    'industry themes',
+    async () => {
+      const none = { patterns: [], sounds: [], foundations: [], websites: [], prompts: [] };
+      const kits = lib.industries.flatMap((item) => INDUSTRY_LOOKS.map(({ id }) => withLook(item, id)));
+      const files = kits.map((industry) => {
+        const state = { ...bag.EMPTY_BRAND_BAG, industryId: industry.id, targetPlatform: 'ios' };
+        const spec = bag.toBrandSpec({ state, styleKit: industryKit(industry), fontPairing: null, blueprint: null, industry: null, ...none });
+        return buildBrandFile('tokens', spec).content;
+      });
+      const themes = files.map((content, i) => content.match(/enum Theme \{[\s\S]*?\n\}/)[0].replace('enum Theme', `enum Theme${i}`));
+      const helpers = files[0].slice(files[0].indexOf('extension Color'));
+      const dir = folder('industry themes', { 'Themes.swift': `import SwiftUI\n\n${themes.join('\n\n')}\n\n${helpers}` });
+      await Promise.all([swiftc(dir, ['Themes.swift'], { ios: true }), swiftc(dir, ['Themes.swift'])]);
+    },
+  ];
+}
+
 // Names that the shorter snippets expect the app to have.
 const STUBS = `import SwiftUI
 
@@ -138,7 +161,10 @@ function snippetCase(kind, entry) {
       const whole = /^(struct|import|func|enum) /.test(code);
       const dir = folder(name, { 'Stubs.swift': STUBS, 'Snippet.swift': `import SwiftUI\n${whole ? code : inView(code)}` });
       const version = code.includes('iOS 26') ? '26.0' : '17.0';
-      await swiftc(dir, ['Stubs.swift', 'Snippet.swift'], { ios: true, version });
+      const files = ['Stubs.swift', 'Snippet.swift'];
+      await swiftc(dir, files, { ios: true, version });
+      // The font pairings are for both systems, and so is a pattern that lists the desktop.
+      if (!entry.platforms || entry.platforms.includes('desktop')) await swiftc(dir, files, { version });
     },
   ];
 }
@@ -148,6 +174,7 @@ const cases = [
   themeCase(null, 'light', null),
   themeCase(null, 'dark', null),
   themeCase(lib.styleKits[0], 'both', '#FF5500'),
+  industryThemesCase(),
   ...lib.patterns.filter((p) => p.swiftUiSnippet).map((p) => snippetCase('pattern', p)),
   ...lib.fonts.filter((f) => f.swiftUiSnippet).map((f) => snippetCase('font', f)),
 ];

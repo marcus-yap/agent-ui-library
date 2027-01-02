@@ -28,7 +28,9 @@ navBar.style.borderBottomColor = \`rgba(0,0,0,\${p * 0.08})\`;`,
     ItemRow(item: item)
   }
   .navigationTitle("Inbox")
+  #if os(iOS)
   .navigationBarTitleDisplayMode(.large)
+  #endif
 }`,
   tags: ['apple', 'ios', 'macos', 'header', 'scroll', 'large-title', 'mobile'],
 };

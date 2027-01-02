@@ -236,7 +236,7 @@
       "donts": [
         "Do not play loud sawtooth buzzers in quiet offices or public spaces."
       ],
-      "codeSnippet": "const lp = ctx.createBiquadFilter();\nlp.type = 'lowpass';\nlp.frequency.setValueAtTime(420, t);",
+      "codeSnippet": "[190, 152].forEach((freq, i) => {\n  const t = now + i * 0.09;\n  const osc = ctx.createOscillator();\n  const lp = ctx.createBiquadFilter();\n  const gain = ctx.createGain();\n  osc.type = 'triangle';\n  osc.frequency.setValueAtTime(freq, t);\n  osc.frequency.exponentialRampToValueAtTime(92, t + 0.07);\n  lp.type = 'lowpass';\n  lp.frequency.setValueAtTime(420, t);\n  gain.gain.setValueAtTime(0.0001, t);\n  gain.gain.linearRampToValueAtTime(0.28, t + 0.004);\n  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);\n  osc.connect(lp).connect(gain).connect(ctx.destination);\n  osc.start(t);\n  osc.stop(t + 0.095);\n});",
       "tags": [
         "error",
         "thud",

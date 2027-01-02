@@ -195,7 +195,6 @@ export const openApiSpec = {
     license: {
       name: 'MIT',
       identifier: 'MIT',
-      url: 'https://opensource.org/licenses/MIT',
     },
     'x-api-versioning': {
       strategy: 'url-path-and-header',
@@ -308,10 +307,18 @@ export const openApiSpec = {
             headers: standardApiHeaders,
             content: {
               'application/json': {
-                schema: { $ref: '#/components/schemas/PromptPackResponse' },
+                schema: {
+                  oneOf: [{ $ref: '#/components/schemas/PromptPackResponse' }, { $ref: '#/components/schemas/PromptPackUsageResponse' }],
+                },
               },
               'text/markdown': {
-                schema: { type: 'string', description: 'Self-contained Markdown build brief.' },
+                schema: { type: 'string', description: 'Self-contained Markdown build brief, or a project file with `export=design`, `claude`, `agents`, or `cursorrules`.' },
+              },
+              'text/plain': {
+                schema: { type: 'string', description: 'A SwiftUI `Theme.swift` file (`export=tokens` with `platform=ios`).' },
+              },
+              'text/css': {
+                schema: { type: 'string', description: 'A `tokens.css` file (`export=tokens`).' },
               },
             },
           },
@@ -354,13 +361,15 @@ export const openApiSpec = {
         parameters: [apiVersionParam(), ...queryParams('preview')],
         responses: {
           '200': {
-            description: 'Preview image bytes (PNG, JPEG, WebP, AVIF, or palette SVG fallback).',
+            description: 'Preview image bytes (PNG, JPEG, WebP, AVIF, GIF, or palette SVG fallback).',
             headers: standardApiHeaders,
             content: {
               'image/svg+xml': { schema: { type: 'string' } },
               'image/png': { schema: { type: 'string', format: 'binary' } },
               'image/jpeg': { schema: { type: 'string', format: 'binary' } },
               'image/webp': { schema: { type: 'string', format: 'binary' } },
+              'image/avif': { schema: { type: 'string', format: 'binary' } },
+              'image/gif': { schema: { type: 'string', format: 'binary' } },
             },
           },
           ...problemResponses([400, 404, 405, 429, 500]),

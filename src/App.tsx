@@ -1,5 +1,6 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { industryKit } from './brand/industry';
 import { SECTIONS, type Section } from './collections';
 import type { CatalogItem, Industry, IndustryLookId } from './types/catalog';
 import { Hero } from './components/Hero';
@@ -167,8 +168,12 @@ export function App() {
 
   const siteTintStyle = useMemo(() => {
     if (!brandBag.previewTintOnSite) return undefined;
-    return computeBrandTintVars(resolved.styleKit, brandBag.customAccent, dark);
-  }, [brandBag.previewTintOnSite, brandBag.customAccent, resolved.styleKit, dark]);
+    return computeBrandTintVars(
+      resolved.styleKit ?? (resolved.industry ? industryKit(resolved.industry) : null),
+      brandBag.customAccent,
+      dark,
+    );
+  }, [brandBag.previewTintOnSite, brandBag.customAccent, resolved.styleKit, resolved.industry, dark]);
 
   const goToSection = (id: Section, subViews?: Parameters<typeof openSection>[1]) => {
     if (!isOpen(id)) {

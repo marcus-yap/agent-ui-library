@@ -5,7 +5,7 @@ description: Self-contained frontend and design prompts for AI coding agents cov
 
 # AI Coding Agent Prompt Playbook
 
-Full structured catalog: [prompts.json](https://uimd.dev/prompts.json).
+The sections below are summaries. To get the full text of a prompt, read `https://uimd.dev/api/v1/pack?ids=<id>`. All prompts are in [prompts.json](https://uimd.dev/prompts.json).
 
 ## Writing & UI Copy
 
@@ -35,12 +35,45 @@ Full structured catalog: [prompts.json](https://uimd.dev/prompts.json).
 
 ## Verification & Workflows
 
-- **Matt Pocock "Grill Me" (`matt-pocock-grill-me-interview`):** Ask 3–5 targeted scoping questions before guessing architecture or layout.
+- **"Grill Me" Scoping Interview (`matt-pocock-grill-me-interview`):** Ask 3–5 targeted scoping questions before guessing architecture or layout.
 - **Real-Browser Verification Loop (`real-browser-verification-loop`):** Start local preview, verify `1440×900` + `390×844` in a real browser, test keyboard (`Enter`/`Escape`/`Tab`), confirm zero console errors, capture screenshots, fix, and re-verify.
 - **Standalone Artifact Builder (`standalone-artifact-builder`):** Build single-purpose interactive tools front and center with zero filler marketing chrome.
-- **Vercel Web Interface Audit (`vercel-web-interface-audit`) & Live API Lookup (`live-api-lookup-agent-prompt`):** Check forms, hit areas, URL state, Emil Kowalski laws, or fetch focused specs from `/api/search` and `/api/tokens`.
+- **Vercel Web Interface Audit (`vercel-web-interface-audit`) & Live API Lookup (`live-api-lookup-agent-prompt`):** Check forms, hit areas, URL state, Emil Kowalski laws, or fetch focused specs from `https://uimd.dev/api/v1/search` and `https://uimd.dev/api/v1/tokens`.
 
 ## Prompt Anti-Patterns to Avoid
 
 1. **One-shot "build the entire app" (`prompt-antipattern-god-prompt`)** → slice vertically with build + browser gates.
 2. **Accepting "should work now" without visual proof (`prompt-antipattern-no-verify-done`)** → require live browser proof at desktop and mobile widths.
+
+## All Prompts
+
+<!-- AUTO:INDEX:START -->
+- `asd-ste100-plain-technical-english`: ASD-STE100 Simplified Technical English. Eliminates vague AI marketing fluff and enforces short, direct, active-voice instructions (plus ISO 24495-1 option).
+- `ui-microcopy-clarity-pass`: UI microcopy & label clarity pass. Rewrites every button, tooltip, empty state, and error message to say exactly what happens next.
+- `design-md-brief-gate`: DESIGN.md design-brief-first gate. Forces the agent to propose palette, fonts, layout concept, and banned clichés BEFORE writing any UI code.
+- `three-step-unslop-workflow`: 3-step unslop redesign prompt. Replaces generic AI styling using a reference screenshot, an explicit anti-slop audit, and human-picked tokens.
+- `named-style-and-font-pairing`: Named design style & font pairing prompt. Steers agents toward coherent visual worlds (Bauhaus, Japandi, Utilitarian, Swiss) with matched free Google Fonts.
+- `twenty-point-ux-audit`: 20-point production UX audit prompt. Systematically audits your app against 20 real-world production polish details one step at a time.
+- `wcag-22-and-dark-mode-audit`: WCAG 2.2 AA & dark mode elevation audit. Checks contrast math, 320px reflow, text-spacing tolerance, unobscured focus, and dark-mode luminance layering.
+- `one-feeling-master-prompt`: "The One Feeling" Landing Page Prompt. Locks one singular emotional target, photo-sampled 3-color palette, 4px spacing scale, radius hierarchy, and interaction-only motion.
+- `color-calibration-and-scrim-pass`: Single-Hue OKLCH Calibration & Accent Audit. Eliminates hue drift, muddy sRGB gradients, harsh 2-stop photo scrims, and over-saturated accents in one disciplined pass.
+- `screenshot-design-review`: Design review from a screenshot. Turns a screenshot into a short, ranked list of problems, each with evidence, a fix, and a way to check it.
+- `ten-percent-speed-motion-audit`: 10% speed motion audit. Inspects animations at slow-motion speed to catch awkward icon morphs, clipping shadows, and text jitter.
+- `mobile-native-feel-pass`: Mobile native-feel polish pass (iOS & Android). Hardens responsive web apps or React Native screens with thumb zones, safe areas, sheets, and 44px targets.
+- `desktop-power-user-pass`: Desktop power-user polish pass (macOS & Windows). Upgrades SaaS dashboards and tools with keyboard navigation, split panes, scrubbers, and context menus.
+- `modern-css-replace-js-audit`: Modern CSS Replacement Audit (Read-Only). Finds JS listeners and wrappers replaceable by native Baseline CSS (scroll(), position-try, field-sizing, :playing, <details> fragments, border-area).
+- `apple-hig-native-review`: Apple HIG & Liquid Glass native review. Audits iOS, macOS, and Apple-inspired web UI against Liquid Glass layering, 44pt targets, Dynamic Type, and Reduce Transparency.
+- `responsive-pass-across-screen-shapes`: Responsive pass across screen shapes. Tests one page at narrow, short, square, and wide sizes, then fixes the cause of each break.
+- `matt-pocock-grill-me-interview`: "Grill me" frontend scoping. Makes the agent interview you with 3–5 sharp questions before guessing layouts or architecture.
+- `real-browser-verification-loop`: Real-browser end-to-end verification loop. Requires the agent to boot the app, click through flows in a real browser, check mobile width, and prove results.
+- `standalone-artifact-builder`: Bespoke standalone tool / artifact prompt. Builds a self-contained single-purpose interactive app (e.g., 2D/3D planner, calculator, visualizer) ready to share.
+- `vercel-web-interface-audit`: Vercel Web Interface Guidelines & motion audit. Audits web forms, hit areas, links, URL state, and motion laws before shipping.
+- `empty-loading-error-state-pass`: Empty, loading, and error state pass. Finds every view that loads data, and designs the states that normal test data never shows.
+- `forms-usability-pass`: Form usability and error pass. Reworks a form so that people can fill it with autofill and the keyboard, and can recover from every error.
+- `ai-chat-interface-build`: AI chat interface build. Builds a streaming chat with Stop, visible tool steps, sources, approvals, and recovery from failure.
+- `data-table-build`: Data table build. Builds a table for real comparison work, with sorting, filters, selection, and a planned small-screen layout.
+- `prompt-antipattern-god-prompt`: One-shot "build the entire app" prompt. Asking for auth, database, 12 screens, animations, and tests in one paragraph creates shallow half-wired code.
+- `prompt-antipattern-no-verify-done`: Accepting "should work now" without visual proof. Skipping real-browser verification lets invisible canvas bugs, Enter focus races, and mobile clipping slip straight to prod.
+- `self-contained-frontend-craft-system-prompt`: Self-contained frontend craft system prompt. Drop-in zero-dependency instruction block covering optical typography, dark elevation, 4px spacing, compositor motion, and anti-slop copy.
+- `live-api-lookup-agent-prompt`: Live API lookup prompt (web-capable agents). Lets web-capable coding agents fetch focused patterns, sound recipes, style kits, or starter CSS tokens straight from the live API.
+<!-- AUTO:INDEX:END -->

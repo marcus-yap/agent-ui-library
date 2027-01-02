@@ -7316,7 +7316,7 @@
         "Do not stack glass pills over glass drawers over glass cards."
       ],
       "codeSnippet": ".nav-glass { backdrop-filter: blur(20px); background: rgba(255,255,255,0.68); }\n@media (prefers-reduced-transparency: reduce) {\n  .nav-glass { backdrop-filter: none; background: #ffffff; }\n}",
-      "swiftUiSnippet": "TabView {\n  FeedView().tabItem { Label(\"Home\", systemImage: \"house\") }\n  SearchView().tabItem { Label(\"Search\", systemImage: \"magnifyingglass\") }\n  ProfileView().tabItem { Label(\"You\", systemImage: \"person\") }\n}\n.tabBarMinimizeBehavior(.onScrollDown)\n/* iOS 26: keep glass strictly on floating bar chrome via .glassEffect() */",
+      "swiftUiSnippet": "TabView {\n  FeedView().tabItem { Label(\"Home\", systemImage: \"house\") }\n  SearchView().tabItem { Label(\"Search\", systemImage: \"magnifyingglass\") }\n  ProfileView().tabItem { Label(\"You\", systemImage: \"person\") }\n}\n#if os(iOS)\n.tabBarMinimizeBehavior(.onScrollDown)\n#endif\n/* iOS 26: keep glass strictly on floating bar chrome via .glassEffect() */",
       "tags": [
         "ios",
         "apple",
@@ -7457,7 +7457,7 @@
         "Do not keep huge 34px titles pinned eating vertical phone space."
       ],
       "codeSnippet": "const p = Math.min(1, scrollTop / 52);\nlargeTitle.style.opacity = String(1 - p);\nnavTitle.style.opacity = String(p);\nnavBar.style.borderBottomColor = `rgba(0,0,0,${p * 0.08})`;",
-      "swiftUiSnippet": "NavigationStack {\n  List(items) { item in\n    ItemRow(item: item)\n  }\n  .navigationTitle(\"Inbox\")\n  .navigationBarTitleDisplayMode(.large)\n}",
+      "swiftUiSnippet": "NavigationStack {\n  List(items) { item in\n    ItemRow(item: item)\n  }\n  .navigationTitle(\"Inbox\")\n  #if os(iOS)\n  .navigationBarTitleDisplayMode(.large)\n  #endif\n}",
       "tags": [
         "apple",
         "ios",

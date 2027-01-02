@@ -1,11 +1,11 @@
 import { API_SLUGS, API_VERSION, API_VERSION_DATE, CORS_HEADERS, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS, SITE_URL } from './_contract.js';
-import { getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getIndustries, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
+import { getBlueprints, getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getIndustries, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
 import { jsonProblemError } from './_errors.js';
 import { APP_VERSION } from './_version.js';
 
 export async function GET(): Promise<Response> {
   try {
-    const [catalog, dictionary, sounds, styles, fonts, foundations, prompts, websites, ecosystem, industries] =
+    const [catalog, dictionary, sounds, styles, fonts, foundations, prompts, websites, ecosystem, industries, blueprints] =
       await Promise.all([
         getCatalog(),
         getDictionary(),
@@ -17,6 +17,7 @@ export async function GET(): Promise<Response> {
         getWebsites(),
         getEcosystem(),
         getIndustries(),
+        getBlueprints(),
       ]);
 
     const payload = {
@@ -43,6 +44,7 @@ export async function GET(): Promise<Response> {
         sounds: sounds.length,
         styleKits: styles.length,
         fonts: fonts.length,
+        blueprints: blueprints.length,
         foundations: foundations.length,
         prompts: prompts.length,
         websites: websites.length,

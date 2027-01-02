@@ -8,3 +8,7 @@ Thumbs.db
 test-results
 playwright-report
 .astro
+.vercel
+.env
+.env.*
+!.env.example

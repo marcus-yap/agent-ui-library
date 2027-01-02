@@ -1,5 +1,6 @@
 /* Design tokens shared by the app and every content page. */
 :root {
+  color-scheme: light;
   --bg: #f7f7f9;
   --surface: #ffffff;
   --surface-elevated: #ffffff;
@@ -31,6 +32,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --bg: #18181b;
   --surface: #202024;
   --surface-elevated: #28282e;

@@ -1,14 +1,14 @@
 {
   "/": {
-    "hash": "0219c5884efc",
+    "hash": "db1b13d34c94",
     "date": "2027-01-02"
   },
   "/developers": {
-    "hash": "33e4ad09236b",
+    "hash": "006bccad003a",
     "date": "2027-01-02"
   },
   "/cli": {
-    "hash": "b5e0fc971bc8",
+    "hash": "70b14dceb793",
     "date": "2027-01-02"
   },
   "/about": {
@@ -36,23 +36,23 @@
     "date": "2027-01-02"
   },
   "/sound": {
-    "hash": "d4d81e5827b4",
+    "hash": "c2212077f3d0",
     "date": "2027-01-02"
   },
   "/styles": {
-    "hash": "fc95f46a4b92",
+    "hash": "c16769129619",
     "date": "2027-01-02"
   },
   "/hig": {
-    "hash": "86b6ec44a376",
+    "hash": "03669044f635",
     "date": "2027-01-02"
   },
   "/prompts": {
-    "hash": "ce9bf9fa2c60",
+    "hash": "579fce362650",
     "date": "2027-01-02"
   },
   "/explore": {
-    "hash": "55505450f1d7",
+    "hash": "d46429f7f2fc",
     "date": "2027-01-02"
   },
   "/patterns/squash-and-stretch-toggle": {
@@ -668,7 +668,7 @@
     "date": "2027-01-02"
   },
   "/patterns/liquid-glass-control-layer": {
-    "hash": "b1f38e4229d9",
+    "hash": "393f212ef8a4",
     "date": "2027-01-02"
   },
   "/patterns/adaptive-nav-breakpoints": {
@@ -680,7 +680,7 @@
     "date": "2027-01-02"
   },
   "/patterns/apple-large-title-collapse": {
-    "hash": "de6a27d35c22",
+    "hash": "7a77ddbeb04d",
     "date": "2027-01-02"
   },
   "/patterns/resizable-split-pane": {
@@ -1060,7 +1060,7 @@
     "date": "2027-01-02"
   },
   "/hig/vercel-web-interface-guidelines": {
-    "hash": "fc1a0499e4f6",
+    "hash": "e38bf11fd2cd",
     "date": "2027-01-02"
   },
   "/hig/oklch-color-dark-mode": {
@@ -1164,7 +1164,7 @@
     "date": "2027-01-02"
   },
   "/openapi.json": {
-    "hash": "82a2bcbdd5ac",
+    "hash": "24e2771de02d",
     "date": "2027-01-02"
   },
   "/.well-known/api-catalog": {
@@ -1172,15 +1172,15 @@
     "date": "2027-01-02"
   },
   "/llms.txt": {
-    "hash": "2c272679c932",
+    "hash": "f01e13216e1d",
     "date": "2027-01-02"
   },
   "/llms-full.txt": {
-    "hash": "40a2aa09af71",
+    "hash": "02e90f2f972d",
     "date": "2027-01-02"
   },
   "/catalog.json": {
-    "hash": "8c5a22aacc6e",
+    "hash": "afe1c28e90fb",
     "date": "2027-01-02"
   },
   "/dictionary.json": {
@@ -1188,19 +1188,19 @@
     "date": "2027-01-02"
   },
   "/sounds.json": {
-    "hash": "4d3298c8b40b",
+    "hash": "7625d6e9253e",
     "date": "2027-01-02"
   },
   "/styles.json": {
-    "hash": "0492c5e5b153",
+    "hash": "6a4bfeb02a99",
     "date": "2027-01-02"
   },
   "/foundations.json": {
-    "hash": "5e57545ee967",
+    "hash": "c46a8dc7a1d8",
     "date": "2027-01-02"
   },
   "/prompts.json": {
-    "hash": "0312d4ada8f7",
+    "hash": "d89549005fe9",
     "date": "2027-01-02"
   },
   "/websites.json": {
@@ -1212,47 +1212,47 @@
     "date": "2027-01-02"
   },
   "/ecosystem.json": {
-    "hash": "f30c90e9fa6e",
+    "hash": "a0d00109b97c",
     "date": "2027-01-02"
   },
   "/AGENTS.md": {
-    "hash": "33d244b73a49",
+    "hash": "5b71bc84ff38",
     "date": "2027-01-02"
   },
   "/CLAUDE.md": {
-    "hash": "33d244b73a49",
+    "hash": "5b71bc84ff38",
     "date": "2027-01-02"
   },
   "/ECOSYSTEM.md": {
-    "hash": "d0d15653fca9",
+    "hash": "1b45043e9029",
     "date": "2027-01-02"
   },
   "/.well-known/agent-skills/index.json": {
-    "hash": "6583363957f3",
+    "hash": "a4f1818431db",
     "date": "2027-01-02"
   },
   "/skills/ui-design-foundations/SKILL.md": {
-    "hash": "14b8618ae268",
+    "hash": "9a677ec1a568",
     "date": "2027-01-02"
   },
   "/skills/ui-craft-motion/SKILL.md": {
-    "hash": "d77b977a0014",
+    "hash": "d681c21f1a65",
     "date": "2027-01-02"
   },
   "/skills/ui-mobile-desktop/SKILL.md": {
-    "hash": "eb0180968ee6",
+    "hash": "10e66675faac",
     "date": "2027-01-02"
   },
   "/skills/ui-product-polish/SKILL.md": {
-    "hash": "a72a793d57e6",
+    "hash": "a265264c06b8",
     "date": "2027-01-02"
   },
   "/skills/ui-unslop/SKILL.md": {
-    "hash": "ee3035779cbd",
+    "hash": "244bbda68afc",
     "date": "2027-01-02"
   },
   "/skills/agent-prompts/SKILL.md": {
-    "hash": "4ba561ef083b",
+    "hash": "f48d7626db2a",
     "date": "2027-01-02"
   }
 }
