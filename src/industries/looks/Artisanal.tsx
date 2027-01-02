@@ -11,8 +11,8 @@ export default function Artisanal({ industry }: LookProps) {
   const s = useStudio(industry);
   return (
     <div className="h-full p-4 @lg:p-6 flex flex-col @lg:flex-row gap-x-7 gap-y-3" style={{ backgroundImage: GRAIN }}>
-      <div className="relative flex-1 min-h-0 @lg:flex-none @lg:w-[45%] overflow-hidden" style={{ clipPath: TORN, backgroundColor: PALETTES[industry.id].paper }}>
-        <Photo industry={industry} className={`${bannerPhoto(industry.id)} @lg:object-[50%_50%] sepia-[0.2]`} />
+      <div className="relative flex-1 min-h-0 @lg:flex-none @lg:w-[45%] overflow-hidden sepia-[0.2]" style={{ clipPath: TORN, backgroundColor: PALETTES[industry.id].paper }}>
+        <Photo industry={industry} className={`${bannerPhoto(industry.id)} @lg:object-[50%_50%]`} />
       </div>
       <div className="shrink-0 @lg:shrink @lg:flex-1 min-w-0 flex flex-col">
         <p className="text-[14.5px] font-semibold">{s.business}</p>

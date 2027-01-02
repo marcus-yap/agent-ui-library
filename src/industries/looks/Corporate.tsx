@@ -15,7 +15,7 @@ export default function Corporate({ industry }: LookProps) {
         <div className="relative flex-1 min-h-0 @lg:h-full min-w-0 flex flex-col">
           <h3 className={`${H} relative z-10 text-[25px] @lg:text-[34px] @2xl:text-[40px] leading-[1.12] tracking-[-0.02em]`}>{s.headline}</h3>
           <div className="relative flex-1 min-h-0 -mb-4 @lg:-mb-6">
-            <Photo industry={industry} className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[125%] @lg:h-auto @lg:w-[112%] w-auto max-w-none aspect-square object-cover mix-blend-multiply [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,#000_14%,#000_86%,transparent),linear-gradient(transparent,#000_26%)]" style={{ filter: `brightness(${PALETTES[industry.id].paper > '#D4' ? 1.17 : 1.2})` }} />
+            <Photo industry={industry} className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[108%] @lg:h-auto @lg:w-[112%] w-auto max-w-none aspect-square object-cover mix-blend-multiply [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,#000_14%,#000_86%,transparent),linear-gradient(transparent,#000_26%)]" style={{ filter: `brightness(${PALETTES[industry.id].paper > '#D4' ? 1.17 : 1.2})` }} />
           </div>
         </div>
         <div className="relative z-10 shrink-0 @lg:w-[46%] p-3.5 @lg:p-5 rounded-[10px] bg-white shadow-[0_0_0_1px_var(--t-border),0_12px_28px_-16px_rgba(20,35,58,0.35)]">

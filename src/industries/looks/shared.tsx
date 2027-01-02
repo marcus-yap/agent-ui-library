@@ -96,7 +96,7 @@ export function TintedPhoto({ industry, color, className = '', children }: LookP
       <div className="absolute inset-0 mix-blend-multiply" style={{ backgroundColor: PALETTES[industry.id].paper }}>
         <Photo
           industry={industry}
-          className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[116%] @lg:h-full @lg:max-h-[116%] w-auto max-w-none aspect-square [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent),linear-gradient(transparent,#000_12%)]"
+          className="absolute left-1/2 -translate-x-1/2 bottom-0 h-full w-auto max-w-none aspect-square [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent),linear-gradient(transparent,#000_12%)]"
         />
       </div>
       {children}
