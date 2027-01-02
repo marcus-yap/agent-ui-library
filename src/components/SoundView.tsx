@@ -96,7 +96,7 @@ export function SoundView({ sounds, focusedSoundId, selectedSoundIds, onToggleBr
           onClear={clearFilters}
         />
       ) : (
-        <div className="grid sm:grid-cols-2 min-[1700px]:grid-cols-3 gap-x-7 gap-y-10">
+        <div className="grid sm:grid-cols-2 3xl:grid-cols-3 gap-x-7 gap-y-10">
           {filtered.map((entry) => (
             <SoundCard
               key={entry.id}

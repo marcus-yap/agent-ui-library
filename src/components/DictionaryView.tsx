@@ -163,7 +163,7 @@ export function DictionaryView({
           onClear={clearFilters}
         />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 min-[1700px]:grid-cols-4 gap-x-6 gap-y-9">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 gap-x-6 gap-y-9">
           {filtered.map((entry) => (
             <DictionaryCard
               key={entry.id}

@@ -86,7 +86,7 @@ export function EcosystemView({ resources, focusedEcosystemId }: EcosystemViewPr
           onClear={clearFilters}
         />
       ) : (
-      <div className="grid sm:grid-cols-2 lg:grid-cols-3 min-[1700px]:grid-cols-4 gap-x-8 gap-y-8 pt-1">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 3xl:grid-cols-4 gap-x-8 gap-y-8 pt-1">
         {filtered.map((r) => (
           <article
             key={r.id}

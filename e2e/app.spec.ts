@@ -384,6 +384,24 @@ test('the gallery is one list with the picks first', async ({ page }) => {
   expect(ids).toHaveLength(LIBRARY_COUNTS.patterns);
 });
 
+// One button per card, so the number of different left edges is the number of columns.
+const WIDE_COLUMNS = [
+  ['/styles', 'Copy DESIGN.md', 3],
+  ['/sound', 'Copy Web Audio', 3],
+  ['/dictionary', 'Copy prompt', 4],
+  ['/explore', 'Copy style prompt', 4],
+] as const;
+for (const [path, button, columns] of WIDE_COLUMNS) {
+  test(`${path} uses ${columns} columns on a large monitor`, async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto(path);
+    const buttons = page.getByRole('button', { name: button });
+    await expect(buttons.nth(columns)).toBeVisible();
+    const edges = await buttons.evaluateAll((all) => all.map((el) => Math.round(el.getBoundingClientRect().left)));
+    expect(new Set(edges).size).toBe(columns);
+  });
+}
+
 test.describe('brand checkout', () => {
   const openCheckout = async (page: Page) => {
     await openSection(page, 'patterns');
