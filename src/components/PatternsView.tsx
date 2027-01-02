@@ -252,6 +252,26 @@ export function PatternsView({
           </button>
         </div>
 
+        {/* The two topics people look for most on a phone, without opening the filters. */}
+        <div role="group" aria-label="Topics" className="flex gap-2">
+          {PATTERN_QUICK_TOPICS.filter(({ id }) => id === 'touch' || id === 'a11y').map(({ id, label }) => {
+            const active = topicFilter === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => setTopicFilter(active ? 'all' : id)}
+                className={`h-9 px-4 rounded-full text-[13px] font-medium cursor-pointer transition-colors duration-150 ${
+                  active ? 'bg-[var(--ink)] text-[var(--bg)]' : 'bg-[var(--surface-subtle)] text-[var(--ink)]'
+                }`}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
         <div
           className="grid transition-[grid-template-rows] duration-[220ms] ease-out"
           style={{ gridTemplateRows: mobileFiltersOpen ? '1fr' : '0fr' }}
@@ -271,7 +291,7 @@ export function PatternsView({
                       setUseCase('all');
                       setCatTab('all');
                     }}
-                    className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
+                    className={`px-3 py-1 pointer-coarse:py-2 rounded-full text-xs cursor-pointer ${
                       useCase === 'all'
                         ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
                         : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
@@ -287,7 +307,7 @@ export function PatternsView({
                         setUseCase(uc.id);
                         setCatTab('all');
                       }}
-                      className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
+                      className={`px-3 py-1 pointer-coarse:py-2 rounded-full text-xs cursor-pointer ${
                         useCase === uc.id
                           ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
                           : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
@@ -305,7 +325,7 @@ export function PatternsView({
                   <button
                     type="button"
                     onClick={() => setPlatform('all')}
-                    className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
+                    className={`px-3 py-1 pointer-coarse:py-2 rounded-full text-xs cursor-pointer ${
                       platform === 'all'
                         ? 'bg-[var(--ink)] text-[var(--bg)] font-medium'
                         : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
@@ -318,7 +338,7 @@ export function PatternsView({
                       key={p.id}
                       type="button"
                       onClick={() => setPlatform(p.id)}
-                      className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
+                      className={`px-3 py-1 pointer-coarse:py-2 rounded-full text-xs cursor-pointer ${
                         platform === p.id
                           ? 'bg-[var(--ink)] text-[var(--bg)] font-medium'
                           : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
@@ -339,7 +359,7 @@ export function PatternsView({
                         key={id}
                         type="button"
                         onClick={() => setRenderModeFilter(id)}
-                        className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
+                        className={`px-3 py-1 pointer-coarse:py-2 rounded-full text-xs cursor-pointer ${
                           renderModeFilter === id
                             ? 'bg-[var(--ink)] text-[var(--bg)] font-medium'
                             : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
@@ -356,7 +376,7 @@ export function PatternsView({
                         key={t.id}
                         type="button"
                         onClick={() => setTopicFilter(active ? 'all' : t.id)}
-                        className={`px-3 py-1 rounded-full text-xs cursor-pointer ${
+                        className={`px-3 py-1 pointer-coarse:py-2 rounded-full text-xs cursor-pointer ${
                           active
                             ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium'
                             : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'

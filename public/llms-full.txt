@@ -2,7 +2,7 @@
 
 Live showcase: https://uimd.dev/ | Curated by Marcus Yap | Repository: https://github.com/marcus-yap/agent-ui-library
 API Portal: https://uimd.dev/developers | CLI: https://uimd.dev/cli | OpenAPI 3.1: https://uimd.dev/openapi.json | API Catalog: https://uimd.dev/.well-known/api-catalog
-Total patterns: 196 | Dictionary terms: 52 | Sounds: 14 | Style kits: 12 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 15 | Prompts: 28 | Websites: 27 | Ecosystem resources: 46
+Total patterns: 196 | Dictionary terms: 52 | Sounds: 14 | Style kits: 12 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 17 | Prompts: 28 | Websites: 27 | Ecosystem resources: 46
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -111,6 +111,49 @@ All descriptions follow ASD-STE100 Simplified Technical English.
 - 2.4.11 Focus Not Obscured: add scroll-padding-top equal to sticky header height.
 - 2.5.8 Target Size: >= 24×24px minimum (aim for 44×44px enhanced on touch).
 - NEVER add user-scalable=no or maximum-scale=1 to the viewport meta tag.
+```
+
+### Keyboard, Focus & Screen Readers (`keyboard-focus-screen-readers`)
+- Authority: W3C ARIA Authoring Practices and WCAG 2.2 | Platforms: web, desktop
+- Summary: Everything works without a mouse, the focus is always visible and in a sensible place, and each control says its name, role, and state.
+- Metrics: 2.1.1 Keyboard: All functions | 2.4.7 Focus visible: Always | 1.4.11 Focus ring: ≥ 3 : 1 | 4.1.2 Name, role, value: Each control | 4.1.3 Status messages: role="status" | Composite widgets: 1 tab stop
+- Pitfalls: outline: none with no replacement. tabindex above 0, which breaks the order of the whole page. aria-label on an element with no role, which most screen readers ignore. ARIA roles with no keyboard support. role="menu" promises arrow keys. A live region for each keystroke or each percent of progress.
+```markdown
+## Keyboard, Focus & Screen Reader Rules
+- Use native elements: <button>, <a href>, <dialog>, <input>, <select>, <details>. Add ARIA only when no native element fits.
+- Everything works with the keyboard: Enter and Space activate, Escape closes the top layer, arrow keys move inside tabs, menus, radio groups, and sliders.
+- Composite widgets have one tab stop (roving tabindex or aria-activedescendant). Never use tabindex above 0.
+- Show focus with :focus-visible, at least 2px thick and 3:1 against the colors next to it. Never remove an outline without a replacement.
+- Dialogs: move focus in, keep Tab inside, close on Escape, return focus to the control that opened them. Use <dialog> with showModal(), or inert on the rest of the page.
+- After a delete or a route change, move focus to a sensible place: the next item, the list heading, or the new page heading.
+- Each control has an accessible name that includes its visible text. In lists, add the item: "Delete invoice 1042".
+- Put results that appear elsewhere in a role="status" element that is already in the page. Use role="alert" only for urgent errors. Do not announce each keystroke or percent.
+- Remove hidden content from the tab order with hidden, inert, or visibility: hidden.
+- Use one <h1>, headings in order, and landmarks: header, nav, main, footer. Name each nav when there are several.
+- Verify: unplug the mouse and do the main task. Then repeat with VoiceOver or NVDA. Then run axe.
+```
+
+### Touch & Gestures (`touch-and-gestures`)
+- Authority: WCAG 2.2, Apple HIG, Material 3, and W3C Pointer Events | Platforms: mobile, web
+- Summary: Controls are large enough for a finger, gestures follow it exactly, the page still scrolls, and every gesture has a button that does the same.
+- Metrics: 2.5.8 Target size: ≥ 24 × 24 px | Comfortable target: 44 pt / 48 dp | 2.5.7 Dragging: 1 alternative | 2.5.1 Path gestures: 1 alternative | Drag starts after: 6 to 10 px | Flick: > 0.5 px/ms
+- Pitfalls: Missing pointercancel, which leaves a card stuck halfway when the system takes the touch. Text fields under 16px. iPhones zoom the page when they get focus. Swipes that start at the screen edge and fight with the back gesture of the system. Relying on dblclick or contextmenu on iPhones. Time the taps and the press. Gestures with no hint. Show a handle, a part of the next card, or a short text.
+```markdown
+## Touch & Gesture Rules
+- Touch targets: at least 24x24 CSS px (WCAG 2.5.8), 44x44 pt on iOS and 48x48 dp on Android for main controls. Enlarge the area with padding or a pseudo-element. Areas must not overlap.
+- Every drag, swipe, pinch, and long press has an alternative with a single tap and with the keyboard (WCAG 2.5.1 and 2.5.7).
+- Use Pointer Events with setPointerCapture. Start a drag after 6-10px of movement, so taps still work.
+- While dragging, set transform directly with no transition. Past the limit, follow at 15-35% of the speed.
+- On release, decide with distance and speed: act above about 110px or above 0.5px/ms in the same direction. Ignore the speed if the finger was still for 80ms. Otherwise spring back in 200-300ms.
+- Handle pointercancel like a release that does nothing.
+- Set touch-action: pan-y on sideways swipes, pan-x on vertical ones inside a horizontal scroller, and none only on small handles and canvases.
+- For controls that react to sliding across siblings, call releasePointerCapture on pointerdown, because touch captures the first element.
+- Do not use hover for anything that people need. Put hover styles in @media (hover: hover) and larger sizes in @media (pointer: coarse).
+- Text fields have a font size of at least 16px on touch devices.
+- Never block, slow, or snap the main page scroll. Use overscroll-behavior: contain inside sheets and lists.
+- Show that a gesture exists: a grab handle, part of the next item, or a short hint.
+- With prefers-reduced-motion, keep the drag and remove the springs.
+- Verify on a real phone with one hand, then with the keyboard, then with VoiceOver or TalkBack.
 ```
 
 ### Gestalt Principles & Laws of UX (`gestalt-laws-of-ux`)
@@ -4118,19 +4161,32 @@ List(messages) { msg in
 ```
 
 ### Multi-detent bottom sheet (`bottom-sheet-detents`)
-- Platforms: mobile | Use cases: mobile-app | Render: css | Spec: 260ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Platforms: mobile | Use cases: mobile-app | Render: css | Spec: 340ms · cubic-bezier(0.22, 1, 0.36, 1)
 - Summary: A draggable mobile sheet snaps cleanly to Peek (25%), Half (55%), and Full (90%) height stops.
 - Use when: Maps, filters, music players, and secondary editors on mobile viewports.
 - Why it works: Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.
 - Seen in: Apple iOS, Google Material 3, Things 3, Spotify Mobile
 - Cross-platform implementation: Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.
 - Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.
-- Quick prompt: Implement a multi-detent bottom sheet with snap stops at 26%, 56%, and 90% container height. Track vertical drag smoothly and snap to the nearest detent on release.
+- Quick prompt: Implement a bottom sheet with three stops at 26%, 56%, and 90% of the container height. The sheet follows the finger 1:1 with transform: translateY(). Past the top stop it follows at a quarter of the speed. On release, add the speed to the position (pixels per millisecond × 120) and go to the nearest stop, so a short flick is enough. If the finger was still for 80ms before release, ignore the speed. Settle in 340ms with cubic-bezier(0.22, 1, 0.36, 1). Set touch-action: none on the part people drag, and treat pointercancel like a release. Dragging needs an alternative: show one button for each stop, with aria-pressed. With reduced motion, go to the stop at once. Lists inside the sheet scroll only at the top stop.
 - Do: Match native iOS presentationDetents behavior for familiar thumb navigation. Keep the top grabber bar clearly visible with generous touch padding.
 - Avoid: Do not nest scrollable lists awkwardly inside non-locked sheet heights. Do not trap focus outside the full detent sheet.
 ```css
-const DETENTS = [26, 56, 90];
-const nearest = DETENTS.reduce((a, b) => Math.abs(b - pct) < Math.abs(a - pct) ? b : a);
+const STOPS = [0.26, 0.56, 0.9]; // share of the container height
+
+/** Call on pointerup and pointercancel. `speed` is upward, in pixels per millisecond. */
+export function nextStop(height: number, speed: number, msSinceLastMove: number, container: number) {
+  const flick = msSinceLastMove > 80 ? 0 : speed * 120; // a short, fast swipe reaches the next stop
+  const end = (height + flick) / container;
+  return STOPS.reduce((best, stop) => (Math.abs(stop - end) < Math.abs(best - end) ? stop : best));
+}
+
+/** While dragging: past the top stop, follow at a quarter of the speed. */
+export function dragHeight(wanted: number, container: number) {
+  const top = STOPS[STOPS.length - 1] * container;
+  return wanted > top ? top + (wanted - top) / 4 : wanted;
+}
+// .sheet { touch-action: none; transform: translateY(calc(-1 * var(--height))); }
 ```
 ```swift
 .sheet(isPresented: $showFilters) {
@@ -4216,20 +4272,36 @@ const y = e.clientY - rect.top;
 ```
 
 ### Double-tap coordinate zoom (`double-tap-zoom-media`)
-- Platforms: mobile | Use cases: mobile-app | Render: css | Spec: 280ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Platforms: mobile | Use cases: mobile-app | Render: css | Spec: 300ms · cubic-bezier(0.22, 1, 0.36, 1)
 - Summary: Double-tapping any spot on a photo zooms 2× anchored directly to those coordinates.
 - Use when: Image lightboxes, maps, product galleries, and document previews.
 - Why it works: Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.
 - Seen in: Apple iOS, Google Material 3, Things 3, Spotify Mobile
 - Cross-platform implementation: Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.
 - Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.
-- Quick prompt: Implement double-tap zoom anchored at the tap point: set transform-origin to exact percentage (px%, py%) and toggle scale(1 -> 2) with 280ms cubic-bezier(0.22, 1, 0.36, 1).
-- Do: Anchor zoom to the tapped coordinates so the subject stays under the user finger. Always allow double-tap or Escape to return to 1× fit.
+- Quick prompt: Implement double-tap zoom on a photo. Detect two taps within 320ms and 28px with pointer events, because dblclick is not reliable on touch. Zoom to 2.2× and keep the tapped point under the finger: with transform-origin 0 0, set x = tapX - tapX * scale and y = tapY - tapY * scale, limited so that no edge shows. Animate the transform for 300ms with cubic-bezier(0.22, 1, 0.36, 1). While zoomed, a drag pans the photo 1:1 and stops at the edges. A second double tap goes back to fit. Use touch-action: pan-y at fit size so the page scrolls, and touch-action: none while zoomed. Add a Zoom in button for people who cannot double-tap. In a full-screen viewer, support pinch too. With reduced motion, zoom at once.
+- Do: Anchor zoom to the tapped coordinates so the subject stays under the user finger. Let people drag the photo while it is zoomed. Always allow double-tap or Escape to return to 1× fit.
 - Avoid: Do not always zoom into dead center when the user tapped a corner detail. Do not skip pinch-to-zoom compatibility on real mobile devices.
 ```css
-const ox = ((e.clientX - rect.left) / rect.width) * 100;
-const oy = ((e.clientY - rect.top) / rect.height) * 100;
-img.style.transformOrigin = `${ox}% ${oy}%`;
+const SCALE = 2.2;
+const limit = (n: number, size: number) => Math.min(0, Math.max(size - size * SCALE, n));
+let last = { time: 0, x: 0, y: 0 };
+
+/** Call on pointerup when the finger did not move. Returns the new view, or null for a single tap. */
+export function onTap(e: PointerEvent, zoomed: boolean) {
+  const near = Math.hypot(e.clientX - last.x, e.clientY - last.y) < 28;
+  if (e.timeStamp - last.time > 320 || !near) {
+    last = { time: e.timeStamp, x: e.clientX, y: e.clientY };
+    return null;
+  }
+  last = { time: 0, x: 0, y: 0 };
+  if (zoomed) return { scale: 1, x: 0, y: 0 };
+  const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  const x = e.clientX - box.left;
+  const y = e.clientY - box.top;
+  // transform-origin: 0 0; the tapped point stays under the finger.
+  return { scale: SCALE, x: limit(x - x * SCALE, box.width), y: limit(y - y * SCALE, box.height) };
+}
 ```
 
 ### Scroll-snap wheel picker (`haptic-tick-wheel-picker`)

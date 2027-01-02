@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a keyboard-first ⌘K command menu: auto-focus search input, filter items instantaneously, support ArrowUp/ArrowDown/Enter/Esc, and show right-aligned shortcut hints.',
   timingSpec: '180ms enter · 0ms instant filter',
   interactionHint: 'Type or use ↑ ↓ keys',
+  touchHint: 'Type, then tap a result',
   dos: [
     'Return focus to the previous trigger element when closed.',
     'Highlight the first matching result automatically.',

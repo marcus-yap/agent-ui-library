@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a horizontal number dial: a ruler of tick marks that moves under a fixed needle, with the value above it in tabular figures. Dragging moves the ruler 1:1 with the finger. Keep a smoothed speed while dragging. On release, continue from that speed and slow down exponentially (time constant 300ms). Choose the end value first: round(position + speed * 300), limited to the range. Then ease to it, so the dial always stops on a mark and never jumps at the end. If the finger was still for more than 60ms before release, do not spin. A press catches a spinning dial. Lean the needle up to 28 degrees in proportion to the current speed, turning around its foot, and bring it back to vertical as the dial slows. Make it a role="slider" with a label, aria-valuenow, and a text value ("30 minutes"). Arrow keys move by 1, Page Up and Page Down by 10, Home and End go to the limits. Set touch-action: pan-y so the page still scrolls. With reduced motion, go to the end value at once and keep the needle still. For exact entry, offer a number field too.',
   timingSpec: '300ms exponential slowdown · needle leans up to 28°',
   interactionHint: 'Flick the ruler, or use arrow keys',
+  touchHint: 'Flick the ruler',
   dos: [
     'Work out where the dial will stop before it starts to slow down.',
     'Let a press catch the dial while it spins.',

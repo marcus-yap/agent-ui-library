@@ -1,30 +1,34 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-/** Page scroll from 0 to 1, measured again when `resetKey` changes the page height. */
+/**
+ * Drives the progress line at the top of the page. It writes to the element and not to state,
+ * because a state change here would render the whole app on every frame of a scroll.
+ * Measures again when `resetKey` changes the page height.
+ */
 export function useScrollProgress(resetKey: unknown) {
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const barRef = useRef<HTMLDivElement | null>(null);
   const [showTopBtn, setShowTopBtn] = useState(false);
 
   useEffect(() => {
-    let rafId = 0;
+    let frame = 0;
     const update = () => {
-      rafId = 0;
+      frame = 0;
       const y = window.scrollY;
-      setShowTopBtn(y > 900);
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
+      const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      if (barRef.current) barRef.current.style.transform = `scaleX(${progress})`;
+      setShowTopBtn(y > 900); // the same value again does not render
     };
     const onScroll = () => {
-      if (rafId !== 0) return;
-      rafId = window.requestAnimationFrame(update);
+      frame ||= window.requestAnimationFrame(update);
     };
     update();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       window.removeEventListener('scroll', onScroll);
-      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.cancelAnimationFrame(frame);
     };
   }, [resetKey]);
 
-  return { scrollProgress, showTopBtn };
+  return { barRef, showTopBtn };
 }

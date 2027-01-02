@@ -174,7 +174,7 @@ export function WebsiteCard({ site, highlighted, inBrand, onToggleBrand, onOpenP
               key={patternId}
               type="button"
               onClick={() => onOpenPattern(patternId)}
-              className="px-2 py-0.5 rounded-md bg-[var(--surface-subtle)] hover:bg-[var(--accent-soft)] text-[10.5px] font-mono text-[var(--ink-muted)] hover:text-[var(--accent-text)] transition-colors cursor-pointer"
+              className="px-2 py-0.5 pointer-coarse:py-1.5 rounded-md bg-[var(--surface-subtle)] hover:bg-[var(--accent-soft)] text-[10.5px] font-mono text-[var(--ink-muted)] hover:text-[var(--accent-text)] transition-colors cursor-pointer"
             >
               {patternId}
             </button>

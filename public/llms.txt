@@ -5,7 +5,7 @@
 - Live Showcase: https://uimd.dev/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - Curated by: Marcus Yap · MIT License
-- Totals: 196 patterns | 52 dictionary terms | 14 UI sounds | 12 style kits | 12 font pairings | 6 blueprints | 15 guidelines | 28 prompts | 27 websites | 46 ecosystem resources
+- Totals: 196 patterns | 52 dictionary terms | 14 UI sounds | 12 style kits | 12 font pairings | 6 blueprints | 17 guidelines | 28 prompts | 27 websites | 46 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
@@ -28,6 +28,7 @@
 
 - [About ui.md](https://uimd.dev/about): Purpose, craft methodology, MIT maintenance, and catalog totals.
 - [Contact](https://uimd.dev/contact): GitHub Issues, private security reports, and content removal requests.
+- [Accessibility](https://uimd.dev/accessibility): What the site supports, how it is tested, known limits, and every accessibility guideline, pattern, and prompt.
 - [Privacy Policy](https://uimd.dev/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.
 
 ## Live Vercel API Endpoints (Canonical `/api/v1/*`)
@@ -48,7 +49,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - [Full LLM Reference](https://uimd.dev/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
 - [Pattern Catalog JSON](https://uimd.dev/catalog.json): 196 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
 - [UI/UX Dictionary JSON](https://uimd.dev/dictionary.json): 52 interactive UI/UX dictionary terms mapping vague prompts to precise agent specs.
-- [Foundations & HIG JSON](https://uimd.dev/foundations.json): 15 design system and accessibility foundation chapters.
+- [Foundations & HIG JSON](https://uimd.dev/foundations.json): 17 design system and accessibility foundation chapters.
 - [Prompt Library JSON](https://uimd.dev/prompts.json): 28 self-contained copy-ready AI coding agent prompts.
 - [Curated Websites JSON](https://uimd.dev/websites.json): 27 exemplar production websites with style prompts and notable pattern IDs.
 - [UI Sounds JSON](https://uimd.dev/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
@@ -68,7 +69,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - [ui-unslop](https://uimd.dev/skills/ui-unslop/SKILL.md): 18 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
 - [agent-prompts](https://uimd.dev/skills/agent-prompts/SKILL.md): 28 self-contained frontend & design prompts including ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, and HIG/WCAG/Vercel audits.
 
-## Design Foundations & HIGs (15)
+## Design Foundations & HIGs (17)
 
 - **Apple HIG & Liquid Glass** (`apple-hig-liquid-glass`, mobile/desktop): Translucent Liquid Glass belongs strictly on the floating control layer — never content cards. Enforce 44×44pt targets, SF Pro Dynamic Type, and Reduce Transparency fallbacks.
 - **Material Design 3 & M3 Expressive** (`material-design-3-expressive`, mobile/web): Use spring physics tokens (spatial vs. critically damped effects), 48×48dp touch targets, and adaptive Window Size Classes to reshape navigation cleanly from phone to desktop.
@@ -77,6 +78,8 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - **OKLCH & Dark Mode Elevation Physics** (`oklch-color-dark-mode`, web/mobile/desktop): In dark mode, higher surfaces are lighter — never pure #000000 with glaring #FFFFFF copy. Use OKLCH semantic tokens, translucent white hairlines, and luminance steps to create crisp depth.
 - **Typography Math, 4pt/8pt Grid & Z-Index** (`typography-spacing-zindex`, web/mobile/desktop): Replace arbitrary pixel guesses with predictable reading math: 45–75ch line length, unitless line-heights, concentric border radii, 4pt/8pt rhythm, and a strict 6-tier z-index scale.
 - **WCAG 2.2 AA Accessibility Checklist** (`wcag-22-accessibility`, web/mobile/desktop): Mandatory baseline compliance: 4.5:1 normal text contrast, 3:1 large text and UI controls, 320px reflow, text-spacing tolerance, unobscured focus, and never locking pinch-zoom.
+- **Keyboard, Focus & Screen Readers** (`keyboard-focus-screen-readers`, web/desktop): Everything works without a mouse, the focus is always visible and in a sensible place, and each control says its name, role, and state.
+- **Touch & Gestures** (`touch-and-gestures`, mobile/web): Controls are large enough for a finger, gestures follow it exactly, the page still scrolls, and every gesture has a button that does the same.
 - **Gestalt Principles & Laws of UX** (`gestalt-laws-of-ux`, web/mobile/desktop): Use perceptual grouping and human response limits to organize forms, menus, and latencies: Proximity (4–6px label-input vs 16–24px field gaps), Fitts, Hick, Doherty (<400ms), and Jakob’s Law.
 - **Accent Color Systems & Non-AI Typography** (`accent-color-and-non-ai-typography`, web/mobile/desktop): Balance surface polarity with a single calm accent (60-30-10), interpolate gradients in OKLCH, and break out of overused AI default fonts with proportional line-heights.
 - **Motion Vocabulary & Sync/Focus Choreography** (`motion-vocabulary-and-sync-rules`, web/mobile/desktop): Replace vague "add cool animation" prompts with exact motion names, enforce Sync & Focus choreography (one target at a time), and lock the mobile web CSS floor.

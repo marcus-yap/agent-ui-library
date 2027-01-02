@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Pause toast auto-dismiss timers whenever the pointer hovers the toast, keyboard focus sits inside, or document.hidden is true (animation-play-state: paused).',
   timingSpec: '4.5s linear countdown · hover pause',
   interactionHint: 'Hover toast to pause',
+  touchHint: 'Hold the toast to pause',
   dos: [
     'Display a thin linear progress bar so remaining read time is visible.',
     'Always allow explicit close and action click while paused.',

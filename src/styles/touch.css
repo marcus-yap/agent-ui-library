@@ -1,0 +1,32 @@
+/* Touch screens: every page loads this. */
+@media (pointer: coarse) {
+  /* Each control gets a touch area of at least 28px, and looks the same. In the base layer, so that
+     utility classes win. Links inside text are left alone: a larger area would cover the next line.
+     Put .touch-exact on a row of controls that touch each other. */
+  @layer base {
+    :is(button, a):not(p a, li a) {
+      position: relative;
+    }
+
+    :is(button, a):not(p a, li a, .touch-exact *)::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, 28px);
+      height: max(100%, 28px);
+      transform: translate(-50%, -50%);
+    }
+
+    input[type="range"] {
+      min-height: 28px;
+    }
+  }
+
+  /* iPhones zoom the page when a field with smaller text gets focus. */
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  textarea,
+  select {
+    font-size: 16px;
+  }
+}

@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a swipe-to-reveal row: drag horizontally left with pointer capture to snap open at -116px exposing Archive and Delete buttons, or release past -170px to archive immediately.',
   timingSpec: 'Drag: 0ms · Snap: 220ms cubic-bezier(0.22, 1, 0.36, 1)',
   interactionHint: 'Drag row left',
+  touchHint: 'Swipe the row left',
   dos: [
     'Provide a clear Undo toast after any swipe-committed destructive action.',
     'Keep buttons large enough for thumb taps (at least 56px wide).',

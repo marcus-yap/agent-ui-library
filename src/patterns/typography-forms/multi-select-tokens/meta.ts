@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a multi-select token input. One bordered field holds the selected items as tokens, then a text input with role="combobox" that filters a listbox with aria-multiselectable="true". Enter or a click toggles an option, clears the filter text, and keeps the list open for the next choice. Selected options stay in the list with a check mark and aria-selected="true". Show the highlighted option in a different way from the selected ones, and point aria-activedescendant at it. Down and Up move the highlight with wrap-around. Escape closes the list. Backspace in an empty input removes the last token. Each token has a real button named "Remove Design" of at least 24×24px. After a removal, focus goes back to the input. Announce "Design added" and "Design removed" in a role="status" element. Tokens wrap to new lines up to two rows, then the field scrolls. Show the total count under the field.',
   timingSpec: '0ms toggle · 180ms list fade · 24px tokens',
   interactionHint: 'Click the field, pick teams, Backspace removes',
+  touchHint: 'Tap the field and pick teams',
   dos: [
     'Keep the list open after each choice, so picking five items needs one opening.',
     'Limit the height of the field and scroll it when there are many tokens.',

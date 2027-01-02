@@ -84,6 +84,7 @@ for (const theme of THEMES) {
 
     for (const slug of [
       'about',
+      'accessibility',
       'cli',
       'contact',
       'developers',

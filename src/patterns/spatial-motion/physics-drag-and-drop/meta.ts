@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Add velocity-based tilt to this draggable card: compute pointer vx = dx / dt, map to rotate(clamp(vx * 8, -14, 14)deg), and highlight the drop target on overlap.',
   timingSpec: 'Drag: 0ms lag · Release: 280ms spring settle',
   interactionHint: 'Drag card · compare Flat',
+  touchHint: 'Drag the card across, or tap it',
   dos: [
     'Smooth or clamp rotation between -14deg and +14deg.',
     'Always capture the pointer with setPointerCapture for reliable dragging.',

@@ -36,7 +36,7 @@ export function Demo() {
             type="button"
             aria-pressed={tempo === 'calm'}
             onClick={() => setTempo('calm')}
-            className={`min-h-6 px-2 py-1 rounded-lg cursor-pointer ${
+            className={`min-h-6 pointer-coarse:min-h-8 px-2 py-1 rounded-lg cursor-pointer ${
               tempo === 'calm' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
@@ -46,7 +46,7 @@ export function Demo() {
             type="button"
             aria-pressed={tempo === 'snappy'}
             onClick={() => setTempo('snappy')}
-            className={`min-h-6 px-2 py-1 rounded-lg cursor-pointer ${
+            className={`min-h-6 pointer-coarse:min-h-8 px-2 py-1 rounded-lg cursor-pointer ${
               tempo === 'snappy' ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
             }`}
           >
@@ -61,7 +61,7 @@ export function Demo() {
             type="button"
             aria-pressed={selected === name}
             onClick={() => setSelected(name)}
-            className={`min-h-6 px-2 rounded-full text-[10.5px] font-medium capitalize transition cursor-pointer ${
+            className={`min-h-6 pointer-coarse:min-h-8 px-2 rounded-full text-[10.5px] font-medium capitalize transition cursor-pointer ${
               selected === name
                 ? 'bg-[var(--ink)] text-[var(--bg)]'
                 : 'text-[var(--ink-muted)] hover:text-[var(--ink)] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)]'

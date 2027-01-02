@@ -5,6 +5,7 @@
   <url><loc>https://uimd.dev/cli</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/about</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/contact</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/accessibility</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/privacy</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/dictionary</loc><lastmod>2027-01-02</lastmod></url>
@@ -268,6 +269,8 @@
   <url><loc>https://uimd.dev/hig/oklch-color-dark-mode</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/hig/typography-spacing-zindex</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/hig/wcag-22-accessibility</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/hig/keyboard-focus-screen-readers</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/hig/touch-and-gestures</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/hig/gestalt-laws-of-ux</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/hig/accent-color-and-non-ai-typography</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/hig/motion-vocabulary-and-sync-rules</loc><lastmod>2027-01-02</lastmod></url>

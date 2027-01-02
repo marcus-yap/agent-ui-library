@@ -112,7 +112,18 @@ export function Demo() {
         >
           <div className="h-9 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center justify-between text-[11px]">
             <span className="font-medium text-[var(--ink)]">Feed v{version}</span>
-            <span className="text-[10px] text-[var(--ink-subtle)]">{refreshing ? 'Refreshing...' : 'Pull down'}</span>
+            {refreshing ? (
+              <span role="status" className="text-[10px] text-[var(--ink-subtle)]">Refreshing…</span>
+            ) : (
+              <button
+                type="button"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={finishRefresh}
+                className="text-[10px] font-medium text-[var(--accent-text)] cursor-pointer"
+              >
+                Pull, or tap to refresh
+              </button>
+            )}
           </div>
           <div className="h-9 rounded-lg bg-[var(--surface-subtle)] px-2.5 flex items-center text-[11px] text-[var(--ink-muted)]">
             {crafted ? 'Latest design notes' : 'Snaps with no progress cue'}

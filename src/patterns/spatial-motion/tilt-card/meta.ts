@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Add a 3D tilt card effect: map pointer position inside the card to rotateX/rotateY (±10deg) with perspective(700px) and a subtle radial sheen.',
   timingSpec: 'Move: 90ms · Reset: 360ms ease-out',
   interactionHint: 'Move pointer across card',
+  touchHint: 'Drag across the card',
   dos: [
     'Keep maximum tilt under 12 degrees for calm realism.',
     'Reset cleanly to 0deg on pointerleave.',

@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Remove margin/gap dead zones between adjacent hoverable nav items: apply spacing as inner padding inside each button (or extend hit pseudo-elements) so hovering across rows never blinks off.',
   timingSpec: '0px hover dead zone',
   interactionHint: 'Sweep pointer vertically',
+  touchHint: 'Slide your finger down the rows',
   dos: [
     'Use padding inside each item or negative margin compensation to keep visual rhythm.',
     'Animate hover highlights cleanly with crisp color shifts.',

@@ -15,8 +15,8 @@ export function Demo() {
         naiveLabel="Flat spam"
       />
       <div
-        onPointerEnter={() => setExpanded(true)}
-        onPointerLeave={() => setExpanded(false)}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setExpanded(true)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setExpanded(false)}
         onClick={() => {
           if (crafted) setExpanded((e) => !e);
         }}

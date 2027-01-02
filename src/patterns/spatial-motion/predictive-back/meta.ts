@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a predictive back gesture: drag from the left edge to translate and scale down the foreground screen while brightening and translating the previous view behind it.',
   timingSpec: 'Gesture-driven · release threshold 42%',
   interactionHint: 'Drag from left edge',
+  touchHint: 'Swipe right from the left edge',
   dos: [
     'Scale down the active page subtly (1 -> 0.88) as the user swipes.',
     'Give immediate tactile visual preview of where back leads.',

@@ -131,7 +131,7 @@ check('index.html JSON-LD Organization, SoftwareApplication, WebAPI, WebSite, Da
 });
 
 // 2. Validate trust anchor & developer portal/CLI static HTML pages
-for (const slug of ['about', 'contact', 'privacy', 'developers', 'cli']) {
+for (const slug of ['about', 'contact', 'accessibility', 'privacy', 'developers', 'cli']) {
   check(`/${slug} content & metadata`, () => {
     const htmlPath = path.join(distDir, `${slug}.html`);
     assert.ok(fs.existsSync(htmlPath), `Missing ${htmlPath}`);
@@ -491,7 +491,7 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
     assert.equal((await over.json()).code, 'rate_limit_exceeded');
   });
 
-  for (const slug of ['/about', '/contact', '/privacy', '/developers', '/cli']) {
+  for (const slug of ['/about', '/contact', '/accessibility', '/privacy', '/developers', '/cli']) {
     await checkAsync(`proxy.ts GET ${slug} Accept: text/markdown -> 200 Markdown`, async () => {
       const mdRes = proxy(new Request(`${SITE_URL}${slug}`, { headers: { Accept: 'text/markdown' } }));
       assert.equal(mdRes.headers.get('x-middleware-rewrite'), `${SITE_URL}${slug}.md`);
@@ -718,12 +718,13 @@ check('no stale agent-ui-library-three.vercel.app references in public docs or m
 check('public/sitemap.xml prioritizes HTML portal, CLI, and trust pages', () => {
   const xml = fs.readFileSync(path.join(publicDir, 'sitemap.xml'), 'utf8');
   const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  assert.deepEqual(locs.slice(0, 6), [
+  assert.deepEqual(locs.slice(0, 7), [
     `${SITE_URL}/`,
     `${SITE_URL}/developers`,
     `${SITE_URL}/cli`,
     `${SITE_URL}/about`,
     `${SITE_URL}/contact`,
+    `${SITE_URL}/accessibility`,
     `${SITE_URL}/privacy`,
   ]);
   assert.ok(locs.includes(`${SITE_URL}/openapi.json`));

@@ -143,3 +143,23 @@ export const preloadSection = {
   explore: explore.preload,
 };
 export const preloadCommandMenu = commandMenu.preload;
+
+/**
+ * Fetches the other sections once the page is idle, so a tap on a phone, where there is no hover
+ * to start a preload, opens them at once. Styles waits for a tap, because it also loads fonts.
+ */
+export function preloadSectionsWhenIdle() {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
+  if (connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return () => {};
+  const queue = [dictionary, sound, guidelines, prompts, explore, detail];
+  let stopped = false;
+  const next = () => {
+    const view = queue.shift();
+    if (!stopped && view) void view.preload().then(() => window.setTimeout(next, 120));
+  };
+  const timer = window.setTimeout(next, 2000);
+  return () => {
+    stopped = true;
+    window.clearTimeout(timer);
+  };
+}

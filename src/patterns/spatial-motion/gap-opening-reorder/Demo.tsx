@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { GripVertical } from 'lucide-react';
+import { ArrowUp, GripVertical } from 'lucide-react';
 import { DemoModeToggle } from '../../DemoModeToggle';
 
 export function Demo() {
@@ -48,6 +48,14 @@ export function Demo() {
     setDragY(0);
   };
 
+  /** The same result without a drag. */
+  const moveUp = (i: number) =>
+    setItems((prev) => {
+      const next = [...prev];
+      [next[i - 1], next[i]] = [next[i], next[i - 1]];
+      return next;
+    });
+
   return (
     <div className="flex flex-col items-center gap-2">
       <DemoModeToggle
@@ -82,6 +90,18 @@ export function Demo() {
             >
               <GripVertical className="w-3.5 h-3.5 text-[var(--ink-subtle)]" />
               <span>{label}</span>
+              {i > 0 && (
+                <button
+                  type="button"
+                  aria-label={`Move ${label} up`}
+                  title="Move up"
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={() => moveUp(i)}
+                  className="ml-auto -mr-1.5 w-6 h-6 rounded-md text-[var(--ink-subtle)] hover:text-[var(--ink)] hover:bg-[var(--surface-subtle)] inline-flex items-center justify-center cursor-pointer"
+                >
+                  <ArrowUp aria-hidden="true" className="w-3.5 h-3.5" />
+                </button>
+              )}
             </div>
           );
         })}

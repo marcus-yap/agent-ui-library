@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Make this textarea auto-grow smoothly with content up to a sensible max-height (field-sizing: content with JS scrollHeight fallback).',
   timingSpec: 'Progressive CSS + scrollHeight fallback',
   interactionHint: 'Type or press Enter',
+  touchHint: 'Type a few lines',
   dos: [
     'Set a max-height (e.g., 160px or 40vh) so long pastes stay navigable.',
     'Pair cleanly with Enter-to-submit or Shift+Enter for newlines.',

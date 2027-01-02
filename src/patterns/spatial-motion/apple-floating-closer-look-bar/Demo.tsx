@@ -4,7 +4,7 @@ export function Demo() {
   const [inChapter, setInChapter] = useState(true);
   const [open, setOpen] = useState(false);
   return (
-    <div className="w-56 flex flex-col gap-1.5" data-scroll-isolated="true">
+    <div className="w-56 flex flex-col gap-1.5">
       <div
         onScroll={(e) => {
           const t = e.currentTarget.scrollTop;

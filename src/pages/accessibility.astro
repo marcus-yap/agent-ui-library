@@ -1,0 +1,75 @@
+---
+import PageLayout from '../layouts/PageLayout.astro';
+import { CATALOG } from '../data/catalog';
+import { DICTIONARY_ENTRIES } from '../data/dictionary';
+import { FOUNDATION_CHAPTERS } from '../data/foundations';
+import { ISSUES_URL, ORGANIZATION, SITE_URL } from '../site';
+
+const guidelines = FOUNDATION_CHAPTERS.filter((chapter) => chapter.category === 'accessibility');
+const PATTERN_IDS = ['focus-visible-polish', 'roving-tabindex', 'hit-slop', 'reduced-motion-fallback', 'form-error-summary', 'command-menu', 'swipe-row-actions', 'gap-opening-reorder'];
+const patterns = PATTERN_IDS.map((id) => CATALOG.find((item) => item.id === id)!);
+const terms = DICTIONARY_ENTRIES.filter((entry) => /contrast|focus|target|hit|keyboard|screen.reader|motion/i.test(entry.id)).slice(0, 8);
+
+const page = {
+  slug: 'accessibility',
+  title: 'Accessibility',
+  description: 'How ui.md works with a keyboard, a screen reader, and a finger, how it is tested, its known limits, and where to find accessibility guidelines and patterns.',
+  heading: 'Accessibility',
+  lead: 'A site about good interfaces must work for everyone. This page says what we support, how we check it, and where the limits are.',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        name: 'Accessibility — ui.md',
+        url: `${SITE_URL}/accessibility`,
+        description: 'What ui.md supports, how it is tested, and its accessibility guidelines and patterns.',
+        isPartOf: { '@type': 'WebSite', name: 'ui.md', url: `${SITE_URL}/` },
+        publisher: ORGANIZATION,
+      },
+    ],
+  },
+};
+---
+
+<PageLayout {...page}>
+  <section>
+    <h2>Learn it here</h2>
+    <p>Each guideline has rules to copy into your coding agent.</p>
+    <ul>
+      {guidelines.map((chapter) => <li><a href={`/hig/${chapter.id}`}>{chapter.title}</a>: {chapter.summary}</li>)}
+    </ul>
+    <p>Patterns to try:</p>
+    <ul>
+      {patterns.map((item) => <li><a href={`/patterns/${item.id}`}>{item.title}</a>: {item.summary}</li>)}
+    </ul>
+    <p>See all patterns about <a href="/patterns?topic=a11y">accessibility</a> or <a href="/patterns?topic=touch">swipe and drag</a>. Every pattern page has its own accessibility notes.</p>
+    {terms.length > 0 && <p>Words to use in a prompt: {terms.map((entry, i) => <>{i > 0 && ', '}<a href={`/dictionary/${entry.id}`}>{entry.term}</a></>)}.</p>}
+  </section>
+  <section>
+    <h2>What works</h2>
+    <p>We aim for WCAG 2.2 level AA.</p>
+    <ul>
+      <li><strong>Keyboard:</strong> Every section, dialog, and menu works without a mouse. Press <code>/</code> or <code>Ctrl K</code> to search and <code>Escape</code> to close. Focus returns to the control that opened a dialog.</li>
+      <li><strong>Touch:</strong> Controls have a touch area of at least 24 by 24 pixels. You can slide along the bottom bar, pull sheets down, and swipe messages away. Each gesture also has a button.</li>
+      <li><strong>Movement:</strong> With reduced motion on, slides and springs become short fades or stop. Nothing blocks or changes your scrolling.</li>
+      <li><strong>Color:</strong> Text has a contrast of at least 4.5 to 1 in light and dark.</li>
+      <li><strong>Zoom:</strong> Pages fit a width of 320 pixels with no sideways scrolling, and you can always pinch to zoom.</li>
+      <li><strong>Sound:</strong> Sounds are off until you turn them on.</li>
+      <li><strong>Without JavaScript:</strong> Every section and pattern page still shows its text, prompts, and code.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>How we check</h2>
+    <p>Before each release, automated tests run <a href="https://github.com/dequelabs/axe-core" target="_blank" rel="noreferrer">axe</a> on every section in light and dark. They also check the keyboard, focus, screen sizes, and touch gestures, and the size of each control in every demo.</p>
+  </section>
+  <section>
+    <h2>Known limits</h2>
+    <ul>
+      <li>Automated tests find only some of the problems. They do not replace a review by people who use a screen reader every day.</li>
+      <li>The <a href="/patterns?cat=anti-patterns">anti-patterns</a> and the "before" sides of comparisons show bad practice on purpose, such as low contrast.</li>
+      <li>A few patterns are about a mouse or a keyboard, such as hover effects and shortcuts. On a phone they show the nearest touch version.</li>
+    </ul>
+    <p>Did something not work for you? Open a <a href={ISSUES_URL} target="_blank" rel="noreferrer">GitHub issue</a> or see the <a href="/contact">contact page</a>. Tell us what you wanted to do and which device or tool you used.</p>
+  </section>
+</PageLayout>

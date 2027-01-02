@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Build an async combobox: a labelled text input with role="combobox" and a popup with role="listbox". Search 250ms after the last key press. Each new search aborts the one before it, so an old response can never replace a newer one. Show four popup states: loading (a spinner in the field and "Searching…", with earlier results kept but not selectable), results (the first one highlighted), empty (No city matches "zz"), and error (with a way to try again). Keys: Down and Up open the list and move the highlight with wrap-around, Enter selects, Escape closes the list and a second Escape clears the field. Keep DOM focus in the input and point aria-activedescendant at the highlighted option. Set aria-expanded, aria-controls, and aria-autocomplete="list". Announce the result count in a role="status" element. If focus leaves before a choice is made, put back the last selected value. The popup sits on top of the page and never pushes content down.',
   timingSpec: '250ms debounce · 180ms popup fade · 0ms highlight',
   interactionHint: 'Type “li”, then ↓ and Enter',
+  touchHint: 'Type “li”, then tap a name',
   dos: [
     'Abort or ignore the older request when a new search starts.',
     'Stop the pointer press on an option from taking focus away from the input.',

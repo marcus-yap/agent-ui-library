@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Allow collapsing the desktop sidebar smoothly; while collapsed, hovering a 12px left edge trigger floats the sidebar over content as a crisp shadow drawer without shifting the main layout.',
   timingSpec: '220ms · cubic-bezier(0.22, 1, 0.36, 1)',
   interactionHint: 'Collapse, then hover left edge',
+  touchHint: 'Swipe right to peek',
   dos: [
     'Keep a clear toggle button + shortcut hint (e.g., ⌘\\) visible.',
     'Use overlay positioning during hover-peek so content never reflows.',

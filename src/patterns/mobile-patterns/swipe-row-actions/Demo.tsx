@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Archive, Trash2 } from 'lucide-react';
+import { ByInput } from '../../touch';
 
 export function Demo() {
   const [x, setX] = useState(0);
@@ -29,6 +30,7 @@ export function Demo() {
         <button
           type="button"
           aria-label="Archive message"
+          onFocus={() => setX(-96)}
           onClick={() => setArchived(true)}
           className="w-12 h-full bg-blue-600 text-white flex items-center justify-center cursor-pointer"
         >
@@ -37,6 +39,7 @@ export function Demo() {
         <button
           type="button"
           aria-label="Delete message"
+          onFocus={() => setX(-96)}
           onClick={() => setArchived(true)}
           className="w-12 h-full bg-red-600 text-white flex items-center justify-center cursor-pointer"
         >
@@ -57,19 +60,25 @@ export function Demo() {
         }}
         onPointerUp={() => {
           setDragging(false);
-          if (x < -112) setArchived(true);
+          // A tap shows the actions too, for people who cannot swipe.
+          if (x === baseX.current) setX(x === 0 ? -96 : 0);
+          else if (x < -112) setArchived(true);
           else if (x < -46) setX(-96);
           else setX(0);
+        }}
+        onPointerCancel={() => {
+          setDragging(false);
+          setX(baseX.current);
         }}
         style={{
           transform: `translateX(${x}px)`,
           transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="relative z-10 w-full h-full px-3.5 bg-[var(--surface)] rounded-l-xl flex items-center justify-between cursor-grab active:cursor-grabbing select-none touch-none"
+        className="relative z-10 w-full h-full px-3.5 bg-[var(--surface)] rounded-l-xl flex items-center justify-between cursor-grab active:cursor-grabbing select-none touch-pan-y"
       >
         <div className="min-w-0">
           <div className="text-xs font-semibold text-[var(--ink)] truncate">Design review</div>
-          <div className="text-[10px] text-[var(--ink-muted)] truncate">Drag left for actions</div>
+          <div className="text-[10px] text-[var(--ink-muted)] truncate"><ByInput mouse="Drag left for actions" touch="Swipe left for actions" /></div>
         </div>
         <span className="text-[10px] text-[var(--ink-subtle)]">←</span>
       </div>

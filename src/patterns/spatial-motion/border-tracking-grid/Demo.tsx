@@ -1,20 +1,22 @@
 import { useRef, useState } from 'react';
+import type { PointerEvent } from 'react';
 
 export function Demo() {
   const [pos, setPos] = useState({ x: -200, y: -200 });
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const track = (e: PointerEvent) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (rect) setPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  };
   const cells = ['Edge', 'KV', 'Queues', 'Logs'];
 
   return (
     <div
       ref={containerRef}
-      onPointerMove={(e) => {
-        const rect = containerRef.current?.getBoundingClientRect();
-        if (!rect) return;
-        setPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-      }}
+      onPointerDown={track}
+      onPointerMove={track}
       onPointerLeave={() => setPos({ x: -200, y: -200 })}
-      className="relative w-56 grid grid-cols-2 gap-1.5"
+      className="touch-pan-y select-none relative w-56 grid grid-cols-2 gap-1.5"
     >
       {cells.map((label, idx) => {
         const col = idx % 2;

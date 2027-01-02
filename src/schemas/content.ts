@@ -45,6 +45,8 @@ export const PatternSourceSchema = z.object({
   prompt: z.string().min(110),
   timingSpec: text,
   interactionHint: text,
+  /** What to do on a touch screen, when it is not the same. */
+  touchHint: text.optional(),
   dos: list,
   donts: list,
   codeSnippet: z.string().min(110),
