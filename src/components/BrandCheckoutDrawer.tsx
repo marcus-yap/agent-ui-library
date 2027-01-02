@@ -9,7 +9,8 @@ import { useCopy } from '../hooks/useCopy';
 import { useDialog } from '../hooks/useDialog';
 import { SHEET_MEDIA, useDragAway } from '../hooks/useDragAway';
 import { INDUSTRIES } from '../data/industries';
-import type { BrandBagState, BrandColorMode, Industry, TargetPlatformMode } from '../types/catalog';
+import { INDUSTRY_LOOKS, withLook } from '../data/industryLooks';
+import type { BrandBagState, BrandColorMode, Industry, IndustryLookId, TargetPlatformMode } from '../types/catalog';
 import { countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
 
 const PRESETS = Object.entries(BRAND_PRESETS) as [BrandPresetId, { label: string; note: string }][];
@@ -35,7 +36,8 @@ interface BrandCheckoutDrawerProps {
   onRemoveItem: (kind: ListKey, id: string) => void;
   onClearAll: () => void;
   onApplyPreset: (preset: BrandPresetId) => void;
-  onApplyIndustry: (industry: Industry) => void;
+  onApplyIndustry: (industry: Industry, look: IndustryLookId) => void;
+  onIndustryLook: (look: IndustryLookId) => void;
   onCopySound?: () => void;
   onJumpToTab: (tab: Tab) => void;
 }
@@ -114,14 +116,14 @@ function PresetGrid({ onApply }: { onApply: (id: BrandPresetId) => void }) {
 }
 
 /** Templates with their colors, name, and words. */
-function IndustryGrid({ onApply }: { onApply: (industry: Industry) => void }) {
+function IndustryGrid({ onApply }: { onApply: (industry: Industry, look: IndustryLookId) => void }) {
   return (
     <div className="grid grid-cols-2 gap-2">
-      {INDUSTRIES.map((item) => (
+      {INDUSTRIES.map((item) => withLook(item, item.defaultLook)).map((item) => (
         <button
           key={item.id}
           type="button"
-          onClick={() => onApply(item)}
+          onClick={() => onApply(item, item.defaultLook)}
           className="p-2.5 rounded-xl bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--ring)] hover:shadow-[inset_0_0_0_1.5px_var(--accent)] text-left flex items-center gap-2.5 transition-shadow cursor-pointer"
         >
           <span aria-hidden="true" className="w-8 h-8 shrink-0 rounded-lg grid place-items-center shadow-[inset_0_0_0_1px_var(--ring)]" style={{ backgroundColor: item.look.colors.bg }}>
@@ -144,6 +146,7 @@ export function BrandCheckoutDrawer({
   onClearAll,
   onApplyPreset,
   onApplyIndustry,
+  onIndustryLook,
   onCopySound,
   onJumpToTab,
 }: BrandCheckoutDrawerProps) {
@@ -334,6 +337,13 @@ export function BrandCheckoutDrawer({
                   />
                   Try this accent on ui.md
                 </label>
+                {resolved.industry && (
+                  <Field label="Look of the template">
+                    <select value={state.industryLook} onChange={(e) => onIndustryLook(e.target.value as IndustryLookId)} className={`${FIELD} h-10 px-2.5`}>
+                      {INDUSTRY_LOOKS.map((look) => <option key={look.id} value={look.id}>{look.name}</option>)}
+                    </select>
+                  </Field>
+                )}
                 <dl className="divide-y divide-[var(--ring)]">
                   {slots.map(({ slot, label, value, tab, swatch }) => (
                     <div key={slot} className="min-h-10 flex items-center gap-3 text-[13px]">

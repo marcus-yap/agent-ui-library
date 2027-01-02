@@ -2,7 +2,7 @@
  * Turns an industry template into the parts that the brand file already knows: a style kit and a
  * font pairing. api/pack.ts loads this file on the server, so relative imports need a .js extension.
  */
-import type { FontPairing, Industry, StyleKit } from '../types/catalog.js';
+import type { FontPairing, Industry, IndustryLookId, StyleKit } from '../types/catalog.js';
 
 const sentence = (text: string) => (/[.!?”"]$/.test(text) ? text : `${text}.`);
 
@@ -112,4 +112,26 @@ export function industryPrompt(item: Industry): string {
     '',
     'Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.',
   ].join('\n');
+}
+
+/** Name and value of each color, for the page of a template. */
+export const industryColors = ({ look: { colors } }: Industry): [string, string][] => [
+  ['Background', colors.bg],
+  ['Surface', colors.surface],
+  ['Text', colors.ink],
+  ['Secondary text', colors.muted],
+  ['Accent', colors.accent],
+];
+
+export const industryLookLines = ({ look, images }: Industry): string[] => [
+  ...look.direction,
+  `Fonts: ${look.displayFont} for headings, ${look.bodyFont} for the rest.`,
+  `Corners: ${look.radiusSpec}. Motion: ${look.motionSpec}.`,
+  `Images: ${images}`,
+];
+
+/** A link to the full DESIGN.md for a template in one look. `item` already has that look. */
+export function industryDesignUrl({ id, business, brief, picks, look }: Industry, lookId: IndustryLookId): string {
+  const ids = [id, ...picks.foundationIds, ...picks.patternIds, ...picks.promptIds].join(',');
+  return `/api/v1/pack?export=design&ids=${ids}&name=${encodeURIComponent(business)}&brief=${encodeURIComponent(brief)}&platform=web&mode=${look.mode}${lookId === 'illustrated' ? '' : `&look=${lookId}`}`;
 }

@@ -42,6 +42,7 @@ export function buildPackUrl(origin: string, state: BrandBagState, format: Brand
   if (state.brief.trim()) params.set('brief', state.brief.trim());
   if (state.targetPlatform !== 'cross-platform') params.set('platform', state.targetPlatform);
   if (state.colorMode !== 'both') params.set('mode', state.colorMode);
+  if (state.industryId && state.industryLook !== 'illustrated') params.set('look', state.industryLook);
   if (state.customAccent) params.set('accent', state.customAccent.hex);
   return `${origin}/api/v1/pack?${params.toString().replaceAll('%2C', ',')}`;
 }

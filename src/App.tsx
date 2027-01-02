@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { SECTIONS, type Section } from './collections';
-import type { CatalogItem, Industry } from './types/catalog';
+import type { CatalogItem, Industry, IndustryLookId } from './types/catalog';
 import { Hero } from './components/Hero';
 import { LoadBoundary } from './components/LoadBoundary';
 import { CornerChrome, GlassIsland, MobileDock, SiteFooter } from './components/SiteChrome';
@@ -101,7 +101,7 @@ export function App() {
   });
   const { home, section, stylesSub, exploreSub } = route;
   const { barRef, showTopBtn } = useScrollProgress(section);
-  const { brandBag, total, resolved, libraryLoaded, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, applyIndustry, updateMeta } =
+  const { brandBag, total, resolved, libraryLoaded, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, applyIndustry, setIndustryLook, updateMeta } =
     useBrandBag({ checkoutOpen, playSiteSound, pushToast });
   const { inWorkspace, scrollToWorkspace, scrollToHero } = useWorkspaceScroll(home);
   const togglePattern = useStableCallback((id: string) => toggleItem('patternIds', id));
@@ -150,8 +150,8 @@ export function App() {
   }, [section, stylesSub, exploreSub, filters]);
 
   /** Load a template into the brand bag and show the result. */
-  const loadTemplate = (item: Industry) => {
-    void import('./data/industries').then(({ INDUSTRIES }) => applyIndustry(item, INDUSTRIES));
+  const loadTemplate = (item: Industry, look: IndustryLookId) => {
+    void import('./data/industries').then(({ INDUSTRIES }) => applyIndustry(item, look, INDUSTRIES));
     setCheckoutOpen(true);
   };
 
@@ -325,6 +325,7 @@ export function App() {
               onSubTabChange={setExploreSub}
               focusedIndustryId={focusedId('industry')}
               brandIndustryId={brandBag.industryId}
+              brandLook={brandBag.industryLook}
               onUseIndustry={loadTemplate}
               focusedWebsiteId={focusedId('website')}
               focusedEcosystemId={focusedId('ecosystem')}
@@ -391,6 +392,7 @@ export function App() {
               onClearAll={clearAll}
               onApplyPreset={applyPreset}
               onApplyIndustry={loadTemplate}
+              onIndustryLook={setIndustryLook}
               onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
               onJumpToTab={(tab) => {
                 if (tab === 'fonts' || tab === 'colors' || tab === 'blueprints') goToSection('styles', { stylesSub: tab });

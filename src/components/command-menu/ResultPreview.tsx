@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowRight, Check, Code2, Copy, Play, Plus } from 'lucide-react';
 import { industryPrompt } from '../../brand/industry';
+import { withLook } from '../../data/industryLooks';
 import { useCopy } from '../../hooks/useCopy';
 import type { BrandBagState, CatalogItem } from '../../types/catalog';
 import { playUiSound } from '../../utils/uiSoundEngine';
@@ -279,7 +280,7 @@ function TextPreview({ result, onJump, copied, onCopy, brand }: PreviewProps<Tex
       : result.kind === 'website'
       ? result.item.stylePrompt
       : result.kind === 'industry'
-      ? industryPrompt(result.item)
+      ? industryPrompt(withLook(result.item, result.item.defaultLook))
       : result.item.installOrRef;
 
   return (

@@ -1,9 +1,10 @@
 ---
 import '../../index.css';
 import type { InferGetStaticPropsType } from 'astro';
-import { industryPrompt } from '../../brand/industry';
+import { industryColors, industryDesignUrl, industryLookLines, industryPrompt } from '../../brand/industry';
 import { CATALOG } from '../../data/catalog';
 import { INDUSTRIES } from '../../data/industries';
+import { INDUSTRY_LOOKS, withLook } from '../../data/industryLooks';
 import CopyBlock from '../../layouts/CopyBlock.astro';
 import EntryLayout from '../../layouts/EntryLayout.astro';
 
@@ -12,11 +13,11 @@ export function getStaticPaths() {
 }
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { industry } = Astro.props;
+const { industry: base } = Astro.props;
+// The page is built in the default look. mountIndustry.tsx changes the preview, the prompt, and the look when people switch.
+const industry = withLook(base, base.defaultLook);
 const { look, voice, picks } = industry;
-const COLORS = [['Background', look.colors.bg], ['Surface', look.colors.surface], ['Text', look.colors.ink], ['Secondary text', look.colors.muted], ['Accent', look.colors.accent]];
 const patterns = picks.patternIds.map((id) => CATALOG.find((item) => item.id === id)!);
-const designMd = `/api/v1/pack?export=design&ids=${[industry.id, ...picks.foundationIds, ...picks.patternIds, ...picks.promptIds].join(',')}&name=${encodeURIComponent(industry.business)}&brief=${encodeURIComponent(industry.brief)}&platform=web&mode=${look.mode}`;
 ---
 
 <EntryLayout
@@ -25,11 +26,12 @@ const designMd = `/api/v1/pack?export=design&ids=${[industry.id, ...picks.founda
   id={industry.id}
   title={industry.name}
   titleSuffix="website template, copy, and agent prompt"
-  description={`${industry.summary} Includes a live preview, colors, fonts, sample copy, page sections, and a copy-ready prompt.`}
+  description={`${industry.summary} Includes a live preview in ${INDUSTRY_LOOKS.length} looks, colors, fonts, sample copy, page sections, and a copy-ready prompt.`}
   lead={industry.summary}
   meta={[`Sample business: ${industry.business}`, look.displayFont]}
   keywords={industry.tags}
 >
+  <div slot="stage" class="industry-looks" data-industry-looks data-markdown-skip></div>
   <div slot="stage" class="industry-stage" data-industry={industry.id} style={`background:${look.colors.bg}`}>
     <noscript>This preview needs JavaScript.</noscript>
   </div>
@@ -38,10 +40,10 @@ const designMd = `/api/v1/pack?export=design&ids=${[industry.id, ...picks.founda
     <p>{industry.idea}</p>
     <p>Who visits: {industry.visitor}</p>
   </section>
-  <section>
+  <section data-industry-prompt>
     <h2>Prompt for your coding agent</h2>
     <CopyBlock text={industryPrompt(industry)} label="prompt" />
-    <p>Or take the <a href={designMd}>full DESIGN.md</a>, which adds tokens, components, and checks.</p>
+    <p>Or take the <a href={industryDesignUrl(industry, industry.defaultLook)} data-design-link>full DESIGN.md</a>, which adds tokens, components, and checks.</p>
   </section>
   <section>
     <h2>Words</h2>
@@ -70,14 +72,12 @@ const designMd = `/api/v1/pack?export=design&ids=${[industry.id, ...picks.founda
   <section>
     <h2>Look</h2>
     <ul class="industry-colors">
-      {COLORS.map(([name, hex]) => <li><span aria-hidden="true" style={`background:${hex}`}></span>{name} <code>{hex}</code></li>)}
+      {industryColors(industry).map(([name, hex]) => <li><span aria-hidden="true" style={`background:${hex}`}></span>{name} <code>{hex}</code></li>)}
     </ul>
-    <ul>
-      {look.direction.map((line) => <li>{line}</li>)}
-      <li>Fonts: {look.displayFont} for headings, {look.bodyFont} for the rest.</li>
-      <li>Corners: {look.radiusSpec}. Motion: {look.motionSpec}.</li>
-      <li>Images: {industry.images}</li>
+    <ul class="industry-look-lines">
+      {industryLookLines(industry).map((line) => <li>{line}</li>)}
     </ul>
+    <p>The same business also comes in other looks: {INDUSTRY_LOOKS.filter((other) => other.id !== base.defaultLook).map((other) => other.name).join(', ')}.</p>
   </section>
   <section>
     <h2>Patterns that fit</h2>
@@ -85,7 +85,7 @@ const designMd = `/api/v1/pack?export=design&ids=${[industry.id, ...picks.founda
   </section>
   <section>
     <h2>Other templates</h2>
-    <ul>{INDUSTRIES.filter((other) => other !== industry).map((other) => <li><a href={`/industries/${other.id}`}>{other.name}</a></li>)}</ul>
+    <ul>{INDUSTRIES.filter((other) => other !== base).map((other) => <li><a href={`/industries/${other.id}`}>{other.name}</a></li>)}</ul>
     <p>The business, its people, and its prices are invented. Check the rules for your own trade and place.</p>
   </section>
   <script>

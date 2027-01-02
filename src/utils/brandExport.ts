@@ -26,6 +26,7 @@ export const EMPTY_BRAND_BAG: BrandBagState = {
   customAccent: null,
   blueprintId: null,
   industryId: null,
+  industryLook: 'illustrated',
   patternIds: [],
   soundIds: [],
   foundationIds: [],

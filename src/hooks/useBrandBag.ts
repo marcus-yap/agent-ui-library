@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BRAND_PRESETS, PRESET_PROJECT_NAMES, type BrandPresetId } from '../app/brandPresets';
+import { withLook } from '../data/industryLooks';
 import { loadLibrary, type Library } from '../data/library';
-import type { BrandBagState, CustomAccentSelection, Industry } from '../types/catalog';
+import type { BrandBagState, CustomAccentSelection, Industry, IndustryLookId } from '../types/catalog';
 import { EMPTY_BRAND_BAG, countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
 import type { PlaySiteSound } from './useSiteSound';
 import type { PushToast } from './useToasts';
@@ -63,21 +64,21 @@ export function useBrandBag({
     // Depends on the bag so that the next change retries a failed load.
   }, [needsLibrary, brandBag, pushToast]);
 
-  const resolved = useMemo<ResolvedBrandBag>(
-    () => ({
+  const resolved = useMemo<ResolvedBrandBag>(() => {
+    const industry = library?.industries.find((i) => i.id === brandBag.industryId);
+    return {
       state: brandBag,
       styleKit: library?.styleKits.find((s) => s.id === brandBag.styleKitId) ?? null,
       fontPairing: library?.fonts.find((f) => f.id === brandBag.fontPairingId) ?? null,
-      industry: library?.industries.find((i) => i.id === brandBag.industryId) ?? null,
+      industry: industry ? withLook(industry, brandBag.industryLook) : null,
       blueprint: library?.blueprints.find((b) => b.id === brandBag.blueprintId) ?? null,
       patterns: library?.patterns.filter((p) => brandBag.patternIds.includes(p.id)) ?? [],
       sounds: library?.sounds.filter((s) => brandBag.soundIds.includes(s.id)) ?? [],
       foundations: library?.foundations.filter((f) => brandBag.foundationIds.includes(f.id)) ?? [],
       websites: library?.websites.filter((w) => brandBag.websiteIds.includes(w.id)) ?? [],
       prompts: library?.prompts.filter((pr) => brandBag.promptIds.includes(pr.id)) ?? [],
-    }),
-    [brandBag, library],
-  );
+    };
+  }, [brandBag, library]);
 
   const picked = {
     patternIds: useMemo(() => new Set(brandBag.patternIds), [brandBag.patternIds]),
@@ -136,7 +137,7 @@ export function useBrandBag({
   };
 
   /** Fill the bag from an industry template. What the user typed stays. */
-  const applyIndustry = (item: Industry, templates: Industry[]) => {
+  const applyIndustry = (item: Industry, look: IndustryLookId, templates: Industry[]) => {
     playSiteSound('confirm-chime', { volume: 0.22 });
     setBrandBag((prev) => {
       const ownBrief = prev.brief.trim() !== '' && !templates.some((t) => t.brief === prev.brief);
@@ -145,8 +146,9 @@ export function useBrandBag({
         ...item.picks,
         previewTintOnSite: prev.previewTintOnSite,
         industryId: item.id,
+        industryLook: look,
         targetPlatform: 'web',
-        colorMode: item.look.mode,
+        colorMode: withLook(item, look).look.mode,
         projectName: PRESET_PROJECT_NAMES.has(prev.projectName.trim()) ? item.business : prev.projectName,
         brief: ownBrief ? prev.brief : item.brief,
       };
@@ -154,7 +156,18 @@ export function useBrandBag({
     if (total > 0) offerUndo(`Switched to ${item.name}`);
   };
 
+  /** Another look for the template in the bag. A color mode that came from the old look changes with it. */
+  const setIndustryLook = (look: IndustryLookId) => {
+    const item = library?.industries.find((i) => i.id === brandBag.industryId);
+    if (!item) return;
+    setBrandBag((prev) => ({
+      ...prev,
+      industryLook: look,
+      colorMode: prev.colorMode === withLook(item, prev.industryLook).look.mode ? withLook(item, look).look.mode : prev.colorMode,
+    }));
+  };
+
   const updateMeta = (patch: Partial<BrandBagState>) => setBrandBag((prev) => ({ ...prev, ...patch }));
 
-  return { brandBag, total, resolved, libraryLoaded: library !== null, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, applyIndustry, updateMeta };
+  return { brandBag, total, resolved, libraryLoaded: library !== null, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, applyIndustry, setIndustryLook, updateMeta };
 }

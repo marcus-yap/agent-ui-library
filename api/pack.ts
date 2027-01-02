@@ -1,5 +1,6 @@
 import { buildBrandFile, nestMarkdown, type BrandExportFormat } from '../src/brand/spec.js';
-import { industryFont, industryKit } from '../src/brand/industry.js';
+import { industryFont, industryKit, industryPrompt } from '../src/brand/industry.js';
+import { isLookId, withLook } from '../src/data/industryLooks.js';
 import { normalizeHex } from '../src/brand/palette.js';
 import { CORS_HEADERS, MAX_BRIEF_LENGTH, MAX_LABEL_LENGTH, MAX_PACK_IDS, QUERY, prefersMarkdown } from './_contract.js';
 import { getBlueprints, getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getIndustries, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
@@ -140,7 +141,11 @@ export async function GET(request: Request): Promise<Response> {
     const matchedBlueprints = blueprints.filter((bp) => idSet.has(bp.id));
     const matchedEcosystem = ecosystem.filter((e) => idSet.has(e.id));
 
-    const matchedIndustries = industries.filter((i) => idSet.has(i.id));
+    const look = isLookId(query.look) ? query.look : 'illustrated';
+    const matchedIndustries = industries
+      .filter((i) => idSet.has(i.id))
+      .map((i) => withLook(i, look))
+      .map((i) => ({ ...i, prompt: industryPrompt(i) }));
     const industry = matchedIndustries[0] ?? null;
 
     const foundSet = new Set([

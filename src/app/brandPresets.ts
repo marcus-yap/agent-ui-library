@@ -1,7 +1,7 @@
 import type { BrandBagState } from '../types/catalog';
 import { INDUSTRIES } from '../data/industries';
 
-type PresetBag = Omit<BrandBagState, 'brief' | 'industryId' | 'customAccent' | 'previewTintOnSite'>;
+type PresetBag = Omit<BrandBagState, 'brief' | 'industryId' | 'industryLook' | 'customAccent' | 'previewTintOnSite'>;
 
 /** One-tap starter kits in the Brand Checkout. IDs refer to entries in src/data. */
 export const BRAND_PRESETS = {
