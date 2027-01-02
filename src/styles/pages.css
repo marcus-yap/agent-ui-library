@@ -1,6 +1,7 @@
 /* Content pages: header, footer, and prose. Load tokens.css first. */
 * { box-sizing: border-box; }
 html, body {
+  overflow-wrap: break-word; /* long method names must not widen a phone page */
   margin: 0;
   padding: 0;
   background: var(--bg);

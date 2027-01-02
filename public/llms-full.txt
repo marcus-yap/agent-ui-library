@@ -2,7 +2,7 @@
 
 Live showcase: https://uimd.dev/ | Curated by Marcus Yap | Repository: https://github.com/marcus-yap/agent-ui-library
 API Portal: https://uimd.dev/developers | CLI: https://uimd.dev/cli | OpenAPI 3.1: https://uimd.dev/openapi.json | API Catalog: https://uimd.dev/.well-known/api-catalog
-Total patterns: 189 | Dictionary terms: 52 | Sounds: 14 | Style kits: 12 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 15 | Prompts: 28 | Websites: 27 | Ecosystem resources: 46
+Total patterns: 196 | Dictionary terms: 52 | Sounds: 14 | Style kits: 12 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 15 | Prompts: 28 | Websites: 27 | Ecosystem resources: 46
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -559,6 +559,43 @@ thumb.style.transition = dragging ? 'none' : 'left 260ms cubic-bezier(0.34, 1.4,
 thumb.style.left = `${snap * 100}%`;
 ```
 
+### Momentum dial (`momentum-dial`)
+- Platforms: web, mobile, desktop | Use cases: mobile-app, forms-checkout | Render: css | Spec: 300ms exponential slowdown · needle leans up to 28°
+- Summary: Flick the dial and it keeps spinning, slows down, and stops on a whole number. The needle leans with its speed.
+- Use when: Timers, ages, weights, and other numbers that people set by feel, mostly on touch screens.
+- Why it works: A flick covers a long range in one move, and a slow drag gives fine control. The dial slows the way a real wheel does, so people can judge where it will stop, and the needle shows speed without extra text.
+- Seen in: iOS Camera zoom dial
+- Cross-platform implementation: Web: use pointer events with setPointerCapture and requestAnimationFrame. iOS: UIScrollView with scrollViewWillEndDragging(targetContentOffset:) to choose the stop, and a selection haptic for each mark. Android: rememberSnapFlingBehavior in Compose.
+- Accessibility: Use role="slider" with arrow, Page, Home, and End keys. Give the value with its unit in aria-valuetext. Reduced motion removes the spin and the lean. Keep 44px of height for the touch area.
+- Quick prompt: Build a horizontal number dial: a ruler of tick marks that moves under a fixed needle, with the value above it in tabular figures. Dragging moves the ruler 1:1 with the finger. Keep a smoothed speed while dragging. On release, continue from that speed and slow down exponentially (time constant 300ms). Choose the end value first: round(position + speed * 300), limited to the range. Then ease to it, so the dial always stops on a mark and never jumps at the end. If the finger was still for more than 60ms before release, do not spin. A press catches a spinning dial. Lean the needle up to 28 degrees in proportion to the current speed, turning around its foot, and bring it back to vertical as the dial slows. Make it a role="slider" with a label, aria-valuenow, and a text value ("30 minutes"). Arrow keys move by 1, Page Up and Page Down by 10, Home and End go to the limits. Set touch-action: pan-y so the page still scrolls. With reduced motion, go to the end value at once and keep the needle still. For exact entry, offer a number field too.
+- Do: Work out where the dial will stop before it starts to slow down. Let a press catch the dial while it spins. Draw only the marks that are on screen.
+- Avoid: Do not snap to a mark after the dial has stopped. It looks like a mistake. Do not make the dial the only way to enter an exact number. Do not spin after a slow drag. Only a flick has momentum.
+```css
+const SLOWDOWN = 300; // ms; higher spins for longer
+
+/** Call on release. `speed` is in units per millisecond, smoothed during the drag. */
+export function glide(
+  from: number, speed: number, min: number, max: number,
+  show: (value: number, speed: number) => void,
+) {
+  // Choose the stop first, so the dial lands on a mark and never corrects itself.
+  const end = Math.min(max, Math.max(min, Math.round(from + speed * SLOWDOWN)));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(end, 0); return () => {}; }
+  const distance = end - from;
+  const began = performance.now();
+  let frame = requestAnimationFrame(function step(now) {
+    const left = distance * Math.exp(-Math.max(0, now - began) / SLOWDOWN);
+    if (Math.abs(left) < 0.02) return show(end, 0);
+    show(end - left, left / SLOWDOWN);
+    frame = requestAnimationFrame(step);
+  });
+  return () => cancelAnimationFrame(frame); // call on pointerdown to catch the dial
+}
+
+// Needle: lean with speed, around its foot.
+// transform-origin: bottom; transform: rotate(-clamp(speed * 900, -28, 28)deg)
+```
+
 ### Diagonal badge pop (`diagonal-badge-pop`)
 - Platforms: web, mobile, desktop | Use cases:  | Render: css | Spec: 340ms · cubic-bezier(0.34, 1.56, 0.64, 1)
 - Summary: A notification badge slides diagonally outward from the icon center and pops into place.
@@ -692,12 +729,77 @@ const copy = async (text: string) => {
 - Seen in: Apple iOS Settings, Linear, Stripe Dashboard, Raycast
 - Cross-platform implementation: Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.
 - Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.
-- Quick prompt: Implement a hold-to-confirm destructive button: fill a progress background from 0% to 100% over 1200ms while pressed, cancel if released early, and confirm at 100%.
-- Do: Provide immediate feedback and clear label ("Hold to delete"). Cancel cleanly on pointerleave or pointercancel.
+- Quick prompt: Implement a hold-to-confirm destructive button labelled "Hold to delete". While it is pressed, a solid fill grows from left to right over 1200ms, linear, with transform: scaleX(). If the person lets go early, or the pointer leaves, empty it in 180ms and do nothing, so an accidental tap is harmless. At 100%, run the action once and change the label to "Deleted". Support the keyboard: holding Space or Enter does the same, releasing the key or losing focus cancels, and repeated keydown events are ignored. Set touch-action: none and user-select: none so a long press does not scroll or select text. Offer another way for people who cannot hold a key or a finger down, such as a dialog with a Delete button, and offer Undo when the action can be undone.
+- Do: Provide immediate feedback and clear label ("Hold to delete"). Cancel cleanly on pointerleave, pointercancel, keyup, and blur.
 - Avoid: Do not replace confirmation dialogs for irreversible account deletion without keyboard fallback. Do not leave hold durations longer than 2 seconds.
 ```css
-// Fill scales smoothly via scaleX(progress) with transform-origin: left
-<div className="fill" style={{ transform: `scaleX(${progress})`, transformOrigin: 'left' }} />
+const HOLD = 1200;
+
+export function HoldButton({ label, onConfirm }: { label: string; onConfirm: () => void }) {
+  const [held, setHeld] = useState(false);
+  const timer = useRef(0);
+  const cancel = () => { clearTimeout(timer.current); setHeld(false); };
+  const begin = () => {
+    cancel();
+    setHeld(true);
+    timer.current = window.setTimeout(() => { setHeld(false); onConfirm(); }, HOLD);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  return (
+    <button type="button" className="hold"
+      onPointerDown={begin} onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
+      onKeyDown={(e) => {
+        if (e.key !== ' ' && e.key !== 'Enter') return;
+        e.preventDefault();
+        if (!e.repeat) begin();
+      }}
+      onKeyUp={cancel} onBlur={cancel}>
+      <span aria-hidden="true" className="fill" style={{
+        transformOrigin: 'left',
+        transform: held ? 'scaleX(1)' : 'scaleX(0)',
+        transition: held ? `transform ${HOLD}ms linear` : 'transform 180ms ease-out',
+      }} />
+      {label}
+    </button>
+  );
+}
+```
+
+### Light pulse on insert (`slot-light-pulse`)
+- Platforms: web, mobile | Use cases: mobile-app, forms-checkout | Render: css | Spec: 420ms insert · 620ms ring · 900ms edge light
+- Summary: When a card drops into a slot, one ring of light leaves the slot and runs up the edges of the screen.
+- Use when: A rare success that matters: a pass added, a payment accepted, a device paired, a ticket checked in.
+- Why it works: The light starts where the card went in, so cause and effect are in the same place. It reaches the edges of the screen, which people notice without having to read, and then it is gone.
+- Cross-platform implementation: Web: the Web Animations API on two layers that ignore the pointer. iOS: a success haptic (.sensoryFeedback(.success, trigger:)) with an overlay that uses an animated mask. Android: HapticFeedbackConstants.CONFIRM with a drawWithContent overlay.
+- Accessibility: Hide the light from screen readers and announce the result in text. One pulse is far below the limit of three flashes in one second. Reduced motion removes the slide, the ring, and the spread.
+- Quick prompt: Confirm an insert with one pulse of light. The card slides down behind a slot line in 420ms with cubic-bezier(0.5, 0, 0.2, 1), clipped by the slot so it seems to go inside. At the moment it arrives, and not before, a thin ring grows from the slot and fades in 620ms. At the same time, a light on the inside edge of the frame starts at the slot, runs up both sides, and fades, 900ms in total. Make the edge light with an inset box-shadow on a layer, and uncover it with a growing clip-path: circle() centered on the slot. Animate only transform, opacity, and clip-path. Use one warm color. Play it once for each success, and never while waiting or after a failure. Taking the card out has no pulse. On phones, add one success haptic at the same moment. Say the result in text too ("Pass accepted"), in a role="status" element. With reduced motion, keep everything still and fade the edge light in and out once.
+- Do: Start the light exactly when the card arrives. Use it once for each success, so it keeps its meaning. Show the result in words as well.
+- Avoid: Do not pulse for everyday actions such as Save. Do not use many colors or a loop. That looks like a decoration. Do not flash the whole screen.
+```css
+/** Call when the card has arrived in the slot. Both layers are aria-hidden with pointer-events: none. */
+export function pulse(ring: HTMLElement, edge: HTMLElement) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    edge.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], 700);
+    return;
+  }
+  ring.animate(
+    [{ transform: 'scale(0.15)', opacity: 0.9 }, { transform: 'scale(1)', opacity: 0 }],
+    { duration: 620, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+  );
+  // The circle grows from the slot, so the light runs up both sides together.
+  edge.animate(
+    [
+      { clipPath: 'circle(12% at 50% 100%)', opacity: 1 },
+      { clipPath: 'circle(125% at 50% 100%)', opacity: 1, offset: 0.55 },
+      { clipPath: 'circle(125% at 50% 100%)', opacity: 0 },
+    ],
+    { duration: 900, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+  );
+}
+/* .ring { border: 2px solid #ffd9a0; border-radius: 50%; opacity: 0; }  centered on the slot
+   .edge { inset: 0; border-radius: inherit; opacity: 0;
+           box-shadow: inset 0 0 0 2px #ffc980, inset 0 0 18px 2px rgb(255 178 84 / 0.55); } */
 ```
 
 ### Never scale from 0 (`never-scale-from-zero`)
@@ -954,6 +1056,41 @@ row.style.transform = `translateY(${shiftY}px)`;
 /* @media (prefers-reduced-motion: reduce) { .reorder-row { transition-duration: 0.01ms; } } */
 ```
 
+### Make room with overshoot (`make-room-overshoot`)
+- Platforms: web, mobile, desktop | Use cases: mobile-app, saas-dashboard | Render: css | Spec: 460ms cubic-bezier(0.34, 1.56, 0.64, 1)
+- Summary: When someone joins, everyone moves over, goes a little too far, and settles back. The new person grows into the gap.
+- Use when: Call participants, avatar groups, players in a lobby, and other small groups that change while people watch.
+- Why it works: The group reacts to the arrival, so people see who joined and that the others are still there. The small overshoot gives the row weight and makes a list update feel like people moving over on a bench.
+- Seen in: bencho.dev
+- Cross-platform implementation: Web: compute each position and set translateX; @starting-style gives the entrance. iOS: an HStack with withAnimation(.spring(response: 0.4, dampingFraction: 0.65)) and a .scale.combined(with: .opacity) transition. Android: Modifier.animateItem() with a spring.
+- Accessibility: Announce joins and leaves politely, one message for each change. Show names and not only colors or initials. Reduced motion removes the move and the scale.
+- Quick prompt: Animate a centered row of avatars when a person joins or leaves. Everyone already there moves to the new position with transform: translateX() over 460ms and cubic-bezier(0.34, 1.56, 0.64, 1), so they go slightly past the position and settle back. The new person appears in the open place, growing from scale 0.6 and opacity 0 over 420ms with the same curve. Put the move and the entrance on two nested elements, so each has its own timing. Use transitions and not keyframes, so a second person can join during the move. Key the list by person and not by index. When someone leaves, close the gap with the same motion. Use this for groups of about eight or fewer. For larger groups, show a count ("+12"). Announce it in a role="status" element: "Ines joined. 3 in the call". With reduced motion, place everyone at once and only fade the new person in.
+- Do: Key each item by person, so the same element moves. Use transitions, so a new arrival changes the target in the middle of a move. Group arrivals that come within about 300ms.
+- Avoid: Do not overshoot in dense tables or long lists. Do not bounce more than once. Do not move a button that someone may be about to press.
+```css
+/* Each person is an <li key={person.id}> placed from the center of the row. */
+.person {
+  position: absolute;
+  left: 50%;
+  transform: translateX(var(--x)); /* (index - (count - 1) / 2) * slot width, minus half an avatar */
+  transition: transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* The entrance is on a child, so it does not fight with the move. */
+.person > .avatar {
+  transition:
+    scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 200ms ease-out;
+  @starting-style {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .person { transition: none; }
+  .person > .avatar { transition: opacity 200ms ease-out; }
+}
+```
+
 ### Bending photo zoom (`bending-photo-zoom`)
 - Platforms: web, desktop | Use cases:  | Render: css | Spec: 360ms · cubic-bezier(0.22, 1, 0.36, 1)
 - Summary: A photo card subtly curves in 3D perspective as it scales up on click or tap.
@@ -1034,6 +1171,52 @@ for (const p of particles) {
   p.x += p.vx;
   p.y += p.vy;
   p.alpha -= 0.018;
+}
+```
+
+### Pixel dissolve between images (`pixel-dissolve-swap`)
+- Platforms: web, mobile, desktop | Use cases: landing-page | Render: canvas | Spec: 750ms · blocks 1 → 16 → 1px · cells change from 25% to 75%
+- Summary: The image breaks into large pixels, the blocks change to the next image in random order, and it comes back into focus.
+- Use when: A cover, a gallery, or a before-and-after image, where the change itself is part of the show.
+- Why it works: At the largest block size both images are only color, so the change between them is easy to accept. Random order avoids a hard line across the picture, and the return to sharp detail draws attention to the new image.
+- Cross-platform implementation: Web: one 2D canvas is enough for one picture. For full-screen images, do the same in a WebGL fragment shader. iOS: a SwiftUI .layerEffect Metal shader. Android: a RuntimeShader (AGSL) on Android 13 and later.
+- Accessibility: Update aria-label when the picture changes. Reduced motion uses a short fade. The blocks must not flash: change each cell only once.
+- Quick prompt: Swap two images with a pixel dissolve on one <canvas>, 750ms in total. Raise the block size in steps of 1, 2, 4, 8, 16px up to the middle, then bring it back down in the same steps. To draw blocks, draw the image very small, then draw it back large with imageSmoothingEnabled = false. Divide the picture into 16px cells and give each cell a random moment between 25% and 75%. Before its moment a cell shows the old image, after it the new one. Draw both images at the same block size in each frame. End with the new image at full quality. Both images must be loaded before it starts. If the person asks for the next image during the change, finish this one at once and start the next. Scale the canvas for the screen density. Give the canvas role="img" and a label that changes with the image. With reduced motion, cross-fade over 150ms. Use it on one image at a time.
+- Do: Load the next image before the change starts. Use block sizes that double, so the grid lines stay in place. Update the text label in the same moment as the image.
+- Avoid: Do not run it by itself on a loop. Do not use it on images that people compare in detail. Do not draw thousands of separate DOM elements. Use one canvas.
+```css
+const CELL = 16;
+
+/** Draw small, then enlarge with smoothing off: that is the whole pixel effect. */
+function drawBlocks(ctx: CanvasRenderingContext2D, image: CanvasImageSource, w: number, h: number, block: number, small: HTMLCanvasElement) {
+  small.width = Math.ceil(w / block);
+  small.height = Math.ceil(h / block);
+  small.getContext('2d')!.drawImage(image, 0, 0, small.width, small.height);
+  ctx.imageSmoothingEnabled = block === 1;
+  ctx.drawImage(small, 0, 0, small.width * block, small.height * block);
+}
+
+export function pixelDissolve(ctx: CanvasRenderingContext2D, from: CanvasImageSource, to: CanvasImageSource, w: number, h: number) {
+  const columns = Math.ceil(w / CELL);
+  const turn = Array.from({ length: columns * Math.ceil(h / CELL) }, () => 0.25 + Math.random() * 0.5);
+  const small = document.createElement('canvas');
+  const began = performance.now();
+  let frame = requestAnimationFrame(function step(now) {
+    const t = Math.min(1, Math.max(0, (now - began) / 750));
+    if (t === 1) return void ctx.drawImage(to, 0, 0, w, h); // finish at full quality
+    const block = 2 ** Math.round(Math.log2(CELL) * Math.min(1, Math.sin(Math.PI * t) * 1.25));
+    drawBlocks(ctx, from, w, h, block, small);
+    ctx.save();
+    ctx.beginPath();
+    turn.forEach((when, i) => {
+      if (t >= when) ctx.rect((i % columns) * CELL, Math.floor(i / columns) * CELL, CELL, CELL);
+    });
+    ctx.clip(); // only the cells whose moment has passed
+    drawBlocks(ctx, to, w, h, block, small);
+    ctx.restore();
+    frame = requestAnimationFrame(step);
+  });
+  return () => cancelAnimationFrame(frame);
 }
 ```
 
@@ -1874,6 +2057,49 @@ export function StreamingAnswer({ endpoint, prompt }: { endpoint: string; prompt
 }
 ```
 
+### Skeleton sweep reveal (`skeleton-sweep-reveal`)
+- Platforms: web, mobile, desktop | Use cases: saas-dashboard, ai-app, mobile-app | Render: css | Spec: 800ms cubic-bezier(0.45, 0, 0.25, 1) · once per load
+- Summary: When the content arrives, a band of light crosses the skeleton and leaves the real content behind it.
+- Use when: Cards, profiles, and results where the skeleton has the same layout as the content.
+- Why it works: A skeleton that disappears in one frame makes people look twice to find what changed. A moving edge leads the eye across the card in reading order and shows that the new content took the place of the gray shapes.
+- Cross-platform implementation: Web: animate clip-path: inset() on both layers and transform on the light. All of them run without layout work. iOS: use a mask with a moving LinearGradient. Android: drawWithContent with clipRect in Compose.
+- Accessibility: Set aria-busy on the container and aria-hidden on the skeleton. Keep unloaded content out of the tab order with visibility: hidden. Announce once when it finishes. Reduced motion removes the sweep.
+- Quick prompt: Reveal loaded content by wiping the skeleton away. Put the skeleton and the content in the same box with the same layout. When the data arrives, move one edge from left to right over 800ms with cubic-bezier(0.45, 0, 0.25, 1): clip the skeleton away on the left of the edge with clip-path and uncover the content behind it. Put a soft 64px band of light on the edge. All three use the same distance, duration, and curve, so they stay together. Do not animate width or left. Run the sweep once, only when content arrives. When loading starts again, show the skeleton at once, with no reverse sweep. In a list, sweep the whole list as one surface, or start each card at most 60ms after the last. If the data arrives in less than 200ms, skip the skeleton and the sweep. Set aria-busy on the box while it loads, hide the skeleton from screen readers, and announce the result once in a role="status" element. With reduced motion, swap with no movement.
+- Do: Give the skeleton the exact layout of the content, so nothing shifts. Use one duration and curve for the skeleton, the content, and the light. Let people use the content as soon as it is there. The sweep must not block clicks.
+- Avoid: Do not hold back content to show the animation. Do not loop the sweep. A repeating shine means "still loading". Do not sweep each row of a long list separately.
+```css
+/* <div class="card" data-state="loading | ready">
+     <div class="skeleton" aria-hidden="true">…</div>
+     <div class="content">…</div>
+     <span class="light" aria-hidden="true"></span>
+   </div> */
+.card { position: relative; overflow: hidden; --band: 64px; }
+.skeleton, .content, .light { position: absolute; inset: 0; }
+
+.card[data-state='loading'] {
+  .skeleton { clip-path: inset(0); }
+  .content  { clip-path: inset(0 100% 0 0); visibility: hidden; }
+  .light    { transform: translateX(-100%); opacity: 0; }
+}
+/* All three edges travel the same distance: the card plus the band. */
+.card[data-state='ready'] {
+  .skeleton { clip-path: inset(0 0 0 calc(100% + var(--band))); }
+  .content  { clip-path: inset(0 calc(-1 * var(--band)) 0 0); }
+  .light    { transform: translateX(var(--band)); }
+  .skeleton, .content { transition: clip-path 800ms cubic-bezier(0.45, 0, 0.25, 1); }
+  .light { transition: transform 800ms cubic-bezier(0.45, 0, 0.25, 1); }
+}
+.light { pointer-events: none; }
+.light::after {
+  content: ''; position: absolute; inset: 0 0 0 auto; width: var(--band);
+  background: linear-gradient(to right, transparent, rgb(255 255 255 / 0.8));
+}
+@media (prefers-reduced-motion: reduce) {
+  .card .skeleton, .card .content { transition: none; }
+  .light { display: none; }
+}
+```
+
 ### BlurHash placeholders (`blurhash-placeholders`)
 - Platforms: web, mobile, desktop | Use cases:  | Render: canvas | Spec: 0ms initial field · 380ms sharp crossfade
 - Summary: A tiny color-field canvas paints immediately and crossfades cleanly into the sharp loaded image.
@@ -1984,6 +2210,56 @@ export function UploadRow({ upload, cancel, retry, remove }: { upload: Upload } 
 }
 ```
 
+### Button that becomes its progress bar (`button-to-progress-bar`)
+- Platforms: web, mobile, desktop | Use cases: saas-dashboard, mobile-app, forms-checkout | Render: css | Spec: 300ms shape · 100ms label out · linear fill
+- Summary: Press Upload and the button flattens into the progress bar for that upload. When it finishes, the button comes back.
+- Use when: One upload, download, export, or install, started from a button on a card.
+- Why it works: The progress appears in the place the person just pressed, so they do not have to look for it. The same shape shows the start, the work, and the end, and it cannot be pressed twice.
+- Seen in: App Store download button
+- Cross-platform implementation: Web: animate clip-path on the track and transform: scaleX() on the fill. Use XMLHttpRequest or a resumable upload library for real progress. iOS: matchedGeometryEffect between a Capsule button and a ProgressView. Android: animate the height and corner size in one Surface.
+- Accessibility: Use role="progressbar" with aria-valuenow. Manage focus both ways. Announce the start and the end only. A 40px button is large enough for a mouse; give it 44px on touch screens.
+- Quick prompt: Build an upload card where the button turns into its own progress bar. The button is a 40px pill in a soft accent color. On press, the label fades out in 100ms and the pill flattens to a 6px bar in the same place over 300ms with cubic-bezier(0.22, 1, 0.36, 1). The pill color becomes the track, and a solid accent fill grows from the left. Flatten it with clip-path: inset(17px 0 round 20px) inside a box that stays 40px high, so nothing below it moves. Show the amount sent in the line under the file name ("18.4 of 48.2 MB") and a Cancel button in the same card. When the server confirms, show "Uploaded" with a check mark, and bring the button back with a new label ("Upload again"). On failure, bring the button back as "Try again" with the reason. Give the bar role="progressbar" and the file name as its label. Move focus to Cancel when the button goes away, and back to the button when it returns. With reduced motion, change the shape at once. For several files, use one row for each file.
+- Do: Keep the height of the area fixed, so the card does not jump. Keep a visible Cancel button while the bar is there. Move focus to the control that takes the place of the button.
+- Avoid: Do not hide what is happening. Show the amount in numbers too. Do not show "Uploaded" at 100% sent. Wait for the server. Do not use it for work with no known progress. Use a loading button.
+```css
+export function UploadButton({ name, sent, sending, start, cancel }: {
+  name: string; sent: number; sending: boolean; start: () => void; cancel: () => void;
+}) {
+  const main = useRef<HTMLButtonElement>(null);
+  const stop = useRef<HTMLButtonElement>(null);
+  const first = useRef(true);
+  // One button replaces the other. Keep focus on the one that is there.
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (document.activeElement === document.body) (sending ? stop : main).current?.focus();
+  }, [sending]);
+
+  return (
+    <div style={{ position: 'relative', height: 40 }}>
+      <div
+        role={sending ? 'progressbar' : undefined}
+        aria-label={sending ? name : undefined}
+        aria-valuenow={sending ? sent : undefined}
+        style={{
+          position: 'absolute', inset: 0, background: 'var(--accent-soft)',
+          clipPath: sending ? 'inset(17px 0px round 20px)' : 'inset(0px 0px round 20px)',
+          transition: 'clip-path 300ms cubic-bezier(0.22, 1, 0.36, 1)', // none with reduced motion
+        }}
+      >
+        {sending && (
+          <div style={{ height: '100%', background: 'var(--accent)', transformOrigin: 'left', transform: `scaleX(${sent / 100})`, transition: 'transform 150ms linear' }} />
+        )}
+      </div>
+      <button ref={main} type="button" inert={sending} onClick={start}
+        style={{ position: 'absolute', inset: 0, opacity: sending ? 0 : 1, transition: 'opacity 100ms' }}>
+        Upload
+      </button>
+      {sending && <button ref={stop} type="button" onClick={cancel} style={{ position: 'absolute', right: 0, bottom: '100%' }}>Cancel</button>}
+    </div>
+  );
+}
+```
+
 ### Stale-while-revalidate (`stale-while-revalidate`)
 - Platforms: web, mobile, desktop | Use cases: saas-dashboard | Render: css | Spec: 0ms cached render · background refresh pill
 - Summary: Displays cached data instantly at 0ms while refreshing silently in the background.
@@ -2056,7 +2332,6 @@ const undo = () => { if (lastDeleted) setItems(prev => [...prev, lastDeleted]); 
 - Summary: Compare the two ways to show a long list. A button keeps the footer in reach. Scroll loading suits feeds.
 - Use when: Product grids, search results, activity logs, comments, and feeds with more items than one page should load.
 - Why it works: A button gives people a place to stop, and a clear idea of how much is left. Automatic loading removes a step when there is no goal, but it also takes away the end of the page and the sense of position.
-- Seen in: 
 - Cross-platform implementation: Web: use cursor paging, because page offsets repeat or skip rows when new items arrive. Add content-visibility: auto or a virtual list after a few hundred rows. iOS: load in .onAppear of a row near the end. Android: the Paging 3 library covers loading, error, and retry.
 - Accessibility: Infinite scroll can trap keyboard users above the footer, so it always needs a limit. Moving focus to the first new item lets screen reader users continue in order. Do not move focus after an automatic load, because the person did not ask for it.
 - Quick prompt: Add paging to this list. Use a "Load more" button by default. Use automatic loading only for a feed that people browse without a goal, and even then load two pages on scroll and show the button after that, so the page footer can be reached. The button names the amount ("Load 20 more"). While loading, it keeps its size, shows a spinner and "Loading", and ignores more clicks (use aria-disabled, not disabled, so it keeps focus). New items go in above the button and nothing already on screen moves. After a button load, move focus to the first new item, which has tabindex="-1". For automatic loading, watch an empty element at the end of the list with IntersectionObserver and a rootMargin of 400px, so items arrive before the person gets there. Announce "40 of 120 items shown" in a role="status" element. At the end, say so: "That is all 120 items". If a load fails, keep the list and change the button to "Could not load. Try again". Put the page number or cursor in the URL, and restore the items and the scroll position when the person comes back.
@@ -2562,6 +2837,41 @@ export function useTabFocus() {
 */
 ```
 
+### Stretching tab indicator (`stretch-tab-indicator`)
+- Platforms: web, mobile, desktop | Use cases: saas-dashboard, mobile-app, desktop-tool | Render: css | Spec: 380ms · full stretch at 42%
+- Summary: The highlight stretches over the old and new tab, then shrinks to fit the new one.
+- Use when: Tabs and filters with labels of different widths, where a sliding pill must also change size.
+- Why it works: For a moment the highlight touches both tabs, so the eye sees one object that moved and not two that blinked. The stretch also hides the change in width between a short label and a long one.
+- Cross-platform implementation: Web: the Web Animations API can animate clip-path: inset() between three keyframes. iOS: matchedGeometryEffect with two springs, a fast one for the front edge and a slow one for the back edge. Android: animate the two edges of a custom TabRow indicator with different springs.
+- Accessibility: The copy of the labels needs aria-hidden. Follow the tabs pattern: arrow keys, one tab stop, aria-selected, and a labelled tabpanel. The selected label needs 4.5:1 contrast on the pill. Reduced motion removes the stretch.
+- Quick prompt: Build tabs with a pill highlight that stretches. When the person picks a tab, the highlight first grows to cover both the old and the new tab, then its back edge catches up until it fits the new one. Total 380ms, with the full stretch at 42%. Draw it with clip-path and not with width or left: put a second copy of the tab row, in the selected colors, on top of the first, and clip it to the highlight with inset(top right bottom left round 999px). The label colors then change exactly at the edge of the pill. Hide the copy from screen readers and from the pointer. Measure each tab with offsetLeft and offsetWidth, and measure again when the row resizes. If the person picks another tab during the move, start from the current clip-path. Use role="tablist", role="tab", and aria-selected. Arrow keys move between tabs, Home and End go to the first and last, and only the selected tab is in the tab order. With reduced motion, move the highlight at once.
+- Do: Start each move from where the highlight is now, so fast taps stay smooth. Measure the tabs again after a resize or a font load. Keep the label weight the same in both states, so the widths match.
+- Avoid: Do not animate left and width. They cause layout work on each frame. Do not stretch for longer than 400ms. Tabs are used often. Do not fade label colors separately. They go out of step with the pill.
+```css
+/** `layer` is a copy of the tab row in the selected colors, aria-hidden, on top of the real row. */
+export function moveHighlight(layer: HTMLElement, from: HTMLElement | null, to: HTMLElement) {
+  const around = (a: HTMLElement, b: HTMLElement) => {
+    // Both rows need the same offsetParent. Subtracting layer.offsetLeft removes its padding.
+    const left = Math.min(a.offsetLeft, b.offsetLeft) - layer.offsetLeft;
+    const right = Math.max(a.offsetLeft + a.offsetWidth, b.offsetLeft + b.offsetWidth) - layer.offsetLeft;
+    return `inset(0px ${layer.offsetWidth - right}px 0px ${left}px round 999px)`;
+  };
+  const now = getComputedStyle(layer).clipPath; // correct even in the middle of a move
+  const end = around(to, to);
+  layer.style.clipPath = end;
+  if (!from || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  layer.getAnimations().forEach((a) => a.cancel());
+  layer.animate(
+    [
+      { clipPath: now, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' },
+      { clipPath: around(from, to), offset: 0.42, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      { clipPath: end },
+    ],
+    { duration: 380 },
+  );
+}
+```
+
 ### Amazon safe triangle (`amazon-safe-triangle`)
 - Platforms: web, desktop | Use cases: saas-dashboard, desktop-tool, landing-page | Render: css | Spec: Geometric cross-product check on pointermove
 - Summary: Keeps a nested submenu open while the pointer travels diagonally across adjacent parent rows.
@@ -2969,7 +3279,6 @@ td.num { text-align: right; }
 - Summary: A text field that searches a server as you type, with clear loading and empty states and full keyboard control.
 - Use when: Choosing one item from a list too long to load at once: a city, a customer, an assignee, or a repository.
 - Why it works: People know part of the name they want, so typing two letters is faster than scrolling a long list. Separate loading and empty states stop them from giving up on a search that has not finished yet.
-- Seen in: 
 - Cross-platform implementation: Web: no native element does this, because datalist cannot show loading or empty states. Use the code here or a tested library such as Downshift, React Aria, or Ariakit. iOS: push a list screen with .searchable. Android: Material 3 SearchBar with a results list.
 - Accessibility: Follow the ARIA combobox pattern: focus stays in the input and aria-activedescendant names the highlighted option. Keep status text such as "Searching…" outside the listbox, because a listbox can contain only options and groups. Options need a height of at least 24px, or 44px on touch screens.
 - Quick prompt: Build an async combobox: a labelled text input with role="combobox" and a popup with role="listbox". Search 250ms after the last key press. Each new search aborts the one before it, so an old response can never replace a newer one. Show four popup states: loading (a spinner in the field and "Searching…", with earlier results kept but not selectable), results (the first one highlighted), empty (No city matches "zz"), and error (with a way to try again). Keys: Down and Up open the list and move the highlight with wrap-around, Enter selects, Escape closes the list and a second Escape clears the field. Keep DOM focus in the input and point aria-activedescendant at the highlighted option. Set aria-expanded, aria-controls, and aria-autocomplete="list". Announce the result count in a role="status" element. If focus leaves before a choice is made, put back the last selected value. The popup sits on top of the page and never pushes content down.
@@ -3208,7 +3517,6 @@ export function ValidatedForm({ fields, onValid }: { fields: Field[]; onValid: (
 - Summary: Shows each password rule before typing starts, ticks it off as it is met, and lets people see what they typed.
 - Use when: Sign-up, password reset, and change-password forms.
 - Why it works: People get a password right the first time when they can see the rules and their own typing. A list that ticks itself off turns a rejection after submit into feedback during typing.
-- Seen in: 
 - Cross-platform implementation: Web: check length and personal words in the browser, and check leaked passwords on the server. For a better strength estimate use zxcvbn-ts, loaded only on this screen. iOS: set .textContentType(.newPassword) and passwordRules. Android: set ContentType.NewPassword for autofill.
 - Accessibility: Do not rely on color: use a different icon and hidden "Met" or "Not met" text for each rule. Change the name of the Show button, and do not add aria-pressed as well, because "Hide password, pressed" is confusing. Allowing paste and password managers is also a WCAG 2.2 requirement (3.3.8 Accessible Authentication).
 - Quick prompt: Build a new-password field. List every requirement under the field from the start, in concrete words: "At least 12 characters", "Does not contain your name", "Not a common password". While the person types, tick each rule as it is met (check icon, green text, hidden text "Met:"). Keep rules that are not met neutral during typing. Turn them red with an × only after the field loses focus. Add a Show/Hide text button inside the field that changes the input type between password and text, keeps the focus and the caret, and has the name "Show password" or "Hide password". Show a three-step strength bar with a word beside it: Weak until every rule passes, Good at 12 characters, Strong at 16 or more. Use autocomplete="new-password", allow paste and password managers, accept at least 64 characters, and accept spaces. Link the rules with aria-describedby. Announce "2 of 3 requirements met" in a role="status" element 700ms after typing stops. Do not ask for the password twice.
@@ -4064,7 +4372,6 @@ TabView {
 - Summary: One card changes its layout by the space it is given, not by the screen. It works in a sidebar, a grid, or a full page.
 - Use when: Cards, list items, and widgets that appear in columns of different widths on the same page.
 - Why it works: The screen width says nothing about a card in a sidebar. When the component decides from its own space, it works in every layout, including the ones that nobody has designed yet.
-- Seen in: 
 - Cross-platform implementation: Web: size container queries work in all browsers since early 2023. Tailwind 4: add @container to the wrapper and use @sm: or @min-[24rem]: on the children. SwiftUI: ViewThatFits. Compose: BoxWithConstraints.
 - Accessibility: Keep the DOM order the same as the visual order in every layout. Use rem for the steps, so a larger text size moves the card to the roomier layout. Text that is hidden in the narrow layout must not be the only place for important information.
 - Quick prompt: Build one card component that reflows by the width of its own container. Use CSS container queries, not media queries and not JavaScript. Wrap the card in an element with container-type: inline-size, because an element cannot query its own size. Write the narrow layout first, with no query: image on top, then the title, one line of detail, and a full-width button. From 24rem of container width, put the image on the left at 8rem and the text beside it. From 32rem, widen the image to 11rem and show the description, cut to two lines. Keep the same HTML and the same reading order in every layout, and do not render a second copy for another size. Use min-width: 0 on the text column, so long titles shorten instead of overflowing. Do not animate the change. Test it in a 240px sidebar, in a three-column grid, and at full width on one page.
@@ -4153,7 +4460,6 @@ leftPane.style.width = `${pct}%`;
 - Summary: The header row and the first column stay in view while a wide table scrolls. Each header is a button that sorts.
 - Use when: Invoices, orders, users, and any table that is taller or wider than its space.
 - Why it works: A number means nothing without its row name and its column name. Keeping both in view lets people read any cell without scrolling back, and sorting brings the rows that matter to the top.
-- Seen in: 
 - Cross-platform implementation: Web: CSS sticky needs no scroll listener for the layout. No ancestor between the cell and the scroll area may have overflow set. Sort on the server when the table is paged. Over about 1,000 rows, render only the visible ones. macOS: SwiftUI Table with sortOrder. Windows: a DataGrid control.
 - Accessibility: aria-sort goes on the <th>, not on the button, and only on one column. The arrow is decorative, so hide it with aria-hidden. Without scroll-padding, a header can receive focus while it is hidden behind the sticky column, which fails WCAG 2.4.11 Focus Not Obscured.
 - Quick prompt: Build a sortable data table in its own scroll area. Use a real <table> with a <caption>, <th scope="col"> headers, and <th scope="row"> for the first column. Keep the header row fixed with position: sticky; top: 0 and the first column with left: 0. The corner cell needs both and the highest z-index. Give sticky cells an opaque background and use border-collapse: separate, because collapsed borders do not stick. Show an edge shadow beside the column only after scrollLeft > 0. Put a <button> that fills each header cell. The first click sorts text A to Z and amounts from high to low. The next click reverses the order. Set aria-sort="ascending" or "descending" only on the sorted column. Show an arrow on that column, and reserve its space in the others so widths never change. Compare numbers as numbers and dates as dates, keep equal rows in their old order, and put empty values last. Right-align numbers with tabular figures. Announce "Sorted by Amount, descending" in a role="status" element. Make the scroll area focusable with a label, and set scroll-padding to the sticky sizes so a focused header is never hidden.

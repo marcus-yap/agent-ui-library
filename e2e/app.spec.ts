@@ -241,6 +241,36 @@ test('accent buttons use dark text in dark mode', async ({ page }) => {
   await expect.poll(onAccent).toBe('#18181b');
 });
 
+test('hold to confirm works from the keyboard, and an early release does nothing', async ({ page }) => {
+  await page.goto('/patterns/hold-to-confirm');
+  const button = page.locator('[data-demo]').getByRole('button', { name: 'Hold to delete' });
+  await button.focus();
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(300);
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(1200);
+  await expect(button).toBeVisible();
+  await page.keyboard.down('Space');
+  await expect(page.locator('[data-demo]').getByText('Deleted')).toBeVisible();
+  await page.keyboard.up('Space');
+});
+
+test('the stretching tab highlight ends exactly on the selected tab', async ({ page }) => {
+  await page.goto('/patterns/stretch-tab-indicator');
+  const demo = page.locator('[data-demo]');
+  const tab = demo.getByRole('tab', { name: 'Artists' });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  const off = await tab.evaluate((el) => {
+    const layer = el.closest('[data-demo]')!.querySelector<HTMLElement>('[role=tablist] + [aria-hidden]')!;
+    const [, right, , left] = layer.style.clipPath.match(/[\d.]+(?=px)/g)!.map(Number);
+    const box = layer.getBoundingClientRect();
+    const target = el.getBoundingClientRect();
+    return Math.max(Math.abs(box.left + left - target.left), Math.abs(box.right - right - target.right));
+  });
+  expect(off).toBeLessThan(1);
+});
+
 test('a pattern page runs its live demo', async ({ page }) => {
   await page.goto('/patterns/overshoot-toggle.html');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Overshoot toggle');

@@ -174,7 +174,7 @@ for (const cat of categories) {
     fullLines.push(`- Summary: ${item.summary}`);
     fullLines.push(`- Use when: ${item.whenToUse}`);
     fullLines.push(`- Why it works: ${item.whyItWorks}`);
-    fullLines.push(`- Seen in: ${item.realWorldExamples.join(', ')}`);
+    if (item.realWorldExamples.length) fullLines.push(`- Seen in: ${item.realWorldExamples.join(', ')}`);
     fullLines.push(`- Cross-platform implementation: ${item.implementationGuide}`);
     fullLines.push(`- Accessibility: ${item.accessibilityNotes}`);
     fullLines.push(`- Quick prompt: ${item.prompt}`);
