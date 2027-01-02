@@ -50,6 +50,13 @@ export const CORS_HEADERS: Record<string, string> = {
   'X-RateLimit-Limit': String(RATE_LIMIT_MAX),
 };
 
+/** For a generated SVG. Opened on its own, it cannot run scripts or load anything. */
+export const SVG_HEADERS: Record<string, string> = {
+  'Content-Type': 'image/svg+xml; charset=utf-8',
+  'X-Content-Type-Options': 'nosniff',
+  'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; sandbox",
+};
+
 export interface QueryParam {
   description: string;
   /** JSON Schema, published as is. parseQuery() enforces enum, maxLength, minimum, and maximum. */
@@ -208,25 +215,15 @@ export const QUERY = {
   },
 } as const satisfies Record<string, Record<string, QueryParam>>;
 
-/** True when the Accept header ranks Markdown at least as high as HTML. */
+/** True when the Accept header names Markdown, and ranks neither HTML nor JSON above it. */
 export function prefersMarkdown(acceptHeader: string | null): boolean {
-  if (!acceptHeader) return false;
-  const parts = acceptHeader.split(',').map((part) => {
-    const [mediaRaw, ...params] = part.trim().split(';');
-    const media = (mediaRaw ?? '').trim().toLowerCase();
-    let q = 1;
-    for (const p of params) {
-      const m = p.trim().match(/^q=([0-9.]+)$/i);
-      if (m) {
-        const parsed = Number.parseFloat(m[1]);
-        if (Number.isFinite(parsed)) q = parsed;
-      }
-    }
-    return { media, q };
-  });
-  const mdEntry = parts.find((p) => p.media === 'text/markdown');
-  if (!mdEntry || mdEntry.q <= 0) return false;
-  const htmlEntry = parts.find((p) => p.media === 'text/html');
-  if (htmlEntry && htmlEntry.q > mdEntry.q) return false;
-  return true;
+  const ranks = new Map(
+    (acceptHeader ?? '').split(',').map((part) => {
+      const [media, ...params] = part.split(';').map((piece) => piece.trim().toLowerCase());
+      const q = Number.parseFloat(params.find((p) => p.startsWith('q='))?.slice(2) ?? '1');
+      return [media, Number.isFinite(q) ? q : 1];
+    }),
+  );
+  const markdown = ranks.get('text/markdown') ?? 0;
+  return markdown > 0 && markdown >= (ranks.get('text/html') ?? 0) && markdown >= (ranks.get('application/json') ?? 0);
 }

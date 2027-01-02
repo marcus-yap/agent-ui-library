@@ -1,4 +1,4 @@
-import { onColor } from './contrast';
+import { onColor, readableOn } from './contrast';
 import type { CSSProperties } from 'react';
 import type {
   BrandBagState,
@@ -90,16 +90,8 @@ export function computeBrandTintVars(
   const rgb = hexToRgb(rawAccent);
   if (!rgb) return undefined;
   const [r, g, b] = rgb;
-  const luminance = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-
-  // Keep text-link accent legible in both modes
-  const accentText = dark
-    ? luminance < 0.45
-      ? shiftBrightness(rawAccent, 1.45)
-      : rawAccent
-    : luminance > 0.62
-    ? shiftBrightness(rawAccent, 0.58)
-    : rawAccent;
+  // Links sit on every surface of this site. These two, from tokens.css, have the least contrast with them.
+  const accentText = readableOn(rawAccent, dark ? '#313138' : '#e5e5eb');
 
   return {
     '--accent': rawAccent,

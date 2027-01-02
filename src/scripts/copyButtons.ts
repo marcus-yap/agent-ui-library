@@ -1,14 +1,22 @@
 for (const button of document.querySelectorAll<HTMLButtonElement>('button[data-copy]')) {
+  const code = button.parentElement?.querySelector('pre');
+  const status = button.parentElement?.querySelector('[role="status"]');
+  let reset = 0;
   button.addEventListener('click', async () => {
-    const text = button.parentElement?.querySelector('pre')?.textContent ?? '';
+    let message = 'Copied';
     try {
-      await navigator.clipboard.writeText(text);
-      button.textContent = 'Copied';
+      await navigator.clipboard.writeText(code?.textContent ?? '');
     } catch {
-      button.textContent = 'Press Ctrl+C';
-      const code = button.parentElement?.querySelector('pre');
+      message = 'Press Ctrl+C';
       if (code) window.getSelection()?.selectAllChildren(code);
     }
-    window.setTimeout(() => (button.textContent = 'Copy'), 1600);
+    button.textContent = message;
+    // The name of the button does not change, so say the result here.
+    if (status) status.textContent = message;
+    window.clearTimeout(reset);
+    reset = window.setTimeout(() => {
+      button.textContent = 'Copy';
+      if (status) status.textContent = '';
+    }, 1600);
   });
 }

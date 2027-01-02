@@ -5,7 +5,7 @@
 - Live Showcase: https://uimd.dev/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - Curated by: Marcus Yap · MIT License
-- Totals: 196 patterns | 52 dictionary terms | 14 UI sounds | 19 style kits | 12 font pairings | 6 blueprints | 17 guidelines | 28 prompts | 64 websites | 46 ecosystem resources
+- Totals: 196 patterns | 52 dictionary terms | 14 UI sounds | 19 style kits | 12 font pairings | 6 blueprints | 17 guidelines | 28 prompts | 64 websites | 45 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
@@ -30,7 +30,7 @@
 - [About ui.md](https://uimd.dev/about): Purpose, craft methodology, MIT maintenance, and catalog totals.
 - [Contact](https://uimd.dev/contact): GitHub Issues, private security reports, and content removal requests.
 - [Accessibility](https://uimd.dev/accessibility): What the site supports, how it is tested, known limits, and every accessibility guideline, pattern, and prompt.
-- [Privacy Policy](https://uimd.dev/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.
+- [Privacy Policy](https://uimd.dev/privacy): No accounts and no cookies, cookieless page-view counts, what stays in your browser, and how the preview proxy works.
 
 ## Live Vercel API Endpoints (Canonical `/api/v1/*`)
 
@@ -56,7 +56,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - [Industry Templates JSON](https://uimd.dev/industries.json): 36 website templates for kinds of business, with colors, fonts, voice, sample copy, page sections, and a prompt.
 - [UI Sounds JSON](https://uimd.dev/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
 - [Styles & Blueprints JSON](https://uimd.dev/styles.json): 19 brand aesthetic kits and 6 responsive page layout blueprints.
-- [Ecosystem Directory JSON](https://uimd.dev/ecosystem.json): 46 curated UI libraries, agent skills, motion guides, and HIG references.
+- [Ecosystem Directory JSON](https://uimd.dev/ecosystem.json): 45 curated UI libraries, agent skills, motion guides, and HIG references.
 - [Agent Routing Guide](https://uimd.dev/AGENTS.md): Quick task routing table and repo defaults.
 - [Claude Guide](https://uimd.dev/CLAUDE.md): The same guide, at the path Claude Code looks for.
 - [Ecosystem Guide](https://uimd.dev/ECOSYSTEM.md): Markdown overview of companion libraries and archives.
@@ -78,7 +78,7 @@ Install all of them in a project: `npx skills add marcus-yap/agent-ui-library`
 - [Apple HIG & Liquid Glass](https://uimd.dev/hig/apple-hig-liquid-glass.md) (`apple-hig-liquid-glass`, mobile/desktop): Translucent Liquid Glass belongs strictly on the floating control layer — never content cards. Enforce 44×44pt targets, SF Pro Dynamic Type, and Reduce Transparency fallbacks.
 - [Material Design 3 & M3 Expressive](https://uimd.dev/hig/material-design-3-expressive.md) (`material-design-3-expressive`, mobile/web): Use spring physics tokens (spatial vs. critically damped effects), 48×48dp touch targets, and adaptive Window Size Classes to reshape navigation cleanly from phone to desktop.
 - [Microsoft Fluent 2 & Desktop OS](https://uimd.dev/hig/fluent-2-desktop-conventions.md) (`fluent-2-desktop-conventions`, desktop/web): Match native desktop conventions: one primary action per view, platform-correct dialog button order (Windows left vs. macOS right), system fonts, sentence case, and strict modal focus trapping.
-- [Vercel Web Interface Guidelines & Emil's 7 Laws](https://uimd.dev/hig/vercel-web-interface-guidelines.md) (`vercel-web-interface-guidelines`, web/desktop/mobile): High-signal production engineering rules for web forms, hit areas, URL state, native links, and fast tactile motion (<300ms, never scale from 0, zero animation on repeated daily actions).
+- [Vercel Web Interface Guidelines & 7 Motion Laws](https://uimd.dev/hig/vercel-web-interface-guidelines.md) (`vercel-web-interface-guidelines`, web/desktop/mobile): High-signal production engineering rules for web forms, hit areas, URL state, native links, and fast tactile motion (<300ms, never scale from 0, zero animation on repeated daily actions).
 - [OKLCH & Dark Mode Elevation Physics](https://uimd.dev/hig/oklch-color-dark-mode.md) (`oklch-color-dark-mode`, web/mobile/desktop): In dark mode, higher surfaces are lighter — never pure #000000 with glaring #FFFFFF copy. Use OKLCH semantic tokens, translucent white hairlines, and luminance steps to create crisp depth.
 - [Typography Math, 4pt/8pt Grid & Z-Index](https://uimd.dev/hig/typography-spacing-zindex.md) (`typography-spacing-zindex`, web/mobile/desktop): Replace arbitrary pixel guesses with predictable reading math: 45–75ch line length, unitless line-heights, concentric border radii, 4pt/8pt rhythm, and a strict 6-tier z-index scale.
 - [WCAG 2.2 AA Accessibility Checklist](https://uimd.dev/hig/wcag-22-accessibility.md) (`wcag-22-accessibility`, web/mobile/desktop): Mandatory baseline compliance: 4.5:1 normal text contrast, 3:1 large text and UI controls, 320px reflow, text-spacing tolerance, unobscured focus, and never locking pinch-zoom.
@@ -380,16 +380,16 @@ Install all of them in a project: `npx skills add marcus-yap/agent-ui-library`
 - **"The One Feeling" Landing Page Prompt** (`one-feeling-master-prompt`): Locks one singular emotional target, photo-sampled 3-color palette, 4px spacing scale, radius hierarchy, and interaction-only motion.
 - **Single-Hue OKLCH Calibration & Accent Audit** (`color-calibration-and-scrim-pass`): Eliminates hue drift, muddy sRGB gradients, harsh 2-stop photo scrims, and over-saturated accents in one disciplined pass.
 - **Design review from a screenshot** (`screenshot-design-review`): Turns a screenshot into a short, ranked list of problems, each with evidence, a fix, and a way to check it.
-- **10% speed motion audit (Jakub Krehel)** (`ten-percent-speed-motion-audit`): Inspects animations at slow-motion speed to catch awkward icon morphs, clipping shadows, and text jitter.
+- **10% speed motion audit** (`ten-percent-speed-motion-audit`): Inspects animations at slow-motion speed to catch awkward icon morphs, clipping shadows, and text jitter.
 - **Mobile native-feel polish pass (iOS & Android)** (`mobile-native-feel-pass`): Hardens responsive web apps or React Native screens with thumb zones, safe areas, sheets, and 44px targets.
 - **Desktop power-user polish pass (macOS & Windows)** (`desktop-power-user-pass`): Upgrades SaaS dashboards and tools with keyboard navigation, split panes, scrubbers, and context menus.
 - **Modern CSS Replacement Audit (Read-Only)** (`modern-css-replace-js-audit`): Finds JS listeners and wrappers replaceable by native Baseline CSS (scroll(), position-try, field-sizing, :playing, <details> fragments, border-area).
 - **Apple HIG & Liquid Glass native review** (`apple-hig-native-review`): Audits iOS, macOS, and Apple-inspired web UI against Liquid Glass layering, 44pt targets, Dynamic Type, and Reduce Transparency.
 - **Responsive pass across screen shapes** (`responsive-pass-across-screen-shapes`): Tests one page at narrow, short, square, and wide sizes, then fixes the cause of each break.
-- **Matt Pocock "Grill Me" frontend scoping** (`matt-pocock-grill-me-interview`): Makes the agent interview you with 3–5 sharp questions before guessing layouts or architecture.
+- **"Grill me" frontend scoping** (`matt-pocock-grill-me-interview`): Makes the agent interview you with 3–5 sharp questions before guessing layouts or architecture.
 - **Real-browser end-to-end verification loop** (`real-browser-verification-loop`): Requires the agent to boot the app, click through flows in a real browser, check mobile width, and prove results.
 - **Bespoke standalone tool / artifact prompt** (`standalone-artifact-builder`): Builds a self-contained single-purpose interactive app (e.g., 2D/3D planner, calculator, visualizer) ready to share.
-- **Vercel Web Interface Guidelines & motion audit** (`vercel-web-interface-audit`): Audits web forms, hit areas, links, URL state, and Emil Kowalski motion laws before shipping.
+- **Vercel Web Interface Guidelines & motion audit** (`vercel-web-interface-audit`): Audits web forms, hit areas, links, URL state, and motion laws before shipping.
 - **Empty, loading, and error state pass** (`empty-loading-error-state-pass`): Finds every view that loads data, and designs the states that normal test data never shows.
 - **Form usability and error pass** (`forms-usability-pass`): Reworks a form so that people can fill it with autofill and the keyboard, and can recover from every error.
 - **AI chat interface build** (`ai-chat-interface-build`): Builds a streaming chat with Stop, visible tool steps, sources, approvals, and recovery from failure.

@@ -2,7 +2,7 @@
 
 Live showcase: https://uimd.dev/ | Curated by Marcus Yap | Repository: https://github.com/marcus-yap/agent-ui-library
 API Portal: https://uimd.dev/developers | CLI: https://uimd.dev/cli | OpenAPI 3.1: https://uimd.dev/openapi.json | API Catalog: https://uimd.dev/.well-known/api-catalog
-Total patterns: 196 | Dictionary terms: 52 | Sounds: 14 | Style kits: 19 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 17 | Prompts: 28 | Websites: 64 | Ecosystem resources: 46
+Total patterns: 196 | Dictionary terms: 52 | Sounds: 14 | Style kits: 19 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 17 | Prompts: 28 | Websites: 64 | Ecosystem resources: 45
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -56,7 +56,7 @@ All descriptions follow ASD-STE100 Simplified Technical English.
 - Align dense desktop chrome strictly to a 4px / 8px grid.
 ```
 
-### Vercel Web Interface Guidelines & Emil's 7 Laws (`vercel-web-interface-guidelines`)
+### Vercel Web Interface Guidelines & 7 Motion Laws (`vercel-web-interface-guidelines`)
 - Authority: Vercel Web Interface Guidelines + Emil Kowalski | Platforms: web, desktop, mobile
 - Summary: High-signal production engineering rules for web forms, hit areas, URL state, native links, and fast tactile motion (<300ms, never scale from 0, zero animation on repeated daily actions).
 - Metrics: Desktop / Touch target: ≥24px / ≥44px | Mobile input floor: ≥ 16px | Entrance scale start: 0.93–0.95 → 1 | Active press feedback: scale(0.97) | UI motion budget: < 300ms | Looping decoration: Pause > 5s
@@ -202,7 +202,7 @@ All descriptions follow ASD-STE100 Simplified Technical English.
 - Summary: Eight one-line rules every web app should ship in global CSS and forms — zero layout shift, no iOS input zoom, safe-area padding, and duplicate-submit safety.
 - Metrics: Scrollbar gutter: stable | Headline / Body wrap: balance / pretty | Mobile viewport: 100dvh | Mobile input floor: ≥ 16px | Scroll chaining: contain | Duplicate submits: Idempotency-Key
 - Pitfalls: Applying `text-wrap: balance` to long multi-line paragraphs (browsers cap balance at ~6 lines and slow layout). Forgetting `viewport-fit=cover` in the viewport meta tag so `env(safe-area-inset-bottom)` resolves to 0px. Generating a fresh `Idempotency-Key` inside the retry handler instead of reusing one per form submission intent.
-```markdown
+````markdown
 ## Production CSS & Form Baseline Rules
 Drop these 8 rules into every web app before adding custom component polish:
 
@@ -235,7 +235,7 @@ p { text-wrap: pretty; }
 ```
 
 Also include `viewport-fit=cover` in `<meta name="viewport">` and attach a per-intent `Idempotency-Key: crypto.randomUUID()` header on mutating checkout/submit POST requests so double-clicks and retries never double-charge.
-```
+````
 
 ### Responsive & Adaptive Layout (`responsive-adaptive-layout`)
 - Authority: WCAG 2.2 Reflow + Modern CSS Layout | Platforms: web, mobile, desktop
@@ -4419,7 +4419,9 @@ TabView {
   SearchView().tabItem { Label("Search", systemImage: "magnifyingglass") }
   ProfileView().tabItem { Label("You", systemImage: "person") }
 }
+#if os(iOS)
 .tabBarMinimizeBehavior(.onScrollDown)
+#endif
 /* iOS 26: keep glass strictly on floating bar chrome via .glassEffect() */
 ```
 
@@ -4516,7 +4518,9 @@ NavigationStack {
     ItemRow(item: item)
   }
   .navigationTitle("Inbox")
+  #if os(iOS)
   .navigationBarTitleDisplayMode(.large)
+  #endif
 }
 ```
 
@@ -6126,7 +6130,7 @@ Rules:
 Verify: read your list again next to the image. Remove each finding that you cannot point to. If you can edit the code, apply the first 3 fixes, take a new screenshot at the same size, and compare the two before you report.
 ```
 
-### 10% speed motion audit (Jakub Krehel) (`ten-percent-speed-motion-audit`)
+### 10% speed motion audit (`ten-percent-speed-motion-audit`)
 - Category: motion-platform | When to use: After implementing transitions, modals, drawers, tabs, or interactive cards.
 - Summary: Inspects animations at slow-motion speed to catch awkward icon morphs, clipping shadows, and text jitter.
 - Why it works: Human eyes notice cheap motion as a vague "off" feeling at 100% speed. Checking frame-by-frame (or at 10% playback in Chrome DevTools Animations panel) exposes exact root causes instantly.
@@ -6227,7 +6231,7 @@ Verify at every size:
 Report a table: size, problem, cause, fix, and result. Show the before and after screenshots for the two worst sizes.
 ```
 
-### Matt Pocock "Grill Me" frontend scoping (`matt-pocock-grill-me-interview`)
+### "Grill me" frontend scoping (`matt-pocock-grill-me-interview`)
 - Category: verification-workflow | When to use: When your feature idea is still fuzzy or high-stakes before writing any code.
 - Summary: Makes the agent interview you with 3–5 sharp questions before guessing layouts or architecture.
 - Why it works: Five minutes of targeted Q&A eliminates hours of rebuilding the wrong layout, wrong density, or wrong component tree.
@@ -6270,7 +6274,7 @@ Build a self-contained, interactive single-purpose tool for [GOAL] with zero fil
 
 ### Vercel Web Interface Guidelines & motion audit (`vercel-web-interface-audit`)
 - Category: verification-workflow | When to use: Pre-launch code review for any React, Next.js, or Vite web interface.
-- Summary: Audits web forms, hit areas, links, URL state, and Emil Kowalski motion laws before shipping.
+- Summary: Audits web forms, hit areas, links, URL state, and motion laws before shipping.
 - Why it works: Turns subjective "feels rough" web bugs into concrete, checkable DOM and CSS assertions an agent can verify line by line.
 - Pitfalls: Avoid animating keyboard-heavy row selections or command menus purely to look polished.
 ```text
@@ -6429,13 +6433,13 @@ You tend to converge toward generic "on-distribution" AI templates. Avoid this b
 - Category: verification-workflow | When to use: Web-enabled agents (Claude Code, Codex, Cursor with fetch) needing exact specs without dumping a giant file into context.
 - Summary: Lets web-capable coding agents fetch focused patterns, sound recipes, style kits, or starter CSS tokens straight from the live API.
 - Why it works: Targeted query retrieval keeps context windows lean while grounding every UI decision in exact timings, accessibility notes, and tested snippets.
-- Pitfalls: Do not fetch full JSON dumps when a focused /api/search query returns the exact 2–5 specs you need.
+- Pitfalls: Do not fetch full JSON dumps when a focused /api/v1/search query returns the exact 2–5 specs you need.
 ```text
 Before building or auditing UI, fetch focused design guidance from ui.md:
 - Search patterns, sounds, style kits, HIG rules, prompts, or exemplar sites:
-  https://uimd.dev/api/search?q=<topic>&format=md
+  https://uimd.dev/api/v1/search?q=<topic>&format=md
 - Pull ready-to-paste CSS tokens (apple-hig | dark-ladder | motion | all):
-  https://uimd.dev/api/tokens?preset=apple-hig&format=css
+  https://uimd.dev/api/v1/tokens?preset=apple-hig&format=css
 Apply the returned timing specs, accessibility rules, and anti-slop constraints directly.
 ```
 
@@ -7092,7 +7096,7 @@ Design and build a website for this business: boutique hotel. A website for a sm
 Visitor: Two people who plan a weekend. They compare four tabs, and they want the full price and the real size of the room.
 The one idea to build the page around: Rooms by sound. Harbor, courtyard, or street: each room tells what you hear at 7 am, and the booking bar stays in reach.
 
-Look: background #F7E9CB, surface #FFF8E8, text #3B2115, secondary text #6E4C37, accent #A04718. 16px tabs, full circles for photos. Fonts: Caprasimo 400 for headings, DM Sans 400 to 600 for the rest. Motion: 240ms ease-in-out; stripes do not move.
+Look: background #F7E9CB, surface #FFF8E8, text #3B2115, secondary text #6E4C37, accent #A04718. 16px panels, 16px tabs and buttons, full circles for photos. Fonts: Caprasimo 400 for headings, DM Sans 400 to 600 for the rest. Motion: 240ms ease-in-out; stripes do not move.
 - Warm cream, brown text, and three warm stripes that bend around the photo. Use the stripes one time on each page.
 - Headings are in a fat, soft serif from the 1970s. Keep them short.
 - Choices are round tabs, like the buttons of an old radio. The chosen one is filled.
@@ -7192,7 +7196,7 @@ Design and build a website for this business: tour operator. A website for small
 Visitor: Someone with nine days off who travels alone. They want to know who else comes, how hard it is, and what is not in the price.
 The one idea to build the page around: Choose by effort. Each trip has one honest number for the hardest day, and the same page shows how many places are left.
 
-Look: background #F7E9CB, surface #FFF8E8, text #3B2115, secondary text #6E4C37, accent #AF3E1B. 16px tabs, full circles for photos. Fonts: Caprasimo 400 for headings, DM Sans 400 to 600 for the rest. Motion: 240ms ease-in-out; stripes do not move.
+Look: background #F7E9CB, surface #FFF8E8, text #3B2115, secondary text #6E4C37, accent #AF3E1B. 16px panels, 16px tabs and buttons, full circles for photos. Fonts: Caprasimo 400 for headings, DM Sans 400 to 600 for the rest. Motion: 240ms ease-in-out; stripes do not move.
 - Warm cream, brown text, and three warm stripes that bend around the photo. Use the stripes one time on each page.
 - Headings are in a fat, soft serif from the 1970s. Keep them short.
 - Choices are round tabs, like the buttons of an old radio. The chosen one is filled.
@@ -7542,7 +7546,7 @@ Design and build a website for this business: photographer portfolio. A website 
 Visitor: A photo editor with ten minutes, or a couple with a date. They want to know if the tenth picture is as good as the first.
 The one idea to build the page around: The contact sheet. People see a whole roll, with the chosen frame marked, and understand how she works.
 
-Look: background #1A1A1A, surface #2A2A2A, text #F4EFE8, secondary text #BDB4A9, accent #E6C79A. 999px on buttons, 0 on photos. Fonts: Gilda Display 400 for headings, Mulish 400 to 600 for the rest. Motion: 500ms ease-out fades.
+Look: background #1A1A1A, surface #2A2A2A, text #F4EFE8, secondary text #BDB4A9, accent #E6C79A. 999px on buttons, 0 on cards and photos. Fonts: Gilda Display 400 for headings, Mulish 400 to 600 for the rest. Motion: 500ms ease-out fades.
 - The dim photo fills the screen, and the words are centered over its darkest parts.
 - Near-black with a warm tint, never pure black. Text is warm white.
 - One light color, like a lamp in the room. It is on the main button and the chosen answer only.
@@ -7740,7 +7744,7 @@ Design and build a website for this business: home cleaning service. A website f
 Visitor: A parent with two jobs. They want a price without a phone call, and they want to know who gets the key.
 The one idea to build the page around: Count the rooms, see the price. Then the page shows the face and the name of the person who will come.
 
-Look: background #FFFFFF, surface #F0F5FB, text #14233A, secondary text #4D5C72, accent #0B4EA2. 6px on fields and buttons, 10px on the form. Fonts: Figtree 700 for headings, Figtree 400 to 600 for the rest. Motion: 150ms ease-out.
+Look: background #FFFFFF, surface #F0F5FB, text #14233A, secondary text #4D5C72, accent #0B4EA2. 10px form panel, 6px fields and buttons. Fonts: Figtree 700 for headings, Figtree 400 to 600 for the rest. Motion: 150ms ease-out.
 - The first screen has a form that people can finish in under a minute. It is on a white panel over a pale blue area.
 - A thin dark bar at the top has the phone number or the hours.
 - Put proof next to the button: a real rating with its source, a license number, or a guarantee with its terms.
@@ -9524,7 +9528,7 @@ Adopt the Kinetic Typography look:
 ```
 
 ### Hand-Drawn Collage (`hand-drawn-collage` · Cut · Taped · Warm)
-- Fonts: Gaegu + Karla | Radii: 0px paper, 4px buttons | Motion: 200ms ease-out, with a turn of 1 to 2 degrees
+- Fonts: Gaegu + Karla | Radii: 0px paper cards, 4px buttons | Motion: 200ms ease-out, with a turn of 1 to 2 degrees
 ```text
 Adopt the Hand-Drawn Collage look:
 - Colors: #F4EFE4 page, #FFFFFF surface, #2B2A27 text, #6A655B secondary text, and #C73E1D for the main action.
@@ -9593,6 +9597,111 @@ Adopt the Pixel Art look:
 - Typography: Pixelify Sans from 18px up, for labels of up to four words. Use Work Sans for all other text.
 - Motion: Two to four frames in steps. No easing and no blur.
 - Fits developer tools, speakers, and agencies with a reason to look back. Avoid it in forms.
+```
+
+### Source-List Workspace (`source-list-workspace`)
+- Summary: Sticky 224px left navigation rail with recessed search paired against a generous unboxed reading/specimen canvas.
+```text
+Build a macOS-inspired Source-List Workspace layout:
+- Left sidebar (224px, sticky, scrollable independently) with a recessed search input and contiguous zero-gap filter rows.
+- Right main area with a crisp bottom-hairline header row and spacious 2-column unboxed specimen grid.
+- On mobile (<1024px), collapse sidebar filters into a compact disclosure + single horizontal capsule strip.
+```
+```html
+<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-10 items-start">
+  <aside className="hidden lg:block sticky top-20 max-h-[calc(100dvh-96px)] overflow-y-auto space-y-6">...</aside>
+  <main className="min-w-0 space-y-6">...</main>
+</div>
+```
+
+### Full-Viewport Bento Hero (`full-viewport-bento-hero`)
+- Summary: Centered optical headline filling 100dvh with a compact 3×2 desktop / 2×3 mobile grid of visual section portals and scroll cue.
+```text
+Build a Full-Viewport Bento Hero shell:
+- Use min-h-[100dvh] flex flex-col justify-between so content breathes cleanly without clipping on short laptops or phones.
+- Keep top chrome borderless (wordmark left, circular controls right).
+- Present 4-6 concise visual portal cards in grid-cols-2 lg:grid-cols-3 with live miniature previews inside each tile.
+- Pair with a gentle scroll-cue button and optional chapter-boundary scroll resistance.
+```
+```html
+<section className="min-h-[100dvh] flex flex-col justify-between py-10 px-4">
+  <div className="flex-1 flex flex-col justify-center">
+    <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-center">...</h1>
+    <div className="mt-8 grid grid-cols-2 lg:grid-cols-3 gap-3 max-w-5xl mx-auto w-full">...</div>
+  </div>
+  <button className="mx-auto text-xs text-neutral-500">Scroll to explore ↓</button>
+</section>
+```
+
+### Three-Pane Inspector IDE (`split-pane-ide`)
+- Summary: Slim file/nav rail, fluid central canvas or feed, and crisp right-hand property inspector with quiet footer status bar.
+```text
+Build a Three-Pane Desktop Workspace shell:
+- Left rail (200px): collapsible navigation tree.
+- Center stage (1fr, overflow-y-auto): primary content or canvas.
+- Right inspector (280px): tabular key-value properties and numeric scrubbers.
+- Bottom status bar (28px): quiet background sync status. Add resizable dividers with wide 8px hit rails.
+```
+```html
+<div className="h-[100dvh] grid grid-rows-[48px_1fr_28px]">
+  <header className="border-b px-4 flex items-center justify-between">...</header>
+  <div className="grid md:grid-cols-[200px_minmax(0,1fr)_280px] min-h-0">
+    <aside className="hidden md:block border-r overflow-y-auto">...</aside>
+    <main className="min-w-0 overflow-y-auto">...</main>
+    <aside className="hidden lg:block border-l overflow-y-auto">...</aside>
+  </div>
+  <footer className="border-t px-3 flex items-center text-[11px]">Synced</footer>
+</div>
+```
+
+### Grouped Settings Sheet (`settings-sheet`)
+- Summary: Single narrow column grouping related rows inside soft elevated surfaces with hairline inner dividers and aligned right controls.
+```text
+Build a calm Grouped Settings Sheet layout:
+- Cap column width at max-w-2xl centered with generous breathing room.
+- Group related controls inside rounded-[14px] subtle surface containers with internal divide-y hairline separators (no box around every row!).
+- Keep label + short helper on left, switch/select/button aligned cleanly on right; commit button labels use specific verb+noun text.
+```
+```html
+<div className="max-w-2xl mx-auto px-4 space-y-6">
+  <section className="rounded-2xl bg-[var(--surface-subtle)] divide-y divide-[var(--ring)]">
+    <div className="px-4 py-3.5 flex items-center justify-between gap-4">...</div>
+    <div className="px-4 py-3.5 flex items-center justify-between gap-4">...</div>
+  </section>
+</div>
+```
+
+### Editorial Reading Column (`editorial-reader`)
+- Summary: Optimal 62–68ch reading width with generous vertical cadence, floating side outline on wide screens, and crisp footnotes.
+```text
+Build an Editorial Reading Column shell:
+- Restrict prose width strictly to 62-68 characters (max-w-[65ch]) with 15-17px body text and 1.55-1.65 line height.
+- Give H2 headings generous top spacing (mt-12) and subtle hairline breaks; keep interactive figures/demos wider than text when helpful.
+- Avoid noisy sidebars or sticky promotional banners.
+```
+```html
+<article className="max-w-[65ch] mx-auto px-5 py-12 space-y-6 text-[16px] leading-[1.6]">
+  <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">...</h1>
+  <p className="text-[var(--ink-muted)]">...</p>
+</article>
+```
+
+### Adaptive Glass Island + Mobile Dock (`mobile-bottom-dock`)
+- Summary: Top centered floating glass pill on desktop (≥768px) switching smoothly into a thumb-zone bottom frosted dock + detached search orb on phones.
+```text
+Build an Adaptive Glass Island + Mobile Bottom Dock navigation shell:
+- Desktop (>=768px): one centered floating frosted-glass pill at top-3 containing home mark, section tabs with sliding active indicator, search trigger, and theme toggle.
+- Mobile (<768px): open top canvas + floating bottom frosted dock (icon + short label tabs) paired with a detached 44x44px circular Search orb right beside it, honoring env(safe-area-inset-bottom).
+- Stack floating action/pack bars above the dock on mobile.
+```
+```html
+{/* Desktop Glass Island */}
+<nav className="hidden md:flex fixed top-3 left-1/2 -translate-x-1/2 z-30 rounded-full backdrop-blur-2xl px-2 py-1">...</nav>
+{/* Mobile Bottom Dock + Detached Search Orb */}
+<div className="md:hidden fixed bottom-[max(12px,env(safe-area-inset-bottom))] inset-x-3 z-30 flex justify-center gap-2">
+  <nav className="rounded-full backdrop-blur-2xl px-1.5 py-1 flex items-center gap-0.5">...</nav>
+  <button className="w-11 h-11 rounded-full backdrop-blur-2xl shrink-0">🔍</button>
+</div>
 ```
 
 ## Font Pairings (Web + Apple SF / SwiftUI)
@@ -9689,14 +9798,13 @@ Use IBM Plex Mono strictly when building a genuine hardware, synth, ledger, or t
 - **unslop (heydamir)** (agent-skills, web, Free): Open-source Claude skill by Damir Sokolovsky detailing concrete typography, spacing, and color rules to remove AI slop. Best for: Auditing and stripping generic purple gradients, tracked uppercase tags, and fake chrome. Agent usage: Install as a Claude plugin or mirror its concrete token rules in your `DESIGN.md`. Ref: https://github.com/heydamir/unslop
 - **Impeccable (pbakaus)** (agent-skills, web, Free): Frontend craft skill suite offering `/impeccable init`, `/impeccable audit`, and `/impeccable polish` commands. Best for: Guided multi-pass design critique and incremental visual polish inside coding agents. Agent usage: Run init once per repo, then audit/polish screens after implementing core functionality. Ref: https://github.com/pbakaus/impeccable
 - **mattpocock/skills** (agent-skills, web/desktop, Free): Engineering workflow skills including `grill-me` scoping interviews and `Improve Codebase Architecture`. Best for: Preventing rushed architecture decisions and untangling tightly coupled agent-written modules. Agent usage: Run `grill-me` before building major UI flows and architecture review when refactoring. Ref: https://github.com/mattpocock/skills
-- **pstack (Lauren Tan)** (agent-skills, web/desktop, Free): Agent skill plugin featuring `No Comments` workaround audits and `Test Behavior, Not Implementation`. Best for: Cleaning up stale AI patches and catching weak tests that pass even when UI behavior breaks. Agent usage: In Cursor: run `/add-plugin pstack` then `/setup-pstack`. Commit before running edit-capable cleanup skills. Ref: https://www.tiktok.com/@thehypekevin/video/7724580369609133320
+- **pstack (Lauren Tan)** (agent-skills, web/desktop, Free): Agent skill plugin featuring `No Comments` workaround audits and `Test Behavior, Not Implementation`. Best for: Cleaning up stale AI patches and catching weak tests that pass even when UI behavior breaks. Agent usage: In Cursor: run `/add-plugin pstack` then `/setup-pstack`. Commit before running edit-capable cleanup skills. Ref: https://github.com/cursor/plugins/tree/main/pstack
 - **UI/UX Pro Max Skill** (agent-skills, web/mobile, Free): Community skill pack referenced in Claude website workflows for structured design rules and visual hierarchy. Best for: Bootstrapping consistent palettes, typography scales, and page rhythm on new builds. Agent usage: Load alongside your project `DESIGN.md` so brand decisions stay explicit. Ref: https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
 - **Vercel Web Interface Guidelines** (agent-skills, web/desktop, Free): Open-source checklist and agent skill covering forms, hit areas, links, URL state, and crisp web interactions. Best for: Auditing production web apps before shipping to eliminate subtle UX friction. Agent usage: Load directly in code reviews or pair with our `vercel-web-interface-audit` prompt. Ref: https://github.com/vercel-labs/web-interface-guidelines
 - **Emil Kowalski Agent Skills** (agent-skills, web/mobile, Free): Design-engineering agent skills featuring `ui-research`, `prototype`, and `break-ui` edge-case stress testing. Best for: Stress-testing UI ambiguity (duplicate names, long labels, awkward states) before shipping. Agent usage: Run `break-ui` after building components to expose visual and state edge cases automatically. Ref: https://github.com/emilkowalski/skills
 - **Chrome DevTools MCP** (agent-skills, web/desktop, Free): Official MCP bridge exposing DOM, network, console errors, performance traces, and screenshots directly to coding agents. Best for: Debugging broken UI, slow LCP, memory leaks, and verifying real browser behavior. Agent usage: Attach to your coding agent so UI fixes start from live console and layout measurements. Ref: https://github.com/ChromeDevTools/chrome-devtools-mcp
 - **Playwright MCP** (agent-skills, web, Free): Microsoft’s MCP server that lets an agent drive a real browser through the accessibility tree instead of screenshots. Best for: Clicking through flows, testing forms and keyboard paths, and checking that controls have accessible names. Agent usage: Ask the agent to walk the main flow after each UI change. If a control is missing from the snapshot, a screen reader cannot use it well either. Ref: https://github.com/microsoft/playwright-mcp
 - **animations.dev (Emil Kowalski)** (motion-guides, web/mobile, Paid): Definitive design-engineering curriculum on timing curves, springs, interruptibility, and tactile web motion. Best for: Learning why great animations feel effortless instead of slow or robotic. Agent usage: Cite Emil’s principles: composite properties only, ease-out entrances, interruptible transitions, 100–300ms caps. Ref: https://animations.dev/
-- **Rauno Freiberg — Craft** (motion-guides, web/desktop, Free): Iconic collection of high-craft interaction prototypes exploring sound, physics, progressive blur, and micro-details. Best for: Studying world-class software restraint and physical intuition. Agent usage: Share specific interaction names/screenshots from Rauno’s experiments as clear visual references. Ref: https://rauno.me/craft
 - **Jakub Krehel — Interfaces** (motion-guides, web/mobile, Free): Home of "Make Interfaces Feel Better" and the 10%-speed slow-motion animation audit. Best for: Catching subtle optical, shadow, radius, and easing flaws during final polish. Agent usage: Pair with our `10% speed motion audit` prompt in the Prompts tab. Ref: https://jakub.kr/
 - **Josh W. Comeau — Interactive Guides** (motion-guides, web, Free): Crystal-clear interactive tutorials on CSS shadows, Flexbox, Grid, sprites, and spring physics. Best for: Deeply understanding why layered translucent shadows, springs, and layouts look crisp. Agent usage: Reference layered shadow elevation and spring damping values when tuning design tokens. Ref: https://www.joshwcomeau.com/
 - **Laws of UX** (motion-guides, web/mobile/desktop, Free): Concise visual reference covering Fitts’s Law, Hick’s Law, Jakob’s Law, Doherty Threshold, and more. Best for: Justifying hit slop, progressive disclosure, 400ms latency budgets, and simplified menus. Agent usage: Cite named UX laws during product critiques to ground decisions in human perception. Ref: https://lawsofux.com/
@@ -9711,7 +9819,7 @@ Use IBM Plex Mono strictly when building a genuine hardware, synth, ledger, or t
 - **Microsoft Fluent 2** (platform-higs, desktop/web, Free): Windows & cross-platform design language covering dense desktop workspaces, Mica/Acrylic surfaces, and keyboard parity. Best for: Windows desktop apps, Electron/Tauri workspaces, and enterprise SaaS dashboards. Agent usage: Reference Fluent 2 elevation tiers, compact toolbar spacing, and focus-visible contrast on Windows. Ref: https://fluent2.microsoft.design/
 - **W3C ARIA Authoring Practices Guide** (platform-higs, web, Free): W3C patterns for dialogs, tabs, menus, combo boxes, grids, and more, with the expected keys, roles, and working examples. Best for: Checking how a custom widget must behave with the keyboard and with a screen reader. Agent usage: Name the exact pattern ("follow the APG modal dialog pattern") and ask the agent to test each listed key. Prefer a native HTML element when one does the job. Ref: https://www.w3.org/WAI/ARIA/apg/
 - **Mobbin** (inspiration-archives, mobile/web, Free / Pro): Massive searchable archive of real production screenshots and multi-step flows across iOS, Android, and Web. Best for: Grabbing concrete reference screenshots before running the 3-step Unslop workflow. Agent usage: Screenshot 1–2 real flows (e.g., Linear onboarding, Wise checkout) to anchor your DESIGN.md brief. Ref: https://mobbin.com/
-- **Ripplix** (inspiration-archives, mobile/web, Free / Pro): Curated library of recorded real-app micro-interactions and subtle motion transitions. Best for: Studying exact transition pacing, springs, and feedback moments from shipped apps. Agent usage: Identify the exact named pattern here, then grab its matching live CSS prompt from `agent-ui-library`. Ref: https://ripplix.com/
+- **Ripplix** (inspiration-archives, mobile/web, Free / Pro): Curated library of recorded real-app micro-interactions and subtle motion transitions. Best for: Studying exact transition pacing, springs, and feedback moments from shipped apps. Agent usage: Identify the exact named pattern here, then grab its matching live CSS prompt from uimd.dev. Ref: https://ripplix.com/
 - **Page Flows** (inspiration-archives, web/mobile, Paid): Annotated video walkthroughs of onboarding, settings, billing, and cancellation flows across top products. Best for: Designing complete multi-screen journeys rather than isolated hero cards. Agent usage: Use real flow step counts to prevent agents from inventing awkward 8-step signup wizards. Ref: https://pageflows.com/
 - **MotionSites.ai** (inspiration-archives, web, Free / Pro): Library of 900+ prompts and live examples for scroll-animated and 3D editorial websites. Best for: Finding strong motion direction references before writing a landing page brief. Agent usage: Pick 1 cohesive visual direction as reference rather than combining multiple loud demos. Ref: https://motionsites.ai/
 - **Land-book** (inspiration-archives, web, Free): Industry-sorted archive of real shipped landing pages, portfolios, and product sites. Best for: Grabbing realistic category-matched visual screenshots before running a DESIGN.md brief. Agent usage: Filter by your exact industry so layout density and tone fit the domain. Ref: https://land-book.com/

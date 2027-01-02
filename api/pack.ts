@@ -1,4 +1,4 @@
-import { buildBrandFile, nestMarkdown, type BrandExportFormat } from '../src/brand/spec.js';
+import { buildBrandFile, cleanLabel, nestMarkdown, type BrandExportFormat } from '../src/brand/spec.js';
 import { industryFont, industryKit, industryPrompt } from '../src/brand/industry.js';
 import { readLookId, withLook } from '../src/data/industryLooks.js';
 import { normalizeHex } from '../src/brand/palette.js';
@@ -8,15 +8,6 @@ import { jsonProblemError } from './_errors.js';
 import { parseQuery } from './_query.js';
 
 const ACCENT_HEX_RE = new RegExp(QUERY.pack.accent.schema.pattern);
-
-function sanitizeMeta(raw: string, maxLength = MAX_LABEL_LENGTH): string {
-  return raw
-    .replace(/[\x00-\x1f\x7f]/g, ' ')
-    .replace(/`/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, maxLength);
-}
 
 export async function GET(request: Request): Promise<Response> {
   try {
@@ -113,10 +104,10 @@ export async function GET(request: Request): Promise<Response> {
       getIndustries(),
     ]);
 
-    const projectName = sanitizeMeta(query.name);
-    const targetPlatform = sanitizeMeta(query.platform);
-    const colorMode = sanitizeMeta(query.mode);
-    const rawAccent = sanitizeMeta(query.accent);
+    const projectName = cleanLabel(query.name, MAX_LABEL_LENGTH);
+    const targetPlatform = cleanLabel(query.platform, MAX_LABEL_LENGTH);
+    const colorMode = cleanLabel(query.mode, MAX_LABEL_LENGTH);
+    const rawAccent = cleanLabel(query.accent, MAX_LABEL_LENGTH);
     if (rawAccent && !ACCENT_HEX_RE.test(rawAccent)) {
       return jsonProblemError({
         status: 400,
@@ -215,11 +206,17 @@ export async function GET(request: Request): Promise<Response> {
 
     if (query.export) {
       const platforms = ['web', 'ios', 'desktop'] as const;
+      const mode = colorMode.toLowerCase();
+      // Some IDs are in two collections. Keep the one that the checkout can pick, so that both give the same file.
+      const notIn = (...lists: { id: string }[][]) => {
+        const taken = new Set(lists.flat().map((x) => x.id));
+        return (x: { id: string }) => !taken.has(x.id);
+      };
       const file = buildBrandFile(query.export as BrandExportFormat, {
         name: projectName,
-        brief: sanitizeMeta(query.brief, MAX_BRIEF_LENGTH),
-        platform: platforms.find((p) => p === targetPlatform) ?? 'cross-platform',
-        mode: colorMode === 'light' || colorMode === 'dark' ? colorMode : 'both',
+        brief: cleanLabel(query.brief, MAX_BRIEF_LENGTH),
+        platform: platforms.find((p) => p === targetPlatform.toLowerCase()) ?? 'cross-platform',
+        mode: mode === 'light' || mode === 'dark' ? mode : 'both',
         accent: accentOverride ? normalizeHex(accentOverride) : null,
         kit: matchedStyles[0] ?? (industry ? industryKit(industry) : null),
         font: matchedFonts[0] ?? (industry ? industryFont(industry) : null),
@@ -230,9 +227,8 @@ export async function GET(request: Request): Promise<Response> {
         foundations: matchedFoundations,
         websites: matchedWebsites,
         prompts: matchedPrompts,
-        dictionary: matchedDictionary,
-        // A few tools share an ID with a guideline or website, which is the one the checkout can pick.
-        ecosystem: matchedEcosystem.filter((e) => ![...matchedFoundations, ...matchedWebsites].some((x) => x.id === e.id)),
+        dictionary: matchedDictionary.filter(notIn(matchedPatterns, matchedFoundations)),
+        ecosystem: matchedEcosystem.filter(notIn(matchedFoundations, matchedWebsites)),
       });
       return new Response(file.content, {
         status: 200,

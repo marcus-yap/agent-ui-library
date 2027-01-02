@@ -279,7 +279,7 @@ const RECIPES: Record<StudioLookId, { colors: (p: Palette) => Look['colors']; ph
     look: {
       mode: 'light',
       radiusPx: 16,
-      radiusSpec: '16px tabs, full circles for photos',
+      radiusSpec: '16px panels, 16px tabs and buttons, full circles for photos',
       motionSpec: '240ms ease-in-out; stripes do not move',
       direction: [
         'Warm cream, brown text, and three warm stripes that bend around the photo. Use the stripes one time on each page.',
@@ -358,8 +358,8 @@ const RECIPES: Record<StudioLookId, { colors: (p: Palette) => Look['colors']; ph
     photo: 'beside the form, bright and even, on a pale blue backdrop. Show real staff in their work clothes',
     look: {
       mode: 'light',
-      radiusPx: 6,
-      radiusSpec: '6px on fields and buttons, 10px on the form',
+      radiusPx: 10,
+      radiusSpec: '10px form panel, 6px fields and buttons',
       motionSpec: '150ms ease-out',
       direction: [
         'The first screen has a form that people can finish in under a minute. It is on a white panel over a pale blue area.',
@@ -398,8 +398,8 @@ const RECIPES: Record<StudioLookId, { colors: (p: Palette) => Look['colors']; ph
     photo: 'in a dim room with one warm light, so that a part of the object stays in the dark. The photo fills the screen',
     look: {
       mode: 'dark',
-      radiusPx: 999,
-      radiusSpec: '999px on buttons, 0 on photos',
+      radiusPx: 0,
+      radiusSpec: '999px on buttons, 0 on cards and photos',
       motionSpec: '500ms ease-out fades',
       direction: [
         'The dim photo fills the screen, and the words are centered over its darkest parts.',

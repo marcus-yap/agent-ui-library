@@ -82,6 +82,9 @@ for (const group of SYNONYM_GROUPS) {
   }
 }
 
+/** More words than this do not make a search better, and each one is compared with the whole library. */
+const MAX_TOKENS = 8;
+
 export function tokenize(raw: string): string[] {
   const normalized = raw
     .toLowerCase()
@@ -92,8 +95,7 @@ export function tokenize(raw: string): string[] {
   const rawTokens = normalized.split(' ').filter(Boolean);
   const filtered = rawTokens.filter((t) => t.length >= 2 && !STOPWORDS.has(t));
   // Preserve single-character hyphen-separated or sole tokens if everything was filtered
-  if (filtered.length > 0) return Array.from(new Set(filtered));
-  return Array.from(new Set(rawTokens));
+  return Array.from(new Set(filtered.length > 0 ? filtered : rawTokens)).slice(0, MAX_TOKENS);
 }
 
 function splitWords(lower: string): string[] {
@@ -139,7 +141,15 @@ interface FieldEval {
   via: 'exact' | 'synonym' | 'fuzzy';
 }
 
-function evalTokenInFields(token: string, prepared: { label: string; lower: string; words: string[]; weight: number }[]): FieldEval | null {
+interface PreparedField {
+  label: string;
+  lower: string;
+  /** Each word once. */
+  words: string[];
+  weight: number;
+}
+
+function evalTokenInFields(token: string, prepared: PreparedField[], isTypoOf: (word: string) => boolean): FieldEval | null {
   const synonyms = SYNONYM_MAP[token] ?? [];
   let best: FieldEval | null = null;
 
@@ -164,8 +174,7 @@ function evalTokenInFields(token: string, prepared: { label: string; lower: stri
     }
 
     if (score === 0 && token.length >= 4) {
-      const fuzzyHit = field.words.some((w) => isFuzzyMatch(token, w));
-      if (fuzzyHit) {
+      if (field.words.some(isTypoOf)) {
         score = field.weight * 1.15;
         via = 'fuzzy';
       }
@@ -179,23 +188,41 @@ function evalTokenInFields(token: string, prepared: { label: string; lower: stri
   return best;
 }
 
+/** Items do not change after they load, so their text is split into words once and not on each keystroke. */
+const preparedItems = new WeakMap<object, PreparedField[]>();
+
+function prepare(item: object, getFields: () => SearchField[]): PreparedField[] {
+  let prepared = preparedItems.get(item);
+  if (!prepared) {
+    prepared = getFields()
+      .filter((f) => f.text && f.text.trim().length > 0)
+      .map((f) => {
+        const lower = f.text.toLowerCase();
+        return { label: f.label, lower, words: Array.from(new Set(splitWords(lower))), weight: f.weight };
+      });
+    preparedItems.set(item, prepared);
+  }
+  return prepared;
+}
+
+/** isFuzzyMatch for one token. The library repeats the same words often, so each answer is kept. */
+function typoMatcher(token: string): (word: string) => boolean {
+  const known = new Map<string, boolean>();
+  return (word) => {
+    let hit = known.get(word);
+    if (hit === undefined) {
+      hit = isFuzzyMatch(token, word);
+      known.set(word, hit);
+    }
+    return hit;
+  };
+}
+
 function evalItem(
   phrase: string,
-  tokens: string[],
-  fields: SearchField[],
+  tokens: { token: string; isTypoOf: (word: string) => boolean }[],
+  prepared: PreparedField[],
 ): { score: number; matchedTokens: number; matchedIn: string | null; matchedVia: 'exact' | 'synonym' | 'fuzzy' | null } {
-  const prepared = fields
-    .filter((f) => f.text && f.text.trim().length > 0)
-    .map((f) => {
-      const lower = f.text.toLowerCase();
-      return {
-        label: f.label,
-        lower,
-        words: splitWords(lower),
-        weight: f.weight,
-      };
-    });
-
   let score = 0;
   let matchedTokens = 0;
   let bestVia: 'exact' | 'synonym' | 'fuzzy' | null = null;
@@ -212,8 +239,8 @@ function evalItem(
     }
   }
 
-  for (const token of tokens) {
-    const hit = evalTokenInFields(token, prepared);
+  for (const { token, isTypoOf } of tokens) {
+    const hit = evalTokenInFields(token, prepared, isTypoOf);
     if (!hit) continue;
     matchedTokens += 1;
     score += hit.score;
@@ -247,7 +274,7 @@ function evalItem(
   return { score, matchedTokens, matchedIn, matchedVia: matchedTokens > 0 ? bestVia : null };
 }
 
-function rankCollection<T>(
+function rankCollection<T extends object>(
   items: T[],
   query: string,
   getFields: (item: T) => SearchField[],
@@ -259,9 +286,10 @@ function rankCollection<T>(
     return items.map((item) => ({ item, score: 1, matchedIn: null, matchedVia: null }));
   }
 
+  const matchers = tokens.map((token) => ({ token, isTypoOf: typoMatcher(token) }));
   const evaluated = items.map((item) => ({
     item,
-    ...evalItem(phrase, tokens, getFields(item)),
+    ...evalItem(phrase, matchers, prepare(item, () => getFields(item))),
   }));
 
   const strictMatches = evaluated

@@ -213,9 +213,23 @@ osc.frequency.exponentialRampToValueAtTime(980 * jitter, now + 0.028);`,
     donts: [
       'Do not play loud sawtooth buzzers in quiet offices or public spaces.',
     ],
-    codeSnippet: `const lp = ctx.createBiquadFilter();
-lp.type = 'lowpass';
-lp.frequency.setValueAtTime(420, t);`,
+    codeSnippet: `[190, 152].forEach((freq, i) => {
+  const t = now + i * 0.09;
+  const osc = ctx.createOscillator();
+  const lp = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(freq, t);
+  osc.frequency.exponentialRampToValueAtTime(92, t + 0.07);
+  lp.type = 'lowpass';
+  lp.frequency.setValueAtTime(420, t);
+  gain.gain.setValueAtTime(0.0001, t);
+  gain.gain.linearRampToValueAtTime(0.28, t + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.085);
+  osc.connect(lp).connect(gain).connect(ctx.destination);
+  osc.start(t);
+  osc.stop(t + 0.095);
+});`,
     tags: ['error', 'thud', 'warning', 'validation', 'password', 'damped'],
   },
   {

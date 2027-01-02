@@ -17,7 +17,7 @@
     "prompts": 28,
     "websites": 64,
     "industries": 36,
-    "ecosystem": 46,
+    "ecosystem": 45,
     "skills": 6
   },
   "endpoints": {
@@ -27,7 +27,7 @@
     "apiCatalog": "https://uimd.dev/.well-known/api-catalog",
     "developerPortal": "https://uimd.dev/developers",
     "cliDocs": "https://uimd.dev/cli",
-    "healthApi": "https://uimd.dev/api/health",
+    "healthApi": "https://uimd.dev/api/v1/health",
     "catalogJson": "https://uimd.dev/catalog.json",
     "dictionaryJson": "https://uimd.dev/dictionary.json",
     "soundsJson": "https://uimd.dev/sounds.json",
@@ -37,10 +37,10 @@
     "websitesJson": "https://uimd.dev/websites.json",
     "industriesJson": "https://uimd.dev/industries.json",
     "ecosystemJson": "https://uimd.dev/ecosystem.json",
-    "searchApi": "https://uimd.dev/api/search?q=<topic>&format=md",
-    "packApi": "https://uimd.dev/api/pack?ids=<id1,id2>",
-    "tokensApi": "https://uimd.dev/api/tokens?preset=apple-hig&format=css",
-    "ogImage": "https://uimd.dev/api/og",
+    "searchApi": "https://uimd.dev/api/v1/search?q=<topic>&format=md",
+    "packApi": "https://uimd.dev/api/v1/pack?ids=<id1,id2>",
+    "tokensApi": "https://uimd.dev/api/v1/tokens?preset=apple-hig&format=css",
+    "ogImage": "https://uimd.dev/api/v1/og",
     "agentsMd": "https://uimd.dev/AGENTS.md",
     "claudeMd": "https://uimd.dev/CLAUDE.md",
     "ecosystemMd": "https://uimd.dev/ECOSYSTEM.md",
@@ -51,37 +51,37 @@
       "name": "ui-design-foundations",
       "description": "Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.",
       "url": "https://uimd.dev/skills/ui-design-foundations/SKILL.md",
-      "digest": "sha256-14b8618ae2681ac59b7406570793f1b57e0e7740fe8f94ca2711f907d8ec92c8"
+      "digest": "sha256-c218447ec436412a6efc7570ce7ed39aef0a0e23806984c7e9f8ba22649cbff1"
     },
     {
       "name": "ui-craft-motion",
       "description": "Web micro-interactions, easing curves, springs, and spatial motion patterns.",
       "url": "https://uimd.dev/skills/ui-craft-motion/SKILL.md",
-      "digest": "sha256-d77b977a00147519eabf6f344d1805963fb053526e624405ec3c2fbfaa0b9886"
+      "digest": "sha256-d681c21f1a657c63f1cf16bc0b608b8017e3919cf7e6e9f50756aa7a040e695e"
     },
     {
       "name": "ui-mobile-desktop",
       "description": "iOS, Android, macOS, and Windows native-feel patterns and ergonomics.",
       "url": "https://uimd.dev/skills/ui-mobile-desktop/SKILL.md",
-      "digest": "sha256-eb0180968ee6340f7146f1c44aa97b80f78224e449fbd770ffac5af382fb529b"
+      "digest": "sha256-10e66675faacd18e227d08cb50611b536299ff892cff48de6df28d12bf6d9d6d"
     },
     {
       "name": "ui-product-polish",
       "description": "Perceived performance, SWR, optimistic UI, keyboard ergonomics, hit slop, typography, and forms.",
       "url": "https://uimd.dev/skills/ui-product-polish/SKILL.md",
-      "digest": "sha256-a72a793d57e6cfbdae2a594545404ffcba4c7bb49694378b5c7f12d3a89c4317"
+      "digest": "sha256-a265264c06b88fdef6f92944bfede936dd18ae435f70b1318c11f660da01ab1a"
     },
     {
       "name": "ui-unslop",
       "description": "18 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.",
       "url": "https://uimd.dev/skills/ui-unslop/SKILL.md",
-      "digest": "sha256-ee3035779cbd24cbce4b6ec3b68477de00f11cab5fab611a6b9039116b38d9e3"
+      "digest": "sha256-244bbda68afc643b76e1d0fbe21cc674b7612be9a00ae29c12eeaee82a4cef4b"
     },
     {
       "name": "agent-prompts",
       "description": "28 self-contained frontend & design prompts including ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, and HIG/WCAG/Vercel audits.",
       "url": "https://uimd.dev/skills/agent-prompts/SKILL.md",
-      "digest": "sha256-4ba561ef083b3ba75d23f3b5edd5822c70c3579249d063b0e26528a2fa11ab89"
+      "digest": "sha256-f48d7626db2a13b741e8260a42715ffb6d1a966d7cbe7750145ed96255b30008"
     }
   ]
 }

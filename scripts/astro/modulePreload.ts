@@ -16,11 +16,13 @@ export function modulePreload(): AstroIntegration {
     hooks: {
       'astro:build:done': async ({ dir }) => {
         const root = fileURLToPath(dir);
+        // The code samples of the library are strings in these files, and a sample can import a file too.
+        const built = new Set(await readdir(path.join(root, '_astro')));
         const importsOf = new Map<string, Promise<string[]>>();
         const directImports = (file: string) => {
           let found = importsOf.get(file);
           if (!found) {
-            found = readFile(path.join(root, '_astro', file), 'utf8').then((js) => [...js.matchAll(STATIC_IMPORT)].map((m) => m[1]));
+            found = readFile(path.join(root, '_astro', file), 'utf8').then((js) => [...js.matchAll(STATIC_IMPORT)].map((m) => m[1]).filter((name) => built.has(name)));
             importsOf.set(file, found);
           }
           return found;

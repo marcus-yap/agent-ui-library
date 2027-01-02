@@ -267,7 +267,7 @@ Verify: read your list again next to the image. Remove each finding that you can
   // --- Motion, Mobile & Desktop ---
   {
     id: 'ten-percent-speed-motion-audit',
-    title: '10% speed motion audit (Jakub Krehel)',
+    title: '10% speed motion audit',
     category: 'motion-platform',
     origin: 'curated',
     summary: 'Inspects animations at slow-motion speed to catch awkward icon morphs, clipping shadows, and text jitter.',
@@ -412,7 +412,7 @@ Report a table: size, problem, cause, fix, and result. Show the before and after
   // --- Verification & Workflows ---
   {
     id: 'matt-pocock-grill-me-interview',
-    title: 'Matt Pocock "Grill Me" frontend scoping',
+    title: '"Grill me" frontend scoping',
     category: 'verification-workflow',
     origin: 'curated',
     summary: 'Makes the agent interview you with 3–5 sharp questions before guessing layouts or architecture.',
@@ -484,7 +484,7 @@ Wait for my answers, summarize the plan in 10 lines, and only then start coding.
     title: 'Vercel Web Interface Guidelines & motion audit',
     category: 'verification-workflow',
     origin: 'curated',
-    summary: 'Audits web forms, hit areas, links, URL state, and Emil Kowalski motion laws before shipping.',
+    summary: 'Audits web forms, hit areas, links, URL state, and motion laws before shipping.',
     whenToUse: 'Pre-launch code review for any React, Next.js, or Vite web interface.',
     prompt: `Audit this frontend code against Vercel Web Interface Guidelines and Emil Kowalski's 7 motion laws:
 1. Hit areas >= 24px desktop / >= 44px touch; zero dead zone between checkbox and label.
@@ -712,14 +712,14 @@ Report the results, with screenshots at 390px and 1280px.`,
     whenToUse: 'Web-enabled agents (Claude Code, Codex, Cursor with fetch) needing exact specs without dumping a giant file into context.',
     prompt: `Before building or auditing UI, fetch focused design guidance from ui.md:
 - Search patterns, sounds, style kits, HIG rules, prompts, or exemplar sites:
-  https://uimd.dev/api/search?q=<topic>&format=md
+  https://uimd.dev/api/v1/search?q=<topic>&format=md
 - Pull ready-to-paste CSS tokens (apple-hig | dark-ladder | motion | all):
-  https://uimd.dev/api/tokens?preset=apple-hig&format=css
+  https://uimd.dev/api/v1/tokens?preset=apple-hig&format=css
 Apply the returned timing specs, accessibility rules, and anti-slop constraints directly.`,
     whyItWorks:
       'Targeted query retrieval keeps context windows lean while grounding every UI decision in exact timings, accessibility notes, and tested snippets.',
     pitfalls: [
-      'Do not fetch full JSON dumps when a focused /api/search query returns the exact 2–5 specs you need.',
+      'Do not fetch full JSON dumps when a focused /api/v1/search query returns the exact 2–5 specs you need.',
     ],
     tags: ['api', 'search', 'tokens', 'web-agent', 'retrieval', 'workflow'],
   },

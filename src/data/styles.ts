@@ -122,7 +122,7 @@ export const STYLE_KITS: StyleKit[] = [
 - Colors: Soft stone #F7F5F0 canvas, #FFFFFF quiet cards, #252422 ink, #69655E warm gray metadata, restrained forest-moss #3F5E4D accent.
 - Layout: Double the whitespace you think you need; keep each section to one focal subject and short sentence-case headings.
 - Motion: Slow, grounded 280-340ms ease-out fades and shifts with zero overshoot or bounce.`,
-    cssTokens: `:root { --bg:#f7f5f0; --surface:#ffffff; --ink:#252422; --muted:#69655e; --accent:#3f5e4d; --border:rgba(37,36,34,0.09); --radius:16px; }`,
+    cssTokens: `:root { --bg:#f7f5f0; --surface:#ffffff; --ink:#252422; --muted:#69655e; --accent:#3f5e4d; --border:rgba(37,36,34,0.09); --radius:18px; }`,
     tags: ['japandi', 'calm', 'stone', 'forest', 'minimal', 'warm'],
   },
   {
@@ -136,14 +136,14 @@ export const STYLE_KITS: StyleKit[] = [
     previewKind: 'arch-mono',
     displayFontCss: '"Inter", system-ui, sans-serif',
     bodyFontCss: '"Inter", system-ui, sans-serif',
-    radiusPx: 8,
+    radiusPx: 12,
     light: { bg: '#FFFFFF', surface: '#FAFAFA', accent: '#000000', ink: '#111111', muted: '#666666', border: 'rgba(0,0,0,0.09)' },
     dark: { bg: '#0A0A0A', surface: '#141414', accent: '#FFFFFF', ink: '#EDEDED', muted: '#888888', border: 'rgba(255,255,255,0.1)' },
     designMdPrompt: `Adopt an Architectural Monochrome aesthetic:
 - Colors: Pure #FFFFFF / #FAFAFA light (or #0A0A0A / #141414 dark). Primary CTA uses inverted high-contrast monochrome ink. Reserve chromatic hue strictly for semantic status (success, error, warning, info).
 - Layout: Crisp exposed structural hairlines, generous padding, zero decorative gradients or ambient blobs.
 - Controls: Width-locked loading buttons and razor-sharp focus-visible rings.`,
-    cssTokens: `:root { --bg:#ffffff; --surface:#fafafa; --ink:#111111; --muted:#666666; --accent:#000000; --border:rgba(0,0,0,0.09); --radius:10px; }
+    cssTokens: `:root { --bg:#ffffff; --surface:#fafafa; --ink:#111111; --muted:#666666; --accent:#000000; --border:rgba(0,0,0,0.09); --radius:12px; }
 .dark { --bg:#0a0a0a; --surface:#141414; --ink:#ededed; --muted:#888888; --accent:#ffffff; --border:rgba(255,255,255,0.1); }`,
     tags: ['monochrome', 'vercel', 'minimal', 'stark', 'black-white'],
   },
@@ -300,12 +300,12 @@ export const STYLE_KITS: StyleKit[] = [
     vibe: 'Cut · Taped · Warm',
     summary: 'Paper pieces, tape, and pen marks over a clean layout, as if someone made the page at a kitchen table.',
     fontPair: 'Gaegu + Karla',
-    radiusSpec: '0px paper, 4px buttons',
+    radiusSpec: '0px paper cards, 4px buttons',
     motionSpec: '200ms ease-out, with a turn of 1 to 2 degrees',
     previewKind: 'collage',
     displayFontCss: '"Gaegu", "Comic Sans MS", cursive',
     bodyFontCss: '"Karla", system-ui, sans-serif',
-    radiusPx: 6,
+    radiusPx: 0,
     light: { bg: '#F4EFE4', surface: '#FFFFFF', accent: '#C73E1D', ink: '#2B2A27', muted: '#6A655B', border: 'rgba(43,42,39,0.18)' },
     designMdPrompt: `Adopt the Hand-Drawn Collage look:
 - Colors: #F4EFE4 page, #FFFFFF surface, #2B2A27 text, #6A655B secondary text, and #C73E1D for the main action.
@@ -314,7 +314,7 @@ export const STYLE_KITS: StyleKit[] = [
 - Layout: The grid below the pieces stays strict, so that text lines up and nothing covers a control.
 - Limit: Three pieces on each screen. Draw them for this brand, and do not use a stock set of doodles.
 - Fits bakeries, dentists for children, and products for teenagers.`,
-    cssTokens: `:root { --bg:#f4efe4; --surface:#ffffff; --ink:#2b2a27; --muted:#6a655b; --accent:#c73e1d; --border:rgba(43,42,39,0.18); --radius:6px; }`,
+    cssTokens: `:root { --bg:#f4efe4; --surface:#ffffff; --ink:#2b2a27; --muted:#6a655b; --accent:#c73e1d; --border:rgba(43,42,39,0.18); --radius:0px; }`,
     tags: ['hand-drawn', 'collage', 'doodle', 'sticker', 'playful', 'craft'],
   },
   {
@@ -447,7 +447,7 @@ export const LAYOUT_BLUEPRINTS: LayoutBlueprint[] = [
 - Right main area with a crisp bottom-hairline header row and spacious 2-column unboxed specimen grid.
 - On mobile (<1024px), collapse sidebar filters into a compact disclosure + single horizontal capsule strip.`,
     tailwindSnippet: `<div className="max-w-7xl mx-auto px-4 sm:px-6 lg:grid lg:grid-cols-[224px_minmax(0,1fr)] lg:gap-10 items-start">
-  <aside className="hidden lg:block sticky top-20 max-h-[calc(100vh-96px)] overflow-y-auto space-y-6">...</aside>
+  <aside className="hidden lg:block sticky top-20 max-h-[calc(100dvh-96px)] overflow-y-auto space-y-6">...</aside>
   <main className="min-w-0 space-y-6">...</main>
 </div>`,
     tags: ['sidebar', 'source-list', 'macos', 'workspace', 'docs'],

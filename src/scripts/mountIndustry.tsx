@@ -17,6 +17,8 @@ const item = (...parts: (string | Node)[]) => {
 /** The prompt and the look section are static HTML, so that they work without JavaScript. Write the new look into them. */
 function updatePage(base: Industry, lookId: IndustryLookId) {
   const industry = withLook(base, lookId);
+  const stage = document.querySelector<HTMLElement>('[data-industry]');
+  if (stage) stage.style.background = industry.look.colors.bg;
   document.querySelector('[data-industry-prompt] code')?.replaceChildren(industryPrompt(industry));
   document.querySelector('[data-design-link]')?.setAttribute('href', industryDesignUrl(industry, lookId));
   document.querySelector('.industry-colors')?.replaceChildren(

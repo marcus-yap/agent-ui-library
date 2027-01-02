@@ -1,14 +1,14 @@
 {
   "/": {
-    "hash": "0219c5884efc",
+    "hash": "db1b13d34c94",
     "date": "2027-01-02"
   },
   "/developers": {
-    "hash": "33e4ad09236b",
+    "hash": "006bccad003a",
     "date": "2027-01-02"
   },
   "/cli": {
-    "hash": "b5e0fc971bc8",
+    "hash": "70b14dceb793",
     "date": "2027-01-02"
   },
   "/about": {
@@ -36,23 +36,23 @@
     "date": "2027-01-02"
   },
   "/sound": {
-    "hash": "d4d81e5827b4",
+    "hash": "c2212077f3d0",
     "date": "2027-01-02"
   },
   "/styles": {
-    "hash": "bb6a66e5279a",
+    "hash": "6092d2db47e6",
     "date": "2027-01-02"
   },
   "/hig": {
-    "hash": "86b6ec44a376",
+    "hash": "03669044f635",
     "date": "2027-01-02"
   },
   "/prompts": {
-    "hash": "ce9bf9fa2c60",
+    "hash": "579fce362650",
     "date": "2027-01-02"
   },
   "/explore": {
-    "hash": "43a7db5779d9",
+    "hash": "05d40c7c934e",
     "date": "2027-01-02"
   },
   "/patterns/squash-and-stretch-toggle": {
@@ -668,7 +668,7 @@
     "date": "2027-01-02"
   },
   "/patterns/liquid-glass-control-layer": {
-    "hash": "b1f38e4229d9",
+    "hash": "393f212ef8a4",
     "date": "2027-01-02"
   },
   "/patterns/adaptive-nav-breakpoints": {
@@ -680,7 +680,7 @@
     "date": "2027-01-02"
   },
   "/patterns/apple-large-title-collapse": {
-    "hash": "de6a27d35c22",
+    "hash": "7a77ddbeb04d",
     "date": "2027-01-02"
   },
   "/patterns/resizable-split-pane": {
@@ -1060,7 +1060,7 @@
     "date": "2027-01-02"
   },
   "/hig/vercel-web-interface-guidelines": {
-    "hash": "fc1a0499e4f6",
+    "hash": "e38bf11fd2cd",
     "date": "2027-01-02"
   },
   "/hig/oklch-color-dark-mode": {
@@ -1168,7 +1168,7 @@
     "date": "2027-01-02"
   },
   "/industries/boutique-hotel": {
-    "hash": "6e4e3b42fbbd",
+    "hash": "eb95ddcfd40c",
     "date": "2027-01-02"
   },
   "/industries/wedding-event-venue": {
@@ -1176,7 +1176,7 @@
     "date": "2027-01-02"
   },
   "/industries/tour-operator": {
-    "hash": "617372e7fa6d",
+    "hash": "323117aa98a9",
     "date": "2027-01-02"
   },
   "/industries/dtc-apparel-store": {
@@ -1204,7 +1204,7 @@
     "date": "2027-01-02"
   },
   "/industries/photographer-portfolio": {
-    "hash": "eb0e44429a95",
+    "hash": "e1d3b80a298d",
     "date": "2027-01-02"
   },
   "/industries/architecture-interior-studio": {
@@ -1220,7 +1220,7 @@
     "date": "2027-01-02"
   },
   "/industries/home-cleaning-service": {
-    "hash": "8c850052d55b",
+    "hash": "d114cbf419f9",
     "date": "2027-01-02"
   },
   "/industries/auto-repair-shop": {
@@ -1260,7 +1260,7 @@
     "date": "2027-01-02"
   },
   "/openapi.json": {
-    "hash": "efce9a8923a8",
+    "hash": "eee99423957d",
     "date": "2027-01-02"
   },
   "/.well-known/api-catalog": {
@@ -1268,15 +1268,15 @@
     "date": "2027-01-02"
   },
   "/llms.txt": {
-    "hash": "ed454b27b850",
+    "hash": "ac8565d1596b",
     "date": "2027-01-02"
   },
   "/llms-full.txt": {
-    "hash": "30140649fc52",
+    "hash": "a897d064e8ba",
     "date": "2027-01-02"
   },
   "/catalog.json": {
-    "hash": "d7ee584fff77",
+    "hash": "d1c9f6e07c92",
     "date": "2027-01-02"
   },
   "/dictionary.json": {
@@ -1284,19 +1284,19 @@
     "date": "2027-01-02"
   },
   "/sounds.json": {
-    "hash": "4d3298c8b40b",
+    "hash": "7625d6e9253e",
     "date": "2027-01-02"
   },
   "/styles.json": {
-    "hash": "aee366495a95",
+    "hash": "9a03dc875bf5",
     "date": "2027-01-02"
   },
   "/foundations.json": {
-    "hash": "b75126079c60",
+    "hash": "c6e14e904c6e",
     "date": "2027-01-02"
   },
   "/prompts.json": {
-    "hash": "0312d4ada8f7",
+    "hash": "d89549005fe9",
     "date": "2027-01-02"
   },
   "/websites.json": {
@@ -1304,51 +1304,51 @@
     "date": "2027-01-02"
   },
   "/industries.json": {
-    "hash": "b0ec810a2030",
+    "hash": "a899f3cde010",
     "date": "2027-01-02"
   },
   "/ecosystem.json": {
-    "hash": "f30c90e9fa6e",
+    "hash": "a0d00109b97c",
     "date": "2027-01-02"
   },
   "/AGENTS.md": {
-    "hash": "7f4d54379097",
+    "hash": "4a7686f2158d",
     "date": "2027-01-02"
   },
   "/CLAUDE.md": {
-    "hash": "7f4d54379097",
+    "hash": "4a7686f2158d",
     "date": "2027-01-02"
   },
   "/ECOSYSTEM.md": {
-    "hash": "d0d15653fca9",
+    "hash": "1b45043e9029",
     "date": "2027-01-02"
   },
   "/.well-known/agent-skills/index.json": {
-    "hash": "380a5d876547",
+    "hash": "51e0af960401",
     "date": "2027-01-02"
   },
   "/skills/ui-design-foundations/SKILL.md": {
-    "hash": "14b8618ae268",
+    "hash": "c218447ec436",
     "date": "2027-01-02"
   },
   "/skills/ui-craft-motion/SKILL.md": {
-    "hash": "d77b977a0014",
+    "hash": "d681c21f1a65",
     "date": "2027-01-02"
   },
   "/skills/ui-mobile-desktop/SKILL.md": {
-    "hash": "eb0180968ee6",
+    "hash": "10e66675faac",
     "date": "2027-01-02"
   },
   "/skills/ui-product-polish/SKILL.md": {
-    "hash": "a72a793d57e6",
+    "hash": "a265264c06b8",
     "date": "2027-01-02"
   },
   "/skills/ui-unslop/SKILL.md": {
-    "hash": "ee3035779cbd",
+    "hash": "244bbda68afc",
     "date": "2027-01-02"
   },
   "/skills/agent-prompts/SKILL.md": {
-    "hash": "4ba561ef083b",
+    "hash": "f48d7626db2a",
     "date": "2027-01-02"
   }
 }

@@ -50,3 +50,11 @@ Before writing UI code on a new page or redesign, output a short brief and wait 
 - Use active voice and short, direct sentences.
 - Replace nominalizations: `"Before acceptance of unit"` → `"Before you accept the unit"`.
 - Replace vague slogans: `"Less work, more control"` → `"Sort emails into receipts, failed payments, and drafts."`
+
+## Full Specs for Each Pattern
+
+Read `https://uimd.dev/patterns/<id>.md` for the timing, rules, accessibility notes, and code of one pattern.
+
+<!-- AUTO:INDEX:START -->
+- **AI Design Slop Anti-Patterns:** `slop-tags-and-pills`, `slop-excessive-italics`, `slop-instrument-serif`, `slop-overusing-dividers`, `slop-color-shades-opacities`, `slop-containers-with-borders`, `slop-code-breadcrumbs`, `slop-eyebrows`, `slop-dithering`, `slop-ascii-images`, `slop-squircles`, `slop-excessive-mono-fonts`, `slop-purple-cyan-glow`, `slop-three-column-icon-grid`, `slop-low-contrast-glassmorphism`, `slop-generic-ai-buzzwords`, `slop-claude-terracotta-template`, `slop-autonomous-bouncing-ui`
+<!-- AUTO:INDEX:END -->

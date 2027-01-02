@@ -1,3 +1,4 @@
+import { loadTs } from '../_loadTs.mjs';
 import { SITE_URL, REPO_URL } from './config.mjs';
 import {
   items,
@@ -16,6 +17,8 @@ import {
   fontPairings,
   SKILLS,
 } from './data.mjs';
+
+const { fence } = await loadTs('src/utils/fence.ts');
 
 /** The Markdown file that the build writes next to each entry page. */
 const pageUrl = (folder, id) => `${SITE_URL}/${folder}/${id}.md`;
@@ -54,7 +57,7 @@ const llmsLines = [
   `- [About ui.md](${SITE_URL}/about): Purpose, craft methodology, MIT maintenance, and catalog totals.`,
   `- [Contact](${SITE_URL}/contact): GitHub Issues, private security reports, and content removal requests.`,
   `- [Accessibility](${SITE_URL}/accessibility): What the site supports, how it is tested, known limits, and every accessibility guideline, pattern, and prompt.`,
-  `- [Privacy Policy](${SITE_URL}/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.`,
+  `- [Privacy Policy](${SITE_URL}/privacy): No accounts and no cookies, cookieless page-view counts, what stays in your browser, and how the preview proxy works.`,
   '',
   '## Live Vercel API Endpoints (Canonical `/api/v1/*`)',
   '',
@@ -178,9 +181,7 @@ for (const f of foundations) {
   fullLines.push(`- Summary: ${f.summary}`);
   fullLines.push(`- Metrics: ${f.metrics.map((m) => `${m.label}: ${m.value}`).join(' | ')}`);
   fullLines.push(`- Pitfalls: ${f.pitfalls.join(' ')}`);
-  fullLines.push('```markdown');
-  fullLines.push(f.agentRules);
-  fullLines.push('```', '');
+  fullLines.push(fence(f.agentRules, 'markdown'), '');
 }
 
 for (const cat of categories) {
@@ -198,13 +199,9 @@ for (const cat of categories) {
     fullLines.push(`- Quick prompt: ${item.prompt}`);
     fullLines.push(`- Do: ${item.dos.join(' ')}`);
     fullLines.push(`- Avoid: ${item.donts.join(' ')}`);
-    fullLines.push('```css');
-    fullLines.push(item.codeSnippet);
-    fullLines.push('```');
+    fullLines.push(fence(item.codeSnippet, 'css'));
     if (item.swiftUiSnippet) {
-      fullLines.push('```swift');
-      fullLines.push(item.swiftUiSnippet);
-      fullLines.push('```');
+      fullLines.push(fence(item.swiftUiSnippet, 'swift'));
     }
     fullLines.push('');
   }
@@ -216,9 +213,7 @@ for (const d of dictionary) {
   fullLines.push(`- Replaces vague prompt: "${d.vaguePrompt}" | Category: ${d.category}`);
   fullLines.push(`- Summary: ${d.shortDef}`);
   fullLines.push(`- Avoid: ${d.badLabel} | Use: ${d.goodLabel}`);
-  fullLines.push('```text');
-  fullLines.push(d.prompt);
-  fullLines.push('```', '');
+  fullLines.push(fence(d.prompt, 'text'), '');
 }
 
 fullLines.push('## AI Coding Agent Prompt Library', '');
@@ -229,14 +224,12 @@ for (const p of prompts) {
   fullLines.push(`- Why it works: ${p.whyItWorks}`);
   if (p.caseStudy) fullLines.push(`- Case study: ${p.caseStudy}`);
   if (p.pitfalls?.length) fullLines.push(`- Pitfalls: ${p.pitfalls.join(' ')}`);
-  fullLines.push('```text');
-  fullLines.push(p.prompt);
-  fullLines.push('```', '');
+  fullLines.push(fence(p.prompt, 'text'), '');
 }
 
 fullLines.push('## Industry Templates', '');
 for (const item of industries) {
-  fullLines.push(`### ${item.name} (\`${item.id}\`)`, `- Summary: ${item.summary}`, '```text', industryPrompt(item), '```', '');
+  fullLines.push(`### ${item.name} (\`${item.id}\`)`, `- Summary: ${item.summary}`, fence(industryPrompt(item), 'text'), '');
 }
 
 fullLines.push('## Curated Exemplar Websites', '');
@@ -252,9 +245,7 @@ for (const w of websites) {
   }
   fullLines.push(`- What to study: ${w.whatToStudy.join(' ')}`);
   fullLines.push(`- Notable patterns: ${w.notablePatterns.join(', ')}`);
-  fullLines.push('```text');
-  fullLines.push(w.stylePrompt);
-  fullLines.push('```', '');
+  fullLines.push(fence(w.stylePrompt, 'text'), '');
 }
 
 fullLines.push('## UI Sound Engineering (Procedural Web Audio)', '');
@@ -262,27 +253,28 @@ for (const s of sounds) {
   fullLines.push(`### ${s.title} (\`${s.id}\`)`);
   fullLines.push(`- Spec: ${s.timingSpec} | ${s.frequencySpec} | Haptics: ${s.hapticPairing}`);
   fullLines.push(`- Summary: ${s.summary}`);
-  fullLines.push('```text');
-  fullLines.push(s.prompt);
-  fullLines.push('```', '');
+  fullLines.push(fence(s.prompt, 'text'), '');
 }
 
 fullLines.push('## Brand Style Kits & Layout Blueprints', '');
 for (const st of styleKits) {
   fullLines.push(`### ${st.name} (\`${st.id}\` · ${st.vibe})`);
   fullLines.push(`- Fonts: ${st.fontPair} | Radii: ${st.radiusSpec} | Motion: ${st.motionSpec}`);
-  fullLines.push('```text');
-  fullLines.push(st.designMdPrompt);
-  fullLines.push('```', '');
+  fullLines.push(fence(st.designMdPrompt, 'text'), '');
+}
+
+for (const bp of layoutBlueprints) {
+  fullLines.push(`### ${bp.name} (\`${bp.id}\`)`);
+  fullLines.push(`- Summary: ${bp.summary}`);
+  fullLines.push(fence(bp.prompt, 'text'));
+  fullLines.push(fence(bp.tailwindSnippet, 'html'), '');
 }
 
 fullLines.push('## Font Pairings (Web + Apple SF / SwiftUI)', '');
 for (const fn of fontPairings) {
   fullLines.push(`### ${fn.name} (\`${fn.id}\`)`);
   fullLines.push(`- Display: ${fn.displayFont} | Body: ${fn.bodyFont} | Tracking: ${fn.trackingSpec}`);
-  fullLines.push('```text');
-  fullLines.push(fn.prompt);
-  fullLines.push('```', '');
+  fullLines.push(fence(fn.prompt, 'text'), '');
 }
 
 fullLines.push('## Ecosystem & Inspiration Directory', '');

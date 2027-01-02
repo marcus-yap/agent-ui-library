@@ -9,6 +9,6 @@ export const LIBRARY_COUNTS = {
   foundations: 17,
   prompts: 28,
   websites: 64,
-  ecosystem: 46,
+  ecosystem: 45,
   industries: 36,
 } as const;
