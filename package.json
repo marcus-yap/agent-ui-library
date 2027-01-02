@@ -41,7 +41,7 @@
     "@vercel/og": "^1.4.0"
   },
   "devDependencies": {
-    "@playwright/test": "1.63.0",
+    "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "^4.1.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.1.0",
