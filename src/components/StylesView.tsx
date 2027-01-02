@@ -51,7 +51,7 @@ export function StylesView({
 }: StylesViewProps) {
   const [subView, setSubView] = useState<StylesSubView>(initialSubView);
   const [subMotion, setSubMotion] = useState<{ dir: -1 | 0 | 1; seq: number }>({ dir: 0, seq: 0 });
-  const { containerRef, buttonRefs, thumb } = useSlidingThumb<StylesSubView, HTMLDivElement>(subView, true);
+  const { containerRef, itemRefs, thumb } = useSlidingThumb<StylesSubView, HTMLDivElement>(subView, true);
 
   // The choices of each panel live here, so they survive a switch to another panel.
   const [query, setQuery] = useState('');
@@ -133,7 +133,7 @@ export function StylesView({
             <button
               key={id}
               ref={(el) => {
-                buttonRefs.current[id] = el;
+                itemRefs.current[id] = el;
               }}
               type="button"
               role="tab"
