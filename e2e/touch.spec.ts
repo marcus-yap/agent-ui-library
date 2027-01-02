@@ -9,13 +9,17 @@ test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true
 async function drag(page: Page, from: { x: number; y: number }, by: { x?: number; y?: number }, { steps = 12, hold = 0 } = {}) {
   const cdp = await page.context().newCDPSession(page);
   const at = (share: number) => [{ x: from.x + (by.x ?? 0) * share, y: from.y + (by.y ?? 0) * share }];
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+  // The page reads the speed of the finger from these times. Without them, a slow test machine turns a flick into a drag.
+  let timestamp = Date.now() / 1000;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0), timestamp });
   for (let i = 1; i <= steps; i += 1) {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / steps) });
+    timestamp += 0.016;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / steps), timestamp });
     await page.waitForTimeout(12);
   }
   if (hold) await page.waitForTimeout(hold);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  timestamp += 0.016 + hold / 1000;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp });
 }
 async function middleOf(target: Locator) {
   const box = (await target.boundingBox())!;

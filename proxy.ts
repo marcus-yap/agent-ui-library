@@ -14,7 +14,7 @@ import {
   type QueryParam,
 } from './api/_contract.js';
 import { ENTRY_IDS } from './api/_entryIds.js';
-import { jsonProblemError } from './api/_errors.js';
+import { jsonProblemError, shorten } from './api/_errors.js';
 import { SECTIONS } from './src/collections.js';
 import { SITE_PAGES } from './src/site.js';
 
@@ -29,14 +29,8 @@ interface RateLimitBucket {
 const rateLimitBuckets = new Map<string, RateLimitBucket>();
 
 function getClientIp(request: Request): string {
-  const ip = ipAddress(request);
-  if (ip) return ip;
-  const xff = request.headers.get('x-forwarded-for');
-  if (xff) {
-    const first = xff.split(',')[0]?.trim();
-    if (first) return first;
-  }
-  return 'anonymous';
+  // Vercel sets x-real-ip. A client can write X-Forwarded-For itself, so do not fall back to it.
+  return ipAddress(request) ?? 'anonymous';
 }
 
 function consumeRateLimit(ip: string, now = Date.now()): {
@@ -123,7 +117,7 @@ function notFoundMarkdown(pathname: string): string {
   return [
     '# 404 — Not Found',
     '',
-    `No resource exists at \`${pathname}\`.`,
+    `No resource exists at \`${shorten(pathname)}\`.`,
     '',
     '## Pages',
     '',
@@ -144,9 +138,9 @@ export default function proxy(request: Request): Response {
   const url = new URL(request.url);
   const accept = request.headers.get('accept');
   const wantsMd = prefersMarkdown(accept);
-  const normPath = url.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
+  const path = url.pathname.replace(/\/+$/, '') || '/';
 
-  if (normPath === '/api' || normPath.startsWith('/api/')) {
+  if (path === '/api' || path.startsWith('/api/')) {
     const method = request.method.toUpperCase();
     if (method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -176,16 +170,16 @@ export default function proxy(request: Request): Response {
           status: 400,
           code: 'invalid_parameter',
           title: 'Unsupported API Version',
-          detail: `Header "X-API-Version" value "${versionHeader.trim()}" is not supported.`,
+          detail: `Header "X-API-Version" value "${shorten(versionHeader.trim())}" is not supported.`,
           resolution: 'Pass X-API-Version: v1 or 2026-01-01, or omit the header to use the default stable v1.',
           extraHeaders: rl.headers,
-          extraFields: { header: 'X-API-Version', received: versionHeader.trim(), allowed: ['v1', '2026-01-01'] },
+          extraFields: { header: 'X-API-Version', received: shorten(versionHeader.trim()), allowed: ['v1', '2026-01-01'] },
         });
       }
     }
 
-    if (normPath.startsWith('/api/v1/')) {
-      const slug = normPath.slice('/api/v1/'.length);
+    if (path.startsWith('/api/v1/')) {
+      const slug = path.slice('/api/v1/'.length);
       if (KNOWN_API_PATHS.has(`/api/${slug}`)) {
         if (method === 'GET' || method === 'HEAD') {
           return rewrite(new URL(`/api/${slug}${url.search}`, request.url), { headers: rl.headers });
@@ -194,24 +188,24 @@ export default function proxy(request: Request): Response {
           status: 405,
           code: 'method_not_allowed',
           title: 'Method Not Allowed',
-          detail: `HTTP ${method} is not supported on ${normPath}. This API is public and read-only.`,
+          detail: `HTTP ${method} is not supported on ${path}. This API is public and read-only.`,
           resolution: 'Retry using HTTP GET or consult /openapi.json for supported operations.',
           extraHeaders: { ...rl.headers, Allow: 'GET, HEAD, OPTIONS' },
-          extraFields: { method, path: normPath, allowed_methods: ['GET', 'HEAD', 'OPTIONS'] },
+          extraFields: { method, path, allowed_methods: ['GET', 'HEAD', 'OPTIONS'] },
         });
       }
       return jsonProblemError({
         status: 404,
         code: 'endpoint_not_found',
         title: 'API Endpoint Not Found',
-        detail: `No versioned API endpoint exists at ${url.pathname}.`,
+        detail: `No versioned API endpoint exists at ${shorten(url.pathname)}.`,
         resolution: 'Use one of the canonical /api/v1/* endpoints in available_endpoints or inspect /openapi.json.',
         extraHeaders: rl.headers,
-        extraFields: { path: url.pathname, available_endpoints: ALL_AVAILABLE_API_ENDPOINTS },
+        extraFields: { path: shorten(url.pathname), available_endpoints: ALL_AVAILABLE_API_ENDPOINTS },
       });
     }
 
-    if (KNOWN_API_PATHS.has(normPath)) {
+    if (KNOWN_API_PATHS.has(path)) {
       if (method === 'GET' || method === 'HEAD') {
         return next({ headers: rl.headers });
       }
@@ -219,22 +213,24 @@ export default function proxy(request: Request): Response {
         status: 405,
         code: 'method_not_allowed',
         title: 'Method Not Allowed',
-        detail: `HTTP ${method} is not supported on ${normPath}. This API is public and read-only.`,
+        detail: `HTTP ${method} is not supported on ${path}. This API is public and read-only.`,
         resolution: 'Retry using HTTP GET or consult /openapi.json for supported operations.',
         extraHeaders: { ...rl.headers, Allow: 'GET, HEAD, OPTIONS' },
-        extraFields: { method, path: normPath, allowed_methods: ['GET', 'HEAD', 'OPTIONS'] },
+        extraFields: { method, path, allowed_methods: ['GET', 'HEAD', 'OPTIONS'] },
       });
     }
     return jsonProblemError({
       status: 404,
       code: 'endpoint_not_found',
       title: 'API Endpoint Not Found',
-      detail: `No API endpoint exists at ${url.pathname}.`,
+      detail: `No API endpoint exists at ${shorten(url.pathname)}.`,
       resolution: 'Use one of the endpoints in available_endpoints or inspect /openapi.json.',
       extraHeaders: rl.headers,
-      extraFields: { path: url.pathname, available_endpoints: ALL_AVAILABLE_API_ENDPOINTS },
+      extraFields: { path: shorten(url.pathname), available_endpoints: ALL_AVAILABLE_API_ENDPOINTS },
     });
   }
+
+  const normPath = path.replace(/\.html$/, '');
 
   if (normPath === '/' || normPath === '/index') {
     if (wantsMd) {

@@ -19,6 +19,7 @@ import type {
   WebsiteEntry,
 } from '../types/catalog.js';
 import { contrastRatio } from '../utils/contrast.js';
+import { fence } from '../utils/fence.js';
 import { industrySections } from './industry.js';
 import { flatten, kitExtras, resolveThemes, type BrandThemes, type Theme } from './palette.js';
 
@@ -59,8 +60,18 @@ const MODE_TEXT: Record<BrandColorMode, string> = {
 
 const isSwift = (spec: BrandSpec) => spec.platform === 'ios';
 const usesCss = (spec: BrandSpec) => spec.platform !== 'ios';
-const code = (lang: string, body: string) => ['', `\`\`\`${lang}`, body.trim(), '```'];
+const code = (lang: string, body: string) => ['', fence(body.trim(), lang)];
 const sentence = (text: string) => (/[.!?)`]$/.test(text.trim()) ? text.trim() : `${text.trim()}.`);
+
+/** A name or brief on one line, so that it cannot break the file it goes into. The checkout and the API both use it. */
+export const cleanLabel = (text: string, maxLength: number) =>
+  text
+    .replace(/[\x00-\x1f\x7f]/g, ' ')
+    .replace(/`/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, maxLength)
+    .trimEnd();
 
 /** Drop a block's own title and lower the rest, so it nests under ours. Code fences are left alone. */
 export function nestMarkdown(markdown: string, level: number): string {
@@ -88,13 +99,15 @@ function motionOf(kit: StyleKit | null) {
 
 /** Corner sizes, read from the kit's own wording so that the tokens and Direction agree. */
 function radiiOf(kit: StyleKit | null) {
+  // One size for each part, such as "980px on buttons, 18px on cards" or "8px controls · 16–18px cards".
+  const clauses = kit?.radiusSpec.split(/[·,;]/) ?? [];
   const px = (part: RegExp) => {
-    const range = kit?.radiusSpec.match(new RegExp(`(\\d+)(?:–(\\d+))?px [^·]*?(?:${part.source})`));
+    const range = clauses.find((clause) => part.test(clause) && /\dpx /.test(clause))?.match(/(\d+)(?:–(\d+))?px /);
     return range ? { low: Number(range[1]), high: Number(range[2] ?? range[1]) } : null;
   };
   const fallback = kit?.radiusPx ?? 14;
-  const card = px(/cards|panels|frames|panes|blocks|corners/);
-  const control = px(/controls|buttons|actions|inputs/);
+  const card = px(/\b(card|panel|frame|pane|block|corner)s?\b/);
+  const control = px(/\b(control|button|action|input)s?\b/);
   const fit = (r: { low: number; high: number }) => Math.min(Math.max(fallback, r.low), r.high);
   const controlRadius = control && fit(control);
   // A container is never tighter than the controls inside it, unless those are pills.
@@ -374,8 +387,9 @@ function designMd(spec: BrandSpec): string {
     section('Sound', 'Sound is off until the user turns it on. Never use it as the only signal.');
     for (const s of sounds) {
       out.push('', `### ${s.title}`, '', s.prompt, '', `- Use for: ${sentence(s.whenToUse)}`, `- Haptics: ${sentence(s.hapticPairing.replace(/ · /g, ', '))}`);
-      const swift = isSwift(spec) && s.swiftUiSnippet;
-      out.push(...code(swift ? 'swift' : 'js', swift || s.codeSnippet));
+      if (!isSwift(spec)) out.push(...code('js', s.codeSnippet));
+      else if (s.swiftUiSnippet) out.push(...code('swift', s.swiftUiSnippet));
+      else out.push('- On Apple platforms: build the same waveform with AVAudioEngine instead of Web Audio.');
     }
   }
 
@@ -414,7 +428,7 @@ function designMd(spec: BrandSpec): string {
 
   if (spec.prompts.length > 0) {
     section('Follow-up prompts', 'These are separate tasks. Do not act on them while building. The user runs them later, one at a time.');
-    for (const p of spec.prompts) out.push('', `### ${p.title}`, '', `Use for: ${sentence(p.whenToUse)}`, '', '````text', p.prompt.trim(), '````');
+    for (const p of spec.prompts) out.push('', `### ${p.title}`, '', `Use for: ${sentence(p.whenToUse)}`, ...code('text', p.prompt));
   }
   return `${out.join('\n')}\n`;
 }

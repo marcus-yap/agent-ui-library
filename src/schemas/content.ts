@@ -214,7 +214,7 @@ export const SoundEntrySchema = z.object({
   prompt: text,
   dos: list,
   donts: list,
-  codeSnippet: text,
+  codeSnippet: text.min(110),
   swiftUiSnippet: text.optional(),
   tags: list,
   isAntiPattern: z.boolean().optional(),

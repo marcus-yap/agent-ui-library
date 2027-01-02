@@ -1,4 +1,5 @@
 import { ELEMENT_NODE, TEXT_NODE, parse, type ElementNode, type Node } from 'ultrahtml';
+import { fence } from '../../src/utils/fence';
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
@@ -6,10 +7,16 @@ function decode(text: string): string {
   return text.replace(/&(?:#x([0-9a-f]+)|#(\d+)|([a-z]+));/gi, (entity, hex, dec, name) => {
     if (hex) return String.fromCodePoint(Number.parseInt(hex, 16));
     if (dec) return String.fromCodePoint(Number(dec));
-    if (name in ENTITIES) return ENTITIES[name];
+    const known = ENTITIES[name.toLowerCase()];
+    if (known) return known;
     throw new Error(`htmlToMarkdown: unknown entity ${entity}`);
   });
 }
+
+const hrefOf = (node: ElementNode) => decode(node.attributes.href ?? '');
+
+/** Text that holds a backtick needs two around it. */
+const inlineCode = (text: string) => (text.includes('`') ? `\`\` ${text} \`\`` : `\`${text}\``);
 
 const isElement = (node: Node): node is ElementNode => node.type === ELEMENT_NODE;
 const elements = (node: ElementNode): ElementNode[] => node.children.filter(isElement);
@@ -27,9 +34,9 @@ function inline(node: Node): string {
     case 'strong':
       return `**${content}**`;
     case 'code':
-      return `\`${content}\``;
+      return inlineCode(content);
     case 'a':
-      return `[${content}](${node.attributes.href})`;
+      return `[${content}](${hrefOf(node)})`;
     default:
       return content;
   }
@@ -45,7 +52,7 @@ const isLabelValue = (node: ElementNode) => {
 
 function labelValue(node: ElementNode): string {
   const text = elements(node).map(line).join(': ');
-  return node.name === 'a' ? `- [${text}](${node.attributes.href})` : `- ${text}`;
+  return node.name === 'a' ? `- [${text}](${hrefOf(node)})` : `- ${text}`;
 }
 
 function table(node: ElementNode): string {
@@ -62,11 +69,12 @@ function definitions(node: ElementNode): string {
     .trim();
 }
 
-/** A prompt can contain code fences, so the fence around it must be longer. */
-function fenced(text: string): string {
-  const longest = Math.max(2, ...[...text.matchAll(/`+/g)].map((run) => run[0].length));
-  const fence = '`'.repeat(longest + 1);
-  return `${fence}\n${text}\n${fence}`;
+/** A list item. Paragraphs inside it, such as the examples of a rule, become a list below it. */
+function listItem(node: ElementNode, marker: string): string {
+  const isParagraph = (child: Node) => isElement(child) && child.name === 'p';
+  const text = node.children.filter((child) => !isParagraph(child)).map(inline).join('').replace(/\s+/g, ' ').trim();
+  const indent = ' '.repeat(marker.length + 1);
+  return [`${marker} ${text}`, ...elements(node).filter(isParagraph).map((child) => `${indent}- ${line(child)}`)].join('\n');
 }
 
 function blocks(node: ElementNode): string[] {
@@ -79,11 +87,12 @@ function blocks(node: ElementNode): string[] {
     case 'h3':
       return [`### ${line(node)}`];
     case 'p':
+    case 'figcaption':
       return [line(node)];
     case 'ul':
-      return [elements(node).map((item) => `- ${line(item)}`).join('\n')];
+      return [elements(node).map((item) => listItem(item, '-')).join('\n')];
     case 'ol':
-      return [elements(node).map((item, i) => `${i + 1}. ${line(item)}`).join('\n')];
+      return [elements(node).map((item, i) => listItem(item, `${i + 1}.`)).join('\n')];
     case 'script':
       return [];
     case 'dl':
@@ -91,7 +100,7 @@ function blocks(node: ElementNode): string[] {
     case 'table':
       return [table(node)];
     case 'pre':
-      return [fenced(rawText(node).trim())];
+      return [fence(rawText(node).trim())];
     case 'div':
     case 'section': {
       const children = elements(node);
@@ -111,11 +120,11 @@ function findAll(node: Node, matches: (el: ElementNode) => boolean): ElementNode
 }
 
 /**
- * Markdown for every element with the class, in order.
+ * Markdown for every element with the class, in order. An element outside them can join with `data-markdown`.
  * An element with `data-markdown-skip` is left out, for controls that only work in a browser.
  */
 export function htmlToMarkdown(html: string, className: string): string {
-  const roots = findAll(parse(html), (el) => (el.attributes.class ?? '').split(' ').includes(className));
+  const roots = findAll(parse(html), (el) => 'data-markdown' in el.attributes || (el.attributes.class ?? '').split(' ').includes(className));
   if (roots.length === 0) throw new Error(`htmlToMarkdown: no element with class "${className}"`);
   return `${roots.flatMap(blocks).join('\n\n')}\n`;
 }

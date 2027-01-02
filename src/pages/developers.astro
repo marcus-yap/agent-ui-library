@@ -1,6 +1,6 @@
 ---
 import { readFileSync } from 'node:fs';
-import { API_VERSION, API_VERSION_DATE, CORS_HEADERS, MAX_PACK_IDS, QUERY, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS } from '../../api/_contract';
+import { API_VERSION, API_VERSION_DATE, CORS_HEADERS, MAX_BRIEF_LENGTH, MAX_PACK_IDS, QUERY, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS } from '../../api/_contract';
 import PageLayout from '../layouts/PageLayout.astro';
 import { LIBRARY_COUNTS } from '../data/counts';
 import { ORGANIZATION, SITE_URL } from '../site';
@@ -19,7 +19,7 @@ const page = {
       {
         '@type': 'WebAPI',
         name: 'ui.md API',
-        url: `${SITE_URL}/api`,
+        url: `${SITE_URL}/developers`,
         documentation: `${SITE_URL}/developers`,
         description: 'Public read-only REST API with OpenAPI 3.1.0 specification, RFC 9727 API catalog, RFC 9457 JSON errors, and official uimd CLI.',
         provider: ORGANIZATION,
@@ -68,7 +68,7 @@ const apiPathCount = Object.keys(JSON.parse(readFileSync('public/openapi.json', 
     <h2>Interactive API sandbox</h2>
     <p>Run live <code>GET</code> requests directly against this deployment, including structured RFC 9457 error examples.</p>
     <div class="sandbox">
-      <div class="sandbox-controls">
+      <form class="sandbox-controls" id="sandbox-form">
         <select id="sandbox-preset" aria-label="Preset API request">
           <option value="/api/v1/health">Health Check (200 JSON)</option>
           <option value="/api/v1/search?q=apple+hig&amp;limit=3">Search: apple hig (200 JSON)</option>
@@ -84,14 +84,14 @@ const apiPathCount = Object.keys(JSON.parse(readFileSync('public/openapi.json', 
           <option value="application/json">Accept: application/json</option>
           <option value="text/markdown">Accept: text/markdown</option>
         </select>
-        <button id="sandbox-run" type="button">Run Request</button>
-      </div>
-      <div class="sandbox-meta">
+        <button id="sandbox-run" type="submit">Run Request</button>
+      </form>
+      <div class="sandbox-meta" role="status">
         <span id="sandbox-status" class="status-pill">Ready</span>
         <span id="sandbox-ct"></span>
         <span id="sandbox-time"></span>
       </div>
-      <pre tabindex="0"><code id="sandbox-output">Click Run Request to call the live API.</code></pre>
+      <pre tabindex="0"><code id="sandbox-output">Choose Run Request to call the live API.</code></pre>
     </div>
   </section>
   <section id="quickstart">
@@ -124,7 +124,7 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
         <tbody>
           <tr><td><code>GET /api/v1/health</code></td><td><code>get_api_health</code></td><td>Optional <code>X-API-Version</code></td><td><code>200</code> JSON health &amp; counts</td></tr>
           <tr><td><code>GET /api/v1/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max {QUERY.search.q.schema.maxLength} chars), <code>type</code> (incl. <code>dictionary</code>), <code>platform</code>, <code>render</code>, <code>limit</code> ({QUERY.search.limit.schema.minimum}–{QUERY.search.limit.schema.maximum}), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code>/<code>429</code> Problem</td></tr>
-          <tr><td><code>GET /api/v1/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max {MAX_PACK_IDS} / {QUERY.pack.ids.schema.maxLength} chars), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
+          <tr><td><code>GET /api/v1/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max {MAX_PACK_IDS} / {QUERY.pack.ids.schema.maxLength} chars), <code>export</code>, <code>name</code>, <code>brief</code> (max {MAX_BRIEF_LENGTH} chars), <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>look</code> (industry templates), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
           <tr><td><code>GET /api/v1/tokens</code></td><td><code>get_design_tokens</code></td><td><code>preset</code>, <code>format</code> (<code>css</code>/<code>tailwind</code>/<code>json</code>), <code>download</code></td><td><code>200</code> CSS/JSON, <code>400</code>/<code>429</code> Problem</td></tr>
           <tr><td><code>GET /api/v1/preview</code></td><td><code>get_website_preview</code></td><td><code>id</code> (required, from <code>/websites.json</code>)</td><td><code>200</code> Image/SVG, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
           <tr><td><code>GET /api/v1/md</code></td><td><code>get_markdown_index</code></td><td>Optional <code>X-API-Version</code>, <code>Accept</code></td><td><code>200</code> <code>text/markdown</code></td></tr>
@@ -132,7 +132,7 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
         </tbody>
       </table>
     </div>
-    <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> ({LIBRARY_COUNTS.patterns} patterns), <code>/dictionary.json</code> ({LIBRARY_COUNTS.dictionary} terms), <code>/sounds.json</code> ({LIBRARY_COUNTS.sounds}), <code>/styles.json</code> ({LIBRARY_COUNTS.styleKits} kits, {LIBRARY_COUNTS.fonts} fonts), <code>/foundations.json</code> ({LIBRARY_COUNTS.foundations}), <code>/prompts.json</code> ({LIBRARY_COUNTS.prompts}), <code>/websites.json</code> ({LIBRARY_COUNTS.websites}), <code>/industries.json</code> ({LIBRARY_COUNTS.industries}), and <code>/ecosystem.json</code> ({LIBRARY_COUNTS.ecosystem}).</p>
+    <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> ({LIBRARY_COUNTS.patterns} patterns), <code>/dictionary.json</code> ({LIBRARY_COUNTS.dictionary} terms), <code>/sounds.json</code> ({LIBRARY_COUNTS.sounds}), <code>/styles.json</code> ({LIBRARY_COUNTS.styleKits} kits, {LIBRARY_COUNTS.fonts} fonts, {LIBRARY_COUNTS.blueprints} layout blueprints), <code>/foundations.json</code> ({LIBRARY_COUNTS.foundations}), <code>/prompts.json</code> ({LIBRARY_COUNTS.prompts}), <code>/websites.json</code> ({LIBRARY_COUNTS.websites}), <code>/industries.json</code> ({LIBRARY_COUNTS.industries}), and <code>/ecosystem.json</code> ({LIBRARY_COUNTS.ecosystem}).</p>
   </section>
   <section id="errors">
     <h2>Structured JSON error responses (RFC 9457)</h2>

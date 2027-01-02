@@ -22,6 +22,7 @@ const totals = z.object({
   sounds: int,
   styleKits: int,
   fonts: int,
+  blueprints: int,
   foundations: int,
   prompts: int,
   websites: int,
@@ -99,6 +100,9 @@ const SearchResponse = z.object({
   results: z.array(SearchResultItem),
 });
 
+/** What /api/v1/pack answers in JSON when `ids` is empty. */
+const PromptPackUsageResponse = z.object({ usage: z.string(), example: z.string(), maxIds: int });
+
 const PromptPackResponse = z.object({
   requestedCount: int,
   matchedCount: int,
@@ -141,6 +145,7 @@ export const API_SCHEMAS = {
   SearchResultItem,
   SearchResponse,
   PromptPackResponse,
+  PromptPackUsageResponse,
   TokenPresetJsonResponse,
   CatalogPatternItem: PatternSchema,
   DictionaryTermItem: DictionaryEntrySchema,

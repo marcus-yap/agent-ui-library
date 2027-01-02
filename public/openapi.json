@@ -12,8 +12,7 @@
     },
     "license": {
       "name": "MIT",
-      "identifier": "MIT",
-      "url": "https://opensource.org/licenses/MIT"
+      "identifier": "MIT"
     },
     "x-api-versioning": {
       "strategy": "url-path-and-header",
@@ -576,13 +575,32 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PromptPackResponse"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/PromptPackResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PromptPackUsageResponse"
+                    }
+                  ]
                 }
               },
               "text/markdown": {
                 "schema": {
                   "type": "string",
-                  "description": "Self-contained Markdown build brief."
+                  "description": "Self-contained Markdown build brief, or a project file with `export=design`, `claude`, `agents`, or `cursorrules`."
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "description": "A SwiftUI `Theme.swift` file (`export=tokens` with `platform=ios`)."
+                }
+              },
+              "text/css": {
+                "schema": {
+                  "type": "string",
+                  "description": "A `tokens.css` file (`export=tokens`)."
                 }
               }
             }
@@ -863,7 +881,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Preview image bytes (PNG, JPEG, WebP, AVIF, or palette SVG fallback).",
+            "description": "Preview image bytes (PNG, JPEG, WebP, AVIF, GIF, or palette SVG fallback).",
             "headers": {
               "API-Version": {
                 "$ref": "#/components/headers/API-Version"
@@ -897,6 +915,18 @@
                 }
               },
               "image/webp": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/avif": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "image/gif": {
                 "schema": {
                   "type": "string",
                   "format": "binary"
@@ -1503,7 +1533,7 @@
           "Static Feeds"
         ],
         "summary": "List all curated UI ecosystem resources",
-        "description": "Returns 46 component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.",
+        "description": "Returns 45 component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.",
         "security": [],
         "parameters": [
           {
@@ -1781,6 +1811,11 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
+              "blueprints": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "foundations": {
                 "type": "integer",
                 "minimum": 0,
@@ -1813,6 +1848,7 @@
               "sounds",
               "styleKits",
               "fonts",
+              "blueprints",
               "foundations",
               "prompts",
               "websites",
@@ -2121,6 +2157,27 @@
           "websites",
           "industries",
           "ecosystem"
+        ]
+      },
+      "PromptPackUsageResponse": {
+        "type": "object",
+        "properties": {
+          "usage": {
+            "type": "string"
+          },
+          "example": {
+            "type": "string"
+          },
+          "maxIds": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "usage",
+          "example",
+          "maxIds"
         ]
       },
       "TokenPresetJsonResponse": {
@@ -3248,7 +3305,7 @@
           },
           "codeSnippet": {
             "type": "string",
-            "minLength": 1
+            "minLength": 110
           },
           "swiftUiSnippet": {
             "type": "string",

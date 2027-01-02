@@ -20,8 +20,8 @@ import {
 
 const { SECTIONS } = await loadTs('src/collections.ts');
 
-// .well-known/agent-skills/index.json
-export const agentSkillsManifest = {
+/** .well-known/agent-skills/index.json. A function, because the digests must come from the synced skill files. */
+export const agentSkillsManifest = () => ({
   schemaVersion: '1.0',
   name: 'uimd',
   version: APP_VERSION,
@@ -50,7 +50,7 @@ export const agentSkillsManifest = {
     apiCatalog: `${SITE_URL}/.well-known/api-catalog`,
     developerPortal: `${SITE_URL}/developers`,
     cliDocs: `${SITE_URL}/cli`,
-    healthApi: `${SITE_URL}/api/health`,
+    healthApi: `${SITE_URL}/api/v1/health`,
     catalogJson: `${SITE_URL}/catalog.json`,
     dictionaryJson: `${SITE_URL}/dictionary.json`,
     soundsJson: `${SITE_URL}/sounds.json`,
@@ -60,10 +60,10 @@ export const agentSkillsManifest = {
     websitesJson: `${SITE_URL}/websites.json`,
     industriesJson: `${SITE_URL}/industries.json`,
     ecosystemJson: `${SITE_URL}/ecosystem.json`,
-    searchApi: `${SITE_URL}/api/search?q=<topic>&format=md`,
-    packApi: `${SITE_URL}/api/pack?ids=<id1,id2>`,
-    tokensApi: `${SITE_URL}/api/tokens?preset=apple-hig&format=css`,
-    ogImage: `${SITE_URL}/api/og`,
+    searchApi: `${SITE_URL}/api/v1/search?q=<topic>&format=md`,
+    packApi: `${SITE_URL}/api/v1/pack?ids=<id1,id2>`,
+    tokensApi: `${SITE_URL}/api/v1/tokens?preset=apple-hig&format=css`,
+    ogImage: `${SITE_URL}/api/v1/og`,
     agentsMd: `${SITE_URL}/AGENTS.md`,
     claudeMd: `${SITE_URL}/CLAUDE.md`,
     ecosystemMd: `${SITE_URL}/ECOSYSTEM.md`,
@@ -79,7 +79,7 @@ export const agentSkillsManifest = {
       digest,
     };
   }),
-};
+});
 
 // .well-known/api-catalog (RFC 9727 linkset+json)
 export const apiCatalog = {

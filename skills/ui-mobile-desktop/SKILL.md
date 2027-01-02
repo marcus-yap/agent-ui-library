@@ -37,3 +37,12 @@ description: Native-feeling mobile (iOS & Android) and desktop (macOS & Windows)
 - **Undo / Redo history stack (`⌘Z` / `⌘⇧Z`):** explicit snapshot stack clearing redo branch on new edits; ignore inside text inputs.
 - **Inactive window dimming:** desaturate window chrome lights and soften shadow on blur while keeping content readable.
 - **Quiet status bar progress:** compact `24px` footer bar for branch, sync state, and click-to-inspect activity popover.
+
+## Full Specs for Each Pattern
+
+Read `https://uimd.dev/patterns/<id>.md` for the timing, rules, accessibility notes, and code of one pattern.
+
+<!-- AUTO:INDEX:START -->
+- **Mobile Craft (iOS & Android):** `ios-rubber-band-overscroll`, `pull-to-refresh-spring`, `dynamic-island-morph`, `swipe-row-actions`, `floating-tab-bar`, `bottom-sheet-detents`, `long-press-context-peek`, `thumb-zone-ergonomics`, `material-ripple-feedback`, `fab-speed-dial`, `double-tap-zoom-media`, `haptic-tick-wheel-picker`, `biometric-auth-sheet`, `mobile-snackbar-vs-banner`, `liquid-glass-control-layer`, `adaptive-nav-breakpoints`, `container-query-card`, `apple-large-title-collapse`
+- **Desktop Craft (macOS & Windows):** `resizable-split-pane`, `sortable-sticky-table`, `figma-number-scrubber`, `desktop-context-menu`, `bulk-action-bar`, `vim-master-detail-list`, `resizable-table-columns`, `raycast-action-bar`, `desktop-marquee-selection`, `window-file-dropzone`, `date-range-picker`, `collapsible-sidebar-rail`, `macos-dock-magnification`, `undo-redo-history-stack`, `inactive-window-dimming`, `status-bar-background-sync`, `platform-dialog-button-order`, `unsaved-changes-guard`, `theme-switch-no-transition-flash`, `infinite-canvas-pan-zoom`, `radial-pie-menu`
+<!-- AUTO:INDEX:END -->

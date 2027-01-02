@@ -56,3 +56,12 @@ Request and build interactions by exact name. Default to live CSS `transform` an
 - Wrap decorative/spatial motion inside `@media (prefers-reduced-motion: no-preference)` or replace slides with `140ms` opacity crossfades under `reduce`.
 - Never disable pointer interaction while a transition finishes.
 - Disable hover/magnetic/custom-cursor tracking on `@media (pointer: coarse)`.
+
+## Full Specs for Each Pattern
+
+Read `https://uimd.dev/patterns/<id>.md` for the timing, rules, accessibility notes, and code of one pattern.
+
+<!-- AUTO:INDEX:START -->
+- **Micro-Interactions & Tactile Controls:** `squash-and-stretch-toggle`, `overshoot-toggle`, `ring-to-checkbox`, `icon-swap`, `morphing-icons`, `flipping-chevron`, `icon-to-search-bar`, `magnetic-button`, `rim-glow-button`, `hue-rotation`, `magnetic-slider`, `momentum-dial`, `diagonal-badge-pop`, `active-press-scale`, `sliding-segmented-control`, `copy-to-clipboard-morph`, `hold-to-confirm`, `slot-light-pulse`, `never-scale-from-zero`, `loading-button-width-lock`, `wrong-password-shake`, `zero-shift-bold-tabs`, `apple-finish-swatch-switcher`
+- **Spatial Motion, Transitions & Physics:** `arc-paths`, `staggered-fade-in`, `genie-effect`, `physics-drag-and-drop`, `gap-opening-reorder`, `make-room-overshoot`, `bending-photo-zoom`, `blurred-page-slide`, `ease-out-resize`, `gravity-dissolve`, `pixel-dissolve-swap`, `view-transitions`, `swipe-to-dismiss-sheets`, `interruptible-animations`, `predictive-back`, `scroll-reveal`, `tilt-card`, `sticky-frosted-nav`, `back-to-top-button`, `custom-cursor`, `asymmetric-enter-exit`, `origin-aware-popover`, `spring-vs-easing-curves`, `shared-element-flip`, `reduced-motion-fallback`, `progressive-blur-header`, `before-after-slider`, `animated-beam-flow`, `marquee-edge-fade`, `depth-layered-hero-type`, `css-scroll-timeline-progress`, `css-anchor-flip-popover`, `fluted-glass-refraction`, `step-directional-slide`, `hero-scroll-resistance-snap`, `apple-sticky-scroll-scrub`, `scroll-text-highlight-reveal`, `scroll-card-depth-stack`, `scroll-horizontal-parallax`, `apple-carousel-progress-pill`, `apple-floating-closer-look-bar`, `border-tracking-grid`, `stripe-animated-mesh-canvas`, `image-accordion`
+<!-- AUTO:INDEX:END -->

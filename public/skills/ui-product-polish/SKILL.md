@@ -47,3 +47,13 @@ description: Production UX and frontend engineering polish including loading per
 - **Idempotency keys:** send a stable `Idempotency-Key` UUID header per submit intent.
 - **Blur-time validation:** validate on blur, clear immediately once input becomes valid.
 - **Auto-growing textarea:** expand with content up to a sensible max-height.
+
+## Full Specs for Each Pattern
+
+Read `https://uimd.dev/patterns/<id>.md` for the timing, rules, accessibility notes, and code of one pattern.
+
+<!-- AUTO:INDEX:START -->
+- **Loading, Perceived Performance & Feedback:** `edge-glow`, `dot-field-reveal`, `dot-matrix-loaders`, `reasoning-scroll`, `streaming-answer-stop`, `text-morph`, `odometer`, `skeleton-loaders`, `skeleton-sweep-reveal`, `blurhash-placeholders`, `optimistic-updates`, `upload-progress-retry`, `button-to-progress-bar`, `stale-while-revalidate`, `pre-rendering`, `undo-toasts`, `load-more-vs-infinite-scroll`, `delayed-spinner-threshold`, `actionable-empty-state`, `optimistic-error-rollback`, `sonner-stacked-toasts`, `ai-starter-prompt-chips`, `ai-tool-call-steps`, `origin-aware-citation-popover`, `toast-pause-on-hover`, `smart-chat-auto-scroll`, `border-beam`, `thinking-orbs`
+- **Navigation, Menus & Ergonomics:** `command-menu`, `shortcut-hints`, `traveling-tooltip`, `dropdown-menus`, `priority-plus-tabs`, `stretch-tab-indicator`, `amazon-safe-triangle`, `hit-slop`, `breadcrumb-overflow`, `roving-tabindex`, `focus-visible-polish`, `scroll-shadow-sticky-header`, `checkbox-no-dead-zone`, `url-synced-filter-state`, `alignment-line-reduction`, `zero-flicker-hover-gaps`, `details-fragment-deep-link`, `brushing-and-linking`, `notion-slash-command-menu`, `create-menu-morph`
+- **Typography, Forms & Surface Details:** `tabular-numbers`, `continuous-corners`, `one-time-code-autofill`, `async-combobox`, `concentric-border-radii`, `optical-icon-alignment`, `hairline-translucent-borders`, `blur-time-validation`, `form-error-summary`, `password-requirements`, `auto-growing-textarea`, `character-counter`, `pretty-wrap-and-ste-copy`, `inline-click-to-rename`, `multi-select-tokens`, `cmd-enter-textarea-submit`, `dark-mode-elevation-ladder`, `concrete-proof-card`, `emotion-driven-captions`, `middle-truncation-filenames`, `eased-scrim-gradient`, `oklch-vs-rgb-gradient`, `optical-cap-height-trim`, `rounded-gradient-border-area`
+<!-- AUTO:INDEX:END -->
