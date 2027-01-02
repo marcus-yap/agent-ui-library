@@ -528,9 +528,9 @@ export const FOUNDATION_CHAPTERS: FoundationChapter[] = [
       {
         rule: 'Leave the page scroll alone.',
         rationale:
-          'Do not block, slow, or redirect the scroll of the page. People scroll by habit, and a page that resists feels broken.',
+          'Do not block, slow, or redirect the scroll of the page. People scroll by habit, and a page that resists feels broken. The one exception is a single soft stop after a full-screen hero, if a flick passes it, keys ignore it, and reduced motion turns it off.',
         bad: 'A hero that swallows the first swipe',
-        good: 'Normal scrolling from the first pixel',
+        good: 'One swipe always reaches the content',
       },
     ],
     pitfalls: [
@@ -551,7 +551,7 @@ export const FOUNDATION_CHAPTERS: FoundationChapter[] = [
 - For controls that react to sliding across siblings, call releasePointerCapture on pointerdown, because touch captures the first element.
 - Do not use hover for anything that people need. Put hover styles in @media (hover: hover) and larger sizes in @media (pointer: coarse).
 - Text fields have a font size of at least 16px on touch devices.
-- Never block, slow, or snap the main page scroll. Use overscroll-behavior: contain inside sheets and lists.
+- Never block, slow, or snap the main page scroll. The one exception is a single soft stop after a full-screen hero: one flick or a second wheel step passes it, keys and the scrollbar ignore it, and prefers-reduced-motion turns it off. Use overscroll-behavior: contain inside sheets and lists.
 - Show that a gesture exists: a grab handle, part of the next item, or a short hint.
 - With prefers-reduced-motion, keep the drag and remove the springs.
 - Verify on a real phone with one hand, then with the keyboard, then with VoiceOver or TalkBack.`,

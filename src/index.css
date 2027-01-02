@@ -272,6 +272,79 @@
   }
 }
 
+/*
+ * A push past the edge of the hero (src/app/heroBoundary.ts). --pull goes from 0 to 1.
+ * The transform exists only during a push. On release, the base transition springs it back.
+ */
+.hero-layout {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms ease-out;
+}
+
+[data-pull] .hero-layout {
+  transform: translateY(calc(var(--pull) * -22px)) scale(calc(1 - var(--pull) * 0.024));
+  opacity: calc(1 - var(--pull) * 0.14);
+}
+
+.hero-cue-rest,
+.hero-cue-pull {
+  transition: opacity 160ms ease-out;
+}
+
+.hero-cue-pull,
+[data-nudged] .hero-cue-rest {
+  opacity: 0;
+}
+
+[data-nudged] .hero-cue-pull {
+  opacity: 1;
+}
+
+[data-pull] .hero-cue-arrow {
+  transform: translateY(calc(var(--pull) * 4px));
+}
+
+.hero-cue-bar,
+.pull-up-bar {
+  pointer-events: none;
+  background: var(--accent);
+  transform: scaleX(0);
+  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-cue-bar {
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.pull-up-bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  height: 3px;
+}
+
+[data-pull] .hero-cue-bar,
+.pull-up-bar[data-pull] {
+  transform: scaleX(var(--pull));
+}
+
+/* A wheel moves in steps, so smooth them. A finger is followed exactly. */
+[data-pull] .hero-layout,
+[data-pull] .hero-cue-bar,
+.pull-up-bar[data-pull] {
+  transition-duration: 110ms;
+}
+
+[data-pull='touch'] .hero-layout,
+[data-pull='touch'] .hero-cue-bar,
+.pull-up-bar[data-pull='touch'] {
+  transition-duration: 0ms;
+}
+
 /* Large monitors: use the room instead of leaving the page small in the middle. */
 @media (min-width: 106.25rem) {
   .site-main {

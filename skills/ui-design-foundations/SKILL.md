@@ -97,7 +97,7 @@ Use concrete numeric rules instead of vague taste words. For motion, native patt
 ## 14. Touch & Gestures
 - Each drag, swipe, pinch, and long press has an alternative with one tap and with the keyboard.
 - Start a drag after `6–10px`. Act above about `110px` or `0.5px/ms` in the same direction. Otherwise spring back in `200–300ms`.
-- Set `touch-action: pan-y` on sideways swipes. Never block or snap the main page scroll.
+- Set `touch-action: pan-y` on sideways swipes. Never block or snap the main page scroll, except for one soft stop after a full-screen hero that a single flick passes.
 
 ## 15. Forms & Validation
 - Give each input a visible `<label>`. A placeholder is an example, never a label.

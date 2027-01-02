@@ -1,32 +1,40 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createHeroBoundary, type HeroBoundary } from '../app/heroBoundary';
+import { useStableCallback } from './useStableCallback';
 
-const workspaceTop = () => {
-  const el = document.getElementById('workspace-tabs');
-  return el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : window.innerHeight;
-};
-const scrollToY = (top: number) =>
-  window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+interface WorkspaceScrollOptions {
+  home: boolean;
+  /** True while a dialog is open. */
+  paused: boolean;
+  /** Runs when a push gets through the edge of the hero. */
+  onPass: () => void;
+}
 
 /**
- * Whether the visitor is past the homepage hero. The navigation bar shows only then.
- * It only watches the scroll position. It never blocks or changes a scroll.
+ * Whether the visitor is past the homepage hero, and the resistance at its edge.
+ * The navigation bar shows only past the hero.
  */
-export function useWorkspaceScroll(home: boolean) {
+export function useWorkspaceScroll({ home, paused, onPass }: WorkspaceScrollOptions) {
   const [pastHero, setPastHero] = useState(false);
+  const boundary = useRef<HeroBoundary | null>(null);
+  const upBarRef = useRef<HTMLDivElement | null>(null);
+  const passed = useStableCallback(onPass);
 
   useEffect(() => {
-    if (!home) return;
-    const update = () => setPastHero(window.scrollY >= Math.max(120, workspaceTop() - 140));
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
+    const hero = document.getElementById('home-banner');
+    const content = document.getElementById('workspace-tabs');
+    if (!home || !hero || !content) return;
+    const current = createHeroBoundary({ hero, content, upBar: upBarRef.current, onPastHero: setPastHero, onPass: passed });
+    boundary.current = current;
     return () => {
-      window.removeEventListener('scroll', update);
-      window.removeEventListener('resize', update);
+      current.destroy();
+      boundary.current = null;
     };
-  }, [home]);
+  }, [home, passed]);
 
-  const scrollToWorkspace = useCallback(() => scrollToY(workspaceTop()), []);
-  const scrollToHero = useCallback(() => scrollToY(0), []);
-  return { inWorkspace: !home || pastHero, scrollToWorkspace, scrollToHero };
+  useEffect(() => boundary.current?.setPaused(paused), [home, paused]);
+
+  const scrollToWorkspace = useCallback(() => boundary.current?.glideTo('content'), []);
+  const scrollToHero = useCallback(() => boundary.current?.glideTo('hero'), []);
+  return { inWorkspace: !home || pastHero, upBarRef, scrollToWorkspace, scrollToHero };
 }
