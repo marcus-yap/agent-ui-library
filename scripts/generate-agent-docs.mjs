@@ -3,7 +3,7 @@
 // content as plain values; this file and syncDocs() are the only writers.
 import fs from 'node:fs';
 import path from 'node:path';
-import { APP_VERSION, SITE_URL, publicDir } from './generate/config.mjs';
+import { APP_VERSION, SITE_URL, publicDir, rootDir } from './generate/config.mjs';
 import {
   SKILLS,
   dictionary,
@@ -26,9 +26,11 @@ import { syncDocs } from './generate/sync-docs.mjs';
 
 // Mirror root docs only after their counts are synced, so one run is always enough.
 syncDocs();
-for (const file of ['AGENTS.md', 'CLAUDE.md', 'ECOSYSTEM.md', ...SKILLS.map((s) => s.path)]) {
+for (const file of ['AGENTS.md', 'ECOSYSTEM.md', ...SKILLS.map((s) => s.path)]) {
   copyToPublic(file);
 }
+// CLAUDE.md only imports AGENTS.md, which a reader of the site cannot follow. Serve the full guide there.
+writePublic('CLAUDE.md', fs.readFileSync(path.join(rootDir, 'AGENTS.md'), 'utf8'));
 
 // Small generated modules, so the site header and API do not load full datasets for a number.
 const counts = Object.entries({

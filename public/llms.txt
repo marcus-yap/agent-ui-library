@@ -55,7 +55,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - [Styles & Blueprints JSON](https://uimd.dev/styles.json): 12 brand aesthetic kits and 6 responsive page layout blueprints.
 - [Ecosystem Directory JSON](https://uimd.dev/ecosystem.json): 46 curated UI libraries, agent skills, motion guides, and HIG references.
 - [Agent Routing Guide](https://uimd.dev/AGENTS.md): Quick task routing table and repo defaults.
-- [Claude Guide](https://uimd.dev/CLAUDE.md): Skill pack index for Claude Code and compatible agents.
+- [Claude Guide](https://uimd.dev/CLAUDE.md): The same guide, at the path Claude Code looks for.
 - [Ecosystem Guide](https://uimd.dev/ECOSYSTEM.md): Markdown overview of companion libraries and archives.
 - [Agent Skills Manifest](https://uimd.dev/.well-known/agent-skills/index.json): Machine-readable skills discovery manifest.
 

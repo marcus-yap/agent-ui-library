@@ -550,7 +550,7 @@ export function PatternsView({
             </button>
           </div>
         ) : (
-          <div className="grid min-[600px]:grid-cols-2 3xl:grid-cols-3 gap-x-5 lg:gap-x-7 gap-y-8 lg:gap-y-10">
+          <div className="grid min-[37.5rem]:grid-cols-2 3xl:grid-cols-3 gap-x-5 lg:gap-x-7 gap-y-8 lg:gap-y-10">
             {filtered.map((item) => (
               <PatternCard
                 key={item.id}

@@ -2,6 +2,8 @@
 
 Use this repository and live site as a compact, cross-platform frontend reference for any AI coding agent (Claude Code, Cursor, Codex, Antigravity, GitHub Copilot).
 
+This is the only agent guide in the repository. `CLAUDE.md` imports it. Edit this file, not a copy.
+
 - **Live Site:** https://uimd.dev/
 - **API & Developer Portal:** https://uimd.dev/developers
 - **CLI (`uimd`):** https://uimd.dev/cli (`node packages/cli/bin/uimd.mjs`)
@@ -46,13 +48,50 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 
 ## Routing
 
-- `src/collections.ts` lists the sections and their URLs: `/patterns`, `/dictionary`, `/sound`, `/styles`, `/hig` (Guidelines), `/prompts`, `/explore`. To add one, also add its content to `src/pages/[section].astro` and its path to `SECTION_PATHS` in `proxy.ts`.
+- `src/collections.ts` lists the sections and their URLs: `/patterns`, `/dictionary`, `/sound`, `/styles`, `/hig` (Guidelines), `/prompts`, `/explore`. To add one, also add its content to `src/pages/[section].astro`.
 - `/` is the hero with Patterns below it. Each section URL opens the same React app on that section, with no hero. Both use `src/layouts/AppLayout.astro`; the HTML inside `#root` is the version without JavaScript, and the app replaces it.
 - `src/hooks/useRoute.ts` owns the address bar in the app. A section change adds a history entry. Sub-views (`?sub=`) and pattern filters (`?cat=`, `?q=`) replace the current one.
 - Old `/?tab=<section>` links are rewritten in the browser by `upgradeLegacyUrl` in `src/app/routing.ts`. Do not write new ones.
 - Link to sections with `<a href>` and mark the open one with `aria-current="page"`.
 
+## Site Design Rules
+
+- The header shows only `ui.md`. The footer shows `ui.md · Curated by Marcus` and links to About, Developers, CLI, Contact, Privacy, and GitHub.
+- Do not link to machine files (`/llms.txt`, `/openapi.json`, the JSON feeds) from the app. Agents find them through `Link` headers, `<link rel="alternate">`, JSON-LD, `robots.txt`, and `sitemap.xml`.
+- Do not show source or creator credits in the app. Keep them in the data.
+- Navigation has two levels at most: the floating bar (768px and wider) or the bottom dock (phones), then one row of filters.
+- Use the tokens in `src/styles/tokens.css`. Use rem breakpoints (`sm`, `lg`, `3xl`) in Tailwind classes. It cannot sort a px breakpoint among them, so the px one loses.
+- To change section, scroll or fade. Do not leave a `transform` or `will-change` on the page wrapper, because it breaks the sticky Patterns sidebar.
+- Search (`⌘K`) keeps the last query and goes to the card. It does not open the detail drawer.
+- Use `ClearableSearchInput`, `CopyButton`, `BrandToggleButton`, and `useDialog`. Do not write new versions of them.
+- Follow the rules the site teaches: no `transition: all`, `100dvh` and not `100vh`, 44px touch targets (`.hit-slop-touch`), focus returned on close, sound off by default, and a reduced-motion version of each animation.
+
+## Content Rules
+
+[CONTRIBUTING.md](CONTRIBUTING.md) says which file holds each type of content. `src/schemas/content.ts` defines the fields.
+
+- Each prompt and rule must work when copied alone. Do not refer to `skills/*/SKILL.md` or other local files in it. `prompt` and `codeSnippet` need at least 110 characters.
+- Keep prompts about frontend and design. Do not add general coding workflows.
+- Build demos from local HTML, CSS, and SVG. The CSP blocks images from other sites. Use `useId()` for SVG `<clipPath>` IDs, because a card and its drawer can show the same demo.
+- Before you add a pattern, search for a similar one. Keep different states as separate entries (`optimistic-updates` and `optimistic-error-rollback`). Put one-line CSS defaults in the `production-css-baseline` guideline.
+- Websites are real products and studios. Tools are libraries, skills, and guides. A site belongs in one of them only.
+- SwiftUI snippets must compile. `npm run verify:swift` checks them on a Mac, and CI runs it.
+
+## API and Security Rules
+
+- `/api/v1/*` is the main path. `/api/*` stays as an alias. Breaking changes need a new version and 180 days of notice.
+- Edit parameters, limits, and error codes in `api/_contract.ts`. Return errors through `api/_errors.ts` (RFC 9457).
+- `proxy.ts` sets the live rate limit headers. Do not add them to `vercel.json`, or responses carry them twice.
+- `proxy.ts` and `api/` run on Vercel. Give relative imports there a `.js` extension.
+- The CSP is `script-src 'self'`. Do not write inline scripts.
+- In `vercel.json`, keep the `/.well-known/api-catalog` rule after `/.well-known/:path*`. The last match wins.
+- Keep `/api/*` and `/llms.txt` open to bots and agents.
+- Do not commit personal email addresses, platform IDs, or keys.
+
 ## Repo Commands
+
+After you change content, docs, or the API, run `npm run generate:docs`, then `npm run check`, and commit the changes in `public/`. CI fails when they are out of date.
+
 
 - `npm run generate:docs` — regenerates `public/` from `src/patterns/`, `src/data/`, and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
 <!-- AUTO:VERIFY_TOTALS:START -->
@@ -60,6 +99,8 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 <!-- AUTO:VERIFY_TOTALS:END -->
 - `npm run verify:agentic` — validates the build in `dist/`, OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.
+- `npm run verify:brand` — builds every brand checkout file and checks color contrast, Markdown, and the `/api/pack` links.
+- `npm run verify:swift` — compiles `Theme.swift` and the SwiftUI snippets. Needs macOS with Xcode.
 - `npm run build` — builds every HTML page with Astro: the app (see Routing), site pages, and one page per pattern (`/patterns/<id>`), dictionary term (`/dictionary/<id>`), and guideline (`/hig/<id>`).
-- `npm run check` — runs the production build, all verification scripts, and the TypeScript check.
+- `npm run check` — runs the production build, all verification scripts except `verify:swift`, and the TypeScript check.
 - `npm run test:e2e` — builds the site, then runs the Playwright and axe browser tests in `e2e/` (every section, every demo, light and dark).

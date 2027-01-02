@@ -386,6 +386,7 @@ test('the gallery is one list with the picks first', async ({ page }) => {
 
 // One button per card, so the number of different left edges is the number of columns.
 const WIDE_COLUMNS = [
+  ['/patterns', /^Inspect /, 3],
   ['/styles', 'Copy DESIGN.md', 3],
   ['/sound', 'Copy Web Audio', 3],
   ['/dictionary', 'Copy prompt', 4],
