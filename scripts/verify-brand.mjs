@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { loadTs } from './_loadTs.mjs';
 
-const [{ BRAND_PRESETS }, bag, { buildBrandFile }, { industryKit }, { resolveThemes, flatten }, { contrastRatio }, { loadAll }, packApi] =
+const [{ BRAND_PRESETS }, bag, { buildBrandFile }, { industryKit }, { resolveThemes, flatten }, { contrastRatio }, { loadAll }, packApi, { INDUSTRY_LOOKS, withLook }] =
   await Promise.all([
     loadTs('src/app/brandPresets.ts'),
     loadTs('scripts/_brandBag.ts'),
@@ -12,6 +12,7 @@ const [{ BRAND_PRESETS }, bag, { buildBrandFile }, { industryKit }, { resolveThe
     loadTs('src/utils/contrast.ts'),
     loadTs('scripts/_library.ts'),
     loadTs('api/pack.ts'),
+    loadTs('src/data/industryLooks.ts'),
   ]);
 const lib = loadAll();
 const FORMATS = ['design', 'claude', 'agents', 'cursorrules', 'tokens'];
@@ -19,7 +20,7 @@ const ACCENTS = [null, '#FFE600', '#1E3A5F', '#FF2E93'];
 
 // Every style kit, color mode, and accent gives readable colors.
 let pairs = 0;
-for (const kit of [null, ...lib.styleKits, ...lib.industries.map(industryKit)]) {
+for (const kit of [null, ...lib.styleKits, ...lib.industries.flatMap((item) => INDUSTRY_LOOKS.map((look) => industryKit(withLook(item, look.id))))]) {
   for (const mode of ['light', 'dark', 'both']) {
     for (const accent of ACCENTS) {
       const themes = resolveThemes(kit, mode, accent);
@@ -57,7 +58,7 @@ const resolve = (state) => ({
   state,
   styleKit: lib.styleKits.find((x) => x.id === state.styleKitId) ?? null,
   fontPairing: lib.fonts.find((x) => x.id === state.fontPairingId) ?? null,
-  industry: lib.industries.find((x) => x.id === state.industryId) ?? null,
+  industry: state.industryId ? withLook(lib.industries.find((x) => x.id === state.industryId), state.industryLook) : null,
   blueprint: lib.blueprints.find((x) => x.id === state.blueprintId) ?? null,
   patterns: pick(lib.patterns, state.patternIds),
   sounds: pick(lib.sounds, state.soundIds),
@@ -95,7 +96,7 @@ for (const item of lib.foundations) bags.push([item.id, { ...bag.EMPTY_BRAND_BAG
 for (const item of lib.sounds) bags.push([item.id, { ...bag.EMPTY_BRAND_BAG, soundIds: [item.id] }]);
 for (const item of lib.prompts) bags.push([item.id, { ...bag.EMPTY_BRAND_BAG, promptIds: [item.id] }]);
 
-const industryBags = lib.industries.map((item) => [item.id, { ...bag.EMPTY_BRAND_BAG, ...item.picks, industryId: item.id, colorMode: item.look.mode, projectName: item.business, brief: item.brief }]);
+const industryBags = lib.industries.flatMap((item) => INDUSTRY_LOOKS.map(({ id: look }) => [`${item.id} ${look}`, { ...bag.EMPTY_BRAND_BAG, ...item.picks, industryId: item.id, industryLook: look, colorMode: withLook(item, look).look.mode, projectName: item.business, brief: item.brief }]));
 bags.unshift(...industryBags);
 
 let files = 0;

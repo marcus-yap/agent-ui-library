@@ -1,19 +1,16 @@
-import { Choices, Photo, useStudio, type LookProps } from './shared';
+import { Choices, Cutout, useStudio, type LookProps } from './shared';
 
 /** One text size. The page is the same color as the backdrop, so the photo has no edge. */
 export default function Minimal({ industry }: LookProps) {
   const s = useStudio(industry);
   return (
     <div className="relative h-full overflow-hidden p-6 @lg:p-8 flex flex-col text-[15px] leading-[1.4] tracking-[-0.01em]">
-      <Photo
-        industry={industry}
-        className="absolute left-1/2 top-[44%] w-[330px] max-w-none @lg:w-[440px] -translate-x-1/2 -translate-y-1/2 [mask-image:radial-gradient(closest-side,#000_72%,transparent)]"
-      />
-      <div className="relative flex justify-between gap-6">
+      <div className="relative z-10 flex justify-between gap-6">
         <h3 className="max-w-[17ch] font-medium text-pretty">{s.headline}</h3>
         <p className="text-right text-[var(--t-muted)]">{s.business}</p>
       </div>
-      <div className="relative mt-auto">
+      <Cutout industry={industry} />
+      <div className="relative">
         <Choices
           label={s.question}
           choices={s.choices}

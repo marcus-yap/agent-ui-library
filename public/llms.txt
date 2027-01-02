@@ -428,6 +428,8 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 
 ## Industry Templates (12)
 
+Each one comes in 6 looks. Add `look=` to `/api/v1/pack`: `minimal`, `modern`, `apple`, `futuristic`, `editorial`, `illustrated`.
+
 - **Fast casual restaurant** (`restaurant-fast-casual`): A bowl and salad counter where the page lets people build their lunch before they join the line.
 - **Fast food restaurant** (`restaurant-fast-food`): A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.
 - **Neighborhood bistro** (`restaurant-bistro`): A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.

@@ -1,23 +1,24 @@
+import { PALETTES } from '../../data/industryLooks';
 import { H } from '../ui';
-import { Choices, Photo, useStudio, type LookProps } from './shared';
+import { Choices, Cutout, useStudio, type LookProps } from './shared';
 
 /** Centered type, the product under it, and one floating glass bar. */
 export default function Apple({ industry }: LookProps) {
   const s = useStudio(industry);
   return (
-    <div className="relative h-full overflow-hidden flex flex-col items-center text-center">
-      <Photo
-        industry={industry}
-        className="absolute inset-x-0 bottom-0 w-full h-[74%] object-cover object-[50%_88%] [mask-image:linear-gradient(transparent,#000_34%)]"
-      />
-      <div className="relative px-6 pt-8 @lg:pt-10">
+    <div
+      className="h-full overflow-hidden flex flex-col text-center"
+      style={{ background: `linear-gradient(var(--t-bg), ${PALETTES[industry.id].paper} 40%)` }}
+    >
+      <div className="relative z-10 px-6 pt-7 @lg:pt-9">
         <p className="text-[13px] font-medium text-[var(--t-muted)]">{s.business}</p>
         <h3 className={`${H} mt-1.5 text-[32px] @lg:text-[46px] leading-[1.06] tracking-[-0.022em]`}>{s.headline}</h3>
-        <p className="mt-2.5 mx-auto max-w-[36ch] min-h-[44px] text-[15px] @lg:text-[17px] leading-[1.45] text-[var(--t-muted)] text-pretty" aria-live="polite">
+        <p className="mt-2.5 mx-auto max-w-[44ch] min-h-[44px] text-[15px] @lg:text-[17px] leading-[1.45] text-[var(--t-muted)] text-balance" aria-live="polite">
           <strong className="font-semibold text-[var(--t-ink)] tabular-nums">{s.choice.value}.</strong> {s.line}
         </p>
       </div>
-      <div className="absolute inset-x-3 bottom-3 @lg:bottom-5 flex justify-center">
+      <Cutout industry={industry} />
+      <div className="relative -mt-3 px-3 pb-3 @lg:pb-5 flex justify-center">
         <div className="w-full max-w-[520px] p-1.5 rounded-[26px] @lg:rounded-full flex flex-col @lg:flex-row @lg:items-center gap-1.5 bg-white/75 backdrop-blur-xl backdrop-saturate-150 shadow-[0_0_0_0.5px_rgba(0,0,0,0.12),0_10px_30px_-10px_rgba(0,0,0,0.3)]">
           <Choices
             label={s.question}

@@ -13,6 +13,7 @@ import {
   dictionaryCategories,
   websites,
   industries,
+  industryLooks,
   industrySectors,
   industryPrompt,
   sounds,
@@ -79,6 +80,8 @@ export const feeds = {
     homepage: SITE_URL,
     totalIndustries: industries.length,
     categories: industrySectors,
+    // `look` below is the illustrated one. /api/v1/pack?look= serves the others.
+    looks: industryLooks,
     industries: industries.map((item) => ({ ...item, prompt: industryPrompt(item) })),
   },
   'sounds.json': {

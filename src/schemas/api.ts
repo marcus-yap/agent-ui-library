@@ -158,7 +158,7 @@ export const API_SCHEMAS = {
   FoundationsFeedResponse: z.object({ ...feed, totalChapters: int, chapters: z.array(FoundationChapterSchema) }),
   PromptsFeedResponse: z.object({ ...feed, totalPrompts: int, categories, prompts: z.array(PromptEntrySchema) }),
   WebsitesFeedResponse: z.object({ ...feed, totalWebsites: int, categories, websites: z.array(WebsiteEntrySchema) }),
-  IndustriesFeedResponse: z.object({ ...feed, totalIndustries: int, categories, industries: z.array(IndustryWithPrompt) }),
+  IndustriesFeedResponse: z.object({ ...feed, totalIndustries: int, categories, looks: z.array(z.object({ id: z.string(), name: z.string(), summary: z.string() })), industries: z.array(IndustryWithPrompt) }),
   SoundsFeedResponse: z.object({
     ...feed,
     totalSounds: int,

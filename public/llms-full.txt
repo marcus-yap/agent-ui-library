@@ -6960,7 +6960,7 @@ It must have:
 - Warranty, returns, and repair prices.
 
 Leave out:
-- A black page with a glowing product.
+- A glowing product with nothing beside it to show its size.
 - Scrolling that drives a 3D model.
 - Studio words such as "soundstage" with no explanation.
 

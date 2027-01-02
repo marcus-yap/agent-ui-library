@@ -7,14 +7,14 @@ export default function Futuristic({ industry }: LookProps) {
   const s = useStudio(industry);
   return (
     <div className="relative h-full overflow-hidden flex flex-col p-5 @lg:p-7">
-      <Photo industry={industry} dark className="absolute inset-0 w-full h-full object-cover object-[50%_60%]" />
+      <Photo industry={industry} dark className="absolute left-0 -top-[6%] w-[88%] h-full object-cover object-[50%_60%] @lg:object-[50%_50%]" />
       {/* Keeps the text readable where the object is bright. */}
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(var(--t-bg)_2%,transparent_42%,transparent_58%,var(--t-bg)_94%)] opacity-90" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(270deg,var(--t-bg)_12%,transparent_48%),linear-gradient(var(--t-bg),transparent_30%,transparent_42%,var(--t-bg)_78%)]" />
       <div className="relative flex items-baseline justify-between gap-4 text-[13px]">
         <span className="font-medium">{s.business}</span>
         <span className="text-right text-[var(--t-muted)]">{s.fact}</span>
       </div>
-      <h3 className="relative mt-3 max-w-[24ch] text-[17px] @lg:text-[20px] font-light leading-[1.35]">{s.headline}</h3>
+      <h3 className="relative mt-3 max-w-[16ch] @lg:max-w-[15ch] text-[17px] @lg:text-[20px] font-light leading-[1.35]">{s.headline}</h3>
       <div className="absolute right-5 @lg:right-7 top-[46%] -translate-y-1/2">
         {/* The marker of the dial. */}
         <span

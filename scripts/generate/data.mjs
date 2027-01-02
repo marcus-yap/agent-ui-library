@@ -24,6 +24,7 @@ export const {
 } = data;
 
 /** One self-contained prompt for each industry, built from its fields. */
+export const { INDUSTRY_LOOKS: industryLooks } = await loadTs('src/data/industryLooks.ts');
 export const { industryPrompt } = await loadTs('src/brand/industry.ts');
 
 export const antiPatternCount = items.filter((i) => i.category === 'anti-patterns').length;

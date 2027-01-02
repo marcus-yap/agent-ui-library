@@ -89,8 +89,12 @@ for (const p of prompts) {
 }
 
 const { PREVIEW_IDS } = await loadTs('src/industries/IndustryPreview.tsx');
+const { STUDIO } = await loadTs('src/industries/looks/content.ts');
+const { PALETTES } = await loadTs('src/data/industryLooks.ts');
 const known = { patternIds: items, foundationIds: foundations, promptIds: prompts };
 for (const item of industries) {
+  if (!STUDIO[item.id] || !PALETTES[item.id]) errors.push(`Industry "${item.id}" has no content or colors for the studio looks`);
+  for (const mode of ['light', 'dark']) if (!fs.existsSync(`${rootDir}/src/assets/renders/${item.id}-${mode}.webp`)) errors.push(`Industry "${item.id}" has no ${mode} studio photo`);
   if (!PREVIEW_IDS.includes(item.id)) errors.push(`Industry "${item.id}" has no preview in src/industries`);
   for (const [key, list] of Object.entries(known)) {
     for (const id of item.picks[key]) if (!list.some((entry) => entry.id === id)) errors.push(`Industry "${item.id}" picks unknown ${key} "${id}"`);

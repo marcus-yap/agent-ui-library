@@ -34,18 +34,18 @@ interface Palette {
 }
 
 export const PALETTES: Record<string, Palette> = {
-  'restaurant-fast-casual': { object: 'a ceramic bowl of rice, kale, beets, chickpeas, and peas', paper: '#DFE2DC', night: '#1B2114', accent: '#A3154F', glow: '#C4E27A', ink: '#1E3512' },
-  'restaurant-fast-food': { object: 'a cheeseburger with lettuce and tomato', paper: '#E3DACA', night: '#21150F', accent: '#C8102E', glow: '#FFB547', ink: '#7A0F1C' },
-  'restaurant-bistro': { object: 'a glass of red wine', paper: '#E0DEDB', night: '#1D1612', accent: '#7B1E2E', glow: '#F0A98C', ink: '#4A1019' },
-  'bakery-cafe': { object: 'a round sourdough loaf with one deep cut', paper: '#E3DBD7', night: '#211812', accent: '#20357A', glow: '#F3BD84', ink: '#1B2C66' },
-  'hair-salon': { object: 'a lock of chestnut hair that turns around itself', paper: '#E0DEE2', night: '#19151F', accent: '#6A2C91', glow: '#CDA9F2', ink: '#3E1A55' },
-  'dental-clinic': { object: 'a green toothbrush in a white ceramic cup', paper: '#DDE5E2', night: '#101C1A', accent: '#B23347', glow: '#86DDC8', ink: '#173B2C' },
-  'fitness-studio': { object: 'a cast-iron kettlebell with a steel handle', paper: '#DDDEE0', night: '#0D1120', accent: '#1B3C9E', glow: '#9DB6FF', ink: '#12296E' },
-  'marketing-agency': { object: 'a red pencil on a stack of white paper', paper: '#DBE1E8', night: '#21110F', accent: '#C5210F', glow: '#FF9480', ink: '#8F160A' },
-  'home-services': { object: 'a chrome tap with one drop of water', paper: '#DBDFE3', night: '#0D1520', accent: '#0B57B0', glow: '#86BEFF', ink: '#0A3467' },
-  'skincare-product': { object: 'a glass serum bottle with a dropper, half full of blue serum', paper: '#D8E1E5', night: '#0D1A1F', accent: '#005F73', glow: '#86D9EC', ink: '#0B3F4C' },
-  'audio-product': { object: 'a small moss-green speaker with a round metal button', paper: '#DCDFDB', night: '#111B14', accent: '#2F4A33', glow: '#AEE0B4', ink: '#223D27' },
-  'saas-invoicing': { object: 'two payment cards, one in green metal and one in frosted glass', paper: '#DCE1DC', night: '#0D1B14', accent: '#0A6B42', glow: '#7FDFAE', ink: '#0B4A30' },
+  'restaurant-fast-casual': { object: 'a ceramic bowl of rice, kale, beets, chickpeas, and peas', paper: '#D5D6D1', night: '#2D3325', accent: '#A3154F', glow: '#C4E27A', ink: '#1E3512' },
+  'restaurant-fast-food': { object: 'a cheeseburger with lettuce and tomato', paper: '#D9D4C8', night: '#1E1411', accent: '#C8102E', glow: '#FFB547', ink: '#7A0F1C' },
+  'restaurant-bistro': { object: 'a glass of red wine', paper: '#D7D5D3', night: '#191310', accent: '#7B1E2E', glow: '#F0A98C', ink: '#4A1019' },
+  'bakery-cafe': { object: 'a round sourdough loaf with one deep cut', paper: '#D7D3D0', night: '#2D241E', accent: '#20357A', glow: '#F3BD84', ink: '#1B2C66' },
+  'hair-salon': { object: 'a lock of chestnut hair that turns around itself', paper: '#D5D5D5', night: '#1E1923', accent: '#6A2C91', glow: '#CDA9F2', ink: '#3E1A55' },
+  'dental-clinic': { object: 'a green toothbrush in a white ceramic cup', paper: '#D7DAD6', night: '#161E1B', accent: '#B23347', glow: '#86DDC8', ink: '#173B2C' },
+  'fitness-studio': { object: 'a cast-iron kettlebell with a steel handle', paper: '#D5D5D5', night: '#10121A', accent: '#1B3C9E', glow: '#9DB6FF', ink: '#12296E' },
+  'marketing-agency': { object: 'a red pencil on a stack of white paper', paper: '#D3D6D7', night: '#322019', accent: '#C5210F', glow: '#FF9480', ink: '#8F160A' },
+  'home-services': { object: 'a chrome tap with one drop of water', paper: '#D5D7D8', night: '#11151C', accent: '#0B57B0', glow: '#86BEFF', ink: '#0A3467' },
+  'skincare-product': { object: 'a glass serum bottle with a dropper, half full of blue serum', paper: '#D5D7D8', night: '#0E1515', accent: '#005F73', glow: '#86D9EC', ink: '#0B3F4C' },
+  'audio-product': { object: 'a small moss-green speaker with a round metal button', paper: '#D6D6D4', night: '#131A14', accent: '#2F4A33', glow: '#AEE0B4', ink: '#223D27' },
+  'saas-invoicing': { object: 'two payment cards, one in green metal and one in frosted glass', paper: '#D6D7D4', night: '#152019', accent: '#0A6B42', glow: '#7FDFAE', ink: '#0B4A30' },
 };
 
 const mix = (from: string, to: string, amount: number) =>

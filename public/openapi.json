@@ -510,6 +510,25 @@
             "example": "light-and-dark"
           },
           {
+            "name": "look",
+            "in": "query",
+            "required": false,
+            "description": "Look of the industry templates in `ids`. Changes their colors, fonts, layout rules, and photos, and keeps their words.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "illustrated",
+                "minimal",
+                "modern",
+                "apple",
+                "futuristic",
+                "editorial"
+              ],
+              "default": "illustrated"
+            },
+            "example": "minimal"
+          },
+          {
             "name": "accent",
             "in": "query",
             "required": false,
@@ -2850,6 +2869,17 @@
             "type": "string",
             "minLength": 1
           },
+          "defaultLook": {
+            "type": "string",
+            "enum": [
+              "minimal",
+              "modern",
+              "apple",
+              "futuristic",
+              "editorial",
+              "illustrated"
+            ]
+          },
           "summary": {
             "type": "string",
             "minLength": 1
@@ -2973,7 +3003,6 @@
               "bodyFont",
               "displayCss",
               "bodyCss",
-              "fontImport",
               "trackingSpec",
               "leadingSpec"
             ]
@@ -3121,6 +3150,7 @@
           "name",
           "sector",
           "business",
+          "defaultLook",
           "summary",
           "visitor",
           "idea",
@@ -3896,6 +3926,28 @@
               "$ref": "#/components/schemas/CategoryMetaItem"
             }
           },
+          "looks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "summary"
+              ]
+            }
+          },
           "industries": {
             "type": "array",
             "items": {
@@ -3909,6 +3961,7 @@
           "homepage",
           "totalIndustries",
           "categories",
+          "looks",
           "industries"
         ]
       },

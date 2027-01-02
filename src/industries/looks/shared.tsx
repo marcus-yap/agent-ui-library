@@ -10,6 +10,26 @@ export interface LookProps {
   industry: Industry;
 }
 
+/** The object in these photos starts close to the top. */
+const TALL = new Set(['dental-clinic', 'fitness-studio']);
+
+/** The photo with its four sides faded into the page. Its backdrop has the page color, so only the object stays. */
+export function Cutout({ industry, className = '' }: LookProps & { className?: string }) {
+  const tall = TALL.has(industry.id);
+  return (
+    <div className="relative flex-1 min-h-0">
+      <Photo
+        industry={industry}
+        className={`absolute left-1/2 bottom-0 w-auto max-w-none aspect-square -translate-x-1/2 [mask-composite:intersect] ${
+          tall
+            ? 'h-[112%] [mask-image:linear-gradient(90deg,transparent,#000_16%,#000_84%,transparent),linear-gradient(transparent,#000_14%,#000_95%,transparent)]'
+            : 'h-[126%] [mask-image:linear-gradient(90deg,transparent,#000_9%,#000_91%,transparent),linear-gradient(transparent_4%,#000_27%,#000_95%,transparent)]'
+        } ${className}`}
+      />
+    </div>
+  );
+}
+
 /** The content of one business, which choice is on, and whether the button was pressed. */
 export function useStudio({ id, business }: Industry) {
   const content = STUDIO[id];

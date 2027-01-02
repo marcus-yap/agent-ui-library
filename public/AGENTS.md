@@ -78,7 +78,7 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 - Before you add a pattern, search for a similar one. Keep different states as separate entries (`optimistic-updates` and `optimistic-error-rollback`). Put one-line CSS defaults in the `production-css-baseline` guideline.
 - Websites are real products and studios. Tools are libraries, skills, and guides. A site belongs in one of them only.
 - Each demo must work with a finger. If `interactionHint` names a mouse or a key, add a `touchHint`. `e2e/touch.spec.ts` checks the size of each control.
-- Industry templates are in `src/data/industries.ts`, with one preview each in `src/industries/`. Build the page around one idea that only that business has. Do not recolor another template. Use invented names, and put real needs of the trade in `mustHave`.
+- Industry templates are in `src/data/industries.ts`, with one illustrated preview each in `src/industries/`. The other five looks are shared: recipes and colors in `src/data/industryLooks.ts`, layouts and content in `src/industries/looks/`, and photos in `src/assets/renders/` (made with `scripts/renders/render.mjs`, never stock). Each look is a different layout, not a new set of colors. Build the page around one idea that only that business has. Do not recolor another template. Use invented names, and put real needs of the trade in `mustHave`.
 - SwiftUI snippets must compile. `npm run verify:swift` checks them on a Mac, and CI runs it.
 
 ## API and Security Rules
