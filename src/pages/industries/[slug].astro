@@ -28,7 +28,7 @@ const patterns = picks.patternIds.map((id) => CATALOG.find((item) => item.id ===
   titleSuffix="website template, copy, and agent prompt"
   description={`${industry.summary} Includes a live preview in ${INDUSTRY_LOOKS.length} looks, colors, fonts, sample copy, page sections, and a copy-ready prompt.`}
   lead={industry.summary}
-  meta={[`Sample business: ${industry.business}`, look.displayFont]}
+  meta={[`Sample business: ${industry.business}`, `${INDUSTRY_LOOKS.length} looks`]}
   keywords={industry.tags}
 >
   <div slot="stage" class="industry-looks" data-industry-looks data-markdown-skip></div>

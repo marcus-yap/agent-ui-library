@@ -7,9 +7,9 @@ export default function Futuristic({ industry }: LookProps) {
   const s = useStudio(industry);
   return (
     <div className="relative h-full overflow-hidden flex flex-col p-5 @lg:p-7">
-      <Photo industry={industry} dark className="absolute left-0 -top-[6%] w-[88%] h-full object-cover object-[50%_60%] @lg:object-[50%_50%]" />
+      <Photo industry={industry} dark className="absolute -left-[20%] top-[10%] w-full h-auto [mask-image:linear-gradient(transparent,#000_20%,#000_72%,transparent)] @lg:[mask-image:none] @lg:left-0 @lg:-top-[6%] @lg:w-[88%] @lg:h-full @lg:object-cover" />
       {/* Keeps the text readable where the object is bright. */}
-      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(270deg,var(--t-bg)_12%,transparent_48%),linear-gradient(var(--t-bg),transparent_30%,transparent_42%,var(--t-bg)_78%)]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(270deg,var(--t-bg)_20%,transparent_50%),linear-gradient(var(--t-bg)_10%,transparent_30%,transparent_46%,var(--t-bg)_74%)] @lg:bg-[linear-gradient(270deg,var(--t-bg)_12%,transparent_48%),linear-gradient(var(--t-bg),transparent_30%,transparent_42%,var(--t-bg)_78%)]" />
       <div className="relative flex items-baseline justify-between gap-4 text-[13px]">
         <span className="font-medium">{s.business}</span>
         <span className="text-right text-[var(--t-muted)]">{s.fact}</span>

@@ -16,7 +16,7 @@ export default function Minimal({ industry }: LookProps) {
           choices={s.choices}
           index={s.index}
           onChoose={s.choose}
-          className="-mx-1 flex flex-wrap gap-x-4"
+          className="-mx-1 flex flex-wrap gap-x-2.5 @lg:gap-x-4"
           button={(on) => `h-10 px-1 underline-offset-[6px] decoration-1 ${on ? 'font-medium underline' : 'text-[var(--t-muted)]'}`}
         />
         <div className="mt-1 flex items-end justify-between gap-5">

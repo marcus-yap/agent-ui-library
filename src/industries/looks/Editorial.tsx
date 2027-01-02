@@ -1,17 +1,17 @@
 import { PALETTES } from '../../data/industryLooks';
 import { H } from '../ui';
-import { Choices, Photo, useStudio, type LookProps } from './shared';
+import { bannerPhoto, Choices, Photo, useStudio, type LookProps } from './shared';
 
 /** A magazine page in one ink. The headline lies over the edge of the photo. */
 export default function Editorial({ industry }: LookProps) {
   const s = useStudio(industry);
   return (
     <div className="h-full flex flex-col @lg:flex-row">
-      <div className="relative h-[36%] @lg:h-full @lg:w-[42%] shrink-0 overflow-hidden" style={{ backgroundColor: PALETTES[industry.id].paper }}>
+      <div className="relative flex-1 min-h-0 @lg:flex-none @lg:w-[42%] overflow-hidden" style={{ backgroundColor: PALETTES[industry.id].paper }}>
         {/* In the tall format the object sits low, so that the headline can lie over the empty backdrop. */}
-        <Photo industry={industry} className="absolute inset-0 w-full h-full object-cover object-[50%_78%] @lg:top-auto @lg:bottom-[3%] @lg:h-[69%] @lg:object-[50%_50%] @lg:[mask-image:linear-gradient(transparent,#000_14%)]" />
+        <Photo industry={industry} className={`${bannerPhoto(industry.id)} @lg:!top-auto @lg:!bottom-[3%] @lg:!h-[69%] @lg:object-[50%_50%] @lg:![mask-image:linear-gradient(transparent,#000_14%)]`} />
       </div>
-      <div className="relative flex-1 min-h-0 min-w-0 px-5 pb-5 @lg:p-7 @lg:pl-8 flex flex-col">
+      <div className="relative shrink-0 @lg:shrink @lg:flex-1 min-w-0 px-5 pb-5 @lg:p-7 @lg:pl-8 flex flex-col">
         <p className="hidden @lg:flex justify-between gap-4 pb-2 border-b border-[var(--t-border)] text-[14px]">
           <span className="font-semibold">{s.business}</span>
           <span>{s.fact}</span>

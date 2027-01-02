@@ -30,6 +30,15 @@ export function Cutout({ industry, className = '' }: LookProps & { className?: s
   );
 }
 
+/** These objects fill a wide frame. The others are upright, so a wide frame shows them whole, on the same backdrop. */
+const WIDE = new Set(['restaurant-fast-casual', 'restaurant-fast-food', 'bakery-cafe', 'hair-salon', 'marketing-agency']);
+
+/** Classes for a photo that is a wide banner in a narrow space and a tall panel from `@lg`. Its parent has the paper color. */
+export const bannerPhoto = (id: string) =>
+  WIDE.has(id)
+    ? 'absolute inset-0 w-full h-full object-cover object-[50%_76%]'
+    : 'absolute left-1/2 -translate-x-1/2 bottom-0 h-[112%] w-auto max-w-none aspect-square [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)] @lg:inset-0 @lg:translate-x-0 @lg:w-full @lg:h-full @lg:aspect-auto @lg:object-cover @lg:[mask-image:none]';
+
 /** The content of one business, which choice is on, and whether the button was pressed. */
 export function useStudio({ id, business }: Industry) {
   const content = STUDIO[id];
