@@ -303,6 +303,7 @@ export const LayoutBlueprintSchema = z.object({
 });
 
 export const IndustrySectorIdSchema = z.enum(['food-drink', 'beauty-health', 'services', 'products']);
+export const IndustryLookIdSchema = z.enum(['minimal', 'modern', 'apple', 'futuristic', 'editorial', 'illustrated']);
 /** A template for one kind of business: its look, its words, and what it needs. */
 export const IndustrySchema = z.object({
   id: text,
@@ -310,6 +311,8 @@ export const IndustrySchema = z.object({
   sector: IndustrySectorIdSchema,
   /** An invented business, used in the preview and the sample copy. */
   business: text,
+  /** The look that the site shows first. `look` below is the illustrated one. */
+  defaultLook: IndustryLookIdSchema,
   summary: text,
   visitor: text,
   /** The one thing people remember. The preview shows it. */
@@ -328,7 +331,8 @@ export const IndustrySchema = z.object({
     bodyFont: text,
     displayCss: text,
     bodyCss: text,
-    fontImport: text,
+    /** Left out for system fonts. */
+    fontImport: text.optional(),
     trackingSpec: text,
     leadingSpec: text,
   }),

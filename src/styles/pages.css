@@ -10,7 +10,8 @@ html, body {
   -webkit-font-smoothing: antialiased;
   line-height: 1.55;
 }
-.industry-stage { height: 560px; margin: 28px 0 0; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px var(--ring); }
+.industry-looks { min-height: 32px; margin: 24px 0 12px; }
+.industry-stage { height: 560px; margin: 0; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px var(--ring); }
 .doc ul.industry-colors { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
 .industry-colors span { display: inline-block; width: 16px; height: 16px; margin-right: 7px; border-radius: 5px; vertical-align: -3px; box-shadow: inset 0 0 0 1px var(--ring-strong); }
 .try-it { margin: 10px 2px 0; font-size: 13px; color: var(--ink-muted); }

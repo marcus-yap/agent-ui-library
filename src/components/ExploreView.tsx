@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSlidingThumb } from '../hooks/useSlidingThumb';
-import type { EcosystemResource, Industry, WebsiteEntry } from '../types/catalog';
+import type { EcosystemResource, Industry, IndustryLookId, WebsiteEntry } from '../types/catalog';
 import { EcosystemView } from './EcosystemView';
 import { IndustriesView } from './IndustriesView';
 import { WebsitesView } from './WebsitesView';
@@ -16,7 +16,8 @@ interface ExploreViewProps {
   onSubTabChange?: (sub: ExploreSubTab) => void;
   focusedIndustryId?: string | null;
   brandIndustryId?: string | null;
-  onUseIndustry: (industry: Industry) => void;
+  brandLook?: IndustryLookId;
+  onUseIndustry: (industry: Industry, look: IndustryLookId) => void;
   focusedWebsiteId?: string | null;
   focusedEcosystemId?: string | null;
   selectedWebsiteIds?: Set<string>;
@@ -32,6 +33,7 @@ export function ExploreView({
   onSubTabChange,
   focusedIndustryId,
   brandIndustryId,
+  brandLook,
   onUseIndustry,
   focusedWebsiteId,
   focusedEcosystemId,
@@ -109,7 +111,7 @@ export function ExploreView({
           className={subMotion.seq === 0 ? undefined : subMotion.dir > 0 ? 'page-scroll-sub-next' : 'page-scroll-sub-prev'}
         >
           {subTab === 'industries' && (
-            <IndustriesView industries={industries} focusedIndustryId={focusedIndustryId} brandIndustryId={brandIndustryId} onUseIndustry={onUseIndustry} />
+            <IndustriesView industries={industries} focusedIndustryId={focusedIndustryId} brandIndustryId={brandIndustryId} brandLook={brandLook} onUseIndustry={onUseIndustry} />
           )}
           {subTab === 'websites' && (
             <WebsitesView

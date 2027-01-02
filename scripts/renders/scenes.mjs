@@ -80,7 +80,7 @@ Hit scene(vec3 p) {
   float wine = max(sdEll(q, vec3(0.688, 0.948, 0.688)), q.y + 0.09);
   return un(Hit(glass * 0.8, 1), Hit(wine * 0.9, 2));
 }
-Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.glass = 1.5; m.color = vec3(0.998); m.absorb = vec3(0.03, 0.015, 0.02); } else { m.glass = 1.34; m.color = vec3(1.0); m.absorb = vec3(0.75, 6.5, 5.2); } return m; }`,
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; m.rough = 0.0; if (id == 1) { m.glass = 1.5; m.color = vec3(0.998); m.absorb = vec3(0.03, 0.015, 0.02); } else { m.glass = 1.34; m.color = vec3(1.0); m.absorb = vec3(0.75, 6.5, 5.2); } return m; }`,
   },
   // A sourdough loaf: rings of flour from the basket, and one deep cut.
   'bakery-cafe': {
@@ -183,7 +183,7 @@ Hit scene(vec3 p) {
   return un(h, Hit(smin(sdCyl(p - vec3(0, 2.56, 0), 0.25, 0.175, 0.12), sdCyl(p - vec3(0, 2.36, 0), 0.03, 0.22, 0.02), 0.08), 3));
 }
 Mat material(int id, vec3 p, vec3 n) { Mat m = BASE;
-  if (id == 1) { m.glass = 1.45; m.color = vec3(0.997); m.absorb = vec3(0.05, 0.02, 0.02); } else if (id == 4) { m.glass = 1.38; m.color = vec3(1.0); m.absorb = vec3(1.1, 0.24, 0.16); }
+  if (id == 1) { m.glass = 1.45; m.rough = 0.0; m.color = vec3(0.997); m.absorb = vec3(0.05, 0.02, 0.02); } else if (id == 4) { m.glass = 1.38; m.rough = 0.0; m.color = vec3(1.0); m.absorb = vec3(1.1, 0.24, 0.16); }
   else if (id == 2) { m.metal = 1.0; m.color = vec3(0.86, 0.86, 0.85); m.rough = 0.16; } else if (id == 5) { m.color = vec3(0.85); m.coat = 0.8; m.rough = 0.1; } else { m.color = vec3(0.02); m.rough = 0.45; m.coat = 0.3; } return m; }`,
   },
   'audio-product': {

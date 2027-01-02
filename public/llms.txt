@@ -431,6 +431,8 @@ Install all of them in a project: `npx skills add marcus-yap/agent-ui-library`
 
 ## Industry Templates (12)
 
+Each one comes in 6 looks. Add `look=` to `/api/v1/pack`: `minimal`, `modern`, `apple`, `futuristic`, `editorial`, `illustrated`.
+
 - [Fast casual restaurant](https://uimd.dev/industries/restaurant-fast-casual.md) (`restaurant-fast-casual`): A bowl and salad counter where the page lets people build their lunch before they join the line.
 - [Fast food restaurant](https://uimd.dev/industries/restaurant-fast-food.md) (`restaurant-fast-food`): A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.
 - [Neighborhood bistro](https://uimd.dev/industries/restaurant-bistro.md) (`restaurant-bistro`): A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.

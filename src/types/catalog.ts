@@ -14,6 +14,7 @@ export type FoundationChapter = z.infer<typeof s.FoundationChapterSchema>;
 export type FoundationMetric = z.infer<typeof s.FoundationMetricSchema>;
 export type FoundationRule = z.infer<typeof s.FoundationRuleSchema>;
 export type Industry = z.infer<typeof s.IndustrySchema>;
+export type IndustryLookId = z.infer<typeof s.IndustryLookIdSchema>;
 export type IndustrySectorId = z.infer<typeof s.IndustrySectorIdSchema>;
 export type LayoutBlueprint = z.infer<typeof s.LayoutBlueprintSchema>;
 export type PatternEnrichment = z.infer<typeof s.PatternEnrichmentSchema>;
@@ -70,6 +71,8 @@ export interface BrandBagState {
   blueprintId: string | null;
   /** An industry template. It gives the look and the words when no style kit or font is picked. */
   industryId: string | null;
+  /** The look of that template. Its words are the same in every look. */
+  industryLook: IndustryLookId;
   patternIds: string[];
   soundIds: string[];
   foundationIds: string[];

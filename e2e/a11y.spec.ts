@@ -1,4 +1,4 @@
-import { INDUSTRY_IDS } from './catalogIds';
+import { INDUSTRY_IDS, LOOK_IDS } from './catalogIds';
 import { CATEGORIES } from '../src/data/categories';
 import { HERO_PICKS } from '../src/data/featured';
 import { SECTIONS, SECTION_IDS, THEMES, auditA11y, expect, openSection, test } from './fixtures';
@@ -103,6 +103,19 @@ for (const theme of THEMES) {
         if (slug.startsWith('industries/')) await expect(page.locator('[data-industry]').getByRole('heading').first()).toBeVisible();
         expect(await auditA11y(page)).toEqual([]);
       });
+    }
+  });
+}
+
+// A preview has the same colors in both themes, so one theme is enough here.
+for (const look of LOOK_IDS) {
+  test(`every ${look} template has no WCAG A or AA failures`, async ({ page }) => {
+    test.setTimeout(90_000);
+    for (const id of INDUSTRY_IDS) {
+      await page.goto(`/industries/${id}?look=${look}`);
+      const stage = page.locator('[data-industry]');
+      await expect(stage.getByRole('heading').first()).toBeVisible();
+      expect(await auditA11y(page, stage), id).toEqual([]);
     }
   });
 }

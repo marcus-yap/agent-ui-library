@@ -157,6 +157,11 @@ export const QUERY = {
       example: 'light-and-dark',
       handlerChecked: true,
     },
+    look: {
+      description: 'Look of the industry templates in `ids`. Changes their colors, fonts, layout rules, and photos, and keeps their words.',
+      schema: { type: 'string', enum: ['illustrated', 'minimal', 'modern', 'apple', 'futuristic', 'editorial'], default: 'illustrated' },
+      example: 'minimal',
+    },
     accent: {
       description: 'Accent color that replaces the style kit accent (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).',
       schema: {

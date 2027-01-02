@@ -1116,55 +1116,55 @@
     "date": "2027-01-02"
   },
   "/industries/restaurant-fast-casual": {
-    "hash": "726bcf2bed6f",
+    "hash": "028f43b6917a",
     "date": "2027-01-02"
   },
   "/industries/restaurant-fast-food": {
-    "hash": "623734d032a4",
+    "hash": "504e5be0fbbd",
     "date": "2027-01-02"
   },
   "/industries/restaurant-bistro": {
-    "hash": "5893122c2ba8",
+    "hash": "48bf19a5f862",
     "date": "2027-01-02"
   },
   "/industries/bakery-cafe": {
-    "hash": "60a30f216527",
+    "hash": "d997da031722",
     "date": "2027-01-02"
   },
   "/industries/hair-salon": {
-    "hash": "024eb81382ab",
+    "hash": "316375da632b",
     "date": "2027-01-02"
   },
   "/industries/dental-clinic": {
-    "hash": "2b66013b3928",
+    "hash": "105c2f01ab1c",
     "date": "2027-01-02"
   },
   "/industries/fitness-studio": {
-    "hash": "aa17b2b5d83f",
+    "hash": "b2edc1b3c530",
     "date": "2027-01-02"
   },
   "/industries/marketing-agency": {
-    "hash": "29be149ff72e",
+    "hash": "cb06d9080484",
     "date": "2027-01-02"
   },
   "/industries/home-services": {
-    "hash": "db51ba3f4d29",
+    "hash": "4ef1e6cde43d",
     "date": "2027-01-02"
   },
   "/industries/skincare-product": {
-    "hash": "55cd826ef776",
+    "hash": "d170ed94445a",
     "date": "2027-01-02"
   },
   "/industries/audio-product": {
-    "hash": "4b45af042af2",
+    "hash": "02a8365c526f",
     "date": "2027-01-02"
   },
   "/industries/saas-invoicing": {
-    "hash": "bdf548a713f1",
+    "hash": "92def4fe1809",
     "date": "2027-01-02"
   },
   "/openapi.json": {
-    "hash": "08b235ac4b84",
+    "hash": "82a2bcbdd5ac",
     "date": "2027-01-02"
   },
   "/.well-known/api-catalog": {
@@ -1172,55 +1172,55 @@
     "date": "2027-01-02"
   },
   "/llms.txt": {
-    "hash": "83044fa3ea80",
+    "hash": "2c272679c932",
     "date": "2027-01-02"
   },
   "/llms-full.txt": {
-    "hash": "d00986063e85",
+    "hash": "40a2aa09af71",
     "date": "2027-01-02"
   },
   "/catalog.json": {
-    "hash": "ec0a529244ca",
+    "hash": "8c5a22aacc6e",
     "date": "2027-01-02"
   },
   "/dictionary.json": {
-    "hash": "2485ea885b71",
+    "hash": "aaa21e04f1ab",
     "date": "2027-01-02"
   },
   "/sounds.json": {
-    "hash": "b1f9a9de1df5",
+    "hash": "4d3298c8b40b",
     "date": "2027-01-02"
   },
   "/styles.json": {
-    "hash": "03595eb1ab48",
+    "hash": "0492c5e5b153",
     "date": "2027-01-02"
   },
   "/foundations.json": {
-    "hash": "8487f2821933",
+    "hash": "5e57545ee967",
     "date": "2027-01-02"
   },
   "/prompts.json": {
-    "hash": "deded738174b",
+    "hash": "0312d4ada8f7",
     "date": "2027-01-02"
   },
   "/websites.json": {
-    "hash": "a352cd012df9",
+    "hash": "24ec8fa06748",
     "date": "2027-01-02"
   },
   "/industries.json": {
-    "hash": "b1a5169b7159",
+    "hash": "e9917430621a",
     "date": "2027-01-02"
   },
   "/ecosystem.json": {
-    "hash": "dafe7807cc54",
+    "hash": "f30c90e9fa6e",
     "date": "2027-01-02"
   },
   "/AGENTS.md": {
-    "hash": "206fd3473c16",
+    "hash": "33d244b73a49",
     "date": "2027-01-02"
   },
   "/CLAUDE.md": {
-    "hash": "206fd3473c16",
+    "hash": "33d244b73a49",
     "date": "2027-01-02"
   },
   "/ECOSYSTEM.md": {
@@ -1228,7 +1228,7 @@
     "date": "2027-01-02"
   },
   "/.well-known/agent-skills/index.json": {
-    "hash": "9b9f280608b7",
+    "hash": "6583363957f3",
     "date": "2027-01-02"
   },
   "/skills/ui-design-foundations/SKILL.md": {

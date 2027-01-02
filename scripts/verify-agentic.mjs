@@ -17,6 +17,9 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
 const SITE_URL = 'https://uimd.dev';
 
 const errors = [];
+// Any address at all. Do not name one here: this file is public.
+const EMAIL_ADDRESS = /mailto:|[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/i;
+
 function check(label, fn) {
   try {
     fn();
@@ -146,7 +149,7 @@ for (const slug of ['about', 'contact', 'accessibility', 'privacy', 'developers'
     const minChars = slug === 'developers' || slug === 'cli' ? 1000 : 800;
     const text = stripHtmlText(html);
     assert.ok(text.length >= minChars, `Expected >= ${minChars} chars in ${slug}.html, got ${text.length}`);
-    assert.doesNotMatch(html, /person@example\.com/i, 'Must not expose personal email');
+    assert.doesNotMatch(html, EMAIL_ADDRESS, 'Must not show an email address');
     if (slug === 'developers') {
       assert.match(html, /<title>[^<]*ui\.md[^<]*API[^<]*<\/title>/i, 'Developers title must include ui.md and API');
       assert.match(h1Match[1], /API/i, 'Developers h1 must include API');
@@ -510,7 +513,7 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
       assert.match(mdRes.headers.get('content-type') ?? '', /^text\/markdown/i);
       assert.equal(mdRes.headers.get('vary'), 'Accept');
       assert.ok(mdBody.length >= 400, `Expected >= 400 chars for ${slug} md, got ${mdBody.length}`);
-      assert.doesNotMatch(mdBody, /person@example\.com/i, 'Must not expose personal email');
+      assert.doesNotMatch(mdBody, EMAIL_ADDRESS, 'Must not show an email address');
     });
 
     check(`proxy.ts GET ${slug} Accept: text/html -> next with Vary: Accept`, () => {
@@ -845,7 +848,7 @@ check('HTML pages contain zero executable inline script tags', () => {
   }
 });
 
-check('one version number across package.json, package-lock.json, OpenAPI, JSON-LD, and the API', () => {
+check('one version number across package.json, package-lock.json, OpenAPI, JSON feeds, JSON-LD, and the API', () => {
   const { version } = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(rootDir, 'package-lock.json'), 'utf8'));
   assert.equal(lock.version, version);
@@ -853,6 +856,10 @@ check('one version number across package.json, package-lock.json, OpenAPI, JSON-
   assert.equal(cli.version, version, 'packages/cli/package.json version differs');
   assert.equal(lock.packages[''].version, version);
   assert.equal(JSON.parse(fs.readFileSync(path.join(publicDir, 'openapi.json'), 'utf8')).info.version, version);
+  for (const name of ['catalog', 'dictionary', 'foundations', 'prompts', 'ecosystem', 'websites', 'industries', 'sounds', 'styles']) {
+    const feed = JSON.parse(fs.readFileSync(path.join(publicDir, `${name}.json`), 'utf8'));
+    assert.equal(feed.version, version, `public/${name}.json version differs`);
+  }
   assert.ok(indexHtml.includes(`"softwareVersion": "${version}"`), 'index.html softwareVersion differs');
   assert.ok(fs.readFileSync(path.join(rootDir, 'api', '_version.ts'), 'utf8').includes(`'${version}'`), 'api/_version.ts differs');
 });

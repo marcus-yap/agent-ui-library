@@ -1,4 +1,5 @@
 import type { Industry, IndustrySectorId } from '../types/catalog';
+import { google } from './industryLooks';
 
 export const INDUSTRY_SECTORS: { id: IndustrySectorId; title: string; shortTitle: string; description: string }[] = [
   { id: 'food-drink', title: 'Food and drink', shortTitle: 'Food & drink', description: 'Places where people decide in a minute, often on a phone in the street.' },
@@ -7,9 +8,6 @@ export const INDUSTRY_SECTORS: { id: IndustrySectorId; title: string; shortTitle
   { id: 'products', title: 'Products', shortTitle: 'Products', description: 'Physical goods and software with one thing to explain well.' },
 ];
 
-/** Google Fonts stylesheet for a set of families. */
-const google = (families: string) => `@import url('https://fonts.googleapis.com/css2?${families}&display=swap');`;
-
 /** The businesses are invented. Their names, prices, and people are sample content. */
 export const INDUSTRIES: Industry[] = [
   {
@@ -17,6 +15,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Fast casual restaurant',
     sector: 'food-drink',
     business: 'Beet Street',
+    defaultLook: 'modern',
     summary: 'A bowl and salad counter where the page lets people build their lunch before they join the line.',
     visitor: 'An office worker with 30 minutes for lunch. They want to know what is in it, what it costs, and when it is ready.',
     idea: 'The bowl on the page is the order. Each ingredient you tap appears in it, and the price, calories, and allergens change with it.',
@@ -60,6 +59,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Fast food restaurant',
     sector: 'food-drink',
     business: 'Big Tuesday',
+    defaultLook: 'futuristic',
     summary: 'A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.',
     visitor: 'Someone hungry in a car or on a sofa. They know what they want and will leave if it takes more than three taps.',
     idea: 'The page is the menu board. Meals have numbers, people order by number, and the receipt prints at the bottom.',
@@ -103,6 +103,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Neighborhood bistro',
     sector: 'food-drink',
     business: 'Oriel',
+    defaultLook: 'editorial',
     summary: 'A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.',
     visitor: 'Two people who choose a place for Friday. They want to see the food, feel the room, and get a table.',
     idea: 'The menu is the design. It changes with the date, and the last order time and free tables are part of the same sheet.',
@@ -146,6 +147,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Bakery and cafe',
     sector: 'food-drink',
     business: 'First Tray',
+    defaultLook: 'minimal',
     summary: 'A corner bakery that answers the only question people have: what is warm right now?',
     visitor: 'A neighbor on the way to work or the school run. They want to know what is left and what comes out next.',
     idea: 'A day of baking on one line. Move along it and see what comes out of the oven at each hour.',
@@ -189,6 +191,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Modern hair salon',
     sector: 'beauty-health',
     business: 'Ninth Street Hair',
+    defaultLook: 'editorial',
     summary: 'A color salon where people pick the shade they have and the shade they want, and see the time and price before they book.',
     visitor: 'Someone who wants to change their hair color and is afraid of the price, the time, and the result.',
     idea: 'The shade card from the salon drawer. Choose two swatches, and the page works out the visits, hours, and cost.',
@@ -232,6 +235,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Dental clinic',
     sector: 'beauty-health',
     business: 'Tansley Dental',
+    defaultLook: 'apple',
     summary: 'A clinic page for people who do not like dentists. They choose how they want to be treated, and it goes to the dentist as a note.',
     visitor: 'An adult who has put it off for three years. They worry about pain, price, and being told off.',
     idea: 'A note to the dentist. People pick what helps them, such as "tell me before you start", and it goes with the booking.',
@@ -275,6 +279,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Fitness studio',
     sector: 'beauty-health',
     business: 'Baseline Gym',
+    defaultLook: 'futuristic',
     summary: 'A class studio where the timetable is the homepage, with real spots left and one tap to hold one.',
     visitor: 'A person who decides at 16:00 if they will train at 18:00. They need the time, the coach, and a free spot.',
     idea: 'The timetable painted on the gym floor. Court lines divide the day, and each class shows its free spots as marks on the line.',
@@ -318,6 +323,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Marketing agency',
     sector: 'services',
     business: 'Plainspoken',
+    defaultLook: 'minimal',
     summary: 'A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed.',
     visitor: 'A marketing lead with a budget and three agencies to compare. They want proof, a price range, and a name to talk to.',
     idea: 'The red pen. Each case is the client’s own sentence with the edit on top of it, and the result under it.',
@@ -361,6 +367,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Plumber and home services',
     sector: 'services',
     business: 'Dry by Noon',
+    defaultLook: 'modern',
     summary: 'An emergency plumber whose first question is useful: is water running right now?',
     visitor: 'A person with wet socks and a phone at 12% battery. Or the same person a month later, with a slow drain.',
     idea: 'The page asks one question and splits. Yes: how to close the main valve, and a large call button. No: prices and a booking.',
@@ -404,6 +411,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Skincare product',
     sector: 'products',
     business: 'Half Percent',
+    defaultLook: 'apple',
     summary: 'A serum sold by its formula: every ingredient, its share, and what it does, before any claim.',
     visitor: 'A person who reads labels and has sensitive skin. They compare three tabs and look for what is missing.',
     idea: 'The bottle as a bar chart. All 100% of the formula is shown to scale, and you can press each part.',
@@ -447,6 +455,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'Home speaker',
     sector: 'products',
     business: 'Murmur One',
+    defaultLook: 'apple',
     summary: 'A small speaker explained by your own room: move a slider to your room size and see how loud and how long.',
     visitor: 'A person in a flat who likes music and has neighbors. Watts and decibels mean nothing to them.',
     idea: 'Your room in place of a spec sheet. Change its size, and the sound rings, battery hours, and advice change with it.',
@@ -480,7 +489,7 @@ export const INDUSTRIES: Industry[] = [
       { name: 'Details', purpose: 'The full specification, for people who want it.' },
     ],
     mustHave: ['Sound that starts only after a press, with a stop button.', 'Battery life with the volume it was measured at.', 'Size compared with a thing people know.', 'Warranty, returns, and repair prices.'],
-    avoid: ['A black page with a glowing product.', 'Scrolling that drives a 3D model.', 'Studio words such as "soundstage" with no explanation.'],
+    avoid: ['A glowing product with nothing beside it to show its size.', 'Scrolling that drives a 3D model.', 'Studio words such as "soundstage" with no explanation.'],
     images: 'The speaker in normal rooms at normal heights: on a shelf, by a sink, on the floor.',
     picks: { patternIds: ['apple-finish-swatch-switcher', 'magnetic-slider', 'momentum-dial', 'apple-floating-closer-look-bar'], foundationIds: ['motion-vocabulary-and-sync-rules'], promptIds: ['one-feeling-master-prompt'] },
     tags: ['speaker', 'audio', 'electronics', 'hardware', 'product-page', 'ecommerce', 'gadget'],
@@ -490,6 +499,7 @@ export const INDUSTRIES: Industry[] = [
     name: 'SaaS for small businesses',
     sector: 'products',
     business: 'Tallybird',
+    defaultLook: 'modern',
     summary: 'Invoicing software that sells one moment: the client pays late, and you do not have to write that email.',
     visitor: 'A freelancer with two unpaid invoices. They do not want "financial clarity". They want the money.',
     idea: 'One invoice, lived through. Press "a week goes by" and watch the product do the chasing.',

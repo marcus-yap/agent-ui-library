@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "ui.md API",
-    "version": "5.1.0",
+    "version": "1.1.0",
     "summary": "Versioned (/api/v1/*) read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.",
     "description": "Public, zero-authentication, read-only REST API for humans and AI coding agents. Canonical routes live under `/api/v1/*` (unversioned `/api/*` paths remain live as backward-compatible aliases to `v1`). Accepts optional `X-API-Version` (`v1` or `2026-01-01`). Breaking changes ship only under `/api/v2/*` with at least 180 days notice via RFC 9745 `Deprecation` and RFC 8594 `Sunset` headers. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), emits IETF `RateLimit-Policy` / `RateLimit` headers (`120` requests per `60s` per IP, `Retry-After` on `429`), enables CORS (`*`), and returns RFC 9457 `application/problem+json` error payloads.",
     "termsOfService": "https://uimd.dev/privacy",
@@ -508,6 +508,25 @@
               "type": "string"
             },
             "example": "light-and-dark"
+          },
+          {
+            "name": "look",
+            "in": "query",
+            "required": false,
+            "description": "Look of the industry templates in `ids`. Changes their colors, fonts, layout rules, and photos, and keeps their words.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "illustrated",
+                "minimal",
+                "modern",
+                "apple",
+                "futuristic",
+                "editorial"
+              ],
+              "default": "illustrated"
+            },
+            "example": "minimal"
           },
           {
             "name": "accent",
@@ -2850,6 +2869,17 @@
             "type": "string",
             "minLength": 1
           },
+          "defaultLook": {
+            "type": "string",
+            "enum": [
+              "minimal",
+              "modern",
+              "apple",
+              "futuristic",
+              "editorial",
+              "illustrated"
+            ]
+          },
           "summary": {
             "type": "string",
             "minLength": 1
@@ -2973,7 +3003,6 @@
               "bodyFont",
               "displayCss",
               "bodyCss",
-              "fontImport",
               "trackingSpec",
               "leadingSpec"
             ]
@@ -3121,6 +3150,7 @@
           "name",
           "sector",
           "business",
+          "defaultLook",
           "summary",
           "visitor",
           "idea",
@@ -3896,6 +3926,28 @@
               "$ref": "#/components/schemas/CategoryMetaItem"
             }
           },
+          "looks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "summary"
+              ]
+            }
+          },
           "industries": {
             "type": "array",
             "items": {
@@ -3909,6 +3961,7 @@
           "homepage",
           "totalIndustries",
           "categories",
+          "looks",
           "industries"
         ]
       },

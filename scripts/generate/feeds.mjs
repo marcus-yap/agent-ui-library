@@ -13,6 +13,7 @@ import {
   dictionaryCategories,
   websites,
   industries,
+  industryLooks,
   industrySectors,
   industryPrompt,
   sounds,
@@ -26,7 +27,7 @@ import {
 export const feeds = {
   'catalog.json': {
     name: 'uimd',
-    version: '5.0.0',
+    version: APP_VERSION,
     description: 'ui.md (uimd.dev) — Cross-platform interactive UI craft, Foundations & HIGs, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.',
     homepage: SITE_URL,
     repository: REPO_URL,
@@ -44,14 +45,14 @@ export const feeds = {
   },
   'foundations.json': {
     name: 'uimd-foundations',
-    version: '5.0.0',
+    version: APP_VERSION,
     homepage: SITE_URL,
     totalChapters: foundations.length,
     chapters: foundations,
   },
   'prompts.json': {
     name: 'uimd-prompts',
-    version: '5.0.0',
+    version: APP_VERSION,
     homepage: SITE_URL,
     totalPrompts: prompts.length,
     categories: promptCategories,
@@ -59,7 +60,7 @@ export const feeds = {
   },
   'ecosystem.json': {
     name: 'uimd-ecosystem',
-    version: '5.0.0',
+    version: APP_VERSION,
     homepage: SITE_URL,
     totalResources: ecosystem.length,
     categories: ecosystemCategories,
@@ -67,7 +68,7 @@ export const feeds = {
   },
   'websites.json': {
     name: 'uimd-websites',
-    version: '5.0.0',
+    version: APP_VERSION,
     homepage: SITE_URL,
     totalWebsites: websites.length,
     categories: websiteCategories,
@@ -75,15 +76,17 @@ export const feeds = {
   },
   'industries.json': {
     name: 'uimd-industries',
-    version: '5.0.0',
+    version: APP_VERSION,
     homepage: SITE_URL,
     totalIndustries: industries.length,
     categories: industrySectors,
+    // `look` below is the illustrated one. /api/v1/pack?look= serves the others.
+    looks: industryLooks,
     industries: industries.map((item) => ({ ...item, prompt: industryPrompt(item) })),
   },
   'sounds.json': {
     name: 'uimd-sounds',
-    version: '5.0.0',
+    version: APP_VERSION,
     homepage: SITE_URL,
     totalSounds: sounds.length,
     categories: soundCategories,
@@ -92,7 +95,7 @@ export const feeds = {
   },
   'styles.json': {
     name: 'uimd-styles',
-    version: '5.0.0',
+    version: APP_VERSION,
     homepage: SITE_URL,
     totalStyleKits: styleKits.length,
     totalFonts: fontPairings.length,
