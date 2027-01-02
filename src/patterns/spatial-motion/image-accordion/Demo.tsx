@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { DemoModeToggle } from '../../DemoModeToggle';
+import { releaseTouch } from '../../touch';
 
 const ACCORDION_STRIPS = [
   {
@@ -44,7 +45,7 @@ export function Demo() {
         craftedLabel="Fluid flex"
         naiveLabel="Snap"
       />
-      <div className="w-60 h-[108px] flex gap-1.5" role="group" aria-label="Editorial image strips">
+      <div onPointerDown={releaseTouch} className="touch-pan-y select-none w-60 h-[108px] flex gap-1.5" role="group" aria-label="Editorial image strips">
         {ACCORDION_STRIPS.map((strip) => {
           const isActive = strip.id === activeId;
           return (

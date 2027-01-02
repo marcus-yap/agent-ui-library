@@ -13,6 +13,7 @@ export const SITE_PAGES = [
   { path: '/cli', label: 'CLI' },
   { path: '/about', label: 'About' },
   { path: '/contact', label: 'Contact' },
+  { path: '/accessibility', label: 'Accessibility' },
   { path: '/privacy', label: 'Privacy' },
 ];
 

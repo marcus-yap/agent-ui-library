@@ -5,6 +5,7 @@ import {
   ecosystem,
   dictionary,
   websites,
+  industries,
   sounds,
   styleKits,
   layoutBlueprints,
@@ -27,6 +28,7 @@ export function syncDocs() {
       `- **${foundations.length} Guidelines & HIG chapters** covering Apple HIG & Liquid Glass, Material Design 3 Expressive, Microsoft Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski's motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA, Gestalt principles, and the production CSS baseline.`,
       `- **${prompts.length} self-contained frontend & design prompts** that copy cleanly with zero broken local file paths (ASD-STE100 plain technical English, DESIGN.md brief gate, 3-step unslop workflow, modern CSS audit, and HIG/WCAG/Vercel reviews).`,
       `- **${websites.length} curated exemplar websites** with structured craft tear-downs, clickable notable pattern tags, and original style prompts.`,
+      `- **${industries.length} industry templates** (restaurants, salon, clinic, gym, agency, trades, products, and software), each with a live preview in six looks (minimal, modern, Apple-like, futuristic, editorial, and illustrated), colors, fonts, sample copy, page sections, and what that business needs.`,
       `- **${ecosystem.length} ecosystem resources** covering copy-paste component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.`,
     ].join('\n'),
   );
@@ -40,6 +42,6 @@ export function syncDocs() {
   syncMarkedBlock(
     'AGENTS.md',
     'VERIFY_TOTALS',
-    `- \`npm run verify:catalog\` — verifies 1-to-1 match for all ${items.length} patterns, ${dictionary.length} dictionary terms, ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} fonts, ${layoutBlueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, and ${ecosystem.length} ecosystem resources.`,
+    `- \`npm run verify:catalog\` — verifies 1-to-1 match for all ${items.length} patterns, ${dictionary.length} dictionary terms, ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} fonts, ${layoutBlueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${industries.length} industry templates, and ${ecosystem.length} ecosystem resources.`,
   );
 }

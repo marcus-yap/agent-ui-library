@@ -2,7 +2,7 @@
 
 Live showcase: https://uimd.dev/ | Curated by Marcus Yap | Repository: https://github.com/marcus-yap/agent-ui-library
 API Portal: https://uimd.dev/developers | CLI: https://uimd.dev/cli | OpenAPI 3.1: https://uimd.dev/openapi.json | API Catalog: https://uimd.dev/.well-known/api-catalog
-Total patterns: 189 | Dictionary terms: 52 | Sounds: 14 | Style kits: 12 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 15 | Prompts: 28 | Websites: 27 | Ecosystem resources: 46
+Total patterns: 196 | Dictionary terms: 52 | Sounds: 14 | Style kits: 12 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 17 | Prompts: 28 | Websites: 27 | Ecosystem resources: 46
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -111,6 +111,49 @@ All descriptions follow ASD-STE100 Simplified Technical English.
 - 2.4.11 Focus Not Obscured: add scroll-padding-top equal to sticky header height.
 - 2.5.8 Target Size: >= 24×24px minimum (aim for 44×44px enhanced on touch).
 - NEVER add user-scalable=no or maximum-scale=1 to the viewport meta tag.
+```
+
+### Keyboard, Focus & Screen Readers (`keyboard-focus-screen-readers`)
+- Authority: W3C ARIA Authoring Practices and WCAG 2.2 | Platforms: web, desktop
+- Summary: Everything works without a mouse, the focus is always visible and in a sensible place, and each control says its name, role, and state.
+- Metrics: 2.1.1 Keyboard: All functions | 2.4.7 Focus visible: Always | 1.4.11 Focus ring: ≥ 3 : 1 | 4.1.2 Name, role, value: Each control | 4.1.3 Status messages: role="status" | Composite widgets: 1 tab stop
+- Pitfalls: outline: none with no replacement. tabindex above 0, which breaks the order of the whole page. aria-label on an element with no role, which most screen readers ignore. ARIA roles with no keyboard support. role="menu" promises arrow keys. A live region for each keystroke or each percent of progress.
+```markdown
+## Keyboard, Focus & Screen Reader Rules
+- Use native elements: <button>, <a href>, <dialog>, <input>, <select>, <details>. Add ARIA only when no native element fits.
+- Everything works with the keyboard: Enter and Space activate, Escape closes the top layer, arrow keys move inside tabs, menus, radio groups, and sliders.
+- Composite widgets have one tab stop (roving tabindex or aria-activedescendant). Never use tabindex above 0.
+- Show focus with :focus-visible, at least 2px thick and 3:1 against the colors next to it. Never remove an outline without a replacement.
+- Dialogs: move focus in, keep Tab inside, close on Escape, return focus to the control that opened them. Use <dialog> with showModal(), or inert on the rest of the page.
+- After a delete or a route change, move focus to a sensible place: the next item, the list heading, or the new page heading.
+- Each control has an accessible name that includes its visible text. In lists, add the item: "Delete invoice 1042".
+- Put results that appear elsewhere in a role="status" element that is already in the page. Use role="alert" only for urgent errors. Do not announce each keystroke or percent.
+- Remove hidden content from the tab order with hidden, inert, or visibility: hidden.
+- Use one <h1>, headings in order, and landmarks: header, nav, main, footer. Name each nav when there are several.
+- Verify: unplug the mouse and do the main task. Then repeat with VoiceOver or NVDA. Then run axe.
+```
+
+### Touch & Gestures (`touch-and-gestures`)
+- Authority: WCAG 2.2, Apple HIG, Material 3, and W3C Pointer Events | Platforms: mobile, web
+- Summary: Controls are large enough for a finger, gestures follow it exactly, the page still scrolls, and every gesture has a button that does the same.
+- Metrics: 2.5.8 Target size: ≥ 24 × 24 px | Comfortable target: 44 pt / 48 dp | 2.5.7 Dragging: 1 alternative | 2.5.1 Path gestures: 1 alternative | Drag starts after: 6 to 10 px | Flick: > 0.5 px/ms
+- Pitfalls: Missing pointercancel, which leaves a card stuck halfway when the system takes the touch. Text fields under 16px. iPhones zoom the page when they get focus. Swipes that start at the screen edge and fight with the back gesture of the system. Relying on dblclick or contextmenu on iPhones. Time the taps and the press. Gestures with no hint. Show a handle, a part of the next card, or a short text.
+```markdown
+## Touch & Gesture Rules
+- Touch targets: at least 24x24 CSS px (WCAG 2.5.8), 44x44 pt on iOS and 48x48 dp on Android for main controls. Enlarge the area with padding or a pseudo-element. Areas must not overlap.
+- Every drag, swipe, pinch, and long press has an alternative with a single tap and with the keyboard (WCAG 2.5.1 and 2.5.7).
+- Use Pointer Events with setPointerCapture. Start a drag after 6-10px of movement, so taps still work.
+- While dragging, set transform directly with no transition. Past the limit, follow at 15-35% of the speed.
+- On release, decide with distance and speed: act above about 110px or above 0.5px/ms in the same direction. Ignore the speed if the finger was still for 80ms. Otherwise spring back in 200-300ms.
+- Handle pointercancel like a release that does nothing.
+- Set touch-action: pan-y on sideways swipes, pan-x on vertical ones inside a horizontal scroller, and none only on small handles and canvases.
+- For controls that react to sliding across siblings, call releasePointerCapture on pointerdown, because touch captures the first element.
+- Do not use hover for anything that people need. Put hover styles in @media (hover: hover) and larger sizes in @media (pointer: coarse).
+- Text fields have a font size of at least 16px on touch devices.
+- Never block, slow, or snap the main page scroll. Use overscroll-behavior: contain inside sheets and lists.
+- Show that a gesture exists: a grab handle, part of the next item, or a short hint.
+- With prefers-reduced-motion, keep the drag and remove the springs.
+- Verify on a real phone with one hand, then with the keyboard, then with VoiceOver or TalkBack.
 ```
 
 ### Gestalt Principles & Laws of UX (`gestalt-laws-of-ux`)
@@ -559,6 +602,43 @@ thumb.style.transition = dragging ? 'none' : 'left 260ms cubic-bezier(0.34, 1.4,
 thumb.style.left = `${snap * 100}%`;
 ```
 
+### Momentum dial (`momentum-dial`)
+- Platforms: web, mobile, desktop | Use cases: mobile-app, forms-checkout | Render: css | Spec: 300ms exponential slowdown · needle leans up to 28°
+- Summary: Flick the dial and it keeps spinning, slows down, and stops on a whole number. The needle leans with its speed.
+- Use when: Timers, ages, weights, and other numbers that people set by feel, mostly on touch screens.
+- Why it works: A flick covers a long range in one move, and a slow drag gives fine control. The dial slows the way a real wheel does, so people can judge where it will stop, and the needle shows speed without extra text.
+- Seen in: iOS Camera zoom dial
+- Cross-platform implementation: Web: use pointer events with setPointerCapture and requestAnimationFrame. iOS: UIScrollView with scrollViewWillEndDragging(targetContentOffset:) to choose the stop, and a selection haptic for each mark. Android: rememberSnapFlingBehavior in Compose.
+- Accessibility: Use role="slider" with arrow, Page, Home, and End keys. Give the value with its unit in aria-valuetext. Reduced motion removes the spin and the lean. Keep 44px of height for the touch area.
+- Quick prompt: Build a horizontal number dial: a ruler of tick marks that moves under a fixed needle, with the value above it in tabular figures. Dragging moves the ruler 1:1 with the finger. Keep a smoothed speed while dragging. On release, continue from that speed and slow down exponentially (time constant 300ms). Choose the end value first: round(position + speed * 300), limited to the range. Then ease to it, so the dial always stops on a mark and never jumps at the end. If the finger was still for more than 60ms before release, do not spin. A press catches a spinning dial. Lean the needle up to 28 degrees in proportion to the current speed, turning around its foot, and bring it back to vertical as the dial slows. Make it a role="slider" with a label, aria-valuenow, and a text value ("30 minutes"). Arrow keys move by 1, Page Up and Page Down by 10, Home and End go to the limits. Set touch-action: pan-y so the page still scrolls. With reduced motion, go to the end value at once and keep the needle still. For exact entry, offer a number field too.
+- Do: Work out where the dial will stop before it starts to slow down. Let a press catch the dial while it spins. Draw only the marks that are on screen.
+- Avoid: Do not snap to a mark after the dial has stopped. It looks like a mistake. Do not make the dial the only way to enter an exact number. Do not spin after a slow drag. Only a flick has momentum.
+```css
+const SLOWDOWN = 300; // ms; higher spins for longer
+
+/** Call on release. `speed` is in units per millisecond, smoothed during the drag. */
+export function glide(
+  from: number, speed: number, min: number, max: number,
+  show: (value: number, speed: number) => void,
+) {
+  // Choose the stop first, so the dial lands on a mark and never corrects itself.
+  const end = Math.min(max, Math.max(min, Math.round(from + speed * SLOWDOWN)));
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { show(end, 0); return () => {}; }
+  const distance = end - from;
+  const began = performance.now();
+  let frame = requestAnimationFrame(function step(now) {
+    const left = distance * Math.exp(-Math.max(0, now - began) / SLOWDOWN);
+    if (Math.abs(left) < 0.02) return show(end, 0);
+    show(end - left, left / SLOWDOWN);
+    frame = requestAnimationFrame(step);
+  });
+  return () => cancelAnimationFrame(frame); // call on pointerdown to catch the dial
+}
+
+// Needle: lean with speed, around its foot.
+// transform-origin: bottom; transform: rotate(-clamp(speed * 900, -28, 28)deg)
+```
+
 ### Diagonal badge pop (`diagonal-badge-pop`)
 - Platforms: web, mobile, desktop | Use cases:  | Render: css | Spec: 340ms · cubic-bezier(0.34, 1.56, 0.64, 1)
 - Summary: A notification badge slides diagonally outward from the icon center and pops into place.
@@ -692,12 +772,77 @@ const copy = async (text: string) => {
 - Seen in: Apple iOS Settings, Linear, Stripe Dashboard, Raycast
 - Cross-platform implementation: Web: Animate transform and opacity via CSS transitions or keyframes; keep hit bounds fixed. iOS/SwiftUI: Match with `.spring(response: 0.28, dampingFraction: 0.72)` and light `.impactFeedbackGenerator`. Android/Compose: Use `animateFloatAsState` with `Spring.DampingRatioMediumBouncy`.
 - Accessibility: Ensure keyboard activation (Enter/Space) triggers the same state change, expose `aria-pressed` or `aria-checked`, and suppress overshoot/bounce under `@media (prefers-reduced-motion: reduce)`.
-- Quick prompt: Implement a hold-to-confirm destructive button: fill a progress background from 0% to 100% over 1200ms while pressed, cancel if released early, and confirm at 100%.
-- Do: Provide immediate feedback and clear label ("Hold to delete"). Cancel cleanly on pointerleave or pointercancel.
+- Quick prompt: Implement a hold-to-confirm destructive button labelled "Hold to delete". While it is pressed, a solid fill grows from left to right over 1200ms, linear, with transform: scaleX(). If the person lets go early, or the pointer leaves, empty it in 180ms and do nothing, so an accidental tap is harmless. At 100%, run the action once and change the label to "Deleted". Support the keyboard: holding Space or Enter does the same, releasing the key or losing focus cancels, and repeated keydown events are ignored. Set touch-action: none and user-select: none so a long press does not scroll or select text. Offer another way for people who cannot hold a key or a finger down, such as a dialog with a Delete button, and offer Undo when the action can be undone.
+- Do: Provide immediate feedback and clear label ("Hold to delete"). Cancel cleanly on pointerleave, pointercancel, keyup, and blur.
 - Avoid: Do not replace confirmation dialogs for irreversible account deletion without keyboard fallback. Do not leave hold durations longer than 2 seconds.
 ```css
-// Fill scales smoothly via scaleX(progress) with transform-origin: left
-<div className="fill" style={{ transform: `scaleX(${progress})`, transformOrigin: 'left' }} />
+const HOLD = 1200;
+
+export function HoldButton({ label, onConfirm }: { label: string; onConfirm: () => void }) {
+  const [held, setHeld] = useState(false);
+  const timer = useRef(0);
+  const cancel = () => { clearTimeout(timer.current); setHeld(false); };
+  const begin = () => {
+    cancel();
+    setHeld(true);
+    timer.current = window.setTimeout(() => { setHeld(false); onConfirm(); }, HOLD);
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  return (
+    <button type="button" className="hold"
+      onPointerDown={begin} onPointerUp={cancel} onPointerLeave={cancel} onPointerCancel={cancel}
+      onKeyDown={(e) => {
+        if (e.key !== ' ' && e.key !== 'Enter') return;
+        e.preventDefault();
+        if (!e.repeat) begin();
+      }}
+      onKeyUp={cancel} onBlur={cancel}>
+      <span aria-hidden="true" className="fill" style={{
+        transformOrigin: 'left',
+        transform: held ? 'scaleX(1)' : 'scaleX(0)',
+        transition: held ? `transform ${HOLD}ms linear` : 'transform 180ms ease-out',
+      }} />
+      {label}
+    </button>
+  );
+}
+```
+
+### Light pulse on insert (`slot-light-pulse`)
+- Platforms: web, mobile | Use cases: mobile-app, forms-checkout | Render: css | Spec: 420ms insert · 620ms ring · 900ms edge light
+- Summary: When a card drops into a slot, one ring of light leaves the slot and runs up the edges of the screen.
+- Use when: A rare success that matters: a pass added, a payment accepted, a device paired, a ticket checked in.
+- Why it works: The light starts where the card went in, so cause and effect are in the same place. It reaches the edges of the screen, which people notice without having to read, and then it is gone.
+- Cross-platform implementation: Web: the Web Animations API on two layers that ignore the pointer. iOS: a success haptic (.sensoryFeedback(.success, trigger:)) with an overlay that uses an animated mask. Android: HapticFeedbackConstants.CONFIRM with a drawWithContent overlay.
+- Accessibility: Hide the light from screen readers and announce the result in text. One pulse is far below the limit of three flashes in one second. Reduced motion removes the slide, the ring, and the spread.
+- Quick prompt: Confirm an insert with one pulse of light. The card slides down behind a slot line in 420ms with cubic-bezier(0.5, 0, 0.2, 1), clipped by the slot so it seems to go inside. At the moment it arrives, and not before, a thin ring grows from the slot and fades in 620ms. At the same time, a light on the inside edge of the frame starts at the slot, runs up both sides, and fades, 900ms in total. Make the edge light with an inset box-shadow on a layer, and uncover it with a growing clip-path: circle() centered on the slot. Animate only transform, opacity, and clip-path. Use one warm color. Play it once for each success, and never while waiting or after a failure. Taking the card out has no pulse. On phones, add one success haptic at the same moment. Say the result in text too ("Pass accepted"), in a role="status" element. With reduced motion, keep everything still and fade the edge light in and out once.
+- Do: Start the light exactly when the card arrives. Use it once for each success, so it keeps its meaning. Show the result in words as well.
+- Avoid: Do not pulse for everyday actions such as Save. Do not use many colors or a loop. That looks like a decoration. Do not flash the whole screen.
+```css
+/** Call when the card has arrived in the slot. Both layers are aria-hidden with pointer-events: none. */
+export function pulse(ring: HTMLElement, edge: HTMLElement) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    edge.animate([{ opacity: 0 }, { opacity: 1, offset: 0.3 }, { opacity: 0 }], 700);
+    return;
+  }
+  ring.animate(
+    [{ transform: 'scale(0.15)', opacity: 0.9 }, { transform: 'scale(1)', opacity: 0 }],
+    { duration: 620, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' },
+  );
+  // The circle grows from the slot, so the light runs up both sides together.
+  edge.animate(
+    [
+      { clipPath: 'circle(12% at 50% 100%)', opacity: 1 },
+      { clipPath: 'circle(125% at 50% 100%)', opacity: 1, offset: 0.55 },
+      { clipPath: 'circle(125% at 50% 100%)', opacity: 0 },
+    ],
+    { duration: 900, easing: 'cubic-bezier(0.33, 1, 0.68, 1)' },
+  );
+}
+/* .ring { border: 2px solid #ffd9a0; border-radius: 50%; opacity: 0; }  centered on the slot
+   .edge { inset: 0; border-radius: inherit; opacity: 0;
+           box-shadow: inset 0 0 0 2px #ffc980, inset 0 0 18px 2px rgb(255 178 84 / 0.55); } */
 ```
 
 ### Never scale from 0 (`never-scale-from-zero`)
@@ -954,6 +1099,41 @@ row.style.transform = `translateY(${shiftY}px)`;
 /* @media (prefers-reduced-motion: reduce) { .reorder-row { transition-duration: 0.01ms; } } */
 ```
 
+### Make room with overshoot (`make-room-overshoot`)
+- Platforms: web, mobile, desktop | Use cases: mobile-app, saas-dashboard | Render: css | Spec: 460ms cubic-bezier(0.34, 1.56, 0.64, 1)
+- Summary: When someone joins, everyone moves over, goes a little too far, and settles back. The new person grows into the gap.
+- Use when: Call participants, avatar groups, players in a lobby, and other small groups that change while people watch.
+- Why it works: The group reacts to the arrival, so people see who joined and that the others are still there. The small overshoot gives the row weight and makes a list update feel like people moving over on a bench.
+- Seen in: bencho.dev
+- Cross-platform implementation: Web: compute each position and set translateX; @starting-style gives the entrance. iOS: an HStack with withAnimation(.spring(response: 0.4, dampingFraction: 0.65)) and a .scale.combined(with: .opacity) transition. Android: Modifier.animateItem() with a spring.
+- Accessibility: Announce joins and leaves politely, one message for each change. Show names and not only colors or initials. Reduced motion removes the move and the scale.
+- Quick prompt: Animate a centered row of avatars when a person joins or leaves. Everyone already there moves to the new position with transform: translateX() over 460ms and cubic-bezier(0.34, 1.56, 0.64, 1), so they go slightly past the position and settle back. The new person appears in the open place, growing from scale 0.6 and opacity 0 over 420ms with the same curve. Put the move and the entrance on two nested elements, so each has its own timing. Use transitions and not keyframes, so a second person can join during the move. Key the list by person and not by index. When someone leaves, close the gap with the same motion. Use this for groups of about eight or fewer. For larger groups, show a count ("+12"). Announce it in a role="status" element: "Ines joined. 3 in the call". With reduced motion, place everyone at once and only fade the new person in.
+- Do: Key each item by person, so the same element moves. Use transitions, so a new arrival changes the target in the middle of a move. Group arrivals that come within about 300ms.
+- Avoid: Do not overshoot in dense tables or long lists. Do not bounce more than once. Do not move a button that someone may be about to press.
+```css
+/* Each person is an <li key={person.id}> placed from the center of the row. */
+.person {
+  position: absolute;
+  left: 50%;
+  transform: translateX(var(--x)); /* (index - (count - 1) / 2) * slot width, minus half an avatar */
+  transition: transform 460ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* The entrance is on a child, so it does not fight with the move. */
+.person > .avatar {
+  transition:
+    scale 420ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 200ms ease-out;
+  @starting-style {
+    scale: 0.6;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .person { transition: none; }
+  .person > .avatar { transition: opacity 200ms ease-out; }
+}
+```
+
 ### Bending photo zoom (`bending-photo-zoom`)
 - Platforms: web, desktop | Use cases:  | Render: css | Spec: 360ms · cubic-bezier(0.22, 1, 0.36, 1)
 - Summary: A photo card subtly curves in 3D perspective as it scales up on click or tap.
@@ -1034,6 +1214,52 @@ for (const p of particles) {
   p.x += p.vx;
   p.y += p.vy;
   p.alpha -= 0.018;
+}
+```
+
+### Pixel dissolve between images (`pixel-dissolve-swap`)
+- Platforms: web, mobile, desktop | Use cases: landing-page | Render: canvas | Spec: 750ms · blocks 1 → 16 → 1px · cells change from 25% to 75%
+- Summary: The image breaks into large pixels, the blocks change to the next image in random order, and it comes back into focus.
+- Use when: A cover, a gallery, or a before-and-after image, where the change itself is part of the show.
+- Why it works: At the largest block size both images are only color, so the change between them is easy to accept. Random order avoids a hard line across the picture, and the return to sharp detail draws attention to the new image.
+- Cross-platform implementation: Web: one 2D canvas is enough for one picture. For full-screen images, do the same in a WebGL fragment shader. iOS: a SwiftUI .layerEffect Metal shader. Android: a RuntimeShader (AGSL) on Android 13 and later.
+- Accessibility: Update aria-label when the picture changes. Reduced motion uses a short fade. The blocks must not flash: change each cell only once.
+- Quick prompt: Swap two images with a pixel dissolve on one <canvas>, 750ms in total. Raise the block size in steps of 1, 2, 4, 8, 16px up to the middle, then bring it back down in the same steps. To draw blocks, draw the image very small, then draw it back large with imageSmoothingEnabled = false. Divide the picture into 16px cells and give each cell a random moment between 25% and 75%. Before its moment a cell shows the old image, after it the new one. Draw both images at the same block size in each frame. End with the new image at full quality. Both images must be loaded before it starts. If the person asks for the next image during the change, finish this one at once and start the next. Scale the canvas for the screen density. Give the canvas role="img" and a label that changes with the image. With reduced motion, cross-fade over 150ms. Use it on one image at a time.
+- Do: Load the next image before the change starts. Use block sizes that double, so the grid lines stay in place. Update the text label in the same moment as the image.
+- Avoid: Do not run it by itself on a loop. Do not use it on images that people compare in detail. Do not draw thousands of separate DOM elements. Use one canvas.
+```css
+const CELL = 16;
+
+/** Draw small, then enlarge with smoothing off: that is the whole pixel effect. */
+function drawBlocks(ctx: CanvasRenderingContext2D, image: CanvasImageSource, w: number, h: number, block: number, small: HTMLCanvasElement) {
+  small.width = Math.ceil(w / block);
+  small.height = Math.ceil(h / block);
+  small.getContext('2d')!.drawImage(image, 0, 0, small.width, small.height);
+  ctx.imageSmoothingEnabled = block === 1;
+  ctx.drawImage(small, 0, 0, small.width * block, small.height * block);
+}
+
+export function pixelDissolve(ctx: CanvasRenderingContext2D, from: CanvasImageSource, to: CanvasImageSource, w: number, h: number) {
+  const columns = Math.ceil(w / CELL);
+  const turn = Array.from({ length: columns * Math.ceil(h / CELL) }, () => 0.25 + Math.random() * 0.5);
+  const small = document.createElement('canvas');
+  const began = performance.now();
+  let frame = requestAnimationFrame(function step(now) {
+    const t = Math.min(1, Math.max(0, (now - began) / 750));
+    if (t === 1) return void ctx.drawImage(to, 0, 0, w, h); // finish at full quality
+    const block = 2 ** Math.round(Math.log2(CELL) * Math.min(1, Math.sin(Math.PI * t) * 1.25));
+    drawBlocks(ctx, from, w, h, block, small);
+    ctx.save();
+    ctx.beginPath();
+    turn.forEach((when, i) => {
+      if (t >= when) ctx.rect((i % columns) * CELL, Math.floor(i / columns) * CELL, CELL, CELL);
+    });
+    ctx.clip(); // only the cells whose moment has passed
+    drawBlocks(ctx, to, w, h, block, small);
+    ctx.restore();
+    frame = requestAnimationFrame(step);
+  });
+  return () => cancelAnimationFrame(frame);
 }
 ```
 
@@ -1874,6 +2100,49 @@ export function StreamingAnswer({ endpoint, prompt }: { endpoint: string; prompt
 }
 ```
 
+### Skeleton sweep reveal (`skeleton-sweep-reveal`)
+- Platforms: web, mobile, desktop | Use cases: saas-dashboard, ai-app, mobile-app | Render: css | Spec: 800ms cubic-bezier(0.45, 0, 0.25, 1) · once per load
+- Summary: When the content arrives, a band of light crosses the skeleton and leaves the real content behind it.
+- Use when: Cards, profiles, and results where the skeleton has the same layout as the content.
+- Why it works: A skeleton that disappears in one frame makes people look twice to find what changed. A moving edge leads the eye across the card in reading order and shows that the new content took the place of the gray shapes.
+- Cross-platform implementation: Web: animate clip-path: inset() on both layers and transform on the light. All of them run without layout work. iOS: use a mask with a moving LinearGradient. Android: drawWithContent with clipRect in Compose.
+- Accessibility: Set aria-busy on the container and aria-hidden on the skeleton. Keep unloaded content out of the tab order with visibility: hidden. Announce once when it finishes. Reduced motion removes the sweep.
+- Quick prompt: Reveal loaded content by wiping the skeleton away. Put the skeleton and the content in the same box with the same layout. When the data arrives, move one edge from left to right over 800ms with cubic-bezier(0.45, 0, 0.25, 1): clip the skeleton away on the left of the edge with clip-path and uncover the content behind it. Put a soft 64px band of light on the edge. All three use the same distance, duration, and curve, so they stay together. Do not animate width or left. Run the sweep once, only when content arrives. When loading starts again, show the skeleton at once, with no reverse sweep. In a list, sweep the whole list as one surface, or start each card at most 60ms after the last. If the data arrives in less than 200ms, skip the skeleton and the sweep. Set aria-busy on the box while it loads, hide the skeleton from screen readers, and announce the result once in a role="status" element. With reduced motion, swap with no movement.
+- Do: Give the skeleton the exact layout of the content, so nothing shifts. Use one duration and curve for the skeleton, the content, and the light. Let people use the content as soon as it is there. The sweep must not block clicks.
+- Avoid: Do not hold back content to show the animation. Do not loop the sweep. A repeating shine means "still loading". Do not sweep each row of a long list separately.
+```css
+/* <div class="card" data-state="loading | ready">
+     <div class="skeleton" aria-hidden="true">…</div>
+     <div class="content">…</div>
+     <span class="light" aria-hidden="true"></span>
+   </div> */
+.card { position: relative; overflow: hidden; --band: 64px; }
+.skeleton, .content, .light { position: absolute; inset: 0; }
+
+.card[data-state='loading'] {
+  .skeleton { clip-path: inset(0); }
+  .content  { clip-path: inset(0 100% 0 0); visibility: hidden; }
+  .light    { transform: translateX(-100%); opacity: 0; }
+}
+/* All three edges travel the same distance: the card plus the band. */
+.card[data-state='ready'] {
+  .skeleton { clip-path: inset(0 0 0 calc(100% + var(--band))); }
+  .content  { clip-path: inset(0 calc(-1 * var(--band)) 0 0); }
+  .light    { transform: translateX(var(--band)); }
+  .skeleton, .content { transition: clip-path 800ms cubic-bezier(0.45, 0, 0.25, 1); }
+  .light { transition: transform 800ms cubic-bezier(0.45, 0, 0.25, 1); }
+}
+.light { pointer-events: none; }
+.light::after {
+  content: ''; position: absolute; inset: 0 0 0 auto; width: var(--band);
+  background: linear-gradient(to right, transparent, rgb(255 255 255 / 0.8));
+}
+@media (prefers-reduced-motion: reduce) {
+  .card .skeleton, .card .content { transition: none; }
+  .light { display: none; }
+}
+```
+
 ### BlurHash placeholders (`blurhash-placeholders`)
 - Platforms: web, mobile, desktop | Use cases:  | Render: canvas | Spec: 0ms initial field · 380ms sharp crossfade
 - Summary: A tiny color-field canvas paints immediately and crossfades cleanly into the sharp loaded image.
@@ -1984,6 +2253,56 @@ export function UploadRow({ upload, cancel, retry, remove }: { upload: Upload } 
 }
 ```
 
+### Button that becomes its progress bar (`button-to-progress-bar`)
+- Platforms: web, mobile, desktop | Use cases: saas-dashboard, mobile-app, forms-checkout | Render: css | Spec: 300ms shape · 100ms label out · linear fill
+- Summary: Press Upload and the button flattens into the progress bar for that upload. When it finishes, the button comes back.
+- Use when: One upload, download, export, or install, started from a button on a card.
+- Why it works: The progress appears in the place the person just pressed, so they do not have to look for it. The same shape shows the start, the work, and the end, and it cannot be pressed twice.
+- Seen in: App Store download button
+- Cross-platform implementation: Web: animate clip-path on the track and transform: scaleX() on the fill. Use XMLHttpRequest or a resumable upload library for real progress. iOS: matchedGeometryEffect between a Capsule button and a ProgressView. Android: animate the height and corner size in one Surface.
+- Accessibility: Use role="progressbar" with aria-valuenow. Manage focus both ways. Announce the start and the end only. A 40px button is large enough for a mouse; give it 44px on touch screens.
+- Quick prompt: Build an upload card where the button turns into its own progress bar. The button is a 40px pill in a soft accent color. On press, the label fades out in 100ms and the pill flattens to a 6px bar in the same place over 300ms with cubic-bezier(0.22, 1, 0.36, 1). The pill color becomes the track, and a solid accent fill grows from the left. Flatten it with clip-path: inset(17px 0 round 20px) inside a box that stays 40px high, so nothing below it moves. Show the amount sent in the line under the file name ("18.4 of 48.2 MB") and a Cancel button in the same card. When the server confirms, show "Uploaded" with a check mark, and bring the button back with a new label ("Upload again"). On failure, bring the button back as "Try again" with the reason. Give the bar role="progressbar" and the file name as its label. Move focus to Cancel when the button goes away, and back to the button when it returns. With reduced motion, change the shape at once. For several files, use one row for each file.
+- Do: Keep the height of the area fixed, so the card does not jump. Keep a visible Cancel button while the bar is there. Move focus to the control that takes the place of the button.
+- Avoid: Do not hide what is happening. Show the amount in numbers too. Do not show "Uploaded" at 100% sent. Wait for the server. Do not use it for work with no known progress. Use a loading button.
+```css
+export function UploadButton({ name, sent, sending, start, cancel }: {
+  name: string; sent: number; sending: boolean; start: () => void; cancel: () => void;
+}) {
+  const main = useRef<HTMLButtonElement>(null);
+  const stop = useRef<HTMLButtonElement>(null);
+  const first = useRef(true);
+  // One button replaces the other. Keep focus on the one that is there.
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (document.activeElement === document.body) (sending ? stop : main).current?.focus();
+  }, [sending]);
+
+  return (
+    <div style={{ position: 'relative', height: 40 }}>
+      <div
+        role={sending ? 'progressbar' : undefined}
+        aria-label={sending ? name : undefined}
+        aria-valuenow={sending ? sent : undefined}
+        style={{
+          position: 'absolute', inset: 0, background: 'var(--accent-soft)',
+          clipPath: sending ? 'inset(17px 0px round 20px)' : 'inset(0px 0px round 20px)',
+          transition: 'clip-path 300ms cubic-bezier(0.22, 1, 0.36, 1)', // none with reduced motion
+        }}
+      >
+        {sending && (
+          <div style={{ height: '100%', background: 'var(--accent)', transformOrigin: 'left', transform: `scaleX(${sent / 100})`, transition: 'transform 150ms linear' }} />
+        )}
+      </div>
+      <button ref={main} type="button" inert={sending} onClick={start}
+        style={{ position: 'absolute', inset: 0, opacity: sending ? 0 : 1, transition: 'opacity 100ms' }}>
+        Upload
+      </button>
+      {sending && <button ref={stop} type="button" onClick={cancel} style={{ position: 'absolute', right: 0, bottom: '100%' }}>Cancel</button>}
+    </div>
+  );
+}
+```
+
 ### Stale-while-revalidate (`stale-while-revalidate`)
 - Platforms: web, mobile, desktop | Use cases: saas-dashboard | Render: css | Spec: 0ms cached render · background refresh pill
 - Summary: Displays cached data instantly at 0ms while refreshing silently in the background.
@@ -2056,7 +2375,6 @@ const undo = () => { if (lastDeleted) setItems(prev => [...prev, lastDeleted]); 
 - Summary: Compare the two ways to show a long list. A button keeps the footer in reach. Scroll loading suits feeds.
 - Use when: Product grids, search results, activity logs, comments, and feeds with more items than one page should load.
 - Why it works: A button gives people a place to stop, and a clear idea of how much is left. Automatic loading removes a step when there is no goal, but it also takes away the end of the page and the sense of position.
-- Seen in: 
 - Cross-platform implementation: Web: use cursor paging, because page offsets repeat or skip rows when new items arrive. Add content-visibility: auto or a virtual list after a few hundred rows. iOS: load in .onAppear of a row near the end. Android: the Paging 3 library covers loading, error, and retry.
 - Accessibility: Infinite scroll can trap keyboard users above the footer, so it always needs a limit. Moving focus to the first new item lets screen reader users continue in order. Do not move focus after an automatic load, because the person did not ask for it.
 - Quick prompt: Add paging to this list. Use a "Load more" button by default. Use automatic loading only for a feed that people browse without a goal, and even then load two pages on scroll and show the button after that, so the page footer can be reached. The button names the amount ("Load 20 more"). While loading, it keeps its size, shows a spinner and "Loading", and ignores more clicks (use aria-disabled, not disabled, so it keeps focus). New items go in above the button and nothing already on screen moves. After a button load, move focus to the first new item, which has tabindex="-1". For automatic loading, watch an empty element at the end of the list with IntersectionObserver and a rootMargin of 400px, so items arrive before the person gets there. Announce "40 of 120 items shown" in a role="status" element. At the end, say so: "That is all 120 items". If a load fails, keep the list and change the button to "Could not load. Try again". Put the page number or cursor in the URL, and restore the items and the scroll position when the person comes back.
@@ -2562,6 +2880,41 @@ export function useTabFocus() {
 */
 ```
 
+### Stretching tab indicator (`stretch-tab-indicator`)
+- Platforms: web, mobile, desktop | Use cases: saas-dashboard, mobile-app, desktop-tool | Render: css | Spec: 380ms · full stretch at 42%
+- Summary: The highlight stretches over the old and new tab, then shrinks to fit the new one.
+- Use when: Tabs and filters with labels of different widths, where a sliding pill must also change size.
+- Why it works: For a moment the highlight touches both tabs, so the eye sees one object that moved and not two that blinked. The stretch also hides the change in width between a short label and a long one.
+- Cross-platform implementation: Web: the Web Animations API can animate clip-path: inset() between three keyframes. iOS: matchedGeometryEffect with two springs, a fast one for the front edge and a slow one for the back edge. Android: animate the two edges of a custom TabRow indicator with different springs.
+- Accessibility: The copy of the labels needs aria-hidden. Follow the tabs pattern: arrow keys, one tab stop, aria-selected, and a labelled tabpanel. The selected label needs 4.5:1 contrast on the pill. Reduced motion removes the stretch.
+- Quick prompt: Build tabs with a pill highlight that stretches. When the person picks a tab, the highlight first grows to cover both the old and the new tab, then its back edge catches up until it fits the new one. Total 380ms, with the full stretch at 42%. Draw it with clip-path and not with width or left: put a second copy of the tab row, in the selected colors, on top of the first, and clip it to the highlight with inset(top right bottom left round 999px). The label colors then change exactly at the edge of the pill. Hide the copy from screen readers and from the pointer. Measure each tab with offsetLeft and offsetWidth, and measure again when the row resizes. If the person picks another tab during the move, start from the current clip-path. Use role="tablist", role="tab", and aria-selected. Arrow keys move between tabs, Home and End go to the first and last, and only the selected tab is in the tab order. With reduced motion, move the highlight at once.
+- Do: Start each move from where the highlight is now, so fast taps stay smooth. Measure the tabs again after a resize or a font load. Keep the label weight the same in both states, so the widths match.
+- Avoid: Do not animate left and width. They cause layout work on each frame. Do not stretch for longer than 400ms. Tabs are used often. Do not fade label colors separately. They go out of step with the pill.
+```css
+/** `layer` is a copy of the tab row in the selected colors, aria-hidden, on top of the real row. */
+export function moveHighlight(layer: HTMLElement, from: HTMLElement | null, to: HTMLElement) {
+  const around = (a: HTMLElement, b: HTMLElement) => {
+    // Both rows need the same offsetParent. Subtracting layer.offsetLeft removes its padding.
+    const left = Math.min(a.offsetLeft, b.offsetLeft) - layer.offsetLeft;
+    const right = Math.max(a.offsetLeft + a.offsetWidth, b.offsetLeft + b.offsetWidth) - layer.offsetLeft;
+    return `inset(0px ${layer.offsetWidth - right}px 0px ${left}px round 999px)`;
+  };
+  const now = getComputedStyle(layer).clipPath; // correct even in the middle of a move
+  const end = around(to, to);
+  layer.style.clipPath = end;
+  if (!from || from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  layer.getAnimations().forEach((a) => a.cancel());
+  layer.animate(
+    [
+      { clipPath: now, easing: 'cubic-bezier(0.3, 0, 0.3, 1)' },
+      { clipPath: around(from, to), offset: 0.42, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      { clipPath: end },
+    ],
+    { duration: 380 },
+  );
+}
+```
+
 ### Amazon safe triangle (`amazon-safe-triangle`)
 - Platforms: web, desktop | Use cases: saas-dashboard, desktop-tool, landing-page | Render: css | Spec: Geometric cross-product check on pointermove
 - Summary: Keeps a nested submenu open while the pointer travels diagonally across adjacent parent rows.
@@ -2969,7 +3322,6 @@ td.num { text-align: right; }
 - Summary: A text field that searches a server as you type, with clear loading and empty states and full keyboard control.
 - Use when: Choosing one item from a list too long to load at once: a city, a customer, an assignee, or a repository.
 - Why it works: People know part of the name they want, so typing two letters is faster than scrolling a long list. Separate loading and empty states stop them from giving up on a search that has not finished yet.
-- Seen in: 
 - Cross-platform implementation: Web: no native element does this, because datalist cannot show loading or empty states. Use the code here or a tested library such as Downshift, React Aria, or Ariakit. iOS: push a list screen with .searchable. Android: Material 3 SearchBar with a results list.
 - Accessibility: Follow the ARIA combobox pattern: focus stays in the input and aria-activedescendant names the highlighted option. Keep status text such as "Searching…" outside the listbox, because a listbox can contain only options and groups. Options need a height of at least 24px, or 44px on touch screens.
 - Quick prompt: Build an async combobox: a labelled text input with role="combobox" and a popup with role="listbox". Search 250ms after the last key press. Each new search aborts the one before it, so an old response can never replace a newer one. Show four popup states: loading (a spinner in the field and "Searching…", with earlier results kept but not selectable), results (the first one highlighted), empty (No city matches "zz"), and error (with a way to try again). Keys: Down and Up open the list and move the highlight with wrap-around, Enter selects, Escape closes the list and a second Escape clears the field. Keep DOM focus in the input and point aria-activedescendant at the highlighted option. Set aria-expanded, aria-controls, and aria-autocomplete="list". Announce the result count in a role="status" element. If focus leaves before a choice is made, put back the last selected value. The popup sits on top of the page and never pushes content down.
@@ -3208,7 +3560,6 @@ export function ValidatedForm({ fields, onValid }: { fields: Field[]; onValid: (
 - Summary: Shows each password rule before typing starts, ticks it off as it is met, and lets people see what they typed.
 - Use when: Sign-up, password reset, and change-password forms.
 - Why it works: People get a password right the first time when they can see the rules and their own typing. A list that ticks itself off turns a rejection after submit into feedback during typing.
-- Seen in: 
 - Cross-platform implementation: Web: check length and personal words in the browser, and check leaked passwords on the server. For a better strength estimate use zxcvbn-ts, loaded only on this screen. iOS: set .textContentType(.newPassword) and passwordRules. Android: set ContentType.NewPassword for autofill.
 - Accessibility: Do not rely on color: use a different icon and hidden "Met" or "Not met" text for each rule. Change the name of the Show button, and do not add aria-pressed as well, because "Hide password, pressed" is confusing. Allowing paste and password managers is also a WCAG 2.2 requirement (3.3.8 Accessible Authentication).
 - Quick prompt: Build a new-password field. List every requirement under the field from the start, in concrete words: "At least 12 characters", "Does not contain your name", "Not a common password". While the person types, tick each rule as it is met (check icon, green text, hidden text "Met:"). Keep rules that are not met neutral during typing. Turn them red with an × only after the field loses focus. Add a Show/Hide text button inside the field that changes the input type between password and text, keeps the focus and the caret, and has the name "Show password" or "Hide password". Show a three-step strength bar with a word beside it: Weak until every rule passes, Good at 12 characters, Strong at 16 or more. Use autocomplete="new-password", allow paste and password managers, accept at least 64 characters, and accept spaces. Link the rules with aria-describedby. Announce "2 of 3 requirements met" in a role="status" element 700ms after typing stops. Do not ask for the password twice.
@@ -3810,19 +4161,32 @@ List(messages) { msg in
 ```
 
 ### Multi-detent bottom sheet (`bottom-sheet-detents`)
-- Platforms: mobile | Use cases: mobile-app | Render: css | Spec: 260ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Platforms: mobile | Use cases: mobile-app | Render: css | Spec: 340ms · cubic-bezier(0.22, 1, 0.36, 1)
 - Summary: A draggable mobile sheet snaps cleanly to Peek (25%), Half (55%), and Full (90%) height stops.
 - Use when: Maps, filters, music players, and secondary editors on mobile viewports.
 - Why it works: Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.
 - Seen in: Apple iOS, Google Material 3, Things 3, Spotify Mobile
 - Cross-platform implementation: Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.
 - Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.
-- Quick prompt: Implement a multi-detent bottom sheet with snap stops at 26%, 56%, and 90% container height. Track vertical drag smoothly and snap to the nearest detent on release.
+- Quick prompt: Implement a bottom sheet with three stops at 26%, 56%, and 90% of the container height. The sheet follows the finger 1:1 with transform: translateY(). Past the top stop it follows at a quarter of the speed. On release, add the speed to the position (pixels per millisecond × 120) and go to the nearest stop, so a short flick is enough. If the finger was still for 80ms before release, ignore the speed. Settle in 340ms with cubic-bezier(0.22, 1, 0.36, 1). Set touch-action: none on the part people drag, and treat pointercancel like a release. Dragging needs an alternative: show one button for each stop, with aria-pressed. With reduced motion, go to the stop at once. Lists inside the sheet scroll only at the top stop.
 - Do: Match native iOS presentationDetents behavior for familiar thumb navigation. Keep the top grabber bar clearly visible with generous touch padding.
 - Avoid: Do not nest scrollable lists awkwardly inside non-locked sheet heights. Do not trap focus outside the full detent sheet.
 ```css
-const DETENTS = [26, 56, 90];
-const nearest = DETENTS.reduce((a, b) => Math.abs(b - pct) < Math.abs(a - pct) ? b : a);
+const STOPS = [0.26, 0.56, 0.9]; // share of the container height
+
+/** Call on pointerup and pointercancel. `speed` is upward, in pixels per millisecond. */
+export function nextStop(height: number, speed: number, msSinceLastMove: number, container: number) {
+  const flick = msSinceLastMove > 80 ? 0 : speed * 120; // a short, fast swipe reaches the next stop
+  const end = (height + flick) / container;
+  return STOPS.reduce((best, stop) => (Math.abs(stop - end) < Math.abs(best - end) ? stop : best));
+}
+
+/** While dragging: past the top stop, follow at a quarter of the speed. */
+export function dragHeight(wanted: number, container: number) {
+  const top = STOPS[STOPS.length - 1] * container;
+  return wanted > top ? top + (wanted - top) / 4 : wanted;
+}
+// .sheet { touch-action: none; transform: translateY(calc(-1 * var(--height))); }
 ```
 ```swift
 .sheet(isPresented: $showFilters) {
@@ -3908,20 +4272,36 @@ const y = e.clientY - rect.top;
 ```
 
 ### Double-tap coordinate zoom (`double-tap-zoom-media`)
-- Platforms: mobile | Use cases: mobile-app | Render: css | Spec: 280ms · cubic-bezier(0.22, 1, 0.36, 1)
+- Platforms: mobile | Use cases: mobile-app | Render: css | Spec: 300ms · cubic-bezier(0.22, 1, 0.36, 1)
 - Summary: Double-tapping any spot on a photo zooms 2× anchored directly to those coordinates.
 - Use when: Image lightboxes, maps, product galleries, and document previews.
 - Why it works: Mobile interfaces succeed when they honor finger reach, touch momentum, and physical resistance. Direct manipulation gestures give immediate spatial confirmation that small screen controls are alive and reversible.
 - Seen in: Apple iOS, Google Material 3, Things 3, Spotify Mobile
 - Cross-platform implementation: Web/PWA: Use `touch-action`, Pointer Capture (`setPointerCapture`), `env(safe-area-inset-*)`, and `scroll-snap-type`. Native iOS (SwiftUI): `.presentationDetents`, `.refreshable`, `UISelectionFeedbackGenerator`. Native Android (Compose): Material 3 ripple, `PredictiveBackHandler`, `ModalBottomSheet`.
 - Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.
-- Quick prompt: Implement double-tap zoom anchored at the tap point: set transform-origin to exact percentage (px%, py%) and toggle scale(1 -> 2) with 280ms cubic-bezier(0.22, 1, 0.36, 1).
-- Do: Anchor zoom to the tapped coordinates so the subject stays under the user finger. Always allow double-tap or Escape to return to 1× fit.
+- Quick prompt: Implement double-tap zoom on a photo. Detect two taps within 320ms and 28px with pointer events, because dblclick is not reliable on touch. Zoom to 2.2× and keep the tapped point under the finger: with transform-origin 0 0, set x = tapX - tapX * scale and y = tapY - tapY * scale, limited so that no edge shows. Animate the transform for 300ms with cubic-bezier(0.22, 1, 0.36, 1). While zoomed, a drag pans the photo 1:1 and stops at the edges. A second double tap goes back to fit. Use touch-action: pan-y at fit size so the page scrolls, and touch-action: none while zoomed. Add a Zoom in button for people who cannot double-tap. In a full-screen viewer, support pinch too. With reduced motion, zoom at once.
+- Do: Anchor zoom to the tapped coordinates so the subject stays under the user finger. Let people drag the photo while it is zoomed. Always allow double-tap or Escape to return to 1× fit.
 - Avoid: Do not always zoom into dead center when the user tapped a corner detail. Do not skip pinch-to-zoom compatibility on real mobile devices.
 ```css
-const ox = ((e.clientX - rect.left) / rect.width) * 100;
-const oy = ((e.clientY - rect.top) / rect.height) * 100;
-img.style.transformOrigin = `${ox}% ${oy}%`;
+const SCALE = 2.2;
+const limit = (n: number, size: number) => Math.min(0, Math.max(size - size * SCALE, n));
+let last = { time: 0, x: 0, y: 0 };
+
+/** Call on pointerup when the finger did not move. Returns the new view, or null for a single tap. */
+export function onTap(e: PointerEvent, zoomed: boolean) {
+  const near = Math.hypot(e.clientX - last.x, e.clientY - last.y) < 28;
+  if (e.timeStamp - last.time > 320 || !near) {
+    last = { time: e.timeStamp, x: e.clientX, y: e.clientY };
+    return null;
+  }
+  last = { time: 0, x: 0, y: 0 };
+  if (zoomed) return { scale: 1, x: 0, y: 0 };
+  const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  const x = e.clientX - box.left;
+  const y = e.clientY - box.top;
+  // transform-origin: 0 0; the tapped point stays under the finger.
+  return { scale: SCALE, x: limit(x - x * SCALE, box.width), y: limit(y - y * SCALE, box.height) };
+}
 ```
 
 ### Scroll-snap wheel picker (`haptic-tick-wheel-picker`)
@@ -4064,7 +4444,6 @@ TabView {
 - Summary: One card changes its layout by the space it is given, not by the screen. It works in a sidebar, a grid, or a full page.
 - Use when: Cards, list items, and widgets that appear in columns of different widths on the same page.
 - Why it works: The screen width says nothing about a card in a sidebar. When the component decides from its own space, it works in every layout, including the ones that nobody has designed yet.
-- Seen in: 
 - Cross-platform implementation: Web: size container queries work in all browsers since early 2023. Tailwind 4: add @container to the wrapper and use @sm: or @min-[24rem]: on the children. SwiftUI: ViewThatFits. Compose: BoxWithConstraints.
 - Accessibility: Keep the DOM order the same as the visual order in every layout. Use rem for the steps, so a larger text size moves the card to the roomier layout. Text that is hidden in the narrow layout must not be the only place for important information.
 - Quick prompt: Build one card component that reflows by the width of its own container. Use CSS container queries, not media queries and not JavaScript. Wrap the card in an element with container-type: inline-size, because an element cannot query its own size. Write the narrow layout first, with no query: image on top, then the title, one line of detail, and a full-width button. From 24rem of container width, put the image on the left at 8rem and the text beside it. From 32rem, widen the image to 11rem and show the description, cut to two lines. Keep the same HTML and the same reading order in every layout, and do not render a second copy for another size. Use min-width: 0 on the text column, so long titles shorten instead of overflowing. Do not animate the change. Test it in a 240px sidebar, in a three-column grid, and at full width on one page.
@@ -4153,7 +4532,6 @@ leftPane.style.width = `${pct}%`;
 - Summary: The header row and the first column stay in view while a wide table scrolls. Each header is a button that sorts.
 - Use when: Invoices, orders, users, and any table that is taller or wider than its space.
 - Why it works: A number means nothing without its row name and its column name. Keeping both in view lets people read any cell without scrolling back, and sorting brings the rows that matter to the top.
-- Seen in: 
 - Cross-platform implementation: Web: CSS sticky needs no scroll listener for the layout. No ancestor between the cell and the scroll area may have overflow set. Sort on the server when the table is paged. Over about 1,000 rows, render only the visible ones. macOS: SwiftUI Table with sortOrder. Windows: a DataGrid control.
 - Accessibility: aria-sort goes on the <th>, not on the button, and only on one column. The arrow is decorative, so hide it with aria-hidden. Without scroll-padding, a header can receive focus while it is hidden behind the sticky column, which fails WCAG 2.4.11 Focus Not Obscured.
 - Quick prompt: Build a sortable data table in its own scroll area. Use a real <table> with a <caption>, <th scope="col"> headers, and <th scope="row"> for the first column. Keep the header row fixed with position: sticky; top: 0 and the first column with left: 0. The corner cell needs both and the highest z-index. Give sticky cells an opaque background and use border-collapse: separate, because collapsed borders do not stick. Show an edge shadow beside the column only after scrollLeft > 0. Put a <button> that fills each header cell. The first click sorts text A to Z and amounts from high to low. The next click reverses the order. Set aria-sort="ascending" or "descending" only on the sorted column. Show an arrow on that column, and reserve its space in the others so widths never change. Compare numbers as numbers and dates as dates, keep equal rows in their old order, and put empty values last. Right-align numbers with tabular figures. Announce "Sorted by Amount, descending" in a role="status" element. Make the scroll area focusable with a label, and set scroll-padding to the sticky sizes so a focused header is never hidden.
@@ -6048,6 +6426,596 @@ Before building or auditing UI, fetch focused design guidance from ui.md:
 - Pull ready-to-paste CSS tokens (apple-hig | dark-ladder | motion | all):
   https://uimd.dev/api/tokens?preset=apple-hig&format=css
 Apply the returned timing specs, accessibility rules, and anti-slop constraints directly.
+```
+
+## Industry Templates
+
+### Fast casual restaurant (`restaurant-fast-casual`)
+- Summary: A bowl and salad counter where the page lets people build their lunch before they join the line.
+```text
+Design and build a website for this business: fast casual restaurant. A website for a fast casual bowl restaurant with three locations. People build a bowl, see price and allergens, and order for pickup.
+
+Visitor: An office worker with 30 minutes for lunch. They want to know what is in it, what it costs, and when it is ready.
+The one idea to build the page around: The bowl on the page is the order. Each ingredient you tap appears in it, and the price, calories, and allergens change with it.
+
+Look: background #EAF0D6, surface #FFFFFF, text #1E3512, secondary text #52653F, accent #A3154F. 14px cards, 999px ingredient chips. Fonts: Bricolage Grotesque 700 for headings, Instrument Sans 400 to 600 for the rest. Motion: 220ms cubic-bezier(0.22, 1, 0.36, 1); ingredients drop in with one small overshoot.
+- Pale leaf green behind everything, and beet red only for the order and its price.
+- Show food from above and large. Crop it, and let it touch the edge of the card.
+- Chips are round and close together, like trays at the counter.
+
+Sections, in order:
+1. Bowl builder: Base, toppings, and dressing, with the price and calories always in view.
+2. House bowls: Five ready answers for people who do not want to choose.
+3. Pickup: Nearest location, how long the wait is now, and opening hours.
+4. What is in it: A table of allergens and nutrition for each ingredient.
+5. Group orders: Lunch for 10 or more, with one link for everyone.
+
+Voice: Quick and friendly, like someone at the counter who knows the menu.
+- Name the ingredient: "roasted beets", not "seasonal goodness".
+- Give the number: minutes, price, calories.
+- Do not write: "Guilt-free", "clean eating", or other words that judge food. "Nourish your soul".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Build it here. Pick it up in nine minutes."
+- Under the headline: "Grains, greens, and roasted things, cooked this morning on Alder Street."
+- Main button: "Order this bowl"
+- Allergen note: "Contains sesame. Made in a kitchen that also handles nuts and milk."
+- Sold out: "We are out of salmon today. The roasted tofu is good with the same dressing."
+- Order placed: "Got it. Your bowl is on shelf B at 12:42."
+
+It must have:
+- Allergens for each ingredient, updated as the bowl changes.
+- The current wait and the closing time of the nearest location.
+- Prices before people sign in.
+- Sold-out items stay visible, marked, with a swap.
+
+Leave out:
+- A menu as a PDF.
+- A full-screen video of someone chopping herbs.
+- An app download that blocks the order.
+
+Images: Real bowls from above, in daylight, one per frame. No hands, no props, no steam added later.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Fast food restaurant (`restaurant-fast-food`)
+- Summary: A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.
+```text
+Design and build a website for this business: fast food restaurant. A mobile ordering site for a burger drive-through. Four numbered meals, large prices, and an order in three taps.
+
+Visitor: Someone hungry in a car or on a sofa. They know what they want and will leave if it takes more than three taps.
+The one idea to build the page around: The page is the menu board. Meals have numbers, people order by number, and the receipt prints at the bottom.
+
+Look: background #F9D23C, surface #FFF6DC, text #2B0D08, secondary text #6B3A1E, accent #C8102E. 6px board panels, 0 on the receipt. Fonts: Passion One 700 for headings, Rubik 400 to 600 for the rest. Motion: 120ms ease-out; numbers swap at once, with no count-up.
+- Mustard yellow fills the screen. Ketchup red is for the order button and the chosen meal.
+- Prices are as large as the names. People read them from two meters away.
+- Condensed heavy type in short lines. No thin weights anywhere.
+
+Sections, in order:
+1. Menu board: Four numbered meals with price, photo, and calories.
+2. Order strip: Fixed at the bottom: what is chosen, the total, and the button.
+3. Just the burger: Single items, smaller, below the meals.
+4. Drive-through: Nearest lane, wait time, and whether it is open now.
+5. Allergens and calories: One table, one tap away from every meal.
+
+Voice: Loud, short, and in on the joke.
+- Say it in under six words.
+- Use the meal number in every message about the order.
+- Do not write: "Artisan", "crafted", "elevated". Apologies longer than one line.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Say a number."
+- Meal 1: "The Tuesday. Double burger, fries, drink."
+- Main button: "Order number 1"
+- Add-on: "Make it large for $1.20"
+- Kitchen is busy: "Busy. 11 minutes instead of 4."
+- Order placed: "Number 1, lane 2. Go."
+
+It must have:
+- Calories next to the price. Large chains must show them in many places.
+- Open or closed now, on the first screen.
+- Payment by phone wallet, with no account.
+- Buttons of at least 56px, because people order with one hand.
+
+Leave out:
+- A rewards sign-up before the menu.
+- Carousels of offers.
+- Small gray legal text over the photos.
+
+Images: One burger per frame on flat color, shot straight on and cut out. The same light and size for every item, so that they compare fairly.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Neighborhood bistro (`restaurant-bistro`)
+- Summary: A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.
+```text
+Design and build a website for this business: neighborhood bistro. A website for a small dinner restaurant. It shows tonight’s menu, free tables by time, and takes bookings for two to six people.
+
+Visitor: Two people who choose a place for Friday. They want to see the food, feel the room, and get a table.
+The one idea to build the page around: The menu is the design. It changes with the date, and the last order time and free tables are part of the same sheet.
+
+Look: background #14302B, surface #1C3E38, text #F1ECDA, secondary text #B5C4B6, accent #F0A98C. 0 everywhere, 1px lines between courses. Fonts: Bodoni Moda 500 for headings, Instrument Sans 400 to 500 for the rest. Motion: 280ms ease-out fades; nothing slides.
+- Dark bottle green, like the front door. Salmon is for the booking and nothing else.
+- The menu is set like a printed sheet: dish, one line of detail, price. No icons and no photos inside it.
+- Large margins. Let the page be quiet.
+
+Sections, in order:
+1. Tonight’s menu: The real menu, as text, with prices and the date.
+2. Tables: Party size and free times, without leaving the page.
+3. The room: Two photos: the room at night, and the bar.
+4. Find us: Address, hours by day, nearest stop, step-free access.
+5. Private dinners: For 12 to 32 people, with a price from.
+
+Voice: Calm and certain. It names the thing and stops.
+- List what is on the plate: "Plaice, brown butter, capers".
+- Say where it is from only when it is close.
+- Do not write: "Culinary journey", "curated", "elevated comfort food". Describing how the guest will feel.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Tonight"
+- Dish: "Plaice, brown butter, capers. 27"
+- Main button: "Book 19:30 for two"
+- Dietary note: "Tell us what you cannot eat when you book. We change dishes, not the price."
+- Fully booked: "Full tonight. Eight seats at the bar are for people who walk in, from 18:00."
+- Booking confirmed: "Friday, 19:30, two people. The kitchen takes last orders at 21:45."
+
+It must have:
+- The menu as text with prices, dated. Search engines and screen readers can read it.
+- Booking rules before the button: how long the table is yours, and the no-show fee.
+- Dietary needs asked in the booking form.
+- Hours in words and in structured data, with holidays.
+
+Leave out:
+- A PDF menu from last season.
+- Music that starts by itself.
+- A chef portrait with folded arms.
+
+Images: The room after dark with its own lights. Plates by the window before service. No stock photos of wine being poured.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Bakery and cafe (`bakery-cafe`)
+- Summary: A corner bakery that answers the only question people have: what is warm right now?
+```text
+Design and build a website for this business: bakery and cafe. A website for a neighborhood bakery. It shows what is fresh now, what comes out next, and takes cake orders two days ahead.
+
+Visitor: A neighbor on the way to work or the school run. They want to know what is left and what comes out next.
+The one idea to build the page around: A day of baking on one line. Move along it and see what comes out of the oven at each hour.
+
+Look: background #F9DDE2, surface #FFFFFF, text #1B2C66, secondary text #56618C, accent #20357A. 20px cards, 999px time markers. Fonts: Young Serif 400 for headings, Figtree 400 to 600 for the rest. Motion: 260ms cubic-bezier(0.34, 1.3, 0.64, 1) for trays that arrive.
+- Pink like the cake box, and blue like the string around it. Two colors and white.
+- Draw the bread as simple shapes. One drawing for each product, always from the side.
+- Times are round and friendly, and prices are plain.
+
+Sections, in order:
+1. The day’s bake: What is out, what is next, and what has sold out.
+2. Cakes to order: Sizes, flavors, price, and the last day to order.
+3. Bread list: Each loaf with weight, price, ingredients, and baking days.
+4. Where and when: Map, hours, and the days it is closed.
+5. Wholesale: A short note for cafes, with a phone number.
+
+Voice: Warm and early. A person who has been up since four.
+- Say when: "out at 8:10".
+- Say when it is gone, and what to take in its place.
+- Do not write: "Baked with love". Puns on "dough", "knead", and "rise".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Warm right now: rye, and the second tray of buns."
+- Next out: "Cheese twists at 9:30"
+- Main button: "Hold two for me"
+- Sold out: "The sourdough is gone. Rye keeps longer anyway."
+- Cake order: "Order by Thursday noon for Saturday."
+- Order placed: "Two buns are under your name until 10:00."
+
+It must have:
+- Ingredients and allergens for each loaf and cake.
+- The last day and time to order a cake.
+- Closed days, above the map.
+- Weight with the price of bread.
+
+Leave out:
+- Brown paper, wheat ears, and handwriting fonts.
+- A webshop that hides the opening hours.
+- Photos of flour in the air.
+
+Images: Simple drawings for products. One real photo of the counter at seven in the morning.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Modern hair salon (`hair-salon`)
+- Summary: A color salon where people pick the shade they have and the shade they want, and see the time and price before they book.
+```text
+Design and build a website for this business: modern hair salon. A booking website for a hair color salon. People choose their shade now and the shade they want, see time and price, and book a stylist.
+
+Visitor: Someone who wants to change their hair color and is afraid of the price, the time, and the result.
+The one idea to build the page around: The shade card from the salon drawer. Choose two swatches, and the page works out the visits, hours, and cost.
+
+Look: background #EDEBF2, surface #FFFFFF, text #261B2E, secondary text #665A70, accent #6A2C91. 4px cards and buttons, 2px swatches. Fonts: Familjen Grotesk 600 for headings, Familjen Grotesk 400 to 500 for the rest. Motion: 240ms cubic-bezier(0.22, 1, 0.36, 1).
+- Silver lilac and white, like toner and foil. Violet is the only strong color in the interface.
+- The hair shades are the color on the page. Keep everything around them neutral, so that they look true.
+- Swatches are tall strips, like hair samples. They are never circles.
+
+Sections, in order:
+1. Shade finder: Now and wanted, with visits, hours, and price.
+2. Stylists: What each one does best, and the next free day.
+3. Price list: Every service with a real price, by hair length where it matters.
+4. Work: Before and after pairs, with the number of visits.
+5. Before you come: Patch test, how to prepare, parking, and the cancellation rule.
+
+Voice: Honest and expert. A stylist who tells you if it will not work in one visit.
+- Give the time and the number of visits first.
+- Use the words from the chair: level, toner, gloss, root.
+- Do not write: "Pamper yourself", "treat yourself", "new year, new you". Words that say the hair is a problem.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "From this shade to that one."
+- Result: "Two visits, about 5 hours in total, from $310."
+- Main button: "Book a color visit"
+- Honest note: "Six levels lighter in one day breaks hair. We do it in two."
+- First visit: "New color clients need a patch test 48 hours before."
+- Booking confirmed: "Thursday, 10:30, with Imani. Come with dry hair, two days after a wash."
+
+It must have:
+- Prices "from", with what changes them.
+- The patch test rule before someone books a color.
+- Photos of many hair types and textures, with the same light.
+- The cancellation fee before the booking is confirmed.
+
+Leave out:
+- Black, gold, and a thin script logo.
+- Stock models with perfect hair.
+- "Call for prices".
+
+Images: Hair from behind and from the side, against one plain wall, before and after in the same light. Show the texture.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Dental clinic (`dental-clinic`)
+- Summary: A clinic page for people who do not like dentists. They choose how they want to be treated, and it goes to the dentist as a note.
+```text
+Design and build a website for this business: dental clinic. A website for a neighborhood dental clinic. Nervous patients can say what helps them, see prices, and book a first visit.
+
+Visitor: An adult who has put it off for three years. They worry about pain, price, and being told off.
+The one idea to build the page around: A note to the dentist. People pick what helps them, such as "tell me before you start", and it goes with the booking.
+
+Look: background #E3F1E9, surface #FFFFFF, text #173B2C, secondary text #4C6A5C, accent #B23347. 18px cards, 12px controls. Fonts: Figtree 600 for headings, Figtree 400 to 500 for the rest. Motion: 200ms ease-out; nothing moves without a tap.
+- Mint and white, with a gum pink for the one main action. No clinical blue.
+- Large, friendly text. People who are worried read less.
+- Never show tools, drills, or open mouths.
+
+Sections, in order:
+1. Your note: Choices that help a nervous patient, sent with the booking.
+2. First visit: What happens, how long it takes, and what it costs.
+3. Prices: The ten most common treatments, with and without insurance.
+4. In pain today: A phone number and the time to call, on every page.
+5. People: Each dentist with languages, days, and a normal photo.
+
+Voice: Kind, plain, and never surprised.
+- Say what will happen, in order.
+- Give prices with and without insurance.
+- Do not write: "Smile makeover", "pearly whites". Anything that blames people for waiting.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "It has been a while. That is fine."
+- Under the headline: "Tell us what helps, and your dentist reads it before you sit down."
+- Main button: "Book a first visit"
+- First visit: "40 minutes: a talk, photos, and a plan with prices. No treatment that day unless you ask."
+- In pain today: "In pain? Call before 10:00 and we will see you today."
+- Booking confirmed: "Monday, 9:20, with Dr. Okafor. She has your note."
+
+It must have:
+- The emergency number at the top of every page.
+- Prices, and which insurance plans you take.
+- Health details only in a secure form, never by email.
+- License numbers and names, as local rules require.
+
+Leave out:
+- White teeth on a blue gradient.
+- A countdown for a whitening offer.
+- A chat window that opens by itself.
+
+Images: The people who work there, in normal light, and the waiting room with someone in it. No stock smiles.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Fitness studio (`fitness-studio`)
+- Summary: A class studio where the timetable is the homepage, with real spots left and one tap to hold one.
+```text
+Design and build a website for this business: fitness studio. A website for a small group training gym. Visitors see today’s classes with free spots, hold one, and try the first class free.
+
+Visitor: A person who decides at 16:00 if they will train at 18:00. They need the time, the coach, and a free spot.
+The one idea to build the page around: The timetable painted on the gym floor. Court lines divide the day, and each class shows its free spots as marks on the line.
+
+Look: background #1B3C9E, surface #16327F, text #FFFFFF, secondary text #CAD5F7, accent #FFD60A. 0 everywhere, with 2px lines like court paint. Fonts: Archivo 800, 125% width for headings, Archivo 400 to 600 for the rest. Motion: 140ms ease-out; spots fill at once.
+- Court blue edge to edge, white lines, and one yellow for the thing you can press.
+- Wide, heavy capitals for class names, as if they were painted on the floor.
+- Divide the page with 2px lines. Do not use cards or shadows.
+
+Sections, in order:
+1. Today: Classes in order of time, with free spots and the coach.
+2. The week: The same table for the next seven days.
+3. First class: What happens, what to bring, and where the showers are.
+4. Prices: Drop-in, ten classes, and monthly, with how to cancel.
+5. Coaches: Name, what they teach, and their certificates.
+
+Voice: A coach who counts for you. Clear and dry.
+- Say what people do: "row, carry, rest".
+- Say what to bring and how hard it is, from 1 to 5.
+- Do not write: "Beast mode", "no excuses", "crush it". Promises about weight or bodies.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Today on the floor"
+- Class: "Row and carry. 45 min, effort 4 of 5, with Dana."
+- Main button: "Hold a spot"
+- Full class: "Full. You are second on the list, and we text by 17:15."
+- First time: "First class is free. Come ten minutes early for the tour."
+- Spot held: "You are on the line at 18:00. Cancel free until 16:00."
+
+It must have:
+- Free spots that are true right now.
+- The cancellation time before people hold a spot.
+- How to end a membership, in the same place as the prices.
+- Effort level and changes for injuries and pregnancy.
+
+Leave out:
+- Black with neon green.
+- Photos of abs without a face.
+- A price that appears only after a phone call.
+
+Images: The floor from above during a class. People of different ages in the middle of the work, not posing.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Marketing agency (`marketing-agency`)
+- Summary: A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed.
+```text
+Design and build a website for this business: marketing agency. A website for a small marketing agency. It shows real edits from campaigns with results, price ranges, and a short brief form.
+
+Visitor: A marketing lead with a budget and three agencies to compare. They want proof, a price range, and a name to talk to.
+The one idea to build the page around: The red pen. Each case is the client’s own sentence with the edit on top of it, and the result under it.
+
+Look: background #CFE5FB, surface #FFFFFF, text #0B1F3F, secondary text #3F5474, accent #C5210F. 2px on paper, 0 on lines. Fonts: Schibsted Grotesk 800 for headings, Schibsted Grotesk 400 to 500 for the rest. Motion: 320ms ease-in-out for the pen stroke, then still.
+- A flat pale blue desk, white paper, and one red pen. Red is only for edits and the main button.
+- The work is set as text, large enough to read. Logos come last.
+- Show the edit itself: a line through the old words and the new words above.
+
+Sections, in order:
+1. Edits: Three to five cases: before, after, and the measured result.
+2. What we do: Four services in one sentence each, and what you do not do.
+3. How it goes: Week by week, with who does what.
+4. Prices: Where projects start and what changes the price.
+5. Brief: Four questions and a reply within one working day.
+
+Voice: An editor who is paid by the word they cut.
+- Use the number and the time: "31% more sign-ups in six weeks".
+- Say what you do not do.
+- Do not write: "We are storytellers", "full-service", "passionate about brands". "Results-driven synergy".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "We cross things out."
+- Case, before: "Empowering households to optimize their energy journey"
+- Case, after: "Your boiler is costing you $40 a month"
+- Result: "31% more sign-ups in six weeks. Same budget."
+- Main button: "Send us a sentence to fix"
+- Price: "Projects start at $12,000. Most take six weeks."
+
+It must have:
+- Results with a number, a time span, and how it was measured.
+- A starting price.
+- The names of the people who do the work.
+- Written permission from the client for each case.
+
+Leave out:
+- A wall of gray logos as the first screen.
+- A full-screen showreel.
+- Headlines that any other agency could use.
+
+Images: The work itself. Posters in the street, emails on a phone. No team photos on beanbags.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Plumber and home services (`home-services`)
+- Summary: An emergency plumber whose first question is useful: is water running right now?
+```text
+Design and build a website for this business: plumber and home services. A website for a local plumber. It helps people stop a leak and call at once, or book a normal visit with a fixed price.
+
+Visitor: A person with wet socks and a phone at 12% battery. Or the same person a month later, with a slow drain.
+The one idea to build the page around: The page asks one question and splits. Yes: how to close the main valve, and a large call button. No: prices and a booking.
+
+Look: background #F2F5F8, surface #FFFFFF, text #10202E, secondary text #4E5F6E, accent #0B57B0. 8px on everything people press. Fonts: Atkinson Hyperlegible 700 for headings, Atkinson Hyperlegible 400 for the rest. Motion: 0 to 120ms; in an emergency nothing animates.
+- White and work blue, with a band of safety yellow for urgent things only.
+- The phone number is the largest text on the page.
+- One question on each screen, with two large answers.
+
+Sections, in order:
+1. The question: Emergency or not, before anything else.
+2. Stop the water: Three steps with drawings that also work on a slow connection.
+3. Prices: The visit, each half hour, nights, and five common jobs.
+4. Book: Two-hour windows for the next days.
+5. Area and license: Where they go, the license number, and insurance.
+
+Voice: Steady. A person who has seen worse.
+- Start with the action: "Turn the valve to the right".
+- Say the price of the visit before you ask for the address.
+- Do not write: "Your trusted partner for all your plumbing needs". Jokes, when water is running.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Question: "Is water running right now?"
+- Emergency step: "Find the main valve. It is often under the kitchen sink or by the water meter. Turn it to the right until it stops."
+- Emergency button: "Call 555 0142. We answer all night"
+- Price: "$95 for the visit and the first half hour. $60 for each half hour after that."
+- Main button: "Book Tuesday, 8 to 10"
+- On the way: "Marek is 12 minutes away in a white van, plate 41-KTR."
+
+It must have:
+- A phone link that works with one tap, on every screen.
+- License and insurance numbers.
+- The area they serve, as a list of places.
+- The emergency page in under 50 KB, so that it opens on a weak signal.
+
+Leave out:
+- A cartoon plumber with a thumb up.
+- A form as the only way to get in touch.
+- Fake "3 people are looking at this" messages.
+
+Images: The real van, and the real people with their names. Line drawings for the valve steps.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Skincare product (`skincare-product`)
+- Summary: A serum sold by its formula: every ingredient, its share, and what it does, before any claim.
+```text
+Design and build a website for this business: skincare product. A product page for one skincare serum. It shows the full formula to scale, who should not use it, and sells one size or a refill.
+
+Visitor: A person who reads labels and has sensitive skin. They compare three tabs and look for what is missing.
+The one idea to build the page around: The bottle as a bar chart. All 100% of the formula is shown to scale, and you can press each part.
+
+Look: background #DDE8EE, surface #FFFFFF, text #12232B, secondary text #4A6069, accent #005F73. 10px cards, 3px chart parts. Fonts: Instrument Sans 600 for headings, Instrument Sans 400 to 500 for the rest. Motion: 260ms cubic-bezier(0.22, 1, 0.36, 1) for the chart.
+- Cool glass blue, clear and a little wet. The colors in the chart come from the ingredients.
+- Set percentages large and in tabular figures. They are the brand.
+- The bottle is plain. The label carries the design.
+
+Sections, in order:
+1. Formula: Every ingredient to scale, with its job.
+2. Who it is for: And who should not use it.
+3. How to use it: Amount, order, and when to expect a change.
+4. Tests: How many people, how long, and who paid.
+5. Buy: Bottle or refill, delivery date, and returns after opening.
+
+Voice: A chemist who explains it to a friend.
+- Say the share and the job: "4% niacinamide, for redness".
+- Say who should not use it.
+- Do not write: "Anti-aging", "flawless", "miracle", "chemical-free". Claims that only a medicine may make.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "All 100% of it."
+- Ingredient: "Niacinamide, 4%. Calms redness. You will see it after about eight weeks."
+- Main button: "Add 30 ml, $28"
+- Refill: "Refill pouch, $19. Uses 80% less plastic than a new bottle."
+- Not for you if: "You react to niacin, or you use a prescription retinoid. Ask your doctor first."
+- How to use: "Three drops on dry skin, in the morning. Then sunscreen."
+
+It must have:
+- The full ingredient list with its official INCI names.
+- Warnings and the patch test advice near the button.
+- Test results with the number of people.
+- The price per 100 ml.
+
+Leave out:
+- Beige, a marble shelf, and a eucalyptus branch.
+- Before and after photos with different light.
+- A subscription that is already selected.
+
+Images: The bottle on a plain ground with hard light through the liquid. Skin close up, with no retouching.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Home speaker (`audio-product`)
+- Summary: A small speaker explained by your own room: move a slider to your room size and see how loud and how long.
+```text
+Design and build a website for this business: home speaker. A product page for a small home speaker. Visitors set their room size, see how it will sound, choose a color, and buy.
+
+Visitor: A person in a flat who likes music and has neighbors. Watts and decibels mean nothing to them.
+The one idea to build the page around: Your room in place of a spec sheet. Change its size, and the sound rings, battery hours, and advice change with it.
+
+Look: background #D3DBCD, surface #E9EEE5, text #1A231A, secondary text #4B5A4A, accent #2F4A33. 22px cards, like the corner of the speaker. Fonts: Red Hat Display 700 for headings, Red Hat Text 400 to 500 for the rest. Motion: 400ms ease-out for the sound rings; 200ms for controls.
+- The whole page takes the color of the speaker you choose: moss, clay, or slate.
+- The product is large, in the middle, and lit from one side.
+- Specs become sentences about a room.
+
+Sections, in order:
+1. Your room: Size slider with volume, battery, and advice.
+2. Color: Three colors that change the page.
+3. How it sounds: A short recording made in a real kitchen.
+4. Repair: Parts, prices, and how long they will be sold.
+5. Details: The full specification, for people who want it.
+
+Voice: Quiet and sure, like the product.
+- Explain a number with a room: "fills a kitchen at half volume".
+- Say what it cannot do.
+- Do not write: "Immersive", "crystal clear", "redefined". Spec lists with no meaning.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "How big is your room?"
+- Small room: "In 12 square meters, a third of the volume is enough. The battery lasts 19 hours."
+- Large room: "In 45 square meters, get two. One will sound thin at the far wall."
+- Main button: "Buy in moss, $189"
+- Repair: "The battery comes out with one screw. A new one is $24."
+- Delivery: "Order today and it arrives on Thursday. 60 days to send it back."
+
+It must have:
+- Sound that starts only after a press, with a stop button.
+- Battery life with the volume it was measured at.
+- Size compared with a thing people know.
+- Warranty, returns, and repair prices.
+
+Leave out:
+- A glowing product with nothing beside it to show its size.
+- Scrolling that drives a 3D model.
+- Studio words such as "soundstage" with no explanation.
+
+Images: The speaker in normal rooms at normal heights: on a shelf, by a sink, on the floor.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### SaaS for small businesses (`saas-invoicing`)
+- Summary: Invoicing software that sells one moment: the client pays late, and you do not have to write that email.
+```text
+Design and build a website for this business: saas for small businesses. A marketing site for invoicing software for freelancers. It shows one late invoice and how the product follows up until it is paid.
+
+Visitor: A freelancer with two unpaid invoices. They do not want "financial clarity". They want the money.
+The one idea to build the page around: One invoice, lived through. Press "a week goes by" and watch the product do the chasing.
+
+Look: background #F4F6EF, surface #FFFFFF, text #18211B, secondary text #57635A, accent #0A6B42. 12px cards, 8px controls. Fonts: Onest 700 for headings, Onest 400 to 500 for the rest. Motion: 240ms cubic-bezier(0.22, 1, 0.36, 1); one step at a time.
+- Ledger paper and a bank-note green. Green means paid, so use it for paid things and the main action only.
+- Show the real product with one real invoice. Do not use floating cards.
+- Amounts are in tabular figures and lined up on the right.
+
+Sections, in order:
+1. One invoice: The story of a late payment, in the real interface.
+2. What it sends: The three reminder emails, in full, to read and edit.
+3. Price: Two plans, and what the free one leaves out.
+4. Moving in: Import from a spreadsheet, and how to take your data out.
+5. Security: Where the data is and who can see it.
+
+Voice: On your side, and a little tired of your client too.
+- Talk about the client, the amount, and the day.
+- Say what the free plan does not include.
+- Do not write: "Streamline your workflow", "all-in-one", "supercharge". "Trusted by thousands", with no names.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "You did the work. We ask for the money."
+- Reminder email: "Hi Nora, invoice 118 for $1,840 was due on Friday. Here is the link to pay."
+- Main button: "Send your first invoice"
+- Price: "Free for three invoices a month. Then $9."
+- Empty state: "No invoices yet. The first one takes about two minutes."
+- Paid: "Nora paid. $1,840 is in your account on Tuesday."
+
+It must have:
+- Prices on the site, with tax explained.
+- A way to export everything.
+- Status, security, and support pages that exist.
+- Screenshots with true product states, such as empty and late.
+
+Leave out:
+- Purple gradients and a tilted dashboard.
+- Three feature cards with icons as the whole story.
+- "Book a demo" as the only button.
+
+Images: The product itself, at a size where the text can be read. One invoice, the same one on the whole site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
 ```
 
 ## Curated Exemplar Websites

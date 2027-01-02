@@ -81,13 +81,14 @@ const prompts = lazyView(async () => {
 });
 
 const explore = lazyView(async () => {
-  const [{ ExploreView }, { WEBSITES_LIBRARY }, { ECOSYSTEM_RESOURCES }] = await Promise.all([
+  const [{ ExploreView }, { WEBSITES_LIBRARY }, { ECOSYSTEM_RESOURCES }, { INDUSTRIES }] = await Promise.all([
     import('./ExploreView'),
     import('../data/websites'),
     import('../data/ecosystem'),
+    import('../data/industries'),
   ]);
-  return (props: Omit<ComponentProps<typeof ExploreView>, 'websites' | 'ecosystem'>) => (
-    <ExploreView {...props} websites={WEBSITES_LIBRARY} ecosystem={ECOSYSTEM_RESOURCES} />
+  return (props: Omit<ComponentProps<typeof ExploreView>, 'websites' | 'ecosystem' | 'industries'>) => (
+    <ExploreView {...props} industries={INDUSTRIES} websites={WEBSITES_LIBRARY} ecosystem={ECOSYSTEM_RESOURCES} />
   );
 });
 
@@ -97,7 +98,7 @@ const commandMenu = lazyView(async () => {
   return (
     props: Omit<
       ComponentProps<typeof CommandMenuModal>,
-      'items' | 'dictionary' | 'sounds' | 'styleKits' | 'fonts' | 'foundations' | 'prompts' | 'websites' | 'ecosystem'
+      'items' | 'dictionary' | 'sounds' | 'styleKits' | 'fonts' | 'foundations' | 'prompts' | 'websites' | 'ecosystem' | 'industries'
     >,
   ) => (
     <CommandMenuModal
@@ -111,6 +112,7 @@ const commandMenu = lazyView(async () => {
       prompts={library.prompts}
       websites={library.websites}
       ecosystem={library.ecosystem}
+      industries={library.industries}
     />
   );
 });
@@ -143,3 +145,23 @@ export const preloadSection = {
   explore: explore.preload,
 };
 export const preloadCommandMenu = commandMenu.preload;
+
+/**
+ * Fetches the other sections once the page is idle, so a tap on a phone, where there is no hover
+ * to start a preload, opens them at once. Styles waits for a tap, because it also loads fonts.
+ */
+export function preloadSectionsWhenIdle() {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
+  if (connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return () => {};
+  const queue = [dictionary, sound, guidelines, prompts, explore, detail];
+  let stopped = false;
+  const next = () => {
+    const view = queue.shift();
+    if (!stopped && view) void view.preload().then(() => window.setTimeout(next, 120));
+  };
+  const timer = window.setTimeout(next, 2000);
+  return () => {
+    stopped = true;
+    window.clearTimeout(timer);
+  };
+}

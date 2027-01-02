@@ -33,7 +33,7 @@ export function Demo() {
             }
           }}
           placeholder="Type a command..."
-          className="w-full bg-transparent text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
+          className="h-full w-full bg-transparent text-xs text-[var(--ink)] placeholder:text-[var(--ink-subtle)] outline-none"
         />
       </div>
       <div className="p-1">

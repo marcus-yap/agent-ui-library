@@ -11,7 +11,7 @@ export const meta: CatalogItem = {
   whenToUse: 'Single flagship upgrade actions ("Get Pro") or active AI prompt triggers.',
   prompt: 'Add a subtle rim-glow border to this pill button using an oversized rotating conic-gradient pseudo-element masked inside a 1.5px border padding.',
   timingSpec: '2.8s linear infinite rotation (pause on reduced-motion)',
-  interactionHint: 'Hover button',
+  interactionHint: 'Watch the rim',
   dos: [
     'Limit rim glow to one primary action per viewport.',
     'Use a crisp opaque inner surface so label contrast stays high.',

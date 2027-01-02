@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a date range picker as a month grid. The first click sets the start. Until the second click, preview the range up to the day under the pointer or the focused day. The second click sets the end. If it is before the start, swap the two. A third click starts a new range. Show the result as text ("Mar 10 to Mar 14") in a role="status" element. Use a table with role="grid" and cells with role="gridcell", and keep only one day in the tab order. Keys: Left and Right move one day, Up and Down one week, Home and End go to the start and end of the week, PageUp and PageDown change the month, and Shift+PageUp and Shift+PageDown change the year. Moving past the last day shows the next month. Enter or Space picks the day. Escape cancels a range that is not finished. Name each cell with the full date ("Tuesday, March 10, 2026") and add "start of range" or "end of range". Set aria-selected on the days in the range and aria-current="date" on today. Always draw six week rows, so the height does not change between months. Fill the two ends with the accent color and tint the days between them. Store plain dates without a time or a time zone.',
   timingSpec: '0ms preview · 6 fixed week rows · 24px minimum cells',
   interactionHint: 'Pick two days, or use the arrow keys',
+  touchHint: 'Tap two days',
   dos: [
     'Also offer two text inputs, so people can type or paste a date.',
     'Start the week on the day that the locale uses.',

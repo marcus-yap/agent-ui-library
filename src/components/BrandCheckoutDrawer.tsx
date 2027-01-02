@@ -7,7 +7,10 @@ import { resolveThemes, type Theme } from '../brand/palette';
 import { buildBrandFile, type BrandExportFormat } from '../brand/spec';
 import { useCopy } from '../hooks/useCopy';
 import { useDialog } from '../hooks/useDialog';
-import type { BrandBagState, BrandColorMode, TargetPlatformMode } from '../types/catalog';
+import { SHEET_MEDIA, useDragAway } from '../hooks/useDragAway';
+import { INDUSTRIES } from '../data/industries';
+import { INDUSTRY_LOOKS, withLook } from '../data/industryLooks';
+import type { BrandBagState, BrandColorMode, Industry, IndustryLookId, TargetPlatformMode } from '../types/catalog';
 import { countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
 
 const PRESETS = Object.entries(BRAND_PRESETS) as [BrandPresetId, { label: string; note: string }][];
@@ -20,7 +23,7 @@ const FILES: { id: BrandExportFormat; label: string; note: string }[] = [
   { id: 'tokens', label: 'Tokens', note: 'Colors, fonts, radius, and motion only.' },
 ];
 
-type Slot = 'styleKitId' | 'fontPairingId' | 'customAccent' | 'blueprintId';
+type Slot = 'industryId' | 'styleKitId' | 'fontPairingId' | 'customAccent' | 'blueprintId';
 type ListKey = 'patternIds' | 'soundIds' | 'foundationIds' | 'websiteIds' | 'promptIds';
 type Tab = 'styles' | 'fonts' | 'colors' | 'blueprints' | 'patterns' | 'sound' | 'guidelines' | 'prompts' | 'explore';
 
@@ -33,6 +36,8 @@ interface BrandCheckoutDrawerProps {
   onRemoveItem: (kind: ListKey, id: string) => void;
   onClearAll: () => void;
   onApplyPreset: (preset: BrandPresetId) => void;
+  onApplyIndustry: (industry: Industry, look: IndustryLookId) => void;
+  onIndustryLook: (look: IndustryLookId) => void;
   onCopySound?: () => void;
   onJumpToTab: (tab: Tab) => void;
 }
@@ -58,7 +63,9 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 
 /** The brand as a visitor would meet it, in one color mode. */
 function ThemeSample({ theme, mode, resolved }: { theme: Theme; mode: 'Light' | 'Dark'; resolved: ResolvedBrandBag }) {
-  const { state, styleKit, fontPairing } = resolved;
+  const { state } = resolved;
+  // With a template and no style of its own, the sample uses the look of the template.
+  const { kit: styleKit, font: fontPairing } = toBrandSpec(resolved);
   const radius = styleKit?.radiusPx ?? 14;
   return (
     <div
@@ -108,6 +115,27 @@ function PresetGrid({ onApply }: { onApply: (id: BrandPresetId) => void }) {
   );
 }
 
+/** Templates with their colors, name, and words. */
+function IndustryGrid({ onApply }: { onApply: (industry: Industry, look: IndustryLookId) => void }) {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {INDUSTRIES.map((item) => withLook(item, item.defaultLook)).map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          onClick={() => onApply(item, item.defaultLook)}
+          className="p-2.5 rounded-xl bg-[var(--surface)] shadow-[inset_0_0_0_1px_var(--ring)] hover:shadow-[inset_0_0_0_1.5px_var(--accent)] text-left flex items-center gap-2.5 transition-shadow cursor-pointer"
+        >
+          <span aria-hidden="true" className="w-8 h-8 shrink-0 rounded-lg grid place-items-center shadow-[inset_0_0_0_1px_var(--ring)]" style={{ backgroundColor: item.look.colors.bg }}>
+            <span className="w-3 h-3 rounded-full" style={{ backgroundColor: item.look.colors.accent }} />
+          </span>
+          <span className="min-w-0 text-[13px] leading-tight font-medium text-[var(--ink)]">{item.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
 export function BrandCheckoutDrawer({
   open,
   resolved,
@@ -117,6 +145,8 @@ export function BrandCheckoutDrawer({
   onRemoveItem,
   onClearAll,
   onApplyPreset,
+  onApplyIndustry,
+  onIndustryLook,
   onCopySound,
   onJumpToTab,
 }: BrandCheckoutDrawerProps) {
@@ -124,7 +154,9 @@ export function BrandCheckoutDrawer({
   const fileCopy = useCopy();
   const linkCopy = useCopy();
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const { dialogRef, closing, close } = useDialog({ open, exitMs: 135, initialFocusRef: closeBtnRef, onClose });
+  const { dialogRef, closing, close } = useDialog({ open, exitMs: 160, initialFocusRef: closeBtnRef, onClose });
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const pullDown = useDragAway({ target: panelRef, direction: 'down', onAway: close, media: SHEET_MEDIA });
 
   if (!open) return null;
 
@@ -158,6 +190,7 @@ export function BrandCheckoutDrawer({
   };
 
   const slots: { slot: Slot; label: string; value?: string; tab: Tab; swatch?: string }[] = [
+    { slot: 'industryId', label: 'Template', value: resolved.industry?.name, tab: 'explore' },
     { slot: 'styleKitId', label: 'Style', value: styleKit?.name, tab: 'styles' },
     { slot: 'fontPairingId', label: 'Fonts', value: fontPairing?.name, tab: 'fonts' },
     { slot: 'customAccent', label: 'Accent', value: state.customAccent?.hex.toUpperCase(), tab: 'colors', swatch: state.customAccent?.hex },
@@ -173,7 +206,7 @@ export function BrandCheckoutDrawer({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-end bg-black/35 dark:bg-black/65 backdrop-blur-[2px] transition-opacity duration-[135ms] ${
+      className={`fixed inset-0 z-50 flex justify-end bg-black/40 dark:bg-black/65 transition-opacity duration-[135ms] ${
         closing ? 'opacity-0' : 'backdrop-enter'
       }`}
       onClick={close}
@@ -183,12 +216,14 @@ export function BrandCheckoutDrawer({
       aria-labelledby="brand-checkout-title"
     >
       <div
+        ref={panelRef}
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-xl h-full bg-[var(--bg)] shadow-[var(--shadow-elevated)] flex flex-col overflow-hidden ${
           total > 0 ? 'lg:max-w-[1120px]' : ''
         } ${closing ? 'drawer-exit' : 'drawer-enter'}`}
       >
-        <header className="px-5 h-14 flex items-center justify-between gap-3 shrink-0 border-b border-[var(--ring)]">
+        <header {...pullDown} className="relative max-sm:touch-none px-5 h-14 flex items-center justify-between gap-3 shrink-0 border-b border-[var(--ring)]">
+          <span aria-hidden="true" className="sm:hidden absolute top-1.5 left-1/2 -translate-x-1/2 w-9 h-1 rounded-full bg-[var(--ink-subtle)] opacity-40" />
           <h2 id="brand-checkout-title" className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">
             Brand checkout
           </h2>
@@ -223,7 +258,14 @@ export function BrandCheckoutDrawer({
                 Or close this and press Brand on anything you like. Your picks become one file that your coding agent can build from.
               </p>
             </div>
-            <PresetGrid onApply={onApplyPreset} />
+            <section aria-label="Kinds of business" className="space-y-2">
+              <h4 className="text-[13px] font-semibold text-[var(--ink)]">By kind of business</h4>
+              <IndustryGrid onApply={onApplyIndustry} />
+            </section>
+            <section aria-label="Styles" className="space-y-2">
+              <h4 className="text-[13px] font-semibold text-[var(--ink)]">By style</h4>
+              <PresetGrid onApply={onApplyPreset} />
+            </section>
           </div>
         ) : (
           <div className="flex-1 min-h-0 overflow-y-auto lg:overflow-hidden overscroll-contain lg:grid lg:grid-cols-[minmax(0,420px)_minmax(0,1fr)]">
@@ -283,7 +325,7 @@ export function BrandCheckoutDrawer({
                 </div>
                 {themes.derived && (
                   <p className="text-[12px] leading-snug text-[var(--ink-muted)]">
-                    {styleKit?.name} has no {themes.derived} colors, so these were worked out from its own.
+                    {spec.kit?.name} has no {themes.derived} colors, so these were worked out from its own.
                   </p>
                 )}
                 <label className="inline-flex items-center gap-2 text-[12.5px] text-[var(--ink)] cursor-pointer select-none">
@@ -295,6 +337,13 @@ export function BrandCheckoutDrawer({
                   />
                   Try this accent on ui.md
                 </label>
+                {resolved.industry && (
+                  <Field label="Look of the template">
+                    <select value={state.industryLook} onChange={(e) => onIndustryLook(e.target.value as IndustryLookId)} className={`${FIELD} h-10 px-2.5`}>
+                      {INDUSTRY_LOOKS.map((look) => <option key={look.id} value={look.id}>{look.name}</option>)}
+                    </select>
+                  </Field>
+                )}
                 <dl className="divide-y divide-[var(--ring)]">
                   {slots.map(({ slot, label, value, tab, swatch }) => (
                     <div key={slot} className="min-h-10 flex items-center gap-3 text-[13px]">
@@ -312,7 +361,7 @@ export function BrandCheckoutDrawer({
                           </>
                         ) : (
                           <button type="button" onClick={() => browse(tab)} className="py-1.5 font-medium text-[var(--accent-text)] hover:underline cursor-pointer">
-                            Choose
+                            {resolved.industry && (slot === 'styleKitId' || slot === 'fontPairingId') ? 'From the template. Change' : 'Choose'}
                           </button>
                         )}
                       </dd>
@@ -352,6 +401,8 @@ export function BrandCheckoutDrawer({
               <details>
                 <summary className="text-[13px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer">Switch to another bundle</summary>
                 <div className="pt-3">
+                  <IndustryGrid onApply={onApplyIndustry} />
+                  <h3 className="mt-4 mb-2 text-[13px] font-semibold text-[var(--ink)]">Styles</h3>
                   <PresetGrid onApply={onApplyPreset} />
                 </div>
               </details>

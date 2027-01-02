@@ -6,6 +6,7 @@ import {
   EcosystemResourceSchema,
   FontPairingSchema,
   FoundationChapterSchema,
+  IndustrySchema,
   LayoutBlueprintSchema,
   PatternSchema,
   PromptEntrySchema,
@@ -24,8 +25,11 @@ const totals = z.object({
   foundations: int,
   prompts: int,
   websites: int,
+  industries: int,
   ecosystem: int,
 });
+
+const IndustryWithPrompt = IndustrySchema.extend({ prompt: z.string() });
 
 const CategoryMetaItem = z.object({
   id: z.string(),
@@ -113,6 +117,7 @@ const PromptPackResponse = z.object({
   blueprints: z.array(LayoutBlueprintSchema),
   prompts: z.array(PromptEntrySchema),
   websites: z.array(WebsiteEntrySchema),
+  industries: z.array(IndustryWithPrompt),
   ecosystem: z.array(EcosystemResourceSchema),
 });
 
@@ -142,6 +147,7 @@ export const API_SCHEMAS = {
   FoundationChapterItem: FoundationChapterSchema,
   PromptItem: PromptEntrySchema,
   WebsiteItem: WebsiteEntrySchema,
+  IndustryItem: IndustryWithPrompt,
   SoundItem: SoundEntrySchema,
   StyleKitItem: StyleKitSchema,
   FontPairingItem: FontPairingSchema,
@@ -152,6 +158,7 @@ export const API_SCHEMAS = {
   FoundationsFeedResponse: z.object({ ...feed, totalChapters: int, chapters: z.array(FoundationChapterSchema) }),
   PromptsFeedResponse: z.object({ ...feed, totalPrompts: int, categories, prompts: z.array(PromptEntrySchema) }),
   WebsitesFeedResponse: z.object({ ...feed, totalWebsites: int, categories, websites: z.array(WebsiteEntrySchema) }),
+  IndustriesFeedResponse: z.object({ ...feed, totalIndustries: int, categories, looks: z.array(z.object({ id: z.string(), name: z.string(), summary: z.string() })), industries: z.array(IndustryWithPrompt) }),
   SoundsFeedResponse: z.object({
     ...feed,
     totalSounds: int,

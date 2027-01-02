@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Implement roving tabindex on this toolbar: assign tabIndex={0} only to the active item and -1 to siblings, moving focus on ArrowLeft/ArrowRight with wrap-around.',
   timingSpec: 'Keyboard 0ms · 1 Tab stop for entire group',
   interactionHint: 'Focus button & press ← / →',
+  touchHint: 'Tap a filter (arrow keys need a keyboard)',
   dos: [
     'Allow users to Tab past an entire toolbar in a single keypress.',
     'Wrap cleanly from last button back to first.',

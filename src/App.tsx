@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { SECTIONS, type Section } from './collections';
-import type { CatalogItem } from './types/catalog';
+import type { CatalogItem, Industry, IndustryLookId } from './types/catalog';
 import { Hero } from './components/Hero';
 import { LoadBoundary } from './components/LoadBoundary';
 import { CornerChrome, GlassIsland, MobileDock, SiteFooter } from './components/SiteChrome';
@@ -16,17 +16,19 @@ import {
   LazyPromptLibraryView,
   LazySoundView,
   LazyStylesView,
+  preloadSectionsWhenIdle,
 } from './components/lazyViews';
 import { PromptPackBar } from './components/PromptPackBar';
 import { UndoToast } from './components/UndoToast';
 import { useBrandBag } from './hooks/useBrandBag';
-import { useHeroScrollSnap } from './hooks/useHeroScrollSnap';
 import { usePatternFilters, writeFilterParams } from './hooks/usePatternFilters';
 import { useRoute } from './hooks/useRoute';
 import { useScrollProgress } from './hooks/useScrollProgress';
 import { useSiteSound } from './hooks/useSiteSound';
+import { useStableCallback } from './hooks/useStableCallback';
 import { useTheme } from './hooks/useTheme';
 import { useToasts } from './hooks/useToasts';
+import { useWorkspaceScroll } from './hooks/useWorkspaceScroll';
 import { computeBrandTintVars } from './utils/brandExport';
 
 /** A kind of entry that search or a cross-link can scroll to. */
@@ -39,6 +41,7 @@ type EntryKind =
   | 'foundation'
   | 'prompt'
   | 'website'
+  | 'industry'
   | 'ecosystem';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,14 +100,11 @@ export function App() {
     setCheckoutOpen(false);
   });
   const { home, section, stylesSub, exploreSub } = route;
-  const { scrollProgress, showTopBtn } = useScrollProgress(section);
-  const { brandBag, total, resolved, libraryLoaded, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, updateMeta } =
+  const { barRef, showTopBtn } = useScrollProgress(section);
+  const { brandBag, total, resolved, libraryLoaded, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, applyIndustry, setIndustryLook, updateMeta } =
     useBrandBag({ checkoutOpen, playSiteSound, pushToast });
-  const { heroPull, upPull, inWorkspace, scrollToWorkspace, scrollToHero } = useHeroScrollSnap({
-    disabled: cmdOpen || checkoutOpen || selected !== null,
-    home,
-    headerHeight: 0,
-  });
+  const { inWorkspace, scrollToWorkspace, scrollToHero } = useWorkspaceScroll(home);
+  const togglePattern = useStableCallback((id: string) => toggleItem('patternIds', id));
 
   // The entry to scroll to and highlight. Views react when their ID changes, so clear it first
   // to let the same entry be focused twice in a row.
@@ -114,6 +114,8 @@ export function App() {
     setFocus(null);
     window.setTimeout(() => setFocus({ kind, id }), 0);
   };
+
+  useEffect(preloadSectionsWhenIdle, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -139,13 +141,19 @@ export function App() {
     const url = new URL(window.location.href);
     const sub =
       section === 'styles' && stylesSub !== 'kits' ? stylesSub
-      : section === 'explore' && exploreSub !== 'websites' ? exploreSub
+      : section === 'explore' && exploreSub !== 'industries' ? exploreSub
       : null;
     if (sub) url.searchParams.set('sub', sub);
     else url.searchParams.delete('sub');
     if (section === 'patterns') writeFilterParams(filters, url.searchParams);
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
   }, [section, stylesSub, exploreSub, filters]);
+
+  /** Load a template into the brand bag and show the result. */
+  const loadTemplate = (item: Industry, look: IndustryLookId) => {
+    void import('./data/industries').then(({ INDUSTRIES }) => applyIndustry(item, look, INDUSTRIES));
+    setCheckoutOpen(true);
+  };
 
   const openPatternById = (id: string) => {
     import('./data/catalog').then(
@@ -182,7 +190,7 @@ export function App() {
 
   const goHome = () => {
     resetAllFilters();
-    if (home) scrollToHero(true);
+    if (home) scrollToHero();
     else openHome();
   };
 
@@ -193,11 +201,8 @@ export function App() {
       {/* Subtle 2px top scroll progress hairline */}
       <div aria-hidden="true" className="pointer-events-none fixed top-0 inset-x-0 z-40 h-[2px] overflow-hidden">
         <div
-          className="h-full bg-[var(--accent)] origin-left transition-[transform,opacity] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none will-change-transform"
-          style={{
-            transform: `scaleX(${scrollProgress})`,
-            opacity: inWorkspace ? 1 : 0,
-          }}
+          ref={barRef}
+          className={`h-full bg-[var(--accent)] origin-left transition-opacity duration-[180ms] will-change-transform ${inWorkspace ? '' : 'opacity-0'}`}
         />
       </div>
 
@@ -232,14 +237,13 @@ export function App() {
       <main className="site-main relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
         {home ? (
           <Hero
-            heroPull={heroPull}
             onOpenSection={(id) => {
               if (id === 'patterns') resetAllFilters();
               goToSection(id);
             }}
             onOpenSearch={() => setCmdOpen(true)}
             onOpenPattern={openPatternById}
-            onEnterWorkspace={() => scrollToWorkspace(true)}
+            onEnterWorkspace={scrollToWorkspace}
           />
         ) : (
           <h1 ref={pageHeadingRef} tabIndex={-1} className="sr-only">
@@ -252,15 +256,6 @@ export function App() {
           id="workspace-tabs"
           className={`relative pt-16 md:pt-20 pb-28 md:pb-24 overflow-x-clip ${home ? 'border-t border-[var(--ring)]' : ''}`}
         >
-          {/* Subtle upward-pull indicator when pushing back to Hero */}
-          {upPull > 0.04 && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none fixed top-0 inset-x-0 z-50 h-[3px] bg-[var(--accent)] origin-center"
-              style={{ transform: `scaleX(${upPull})`, opacity: Math.min(1, upPull * 1.4) }}
-            />
-          )}
-
           <div
             key={`${section}-${route.seq}`}
             className={
@@ -328,6 +323,10 @@ export function App() {
             <LazyExploreView
               initialSubTab={exploreSub}
               onSubTabChange={setExploreSub}
+              focusedIndustryId={focusedId('industry')}
+              brandIndustryId={brandBag.industryId}
+              brandLook={brandBag.industryLook}
+              onUseIndustry={loadTemplate}
               focusedWebsiteId={focusedId('website')}
               focusedEcosystemId={focusedId('ecosystem')}
               selectedWebsiteIds={picked.websiteIds}
@@ -343,7 +342,7 @@ export function App() {
               hasActiveFilters={hasActiveFilters}
               resetAllFilters={resetAllFilters}
               packPatternSet={picked.patternIds}
-              togglePatternPack={(id) => toggleItem('patternIds', id)}
+              togglePatternPack={togglePattern}
               onOpenDetail={setSelected}
               focusedPatternId={focusedId('pattern')}
               onFocusHandled={(id) => setFocus((curr) => (curr?.kind === 'pattern' && curr.id === id ? null : curr))}
@@ -360,7 +359,7 @@ export function App() {
       {showTopBtn && (
         <button
           type="button"
-          onClick={home ? () => scrollToHero(true) : scrollToTop}
+          onClick={home ? scrollToHero : scrollToTop}
           aria-label={home ? 'Back to overview' : 'Back to top'}
           className={`hidden md:inline-flex fixed right-5 z-30 h-9 px-3 rounded-full elevated-surface text-xs font-medium text-[var(--ink)] items-center gap-1.5 hover:bg-[var(--surface-hover)] active:scale-[0.96] transition-[background-color,transform] duration-150 cursor-pointer pack-bar-enter ${
             total > 0 ? 'bottom-20' : 'bottom-5'
@@ -392,6 +391,8 @@ export function App() {
               onRemoveItem={(kind, id) => toggleItem(kind, id, true)}
               onClearAll={clearAll}
               onApplyPreset={applyPreset}
+              onApplyIndustry={loadTemplate}
+              onIndustryLook={setIndustryLook}
               onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
               onJumpToTab={(tab) => {
                 if (tab === 'fonts' || tab === 'colors' || tab === 'blueprints') goToSection('styles', { stylesSub: tab });
@@ -408,7 +409,7 @@ export function App() {
             <LazyDetailDrawer
               item={selected}
               inPack={selected ? picked.patternIds.has(selected.id) : false}
-              onTogglePack={(id) => toggleItem('patternIds', id)}
+              onTogglePack={togglePattern}
               onClose={() => setSelected(null)}
             />
           </Suspense>
@@ -436,6 +437,7 @@ export function App() {
               onSelectFoundation={(f) => goToEntry('guidelines', 'foundation', f.id)}
               onSelectPrompt={(p) => goToEntry('prompts', 'prompt', p.id)}
               onSelectWebsite={(w) => goToEntry('explore', 'website', w.id, { exploreSub: 'websites' })}
+              onSelectIndustry={(i) => goToEntry('explore', 'industry', i.id, { exploreSub: 'industries' })}
               onSelectEcosystem={(e) => goToEntry('explore', 'ecosystem', e.id, { exploreSub: 'ecosystem' })}
               onToggleBrandPattern={(id) => toggleItem('patternIds', id)}
               onToggleBrandSound={(id) => toggleItem('soundIds', id)}

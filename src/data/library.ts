@@ -4,6 +4,7 @@ import type {
   EcosystemResource,
   FontPairing,
   FoundationChapter,
+  Industry,
   LayoutBlueprint,
   PromptEntry,
   SoundEntry,
@@ -22,6 +23,7 @@ export interface Library {
   prompts: PromptEntry[];
   websites: WebsiteEntry[];
   ecosystem: EcosystemResource[];
+  industries: Industry[];
 }
 
 let pending: Promise<Library> | null = null;
@@ -38,8 +40,9 @@ export function loadLibrary(): Promise<Library> {
     import('./prompts'),
     import('./websites'),
     import('./ecosystem'),
+    import('./industries'),
   ]).then(
-    ([catalog, dictionary, sounds, styles, fonts, foundations, prompts, websites, ecosystem]) => ({
+    ([catalog, dictionary, sounds, styles, fonts, foundations, prompts, websites, ecosystem, industries]) => ({
       patterns: catalog.CATALOG,
       dictionary: dictionary.DICTIONARY_ENTRIES,
       sounds: sounds.SOUND_LIBRARY,
@@ -50,6 +53,7 @@ export function loadLibrary(): Promise<Library> {
       prompts: prompts.PROMPT_LIBRARY,
       websites: websites.WEBSITES_LIBRARY,
       ecosystem: ecosystem.ECOSYSTEM_RESOURCES,
+      industries: industries.INDUSTRIES,
     }),
     (err) => {
       pending = null;

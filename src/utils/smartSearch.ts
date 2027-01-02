@@ -11,7 +11,7 @@ export interface SearchMatch<T> {
   matchedVia: 'exact' | 'synonym' | 'fuzzy' | null;
 }
 
-export type QuickTopicId = 'motion' | 'a11y' | 'css-native' | 'glass-dark' | 'forms';
+export type QuickTopicId = 'touch' | 'motion' | 'a11y' | 'css-native' | 'glass-dark' | 'forms';
 
 export const STARTER_SEARCH_CHIPS = [
   'click sound',
@@ -25,6 +25,7 @@ export const STARTER_SEARCH_CHIPS = [
 ] as const;
 
 export const PATTERN_QUICK_TOPICS: { id: QuickTopicId; label: string; query: string }[] = [
+  { id: 'touch', label: 'Swipe & drag', query: 'swipe drag gesture touch' },
   { id: 'motion', label: 'Motion & springs', query: 'spring motion ease' },
   { id: 'a11y', label: 'Accessibility', query: 'wcag focus reduced-motion a11y' },
   { id: 'css-native', label: 'Modern CSS', query: 'css scroll anchor field-sizing popover' },
@@ -297,6 +298,8 @@ export interface SearchablePattern {
   codeSnippet?: string;
   tags: string[];
   realWorldExamples?: string[];
+  interactionHint?: string;
+  touchHint?: string;
 }
 
 export function rankPatterns<T extends SearchablePattern>(items: T[], query: string): SearchMatch<T>[] {
@@ -388,6 +391,27 @@ export function rankWebsites<T extends SearchableWebsite>(websites: T[], query: 
     { label: 'Summary', text: w.summary, weight: 5 },
     { label: 'What to study', text: (w.whatToStudy ?? []).join(' '), weight: 3 },
     { label: 'Style prompt', text: w.stylePrompt ?? '', weight: 2 },
+  ]);
+}
+
+export interface SearchableIndustry {
+  id: string;
+  name: string;
+  business: string;
+  summary: string;
+  visitor: string;
+  brief: string;
+  tags: string[];
+}
+
+export function rankIndustries<T extends SearchableIndustry>(industries: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(industries, query, (i) => [
+    { label: 'Name', text: i.name, weight: 10 },
+    { label: 'ID', text: `${i.id} ${i.id.replace(/-/g, ' ')}`, weight: 8 },
+    { label: 'Tags', text: i.tags.join(' '), weight: 8 },
+    { label: 'Business', text: i.business, weight: 6 },
+    { label: 'Summary', text: i.summary, weight: 5 },
+    { label: 'Visitor', text: `${i.visitor} ${i.brief}`, weight: 3 },
   ]);
 }
 
@@ -506,6 +530,8 @@ export function rankDictionary<T extends SearchableDictionary>(entries: T[], que
 export function matchesQuickTopic(item: SearchablePattern, topicId: QuickTopicId): boolean {
   const hay = `${item.id} ${item.category ?? ''} ${item.tags.join(' ')} ${item.codeSnippet ?? ''}`.toLowerCase();
   switch (topicId) {
+    case 'touch':
+      return /\b(swipe|drag|flick|pull|pinch|hold|slide|double-tap)\b/i.test(item.touchHint ?? item.interactionHint ?? '');
     case 'motion':
       return (
         item.category === 'spatial-motion' ||

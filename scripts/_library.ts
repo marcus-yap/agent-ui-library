@@ -2,6 +2,7 @@
 import { CATALOG } from '../src/data/catalog';
 import { FONT_PAIRINGS } from '../src/data/fonts';
 import { FOUNDATION_CHAPTERS } from '../src/data/foundations';
+import { INDUSTRIES } from '../src/data/industries';
 import { PROMPT_LIBRARY } from '../src/data/prompts';
 import { SOUND_LIBRARY } from '../src/data/sounds';
 import { LAYOUT_BLUEPRINTS, STYLE_KITS } from '../src/data/styles';
@@ -16,4 +17,5 @@ export const loadAll = () => ({
   blueprints: LAYOUT_BLUEPRINTS,
   styleKits: STYLE_KITS,
   websites: WEBSITES_LIBRARY,
+  industries: INDUSTRIES,
 });

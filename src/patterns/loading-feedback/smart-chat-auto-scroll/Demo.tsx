@@ -29,7 +29,7 @@ export function Demo() {
   }, [msgs, pinned]);
 
   return (
-    <div className="relative w-56" data-scroll-isolated="true">
+    <div className="relative w-56">
       <div
         ref={feedRef}
         onScroll={(e) => {

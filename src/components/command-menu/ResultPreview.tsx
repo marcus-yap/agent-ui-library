@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 import { ArrowRight, Check, Code2, Copy, Play, Plus } from 'lucide-react';
+import { industryPrompt } from '../../brand/industry';
+import { withLook } from '../../data/industryLooks';
 import { useCopy } from '../../hooks/useCopy';
 import type { BrandBagState, CatalogItem } from '../../types/catalog';
 import { playUiSound } from '../../utils/uiSoundEngine';
@@ -266,7 +268,7 @@ function FontPreview({ result: { item }, onJump, copied, onCopy, brand }: Previe
   );
 }
 
-type TextResult = ResultOf<'foundation' | 'prompt' | 'website' | 'ecosystem'>;
+type TextResult = ResultOf<'foundation' | 'prompt' | 'website' | 'industry' | 'ecosystem'>;
 
 /** Title, summary, and the start of the text to copy. */
 function TextPreview({ result, onJump, copied, onCopy, brand }: PreviewProps<TextResult>) {
@@ -277,6 +279,8 @@ function TextPreview({ result, onJump, copied, onCopy, brand }: PreviewProps<Tex
       ? result.item.prompt
       : result.kind === 'website'
       ? result.item.stylePrompt
+      : result.kind === 'industry'
+      ? industryPrompt(withLook(result.item, result.item.defaultLook))
       : result.item.installOrRef;
 
   return (
@@ -290,7 +294,7 @@ function TextPreview({ result, onJump, copied, onCopy, brand }: PreviewProps<Tex
       }
     >
       <div className="space-y-1">
-        <div className="text-[10.5px] font-mono uppercase text-[var(--ink-subtle)]">{result.kind}</div>
+        <div className="text-[10.5px] font-mono uppercase text-[var(--ink-subtle)]">{result.kind === 'industry' ? 'template' : result.kind}</div>
         <div className="text-[16px] font-semibold text-[var(--ink)]">{result.title}</div>
         <p className="text-[12.5px] text-[var(--ink-muted)] leading-[1.5]">{result.item.summary}</p>
       </div>

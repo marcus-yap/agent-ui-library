@@ -1,11 +1,11 @@
 import { API_SLUGS, API_VERSION, API_VERSION_DATE, CORS_HEADERS, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS, SITE_URL } from './_contract.js';
-import { getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
+import { getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getIndustries, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
 import { jsonProblemError } from './_errors.js';
 import { APP_VERSION } from './_version.js';
 
 export async function GET(): Promise<Response> {
   try {
-    const [catalog, dictionary, sounds, styles, fonts, foundations, prompts, websites, ecosystem] =
+    const [catalog, dictionary, sounds, styles, fonts, foundations, prompts, websites, ecosystem, industries] =
       await Promise.all([
         getCatalog(),
         getDictionary(),
@@ -16,6 +16,7 @@ export async function GET(): Promise<Response> {
         getPrompts(),
         getWebsites(),
         getEcosystem(),
+        getIndustries(),
       ]);
 
     const payload = {
@@ -45,6 +46,7 @@ export async function GET(): Promise<Response> {
         foundations: foundations.length,
         prompts: prompts.length,
         websites: websites.length,
+        industries: industries.length,
         ecosystem: ecosystem.length,
       },
       endpoints: API_SLUGS.map((slug) => `/api/v1/${slug}`),

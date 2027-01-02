@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Implement an Amazon safe triangle aim corridor: when the pointer moves toward an open submenu corner triangle, keep the current submenu open instead of switching rows immediately.',
   timingSpec: 'Geometric cross-product check on pointermove',
   interactionHint: 'Hover rows & move diagonally',
+  touchHint: 'Tap a row (the triangle helps a mouse)',
   dos: [
     'Compute a triangle from the pointer exit point to the submenu top-left and bottom-left corners.',
     'Offer a debug overlay during testing to verify hit corridors.',

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { ByInput, releaseTouch } from '../../patterns/touch';
 import { playUiSound } from '../../utils/uiSoundEngine';
 
 /** Row of ticks. Each one plays a detent sound on click or while dragging across. */
@@ -23,10 +24,13 @@ export function DetentScrubber({ volume, muted }: { volume: number; muted: boole
           Rapid detent scrubber
         </div>
         <p className="text-[12px] text-[var(--ink-muted)]">
-          Click or slide across ticks to hear natural ±4% pitch variance in action.
+          <ByInput mouse="Click" touch="Tap" /> or slide across the ticks. The pitch changes by up to 4% each time, like a real dial.
         </p>
       </div>
-      <div className="flex items-center" role="group" aria-label="Rapid detent scrubber">
+      <div
+        onPointerDown={releaseTouch}
+        className="touch-exact touch-pan-y select-none flex items-center max-sm:w-full"
+        role="group" aria-label="Rapid detent scrubber">
         {Array.from({ length: 12 }, (_, idx) => (
           <button
             key={idx}
@@ -38,7 +42,7 @@ export function DetentScrubber({ volume, muted }: { volume: number; muted: boole
             onPointerEnter={(e) => {
               if (e.buttons === 1) fireScrubTick(idx);
             }}
-            className="group/tick flex h-8 w-6 items-center justify-center cursor-pointer"
+            className="group/tick flex h-8 pointer-coarse:h-11 w-6 max-sm:w-auto max-sm:flex-1 pointer-coarse:sm:w-8 items-center justify-center cursor-pointer"
             aria-label={`Tick ${idx + 1}`}
             aria-pressed={scrubIdx === idx}
           >

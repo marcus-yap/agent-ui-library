@@ -1,15 +1,31 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { PanelLeft } from 'lucide-react';
+import { ByInput } from '../../touch';
 
 export function Demo() {
   const [collapsed, setCollapsed] = useState(true);
   const [peek, setPeek] = useState(false);
+  const swipeFrom = useRef<number | null>(null);
 
   return (
-    <div className="relative w-60 h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden flex">
+    <div
+      // On touch, swipe right to open the rail and left to close it.
+      onPointerDown={(e) => {
+        swipeFrom.current = e.pointerType === 'mouse' ? null : e.clientX;
+      }}
+      onPointerMove={(e) => {
+        if (swipeFrom.current === null || !collapsed) return;
+        const moved = e.clientX - swipeFrom.current;
+        if (Math.abs(moved) > 24) setPeek(moved > 0);
+      }}
+      onPointerUp={() => {
+        swipeFrom.current = null;
+      }}
+      className="touch-pan-y select-none relative w-60 h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden flex"
+    >
       {/* Persistent or peeking sidebar */}
       <div
-        onPointerLeave={() => setPeek(false)}
+        onPointerLeave={(e) => e.pointerType === 'mouse' && setPeek(false)}
         className={`h-full w-24 bg-[var(--surface-subtle)] border-r border-[var(--ring)] p-2 flex flex-col gap-1.5 transition-transform duration-220 ease-out z-20 ${
           collapsed
             ? peek
@@ -26,7 +42,7 @@ export function Demo() {
       {/* Left hover edge trigger */}
       {collapsed && (
         <div
-          onPointerEnter={() => setPeek(true)}
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setPeek(true)}
           className="w-3 h-full bg-transparent hover:bg-[var(--accent)]/15 transition-colors cursor-e-resize shrink-0"
           title="Hover to peek sidebar"
         />
@@ -42,7 +58,7 @@ export function Demo() {
           {collapsed ? 'Pin rail' : 'Collapse'}
         </button>
         <span className="text-[10px] text-[var(--ink-subtle)]">
-          {collapsed ? 'Hover left edge to peek' : 'Sidebar pinned'}
+          {collapsed ? <ByInput mouse="Hover left edge to peek" touch="Swipe right to peek" /> : 'Sidebar pinned'}
         </span>
       </div>
     </div>

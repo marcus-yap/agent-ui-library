@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Share a single activeId state between visual summaries (bars, pins, citations) and detail rows so hovering either side highlights its counterpart instantaneously.',
   timingSpec: '0ms linked state highlight',
   interactionHint: 'Hover bars or rows',
+  touchHint: 'Slide across the bars',
   dos: [
     'Support keyboard focus alongside pointer hover for linked highlighting.',
     'Dim non-matching siblings slightly instead of flashing bright neon outlines.',

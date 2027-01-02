@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ComponentProps } from 'react';
 import { Undo2, X } from 'lucide-react';
+import { useDragAway } from '../hooks/useDragAway';
 
 export interface ToastNotice {
   id: number;
@@ -14,6 +16,24 @@ interface UndoToastProps {
 }
 
 const AUTO_DISMISS_MS = 5000;
+
+/** A toast that people can swipe away to the left or right. */
+function SwipeRow({ onAway, ...props }: { onAway: () => void } & ComponentProps<'div'>) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const swipe = useDragAway({
+    target: ref,
+    direction: 'side',
+    onAway: (distance) => {
+      const gone = ref.current?.animate(
+        { translate: [`${distance}px 0`, `${Math.sign(distance) * 120}% 0`], opacity: [1, 0] },
+        { duration: 160, easing: 'ease-out', fill: 'forwards' },
+      );
+      if (gone) gone.onfinish = onAway;
+      else onAway();
+    },
+  });
+  return <div ref={ref} {...swipe} {...props} />;
+}
 
 export function UndoToast({ toasts, onDismiss }: UndoToastProps) {
   const [paused, setPaused] = useState(false);
@@ -85,8 +105,9 @@ export function UndoToast({ toasts, onDismiss }: UndoToastProps) {
       style={{ height: expanded ? `${visible.length * 58}px` : '56px' }}
     >
       {visible.map((toast, depth) => (
-        <div
+        <SwipeRow
           key={toast.id}
+          onAway={() => onDismiss(toast.id)}
           style={{
             transform: expanded
               ? `translateY(${depth * 56}px) scale(1)`
@@ -94,7 +115,7 @@ export function UndoToast({ toasts, onDismiss }: UndoToastProps) {
             opacity: expanded ? 1 : Math.max(0.55, 1 - depth * 0.22),
             zIndex: 30 - depth,
           }}
-          className="toast-enter pointer-events-auto absolute inset-x-0 top-0 overflow-hidden rounded-2xl bg-[var(--surface-elevated)]/96 backdrop-blur-md shadow-[var(--shadow-elevated)] px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="toast-enter pointer-events-auto touch-pan-y select-none absolute inset-x-0 top-0 overflow-hidden rounded-2xl bg-[var(--surface-elevated)] shadow-[var(--shadow-elevated)] px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
         >
           <span className="text-[12.5px] font-medium text-[var(--ink)] truncate min-w-0">
             {toast.message}
@@ -130,7 +151,7 @@ export function UndoToast({ toasts, onDismiss }: UndoToastProps) {
               animationPlayState: paused ? 'paused' : 'running',
             }}
           />
-        </div>
+        </SwipeRow>
       ))}
     </div>
   );

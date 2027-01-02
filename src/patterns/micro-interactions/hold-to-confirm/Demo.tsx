@@ -18,7 +18,7 @@ export function Demo() {
   useEffect(() => () => stop(), []);
 
   const begin = () => {
-    if (deleted) return;
+    if (deleted || rafRef.current !== null) return;
     startRef.current = performance.now();
     const tick = (now: number) => {
       const p = Math.min(1, (now - startRef.current) / 1100);
@@ -44,6 +44,13 @@ export function Demo() {
       onPointerUp={() => stop(false)}
       onPointerLeave={() => stop(false)}
       onPointerCancel={() => stop(false)}
+      onKeyDown={(e) => {
+        if (e.key !== ' ' && e.key !== 'Enter') return;
+        e.preventDefault(); // Space must not scroll the page
+        if (!e.repeat) begin();
+      }}
+      onKeyUp={() => stop(false)}
+      onBlur={() => stop(false)}
       className="relative w-44 h-10 rounded-lg overflow-hidden bg-[var(--surface)] shadow-[0_0_0_1px_rgba(220,38,38,0.3)] text-red-600 dark:text-red-400 text-xs font-medium inline-flex items-center justify-center gap-1.5 select-none touch-none cursor-pointer"
     >
       <span

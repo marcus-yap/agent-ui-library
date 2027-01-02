@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Make this CTA a magnetic button: track pointer offset from center on pointermove, translate by 25% of that delta (clamped to 10px), and spring back on pointerleave.',
   timingSpec: 'Follow: 120ms · Release: 360ms cubic-bezier(0.34, 1.56, 0.64, 1)',
   interactionHint: 'Hover button · toggle Field',
+  touchHint: 'Drag around the button',
   dos: [
     'Clamp maximum travel to 8-12px so the button stays easy to click.',
     'Disable magnetic tracking on coarse/touch pointers.',

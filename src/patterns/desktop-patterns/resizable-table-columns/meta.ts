@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Make these table columns resizable. Use table-layout: fixed with one <col> width per column, and set the table width to max(100%, sum of the column widths), so a wider column makes the table scroll instead of squeezing the others. On the right edge of each header put a handle: a 1px line inside a 24px-wide hit area with cursor: col-resize and touch-action: none. Use pointer capture, and make the edge follow the pointer exactly, with no easing. Limit widths to a range such as 56–480px. Double-click, or Enter on a focused handle, fits the column to its longest content. Escape during a drag restores the old width. Each handle has role="separator", aria-orientation="vertical", tabindex="0", the name "Resize Name column", and aria-valuenow, aria-valuemin, and aria-valuemax. Left and Right change the width by 8px, or 32px with Shift. Home and End go to the limits. On hover, focus, and drag the line becomes 2px wide in the accent color. Cut long text with an ellipsis, and save the widths for each user.',
   timingSpec: '0ms drag tracking · 150ms handle highlight · 8px key step',
   interactionHint: 'Drag a header edge, double-click to fit',
+  touchHint: 'Drag a header edge, double-tap to fit',
   dos: [
     'Make the hit area about 24px wide, even if the line is 1px.',
     'Turn off text selection and keep the resize cursor during the whole drag.',

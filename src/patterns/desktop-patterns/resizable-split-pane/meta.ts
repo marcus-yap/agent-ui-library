@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a resizable split pane: track pointer drag on a 1px divider with an expanded 10px hit area, clamp width between 25% and 75%, highlight on hover, and reset to 50% on double-click.',
   timingSpec: '0ms drag tracking · 120ms rail highlight',
   interactionHint: 'Drag divider (2× click resets)',
+  touchHint: 'Drag the divider',
   dos: [
     'Give the thin visual divider a wider invisible hit rail (8–12px).',
     'Persist user-preferred split sizes in localStorage.',

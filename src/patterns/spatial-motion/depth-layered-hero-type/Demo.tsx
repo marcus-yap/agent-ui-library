@@ -12,7 +12,7 @@ export function Demo() {
           setShift(((e.clientX - r.left) / r.width - 0.5) * 12);
         }}
         onPointerLeave={() => setShift(0)}
-        className="relative w-full h-28 rounded-xl overflow-hidden shadow-[0_0_0_1px_var(--ring-strong)] select-none"
+        className="touch-pan-y relative w-full h-28 rounded-xl overflow-hidden shadow-[0_0_0_1px_var(--ring-strong)] select-none"
         style={{
           background: 'linear-gradient(180deg, #1d3557 0%, #457b9d 58%, #d8e2dc 100%)',
         }}

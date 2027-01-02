@@ -5,6 +5,7 @@ import CopyBlock from '../../layouts/CopyBlock.astro';
 import EntryLayout from '../../layouts/EntryLayout.astro';
 import { CATALOG } from '../../data/catalog';
 import { CATEGORY_MAP } from '../../data/categories';
+import { touchHintOf } from '../../utils/touchHint';
 
 export function getStaticPaths() {
   return CATALOG.map((item) => ({ params: { slug: item.id }, props: { item } }));
@@ -32,6 +33,11 @@ const related = Array.from({ length: Math.min(6, siblings.length - 1) }, (_, i) 
   <div slot="stage" class="entry-stage specimen-stage" data-demo={item.id} data-category={item.category}>
     <noscript>This demo needs JavaScript.</noscript>
   </div>
+  {item.category !== 'anti-patterns' && (
+    <p slot="stage" class="try-it">
+      <strong>Try it:</strong> <span class="pointer-coarse:hidden">{item.interactionHint}</span><span class="hidden pointer-coarse:inline">{touchHintOf(item)}</span>
+    </p>
+  )}
   <section>
     <h2>When to use it</h2>
     <p>{item.whenToUse}</p>

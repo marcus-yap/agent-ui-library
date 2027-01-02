@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a horizontal image accordion: render 4–5 vertical <button aria-expanded> panels inside a flex row. Grow the active panel to flex-grow: 3.4 while siblings compress to flex-grow: 0.85, transitioning strictly flex-grow over 360ms cubic-bezier(0.22, 1, 0.36, 1). Support pointer hover, keyboard focus, and click activation; show compact numeric indexes on collapsed strips and reveal captions over an eased bottom dark scrim on the active strip. Disable transitions under prefers-reduced-motion: reduce.',
   timingSpec: '360ms cubic-bezier(0.22, 1, 0.36, 1) · flex-grow',
   interactionHint: 'Hover or tap strip · compare Snap',
+  touchHint: 'Slide across the strips',
   dos: [
     'Use real <button> elements with aria-expanded so keyboard users can step across strips cleanly.',
     'Fade captions in over a smooth dark bottom scrim only on the active expanded strip.',

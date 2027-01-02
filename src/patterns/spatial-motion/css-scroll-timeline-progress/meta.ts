@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Replace JS scrollLeft/scrollTop progress listeners with CSS animation-timeline: scroll(x) (or scroll(root)) scaling a progress bar via transform: scaleX(). Keep reduced-motion safe.',
   timingSpec: 'Compositor scroll-linked · 0ms JS overhead',
   interactionHint: 'Scroll cards horizontally',
+  touchHint: 'Swipe the cards',
   dos: [
     'Attach animation-timeline to the actual scrollable container axis.',
     'Use transform: scaleX() with transform-origin: left for GPU execution.',

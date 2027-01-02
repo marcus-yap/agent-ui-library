@@ -7,6 +7,7 @@ import type {
   EcosystemResource,
   FontPairing,
   FoundationChapter,
+  Industry,
   LayoutBlueprint,
   PromptEntry,
   SoundEntry,
@@ -53,6 +54,7 @@ export const getCatalog = async () => (await feed<{ items: CatalogItem[] }>('cat
 export const getFoundations = async () => (await feed<{ chapters: FoundationChapter[] }>('foundations.json')).chapters;
 export const getPrompts = async () => (await feed<{ prompts: PromptEntry[] }>('prompts.json')).prompts;
 export const getWebsites = async () => (await feed<{ websites: WebsiteEntry[] }>('websites.json')).websites;
+export const getIndustries = async () => (await feed<{ industries: (Industry & { prompt: string })[] }>('industries.json')).industries;
 export const getEcosystem = async () => (await feed<{ resources: EcosystemResource[] }>('ecosystem.json')).resources;
 export const getDictionary = async () => (await feed<{ terms: DictionaryEntry[] }>('dictionary.json')).terms;
 export const getSounds = async () => (await feed<{ sounds: SoundEntry[] }>('sounds.json')).sounds;

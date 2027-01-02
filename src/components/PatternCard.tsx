@@ -1,8 +1,10 @@
+import { memo } from 'react';
 import { ArrowUpRight, Check, Plus } from 'lucide-react';
 import type { CatalogItem } from '../types/catalog';
 import { useCopy } from '../hooks/useCopy';
 import { useNearViewport } from '../hooks/useNearViewport';
 import { CopyStatus } from './CopyButton';
+import { InteractionHint } from './InteractionHint';
 import { PatternDemo } from './PatternDemo';
 
 interface PatternCardProps {
@@ -14,26 +16,27 @@ interface PatternCardProps {
   highlighted?: boolean;
 }
 
-export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHint, highlighted = false }: PatternCardProps) {
+/** memo: there are about 200 cards, so a change to one must not render the rest. */
+export const PatternCard = memo(function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHint, highlighted = false }: PatternCardProps) {
   const { copied, copy } = useCopy();
   const [stageRef, stageNear] = useNearViewport<HTMLDivElement>();
 
   return (
     <article
       id={`pattern-${item.id}`}
-      className={`group flex flex-col gap-3 rounded-[18px] scroll-mt-24 ${highlighted ? 'focus-highlight' : ''}`}
+      className={`pattern-card group flex flex-col gap-3 rounded-[18px] scroll-mt-24 ${highlighted ? 'focus-highlight' : ''}`}
     >
       {/* Smooth satin Apple HIG showcase stage. The demo runs only while the stage is near the viewport. */}
       <div ref={stageRef} className="relative h-52 rounded-[18px] specimen-stage overflow-hidden flex items-center justify-center">
         {stageNear && <PatternDemo id={item.id} category={item.category} />}
 
         {item.renderMode === 'canvas' && (
-          <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] text-[10.5px] font-medium text-[var(--ink-muted)] pointer-events-none">
+          <span className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10.5px] font-medium text-[var(--ink-muted)] pointer-events-none">
             Canvas
           </span>
         )}
         {item.category !== 'anti-patterns' && (
-          <span className="absolute bottom-3 right-3 px-2 py-0.5 rounded-full bg-[var(--surface)]/92 backdrop-blur-sm shadow-[0_0_0_1px_var(--ring)] text-[10.5px] text-[var(--ink-subtle)] opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none">
+          <span className="absolute bottom-3 right-3 px-2 py-0.5 rounded-full bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] text-[10.5px] text-[var(--ink-subtle)] opacity-0 group-hover:opacity-100 transition-opacity duration-150 pointer-events-none">
             {item.interactionHint}
           </span>
         )}
@@ -87,7 +90,9 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
           </div>
         </div>
 
-        <p className="text-[13px] leading-[1.45] tracking-[-0.005em] text-[var(--ink-muted)] line-clamp-1">
+        {item.category !== 'anti-patterns' && <InteractionHint item={item} />}
+
+        <p className="text-[13px] leading-[1.45] tracking-[-0.005em] text-[var(--ink-muted)] line-clamp-1 pointer-coarse:line-clamp-2">
           {item.summary}
         </p>
 
@@ -101,4 +106,4 @@ export function PatternCard({ item, inPack, onTogglePack, onOpenDetail, matchHin
       </div>
     </article>
   );
-}
+});

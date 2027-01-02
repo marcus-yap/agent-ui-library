@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { releaseTouch } from '../../touch';
 
 export function Demo() {
   const items = [
@@ -10,8 +11,9 @@ export function Demo() {
 
   return (
     <div
-      onPointerLeave={() => setActive(null)}
-      className="w-56 p-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] grid grid-cols-2 gap-3 items-end"
+      onPointerDown={releaseTouch}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setActive(null)}
+      className="touch-pan-y select-none w-56 p-2.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] grid grid-cols-2 gap-3 items-end"
     >
       <div className="h-16 flex items-end gap-2">
         {items.map((it) => (

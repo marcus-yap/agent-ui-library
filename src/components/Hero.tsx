@@ -7,8 +7,6 @@ import { HeroSpecimen } from './HeroSpecimen';
 import { preloadCommandMenu, preloadSection } from './lazyViews';
 
 interface HeroProps {
-  /** 0 to 1: how far the visitor has pulled toward the workspace. */
-  heroPull: number;
   onOpenSection: (id: Section) => void;
   onOpenSearch: () => void;
   onOpenPattern: (id: string) => void;
@@ -22,7 +20,7 @@ const SECTION_COUNTS: Record<Section, number> = {
   styles: LIBRARY_COUNTS.styleKits,
   guidelines: LIBRARY_COUNTS.foundations,
   prompts: LIBRARY_COUNTS.prompts,
-  explore: LIBRARY_COUNTS.websites + LIBRARY_COUNTS.ecosystem,
+  explore: LIBRARY_COUNTS.industries + LIBRARY_COUNTS.websites + LIBRARY_COUNTS.ecosystem,
 };
 
 /** A small drawing of what each section holds, in that section's accent color. */
@@ -91,17 +89,10 @@ function TileContent({ glyph, label, note }: { glyph: ReactNode; label: string; 
 }
 
 /** Full-viewport intro: one pattern to try, and a way into every section. */
-export function Hero({ heroPull, onOpenSection, onOpenSearch, onOpenPattern, onEnterWorkspace }: HeroProps) {
+export function Hero({ onOpenSection, onOpenSearch, onOpenPattern, onEnterWorkspace }: HeroProps) {
   return (
     <section id="home-banner" className="min-h-[100dvh] flex flex-col pt-[52px] pb-2.5">
-      <div
-        className="hero-layout flex-1 min-h-0"
-        style={{
-          transform: heroPull > 0 ? `translateY(${-heroPull * 22}px) scale(${1 - heroPull * 0.024})` : undefined,
-          opacity: heroPull > 0 ? 1 - heroPull * 0.14 : undefined,
-          transition: heroPull === 0 ? 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease-out' : 'none',
-        }}
-      >
+      <div className="hero-layout flex-1 min-h-0">
         <div className="hero-intro">
           <h1 className="hero-title font-display font-semibold text-[var(--ink)] text-balance">Good UI, ready to paste.</h1>
           <p className="hero-lead text-[var(--ink-muted)] text-pretty">
@@ -140,11 +131,8 @@ export function Hero({ heroPull, onOpenSection, onOpenSearch, onOpenPattern, onE
         onClick={onEnterWorkspace}
         className="hero-cue group mt-3 mx-auto px-3 py-1 inline-flex flex-col items-center gap-0.5 text-[12px] font-medium text-[var(--ink-subtle)] hover:text-[var(--ink)] transition-colors cursor-pointer"
       >
-        <span>{heroPull > 0.05 ? 'Keep scrolling to enter' : 'Browse all patterns'}</span>
-        <ChevronDown
-          className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5"
-          style={{ transform: heroPull > 0 ? `translateY(${heroPull * 4}px)` : undefined }}
-        />
+        <span>Browse all patterns</span>
+        <ChevronDown className="w-4 h-4 transition-transform duration-200 group-hover:translate-y-0.5" />
       </button>
     </section>
   );

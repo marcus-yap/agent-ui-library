@@ -3,7 +3,7 @@ import { useState } from 'react';
 export function Demo() {
   const [p, setP] = useState(0);
   return (
-    <div className="w-44 flex flex-col items-center gap-1.5" data-scroll-isolated="true">
+    <div className="w-44 flex flex-col items-center gap-1.5">
       <div
         onScroll={(e) => {
           const t = e.currentTarget.scrollTop;

@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a shared border-tracking grid: attach one onPointerMove handler to the parent container passing --mx/--my CSS vars into each card wrapper (or relative card offsets); render a 1px radial-gradient ring behind each card fill so one virtual light smoothly bridges adjacent borders.',
   timingSpec: '60fps pointer radial mask · 1px border light',
   interactionHint: 'Move cursor across cards',
+  touchHint: 'Slide your finger across the cards',
   dos: [
     'Keep the radial illumination tight and understated (18–26% alpha).',
     'Compute coordinates once on the grid wrapper rather than attaching N listeners.',
