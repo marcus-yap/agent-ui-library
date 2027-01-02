@@ -41,7 +41,10 @@ Options:
   --brief <text>                  What you are building, in one or two sentences (pack with --export)
   --mode <mode>                   light | dark | both (pack)
   --accent <hex>                  Accent color that replaces the style kit's (pack)
-  --look <look>                   illustrated | minimal | modern | apple | futuristic | editorial (pack, for industry templates)
+  --look <look>                   Look of the industry templates (pack):
+                                  minimalist | modern-clean | sleek-premium | luxury | editorial | bold |
+                                  playful | illustrated | vibrant | retro | vintage | classic | artisanal |
+                                  corporate | clinical | dark-moody | futuristic | industrial
   --json                          Prefer JSON output and structured JSON errors on stderr
   --base-url <url>                Override API host (default: ${DEFAULT_BASE_URL})
   -v, --version                   Print CLI version
@@ -51,6 +54,7 @@ Examples:
   uimd health --json
   uimd search "apple hig" --limit 5 --json
   uimd pack linear-obsidian,inter-jetbrains,command-menu --export design --brief "A log viewer" > DESIGN.md
+  uimd pack restaurant-bistro --look vintage --export design > DESIGN.md
   uimd tokens apple-hig --format css
 `;
 
