@@ -3,7 +3,7 @@
 // content as plain values; this file and syncDocs() are the only writers.
 import fs from 'node:fs';
 import path from 'node:path';
-import { APP_VERSION, SITE_URL, publicDir, rootDir } from './generate/config.mjs';
+import { APP_VERSION, SITE_URL, rootDir } from './generate/config.mjs';
 import {
   SKILLS,
   dictionary,
@@ -18,9 +18,9 @@ import {
   websites,
   industries,
 } from './generate/data.mjs';
-import { agentSkillsManifest, apiCatalog, renderSitemap, robotsTxt } from './generate/discovery.mjs';
+import { agentSkillsManifest, apiCatalog, datePages, renderSitemap, robotsTxt } from './generate/discovery.mjs';
 import { feeds } from './generate/feeds.mjs';
-import { copyToPublic, hasChanges, toJson, writePublic, writeRoot } from './generate/io.mjs';
+import { copyToPublic, toJson, writePublic, writeRoot } from './generate/io.mjs';
 import { llmsFullTxt, llmsTxt } from './generate/llms.mjs';
 import { openApiSpec } from './generate/openapi.mjs';
 import { syncDocs } from './generate/sync-docs.mjs';
@@ -74,12 +74,12 @@ writePublic('.well-known/agent-skills/index.json', toJson(agentSkillsManifest));
 writePublic('.well-known/api-catalog', toJson(apiCatalog));
 writePublic('robots.txt', robotsTxt);
 
-// Runs last: lastmod advances only when other output changed.
-const sitemapPath = path.join(publicDir, 'sitemap.xml');
-const previousLastmod = fs.existsSync(sitemapPath)
-  ? fs.readFileSync(sitemapPath, 'utf8').match(/<lastmod>([^<]+)<\/lastmod>/)?.[1]
-  : undefined;
-writePublic('sitemap.xml', renderSitemap(hasChanges() || !previousLastmod ? new Date().toISOString().slice(0, 10) : previousLastmod));
+// Runs last, because the dates of the files above come from their content.
+const pageDatesPath = path.join(rootDir, 'src/data/pageDates.json');
+const previousDates = fs.existsSync(pageDatesPath) ? JSON.parse(fs.readFileSync(pageDatesPath, 'utf8')) : {};
+const pageDates = datePages(previousDates, new Date().toISOString().slice(0, 10));
+writeRoot('src/data/pageDates.json', toJson(pageDates));
+writePublic('sitemap.xml', renderSitemap(pageDates));
 
 const totals = Object.entries(agentSkillsManifest.totals).map(([name, count]) => `${count} ${name}`);
 console.log(`Generated public/ for ${SITE_URL}: ${totals.join(', ')}, ${Object.keys(openApiSpec.paths).length} API paths.`);

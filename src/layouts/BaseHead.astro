@@ -53,3 +53,6 @@ const jsonLdText = JSON.stringify(jsonLd, null, 2).replace(/</g, '\\u003c');
 <slot />
 <script is:inline type="application/ld+json" set:html={jsonLdText} />
 <script is:inline src="/theme-init.js"></script>
+<script>
+  import '../scripts/analytics';
+</script>

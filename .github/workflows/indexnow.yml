@@ -1,0 +1,43 @@
+name: IndexNow
+
+# Tells Bing and the other IndexNow search engines which pages changed, once the deploy is live.
+on:
+  push:
+    branches: [main]
+    paths: [public/sitemap.xml]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Send every page, not only the ones the last commit changed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: indexnow
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The commit before, to compare the two sitemaps.
+          fetch-depth: 2
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Submit the changed pages
+        run: node scripts/indexnow.mjs ${{ inputs.all && '--all' || '' }}

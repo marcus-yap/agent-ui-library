@@ -9,6 +9,7 @@ import { DictionaryVisual } from '../../components/DictionaryVisual';
 import { CATALOG_MAP } from '../../data/catalog';
 import { DICTIONARY_CATEGORIES, DICTIONARY_ENTRIES } from '../../data/dictionary';
 import { FOUNDATION_CHAPTERS } from '../../data/foundations';
+import { metaDescription } from '../../utils/metaDescription';
 
 export function getStaticPaths() {
   return DICTIONARY_ENTRIES.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
@@ -27,8 +28,8 @@ const related = DICTIONARY_ENTRIES.filter((other) => other.category === entry.ca
   section="dictionary"
   id={entry.id}
   title={entry.term}
-  titleSuffix="UI/UX term, example, and prompt"
-  description={`${entry.term}: ${entry.shortDef} What to say instead of “${entry.vaguePrompt}”, with a visual example and a copy-ready prompt.`}
+  titleSuffix="UI design term and example"
+  description={metaDescription(`${entry.term}: ${entry.shortDef}`, `Say this instead of “${entry.vaguePrompt}”.`)}
   lead={entry.shortDef}
   meta={[category?.label ?? 'UI term', `Say this instead of “${entry.vaguePrompt}”`]}
   keywords={entry.tags}

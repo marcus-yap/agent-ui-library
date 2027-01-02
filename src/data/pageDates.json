@@ -1,0 +1,1258 @@
+{
+  "/": {
+    "hash": "0219c5884efc",
+    "date": "2027-01-02"
+  },
+  "/developers": {
+    "hash": "33e4ad09236b",
+    "date": "2027-01-02"
+  },
+  "/cli": {
+    "hash": "b5e0fc971bc8",
+    "date": "2027-01-02"
+  },
+  "/about": {
+    "hash": "fc6cc50ea4dc",
+    "date": "2027-01-02"
+  },
+  "/contact": {
+    "hash": "38374f4730a5",
+    "date": "2027-01-02"
+  },
+  "/accessibility": {
+    "hash": "a94e5c6b23bd",
+    "date": "2027-01-02"
+  },
+  "/privacy": {
+    "hash": "a53425a0ab6d",
+    "date": "2027-01-02"
+  },
+  "/patterns": {
+    "hash": "a5e6b8d26659",
+    "date": "2027-01-02"
+  },
+  "/dictionary": {
+    "hash": "aa3f77703ade",
+    "date": "2027-01-02"
+  },
+  "/sound": {
+    "hash": "d4d81e5827b4",
+    "date": "2027-01-02"
+  },
+  "/styles": {
+    "hash": "fc95f46a4b92",
+    "date": "2027-01-02"
+  },
+  "/hig": {
+    "hash": "86b6ec44a376",
+    "date": "2027-01-02"
+  },
+  "/prompts": {
+    "hash": "ce9bf9fa2c60",
+    "date": "2027-01-02"
+  },
+  "/explore": {
+    "hash": "55505450f1d7",
+    "date": "2027-01-02"
+  },
+  "/patterns/squash-and-stretch-toggle": {
+    "hash": "50ae11842309",
+    "date": "2027-01-02"
+  },
+  "/patterns/overshoot-toggle": {
+    "hash": "952a43647b15",
+    "date": "2027-01-02"
+  },
+  "/patterns/ring-to-checkbox": {
+    "hash": "81611077e128",
+    "date": "2027-01-02"
+  },
+  "/patterns/icon-swap": {
+    "hash": "ab5de9cf2093",
+    "date": "2027-01-02"
+  },
+  "/patterns/morphing-icons": {
+    "hash": "5c477b26fb25",
+    "date": "2027-01-02"
+  },
+  "/patterns/flipping-chevron": {
+    "hash": "565191e49c36",
+    "date": "2027-01-02"
+  },
+  "/patterns/icon-to-search-bar": {
+    "hash": "13ec250a73a5",
+    "date": "2027-01-02"
+  },
+  "/patterns/magnetic-button": {
+    "hash": "563705dec89b",
+    "date": "2027-01-02"
+  },
+  "/patterns/rim-glow-button": {
+    "hash": "6f99089dc195",
+    "date": "2027-01-02"
+  },
+  "/patterns/hue-rotation": {
+    "hash": "b855c2d43121",
+    "date": "2027-01-02"
+  },
+  "/patterns/magnetic-slider": {
+    "hash": "1338e9fd7a48",
+    "date": "2027-01-02"
+  },
+  "/patterns/momentum-dial": {
+    "hash": "cb13a76b7292",
+    "date": "2027-01-02"
+  },
+  "/patterns/diagonal-badge-pop": {
+    "hash": "6355a8412bf7",
+    "date": "2027-01-02"
+  },
+  "/patterns/active-press-scale": {
+    "hash": "f26e3a478c55",
+    "date": "2027-01-02"
+  },
+  "/patterns/sliding-segmented-control": {
+    "hash": "0d139833ccbd",
+    "date": "2027-01-02"
+  },
+  "/patterns/copy-to-clipboard-morph": {
+    "hash": "58cbc9f0dce9",
+    "date": "2027-01-02"
+  },
+  "/patterns/hold-to-confirm": {
+    "hash": "37c94a032297",
+    "date": "2027-01-02"
+  },
+  "/patterns/slot-light-pulse": {
+    "hash": "57be14bcb666",
+    "date": "2027-01-02"
+  },
+  "/patterns/never-scale-from-zero": {
+    "hash": "d58ee4b28d8c",
+    "date": "2027-01-02"
+  },
+  "/patterns/loading-button-width-lock": {
+    "hash": "4d780240f9a0",
+    "date": "2027-01-02"
+  },
+  "/patterns/wrong-password-shake": {
+    "hash": "1197cc4a393e",
+    "date": "2027-01-02"
+  },
+  "/patterns/zero-shift-bold-tabs": {
+    "hash": "b3901f6b90aa",
+    "date": "2027-01-02"
+  },
+  "/patterns/apple-finish-swatch-switcher": {
+    "hash": "af151efe489c",
+    "date": "2027-01-02"
+  },
+  "/patterns/arc-paths": {
+    "hash": "68fc55584132",
+    "date": "2027-01-02"
+  },
+  "/patterns/staggered-fade-in": {
+    "hash": "fdf88d25001d",
+    "date": "2027-01-02"
+  },
+  "/patterns/genie-effect": {
+    "hash": "bb58fd3e0ff3",
+    "date": "2027-01-02"
+  },
+  "/patterns/physics-drag-and-drop": {
+    "hash": "5e83b4c445fc",
+    "date": "2027-01-02"
+  },
+  "/patterns/gap-opening-reorder": {
+    "hash": "a794d3a6a266",
+    "date": "2027-01-02"
+  },
+  "/patterns/make-room-overshoot": {
+    "hash": "f34176b7d957",
+    "date": "2027-01-02"
+  },
+  "/patterns/bending-photo-zoom": {
+    "hash": "9f16290bdfb3",
+    "date": "2027-01-02"
+  },
+  "/patterns/blurred-page-slide": {
+    "hash": "48fb755ebd5d",
+    "date": "2027-01-02"
+  },
+  "/patterns/ease-out-resize": {
+    "hash": "f4c35845a624",
+    "date": "2027-01-02"
+  },
+  "/patterns/gravity-dissolve": {
+    "hash": "4a3b5c3bee0c",
+    "date": "2027-01-02"
+  },
+  "/patterns/pixel-dissolve-swap": {
+    "hash": "97b3691ce8aa",
+    "date": "2027-01-02"
+  },
+  "/patterns/view-transitions": {
+    "hash": "ab1e0c9d3315",
+    "date": "2027-01-02"
+  },
+  "/patterns/swipe-to-dismiss-sheets": {
+    "hash": "657c6832bb78",
+    "date": "2027-01-02"
+  },
+  "/patterns/interruptible-animations": {
+    "hash": "bad34cc9244a",
+    "date": "2027-01-02"
+  },
+  "/patterns/predictive-back": {
+    "hash": "2eb8f461bb75",
+    "date": "2027-01-02"
+  },
+  "/patterns/scroll-reveal": {
+    "hash": "429d473e399c",
+    "date": "2027-01-02"
+  },
+  "/patterns/tilt-card": {
+    "hash": "c567a4de41e6",
+    "date": "2027-01-02"
+  },
+  "/patterns/sticky-frosted-nav": {
+    "hash": "3f71826b91f9",
+    "date": "2027-01-02"
+  },
+  "/patterns/back-to-top-button": {
+    "hash": "241788004756",
+    "date": "2027-01-02"
+  },
+  "/patterns/custom-cursor": {
+    "hash": "ddbef6651443",
+    "date": "2027-01-02"
+  },
+  "/patterns/asymmetric-enter-exit": {
+    "hash": "47f0b9004daa",
+    "date": "2027-01-02"
+  },
+  "/patterns/origin-aware-popover": {
+    "hash": "980eed4014d7",
+    "date": "2027-01-02"
+  },
+  "/patterns/spring-vs-easing-curves": {
+    "hash": "c6787554d18c",
+    "date": "2027-01-02"
+  },
+  "/patterns/shared-element-flip": {
+    "hash": "ecceb6f3feab",
+    "date": "2027-01-02"
+  },
+  "/patterns/reduced-motion-fallback": {
+    "hash": "743e4a7880bd",
+    "date": "2027-01-02"
+  },
+  "/patterns/progressive-blur-header": {
+    "hash": "f588b711f19b",
+    "date": "2027-01-02"
+  },
+  "/patterns/before-after-slider": {
+    "hash": "d369a35e392b",
+    "date": "2027-01-02"
+  },
+  "/patterns/animated-beam-flow": {
+    "hash": "3eb7b177497d",
+    "date": "2027-01-02"
+  },
+  "/patterns/marquee-edge-fade": {
+    "hash": "df39c2d22f0b",
+    "date": "2027-01-02"
+  },
+  "/patterns/depth-layered-hero-type": {
+    "hash": "723c3435cc6f",
+    "date": "2027-01-02"
+  },
+  "/patterns/css-scroll-timeline-progress": {
+    "hash": "b6273cfe343e",
+    "date": "2027-01-02"
+  },
+  "/patterns/css-anchor-flip-popover": {
+    "hash": "962740afecf3",
+    "date": "2027-01-02"
+  },
+  "/patterns/fluted-glass-refraction": {
+    "hash": "41bf1913a328",
+    "date": "2027-01-02"
+  },
+  "/patterns/step-directional-slide": {
+    "hash": "71ce374266bd",
+    "date": "2027-01-02"
+  },
+  "/patterns/hero-scroll-resistance-snap": {
+    "hash": "7d52cb9293fd",
+    "date": "2027-01-02"
+  },
+  "/patterns/apple-sticky-scroll-scrub": {
+    "hash": "211787985272",
+    "date": "2027-01-02"
+  },
+  "/patterns/scroll-text-highlight-reveal": {
+    "hash": "ea540dd84a5e",
+    "date": "2027-01-02"
+  },
+  "/patterns/scroll-card-depth-stack": {
+    "hash": "1c8ee5a00815",
+    "date": "2027-01-02"
+  },
+  "/patterns/scroll-horizontal-parallax": {
+    "hash": "ab570896c7cf",
+    "date": "2027-01-02"
+  },
+  "/patterns/apple-carousel-progress-pill": {
+    "hash": "5d5f85f70155",
+    "date": "2027-01-02"
+  },
+  "/patterns/apple-floating-closer-look-bar": {
+    "hash": "1eb557793979",
+    "date": "2027-01-02"
+  },
+  "/patterns/border-tracking-grid": {
+    "hash": "9ab317150246",
+    "date": "2027-01-02"
+  },
+  "/patterns/stripe-animated-mesh-canvas": {
+    "hash": "ffb085bd77e1",
+    "date": "2027-01-02"
+  },
+  "/patterns/image-accordion": {
+    "hash": "ccd0089caa0c",
+    "date": "2027-01-02"
+  },
+  "/patterns/edge-glow": {
+    "hash": "4d17fb3444e0",
+    "date": "2027-01-02"
+  },
+  "/patterns/dot-field-reveal": {
+    "hash": "565438f1c54b",
+    "date": "2027-01-02"
+  },
+  "/patterns/dot-matrix-loaders": {
+    "hash": "0b69c2ea6616",
+    "date": "2027-01-02"
+  },
+  "/patterns/reasoning-scroll": {
+    "hash": "46cbe2c6b67f",
+    "date": "2027-01-02"
+  },
+  "/patterns/streaming-answer-stop": {
+    "hash": "238c2d0835a9",
+    "date": "2027-01-02"
+  },
+  "/patterns/text-morph": {
+    "hash": "f83958d71f05",
+    "date": "2027-01-02"
+  },
+  "/patterns/odometer": {
+    "hash": "142fad7a3e27",
+    "date": "2027-01-02"
+  },
+  "/patterns/skeleton-loaders": {
+    "hash": "a61a5f68e4c8",
+    "date": "2027-01-02"
+  },
+  "/patterns/skeleton-sweep-reveal": {
+    "hash": "86c43f3e9306",
+    "date": "2027-01-02"
+  },
+  "/patterns/blurhash-placeholders": {
+    "hash": "c7d8227a3051",
+    "date": "2027-01-02"
+  },
+  "/patterns/optimistic-updates": {
+    "hash": "ed2be81943ad",
+    "date": "2027-01-02"
+  },
+  "/patterns/upload-progress-retry": {
+    "hash": "fb9b1c676d3b",
+    "date": "2027-01-02"
+  },
+  "/patterns/button-to-progress-bar": {
+    "hash": "7e1b48488911",
+    "date": "2027-01-02"
+  },
+  "/patterns/stale-while-revalidate": {
+    "hash": "f710e50a53c5",
+    "date": "2027-01-02"
+  },
+  "/patterns/pre-rendering": {
+    "hash": "4b83d03a8771",
+    "date": "2027-01-02"
+  },
+  "/patterns/undo-toasts": {
+    "hash": "20bc3ac27e60",
+    "date": "2027-01-02"
+  },
+  "/patterns/load-more-vs-infinite-scroll": {
+    "hash": "00165e97ab05",
+    "date": "2027-01-02"
+  },
+  "/patterns/delayed-spinner-threshold": {
+    "hash": "6da5e151520e",
+    "date": "2027-01-02"
+  },
+  "/patterns/actionable-empty-state": {
+    "hash": "a24d6e8e2430",
+    "date": "2027-01-02"
+  },
+  "/patterns/optimistic-error-rollback": {
+    "hash": "0bc37797fe4e",
+    "date": "2027-01-02"
+  },
+  "/patterns/sonner-stacked-toasts": {
+    "hash": "de2d2cd9cf86",
+    "date": "2027-01-02"
+  },
+  "/patterns/ai-starter-prompt-chips": {
+    "hash": "b8c60cead7bc",
+    "date": "2027-01-02"
+  },
+  "/patterns/ai-tool-call-steps": {
+    "hash": "1fdf3a341725",
+    "date": "2027-01-02"
+  },
+  "/patterns/origin-aware-citation-popover": {
+    "hash": "c475d932d025",
+    "date": "2027-01-02"
+  },
+  "/patterns/toast-pause-on-hover": {
+    "hash": "c1b67fc4ec80",
+    "date": "2027-01-02"
+  },
+  "/patterns/smart-chat-auto-scroll": {
+    "hash": "55fba0094fb1",
+    "date": "2027-01-02"
+  },
+  "/patterns/border-beam": {
+    "hash": "2490a6136566",
+    "date": "2027-01-02"
+  },
+  "/patterns/thinking-orbs": {
+    "hash": "c61fa3b588ef",
+    "date": "2027-01-02"
+  },
+  "/patterns/command-menu": {
+    "hash": "9a2ef5e6db1c",
+    "date": "2027-01-02"
+  },
+  "/patterns/shortcut-hints": {
+    "hash": "f1455c21a6be",
+    "date": "2027-01-02"
+  },
+  "/patterns/traveling-tooltip": {
+    "hash": "a98cdc09370a",
+    "date": "2027-01-02"
+  },
+  "/patterns/dropdown-menus": {
+    "hash": "085b3609a08f",
+    "date": "2027-01-02"
+  },
+  "/patterns/priority-plus-tabs": {
+    "hash": "109675c1ab4f",
+    "date": "2027-01-02"
+  },
+  "/patterns/stretch-tab-indicator": {
+    "hash": "a3a0aebb070e",
+    "date": "2027-01-02"
+  },
+  "/patterns/amazon-safe-triangle": {
+    "hash": "4154cc5d988a",
+    "date": "2027-01-02"
+  },
+  "/patterns/hit-slop": {
+    "hash": "7b548b2b9a87",
+    "date": "2027-01-02"
+  },
+  "/patterns/breadcrumb-overflow": {
+    "hash": "5a2d4cb28cf2",
+    "date": "2027-01-02"
+  },
+  "/patterns/roving-tabindex": {
+    "hash": "567208de5b80",
+    "date": "2027-01-02"
+  },
+  "/patterns/focus-visible-polish": {
+    "hash": "cf0a9c438543",
+    "date": "2027-01-02"
+  },
+  "/patterns/scroll-shadow-sticky-header": {
+    "hash": "19637fbdbe6f",
+    "date": "2027-01-02"
+  },
+  "/patterns/checkbox-no-dead-zone": {
+    "hash": "99fd7ca2560d",
+    "date": "2027-01-02"
+  },
+  "/patterns/url-synced-filter-state": {
+    "hash": "bc3f43b4a348",
+    "date": "2027-01-02"
+  },
+  "/patterns/alignment-line-reduction": {
+    "hash": "854258ac92f3",
+    "date": "2027-01-02"
+  },
+  "/patterns/zero-flicker-hover-gaps": {
+    "hash": "8660268d64cf",
+    "date": "2027-01-02"
+  },
+  "/patterns/details-fragment-deep-link": {
+    "hash": "b4dc58e27519",
+    "date": "2027-01-02"
+  },
+  "/patterns/brushing-and-linking": {
+    "hash": "571e2c16bad1",
+    "date": "2027-01-02"
+  },
+  "/patterns/notion-slash-command-menu": {
+    "hash": "217729ab2135",
+    "date": "2027-01-02"
+  },
+  "/patterns/create-menu-morph": {
+    "hash": "97b108c7fd65",
+    "date": "2027-01-02"
+  },
+  "/patterns/tabular-numbers": {
+    "hash": "15e019823134",
+    "date": "2027-01-02"
+  },
+  "/patterns/continuous-corners": {
+    "hash": "0a3566820143",
+    "date": "2027-01-02"
+  },
+  "/patterns/one-time-code-autofill": {
+    "hash": "b1acaa98f36e",
+    "date": "2027-01-02"
+  },
+  "/patterns/async-combobox": {
+    "hash": "9660719e97b3",
+    "date": "2027-01-02"
+  },
+  "/patterns/concentric-border-radii": {
+    "hash": "fa128b7f99e8",
+    "date": "2027-01-02"
+  },
+  "/patterns/optical-icon-alignment": {
+    "hash": "8d2612f80b78",
+    "date": "2027-01-02"
+  },
+  "/patterns/hairline-translucent-borders": {
+    "hash": "8219fdacbe39",
+    "date": "2027-01-02"
+  },
+  "/patterns/blur-time-validation": {
+    "hash": "28bc531e7516",
+    "date": "2027-01-02"
+  },
+  "/patterns/form-error-summary": {
+    "hash": "d9c72d5c6c04",
+    "date": "2027-01-02"
+  },
+  "/patterns/password-requirements": {
+    "hash": "0fc1e934448b",
+    "date": "2027-01-02"
+  },
+  "/patterns/auto-growing-textarea": {
+    "hash": "e7560f6217ff",
+    "date": "2027-01-02"
+  },
+  "/patterns/character-counter": {
+    "hash": "3f646084fc01",
+    "date": "2027-01-02"
+  },
+  "/patterns/pretty-wrap-and-ste-copy": {
+    "hash": "ea0391c956b4",
+    "date": "2027-01-02"
+  },
+  "/patterns/inline-click-to-rename": {
+    "hash": "e21eadfc5787",
+    "date": "2027-01-02"
+  },
+  "/patterns/multi-select-tokens": {
+    "hash": "2853ab6fcc29",
+    "date": "2027-01-02"
+  },
+  "/patterns/cmd-enter-textarea-submit": {
+    "hash": "357e454da99b",
+    "date": "2027-01-02"
+  },
+  "/patterns/dark-mode-elevation-ladder": {
+    "hash": "d3c1c3aa67dd",
+    "date": "2027-01-02"
+  },
+  "/patterns/concrete-proof-card": {
+    "hash": "a02c2e1b9287",
+    "date": "2027-01-02"
+  },
+  "/patterns/emotion-driven-captions": {
+    "hash": "7c641066fc06",
+    "date": "2027-01-02"
+  },
+  "/patterns/middle-truncation-filenames": {
+    "hash": "90e977ff4ecf",
+    "date": "2027-01-02"
+  },
+  "/patterns/eased-scrim-gradient": {
+    "hash": "b15f2e42607f",
+    "date": "2027-01-02"
+  },
+  "/patterns/oklch-vs-rgb-gradient": {
+    "hash": "7aa18e80f6dc",
+    "date": "2027-01-02"
+  },
+  "/patterns/optical-cap-height-trim": {
+    "hash": "aa3ce310988f",
+    "date": "2027-01-02"
+  },
+  "/patterns/rounded-gradient-border-area": {
+    "hash": "3e581ab4253c",
+    "date": "2027-01-02"
+  },
+  "/patterns/ios-rubber-band-overscroll": {
+    "hash": "681650009e41",
+    "date": "2027-01-02"
+  },
+  "/patterns/pull-to-refresh-spring": {
+    "hash": "b8796edbf08e",
+    "date": "2027-01-02"
+  },
+  "/patterns/dynamic-island-morph": {
+    "hash": "708378d1846a",
+    "date": "2027-01-02"
+  },
+  "/patterns/swipe-row-actions": {
+    "hash": "00e25af35b8a",
+    "date": "2027-01-02"
+  },
+  "/patterns/floating-tab-bar": {
+    "hash": "b8fd851d440b",
+    "date": "2027-01-02"
+  },
+  "/patterns/bottom-sheet-detents": {
+    "hash": "8946cc0fc8c9",
+    "date": "2027-01-02"
+  },
+  "/patterns/long-press-context-peek": {
+    "hash": "ad2b3d0bd674",
+    "date": "2027-01-02"
+  },
+  "/patterns/thumb-zone-ergonomics": {
+    "hash": "efcc3c557894",
+    "date": "2027-01-02"
+  },
+  "/patterns/material-ripple-feedback": {
+    "hash": "7cf08ab46a03",
+    "date": "2027-01-02"
+  },
+  "/patterns/fab-speed-dial": {
+    "hash": "21186e205a79",
+    "date": "2027-01-02"
+  },
+  "/patterns/double-tap-zoom-media": {
+    "hash": "ad09de1cca2a",
+    "date": "2027-01-02"
+  },
+  "/patterns/haptic-tick-wheel-picker": {
+    "hash": "e100b6f3f17a",
+    "date": "2027-01-02"
+  },
+  "/patterns/biometric-auth-sheet": {
+    "hash": "4ce7811b1bc0",
+    "date": "2027-01-02"
+  },
+  "/patterns/mobile-snackbar-vs-banner": {
+    "hash": "55380f9dbb8b",
+    "date": "2027-01-02"
+  },
+  "/patterns/liquid-glass-control-layer": {
+    "hash": "b1f38e4229d9",
+    "date": "2027-01-02"
+  },
+  "/patterns/adaptive-nav-breakpoints": {
+    "hash": "8df0cf1061dd",
+    "date": "2027-01-02"
+  },
+  "/patterns/container-query-card": {
+    "hash": "260f14ecaa93",
+    "date": "2027-01-02"
+  },
+  "/patterns/apple-large-title-collapse": {
+    "hash": "de6a27d35c22",
+    "date": "2027-01-02"
+  },
+  "/patterns/resizable-split-pane": {
+    "hash": "d75fbf97db10",
+    "date": "2027-01-02"
+  },
+  "/patterns/sortable-sticky-table": {
+    "hash": "ed71579bc9ea",
+    "date": "2027-01-02"
+  },
+  "/patterns/figma-number-scrubber": {
+    "hash": "6cbf9bcce3bd",
+    "date": "2027-01-02"
+  },
+  "/patterns/desktop-context-menu": {
+    "hash": "125da0c084d9",
+    "date": "2027-01-02"
+  },
+  "/patterns/bulk-action-bar": {
+    "hash": "bd56095d6d54",
+    "date": "2027-01-02"
+  },
+  "/patterns/vim-master-detail-list": {
+    "hash": "add44d4e79ff",
+    "date": "2027-01-02"
+  },
+  "/patterns/resizable-table-columns": {
+    "hash": "afce7846fead",
+    "date": "2027-01-02"
+  },
+  "/patterns/raycast-action-bar": {
+    "hash": "e919b84500f5",
+    "date": "2027-01-02"
+  },
+  "/patterns/desktop-marquee-selection": {
+    "hash": "5aa19ea657e7",
+    "date": "2027-01-02"
+  },
+  "/patterns/window-file-dropzone": {
+    "hash": "74231dfee197",
+    "date": "2027-01-02"
+  },
+  "/patterns/date-range-picker": {
+    "hash": "03d323a015e9",
+    "date": "2027-01-02"
+  },
+  "/patterns/collapsible-sidebar-rail": {
+    "hash": "9ea1ffff144c",
+    "date": "2027-01-02"
+  },
+  "/patterns/macos-dock-magnification": {
+    "hash": "505bfa554431",
+    "date": "2027-01-02"
+  },
+  "/patterns/undo-redo-history-stack": {
+    "hash": "a29eed6089c2",
+    "date": "2027-01-02"
+  },
+  "/patterns/inactive-window-dimming": {
+    "hash": "036449f5b663",
+    "date": "2027-01-02"
+  },
+  "/patterns/status-bar-background-sync": {
+    "hash": "abddc8aa4a92",
+    "date": "2027-01-02"
+  },
+  "/patterns/platform-dialog-button-order": {
+    "hash": "23f58121e769",
+    "date": "2027-01-02"
+  },
+  "/patterns/unsaved-changes-guard": {
+    "hash": "afa33b2f97e8",
+    "date": "2027-01-02"
+  },
+  "/patterns/theme-switch-no-transition-flash": {
+    "hash": "087f8c993243",
+    "date": "2027-01-02"
+  },
+  "/patterns/infinite-canvas-pan-zoom": {
+    "hash": "6472dfa2f349",
+    "date": "2027-01-02"
+  },
+  "/patterns/radial-pie-menu": {
+    "hash": "00e41fcc152f",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-tags-and-pills": {
+    "hash": "3fed06a288ec",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-excessive-italics": {
+    "hash": "ad33f9ebf36c",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-instrument-serif": {
+    "hash": "65faef478dab",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-overusing-dividers": {
+    "hash": "b139d28c4dfb",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-color-shades-opacities": {
+    "hash": "f914fb189ec9",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-containers-with-borders": {
+    "hash": "41f58414e828",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-code-breadcrumbs": {
+    "hash": "038b0b6bf2c8",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-eyebrows": {
+    "hash": "7ec17a0d73d3",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-dithering": {
+    "hash": "46443852c343",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-ascii-images": {
+    "hash": "afa6c5732777",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-squircles": {
+    "hash": "cf5e95476451",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-excessive-mono-fonts": {
+    "hash": "8e3972e2e8b3",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-purple-cyan-glow": {
+    "hash": "1a231e38ecd5",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-three-column-icon-grid": {
+    "hash": "46e711ed773f",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-low-contrast-glassmorphism": {
+    "hash": "8c594ef077fa",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-generic-ai-buzzwords": {
+    "hash": "acd20f8db147",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-claude-terracotta-template": {
+    "hash": "f43b1ef47fc5",
+    "date": "2027-01-02"
+  },
+  "/patterns/slop-autonomous-bouncing-ui": {
+    "hash": "d861a62a3be7",
+    "date": "2027-01-02"
+  },
+  "/dictionary/optical-center": {
+    "hash": "0c563b6495ea",
+    "date": "2027-01-02"
+  },
+  "/dictionary/gaze-cueing": {
+    "hash": "e18c60a39ce1",
+    "date": "2027-01-02"
+  },
+  "/dictionary/concentric-radius": {
+    "hash": "572ceeb4d11a",
+    "date": "2027-01-02"
+  },
+  "/dictionary/visual-hierarchy": {
+    "hash": "ee399149d398",
+    "date": "2027-01-02"
+  },
+  "/dictionary/negative-space": {
+    "hash": "46a7510afe3c",
+    "date": "2027-01-02"
+  },
+  "/dictionary/hairline-border": {
+    "hash": "086776526b07",
+    "date": "2027-01-02"
+  },
+  "/dictionary/aspect-ratio-lock": {
+    "hash": "edcddc4f03e6",
+    "date": "2027-01-02"
+  },
+  "/dictionary/stacking-scale": {
+    "hash": "658bda4faca7",
+    "date": "2027-01-02"
+  },
+  "/dictionary/truncation-vs-wrapping": {
+    "hash": "aa6b9c4b9fd9",
+    "date": "2027-01-02"
+  },
+  "/dictionary/gutter": {
+    "hash": "c0caa5f6f910",
+    "date": "2027-01-02"
+  },
+  "/dictionary/measure": {
+    "hash": "de4b4ac1639d",
+    "date": "2027-01-02"
+  },
+  "/dictionary/vertical-rhythm": {
+    "hash": "ad9e3b4c0e51",
+    "date": "2027-01-02"
+  },
+  "/dictionary/density": {
+    "hash": "377421107787",
+    "date": "2027-01-02"
+  },
+  "/dictionary/sticky-vs-fixed": {
+    "hash": "dc5a076298b9",
+    "date": "2027-01-02"
+  },
+  "/dictionary/scrim": {
+    "hash": "47752fde8eca",
+    "date": "2027-01-02"
+  },
+  "/dictionary/safe-area": {
+    "hash": "64a32d97019a",
+    "date": "2027-01-02"
+  },
+  "/dictionary/container-query": {
+    "hash": "58482fc521cd",
+    "date": "2027-01-02"
+  },
+  "/dictionary/affordance": {
+    "hash": "9ff7475238be",
+    "date": "2027-01-02"
+  },
+  "/dictionary/signifier": {
+    "hash": "a233eb66556c",
+    "date": "2027-01-02"
+  },
+  "/dictionary/progressive-disclosure": {
+    "hash": "6b1c450d55b1",
+    "date": "2027-01-02"
+  },
+  "/dictionary/hit-slop": {
+    "hash": "026af8276b72",
+    "date": "2027-01-02"
+  },
+  "/dictionary/optimistic-ui": {
+    "hash": "25351e8b5673",
+    "date": "2027-01-02"
+  },
+  "/dictionary/fitts-law": {
+    "hash": "7a2854368cd7",
+    "date": "2027-01-02"
+  },
+  "/dictionary/rubber-banding": {
+    "hash": "929720fdb8a7",
+    "date": "2027-01-02"
+  },
+  "/dictionary/empty-state": {
+    "hash": "7968a6a4c074",
+    "date": "2027-01-02"
+  },
+  "/dictionary/focus-trap": {
+    "hash": "dea475073444",
+    "date": "2027-01-02"
+  },
+  "/dictionary/inert": {
+    "hash": "346d884ded62",
+    "date": "2027-01-02"
+  },
+  "/dictionary/focus-ring": {
+    "hash": "66c844ba5c90",
+    "date": "2027-01-02"
+  },
+  "/dictionary/inline-validation": {
+    "hash": "be8973ae27e6",
+    "date": "2027-01-02"
+  },
+  "/dictionary/destructive-action": {
+    "hash": "b3dae6828073",
+    "date": "2027-01-02"
+  },
+  "/dictionary/toast-banner-dialog": {
+    "hash": "dfcbc597a32d",
+    "date": "2027-01-02"
+  },
+  "/dictionary/stagger": {
+    "hash": "9fcf7e42ae3d",
+    "date": "2027-01-02"
+  },
+  "/dictionary/easing": {
+    "hash": "83484d26f198",
+    "date": "2027-01-02"
+  },
+  "/dictionary/open-graph": {
+    "hash": "173379237057",
+    "date": "2027-01-02"
+  },
+  "/dictionary/hidpi-images": {
+    "hash": "c294bb635a83",
+    "date": "2027-01-02"
+  },
+  "/dictionary/blurhash": {
+    "hash": "309607c5f786",
+    "date": "2027-01-02"
+  },
+  "/dictionary/layout-shift": {
+    "hash": "2e43268d1438",
+    "date": "2027-01-02"
+  },
+  "/dictionary/skeleton-screen": {
+    "hash": "3ed3b6341b91",
+    "date": "2027-01-02"
+  },
+  "/dictionary/compositor-properties": {
+    "hash": "d72999a4c454",
+    "date": "2027-01-02"
+  },
+  "/dictionary/debounce-vs-throttle": {
+    "hash": "943df900d989",
+    "date": "2027-01-02"
+  },
+  "/dictionary/determinate-progress": {
+    "hash": "121b1acb8665",
+    "date": "2027-01-02"
+  },
+  "/dictionary/lazy-loading": {
+    "hash": "e8383fcf7b46",
+    "date": "2027-01-02"
+  },
+  "/dictionary/microcopy": {
+    "hash": "4426905bd313",
+    "date": "2027-01-02"
+  },
+  "/dictionary/front-loading": {
+    "hash": "e31af2e75865",
+    "date": "2027-01-02"
+  },
+  "/dictionary/semantic-tokens": {
+    "hash": "18d258a77332",
+    "date": "2027-01-02"
+  },
+  "/dictionary/tabular-numerals": {
+    "hash": "449395f231df",
+    "date": "2027-01-02"
+  },
+  "/dictionary/elevation-ladder": {
+    "hash": "532872fce109",
+    "date": "2027-01-02"
+  },
+  "/dictionary/reduced-motion": {
+    "hash": "de3a6cdabc4e",
+    "date": "2027-01-02"
+  },
+  "/dictionary/design-token": {
+    "hash": "825b2d807f5e",
+    "date": "2027-01-02"
+  },
+  "/dictionary/accessible-name": {
+    "hash": "bdc60e1a0e7e",
+    "date": "2027-01-02"
+  },
+  "/dictionary/contrast-ratio": {
+    "hash": "4e91f7a88151",
+    "date": "2027-01-02"
+  },
+  "/dictionary/color-only-signal": {
+    "hash": "48c4de021ca7",
+    "date": "2027-01-02"
+  },
+  "/hig/apple-hig-liquid-glass": {
+    "hash": "abd0fc01119b",
+    "date": "2027-01-02"
+  },
+  "/hig/material-design-3-expressive": {
+    "hash": "daa0601c682a",
+    "date": "2027-01-02"
+  },
+  "/hig/fluent-2-desktop-conventions": {
+    "hash": "28ffc5112823",
+    "date": "2027-01-02"
+  },
+  "/hig/vercel-web-interface-guidelines": {
+    "hash": "fc1a0499e4f6",
+    "date": "2027-01-02"
+  },
+  "/hig/oklch-color-dark-mode": {
+    "hash": "e7405615c19d",
+    "date": "2027-01-02"
+  },
+  "/hig/typography-spacing-zindex": {
+    "hash": "971ad5531a77",
+    "date": "2027-01-02"
+  },
+  "/hig/wcag-22-accessibility": {
+    "hash": "863a6960189f",
+    "date": "2027-01-02"
+  },
+  "/hig/keyboard-focus-screen-readers": {
+    "hash": "0a87e3131f2f",
+    "date": "2027-01-02"
+  },
+  "/hig/touch-and-gestures": {
+    "hash": "de1041f2a023",
+    "date": "2027-01-02"
+  },
+  "/hig/gestalt-laws-of-ux": {
+    "hash": "5b162ed8a212",
+    "date": "2027-01-02"
+  },
+  "/hig/accent-color-and-non-ai-typography": {
+    "hash": "62b2c5a85c45",
+    "date": "2027-01-02"
+  },
+  "/hig/motion-vocabulary-and-sync-rules": {
+    "hash": "11cfe00b055a",
+    "date": "2027-01-02"
+  },
+  "/hig/production-css-baseline": {
+    "hash": "c844b3d5007e",
+    "date": "2027-01-02"
+  },
+  "/hig/responsive-adaptive-layout": {
+    "hash": "29b194971b33",
+    "date": "2027-01-02"
+  },
+  "/hig/forms-and-validation": {
+    "hash": "7f884908ff0c",
+    "date": "2027-01-02"
+  },
+  "/hig/ai-agent-interfaces": {
+    "hash": "debb75cb0a02",
+    "date": "2027-01-02"
+  },
+  "/hig/tables-data-display": {
+    "hash": "3721c9d7347e",
+    "date": "2027-01-02"
+  },
+  "/industries/restaurant-fast-casual": {
+    "hash": "726bcf2bed6f",
+    "date": "2027-01-02"
+  },
+  "/industries/restaurant-fast-food": {
+    "hash": "623734d032a4",
+    "date": "2027-01-02"
+  },
+  "/industries/restaurant-bistro": {
+    "hash": "5893122c2ba8",
+    "date": "2027-01-02"
+  },
+  "/industries/bakery-cafe": {
+    "hash": "60a30f216527",
+    "date": "2027-01-02"
+  },
+  "/industries/hair-salon": {
+    "hash": "024eb81382ab",
+    "date": "2027-01-02"
+  },
+  "/industries/dental-clinic": {
+    "hash": "2b66013b3928",
+    "date": "2027-01-02"
+  },
+  "/industries/fitness-studio": {
+    "hash": "aa17b2b5d83f",
+    "date": "2027-01-02"
+  },
+  "/industries/marketing-agency": {
+    "hash": "29be149ff72e",
+    "date": "2027-01-02"
+  },
+  "/industries/home-services": {
+    "hash": "db51ba3f4d29",
+    "date": "2027-01-02"
+  },
+  "/industries/skincare-product": {
+    "hash": "55cd826ef776",
+    "date": "2027-01-02"
+  },
+  "/industries/audio-product": {
+    "hash": "4b45af042af2",
+    "date": "2027-01-02"
+  },
+  "/industries/saas-invoicing": {
+    "hash": "bdf548a713f1",
+    "date": "2027-01-02"
+  },
+  "/openapi.json": {
+    "hash": "08b235ac4b84",
+    "date": "2027-01-02"
+  },
+  "/.well-known/api-catalog": {
+    "hash": "3d164e9bc85a",
+    "date": "2027-01-02"
+  },
+  "/llms.txt": {
+    "hash": "83044fa3ea80",
+    "date": "2027-01-02"
+  },
+  "/llms-full.txt": {
+    "hash": "d00986063e85",
+    "date": "2027-01-02"
+  },
+  "/catalog.json": {
+    "hash": "ec0a529244ca",
+    "date": "2027-01-02"
+  },
+  "/dictionary.json": {
+    "hash": "2485ea885b71",
+    "date": "2027-01-02"
+  },
+  "/sounds.json": {
+    "hash": "b1f9a9de1df5",
+    "date": "2027-01-02"
+  },
+  "/styles.json": {
+    "hash": "03595eb1ab48",
+    "date": "2027-01-02"
+  },
+  "/foundations.json": {
+    "hash": "8487f2821933",
+    "date": "2027-01-02"
+  },
+  "/prompts.json": {
+    "hash": "deded738174b",
+    "date": "2027-01-02"
+  },
+  "/websites.json": {
+    "hash": "a352cd012df9",
+    "date": "2027-01-02"
+  },
+  "/industries.json": {
+    "hash": "b1a5169b7159",
+    "date": "2027-01-02"
+  },
+  "/ecosystem.json": {
+    "hash": "dafe7807cc54",
+    "date": "2027-01-02"
+  },
+  "/AGENTS.md": {
+    "hash": "206fd3473c16",
+    "date": "2027-01-02"
+  },
+  "/CLAUDE.md": {
+    "hash": "206fd3473c16",
+    "date": "2027-01-02"
+  },
+  "/ECOSYSTEM.md": {
+    "hash": "d0d15653fca9",
+    "date": "2027-01-02"
+  },
+  "/.well-known/agent-skills/index.json": {
+    "hash": "9b9f280608b7",
+    "date": "2027-01-02"
+  },
+  "/skills/ui-design-foundations/SKILL.md": {
+    "hash": "14b8618ae268",
+    "date": "2027-01-02"
+  },
+  "/skills/ui-craft-motion/SKILL.md": {
+    "hash": "d77b977a0014",
+    "date": "2027-01-02"
+  },
+  "/skills/ui-mobile-desktop/SKILL.md": {
+    "hash": "eb0180968ee6",
+    "date": "2027-01-02"
+  },
+  "/skills/ui-product-polish/SKILL.md": {
+    "hash": "a72a793d57e6",
+    "date": "2027-01-02"
+  },
+  "/skills/ui-unslop/SKILL.md": {
+    "hash": "ee3035779cbd",
+    "date": "2027-01-02"
+  },
+  "/skills/agent-prompts/SKILL.md": {
+    "hash": "4ba561ef083b",
+    "date": "2027-01-02"
+  }
+}

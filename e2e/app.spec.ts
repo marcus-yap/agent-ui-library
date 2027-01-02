@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { LIBRARY_COUNTS } from '../src/data/counts';
 import { GALLERY_LEAD_IDS, HERO_PICKS } from '../src/data/featured';
 import { SECTIONS, SECTION_IDS, expect, openSection, sectionContent, test } from './fixtures';
+import { HOME_TITLE, sectionTitle } from '../src/collections';
 
 test('the Patterns section does not download other sections, overlays, or preview fonts', async ({ page }) => {
   const requests: string[] = [];
@@ -38,7 +39,7 @@ test('the navigation is links that open sections without a page load', async ({ 
     await expect(link).toHaveAttribute('href', path);
     await link.click();
     await expect(page).toHaveURL(path);
-    await expect(page).toHaveTitle(`${title} — ui.md`);
+    await expect(page).toHaveTitle(sectionTitle(id));
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://uimd.dev${path}`);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(nav.locator('[aria-current="page"]')).toHaveText([new RegExp(label)]);
@@ -141,7 +142,7 @@ test('Back and Forward move between sections and restore them', async ({ page })
   await page.goBack();
   await expect(page).toHaveURL('/');
   await expect(page.locator('#home-banner')).toBeInViewport();
-  await expect(page).toHaveTitle(/Anti-Slop API/);
+  await expect(page).toHaveTitle(HOME_TITLE);
   await page.goForward();
   await expect(page).toHaveURL('/patterns?use=mobile-app');
   await expect(page.getByLabel('Filter by use case')).toHaveValue('mobile-app');

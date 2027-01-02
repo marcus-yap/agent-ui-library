@@ -6,7 +6,7 @@ const page = {
   slug: 'cli',
   title: 'CLI',
   fullTitle: 'ui.md CLI (uimd) — Official Command-Line Tool',
-  description: 'Official zero-dependency Node.js CLI for ui.md (uimd.dev). Search UI patterns, bundle DESIGN.md/CLAUDE.md/AGENTS.md prompt packs, export tokens, and inspect OpenAPI from your terminal.',
+  description: 'Zero-dependency Node.js CLI for ui.md. Search UI patterns, write DESIGN.md, CLAUDE.md, or AGENTS.md files, export design tokens, and add agent skills.',
   heading: 'ui.md CLI',
   lead: 'A zero-dependency Node.js 18+ command-line tool (<code>uimd</code>) for querying patterns, generating self-contained agent specs, and exporting design tokens directly from your terminal or CI pipeline.',
   maxWidth: 820,
@@ -41,6 +41,12 @@ uimd health --json
 uimd search "apple hig" --limit 5 --json</code></pre>
     <p>Or run straight from GitHub without npm:</p>
     <pre tabindex="0"><code>npx github:marcus-yap/agent-ui-library search "sf pro" --limit 3 --json</code></pre>
+  </section>
+  <section>
+    <h2>Install the agent skills</h2>
+    <p>The repository also holds six skills for Claude Code, Cursor, Codex, and other agents that read <code>SKILL.md</code> files. The open-source <code>skills</code> tool copies them into your project:</p>
+    <pre tabindex="0"><code>npx skills add marcus-yap/agent-ui-library
+npx skills add marcus-yap/agent-ui-library --skill ui-unslop</code></pre>
   </section>
   <section>
     <h2>Commands and flags</h2>

@@ -115,6 +115,12 @@
       ]
     },
     {
+      "source": "/:folder(patterns|dictionary|hig|industries)/:id([a-z0-9-]+).md",
+      "headers": [
+        { "key": "Link", "value": "<https://uimd.dev/:folder/:id>; rel=\"canonical\"" }
+      ]
+    },
+    {
       "source": "/AGENTS.md",
       "headers": [
         { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },

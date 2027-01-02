@@ -6,6 +6,7 @@ import { CATALOG } from '../../data/catalog';
 import { INDUSTRIES } from '../../data/industries';
 import CopyBlock from '../../layouts/CopyBlock.astro';
 import EntryLayout from '../../layouts/EntryLayout.astro';
+import { metaDescription } from '../../utils/metaDescription';
 
 export function getStaticPaths() {
   return INDUSTRIES.map((industry) => ({ params: { slug: industry.id }, props: { industry } }));
@@ -24,8 +25,8 @@ const designMd = `/api/v1/pack?export=design&ids=${[industry.id, ...picks.founda
   basePath="/industries"
   id={industry.id}
   title={industry.name}
-  titleSuffix="website template, copy, and agent prompt"
-  description={`${industry.summary} Includes a live preview, colors, fonts, sample copy, page sections, and a copy-ready prompt.`}
+  titleSuffix="website template and copy"
+  description={metaDescription(industry.summary, 'Live preview, sample copy, and a copy-ready prompt.')}
   lead={industry.summary}
   meta={[`Sample business: ${industry.business}`, look.displayFont]}
   keywords={industry.tags}

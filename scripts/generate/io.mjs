@@ -2,17 +2,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { publicDir, rootDir } from './config.mjs';
 
-// Tracks whether this run changed any output, so an unchanged run keeps the sitemap dates
-// and CI can compare regenerated files with the committed ones.
-let outputChanged = false;
-export const hasChanges = () => outputChanged;
-
 export const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
 
 function writeGenerated(filePath, content) {
   const previous = fs.existsSync(filePath) ? fs.readFileSync(filePath, 'utf8') : null;
   if (previous === content) return;
-  outputChanged = true;
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
   fs.writeFileSync(filePath, content, 'utf8');
 }

@@ -52,6 +52,9 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 - `/` is the hero with Patterns below it. Each section URL opens the same React app on that section, with no hero. Both use `src/layouts/AppLayout.astro`; the HTML inside `#root` is the version without JavaScript, and the app replaces it.
 - `src/hooks/useRoute.ts` owns the address bar in the app. A section change adds a history entry. Sub-views (`?sub=`) and pattern filters (`?cat=`, `?q=`) replace the current one.
 - Old `/?tab=<section>` links are rewritten in the browser by `upgradeLegacyUrl` in `src/app/routing.ts`. Do not write new ones.
+- In `src/collections.ts`, `title` is the page heading and `searchTitle` is the title in the browser tab and in search results. Write `searchTitle` with the words people search for, at most 60 characters with ` — ui.md`.
+- To add a page that is not a library entry, add it to `sitemapPages` in `scripts/generate/discovery.mjs`.
+- `src/data/pageDates.json` is generated. It holds the date each page last changed, for `sitemap.xml` and JSON-LD.
 - Link to sections with `<a href>` and mark the open one with `aria-current="page"`.
 
 ## Site Design Rules
@@ -90,7 +93,7 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 - The CSP is `script-src 'self'`. Do not write inline scripts.
 - In `vercel.json`, keep the `/.well-known/api-catalog` rule after `/.well-known/:path*`. The last match wins.
 - Keep `/api/*` and `/llms.txt` open to bots and agents.
-- Do not commit personal email addresses, platform IDs, or keys.
+- Do not commit personal email addresses, platform IDs, or keys. The 32-character `.txt` file in `public/` is the IndexNow key, which must be public. `.github/workflows/indexnow.yml` uses it to send changed pages to Bing after a deploy.
 
 ## Repo Commands
 
