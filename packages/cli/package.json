@@ -1,6 +1,6 @@
 {
   "name": "uimd-dev",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "license": "MIT",
   "description": "Zero-dependency CLI for ui.md (uimd.dev): search UI patterns, bundle agent specs, and export design tokens.",

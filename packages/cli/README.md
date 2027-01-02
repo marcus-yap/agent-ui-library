@@ -6,6 +6,9 @@ Zero-dependency Node.js 18+ CLI for [ui.md](https://uimd.dev). Search UI pattern
 # Bundle patterns into CLAUDE.md, AGENTS.md, DESIGN.md, or .cursorrules
 npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export agents > AGENTS.md
 
+# Start from a business template, in the look that you pick
+npx uimd-dev pack restaurant-bistro --look vintage --export design > DESIGN.md
+
 # Search patterns, dictionary terms, sounds, kits, fonts, HIGs, prompts, websites, and tools
 npx uimd-dev search "sf pro" --limit 3 --json
 

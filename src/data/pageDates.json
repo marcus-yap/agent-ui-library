@@ -8,7 +8,7 @@
     "date": "2027-01-02"
   },
   "/cli": {
-    "hash": "8bc4bcc5bd75",
+    "hash": "e392b835c468",
     "date": "2027-01-02"
   },
   "/about": {
@@ -1260,7 +1260,7 @@
     "date": "2027-01-02"
   },
   "/openapi.json": {
-    "hash": "eee99423957d",
+    "hash": "e548c6bd4d64",
     "date": "2027-01-02"
   },
   "/.well-known/api-catalog": {
@@ -1276,39 +1276,39 @@
     "date": "2027-01-02"
   },
   "/catalog.json": {
-    "hash": "d1c9f6e07c92",
+    "hash": "cec2ede7c649",
     "date": "2027-01-02"
   },
   "/dictionary.json": {
-    "hash": "aaa21e04f1ab",
+    "hash": "799de06553e1",
     "date": "2027-01-02"
   },
   "/sounds.json": {
-    "hash": "7625d6e9253e",
+    "hash": "75cea57d9221",
     "date": "2027-01-02"
   },
   "/styles.json": {
-    "hash": "9a03dc875bf5",
+    "hash": "8e6d0280f1c7",
     "date": "2027-01-02"
   },
   "/foundations.json": {
-    "hash": "c6e14e904c6e",
+    "hash": "36ba0dd97fba",
     "date": "2027-01-02"
   },
   "/prompts.json": {
-    "hash": "d89549005fe9",
+    "hash": "5bfd4b35e778",
     "date": "2027-01-02"
   },
   "/websites.json": {
-    "hash": "14cd73436783",
+    "hash": "f4d811865b0b",
     "date": "2027-01-02"
   },
   "/industries.json": {
-    "hash": "a899f3cde010",
+    "hash": "9f2399281eb5",
     "date": "2027-01-02"
   },
   "/ecosystem.json": {
-    "hash": "a0d00109b97c",
+    "hash": "f393ad3d5a9d",
     "date": "2027-01-02"
   },
   "/AGENTS.md": {
@@ -1324,7 +1324,7 @@
     "date": "2027-01-02"
   },
   "/.well-known/agent-skills/index.json": {
-    "hash": "51e0af960401",
+    "hash": "ae0bc64f253f",
     "date": "2027-01-02"
   },
   "/skills/ui-design-foundations/SKILL.md": {

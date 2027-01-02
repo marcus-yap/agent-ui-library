@@ -172,6 +172,7 @@ for (const slug of ['about', 'contact', 'accessibility', 'privacy', 'developers'
 }
 
 const { SECTIONS, sectionTitle } = await loadTs('src/collections.ts');
+const { INDUSTRY_LOOKS } = await loadTs('src/data/industryLooks.ts');
 const sections = Object.entries(SECTIONS).map(([id, section]) => ({ id, ...section }));
 
 check('section pages have their own metadata, readable content, and a sitemap entry', () => {
@@ -756,6 +757,9 @@ check('CLI uimd.mjs and agent-ui-library.mjs alias --help and --version', () => 
   const helpOut = execFileSync(process.execPath, [cliPath, '--help'], { encoding: 'utf8' });
   for (const cmd of ['health', 'search', 'pack', 'tokens', 'openapi']) {
     assert.ok(helpOut.includes(cmd), `CLI --help missing command "${cmd}"`);
+  }
+  for (const { id } of INDUSTRY_LOOKS) {
+    assert.match(helpOut, new RegExp(`[ |]${id}( |$)`, 'm'), `CLI --help missing look "${id}"`);
   }
   const verOut = execFileSync(process.execPath, [cliPath, '--version'], { encoding: 'utf8' });
   assert.match(verOut, /^uimd v\d+\.\d+\.\d+/);

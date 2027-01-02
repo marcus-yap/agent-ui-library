@@ -1,6 +1,6 @@
 {
   "name": "uimd",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "ui.md (uimd.dev) — Cross-platform interactive UI craft, Foundations & HIGs, prompts, ecosystem directory, and anti-slop library for humans and AI coding agents.",
   "homepage": "https://uimd.dev",
   "repository": "https://github.com/marcus-yap/agent-ui-library",
