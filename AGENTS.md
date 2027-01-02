@@ -62,7 +62,7 @@ Do not edit generated files. `npm run generate:docs` writes the feeds, indexes, 
 
 - The header shows only `ui.md`. The footer shows `ui.md · Curated by Marcus` and links to About, Developers, CLI, Contact, Accessibility, Privacy, and GitHub.
 - Do not link to machine files (`/llms.txt`, `/openapi.json`, the JSON feeds) from the app. Agents find them through `Link` headers, `<link rel="alternate">`, JSON-LD, `robots.txt`, and `sitemap.xml`.
-- Do not show source or creator credits in the app. Keep them in the data.
+- Do not show source or creator credits in the app. Keep them in the data. This includes the `example` sites of the looks.
 - Navigation has two levels at most: the floating bar (768px and wider) or the bottom dock (phones), then one row of filters.
 - Use the tokens in `src/styles/tokens.css`. Use rem breakpoints (`sm`, `lg`, `3xl`) in Tailwind classes. It cannot sort a px breakpoint among them, so the px one loses.
 - To change section, scroll or fade. Do not leave a `transform` or `will-change` on the page wrapper, because it breaks the sticky Patterns sidebar.
@@ -82,7 +82,8 @@ Do not edit generated files. `npm run generate:docs` writes the feeds, indexes, 
 - Before you add a pattern, search for a similar one. Keep different states as separate entries (`optimistic-updates` and `optimistic-error-rollback`). Put one-line CSS defaults in the `production-css-baseline` guideline.
 - Websites are real products and studios. Tools are libraries, skills, and guides. A site belongs in one of them only.
 - Each demo must work with a finger. If `interactionHint` names a mouse or a key, add a `touchHint`. `e2e/touch.spec.ts` checks the size of each control.
-- Industry templates are in `src/data/industries.ts`, with one illustrated preview each in `src/industries/`. The other five looks are shared: recipes and colors in `src/data/industryLooks.ts`, layouts and content in `src/industries/looks/`, and photos in `src/assets/renders/` (made with `scripts/renders/render.mjs`, never stock). Each look is a different layout, not a new set of colors. Build the page around one idea that only that business has. Do not recolor another template. Use invented names, and put real needs of the trade in `mustHave`.
+- Industry templates are in `src/data/industries.ts` and `src/data/templates/`. They share 18 looks with plain names (Minimalist, Vintage, Sleek premium): recipes and colors in `src/data/industryLooks.ts`, layouts and content in `src/industries/looks/`, and photos in `src/assets/renders/` (made with `scripts/renders/render.mjs`, never stock). Each look is a different layout, not a new set of colors. Do not name a look after a company.
+- Each template lists three to six looks in `styles`, the ones that real businesses in its trade use, each with a real site as `example` if someone looked at it. List `illustrated` only if the template has its own drawing in `src/industries/`. The old IDs `minimal`, `modern`, and `apple` must keep working. Build the page around one idea that only that business has. Do not recolor another template. Use invented names, and put real needs of the trade in `mustHave`.
 - SwiftUI snippets must compile. `npm run verify:swift` checks them on a Mac, and CI runs it.
 
 ## API and Security Rules
@@ -111,7 +112,7 @@ After you change content, docs, or the API, run `npm run generate:docs`, then `n
 
 - `npm run generate:docs` — regenerates `public/` from `src/patterns/`, `src/data/`, and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
 <!-- AUTO:VERIFY_TOTALS:START -->
-- `npm run verify:catalog` — verifies 1-to-1 match for all 196 patterns, 52 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 17 guidelines, 28 self-contained prompts, 27 websites, 12 industry templates, and 45 ecosystem resources.
+- `npm run verify:catalog` — verifies 1-to-1 match for all 196 patterns, 52 dictionary terms, 14 sounds, 19 style kits, 12 fonts, 6 blueprints, 17 guidelines, 28 self-contained prompts, 64 websites, 36 industry templates, and 45 ecosystem resources.
 <!-- AUTO:VERIFY_TOTALS:END -->
 - `npm run verify:agentic` — validates the build in `dist/`, OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.

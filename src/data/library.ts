@@ -11,7 +11,7 @@ import type {
   StyleKit,
   WebsiteEntry,
 } from '../types/catalog';
-import type { withLook } from './industryLooks';
+import type { readLookId, withLook } from './industryLooks';
 
 /** industryLooks.ts is part of the library so that the first page does not load it. */
 export interface Library {
@@ -27,6 +27,7 @@ export interface Library {
   ecosystem: EcosystemResource[];
   industries: Industry[];
   withLook: typeof withLook;
+  readLookId: typeof readLookId;
 }
 
 let pending: Promise<Library> | null = null;
@@ -59,6 +60,7 @@ export function loadLibrary(): Promise<Library> {
       ecosystem: ecosystem.ECOSYSTEM_RESOURCES,
       industries: industries.INDUSTRIES,
       withLook: looks.withLook,
+      readLookId: looks.readLookId,
     }),
     (err) => {
       pending = null;

@@ -213,4 +213,289 @@ Mat material(int id, vec3 p, vec3 n) { Mat m = BASE;
   if (id == 1) { vec3 a = one(p); m.metal = 1.0; m.color = vec3(0.05, 0.2, 0.125); m.rough = 0.24 + 0.1 * noise(vec3(a.x * 2.0, a.y * 240.0, 1.0)); }
   else if (id == 2) { m.glass = 1.45; m.color = vec3(0.97); m.absorb = vec3(0.7, 0.15, 0.4); m.rough = 0.34; } else { m.metal = 1.0; m.color = vec3(0.9, 0.78, 0.5); m.rough = 0.25; } return m; }`,
   },
+  // A white plaster model of a house, with a pitched roof and a chimney.
+  'real-estate-agent': {
+    light: [0.620, 0.612, 0.590], dark: [1.0, 0.6, 0.3],
+    glsl: `${camera([3.6, 2.9, 7.9], [0, 1.35, 0], 1.85)}
+float gable(vec3 p, float w, float h, float l) { vec2 q = vec2(abs(p.x), p.y); float s = h / w; return max(max((q.y + q.x * s - h) / sqrt(1.0 + s * s), -q.y), abs(p.z) - l); }
+Hit scene(vec3 p) {
+  float walls = sdBox(p - vec3(0, 0.62, 0), vec3(1.0, 0.62, 1.25), 0.02); walls = min(walls, gable(p - vec3(0, 1.22, 0), 1.0, 0.85, 1.25));
+  for (int i = 0; i < 3; i++) { float z = -0.75 + float(i) * 0.75; walls = max(walls, -sdBox(p - vec3(1.0, 0.72, z), vec3(0.14, 0.27, 0.17), 0.01)); }
+  walls = max(walls, -sdBox(p - vec3(-0.35, 0.45, 1.25), vec3(0.2, 0.46, 0.14), 0.01)); walls = max(walls, -sdBox(p - vec3(0.42, 0.72, 1.25), vec3(0.26, 0.24, 0.14), 0.01)); walls = max(walls, -sdBox(p - vec3(0, 1.5, 1.25), vec3(0.15, 0.15, 0.14), 0.01));
+  vec3 r = p - vec3(0, 1.25, 0); float roof = max(gable(r, 1.2, 1.02, 1.36), -gable(r + vec3(0, 0.1, 0), 1.2, 1.02, 2.0)); roof = max(roof, -(p.y - 1.04));
+  float chim = sdBox(p - vec3(0.5, 1.95, -0.5), vec3(0.14, 0.42, 0.14), 0.015);
+  float door = sdBox(p - vec3(-0.35, 0.44, 1.14), vec3(0.19, 0.44, 0.02), 0.005);
+  return un(un(Hit(min(walls, chim) * 0.85, 1), Hit(roof * 0.8, 2)), un(Hit(door, 3), Hit(sdBox(p - vec3(0, 0.02, 0), vec3(1.75, 0.03, 1.9), 0.02), 4)));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; m.rough = 0.85; if (id == 1) m.color = vec3(0.86, 0.85, 0.82); else if (id == 2) { m.color = vec3(0.47, 0.13, 0.07); m.rough = 0.7; } else if (id == 3) { m.color = vec3(0.05, 0.12, 0.1); m.coat = 0.5; } else m.color = vec3(0.66, 0.5, 0.33) * (0.85 + 0.3 * noise(p * vec3(2, 40, 30))); return m; }`,
+  },
+  // Three folded sweaters in a stack.
+  'dtc-apparel-store': {
+    light: [0.612, 0.605, 0.597], dark: [0.9, 0.7, 0.45],
+    glsl: `${camera([1.6, 2.9, 7.6], [0, 1.1, 0], 2.05, 0.03)}
+float fold(vec3 p, float s) { p.xz = rot(s) * p.xz; float sag = 0.05 * sin(p.x * 1.6 + s * 20.0) + 0.03 * cos(p.z * 2.3); p.y -= sag; float d = sdBox(p, vec3(1.25, 0.25, 0.95), 0.22); float gap = max(abs(p.y + 0.01 - 0.02 * sin(p.x * 3.0)) - 0.012, 0.72 - p.z); d = smax(d, -gap, 0.05); d += 0.011 * sin(p.x * 46.0) * smoothstep(0.35, 0.12, abs(p.y)); return d + 0.02 * (fbm(p * 5.0) - 0.5); }
+Hit scene(vec3 p) { return un(un(Hit(fold(p - vec3(0, 0.28, 0), 0.05) * 0.65, 1), Hit(fold(p - vec3(0.04, 0.81, 0.02), -0.09) * 0.65, 2)), Hit(fold(p - vec3(-0.03, 1.34, 0), 0.12) * 0.65, 3)); }
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; m.rough = 1.0; float g = 0.82 + 0.36 * noise(p * 70.0); m.color = (id == 1 ? vec3(0.045, 0.075, 0.13) : id == 2 ? vec3(0.62, 0.55, 0.43) : vec3(0.36, 0.09, 0.045)) * g; return m; }`,
+  },
+  // A brass desk bell.
+  'boutique-hotel': {
+    light: [0.624, 0.605, 0.574], dark: [1.0, 0.6, 0.25],
+    glsl: `${camera([0.9, 2.3, 7.4], [0, 1.15, 0], 2.05)}
+Hit scene(vec3 p) {
+  vec3 q = p - vec3(0, 0.42, 0); float dome = max(abs(sdEll(q, vec3(1.18, 0.98, 1.18))) - 0.025, -q.y + 0.02); float lip = sdTorus(q - vec3(0, 0.03, 0), vec2(1.17, 0.045));
+  float base = sdCyl(p - vec3(0, 0.14, 0), 0.14, 1.32, 0.06); float post = sdCyl(p - vec3(0, 1.45, 0), 0.1, 0.1, 0.03); float knob = sdEll(p - vec3(0, 1.66, 0), vec3(0.2, 0.13, 0.2));
+  return un(Hit(min(smin(dome, lip, 0.05), smin(post, knob, 0.05)) * 0.8, 1), Hit(base, 2));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.metal = 1.0; m.color = vec3(0.9, 0.66, 0.3); m.rough = 0.14; } else { m.color = vec3(0.03, 0.016, 0.01) + 0.05 * vec3(1.0, 0.45, 0.2) * noise(vec3(p.x * 3.0, p.y * 30.0, p.z * 24.0)); m.coat = 0.8; m.rough = 0.12; } return m; }`,
+  },
+  // Three thick books, with one ribbon.
+  'law-firm': {
+    light: [0.605, 0.609, 0.612], dark: [0.6, 0.55, 0.45],
+    glsl: `${camera([2.0, 2.7, 7.6], [0, 1.15, 0], 2.05, 0.03)}
+vec2 book(vec3 p, vec3 b, float a) { p.xz = rot(a) * p.xz; float cover = min(sdBox(p - vec3(0, b.y, 0), vec3(b.x, 0.035, b.z), 0.012), sdBox(p + vec3(0, b.y, 0), vec3(b.x, 0.035, b.z), 0.012)); vec2 s = vec2(p.x, p.z - b.z); float spine = sdBox(p - vec3(0, 0, b.z - 0.03), vec3(b.x, b.y + 0.03, 0.05), 0.04); spine = min(spine, max(sdBox(p - vec3(0, 0, b.z), vec3(b.x, b.y + 0.03, 0.055), 0.03), 0.03 - min(abs(abs(p.x) - 0.45), abs(abs(p.x) - 0.95)) + 0.0)); float pages = sdBox(p - vec3(0, 0, -0.06), vec3(b.x - 0.07, b.y, b.z - 0.08), 0.01); return vec2(min(cover, spine), pages); }
+Hit scene(vec3 p) {
+  vec2 a = book(p - vec3(0, 0.33, 0), vec3(1.4, 0.28, 0.95), 0.1), b = book(p - vec3(0.05, 0.93, 0), vec3(1.3, 0.24, 0.9), -0.12), c = book(p - vec3(-0.04, 1.44, 0), vec3(1.2, 0.2, 0.84), 0.2);
+  Hit h = un(un(Hit(a.x * 0.85, 1), Hit(b.x * 0.85, 2)), Hit(c.x * 0.85, 3)); h = un(h, Hit(min(a.y, min(b.y, c.y)) * 0.85, 4));
+  return h;
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; float g = 0.8 + 0.4 * noise(p * 60.0); m.rough = 0.45; m.coat = 0.35; if (id == 4) { m.color = vec3(0.8, 0.73, 0.6) * (0.75 + 0.3 * noise(vec3(1.0, p.y * 130.0, 1.0))); m.coat = 0.0; m.rough = 0.9; } else m.color = (id == 1 ? vec3(0.022, 0.045, 0.085) : id == 2 ? vec3(0.21, 0.022, 0.025) : vec3(0.3, 0.17, 0.075)) * g; return m; }`,
+  },
+  'nail-salon-spa': {
+    light: [0.639, 0.601, 0.605], dark: [1.0, 0.35, 0.5],
+    glsl: `${camera([1.3, 2.2, 7.6], [0, 1.45, 0], 2.05)}
+Hit scene(vec3 p) {
+  vec3 q = p; q.xz = rot(0.5) * q.xz; float outer = smin(sdBox(q - vec3(0, 0.6, 0), vec3(0.68, 0.6, 0.68), 0.16), sdCyl(p - vec3(0, 1.24, 0), 0.1, 0.27, 0.02), 0.14); float inner = sdBox(q - vec3(0, 0.62, 0), vec3(0.57, 0.5, 0.57), 0.13);
+  float cap = sdCyl(p - vec3(0, 2.05, 0), 0.78, 0.3, 0.05) ; cap = smin(cap, sdCyl(p - vec3(0, 1.34, 0), 0.05, 0.33, 0.02), 0.03);
+  return un(un(Hit(max(outer, -inner) * 0.85, 1), Hit(inner + 0.006, 2)), Hit(cap, 3));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.glass = 1.45; m.rough = 0.0; m.color = vec3(0.995); m.absorb = vec3(0.04, 0.03, 0.03); } else if (id == 2) { m.color = vec3(0.62, 0.035, 0.07); m.coat = 1.0; m.rough = 0.06; } else { m.color = vec3(0.018); m.coat = 0.7; m.rough = 0.12; } return m; }`,
+  },
+  // A microphone with a round mesh head.
+  'ai-startup': {
+    light: [0.597, 0.616, 0.643], dark: [0.35, 0.45, 1.0],
+    glsl: `${camera([1.1, 2.2, 7.8], [0, 1.5, 0], 2.05)}
+Hit scene(vec3 p) {
+  vec3 q = p - vec3(0, 0.95, 0); q.xy = rot(0.2) * q.xy; vec3 s = q - vec3(0, 1.1, 0); float ball = length(s) - 0.62;
+  vec2 g = vec2(atan(s.x, s.z) * 11.0, asin(clamp(s.y / max(length(s), 0.01), -1.0, 1.0)) * 11.0); vec2 f = abs(fract(g) - 0.5); float mesh = ball + 0.03 * smoothstep(0.42, 0.3, max(f.x, f.y)) * smoothstep(1.35, 1.0, abs(g.y / 11.0));
+  float band = sdCyl(s, 0.07, 0.65, 0.03); float neck = sdCyl(s + vec3(0, 0.66, 0), 0.12, 0.34, 0.05); float body = max(length(q.xz) - mix(0.24, 0.33, smoothstep(-0.9, 0.45, q.y)), abs(q.y + 0.25) - 0.72);
+  float stand = smin(sdCyl(p - vec3(0, 0.07, 0), 0.07, 0.95, 0.04), sdCapsule(p, vec3(0.28, 0.1, 0), vec3(0.24, 0.55, 0), 0.07), 0.1); float hold = max(sdCyl(q + vec3(0, 0.3, 0), 0.1, 0.36, 0.03), -99.0);
+  return un(un(Hit(mesh * 0.7, 1), Hit(min(band, neck), 2)), un(Hit(body * 0.85, 3), Hit(min(stand, hold), 4)));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.metal = 1.0; m.color = vec3(0.68, 0.69, 0.71); m.rough = 0.28; } else if (id == 2) { m.metal = 1.0; m.color = vec3(0.9); m.rough = 0.1; } else if (id == 3) { m.color = vec3(0.05, 0.075, 0.4); m.coat = 0.7; m.rough = 0.15; } else { m.color = vec3(0.022); m.rough = 0.4; m.coat = 0.4; } return m; }`,
+  },
+  // A stethoscope that lies on the table.
+  'primary-care-clinic': {
+    light: [0.597, 0.624, 0.624], dark: [0.3, 0.8, 0.85],
+    glsl: `${camera([0.6, 5.0, 6.2], [0, 0.55, -0.1], 2.0, 0.03)}
+float arc(vec3 p, vec2 c, float R, float a0, float a1, float r) { vec2 q = p.xz - c; float a = atan(q.y, q.x); float m = 0.5 * (a0 + a1), h = 0.5 * (a1 - a0); float d = a - m; d = d - 6.28318 * floor(d / 6.28318 + 0.5); d = clamp(d, -h, h); vec2 e = c + R * vec2(cos(m + d), sin(m + d)); return length(p - vec3(e.x, r, e.y)) - r; }
+Hit scene(vec3 p) {
+  vec3 c = p - vec3(0.85, 0, 0.95); float head = min(sdCyl(c - vec3(0, 0.13, 0), 0.13, 0.46, 0.05), sdCyl(c - vec3(0, 0.3, 0), 0.08, 0.28, 0.04)); float dia = sdCyl(c - vec3(0, 0.385, 0), 0.01, 0.2, 0.005);
+  float t = arc(p, vec2(0.0, 0.95), 0.85 - 0.3, 0.0, 3.14159, 0.095); t = min(t, arc(p, vec2(-0.2, 0.4), 0.75, 2.4, 4.3, 0.095)); t = min(t, sdCapsule(p, vec3(-0.55, 0.095, 0.95), vec3(-0.755, 0.095, 0.905), 0.095)); t = min(t, sdCapsule(p, vec3(-0.5, 0.095, -0.29), vec3(-0.05, 0.095, -0.55), 0.095));
+  t = min(t, arc(p, vec2(0.55, -0.55), 0.6, 2.3, 3.14159, 0.085)); t = min(t, arc(p, vec2(-0.65, -0.55), 0.6, 0.0, 0.84, 0.085));
+  float s = min(arc(p, vec2(-0.55, -1.15), 0.68, 4.3, 7.0, 0.05), arc(p, vec2(0.65, -1.15), 0.68, 2.45, 5.1, 0.05)); s = 1e3;
+  float l = sdCapsule(p, vec3(-0.25, 0.09, -0.95), vec3(-0.75, 0.09, -1.75), 0.055), r = sdCapsule(p, vec3(0.15, 0.09, -0.97), vec3(0.6, 0.09, -1.8), 0.055); s = min(l, r); t = min(t, min(sdCapsule(p, vec3(-0.05, 0.09, -0.55), vec3(-0.25, 0.09, -0.95), 0.085), sdCapsule(p, vec3(-0.05, 0.09, -0.55), vec3(0.15, 0.09, -0.97), 0.085)));
+  float tips = min(sdEll(p - vec3(-0.78, 0.1, -1.8), vec3(0.1, 0.09, 0.12)), sdEll(p - vec3(0.63, 0.1, -1.85), vec3(0.1, 0.09, 0.12)));
+  t = min(t, sdCapsule(p, vec3(0.55, 0.095, 0.95), vec3(0.6, 0.13, 0.95), 0.08));
+  return un(un(Hit(head, 1), Hit(s, 1)), un(Hit(t, 2), un(Hit(tips, 2), Hit(dia, 3))));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.metal = 1.0; m.color = vec3(0.86, 0.87, 0.88); m.rough = 0.12; } else if (id == 2) { m.color = vec3(0.02, 0.15, 0.16); m.coat = 0.5; m.rough = 0.25; } else { m.color = vec3(0.8); m.coat = 0.5; } return m; }`,
+  },
+  'photographer-portfolio': {
+    light: [0.605, 0.605, 0.605], dark: [0.55, 0.6, 0.7],
+    glsl: `${camera([1.9, 2.2, 7.4], [0, 1.05, 0], 2.05)}
+Hit scene(vec3 p) {
+  p.xz = rot(-0.12) * p.xz; float body = sdBox(p - vec3(0, 0.82, 0), vec3(1.35, 0.8, 0.42), 0.16); float top = smin(sdBox(p - vec3(0, 1.68, 0), vec3(1.33, 0.12, 0.38), 0.08), sdBox(p - vec3(0, 1.82, 0), vec3(0.42, 0.2, 0.34), 0.1), 0.1);
+  float dial = min(sdCyl(p - vec3(0.95, 1.86, 0), 0.09, 0.22, 0.02) + 0.006 * sin(atan(p.x - 0.95, p.z) * 30.0), sdCyl(p - vec3(-0.9, 1.86, 0), 0.08, 0.2, 0.02)); float btn = sdCyl(p - vec3(0.6, 1.86, 0.05), 0.08, 0.08, 0.02);
+  vec3 q = (p - vec3(0, 0.84, 0)).xzy; float r = length(q.xz); float lens = max(sdCyl(q - vec3(0, 0.75, 0), 0.4, 0.66, 0.04) + 0.012 * step(0.0, sin(atan(q.x, q.z) * 46.0)) * smoothstep(0.1, 0.06, abs(q.y - 0.7)), -sdCyl(q - vec3(0, 1.15, 0), 0.22, 0.52, 0.02)); float glass = sdEll(q - vec3(0, 0.86, 0), vec3(0.54, 0.16, 0.54)); float ring = sdCyl(q - vec3(0, 0.47, 0), 0.05, 0.7, 0.02);
+  float win = sdBox(p - vec3(0, 1.84, 0.33), vec3(0.24, 0.1, 0.03), 0.02);
+  return un(un(un(Hit(body, 1), Hit(min(top, min(dial, min(btn, ring))) * 0.9, 2)), Hit(lens * 0.85, 3)), un(Hit(glass, 4), Hit(win, 4)));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.color = vec3(0.025) + 0.02 * noise(p * 80.0); m.rough = 0.6; m.coat = 0.2; } else if (id == 2) { m.metal = 1.0; m.color = vec3(0.8, 0.8, 0.79); m.rough = 0.24; } else if (id == 3) { m.color = vec3(0.018); m.coat = 0.6; m.rough = 0.15; } else { m.color = vec3(0.012, 0.014, 0.035); m.coat = 1.0; m.rough = 0.02; } return m; }`,
+  },
+  // A barber pole in a glass tube.
+  'barbershop': {
+    light: [0.605, 0.609, 0.612], dark: [0.9, 0.3, 0.25],
+    glsl: `${camera([0.8, 2.2, 8.4], [0, 1.6, 0], 2.05)}
+Hit scene(vec3 p) {
+  float core = sdCyl(p - vec3(0, 1.5, 0), 0.92, 0.34, 0.01); float tube = max(sdCyl(p - vec3(0, 1.5, 0), 0.9, 0.44, 0.01), -sdCyl(p - vec3(0, 1.5, 0), 1.2, 0.41, 0.01));
+  float caps = min(min(sdCyl(p - vec3(0, 0.5, 0), 0.13, 0.52, 0.05), sdCyl(p - vec3(0, 0.2, 0), 0.2, 0.4, 0.06)), min(sdCyl(p - vec3(0, 2.5, 0), 0.13, 0.52, 0.05), smax(sdEll(p - vec3(0, 2.6, 0), vec3(0.44, 0.42, 0.44)), 2.6 - p.y, 0.03))); caps = min(caps, sdCyl(p - vec3(0, 0.05, 0), 0.05, 0.62, 0.03)); caps = min(caps, length(p - vec3(0, 3.07, 0)) - 0.1);
+  return un(un(Hit(core, 1), Hit(tube * 0.9, 2)), Hit(caps, 3));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { float s = fract(atan(p.x, p.z) / 6.28318 + p.y * 0.95); m.color = s < 0.22 ? vec3(0.55, 0.02, 0.025) : s < 0.5 ? vec3(0.85) : s < 0.72 ? vec3(0.02, 0.07, 0.3) : vec3(0.85); m.rough = 0.4; } else if (id == 2) { m.glass = 1.45; m.rough = 0.0; m.color = vec3(0.995); } else { m.metal = 1.0; m.color = vec3(0.88); m.rough = 0.1; } return m; }`,
+  },
+  // A yellow sponge and a few soap bubbles.
+  'home-cleaning-service': {
+    light: [0.590, 0.628, 0.639], dark: [0.9, 0.8, 0.25],
+    glsl: `${camera([1.7, 2.6, 7.2], [0, 1.0, 0], 2.05)}
+Hit scene(vec3 p) {
+  vec3 q = p - vec3(0, 0.52, 0); q.xz = rot(0.3) * q.xz; float s = sdBox(q, vec3(1.35, 0.5, 0.82), 0.14); float split = q.y - 0.24;
+  float pores = 0.0; if (s < 0.15) { pores = smoothstep(0.62, 0.8, noise(q * 11.0)) * 0.09 + smoothstep(0.6, 0.78, noise(q * 24.0 + 3.0)) * 0.035; }
+  float pad = s + 0.02 * noise(q * 60.0); Hit h = Hit((split > 0.0 ? pad : s + pores) * 0.55, split > 0.0 ? 2 : 1);
+  float b = length(p - vec3(-0.75, 1.5, 0.3)) - 0.42; b = min(b, length(p - vec3(-0.12, 1.36, 0.45)) - 0.25); b = min(b, length(p - vec3(0.55, 1.95, 0.1)) - 0.2); b = min(b, length(p - vec3(1.35, 0.3, 1.05)) - 0.3); b = min(b, length(p - vec3(1.0, 0.16, 1.45)) - 0.16); b = min(b, length(p - vec3(-1.15, 0.2, 1.1)) - 0.2);
+  return un(h, Hit(abs(b + 0.008) - 0.006, 3));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.color = vec3(0.88, 0.6, 0.07); m.rough = 0.95; } else if (id == 2) { m.color = vec3(0.05, 0.26, 0.15) * (0.6 + 0.8 * noise(p * 50.0)); m.rough = 1.0; } else { m.glass = 1.2; m.rough = 0.0; m.color = vec3(0.985, 0.99, 1.0); } return m; }`,
+  },
+  // A white cake with three tiers.
+  'wedding-event-venue': {
+    light: [0.624, 0.616, 0.605], dark: [1.0, 0.75, 0.6],
+    glsl: `${camera([0.9, 2.5, 8.2], [0, 1.6, 0], 2.05)}
+float tier(vec3 p, float y, float h, float r, out float pearl) { vec3 q = p - vec3(0, y, 0); float d = sdCyl(q, h, r, 0.05) + 0.008 * (fbm(p * 6.0) - 0.5); float n = floor(6.28318 * r / 0.115); float a = atan(q.x, q.z); float s = 6.28318 / n; a = (fract(a / s) - 0.5) * s; float R = length(q.xz); pearl = length(vec3(R * sin(a), q.y + h - 0.045, R * cos(a) - r - 0.02)) - 0.05; return d; }
+Hit scene(vec3 p) {
+  float a, b, c; float d = min(tier(p, 0.62, 0.38, 1.1, a), min(tier(p, 1.33, 0.34, 0.78, b), tier(p, 1.97, 0.3, 0.48, c)));
+  float plate = min(sdCyl(p - vec3(0, 0.2, 0), 0.03, 1.42, 0.02), sdCyl(p - vec3(0, 0.09, 0), 0.09, 0.6, 0.03));
+  float fl = 1e3; for (int i = 0; i < 3; i++) { vec3 o = i == 0 ? vec3(0.12, 2.36, 0.12) : i == 1 ? vec3(0.62, 1.74, 0.42) : vec3(-0.78, 1.06, 0.72); vec3 q = p - o; float A = atan(q.x, q.z); float R = length(q); fl = min(fl, max(R - 0.2 - 0.03 * sin(A * 5.0 + q.y * 14.0), -0.06 - q.y) + 0.05 * abs(sin(R * 26.0 + A * 1.5))); }
+  return un(un(Hit(min(d, min(a, min(b, c))) * 0.8, 1), Hit(plate, 2)), Hit(fl * 0.45, 3));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.color = vec3(0.88, 0.86, 0.82); m.rough = 0.6; m.coat = 0.12; } else if (id == 2) { m.metal = 1.0; m.color = vec3(0.9, 0.72, 0.42); m.rough = 0.18; } else { m.color = vec3(0.78, 0.33, 0.27); m.rough = 0.8; } return m; }`,
+  },
+  // A rolled mat and two cork blocks.
+  'yoga-pilates-studio': {
+    light: [0.620, 0.609, 0.590], dark: [0.9, 0.55, 0.4],
+    glsl: `${camera([2.6, 2.6, 7.2], [0, 0.95, 0], 2.05, 0.03)}
+Hit scene(vec3 p) {
+  vec3 q = p - vec3(-0.1, 0.56, 0.45); q.xz = rot(0.35) * q.xz; float r = length(q.yz), a = atan(q.y, q.z); float turn = r - 0.095 * a / 6.28318; float ring = abs(fract(turn / 0.095) - 0.5) * 0.095; float roll = max(r - 0.56 - 0.006 * sin(a * 2.0), abs(q.x) - 1.3); roll = max(roll, (0.008 - ring) * smoothstep(1.12, 1.3, abs(q.x)) - 0.02 * smoothstep(1.3, 1.12, abs(q.x)) * 4.0);
+  float strap = max(r - 0.585, abs(abs(q.x) - 0.62) - 0.06);
+  vec3 b = p - vec3(0.25, 0.3, -0.85); b.xz = rot(-0.15) * b.xz; float block = sdBox(b, vec3(0.95, 0.3, 0.5), 0.06); vec3 c = p - vec3(0.35, 0.9, -0.88); c.xz = rot(0.12) * c.xz; block = min(block, sdBox(c, vec3(0.95, 0.3, 0.5), 0.06));
+  return un(un(Hit(roll * 0.7, 1), Hit(strap, 2)), Hit(block, 3));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; m.rough = 0.95; if (id == 1) m.color = vec3(0.19, 0.27, 0.19) * (0.85 + 0.3 * noise(p * 70.0)); else if (id == 2) m.color = vec3(0.75, 0.68, 0.56); else m.color = mix(vec3(0.5, 0.28, 0.13), vec3(0.24, 0.11, 0.05), smoothstep(0.5, 0.75, noise(p * 26.0))); return m; }`,
+  },
+  // A leather collar with a round steel tag.
+  'veterinary-clinic': {
+    light: [0.605, 0.624, 0.609], dark: [0.95, 0.55, 0.2],
+    glsl: `${camera([0.7, 3.2, 7.4], [0, 0.85, 0], 2.05)}
+Hit scene(vec3 p) {
+  vec3 q = p - vec3(0, 0.75, -0.2); q.yz = rot(0.22) * q.yz; float r = length(q.xz * vec2(1.0, 1.15)); vec2 w = abs(vec2(r - 1.32, q.y)) - vec2(0.05, 0.25) + 0.03; float band = (min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - 0.03) * 0.85; float a = atan(q.x, q.z); float st = length(vec2((fract(a * 16.0) - 0.5) / 16.0 * 1.32, abs(q.y) - 0.19)) ; band += 0.008 * smoothstep(0.025, 0.012, st) ;
+  vec3 b = q - vec3(-0.75, 0, 0.98); b.xz = rot(-0.7) * b.xz; float buckle = max(sdBox(b, vec3(0.24, 0.34, 0.06), 0.05), -sdBox(b, vec3(0.16, 0.25, 0.3), 0.03));
+  vec3 t = p - vec3(0.08, 0.37, 1.2); t.yz = rot(-0.12) * t.yz; float ring = sdTorus((t - vec3(0, 0.38, -0.02)).yxz, vec2(0.13, 0.022)); vec3 k = t.xzy; float tag = max(sdCyl(k, 0.03, 0.34, 0.02), 0.045 - length(t.xy - vec2(0, 0.26))); 
+  return un(un(Hit(band, 1), Hit(min(buckle, ring) * 0.9, 2)), Hit(tag, 3));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.color = vec3(0.42, 0.13, 0.035) * (0.8 + 0.35 * fbm(p * 20.0)); m.rough = 0.4; m.coat = 0.4; } else if (id == 2) { m.metal = 1.0; m.color = vec3(0.88, 0.7, 0.4); m.rough = 0.16; } else { m.metal = 1.0; m.color = vec3(0.86, 0.87, 0.88); m.rough = 0.2; } return m; }`,
+  },
+  // A wooden abacus.
+  'online-course-platform': {
+    light: [0.612, 0.605, 0.628], dark: [0.95, 0.65, 0.3],
+    glsl: `${camera([1.5, 2.3, 7.6], [0, 1.25, 0], 2.05)}
+Hit scene(vec3 p) {
+  p.xz = rot(-0.15) * p.xz; float frame = max(sdBox(p - vec3(0, 1.2, 0), vec3(1.4, 1.14, 0.13), 0.07), -sdBox(p - vec3(0, 1.26, 0), vec3(1.2, 0.92, 0.5), 0.03)); frame = min(frame, sdBox(p - vec3(0, 0.07, 0), vec3(1.5, 0.07, 0.42), 0.04));
+  float rod = 1e3, bead = 1e3; int id = 3; for (int r = 0; r < 5; r++) { float y = 0.55 + float(r) * 0.36; rod = min(rod, length(p.yz - vec2(y, 0)) - 0.022); int split = r == 0 ? 2 : r == 1 ? 5 : r == 2 ? 3 : r == 3 ? 1 : 4; for (int i = 0; i < 7; i++) { float x = i < split ? -1.08 + float(i) * 0.215 : 1.08 - float(6 - i) * 0.215; float d = sdEll(p - vec3(x, y, 0), vec3(0.103, 0.16, 0.16)); if (d < bead) { bead = d; id = 3 + int(mod(float(r), 3.0)); } } }
+  rod = max(rod, abs(p.x) - 1.25); return un(un(Hit(frame, 1), Hit(rod, 2)), Hit(bead * 0.9, id));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.color = mix(vec3(0.62, 0.4, 0.2), vec3(0.74, 0.53, 0.3), noise(p * vec3(5, 5, 40))); m.rough = 0.5; m.coat = 0.25; } else if (id == 2) { m.metal = 1.0; m.color = vec3(0.8); m.rough = 0.2; } else { m.color = id == 3 ? vec3(0.66, 0.09, 0.03) : id == 4 ? vec3(0.03, 0.1, 0.36) : vec3(0.85, 0.52, 0.06); m.coat = 0.9; m.rough = 0.1; } return m; }`,
+  },
+  // Three stacks of plain coins.
+  'fintech-app': {
+    light: [0.601, 0.616, 0.631], dark: [0.95, 0.65, 0.25],
+    glsl: `${camera([1.5, 2.9, 7.6], [0, 0.95, 0], 2.05)}
+float stack(vec3 p, int n, float s) { float d = 1e3; for (int i = 0; i < 12; i++) { if (i >= n) break; vec3 q = p - vec3(0.035 * sin(float(i) * 4.1 + s), 0.075 + float(i) * 0.15, 0.035 * cos(float(i) * 5.7 + s)); float a = atan(q.x, q.z); float e = sdCyl(q, 0.07, 0.52, 0.018) + 0.006 * sin(a * 60.0) * smoothstep(0.48, 0.52, length(q.xz)); e = max(e, -sdCyl(q - vec3(0, 0.075, 0), 0.016, 0.42, 0.005)); d = min(d, e); } return d; }
+Hit scene(vec3 p) { float d = min(stack(p - vec3(-1.15, 0, 0.2), 4, 1.0), min(stack(p - vec3(0.0, 0, 0), 8, 2.0), stack(p - vec3(1.15, 0, -0.15), 12, 3.0))); vec3 c = p - vec3(-0.4, 0.5, 0.98); c.yz = rot(-0.25) * c.yz; c.xy = rot(0.3) * c.xy; vec3 k = c.xzy; float e = max(sdCyl(k, 0.07, 0.5, 0.018), -sdCyl(k - vec3(0, 0.075, 0), 0.016, 0.4, 0.005)); return un(Hit(d * 0.9, 1), Hit(e, 2)); }
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; m.metal = 1.0; m.rough = 0.2; m.color = id == 1 ? vec3(0.93, 0.68, 0.3) : vec3(0.87, 0.88, 0.89); return m; }`,
+  },
+  // An armchair in green wool.
+  'furniture-home-store': {
+    light: [0.620, 0.612, 0.597], dark: [0.6, 0.85, 0.5],
+    glsl: `${camera([2.5, 2.3, 7.4], [0, 1.1, 0], 2.05)}
+Hit scene(vec3 p) {
+  p.xz = rot(-0.15) * p.xz; float n = 0.01 * (fbm(p * 7.0) - 0.5); float seat = sdBox(p - vec3(0, 0.84, 0.16), vec3(0.78, 0.2, 0.84), 0.15); vec3 b = p - vec3(0, 1.38, -0.68); b.yz = rot(-0.16) * b.yz; float back = sdBox(b, vec3(0.78, 0.74, 0.2), 0.18); float arm = sdBox(vec3(abs(p.x), p.yz) - vec3(0.98, 0.87, 0.05), vec3(0.19, 0.44, 0.96), 0.17); float base = sdBox(p - vec3(0, 0.5, 0), vec3(1.1, 0.15, 0.95), 0.1);
+  float cloth = min(min(seat, back), min(arm, base)) + n; vec3 l = vec3(abs(p.x), p.y, abs(p.z + 0.02)); float leg = max(length(l.xz - vec2(0.93 - (0.4 - p.y) * 0.1, 0.78)) - 0.045 - p.y * 0.06, p.y - 0.4);
+  return un(Hit(cloth * 0.9, 1), Hit(leg * 0.9, 2));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.color = vec3(0.095, 0.17, 0.085) * (0.7 + 0.6 * noise(p * 75.0)); m.rough = 1.0; } else { m.color = vec3(0.45, 0.24, 0.1); m.rough = 0.4; m.coat = 0.3; } return m; }`,
+  },
+  // A concrete model of a stepped building, with one long stair.
+  'architecture-interior-studio': {
+    light: [0.605, 0.605, 0.597], dark: [0.7, 0.7, 0.75],
+    glsl: `${camera([3.6, 3.4, 7.6], [0, 1.35, 0], 1.8)}
+Hit scene(vec3 p) {
+  float d = sdBox(p - vec3(0, 0.35, 0), vec3(1.5, 0.35, 1.1), 0.01); d = min(d, sdBox(p - vec3(-0.3, 1.05, -0.2), vec3(1.2, 0.37, 0.9), 0.01)); d = min(d, sdBox(p - vec3(-0.65, 1.8, -0.35), vec3(0.85, 0.42, 0.75), 0.01));
+  d = max(d, -sdBox(p - vec3(-0.65, 1.8, 0.4), vec3(0.6, 0.27, 0.6), 0.01)); d = max(d, -sdBox(p - vec3(-0.5, 1.03, 0.7), vec3(0.75, 0.22, 0.6), 0.01)); for (int i = 0; i < 5; i++) d = max(d, -sdBox(p - vec3(-1.2 + float(i) * 0.36, 0.32, 1.1), vec3(0.11, 0.24, 0.35), 0.005));
+  d = max(d, -sdCyl((p - vec3(0.9, 1.05, 0.5)).xzy, 0.6, 0.24, 0.005)); float s = 1e3; for (int i = 0; i < 9; i++) s = min(s, sdBox(p - vec3(1.18, 0.35 + float(i) * 0.04, 1.25 - float(i) * 0.14), vec3(0.28, 0.35 + float(i) * 0.04, 0.072), 0.003)); d = min(d, s);
+  return un(Hit(d * 0.9, 1), Hit(sdBox(p - vec3(0, 0.0, 0.1), vec3(2.0, 0.035, 1.7), 0.01), 2));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; m.rough = 0.95; if (id == 1) m.color = vec3(0.56, 0.55, 0.52) * (0.8 + 0.3 * fbm(p * 9.0)) - 0.12 * smoothstep(0.76, 0.82, noise(p * 34.0)); else m.color = mix(vec3(0.5, 0.31, 0.15), vec3(0.62, 0.42, 0.22), noise(p * vec3(3, 3, 34))); return m; }`,
+  },
+  // A young tree in a clay pot.
+  'nonprofit-charity': {
+    light: [0.612, 0.624, 0.586], dark: [0.55, 0.9, 0.3],
+    glsl: `${camera([0.9, 2.3, 7.8], [0, 1.45, 0], 2.05)}
+float leaf(vec3 p, vec3 o, float yaw, float tilt, float s) { p -= o; p.xz = rot(yaw) * p.xz; p.xy = rot(tilt) * p.xy; p /= s; p.x -= 0.34; p.y += 0.25 * p.x * p.x - 0.14 * abs(p.z); float w = 0.17 * sqrt(max(0.0, 1.0 - pow(abs(p.x) / 0.36, 1.8))); float d = max(max(abs(p.z) - w, abs(p.x) - 0.36), abs(p.y) - 0.012); return d * s * 0.6; }
+Hit scene(vec3 p) {
+  float r = length(p.xz); float pot = max(r - mix(0.5, 0.72, clamp(p.y / 0.95, 0.0, 1.0)), abs(p.y - 0.46) - 0.46); pot = min(pot, sdCyl(p - vec3(0, 0.98, 0), 0.13, 0.82, 0.04)); pot = max(pot, -sdCyl(p - vec3(0, 1.1, 0), 0.16, 0.68, 0.02)) ; float soil = sdCyl(p - vec3(0, 0.95, 0), 0.06, 0.68, 0.02) - 0.03 * noise(p * 14.0);
+  float bend = 0.07 * sin(p.y * 2.2); float stem = sdCapsule(p - vec3(bend, 0, 0), vec3(0, 0.95, 0), vec3(0, 2.6, 0), 0.032); float l = 1e3; for (int i = 0; i < 9; i++) { float f = float(i); float y = 1.45 + f * 0.145; l = min(l, leaf(p, vec3(0.07 * sin(y * 2.2), y, 0), f * 2.4, 0.55 - f * 0.03, 1.15 - f * 0.05)); }
+  return un(un(Hit(pot * 0.85, 1), Hit(soil * 0.7, 2)), un(Hit(stem * 0.9, 3), Hit(l, 4)));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; m.rough = 0.9; if (id == 1) m.color = vec3(0.56, 0.2, 0.09) * (0.85 + 0.3 * fbm(p * 10.0)); else if (id == 2) m.color = vec3(0.045, 0.026, 0.015); else if (id == 3) m.color = vec3(0.2, 0.14, 0.05); else { m.color = mix(vec3(0.06, 0.19, 0.025), vec3(0.2, 0.36, 0.06), noise(p * 3.0)); m.coat = 0.35; m.rough = 0.35; } return m; }`,
+  },
+  // A brass compass with an open face.
+  'tour-operator': {
+    light: [0.616, 0.609, 0.582], dark: [1.0, 0.65, 0.3],
+    glsl: `${camera([0.9, 3.9, 6.6], [0, 0.95, 0], 2.05)}
+Hit scene(vec3 p) {
+  vec3 q = p - vec3(0, 0.92, 0); q.yz = rot(0.62) * q.yz; float r = length(q.xz); float a = atan(q.x, -q.z); float body = max(sdCyl(q, 0.2, 1.15, 0.07), -sdCyl(q - vec3(0, 0.2, 0), 0.14, 1.0, 0.02)); body += 0.006 * sin(a * 90.0) * smoothstep(1.1, 1.15, r) ; float dial = sdCyl(q - vec3(0, 0.05, 0), 0.015, 1.02, 0.005);
+  float na = 0.5; vec3 k = q - vec3(0, 0.13, 0); k.xz = rot(na) * k.xz; float needle = max(abs(k.y) - 0.014, (abs(k.x) * 0.72 + abs(k.z) * 0.12 - 0.088)); needle = min(needle * 0.9, sdCyl(k, 0.035, 0.07, 0.02)); vec3 bow = q - vec3(0, 0, -1.34); float loop_ = sdTorus(bow, vec2(0.19, 0.045)); loop_ = min(loop_, sdCyl((q - vec3(0, 0, -1.16)).xzy, 0.08, 0.1, 0.02));
+  float prop = sdBox(p - vec3(0, 0.2, -0.75), vec3(0.5, 0.2, 0.28), 0.03);
+  return un(un(Hit(min(body, loop_) * 0.9, 1), Hit(dial, 2)), un(Hit(needle, k.z < 0.0 ? 3 : 4), Hit(prop, 5)));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.metal = 1.0; m.color = vec3(0.82, 0.58, 0.27); m.rough = 0.2; } else if (id == 2) { vec3 q = p - vec3(0, 0.92, 0); q.yz = rot(0.62) * q.yz; float r = length(q.xz), a = atan(q.x, -q.z) / 6.28318; float tick = step(abs(fract(a * 72.0 + 0.5) - 0.5), 0.1) * step(0.88, r) * step(r, 0.95); tick = max(tick, step(abs(fract(a * 8.0 + 0.5) - 0.5), 0.03) * step(0.76, r) * step(r, 0.95)); float star = step(abs(fract(a * 4.0 + 0.5) - 0.5) * 2.0 + r * 1.55, 1.0) * step(0.1, r); m.color = mix(vec3(0.84, 0.79, 0.67), vec3(0.06, 0.05, 0.05), max(tick, star * 0.45)); m.rough = 0.6; } else if (id == 3) { m.color = vec3(0.62, 0.04, 0.02); m.coat = 0.5; } else if (id == 4) { m.color = vec3(0.04, 0.05, 0.08); m.coat = 0.5; } else { m.color = vec3(0.34, 0.18, 0.08); m.rough = 0.8; } return m; }`,
+  },
+  // Five tulips in a round white vase.
+  'florist': {
+    light: [0.616, 0.616, 0.601], dark: [1.0, 0.45, 0.45],
+    glsl: `${camera([0.8, 2.2, 8.2], [0, 1.6, 0], 2.05)}
+float tulip(vec3 p, float s) { p.y *= 0.82; float a = atan(p.x, p.z) + s; float r = length(p); float d = r - 0.3 * (1.0 - 0.2 * smoothstep(0.0, 0.3, p.y)) - 0.03 * abs(sin(a * 1.5)) * smoothstep(-0.2, 0.25, p.y); d = max(d, p.y - 0.2 - 0.1 * abs(sin(a * 1.5))); return smax(d, -(length(p - vec3(0, 0.18, 0)) - 0.2), 0.03); }
+Hit scene(vec3 p) {
+  vec3 q = p - vec3(0, 0.62, 0); float vase = smin(sdEll(q, vec3(0.72, 0.64, 0.72)), sdCyl(p - vec3(0, 1.28, 0), 0.14, 0.3, 0.03), 0.2); vase = max(vase, -sdCyl(p - vec3(0, 1.4, 0), 0.3, 0.24, 0.02)); vase = max(vase, -p.y); Hit h = Hit(vase * 0.9, 1);
+  for (int i = 0; i < 5; i++) { vec3 t = i == 0 ? vec3(0.02, 2.75, 0.15) : i == 1 ? vec3(-0.62, 2.4, 0.1) : i == 2 ? vec3(0.64, 2.45, -0.05) : i == 3 ? vec3(-0.28, 2.95, -0.35) : vec3(0.34, 2.2, 0.5); vec3 ax = normalize(t - vec3(0, 1.0, 0)); vec3 c = p - t; c.xy = rot(atan(ax.x, ax.y)) * c.xy; c.yz = rot(-atan(ax.z, ax.y)) * c.yz; h = un(h, Hit(tulip(c, float(i)) * 0.7, i == 1 || i == 4 ? 3 : 2)); h = un(h, Hit(sdCapsule(p, vec3(t.x * 0.15, 1.2, t.z * 0.15), t - ax * 0.25, 0.032), 4)); }
+  for (int i = 0; i < 4; i++) { float f = float(i); vec3 l = p - vec3(0, 1.32, 0); l.xz = rot(f * 1.7 + 0.5) * l.xz; l.x -= 0.1 + 0.42 * l.y * l.y; float w = 0.15 * sin(clamp(l.y / 1.15, 0.0, 1.0) * 3.14); float e = max(max(abs(l.z) - w, abs(l.x - 0.6 * abs(l.z)) - 0.012), max(-l.y, l.y - 1.15)); h = un(h, Hit(e * 0.45, 4)); }
+  return h;
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.color = vec3(0.86, 0.85, 0.82); m.coat = 0.7; m.rough = 0.1; } else if (id == 2) { m.color = mix(vec3(0.72, 0.09, 0.05), vec3(0.85, 0.3, 0.1), noise(p * vec3(20, 3, 20))); m.coat = 0.25; m.rough = 0.4; } else if (id == 3) { m.color = mix(vec3(0.85, 0.5, 0.42), vec3(0.9, 0.7, 0.58), noise(p * vec3(20, 3, 20))); m.coat = 0.2; } else { m.color = mix(vec3(0.07, 0.2, 0.05), vec3(0.16, 0.32, 0.09), noise(p * vec3(12, 2, 12))); m.coat = 0.3; m.rough = 0.4; } return m; }`,
+  },
+  // A cup of black coffee on a saucer, and a few beans.
+  'coffee-roaster': {
+    light: [0.624, 0.605, 0.582], dark: [1.0, 0.55, 0.25],
+    glsl: `${camera([0.9, 3.0, 7.2], [0, 1.05, 0], 1.95)}
+float bean(vec3 p, vec3 o, float a) { p -= o; p.xz = rot(a) * p.xz; float d = sdEll(p, vec3(0.19, 0.1, 0.13)); return max(d, -(length(vec2(p.z - 0.02 * sin(p.x * 18.0), p.y - 0.1)) - 0.022)) * 0.8; }
+Hit scene(vec3 p) {
+  float r = length(p.xz); vec3 q = p - vec3(0, 1.15, 0); float cup = smax(max(sdEll(q, vec3(0.92, 1.0, 0.92)), q.y), -q.y - 0.88, 0.05); float in_ = max(sdEll(q - vec3(0, 0.02, 0), vec3(0.85, 0.9, 0.85)), -2.0); cup = smax(cup, -in_, 0.03); float foot = sdCyl(p - vec3(0, 0.24, 0), 0.06, 0.44, 0.03);
+  float saucer = max(abs(p.y - 0.1 - 0.16 * smoothstep(0.5, 1.5, r)) - 0.035, r - 1.5); vec3 h_ = p - vec3(0.93, 0.8, 0); float handle = max(length(vec2(length(h_.xy * vec2(1.1, 1.0)) - 0.24, h_.z)) - 0.06, -(q.x - 0.6)); float coffee = max(in_ + 0.004, q.y + 0.17);
+  float b = min(bean(p, vec3(-1.15, 0.1, 1.5), 0.4), min(bean(p, vec3(-0.8, 0.1, 1.72), 1.9), bean(p, vec3(1.2, 0.1, 1.5), -0.5)));
+  return un(un(Hit(min(smin(cup, foot, 0.06), min(saucer * 0.8, handle)) * 0.85, 1), Hit(coffee, 2)), Hit(b, 3));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.color = vec3(0.86, 0.84, 0.79); m.coat = 0.8; m.rough = 0.08; } else if (id == 2) { m.color = mix(vec3(0.02, 0.007, 0.003), vec3(0.22, 0.09, 0.03), smoothstep(0.7, 0.84, length(p.xz))); m.coat = 1.0; m.rough = 0.02; } else { m.color = vec3(0.1, 0.038, 0.016); m.coat = 0.5; m.rough = 0.3; } return m; }`,
+  },
+  // A gold ring with one clear stone.
+  'jewelry-brand': {
+    light: [0.620, 0.612, 0.609], dark: [1.0, 0.75, 0.5],
+    glsl: `${camera([1.3, 2.1, 7.4], [0, 1.3, 0], 2.05)}
+float gem(vec3 p) { float a = atan(p.x, p.z); float s = 6.28318 / 8.0; a = (fract(a / s + 0.5) - 0.5) * s; float r = length(p.xz) * cos(a); float crown = (r - 0.46) * 0.75 + p.y * 0.66; float pav = (r - 0.46) * 0.72 - p.y * 0.69; return max(max(crown, pav), p.y - 0.17); }
+Hit scene(vec3 p) {
+  vec3 q = p - vec3(0, 1.02, 0); q.xz = rot(0.3) * q.xz; vec2 w = vec2(length(q.xy) - 0.94, q.z); float band = length(w * vec2(1.25, 1.0)) - 0.105; vec3 g = q - vec3(0, 1.34, 0); float pr = 1e3; for (int i = 0; i < 4; i++) { float a = 0.785 + float(i) * 1.5708; vec3 t = vec3(sin(a) * 0.43, 0.08, cos(a) * 0.43); pr = min(pr, sdCapsule(g, vec3(sin(a) * 0.08, -0.38, cos(a) * 0.08), t, 0.035)); pr = min(pr, length(g - t) - 0.05); }
+  return un(Hit(smin(band, pr, 0.05) * 0.85, 1), Hit(gem(g), 2));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.metal = 1.0; m.color = vec3(0.95, 0.72, 0.38); m.rough = 0.1; } else { m.glass = 2.1; m.rough = 0.0; m.color = vec3(1.0); m.absorb = vec3(0.04, 0.02, 0.01); } return m; }`,
+  },
+  // An orange megaphone.
+  'conference-event': {
+    light: [0.601, 0.609, 0.631], dark: [1.0, 0.45, 0.15],
+    glsl: `${camera([2.2, 2.2, 7.6], [0, 1.15, 0], 2.05)}
+Hit scene(vec3 p) {
+  vec3 q = p - vec3(-0.1, 0.99, 0); q.xz = rot(0.55) * q.xz; q.xy = rot(0.02) * q.xy; float x = q.x; float r = length(q.yz); float R = 0.24 + 0.72 * pow(clamp((x + 0.9) / 2.1, 0.0, 1.0), 1.7); float horn = max(abs(r - R) - 0.03, abs(x - 0.15) - 1.05) * 0.75; float rim = length(vec2(x - 1.2, r - 0.96)) - 0.065; float back = sdCyl((q - vec3(-1.15, 0, 0)).yxz, 0.28, 0.34, 0.06); float mouth = sdCyl((q - vec3(-1.5, 0, 0)).yxz, 0.09, 0.24, 0.03); float core = max(r - 0.16, abs(x - 0.0) - 0.9); core = min(core, sdEll(q - vec3(0.75, 0, 0), vec3(0.3, 0.2, 0.2)));
+  vec3 g = q - vec3(-1.02, -0.5, 0); g.xy = rot(-0.12) * g.xy; float grip = sdBox(g, vec3(0.13, 0.46, 0.11), 0.09); float trig = sdBox(g - vec3(0.17, 0.16, 0), vec3(0.05, 0.14, 0.05), 0.03); float foot = sdBox(p - vec3(-0.95, 0.06, 0.0), vec3(0.0), 0.0);
+  return un(un(Hit(horn, 1), Hit(min(rim, min(back, grip)), 2)), un(Hit(min(mouth, trig), 3), Hit(core, 3)));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; m.coat = 0.7; m.rough = 0.15; if (id == 1) m.color = vec3(0.86, 0.22, 0.03); else if (id == 2) m.color = vec3(0.86, 0.85, 0.82); else m.color = vec3(0.03); return m; }`,
+  },
+  // A tire on a steel rim.
+  'auto-repair-shop': {
+    light: [0.605, 0.609, 0.612], dark: [0.95, 0.4, 0.15],
+    glsl: `${camera([2.6, 2.1, 7.6], [0, 1.3, 0], 2.05)}
+Hit scene(vec3 p) {
+  vec3 q = p - vec3(0, 1.32, 0); q.xz = rot(0.28) * q.xz; float r = length(q.xy), a = atan(q.x, q.y); vec2 w = abs(vec2(r - 1.06, q.z)) - vec2(0.27, 0.4) + 0.16; float tire = min(max(w.x, w.y), 0.0) + length(max(w, 0.0)) - 0.16; float z = abs(q.z); float tread = step(0.36, abs(fract(a * 11.0 + z * 2.2) - 0.5)) * step(0.1, z); tread = max(tread, step(abs(z - 0.12), 0.02)); tire += 0.03 * tread * smoothstep(1.24, 1.3, r); tire += 0.006 * sin(r * 90.0) * smoothstep(0.34, 0.38, z) * step(r, 1.16);
+  float rim = max(abs(r - 0.78) - 0.045, abs(q.z) - 0.36); rim = min(rim, length(vec2(r - 0.79, q.z - 0.36)) - 0.045); float s = 6.28318 / 5.0; float b = (fract(a / s + 0.5) - 0.5) * s; vec2 k = vec2(r * sin(b), r * cos(b)); float spoke = sdBox(vec3(abs(k.x) - 0.1 - 0.05 * k.y, k.y - 0.42, q.z - 0.2 + 0.1 * k.y), vec3(0.045, 0.38, 0.06), 0.02); float hub = sdCyl((q - vec3(0, 0, 0.17)).xzy, 0.1, 0.22, 0.04); float nut = length(vec3(k.x, k.y - 0.14, q.z - 0.28)) - 0.032; float drum = sdCyl((q + vec3(0, 0, 0.1)).xzy, 0.04, 0.6, 0.01);
+  return un(un(Hit(tire * 0.7, 1), Hit(min(rim, smin(spoke, hub, 0.05)) * 0.85, 2)), un(Hit(nut, 3), Hit(drum, 4)));
+}
+Mat material(int id, vec3 p, vec3 n) { Mat m = BASE; if (id == 1) { m.color = vec3(0.022) + 0.012 * noise(p * 30.0); m.rough = 0.75; m.coat = 0.12; } else if (id == 2) { m.metal = 1.0; m.color = vec3(0.8, 0.81, 0.82); m.rough = 0.2; } else if (id == 3) { m.metal = 1.0; m.color = vec3(0.5); m.rough = 0.15; } else { m.metal = 1.0; m.color = vec3(0.3, 0.29, 0.28); m.rough = 0.5; } return m; }`,
+  },
 };

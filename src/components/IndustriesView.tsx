@@ -24,6 +24,10 @@ interface IndustriesViewProps {
   onUseIndustry: (industry: Industry, look: IndustryLookId) => void;
 }
 
+const hasLook = (item: Industry, id: IndustryLookId) => item.styles.some((style) => style.id === id);
+const lookInQuery = (item: Industry, query: string) =>
+  INDUSTRY_LOOKS.find((look) => hasLook(item, look.id) && query.toLowerCase().includes(look.name.toLowerCase()))?.id;
+
 const SECTORS = INDUSTRY_SECTORS.map(({ id, shortTitle, description }) => ({ id, label: shortTitle, description }));
 
 interface IndustryCardProps {
@@ -50,7 +54,7 @@ function IndustryCard({ industry, lookId, onLook, highlighted, inBrand, onUse }:
       >
         {near && <IndustryPreview industry={industry} lookId={lookId} />}
       </div>
-      <LookSwitcher name={industry.name} value={lookId} onChange={onLook} className="-mx-1 -my-1" />
+      <LookSwitcher industry={industry} value={lookId} onChange={onLook} className="-mx-1 -my-1" />
       <div className="px-0.5 space-y-2.5">
         <div>
           <h3 className="text-[15px] font-semibold tracking-[-0.012em] text-[var(--ink)]">{industry.name}</h3>
@@ -82,40 +86,42 @@ function IndustryCard({ industry, lookId, onLook, highlighted, inBrand, onUse }:
 export function IndustriesView({ industries, focusedIndustryId, brandIndustryId, brandLook, onUseIndustry }: IndustriesViewProps) {
   const [sector, setSector] = useState<'all' | IndustrySectorId>('all');
   const [query, setQuery] = useState('');
-  // One look for all templates, and changes for single ones. 'mixed' shows each in the look that fits it best.
-  const [allLook, setAllLook] = useState<'mixed' | IndustryLookId>('mixed');
+  // One look shows only the templates that have it. 'all' shows each in the look that fits it best.
+  const [style, setStyle] = useState<'all' | IndustryLookId>('all');
   const [ownLooks, setOwnLooks] = useState<Record<string, IndustryLookId>>({});
-  const lookOf = (item: Industry) => ownLooks[item.id] ?? (allLook === 'mixed' ? item.defaultLook : allLook);
+  /** A search such as "vintage bistro" opens the bistro in that look. */
+  const lookOf = (item: Industry) => ownLooks[item.id] ?? (style === 'all' ? lookInQuery(item, query) : style) ?? item.defaultLook;
   const clearFilters = () => {
     setSector('all');
+    setStyle('all');
     setQuery('');
   };
   const highlightedId = useFocusedEntry(focusedIndustryId, 'industry-', clearFilters);
   const entries = useMemo(() => industries.map(({ sector: category }) => ({ category })), [industries]);
   const filtered = useMemo(() => {
-    const scoped = sector === 'all' ? industries : industries.filter((item) => item.sector === sector);
+    const scoped = industries.filter((item) => (sector === 'all' || item.sector === sector) && (style === 'all' || hasLook(item, style)));
     return rankIndustries(scoped, query).map((m) => m.item);
-  }, [industries, sector, query]);
+  }, [industries, sector, style, query]);
 
   return (
     <div className="space-y-7">
       <ViewHeader
         title="Templates"
         subtitle="Pick the kind of business, then a look. The previews work, so try them."
-        count={{ shown: filtered.length, total: industries.length, filtered: sector !== 'all' || query.trim() !== '' }}
+        count={{ shown: filtered.length, total: industries.length, filtered: sector !== 'all' || style !== 'all' || query.trim() !== '' }}
       >
         <div className="flex gap-2 w-full sm:w-auto">
           <div className="relative shrink-0">
             <select
-              aria-label="Look of all templates"
-              value={allLook}
+              aria-label="Show templates in one look"
+              value={style}
               onChange={(e) => {
-                setAllLook(e.target.value as 'mixed' | IndustryLookId);
+                setStyle(e.target.value as 'all' | IndustryLookId);
                 setOwnLooks({});
               }}
               className="h-9 pl-3 pr-8 rounded-full appearance-none bg-[var(--surface-subtle)] text-[13px] font-medium text-[var(--ink)] cursor-pointer"
             >
-              <option value="mixed">All looks</option>
+              <option value="all">All looks</option>
               {INDUSTRY_LOOKS.map((look) => <option key={look.id} value={look.id}>{look.name}</option>)}
             </select>
             <ChevronDown aria-hidden="true" className="absolute right-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 pointer-events-none text-[var(--ink-muted)]" />
@@ -125,7 +131,7 @@ export function IndustriesView({ industries, focusedIndustryId, brandIndustryId,
       </ViewHeader>
       <CategoryGroup ariaLabel="Filter templates by kind of business" categories={SECTORS} entries={entries} value={sector} onChange={setSector} />
       {filtered.length === 0 ? (
-        <EmptyResults title="No matching templates" hint={`Clear your search to see all ${industries.length} templates.`} onClear={clearFilters} />
+        <EmptyResults title="No matching templates" hint={`Clear your search and filters to see all ${industries.length} templates.`} onClear={clearFilters} />
       ) : (
         <div className="grid md:grid-cols-2 3xl:grid-cols-3 gap-x-7 gap-y-11">
           {filtered.map((industry) => (

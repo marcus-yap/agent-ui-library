@@ -131,9 +131,9 @@ for (const w of websites) {
 llmsLines.push('');
 llmsLines.push(`## Industry Templates (${industries.length})`);
 llmsLines.push('');
-llmsLines.push(`Each one comes in ${industryLooks.length} looks. Add \`look=\` to \`/api/v1/pack\`: ${industryLooks.map((look) => `\`${look.id}\``).join(', ')}.`, '');
+llmsLines.push(`Each one comes in three to six of these ${industryLooks.length} looks. Add \`look=\` to \`/api/v1/pack\`: ${industryLooks.map((look) => `\`${look.id}\``).join(', ')}.`, '');
 for (const item of industries) {
-  llmsLines.push(`- [${item.name}](${pageUrl('industries', item.id)}) (\`${item.id}\`): ${item.summary}`);
+  llmsLines.push(`- [${item.name}](${pageUrl('industries', item.id)}) (\`${item.id}\`): ${item.summary} Looks: ${item.styles.map((style) => style.id).join(', ')}.`);
 }
 llmsLines.push('');
 llmsLines.push(`## UI Sound Engineering (${sounds.length})`);

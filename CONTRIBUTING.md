@@ -24,8 +24,8 @@ Requires **Node.js 22+** (the published CLI in `packages/cli` supports Node.js 1
 - **Font pairings:** Add under `src/data/fonts.ts`.
 - **Guidelines & HIG chapters:** Add under `src/data/foundations.ts`.
 - **Agent prompts:** Add under `src/data/prompts.ts`. Every prompt must be **100% self-contained** — do not reference local `skills/*.md` file paths inside copyable prompt text.
-- **Industry templates:** Add the look and the words under `src/data/industries.ts`, and a working preview in `src/industries/`. Register the preview in `IndustryPreview.tsx`. For the other looks, add colors to `src/data/industryLooks.ts`, three choices to `src/industries/looks/content.ts`, and a scene to `scripts/renders/scenes.mjs` for the light and the dark photo. The brand checkout, `/industries/<id>`, and the API use the same entry.
-- **Exemplar websites:** Add under `src/data/websites.ts` using valid pattern IDs in `notablePatterns` and 6-digit hex palette colors.
+- **Industry templates:** Add the words and three to six `styles` to a file in `src/data/templates/`. Add colors to `src/data/industryLooks.ts`, three choices to `src/industries/looks/content.ts`, and a scene to `scripts/renders/scenes.mjs` for the light and the dark photo. A drawing in `src/industries/` is optional: register it in `IndustryPreview.tsx` and list `illustrated` in `styles`. The brand checkout, `/industries/<id>`, and the API use the same entry.
+- **Exemplar websites:** Add under `src/data/websites.ts` using valid pattern IDs in `notablePatterns` and 6-digit hex palette colors. Open the site in a browser and read the colors from the screen.
 - **Ecosystem tools:** Add libraries, skills, and guides under `src/data/ecosystem.ts`. A real product or studio site belongs in `websites.ts`. Do not put the same site in both.
 
 ## Pages

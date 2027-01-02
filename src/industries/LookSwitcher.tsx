@@ -1,12 +1,12 @@
-import { INDUSTRY_LOOKS } from '../data/industryLooks';
-import type { IndustryLookId } from '../types/catalog';
+import { looksFor } from '../data/industryLooks';
+import type { Industry, IndustryLookId } from '../types/catalog';
 import { moveWithArrows } from '../utils/moveWithArrows';
 
 /** Changes the look of one template. The business, its words, and its needs stay the same. */
-export function LookSwitcher({ name, value, onChange, className = '' }: { name: string; value: IndustryLookId; onChange: (id: IndustryLookId) => void; className?: string }) {
+export function LookSwitcher({ industry, value, onChange, className = '' }: { industry: Industry; value: IndustryLookId; onChange: (id: IndustryLookId) => void; className?: string }) {
   return (
-    <div role="radiogroup" aria-label={`Look of ${name}`} onKeyDown={moveWithArrows} className={`flex flex-wrap gap-x-0.5 gap-y-1 ${className}`}>
-      {INDUSTRY_LOOKS.map((look) => (
+    <div role="radiogroup" aria-label={`Look of ${industry.name}`} onKeyDown={moveWithArrows} className={`flex flex-wrap gap-x-0.5 gap-y-1 ${className}`}>
+      {looksFor(industry, value).map((look) => (
         <button
           key={look.id}
           type="button"

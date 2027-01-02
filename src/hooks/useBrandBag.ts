@@ -62,7 +62,13 @@ export function useBrandBag({
     let active = true;
     loadLibrary().then(
       (loaded) => {
-        if (active) setLibrary(loaded);
+        if (!active) return;
+        setLibrary(loaded);
+        // A bag from before 2027 can hold an old name of a look.
+        setBrandBag((prev) => {
+          const look = loaded.readLookId(prev.industryLook) ?? EMPTY_BRAND_BAG.industryLook;
+          return look === prev.industryLook ? prev : { ...prev, industryLook: look };
+        });
       },
       () => {
         if (!active) return;

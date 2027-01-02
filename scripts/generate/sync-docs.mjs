@@ -43,7 +43,7 @@ export function syncDocs() {
       `- **${foundations.length} Guidelines & HIG chapters** covering Apple HIG & Liquid Glass, Material Design 3 Expressive, Microsoft Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski's motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA, Gestalt principles, and the production CSS baseline.`,
       `- **${prompts.length} self-contained frontend & design prompts** that copy cleanly with zero broken local file paths (ASD-STE100 plain technical English, DESIGN.md brief gate, 3-step unslop workflow, modern CSS audit, and HIG/WCAG/Vercel reviews).`,
       `- **${websites.length} curated exemplar websites** with structured craft tear-downs, clickable notable pattern tags, and original style prompts.`,
-      `- **${industries.length} industry templates** (restaurants, salon, clinic, gym, agency, trades, products, and software), each with a live preview in six looks (minimal, modern, Apple-like, futuristic, editorial, and illustrated), colors, fonts, sample copy, page sections, and what that business needs.`,
+      `- **${industries.length} industry templates** (food, beauty and health, hotels and travel, stores, professionals, trades, products, tech, and education), each with a live preview in three to six looks with plain names, such as Minimalist, Vintage, or Sleek premium, colors, fonts, sample copy, page sections, and what that business needs.`,
       `- **${ecosystem.length} ecosystem resources** covering copy-paste component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.`,
     ].join('\n'),
   );

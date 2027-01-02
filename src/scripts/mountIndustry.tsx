@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { industryColors, industryDesignUrl, industryLookLines, industryPrompt } from '../brand/industry';
 import { INDUSTRIES } from '../data/industries';
-import { isLookId, withLook } from '../data/industryLooks';
+import { lookOr, readLookId, withLook } from '../data/industryLooks';
 import { IndustryPreview } from '../industries/IndustryPreview';
 import { LookSwitcher } from '../industries/LookSwitcher';
 import type { Industry, IndustryLookId } from '../types/catalog';
@@ -33,8 +33,7 @@ function updatePage(base: Industry, lookId: IndustryLookId) {
 
 function Template({ industry, switcher }: { industry: Industry; switcher: Element }) {
   const [lookId, setLookId] = useState<IndustryLookId>(() => {
-    const wanted = new URLSearchParams(window.location.search).get('look');
-    return isLookId(wanted) ? wanted : industry.defaultLook;
+    return lookOr(industry, readLookId(new URLSearchParams(window.location.search).get('look')));
   });
   useEffect(() => updatePage(industry, lookId), [industry, lookId]);
   const choose = (next: IndustryLookId) => {
@@ -46,7 +45,7 @@ function Template({ industry, switcher }: { industry: Industry; switcher: Elemen
   };
   return (
     <>
-      {createPortal(<LookSwitcher name={industry.name} value={lookId} onChange={choose} />, switcher)}
+      {createPortal(<LookSwitcher industry={industry} value={lookId} onChange={choose} />, switcher)}
       <IndustryPreview industry={industry} lookId={lookId} />
     </>
   );

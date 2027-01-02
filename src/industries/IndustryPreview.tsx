@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, type ComponentType, type CSSProperties } fro
 import { industryKit } from '../brand/industry';
 import { resolveThemes, type Theme } from '../brand/palette';
 import { LoadBoundary } from '../components/LoadBoundary';
-import { withLook, type StudioLookId } from '../data/industryLooks';
+import { lookOr, withLook, type StudioLookId } from '../data/industryLooks';
 import type { Industry, IndustryLookId } from '../types/catalog';
 import type { LookProps } from './looks/shared';
 
@@ -21,13 +21,25 @@ const PREVIEWS: Record<string, ComponentType> = {
   'saas-invoicing': lazy(() => import('./Invoicing')),
 };
 export const PREVIEW_IDS = Object.keys(PREVIEWS);
-/** The looks that all businesses share. The illustrated look has its own preview for each business, above. */
+/** The looks that all businesses share. The illustrated look has its own preview for each business that has one, above. */
 const LOOKS: Record<StudioLookId, ComponentType<LookProps>> = {
-  minimal: lazy(() => import('./looks/Minimal')),
-  modern: lazy(() => import('./looks/Modern')),
-  apple: lazy(() => import('./looks/Apple')),
-  futuristic: lazy(() => import('./looks/Futuristic')),
+  minimalist: lazy(() => import('./looks/Minimalist')),
+  'modern-clean': lazy(() => import('./looks/ModernClean')),
+  'sleek-premium': lazy(() => import('./looks/SleekPremium')),
+  luxury: lazy(() => import('./looks/Luxury')),
   editorial: lazy(() => import('./looks/Editorial')),
+  bold: lazy(() => import('./looks/Bold')),
+  playful: lazy(() => import('./looks/Playful')),
+  vibrant: lazy(() => import('./looks/Vibrant')),
+  retro: lazy(() => import('./looks/Retro')),
+  vintage: lazy(() => import('./looks/Vintage')),
+  classic: lazy(() => import('./looks/Classic')),
+  artisanal: lazy(() => import('./looks/Artisanal')),
+  corporate: lazy(() => import('./looks/Corporate')),
+  clinical: lazy(() => import('./looks/Clinical')),
+  'dark-moody': lazy(() => import('./looks/DarkMoody')),
+  futuristic: lazy(() => import('./looks/Futuristic')),
+  industrial: lazy(() => import('./looks/Industrial')),
 };
 
 const loadedFonts = new Set<string>();
@@ -39,7 +51,8 @@ function loadFont(fontImport?: string) {
 }
 
 /** A working piece of the site for one business, in its own colors and fonts. Give the parent a height. */
-export function IndustryPreview({ industry: base, lookId }: { industry: Industry; lookId: IndustryLookId }) {
+export function IndustryPreview({ industry: base, lookId: wanted }: { industry: Industry; lookId: IndustryLookId }) {
+  const lookId = lookOr(base, wanted);
   const industry = withLook(base, lookId);
   const { look } = industry;
   useEffect(() => loadFont(look.fontImport), [look.fontImport]);

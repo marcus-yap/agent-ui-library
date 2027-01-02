@@ -40,7 +40,7 @@
     "date": "2027-01-02"
   },
   "/styles": {
-    "hash": "c16769129619",
+    "hash": "6092d2db47e6",
     "date": "2027-01-02"
   },
   "/hig": {
@@ -52,7 +52,7 @@
     "date": "2027-01-02"
   },
   "/explore": {
-    "hash": "d46429f7f2fc",
+    "hash": "05d40c7c934e",
     "date": "2027-01-02"
   },
   "/patterns/squash-and-stretch-toggle": {
@@ -1116,55 +1116,151 @@
     "date": "2027-01-02"
   },
   "/industries/restaurant-fast-casual": {
-    "hash": "028f43b6917a",
+    "hash": "12837408f5f0",
     "date": "2027-01-02"
   },
   "/industries/restaurant-fast-food": {
-    "hash": "504e5be0fbbd",
+    "hash": "48688b2e6cc9",
     "date": "2027-01-02"
   },
   "/industries/restaurant-bistro": {
-    "hash": "48bf19a5f862",
+    "hash": "ec1b67b39262",
     "date": "2027-01-02"
   },
   "/industries/bakery-cafe": {
-    "hash": "d997da031722",
+    "hash": "5e310771ab6d",
+    "date": "2027-01-02"
+  },
+  "/industries/coffee-roaster": {
+    "hash": "06a303b733c6",
     "date": "2027-01-02"
   },
   "/industries/hair-salon": {
-    "hash": "316375da632b",
+    "hash": "1d6ae9e9c0ac",
     "date": "2027-01-02"
   },
   "/industries/dental-clinic": {
-    "hash": "105c2f01ab1c",
+    "hash": "86ea449765fe",
     "date": "2027-01-02"
   },
   "/industries/fitness-studio": {
-    "hash": "b2edc1b3c530",
+    "hash": "4e7bc614eef4",
+    "date": "2027-01-02"
+  },
+  "/industries/nail-salon-spa": {
+    "hash": "3995c01fea24",
+    "date": "2027-01-02"
+  },
+  "/industries/primary-care-clinic": {
+    "hash": "a5a38700770a",
+    "date": "2027-01-02"
+  },
+  "/industries/barbershop": {
+    "hash": "d732e2b7f6a8",
+    "date": "2027-01-02"
+  },
+  "/industries/yoga-pilates-studio": {
+    "hash": "ceb4ad4a99be",
+    "date": "2027-01-02"
+  },
+  "/industries/veterinary-clinic": {
+    "hash": "7c2d3903d2fe",
+    "date": "2027-01-02"
+  },
+  "/industries/boutique-hotel": {
+    "hash": "eb95ddcfd40c",
+    "date": "2027-01-02"
+  },
+  "/industries/wedding-event-venue": {
+    "hash": "a4712f8e3e0b",
+    "date": "2027-01-02"
+  },
+  "/industries/tour-operator": {
+    "hash": "323117aa98a9",
+    "date": "2027-01-02"
+  },
+  "/industries/dtc-apparel-store": {
+    "hash": "0e3e371fd0f4",
+    "date": "2027-01-02"
+  },
+  "/industries/furniture-home-store": {
+    "hash": "e5aa8c64cd47",
+    "date": "2027-01-02"
+  },
+  "/industries/florist": {
+    "hash": "ee761241eacd",
+    "date": "2027-01-02"
+  },
+  "/industries/jewelry-brand": {
+    "hash": "ac042f38f695",
+    "date": "2027-01-02"
+  },
+  "/industries/real-estate-agent": {
+    "hash": "fa3b37cde0a3",
+    "date": "2027-01-02"
+  },
+  "/industries/law-firm": {
+    "hash": "d0f25c36ab2e",
+    "date": "2027-01-02"
+  },
+  "/industries/photographer-portfolio": {
+    "hash": "e1d3b80a298d",
+    "date": "2027-01-02"
+  },
+  "/industries/architecture-interior-studio": {
+    "hash": "c79a6f61e9af",
     "date": "2027-01-02"
   },
   "/industries/marketing-agency": {
-    "hash": "cb06d9080484",
+    "hash": "839a29fe2466",
     "date": "2027-01-02"
   },
   "/industries/home-services": {
-    "hash": "4ef1e6cde43d",
+    "hash": "69135508b122",
+    "date": "2027-01-02"
+  },
+  "/industries/home-cleaning-service": {
+    "hash": "d114cbf419f9",
+    "date": "2027-01-02"
+  },
+  "/industries/auto-repair-shop": {
+    "hash": "96c39fde5953",
     "date": "2027-01-02"
   },
   "/industries/skincare-product": {
-    "hash": "d170ed94445a",
+    "hash": "e4834748b3cb",
     "date": "2027-01-02"
   },
   "/industries/audio-product": {
-    "hash": "02a8365c526f",
+    "hash": "1209c7dcc91b",
     "date": "2027-01-02"
   },
   "/industries/saas-invoicing": {
-    "hash": "92def4fe1809",
+    "hash": "09734110aa90",
+    "date": "2027-01-02"
+  },
+  "/industries/ai-startup": {
+    "hash": "3cf3e731fd55",
+    "date": "2027-01-02"
+  },
+  "/industries/fintech-app": {
+    "hash": "a0c34cdec12e",
+    "date": "2027-01-02"
+  },
+  "/industries/conference-event": {
+    "hash": "cd42c5dc23bf",
+    "date": "2027-01-02"
+  },
+  "/industries/online-course-platform": {
+    "hash": "14e955324b7e",
+    "date": "2027-01-02"
+  },
+  "/industries/nonprofit-charity": {
+    "hash": "e1d6665e90b3",
     "date": "2027-01-02"
   },
   "/openapi.json": {
-    "hash": "24e2771de02d",
+    "hash": "eee99423957d",
     "date": "2027-01-02"
   },
   "/.well-known/api-catalog": {
@@ -1172,11 +1268,11 @@
     "date": "2027-01-02"
   },
   "/llms.txt": {
-    "hash": "f01e13216e1d",
+    "hash": "ac8565d1596b",
     "date": "2027-01-02"
   },
   "/llms-full.txt": {
-    "hash": "fb2c02e1635c",
+    "hash": "a897d064e8ba",
     "date": "2027-01-02"
   },
   "/catalog.json": {
@@ -1192,7 +1288,7 @@
     "date": "2027-01-02"
   },
   "/styles.json": {
-    "hash": "6a4bfeb02a99",
+    "hash": "9a03dc875bf5",
     "date": "2027-01-02"
   },
   "/foundations.json": {
@@ -1204,11 +1300,11 @@
     "date": "2027-01-02"
   },
   "/websites.json": {
-    "hash": "24ec8fa06748",
+    "hash": "14cd73436783",
     "date": "2027-01-02"
   },
   "/industries.json": {
-    "hash": "e9917430621a",
+    "hash": "a899f3cde010",
     "date": "2027-01-02"
   },
   "/ecosystem.json": {
@@ -1216,11 +1312,11 @@
     "date": "2027-01-02"
   },
   "/AGENTS.md": {
-    "hash": "4a6b563a44d4",
+    "hash": "4a7686f2158d",
     "date": "2027-01-02"
   },
   "/CLAUDE.md": {
-    "hash": "4a6b563a44d4",
+    "hash": "4a7686f2158d",
     "date": "2027-01-02"
   },
   "/ECOSYSTEM.md": {
@@ -1228,7 +1324,7 @@
     "date": "2027-01-02"
   },
   "/.well-known/agent-skills/index.json": {
-    "hash": "0ecc99457ccd",
+    "hash": "51e0af960401",
     "date": "2027-01-02"
   },
   "/skills/ui-design-foundations/SKILL.md": {
