@@ -31,7 +31,7 @@ const sdk = Object.fromEntries(
   ),
 );
 
-async function swiftc(dir, files, { ios = false, version = '17.0', language = '6', output = null }) {
+async function swiftc(dir, files, { ios = false, version = '17.0', language = '6', output = null } = {}) {
   // macOS 14 came out with iOS 17, and both are on 26 now.
   const target = ios ? `arm64-apple-ios${version}-simulator` : `arm64-apple-macosx${version === '26.0' ? version : '14.0'}`;
   const mode = output ? ['-o', output] : ['-typecheck'];
