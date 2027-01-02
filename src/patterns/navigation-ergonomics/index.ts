@@ -8,6 +8,7 @@ const ORDER = [
   'traveling-tooltip',
   'dropdown-menus',
   'priority-plus-tabs',
+  'stretch-tab-indicator',
   'amazon-safe-triangle',
   'hit-slop',
   'breadcrumb-overflow',

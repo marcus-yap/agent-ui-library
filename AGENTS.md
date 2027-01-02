@@ -33,7 +33,7 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 
 1. **Live HTML/CSS + minimal JS (~97% of UI):** Default choice. Accessible, crisp at any DPI, and directly reusable.
 <!-- AUTO:CANVAS_ISLANDS:START -->
-2. **Targeted `<canvas>` islands (6 demos):** Only for pixel/particle/mesh/curve effects DOM handles poorly (`gravity-dissolve`, `spring-vs-easing-curves`, `stripe-animated-mesh-canvas`, `dot-field-reveal`, `blurhash-placeholders`, `slop-dithering`).
+2. **Targeted `<canvas>` islands (7 demos):** Only for pixel/particle/mesh/curve effects DOM handles poorly (`gravity-dissolve`, `pixel-dissolve-swap`, `spring-vs-easing-curves`, `stripe-animated-mesh-canvas`, `dot-field-reveal`, `blurhash-placeholders`, `slop-dithering`).
 <!-- AUTO:CANVAS_ISLANDS:END -->
 3. **Avoid video/GIF specs:** Keep UI references interactive and code-readable.
 
@@ -95,7 +95,7 @@ After you change content, docs, or the API, run `npm run generate:docs`, then `n
 
 - `npm run generate:docs` — regenerates `public/` from `src/patterns/`, `src/data/`, and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
 <!-- AUTO:VERIFY_TOTALS:START -->
-- `npm run verify:catalog` — verifies 1-to-1 match for all 189 patterns, 52 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 15 guidelines, 28 self-contained prompts, 27 websites, and 46 ecosystem resources.
+- `npm run verify:catalog` — verifies 1-to-1 match for all 196 patterns, 52 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 15 guidelines, 28 self-contained prompts, 27 websites, and 46 ecosystem resources.
 <!-- AUTO:VERIFY_TOTALS:END -->
 - `npm run verify:agentic` — validates the build in `dist/`, OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.

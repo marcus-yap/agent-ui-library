@@ -1203,7 +1203,7 @@
           "Static Feeds"
         ],
         "summary": "List all UI craft patterns",
-        "description": "Returns the complete static catalog of 189 cross-platform UI patterns, timing specs, accessibility notes, Do/Avoid rules, and code snippets.",
+        "description": "Returns the complete static catalog of 196 cross-platform UI patterns, timing specs, accessibility notes, Do/Avoid rules, and code snippets.",
         "security": [],
         "parameters": [
           {

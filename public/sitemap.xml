@@ -24,11 +24,13 @@
   <url><loc>https://uimd.dev/patterns/rim-glow-button</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/hue-rotation</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/magnetic-slider</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/momentum-dial</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/diagonal-badge-pop</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/active-press-scale</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/sliding-segmented-control</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/copy-to-clipboard-morph</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/hold-to-confirm</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/slot-light-pulse</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/never-scale-from-zero</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/loading-button-width-lock</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/wrong-password-shake</loc><lastmod>2027-01-02</lastmod></url>
@@ -39,10 +41,12 @@
   <url><loc>https://uimd.dev/patterns/genie-effect</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/physics-drag-and-drop</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/gap-opening-reorder</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/make-room-overshoot</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/bending-photo-zoom</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/blurred-page-slide</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/ease-out-resize</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/gravity-dissolve</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/pixel-dissolve-swap</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/view-transitions</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/swipe-to-dismiss-sheets</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/interruptible-animations</loc><lastmod>2027-01-02</lastmod></url>
@@ -84,9 +88,11 @@
   <url><loc>https://uimd.dev/patterns/text-morph</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/odometer</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/skeleton-loaders</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/skeleton-sweep-reveal</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/blurhash-placeholders</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/optimistic-updates</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/upload-progress-retry</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/button-to-progress-bar</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/stale-while-revalidate</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/pre-rendering</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/undo-toasts</loc><lastmod>2027-01-02</lastmod></url>
@@ -107,6 +113,7 @@
   <url><loc>https://uimd.dev/patterns/traveling-tooltip</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/dropdown-menus</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/priority-plus-tabs</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/patterns/stretch-tab-indicator</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/amazon-safe-triangle</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/hit-slop</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/patterns/breadcrumb-overflow</loc><lastmod>2027-01-02</lastmod></url>
