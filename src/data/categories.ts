@@ -110,6 +110,13 @@ export const WEBSITE_CATEGORIES: { id: WebsiteCategoryId; label: string; descrip
   { id: 'editorial-type', label: 'Editorial & Type', description: 'Print-inspired rhythm, bold type pairing, industrial precision, and physical warmth.' },
   { id: 'consumer-mobile', label: 'Consumer & Mobile', description: 'Delightful cross-platform calendars, browsers, and utilities with fluid gestures.' },
   { id: 'design-systems', label: 'Design Systems', description: 'Accessible primitives, clear documentation anatomy, and living token references.' },
+  { id: 'fintech-banking', label: 'Fintech & Banking', description: 'Money products that earn trust with real screens, plain fees, and readable legal notes.' },
+  { id: 'ecommerce-retail', label: 'Ecommerce & Retail', description: 'Stores from skincare to luxury, with strong product pages, menus, and bags.' },
+  { id: 'public-sector', label: 'Public Sector & Civic', description: 'Government services and systems that work for everyone, on any device.' },
+  { id: 'data-viz', label: 'Data Viz & Dashboards', description: 'Charts that people can question: change the view, the place, and the year.' },
+  { id: 'ai-products', label: 'AI Products', description: 'Prompt fields, cited answers, and output that people can check and change.' },
+  { id: 'hospitality-travel', label: 'Hospitality & Travel', description: 'Hotels and trips, with booking in reach and photos that set the mood.' },
+  { id: 'nonprofit-impact', label: 'Nonprofit & Impact', description: 'Causes that show proof, and make it easy to give.' },
 ];
 
 export const SOUND_CATEGORIES: { id: SoundCategoryId; label: string; description: string }[] = [

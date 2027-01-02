@@ -1,7 +1,7 @@
 import { Choices, Cutout, useStudio, type LookProps } from './shared';
 
 /** One text size. The page is the same color as the backdrop, so the photo has no edge. */
-export default function Minimal({ industry }: LookProps) {
+export default function Minimalist({ industry }: LookProps) {
   const s = useStudio(industry);
   return (
     <div className="relative h-full overflow-hidden p-6 @lg:p-8 flex flex-col text-[15px] leading-[1.4] tracking-[-0.01em]">

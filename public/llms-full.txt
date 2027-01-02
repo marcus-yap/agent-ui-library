@@ -2,7 +2,7 @@
 
 Live showcase: https://uimd.dev/ | Curated by Marcus Yap | Repository: https://github.com/marcus-yap/agent-ui-library
 API Portal: https://uimd.dev/developers | CLI: https://uimd.dev/cli | OpenAPI 3.1: https://uimd.dev/openapi.json | API Catalog: https://uimd.dev/.well-known/api-catalog
-Total patterns: 196 | Dictionary terms: 52 | Sounds: 14 | Style kits: 12 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 17 | Prompts: 28 | Websites: 27 | Ecosystem resources: 46
+Total patterns: 196 | Dictionary terms: 52 | Sounds: 14 | Style kits: 19 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 17 | Prompts: 28 | Websites: 64 | Ecosystem resources: 46
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -6637,6 +6637,56 @@ Images: Simple drawings for products. One real photo of the counter at seven in 
 Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
 ```
 
+### Coffee roaster (`coffee-roaster`)
+- Summary: A small roaster that sells by taste first: say how you like your cup, and get one bag.
+```text
+Design and build a website for this business: coffee roaster. An online shop for a small coffee roaster. People pick a taste, see one coffee with its origin and roast date, and buy a bag or a subscription.
+
+Visitor: Someone who makes coffee at home and does not know what "washed" means. They want a bag that they will like.
+The one idea to build the page around: One question, one bag. People say how the last good cup tasted, and the page answers with one coffee and its roast date.
+
+Look: background #8A3A12, surface #632A0D, text #FFFFFF, secondary text #F6ECEC, accent #FFFFFF. 0 everywhere. Fonts: Anton 400 for headings, Archivo 500 to 700 for the rest. Motion: 120ms ease-out; colors swap at once.
+- The brand color fills the screen, and the headline fills the width. Use heavy, condensed capitals in two or three lines.
+- One flat block in a light color holds the photo, and touches the edge of the screen.
+- Choices are thick blocks of equal size. The chosen one is white.
+- Two colors, black, and white. No gradients, no shadows, and no thin text.
+
+Sections, in order:
+1. Find your taste: Three tastes, and one coffee for each.
+2. All coffees: Cards with taste, origin, process, and roast date.
+3. Subscription: How much, how often, and for which brewer, with the price of each delivery.
+4. How to brew it: Grams, water, and time for each brewer.
+5. Who grew it: The farm, the year, and the price that we paid.
+
+Voice: Exact about coffee, relaxed about everything else.
+- Name tastes that people know: "dark chocolate", not "complex".
+- Give the roast date and the last day it tastes good.
+- Do not write: "Elevate your morning ritual". Ten tasting notes for one bag.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "How did the last good cup taste?"
+- Under the headline: "We roast on Mondays and Thursdays. Your bag is never more than four days old when it leaves."
+- Main button: "Send me this bag"
+- Small lot: "60 bags of this one. We do not get more until next May."
+- Subscription: "Every two weeks. Skip or stop on this page, with no call."
+- Sold out: "Gone until Thursday. The Huila tastes close to it and is here now."
+
+It must have:
+- The roast date on each bag and on the product page.
+- Whole beans or ground, and for which brewer.
+- The price for each delivery of a subscription, and a way to skip one.
+- Shipping cost before the checkout.
+
+Leave out:
+- Altitude and variety as the first thing on a card.
+- A subscription that is chosen by default.
+- Brown text on a brown background.
+
+Images: One real object from the business, such as a white cup of black coffee on a saucer, with three beans beside it, cut out on a flat block of a light color, large, and cropped by the edge of the block. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
 ### Modern hair salon (`hair-salon`)
 - Summary: A color salon where people pick the shade they have and the shade they want, and see the time and price before they book.
 ```text
@@ -6784,6 +6834,806 @@ Images: The floor from above during a class. People of different ages in the mid
 Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
 ```
 
+### Nail salon and spa (`nail-salon-spa`)
+- Summary: A nail salon where people choose by how long it must last, and then by who does it.
+```text
+Design and build a website for this business: nail salon and spa. A website for a nail salon with two locations. Priced services, booking by location and then by technician, gift cards, and clear hygiene facts.
+
+Visitor: Someone with an event on Saturday. They want to know the price, the time in the chair, and if the tools are clean.
+The one idea to build the page around: Count the days. People say how long the color must last, and the page shows the service, the price, and the time that fit.
+
+Look: background #FFCEDA, surface #FFFFFF, text #440B1D, secondary text #6E2C40, accent #B0123E. 20px cards, 999px buttons, 2px outlines. Fonts: Bagel Fat One 400 for headings, Nunito 600 to 800 for the rest. Motion: 320ms cubic-bezier(0.34, 1.56, 0.64, 1); a sticker turns a little when its words change.
+- A light, happy background color, round heavy type, and dark outlines of 2px.
+- The answer is a sticker that sits at an angle over the photo. Use one sticker on each screen, not five.
+- Buttons have a solid edge below them and go down when people press them.
+- Write as people talk. A joke can replace a label, but never a price, an error, or a warning.
+
+Sections, in order:
+1. Services: Cards with price, minutes, and how long each one lasts.
+2. Book: Location, then technician, then time.
+3. Clean tools: What is sterilized, what is new, and what you can ask to see.
+4. Technicians: Real work by each person, and their free days.
+5. Gift cards: An amount, a date to send it, and no expiry in small text.
+
+Voice: Cheerful and quick, and serious about clean tools.
+- Give the price, the minutes, and the days it lasts, together.
+- Say how the tools are cleaned, in one sentence.
+- Do not write: "Pamper yourself, you deserve it". "From $" when most people pay more.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "How long must it last?"
+- Under the headline: "Steel tools go through the autoclave for every guest. Files are new, and you keep yours."
+- Main button: "Book with Linh"
+- Chip repair: "A chip in the first seven days? We fix it free. Walk in."
+- Polish: "8-free: made without the eight ingredients on this list."
+- Gift card: "Sent by email today, or printed at the desk."
+
+It must have:
+- The full price of each service, with removal of the old polish.
+- Booking by technician, and a choice for "anyone".
+- How tools are cleaned, in plain words.
+- The ingredient list behind a claim such as "8-free".
+
+Leave out:
+- Stock photos of hands that hold roses.
+- A price list as an image.
+- A booking that asks for an account first.
+
+Images: One real object from the business, such as a square bottle of raspberry nail polish, in a round or uneven shape, as if it was cut out with scissors and stuck on the page. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Primary care clinic (`primary-care-clinic`)
+- Summary: A doctor’s office that answers the first two questions first: can I be seen today, and what does it cost?
+```text
+Design and build a website for this business: primary care clinic. A website for a primary care clinic. People check insurance, see self-pay prices, and choose a visit in person, by video, or by message.
+
+Visitor: A person with a sore throat, or a parent at 7 am. They want to know if it can wait, who sees them, and if their insurance works here.
+The one idea to build the page around: The waiting room, without the wait. The page shows the next free visit in person, by video, and by message, with the price of each.
+
+Look: background #FFFFFF, surface #F4F6F6, text #111314, secondary text #575D60, accent #111314. 0 everywhere. Fonts: Schibsted Grotesk 500 for headings, Schibsted Grotesk 400 to 500 for the rest. Motion: 180ms linear for bars, and no other motion.
+- White, black, and the color of the object. The page reads like the label on a laboratory bottle.
+- Data is the design: a table of names, amounts, and what each one does. Numbers line up.
+- The photo has a scale beside it, with real units.
+- Every claim has a number, a unit, and a source. If there is no source, do not make the claim.
+
+Sections, in order:
+1. Next free visits: In person, by video, and by message, with time and price.
+2. Insurance and prices: A check by plan name, and the price without insurance.
+3. What we treat: An index of conditions in everyday words, and what to do for each.
+4. Clinicians: Name, license, languages, and the days they work.
+5. Your records: Test results, prescriptions, and how to ask for a copy.
+
+Voice: Calm, plain, and never in a hurry.
+- Say when a problem needs emergency care, and give the number.
+- Use the word that the patient uses: "blood pressure", not "hypertension".
+- Do not write: "Your health journey". Promises about results.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Seen today, in one of three ways."
+- Emergency line: "Chest pain, or hard to breathe? Call the emergency number now. Do not book here."
+- Main button: "Hold this visit"
+- Insurance found: "We take your plan. A visit is usually your normal copay."
+- Insurance not found: "We do not take that plan. A visit without insurance is $120, and you see the price of each test first."
+- After booking: "Booked. Bring a list of your medicines. A photo of the boxes is fine."
+
+It must have:
+- What to do in an emergency, above the booking.
+- The price without insurance, before people give any details.
+- The license and training of each clinician.
+- Health details only on secure pages, and never in a link or an email subject.
+
+Leave out:
+- A chat window over the emergency number.
+- Advertising trackers on pages about conditions.
+- Photos of models in white coats.
+
+Images: One real object from the business, such as a teal stethoscope, straight on, in even white light, beside a scale that shows its real size. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Barbershop (`barbershop`)
+- Summary: A three-chair barbershop where the page shows who is free now, and how long the wait is.
+```text
+Design and build a website for this business: barbershop. A website for a neighborhood barbershop. Live wait for each chair, booking by barber, plain prices, and a monthly plan.
+
+Visitor: A regular on a lunch break. They want the same barber, the same cut, and no phone call.
+The one idea to build the page around: The bench by the window. People see how many are ahead of them, and hold a place in the line from the street.
+
+Look: background #EADFC6, surface #F3EAD6, text #2C2116, secondary text #62523D, accent #21263E. 0 on frames, ovals for photos. Fonts: IM Fell English 400 for headings, Old Standard TT 400 to 700 for the rest. Motion: 200ms ease-out, opacity only.
+- The page is a printed card: aged paper, a double line around it, and everything centered.
+- Headings are in an old book face with its rough edges. Use at most three sizes.
+- Choices are a printed list, with dots between the name and the answer.
+- The age must be true. Show the real year, place, and people, or leave them out.
+
+Sections, in order:
+1. The chairs: Each barber, and the wait right now.
+2. Prices: One short list, with no "from".
+3. Book ahead: Barber, day, and time.
+4. Monthly plan: What is in it, the price, and how to stop.
+5. Find us: Address, hours, and where to lock a bike.
+
+Voice: Short and dry, like talk in the chair.
+- Use the numbers that barbers use: "a two on the sides".
+- Give the wait in minutes.
+- Do not write: "Gentlemen", because not all guests are. "Grooming experience".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Three chairs. One is free."
+- Under the headline: "Haircut $32. Beard $18. Both $45. Cash and card."
+- Main button: "Sit with Teo"
+- Long wait: "Forty minutes now. It is usually quiet after 2."
+- Place held: "You are next with Teo. Be here by 12:25."
+- Monthly plan: "Two cuts a month for $55. Stop when you want, at the desk or here."
+
+It must have:
+- Booking by barber, because people follow the person.
+- The real wait, with the time of the last update.
+- The rating next to the button, with a link to its source.
+- The nearest shop first, if there is more than one.
+
+Leave out:
+- Crossed razors, skulls, and a made-up founding year.
+- A video of sparks and smoke.
+- Music that starts by itself.
+
+Images: One real object from the business, such as a barber pole with red, white, and blue stripes, in one brown ink, in an oval, like an old print. Use real old photos of the place if the business has them. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Yoga and Pilates studio (`yoga-pilates-studio`)
+- Summary: A small studio that asks how your body feels today, and then shows the class for it.
+```text
+Design and build a website for this business: yoga and pilates studio. A website for a yoga and Pilates studio. A day-by-day schedule, an offer for the first visit, a comparison of passes, and answers for beginners.
+
+Visitor: Someone new who is afraid to be the stiff one in the room. They want to know which class is for them and what to bring.
+The one idea to build the page around: Start from the body, not from the schedule. "My back is stiff" gives one class, one teacher, and a place on the floor.
+
+Look: background #EBE0CD, surface #F6EFE2, text #35281C, secondary text #665440, accent #515538. Uneven edges on photos, 4px on buttons. Fonts: Young Serif 400 for headings, Karla 400 to 600 for the rest. Motion: 300ms ease-out; a drawn line appears from left to right.
+- The background is oat or clay with a light paper grain. Nothing is pure white.
+- Small marks are drawn by hand: a line under a word, and a ring around the chosen answer. Use one pen for all of them.
+- Headings are in a warm, sturdy serif. Short notes are in handwriting, and facts are not.
+- Say who made it, from what, and when. Names and dates do more than the word "handmade".
+
+Sections, in order:
+1. Today: The schedule by day, with a button in each row.
+2. First visit: What to bring, when to come, and what happens.
+3. Passes: One class, ten classes, and a month, with the price of each class.
+4. Teachers: Who they are, and what they teach on which day.
+5. Questions: Injuries, pregnancy, age, and late arrival.
+
+Voice: Kind and down to earth. It talks about backs and knees, not about the universe.
+- Say what people do in the class, in everyday words.
+- Say that it is fine to rest.
+- Do not write: "Transform your life". Words in Sanskrit with no translation.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "How is your back today?"
+- First visit: "Come ten minutes early. Socks are fine. We have mats."
+- Main button: "Save me a mat"
+- First week: "Seven days for $25. It does not renew."
+- Class is full: "Full. You are second on the list, and we text you by 5 pm."
+- Late: "The door closes when we start, so that people can lie still."
+
+It must have:
+- Free places on each class, in the schedule.
+- The price of each class in every pass.
+- Advice for people with an injury or a pregnancy.
+- The rules for a late cancel, before people book.
+
+Leave out:
+- Photos of only thin, young people in hard poses.
+- An offer that turns into a monthly plan in small text.
+- A schedule that loads from another site in a frame.
+
+Images: One real object from the business, such as a rolled sage green mat with two cork blocks, with uneven edges, like torn paper, on a natural texture. Show hands, tools, and the thing half made. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Veterinary clinic (`veterinary-clinic`)
+- Summary: A vet whose page sorts worry into three: come now, come today, or wait and watch.
+```text
+Design and build a website for this business: veterinary clinic. A website for a veterinary clinic. Urgent and normal paths, openings today by location, prices, a yearly plan, and pet records.
+
+Visitor: A person whose dog ate something at 9 pm. They want to know if it is urgent, if you are open, and what it costs.
+The one idea to build the page around: The three piles that a vet makes in their head. People pick what they see, and the page says how fast to act.
+
+Look: background #FFB877, surface #FFFFFF, text #301706, secondary text #432008, accent #B04A0C. 0 on color blocks, 999px on buttons. Fonts: Familjen Grotesk 700 for headings, Familjen Grotesk 400 to 600 for the rest. Motion: 260ms cubic-bezier(0.22, 1, 0.36, 1); a block changes color, and nothing moves.
+- The page is made of flat blocks of strong color that touch each other. There are no gaps and no cards.
+- Use two colors from the brand and one dark color. Each block has one job: the headline, the photo, or the answer.
+- The photo stands on a color, not on white.
+- Type is plain and medium in weight, so that the color does the work. Check the contrast on every block.
+
+Sections, in order:
+1. Urgent or not: What to do for the ten most common signs.
+2. Openings today: Free times at each location.
+3. Prices: The visit, vaccines, and common operations, as ranges.
+4. Yearly plan: What is in it and what is not.
+5. Your pet’s records: Vaccines, notes, and refills in one place.
+
+Voice: Steady, like a vet who has seen worse.
+- Say how fast to act, before anything else.
+- Use the name of the pet when you know it.
+- Do not write: "Fur baby" and "pawsome". Blame: "you should have come earlier".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "What is your animal doing?"
+- Poison: "Ate chocolate, grapes, or medicine? Call 555 0177 now. Bring the packet."
+- Main button: "Come in at 16:20"
+- Price: "A visit is $78. We ask before every test, with its price."
+- After the visit: "Biscuit’s notes are in your account. Give the next pill tonight, with food."
+- Yearly plan: "Checkups and vaccines for $24 a month. Not for emergencies."
+
+It must have:
+- A phone number for emergencies on every screen, and who to call at night.
+- Openings today, without an account.
+- Prices for a visit and for common treatments.
+- The animals that you treat. Not every clinic sees rabbits or birds.
+
+Leave out:
+- Cartoon paw prints as bullet points.
+- A form of ten fields before people see a time.
+- Photos of sad animals.
+
+Images: One real object from the business, such as a tan leather collar with a round steel tag, on a backdrop of one strong, flat color, with the same light and the same size for every object. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Boutique hotel (`boutique-hotel`)
+- Summary: A 24-room harbor hotel where people choose a room by what they hear when they wake up.
+```text
+Design and build a website for this business: boutique hotel. A website for a small hotel with 24 rooms. A booking bar with dates and guests, honest room pages, offers, and the restaurant downstairs.
+
+Visitor: Two people who plan a weekend. They compare four tabs, and they want the full price and the real size of the room.
+The one idea to build the page around: Rooms by sound. Harbor, courtyard, or street: each room tells what you hear at 7 am, and the booking bar stays in reach.
+
+Look: background #F7E9CB, surface #FFF8E8, text #3B2115, secondary text #6E4C37, accent #A04718. 16px tabs, full circles for photos. Fonts: Caprasimo 400 for headings, DM Sans 400 to 600 for the rest. Motion: 240ms ease-in-out; stripes do not move.
+- Warm cream, brown text, and three warm stripes that bend around the photo. Use the stripes one time on each page.
+- Headings are in a fat, soft serif from the 1970s. Keep them short.
+- Choices are round tabs, like the buttons of an old radio. The chosen one is filled.
+- Take one period and stay in it. Do not mix a 1950s script with 1980s neon.
+
+Sections, in order:
+1. Booking bar: Dates, guests, and a code, always in reach.
+2. Rooms: Size, bed, sound, and the full price for your dates.
+3. Downstairs: The restaurant and the bar, with hours.
+4. The area: Six places in walking distance, chosen by the staff.
+5. Good to know: Stairs, parking, pets, and check-in.
+
+Voice: Like a good desk clerk: warm, brief, and honest about the stairs.
+- Give the room size and the bed size.
+- Say the bad thing too: "It is above the bar. It is loud until 11."
+- Do not write: "Nestled in the heart of". "Curated".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "What do you want to hear at 7 am?"
+- Booking bar: "Fri 12 to Sun 14 March, two guests"
+- Main button: "Book the harbor side"
+- Price: "$214 a night, with tax and breakfast. Nothing is added later."
+- No rooms: "Full on Saturday. Friday is free, and so is Sunday."
+- Before arrival: "The door code is in this message. Nobody is at the desk after 11."
+
+It must have:
+- The full price with tax and fees, from the first screen.
+- The cancel rule next to the button, with a date.
+- Which rooms work with a wheelchair, and which are up the stairs.
+- A calendar that works with a keyboard.
+
+Leave out:
+- "Only 1 room left!" when it is not true.
+- A video that hides the booking bar.
+- Wide photos that make a small room look large.
+
+Images: One real object from the business, such as a brass desk bell on a dark wooden base, in a circle in front of wide colored stripes, in warm light, like a print from 1974. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Wedding and event venue (`wedding-event-venue`)
+- Summary: A venue that starts with the guest list: say how many people, and see the room, the day, and the price.
+```text
+Design and build a website for this business: wedding and event venue. A website for a barn venue for weddings and events. Three spaces with capacity, prices by season and weekday, real weddings, and tours.
+
+Visitor: A couple with a number and a budget. They have asked eleven venues for a price and got nine brochures.
+The one idea to build the page around: The price is on the page. People choose the number of guests, and the room, the season, and the cost follow.
+
+Look: background #F4EFE7, surface #F2F1F0, text #1B1815, secondary text #655D52, accent #1B1815. 0 everywhere, with 1px lines. Fonts: Cormorant Garamond 500 for headings, Jost 400 to 500 for the rest. Motion: 600ms cubic-bezier(0.22, 1, 0.36, 1), slow fades only.
+- One framed photo in the center, and words on each side of it. The margins are larger than the content needs.
+- Headings are in a light, refined serif at a large size. Labels are small and in sentence case.
+- Ivory, black, and the colors in the photo. If the brand has a metal color, use it once on each page.
+- One action on each screen. No sale badges, countdowns, or stars.
+
+Sections, in order:
+1. Spaces: Seated and standing capacity, size, and a floor plan.
+2. Prices: A table by season and weekday, with what is in it.
+3. Free dates: A calendar for the next 18 months.
+4. Real weddings: Filtered by space, season, and number of guests.
+5. Book a tour: Real times, in person or by video.
+
+Voice: Happy for them, and clear about money.
+- Give numbers: guests, hours, price, and the time the music stops.
+- Say "couple" and "you two".
+- Do not write: "Your fairytale begins here". "Contact us for pricing".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "How many people do you love?"
+- Price: "A Friday in October is $6,400. A Saturday in June is $11,800. Tables, chairs, and staff are in both."
+- Main button: "Come and see it"
+- Date is taken: "That Saturday is taken. The Friday before it is free and costs less."
+- Rain: "If it rains, the ceremony moves to the hayloft. It holds everyone."
+- Tour booked: "See you on Sunday at 11. Bring anyone who has an opinion."
+
+It must have:
+- Seated and standing capacity for each space.
+- Prices by season and weekday, and what is not in them.
+- The plan for rain, and the time that music must stop.
+- Access for wheelchairs, and how far the parking is.
+
+Leave out:
+- A brochure that people must ask for.
+- Only photos at sunset. Show noon and November too.
+- Forms that ask for "bride" and "groom".
+
+Images: One real object from the business, such as a white cake with three tiers and three sugar flowers, in one upright frame in the center, with a wide empty margin around it. Soft light, no props, and no people who look at the camera. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Tour operator (`tour-operator`)
+- Summary: Small walking trips that people choose by how tired they want to be at dinner.
+```text
+Design and build a website for this business: tour operator. A website for small group walking trips. A finder by place, month, and effort, departures with places left, and a day-by-day plan.
+
+Visitor: Someone with nine days off who travels alone. They want to know who else comes, how hard it is, and what is not in the price.
+The one idea to build the page around: Choose by effort. Each trip has one honest number for the hardest day, and the same page shows how many places are left.
+
+Look: background #F7E9CB, surface #FFF8E8, text #3B2115, secondary text #6E4C37, accent #AF3E1B. 16px tabs, full circles for photos. Fonts: Caprasimo 400 for headings, DM Sans 400 to 600 for the rest. Motion: 240ms ease-in-out; stripes do not move.
+- Warm cream, brown text, and three warm stripes that bend around the photo. Use the stripes one time on each page.
+- Headings are in a fat, soft serif from the 1970s. Keep them short.
+- Choices are round tabs, like the buttons of an old radio. The chosen one is filled.
+- Take one period and stay in it. Do not mix a 1950s script with 1980s neon.
+
+Sections, in order:
+1. Trip finder: Place, month, and effort, with the number of results.
+2. Departures: Dates, places left, and if the trip is sure to run.
+3. Day by day: Distance, climb, bed, and food for each day.
+4. What is in the price: Two lists: in it, and not in it.
+5. Who comes: Group size, usual ages, and how many people travel alone.
+
+Voice: A guide at a kitchen table with a map.
+- Describe the hardest day first.
+- List what people still pay for.
+- Do not write: "Hidden gems" and "off the beaten path". "Once in a lifetime".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "How tired do you want to be?"
+- Hardest day: "Day 4: 19 km and 900 m up. There is a bus if you have had enough."
+- Main button: "Hold a place for 48 hours"
+- Departure: "6 June, Albania. 9 of 12 places are taken. It will run."
+- Price: "$1,690. Beds, breakfasts, guide, and luggage. Flights and six dinners are yours."
+- Cancel: "Free until 7 April. After that, we keep the deposit of $200."
+
+It must have:
+- Places left and the smallest group that runs, for each date.
+- An honest level, with distance and climb.
+- The full price, and the old price only if people really paid it.
+- The cancel rules, and how the money is protected.
+
+Leave out:
+- Countdown timers.
+- Photos of local people as decoration.
+- A map that traps the scroll of the page.
+
+Images: One real object from the business, such as a brass compass with a red and blue needle, in a circle in front of wide colored stripes, in warm light, like a print from 1974. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Clothing store (`dtc-apparel-store`)
+- Summary: An online clothing store that knows your size after one question, and shows only what is in stock in it.
+```text
+Design and build a website for this business: clothing store. An online store for knitwear and basics. Filters by fit and fabric, a saved size, clear shipping limits, and easy returns.
+
+Visitor: Someone who sends back half of what they order online. They want to know if it fits before they fall in love with it.
+The one idea to build the page around: Fit first. People name one sweater that fits them now, and each product page shows the difference in centimeters.
+
+Look: background #D7D5D3, surface #EDECEB, text #17181A, secondary text #505256, accent #17181A. 0 everywhere. Fonts: Hanken Grotesk 500 for headings, Hanken Grotesk 400 for the rest. Motion: 160ms ease-out, opacity only.
+- One object and a few lines of text. At least half of the screen stays empty.
+- One text size for everything, in two weights. Position shows what is important, not size.
+- No brand color, cards, icons, or shadows. The object is the only color on the page.
+- A choice is a word. The chosen word is dark with a line under it, and the others are gray.
+
+Sections, in order:
+1. Shop by fit: Filters for fit, fabric, color, and your size in stock.
+2. Product page: Photos on two bodies, measures, fabric, and care.
+3. Your size: One saved size for each type of clothing.
+4. Bag: Items, the shipping limit, and the arrival date.
+5. Repairs and returns: Terms, and how long the money takes.
+
+Voice: Exact about cloth and fit, and quiet about the rest.
+- Say what it is made of, how heavy it is, and how it changes in the wash.
+- Compare sizes with real measures.
+- Do not write: "Wardrobe essential". "Selling fast" when it is not.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Which one fits you now?"
+- Fit note: "3 cm longer in the body than the one you own. The sleeves are the same."
+- Main button: "Add medium, $118"
+- Shipping limit: "$22 more, and shipping is free."
+- Size is gone: "Medium comes back on 14 February. We can write to you then, one time."
+- Returns: "Keep it for 30 days. The label to send it back is in the box."
+
+It must have:
+- Garment measures for each size, not only S, M, and L.
+- The height and the size of each model in the photos.
+- Sold-out sizes that people can see, with a message when they return.
+- The cost of returns, before the checkout.
+
+Leave out:
+- A pop-up for 10% off on the first second.
+- A menu that closes when the pointer moves to a corner.
+- Color names with no swatch, such as "Dusk".
+
+Images: One real object from the business, such as three folded sweaters, in rust, oatmeal, and navy, on a seamless pale backdrop that is the same color as the page, so that the photo has no edge. Soft light from the left, one soft shadow. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Furniture and home store (`furniture-home-store`)
+- Summary: A chair company that answers the real question first: will it go through my door?
+```text
+Design and build a website for this business: furniture and home store. An online store for armchairs and sofas. A configurator with live price, free fabric samples, delivery dates, and two showrooms.
+
+Visitor: Someone who moves in three weeks. They want to see it in their color, know that it fits, and know the day it comes.
+The one idea to build the page around: Measure the door. People type the width of their door, and the page says yes, no, or "with the legs off".
+
+Look: background #F7F6F6, surface #FFFFFF, text #1D1D1F, secondary text #56565B, accent #33602F. 980px on buttons and the floating bar, 18px on cards. Fonts: SF Pro Display 600 for headings, SF Pro Text 400 for the rest. Motion: 400ms cubic-bezier(0.32, 0.72, 0, 1); the bar moves and the object stays still.
+- Everything is centered: a short headline, one line of detail, and then the product, which takes the rest of the screen.
+- Use the system font. Headings are semibold and tight, and body text is regular.
+- The choices and the main button are in one floating bar of translucent glass over the photo. Nothing else floats.
+- Explain one feature on each screen. Do not use badges, borders, or more than one button color.
+
+Sections, in order:
+1. Build it: Fabric, legs, and size, with price and date in view.
+2. Will it fit: The size of the chair, the box, and your door.
+3. Samples: Five free fabrics in two taps.
+4. Ready to ship: What is in stock now.
+5. Showrooms: Where to sit on it, and when it is quiet.
+
+Voice: Helpful and solid, like good directions.
+- Give sizes in the unit of the country, and compare them to a door or a person.
+- Give a date, not "4 to 6 weeks".
+- Do not write: "Timeless". "Statement piece".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Will it go through your door?"
+- Main button: "Add in moss wool, $890"
+- Door check: "Yes. Your door is 76 cm, and the chair is 71 cm with the legs off."
+- Samples: "Five fabrics, free, in the post tomorrow. Spill coffee on them."
+- In stock: "This one is made. It can be with you on Thursday."
+- Delivery: "Two people carry it up, put it together, and take the box away. $60."
+
+It must have:
+- The price and the date change with each choice.
+- The size of the box, and not only of the chair.
+- The photo shows the chosen fabric. If it does not, say so.
+- The cost to send a large item back.
+
+Leave out:
+- A sale that never ends.
+- Rooms that nobody lives in, with no scale.
+- A 3D view with no photos as another way.
+
+Images: One real object from the business, such as a green wool armchair with oak legs, large, centered, and straight on, like a product on a launch page. The page color fades into the backdrop above the object. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Florist (`florist`)
+- Summary: A flower shop that asks what you want to say, and then shows the flowers and the card.
+```text
+Design and build a website for this business: florist. A website for a city florist with same-day delivery. A zip code check with the cut-off time, flowers by occasion, and a card.
+
+Visitor: Someone who forgot a birthday until 10 am. They want to know if it can arrive today and what to write.
+The one idea to build the page around: The card comes first. People choose the message, and the bunch, the price, and the delivery time follow from it.
+
+Look: background #FFFFFF, surface #ECECEB, text #121417, secondary text #5A5E64, accent #B93A1E. 20px photo panel, 12px rows and buttons. Fonts: Host Grotesk 600 for headings, Host Grotesk 400 to 500 for the rest. Motion: 200ms cubic-bezier(0.22, 1, 0.36, 1).
+- Two parts: text and choices on one side, one large photo on the other. On a phone, the photo comes first.
+- A large, tight headline in sentence case. It is the only large text.
+- Choices are full-width rows with the answer on the right, so that people compare them with one look.
+- The brand color is on the main button and the chosen row. The rest is white and near-black.
+
+Sections, in order:
+1. Can it arrive today: A zip code check, and the time that is left.
+2. By message: Sorry, thank you, love, and loss.
+3. This week’s flowers: What is in season, in three sizes.
+4. The card: Your words, with help if you have none.
+5. Weekly flowers: A bunch every Friday, and how to skip one.
+
+Voice: Tender, with a little humor, and good with grief.
+- Name the flowers that are in season this week.
+- For a funeral, be plain and short.
+- Do not write: "Say it with flowers". Exclamation marks near sad occasions.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "What do you want to say?"
+- Cut-off: "Order in the next 1 hour and 40 minutes, and it arrives today."
+- Main button: "Send it today, $58"
+- Too late: "Today’s van has left. Tomorrow before 11 is free."
+- Swap: "No ranunculus at the market? We use the next best thing and send you a photo first."
+- For a funeral: "Tell us the place and the time. We do the rest with the chapel."
+
+It must have:
+- The delivery area and the cut-off time, before people choose.
+- The real size of each bunch, next to something known.
+- The rule for swaps.
+- If a flower is dangerous for cats.
+
+Leave out:
+- Delivery fees that appear at the last step.
+- Photos of the largest size under the lowest price.
+- Reminders by email that people did not ask for.
+
+Images: One real object from the business, such as five tulips in a round white vase, in a large panel with round corners, cropped close, on a pale backdrop with a little of the brand color in it. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Jewelry brand (`jewelry-brand`)
+- Summary: A jeweler that shows what each part of a ring costs, from the gold to the hours at the bench.
+```text
+Design and build a website for this business: jewelry brand. An online store for rings and fine jewelry. Metal and stone choices with live price, a ring size guide, gifts by price, and appointments.
+
+Visitor: Someone who buys a ring for the first time. They are afraid to pay too much and to get the wrong size.
+The one idea to build the page around: The open receipt. Choose the stone, and see the cost of gold, stone, and work, line by line.
+
+Look: background #F4EFE7, surface #F2F1F1, text #1B1815, secondary text #655D52, accent #1B1815. 0 everywhere, with 1px lines. Fonts: Cormorant Garamond 500 for headings, Jost 400 to 500 for the rest. Motion: 600ms cubic-bezier(0.22, 1, 0.36, 1), slow fades only.
+- One framed photo in the center, and words on each side of it. The margins are larger than the content needs.
+- Headings are in a light, refined serif at a large size. Labels are small and in sentence case.
+- Ivory, black, and the colors in the photo. If the brand has a metal color, use it once on each page.
+- One action on each screen. No sale badges, countdowns, or stars.
+
+Sections, in order:
+1. Build a ring: Metal, stone, and size, with the price of each part.
+2. Ring size: Three ways to measure, one of them in secret.
+3. Gifts by price: Under $100, $250, and $500.
+4. At the bench: Who makes it, and how long it takes.
+5. Appointments: In the shop or by video, with a real person’s name.
+
+Voice: Quiet, and open about money.
+- Give weight, metal, and stone in plain numbers.
+- Say where the stone comes from, or that it was grown in a laboratory.
+- Do not write: "She said yes". "Flawless", if that is not its grade.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "What you pay for, line by line."
+- The receipt: "Gold $310. Stone $620. Nine hours of work $405. Our part $285."
+- Main button: "Choose this stone"
+- Ring size: "Not sure? We send a free paper sizer. It takes two days."
+- Secret gift: "The box has no name on it, and the email says "Your order"."
+- Resize: "The first resize is free in the first year."
+
+It must have:
+- The metal, the weight, and the origin of each stone.
+- A photo on a hand, for scale.
+- The size guide next to the size field.
+- The terms for returns of engraved or resized pieces.
+
+Leave out:
+- Sparkle effects.
+- Only white hands in the photos.
+- Words such as "affordable luxury".
+
+Images: One real object from the business, such as a gold ring with one clear stone, in one upright frame in the center, with a wide empty margin around it. Soft light, no props, and no people who look at the camera. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Real estate agent (`real-estate-agent`)
+- Summary: A local agent whose page shows what homes sold for, not only what people ask for them.
+```text
+Design and build a website for this business: real estate agent. A website for a real estate agent. Listing search with filters and saved searches, recently sold homes, and a request for a home value.
+
+Visitor: A couple who look at homes every evening, and an owner who wonders what theirs is worth. Both want real numbers.
+The one idea to build the page around: Asked and got. Each sold home shows both prices and the days between them, so people learn the street before they call.
+
+Look: background #FFFFFF, surface #F5F3EE, text #22201D, secondary text #5B5751, accent #1F3B33. 2px on buttons, 0 on photos. Fonts: Libre Baskerville 700 for headings, Source Serif 4 400 to 600 for the rest. Motion: 150ms ease-out, colors only.
+- The name is at the top in a dark band, and the page sections are in a row below it. Nothing is hidden behind a menu icon on a large screen.
+- Facts come first: what it is, when, where, and how much. They are in a table with lines.
+- Headings are in a sturdy book serif at a moderate size, aligned left.
+- Links have a line under them, and buttons look like buttons. No new ideas in the navigation.
+
+Sections, in order:
+1. Homes: Search by price, beds, and area, with a map and a list.
+2. Recently sold: Asked price, sold price, and days.
+3. What is mine worth: A short form, and when the answer comes.
+4. The streets: Schools, noise, and trains, with sources.
+5. About Odile: License, years, and what she charges.
+
+Voice: A neighbor who knows every boiler on the street.
+- Say the weak point of a home first. People find it anyway.
+- Give the price, the size, and the days on the market.
+- Do not write: "Stunning", "must see", "dream home". Words about who a street is "perfect for". Housing laws can forbid it.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Asked, and got."
+- Listing card: "14 Fern Lane. $615,000. 3 beds, 2 baths, 128 square meters. Needs a roof by 2030."
+- Main button: "See it on Saturday"
+- Saved search: "Three beds under $650,000. We write when one comes, and only then."
+- Home value: "You get a range and the five sales behind it. No call, unless you ask."
+- No results: "Nothing in Eastfield with a garden under $500,000. Two have a shared one."
+
+It must have:
+- Price, beds, baths, size, and status on each card.
+- Saved searches that keep their filters in the link.
+- The license number and the brokerage.
+- A floor plan for each home.
+
+Leave out:
+- A login wall after three homes.
+- Homes that sold last year, still shown as for sale.
+- A portrait of the agent larger than the homes.
+
+Images: One real object from the business, such as a model of a white house with a red roof, in a plain rectangle with a caption under it. Show the place, the people, or the work, in normal light. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Law firm (`law-firm`)
+- Summary: A small firm whose page starts with the letter you just got, and how many days you have to answer it.
+```text
+Design and build a website for this business: law firm. A website for a small law firm. Plain pages for each problem, lawyer profiles with bar admissions, fees, and a fast first call.
+
+Visitor: Someone who holds a letter that they do not understand. They want to know how bad it is, how long they have, and what help costs.
+The one idea to build the page around: Start with the letter. Each common letter has a page that says what it means, the usual deadline, and the first step.
+
+Look: background #F3F3F3, surface #FFFFFF, text #16294A, secondary text #404F69, accent #16294A. 0 everywhere, with 1px rules. Fonts: Libre Caslon Condensed 500 for headings, Newsreader 400 to 600 for the rest. Motion: 240ms ease-out fades; nothing slides.
+- Set the page like a printed magazine: one tall photo, one very large headline, and a column of text.
+- One ink color for all text, rules, and buttons, as if the page had one printing plate.
+- Headlines are in a condensed serif, and they break across two or three short lines.
+- Choices are an index: the name on the left, the answer on the right, and a thin rule between the lines.
+
+Sections, in order:
+1. Which letter: The eight most common letters, in plain words.
+2. What we do: Work, family, housing, and small companies.
+3. Lawyers: Name, bar admissions, languages, and direct line.
+4. Fees: Fixed prices, hourly rates, and help with costs.
+5. Notes: Short articles, by field and by date.
+
+Voice: Calm and exact. No fear, and no Latin.
+- Give the usual deadline, and say that the letter decides.
+- Give the fee, or the way that it is counted.
+- Do not write: "Aggressive representation". Promises about the result.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "You got a letter. Start here."
+- Deadline: "You often have 14 to 30 days. The date in the letter is the one that counts."
+- Main button: "Call me back today"
+- Fee: "The first 30 minutes are $90. You leave with a next step, also if it is not us."
+- Not our field: "We do not do tax law. These three firms do, and we get nothing for it."
+- Form note: "Do not send secrets yet. We must first check that we can work for you."
+
+It must have:
+- Where each lawyer may practice, and since when.
+- That the site is not legal advice, and that a form does not make a client.
+- Fees, or how they are counted.
+- A phone number that a person answers, with hours.
+
+Leave out:
+- Columns, scales, and hammers.
+- Results of past cases with no context. Many bars have rules for this.
+- A chat bot that gives legal advice.
+
+Images: One real object from the business, such as three thick books in tan, red, and navy, as a tall photo that runs off the page on three sides. Crop it, and let the headline lie over its edge. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Photographer portfolio (`photographer-portfolio`)
+- Summary: A portfolio that shows one full series, with the weak frames left in, in place of 200 best shots.
+```text
+Design and build a website for this business: photographer portfolio. A website for a photographer. Full-screen series with keyboard control, work by subject, and an inquiry form with date and place.
+
+Visitor: A photo editor with ten minutes, or a couple with a date. They want to know if the tenth picture is as good as the first.
+The one idea to build the page around: The contact sheet. People see a whole roll, with the chosen frame marked, and understand how she works.
+
+Look: background #1A1A1A, surface #2A2A2A, text #F4EFE8, secondary text #BDB4A9, accent #E6C79A. 999px on buttons, 0 on photos. Fonts: Gilda Display 400 for headings, Mulish 400 to 600 for the rest. Motion: 500ms ease-out fades.
+- The dim photo fills the screen, and the words are centered over its darkest parts.
+- Near-black with a warm tint, never pure black. Text is warm white.
+- One light color, like a lamp in the room. It is on the main button and the chosen answer only.
+- Headings are in an elegant serif at a moderate size. The mood comes from the photo, not from effects.
+
+Sections, in order:
+1. Series: Five complete series, each full screen.
+2. Subjects: Portraits, places, and weddings.
+3. How a day goes: Before, during, and when the pictures come.
+4. Prices: A half day, a day, and what is in each.
+5. Ask: Date, place, and a few words.
+
+Voice: Few words. The ones that stay are facts.
+- Caption with place, year, and client.
+- Say what a day costs, or where it starts.
+- Do not write: "Capturing moments". "Passionate storyteller".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "The whole roll."
+- Caption: "Night market, Porto, 2026. Frame 17 of 36."
+- Main button: "Ask about a date"
+- Price: "A day is $1,400, with 60 finished pictures in two weeks."
+- Form: "When, where, and how many people. I answer in two days."
+- Date is taken: "I work that day. Sam Okoye is free, and I like his pictures."
+
+It must have:
+- Arrow keys and swipes in the gallery, and buttons that do the same.
+- Images in modern formats, with their size set, so that the page does not jump.
+- Alt text that says what is in the picture.
+- A starting price.
+
+Leave out:
+- A block on right-click. It stops nobody.
+- A grid that crops every picture to a square.
+- A loader with a percentage.
+
+Images: One real object from the business, such as a black and silver film camera, in a dim room with one warm light, so that a part of the object stays in the dark. The photo fills the screen. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Architecture and interior studio (`architecture-interior-studio`)
+- Summary: A studio that files its projects by budget, and says what each one really cost.
+```text
+Design and build a website for this business: architecture and interior studio. A website for an architecture and interior studio. A project index with filters, project pages with year, cost, and credits, and an inquiry with budget.
+
+Visitor: A family with a dark kitchen and a fixed amount of money. They want to know what it buys, and how long it takes.
+The one idea to build the page around: The budget is the index. Choose an amount, and see what was built for it, with the plan, the cost, and the months.
+
+Look: background #DCDDD8, surface #E8E9E5, text #151614, secondary text #4B4D48, accent #FF5A1F. 0 everywhere, with 1px solid lines. Fonts: Archivo 600 for headings, Archivo 400 to 600 for the rest. Motion: 80ms linear; states switch like a relay.
+- The page is one grid of cells with solid 1px lines. Every cell has one thing in it, and no cell is empty for decoration.
+- Warm gray, black, and one signal color. The signal marks the chosen part and the main button.
+- Use a mono font for codes, sizes, and numbers only. Sentences are in a plain sans.
+- Codes must be real: a part number, a size, or a step. Do not invent serial numbers as decoration.
+
+Sections, in order:
+1. Projects: An index by budget, type, and year.
+2. Project page: Plan, photos, cost, months, and credits.
+3. How it goes: Five steps, with the fee of each.
+4. Studio: Who works here, and who may sign drawings.
+5. Start: Place, size, budget, and when.
+
+Voice: Precise and modest. It talks about light, walls, and money.
+- Give the area, the year, the cost, and the months.
+- Credit the builder, the engineer, and the photographer.
+- Do not write: "Dialogue between space and light". "Bespoke solutions".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "What does $80,000 build?"
+- Project line: "House for two cellists. 64 square meters, 2025, $212,000, 9 months."
+- Main button: "Tell us your budget"
+- What went wrong: "The first stair was too steep. We built it again and paid for it."
+- Small budget: "Under $20,000, we can do one visit and a drawing. It costs $600."
+- Wait: "We can start in September. We take four projects a year."
+
+It must have:
+- Year, area, place, and status on each project.
+- Credits for the whole team, and for the photographer.
+- The filters in the link, so that people can share a view.
+- Registration of the architects.
+
+Leave out:
+- A menu that is a puzzle.
+- Renderings next to built work, with no label.
+- Gray text of 11px.
+
+Images: One real object from the business, such as a concrete model of a stepped building with one long stair, without color, straight on, in a square cell, with a number that says which part it is. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
 ### Marketing agency (`marketing-agency`)
 - Summary: A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed.
 ```text
@@ -6878,6 +7728,106 @@ Leave out:
 - Fake "3 people are looking at this" messages.
 
 Images: The real van, and the real people with their names. Line drawings for the valve steps.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Home cleaning service (`home-cleaning-service`)
+- Summary: A cleaning company that gives the price by rooms, at once, and sends the same person each time.
+```text
+Design and build a website for this business: home cleaning service. A website for a home cleaning service. An instant price by rooms, then how often, a zip code check, and proof of insurance.
+
+Visitor: A parent with two jobs. They want a price without a phone call, and they want to know who gets the key.
+The one idea to build the page around: Count the rooms, see the price. Then the page shows the face and the name of the person who will come.
+
+Look: background #FFFFFF, surface #F0F5FB, text #14233A, secondary text #4D5C72, accent #0B4EA2. 6px on fields and buttons, 10px on the form. Fonts: Figtree 700 for headings, Figtree 400 to 600 for the rest. Motion: 150ms ease-out.
+- The first screen has a form that people can finish in under a minute. It is on a white panel over a pale blue area.
+- A thin dark bar at the top has the phone number or the hours.
+- Put proof next to the button: a real rating with its source, a license number, or a guarantee with its terms.
+- One blue, white, and dark navy text. Use a second color only for a warning.
+
+Sections, in order:
+1. Price by rooms: Bedrooms, bathrooms, and how often, with the price in view.
+2. What is in a visit: A list for each room, and what costs extra.
+3. Who comes: The team, how they are checked, and what they are paid.
+4. Where we work: A check by zip code.
+5. Guarantee and insurance: The terms, in five lines.
+
+Voice: Practical and respectful, to the customer and to the cleaner.
+- Say what is in a visit, room by room.
+- Use the name of the cleaner.
+- Do not write: "Maid", and jokes about mess. "Starting at".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Count your rooms. That is the price."
+- Who comes: "Rosa comes each time. We checked her references, and she is insured with us."
+- Main button: "Book the first visit"
+- Guarantee: "Not right? Tell us in 24 hours, and Rosa comes back free."
+- Outside the area: "We do not clean in 60618 yet. Leave an email, and we write one time when we do."
+- Skip a visit: "On holiday? Skip it here, up to the evening before."
+
+It must have:
+- The price before an email address or a phone number.
+- Proof of insurance, and how people are checked.
+- The price of the first visit, if it is different.
+- A way to skip, move, or stop visits without a call.
+
+Leave out:
+- A countdown on a discount.
+- A cheap first visit that starts a contract in small text.
+- Yellow gloves and a wide smile.
+
+Images: One real object from the business, such as a yellow sponge with a green top and a few soap bubbles, beside the form, bright and even, on a pale blue backdrop. Show real staff in their work clothes. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Auto repair shop (`auto-repair-shop`)
+- Summary: A garage that starts with the noise: pick the sound, and see what it can be and what it costs to find out.
+```text
+Design and build a website for this business: auto repair shop. A website for an independent garage. People describe the problem, see the fee to check it, book a time, and leave the key after hours.
+
+Visitor: Someone whose car makes a new noise. They are afraid of a big bill and of words that they do not know.
+The one idea to build the page around: Name that noise. Squeal, clunk, or rattle: each one gives the likely parts, if it is safe to drive, and the fee to check it.
+
+Look: background #DCDDD8, surface #E8E9E5, text #151614, secondary text #4B4D48, accent #FF5A1F. 0 everywhere, with 1px solid lines. Fonts: Archivo 600 for headings, Archivo 400 to 600 for the rest. Motion: 80ms linear; states switch like a relay.
+- The page is one grid of cells with solid 1px lines. Every cell has one thing in it, and no cell is empty for decoration.
+- Warm gray, black, and one signal color. The signal marks the chosen part and the main button.
+- Use a mono font for codes, sizes, and numbers only. Sentences are in a plain sans.
+- Codes must be real: a part number, a size, or a step. Do not invent serial numbers as decoration.
+
+Sections, in order:
+1. Describe the problem: By sound, by light, or by feel.
+2. Makes we fix: A list, and what we do not do.
+3. Prices: The fee to check, and ranges for the twelve most common jobs.
+4. Drop off: Hours, the key box, and a ride to the station.
+5. Who fixes it: The people, their papers, and the guarantee on the work.
+
+Voice: A mechanic who shows you the old part.
+- Say if it is safe to drive.
+- Give a range and say what moves it.
+- Do not write: "Certified excellence". Fear: "before it is too late".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "What noise does it make?"
+- Checking fee: "$95 to find the problem. It comes off the bill if we fix it."
+- Main button: "Book a check"
+- After hours: "Park anywhere in front. Put the key in the red box, with your name."
+- Found it: "It is the front pads. $240, done by 4. Reply YES, or call us. We do nothing until you do."
+- Not our car: "We do not fix electric cars. Volt Works on Pine Street does, and they are good."
+
+It must have:
+- The fee to find the problem, before people book.
+- The makes that you fix, and the ones that you do not.
+- No work before the customer says yes to a price.
+- How to leave the car after hours.
+
+Leave out:
+- A wall of brand logos that you have no right to use.
+- Stock photos of clean people with a wrench.
+- Pop-ups with coupons.
+
+Images: One real object from the business, such as a black tire on a five-spoke steel wheel, without color, straight on, in a square cell, with a number that says which part it is. Use the same light for every photo on the site.
 
 Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
 ```
@@ -7029,6 +7979,258 @@ Images: The product itself, at a size where the text can be read. One invoice, t
 Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
 ```
 
+### AI startup (`ai-startup`)
+- Summary: An AI product that turns meetings into decisions, and proves it on the page with output that people can check.
+```text
+Design and build a website for this business: ai startup. A website for an AI product that turns recorded meetings into decisions. A live demo, API samples, a trust center, and self-serve or sales.
+
+Visitor: A team lead who has seen twelve AI demos this month. They want to try it on real input, and they want to know where the data goes.
+The one idea to build the page around: The demo shows its work. Pick a recording, get the decisions, and press any line to hear the seconds that it came from.
+
+Look: background #F5F6F6, surface #FFFFFF, text #1D1D1F, secondary text #56565B, accent #2B3BB0. 980px on buttons and the floating bar, 18px on cards. Fonts: SF Pro Display 600 for headings, SF Pro Text 400 for the rest. Motion: 400ms cubic-bezier(0.32, 0.72, 0, 1); the bar moves and the object stays still.
+- Everything is centered: a short headline, one line of detail, and then the product, which takes the rest of the screen.
+- Use the system font. Headings are semibold and tight, and body text is regular.
+- The choices and the main button are in one floating bar of translucent glass over the photo. Nothing else floats.
+- Explain one feature on each screen. Do not use badges, borders, or more than one button color.
+
+Sections, in order:
+1. Live demo: Three sample recordings, and a field for your own.
+2. How good is it: The test, the score, and where it fails.
+3. API: One request and one response that work when copied.
+4. Trust center: Where data goes, how long it stays, audits, and a status page.
+5. Prices: Self-serve with numbers, and when to talk to sales.
+
+Voice: Specific and a little skeptical, also about itself.
+- Say what it does to what: "Turns a 40-minute call into six decisions".
+- Give the error rate, and say how it was measured.
+- Do not write: "Supercharge", "unlock", "magic", and sparkle icons. "Powered by AI" as a benefit.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Forty minutes of talk. Six decisions."
+- Demo result: "“We ship on the 14th.” Said by Priya at 12:31. Press to listen."
+- Main button: "Try it on your own recording"
+- When it is not sure: "Two people spoke at once here. Listen before you trust this line."
+- Data: "Your audio is deleted after 24 hours. We do not train on it. You can read the audit."
+- Plans: "Ten hours a month are free. For more than 50 people, talk to Dan, who answers the same day."
+
+It must have:
+- A demo that works without an account, with real output and its source.
+- What happens to customer data, in plain words, one click from the first screen.
+- Clear states for slow, stopped, and wrong answers.
+- Code samples in two languages, with a copy button.
+- A price, or the size at which people need sales.
+
+Leave out:
+- Purple gradients, glowing orbs, and floating particles.
+- A chat field that only opens a sign-up form.
+- Logos of customers that did not agree to it.
+
+Images: One real object from the business, such as a microphone with a round steel mesh head and a blue body, large, centered, and straight on, like a product on a launch page. The page color fades into the backdrop above the object. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Fintech app (`fintech-app`)
+- Summary: A shared money app that shows every fee as an amount on a real payment, not as a percentage.
+```text
+Design and build a website for this business: fintech app. A website for an app for shared money. Sign-up by email, a table of fees with examples, and clear words about how money is protected.
+
+Visitor: Three flatmates with one electricity bill. They do not want another bank. They want to know what it costs and if the money is safe.
+The one idea to build the page around: The fee, in coins. Move the amount, and see what Petty takes, what a bank takes, and when the money arrives.
+
+Look: background #241F19, surface #36312B, text #F3F5F6, secondary text #B2B8BD, accent #F7CF74. 2px on controls, 0 on lines. Fonts: Geologica 200 for headings, Geologica 300 to 500 for the rest. Motion: 480ms cubic-bezier(0.16, 1, 0.3, 1) for the marker on the dial; numbers change at once.
+- The dark photo fills the screen from edge to edge. Text is at the edges, and the middle belongs to the object.
+- The answer is very large and very thin. All other text is small.
+- Choices are on a vertical dial of thin lines. One marker in the light color moves to the chosen line.
+- One light color for the marker and the main button. No glow around text, no grid floor, and no purple to blue gradient.
+
+Sections, in order:
+1. What it costs: A table of fees, each with an example.
+2. How it works: Three steps, with real screens.
+3. Where the money is: The partner bank, the protection, and its limit.
+4. Security: Freeze a card, alerts, and what we never ask for.
+5. Help: A lost card first, and then the rest.
+
+Voice: Clear and even. Money is stressful enough.
+- Show a fee as money: "35 cents on $100".
+- Say who holds the money, and what protects it.
+- Do not write: "Banking, reimagined". "Free", if there is a case where it is not.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "What does it cost to send $100?"
+- Email field: "Your email. You can look around before you verify."
+- Main button: "Open a shared pot"
+- Protection: "Petty is not a bank. Your money is at Example Bank, in an account in your name."
+- Payment failed: "The bank said no. Nothing was taken. Try another card, or wait until Monday."
+- Exchange rate: "The rate from 14:02. It stays for 30 seconds."
+
+It must have:
+- The name of the partner bank, and the exact protection, near the top.
+- All fees on one page, with the date of the last change.
+- Numbered notes that open where people read them.
+- A way to freeze a card without a login.
+
+Leave out:
+- A return or an interest rate in large type, with the condition in small type.
+- Confetti for a payment.
+- Advice to buy.
+
+Images: One real object from the business, such as three stacks of gold coins, and one silver coin, in a dark room with one narrow light from above and one from each side. The light shows the edges, and the front is almost dark. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Conference (`conference-event`)
+- Summary: A one-day conference where people choose by the hour that they can come, not by the ticket.
+```text
+Design and build a website for this business: conference. A website for a one-day conference for people who run events. Date and place first, ticket types with a deadline, and an agenda by track.
+
+Visitor: Someone who must ask a boss for the money. They need the date, the price, and one reason, in an email that they can forward.
+The one idea to build the page around: The email to your boss. People choose two talks, and the page writes the request, with date, cost, and reasons.
+
+Look: background #1E1713, surface #302A26, text #F3F5F6, secondary text #B2B8BD, accent #FFA873. 2px on controls, 0 on lines. Fonts: Geologica 200 for headings, Geologica 300 to 500 for the rest. Motion: 480ms cubic-bezier(0.16, 1, 0.3, 1) for the marker on the dial; numbers change at once.
+- The dark photo fills the screen from edge to edge. Text is at the edges, and the middle belongs to the object.
+- The answer is very large and very thin. All other text is small.
+- Choices are on a vertical dial of thin lines. One marker in the light color moves to the chosen line.
+- One light color for the marker and the main button. No glow around text, no grid floor, and no purple to blue gradient.
+
+Sections, in order:
+1. Date, place, ticket: All three on the first screen.
+2. Agenda: By time and track, with a list of your own.
+3. Speakers: What they did, and not only their title.
+4. Tickets: Three types, what is in each, and the deadline.
+5. Getting there: Trains, beds, access, and childcare.
+
+Voice: Energetic and organized, like a good stage manager.
+- Put the date, the city, and the price in one line.
+- Say what people can do after a talk.
+- Do not write: "World-class speakers". "Join thousands of like-minded professionals".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "21 May. Leeds. One loud room."
+- Deadline: "$190 until 1 April. Then $260. The price does not change again."
+- Main button: "Get a ticket"
+- To your boss: "It is one day, $190, and I come back with the light plan for the autumn show."
+- Talk is full: "Room B is full. It is on the screen in the cafe, with sound."
+- Access: "Step-free, with captions in every room. Tell us what else you need."
+
+It must have:
+- The date with the year, the city, and the time zone.
+- An agenda that works on a phone in a hallway with a bad connection.
+- The refund rule, and if a ticket can change its name.
+- A code of conduct, and a person to call.
+
+Leave out:
+- A countdown to the second.
+- An agenda as a PDF.
+- "Speakers to be announced" six weeks before.
+
+Images: One real object from the business, such as an orange megaphone, in a dark room with one narrow light from above and one from each side. The light shows the edges, and the front is almost dark. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Online course platform (`online-course-platform`)
+- Summary: Live evening courses that people choose by the free hour that they have, with a real first lesson to try.
+```text
+Design and build a website for this business: online course platform. A website for live online courses. A catalog with a "starts soon" filter, cards with time and teacher, a syllabus, and a free first lesson.
+
+Visitor: Someone who paid for four courses and finished none. They want to know how much time it takes, and who notices if they stop.
+The one idea to build the page around: Start with the hour. People say which evening is free, and see the courses that fit, with the faces of the others in the group.
+
+Look: background #FFE9B5, surface #FFFFFF, text #11224D, secondary text #334678, accent #1F43A0. 20px cards, 999px buttons, 2px outlines. Fonts: Bagel Fat One 400 for headings, Nunito 600 to 800 for the rest. Motion: 320ms cubic-bezier(0.34, 1.56, 0.64, 1); a sticker turns a little when its words change.
+- A light, happy background color, round heavy type, and dark outlines of 2px.
+- The answer is a sticker that sits at an angle over the photo. Use one sticker on each screen, not five.
+- Buttons have a solid edge below them and go down when people press them.
+- Write as people talk. A joke can replace a label, but never a price, an error, or a warning.
+
+Sections, in order:
+1. By evening: Courses that fit your free hour.
+2. Catalog: Topic, length, start date, price, and places left.
+3. Course page: Week by week, with the free lesson at the top.
+4. Teachers: What they do for work, and how they teach.
+5. If you fall behind: Recordings, a later group, and refunds.
+
+Voice: Encouraging and honest about the work.
+- Give hours for each week, and weeks in total.
+- Say what people can do at the end.
+- Do not write: "Master anything in 30 days". "Unlock your potential".
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Which evening is yours?"
+- Course card: "Bookkeeping for one. Six Tuesdays, 19:00 to 20:30. Starts 3 March. 4 places."
+- Main button: "Try the first lesson"
+- You missed one: "You were not there on Tuesday. The recording is 18 minutes, without the breaks."
+- Too few people: "Three of six so far. We decide on 24 February. If it does not run, you get the money back that day."
+- Certificate: "You get a page that shows what you made. It is not a degree."
+
+It must have:
+- Start date, hours each week, and price on every card.
+- One lesson with no sign-up.
+- Captions on all video, and a transcript.
+- The refund rule before the payment.
+
+Leave out:
+- A crossed-out price that nobody ever paid.
+- Streaks that punish people for a rest.
+- Reviews with no name and no course.
+
+Images: One real object from the business, such as a wooden abacus with red, blue, and yellow beads, in a round or uneven shape, as if it was cut out with scissors and stuck on the page. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
+### Nonprofit and charity (`nonprofit-charity`)
+- Summary: A charity that plants fruit trees in city streets, where each gift has an address.
+```text
+Design and build a website for this business: nonprofit and charity. A website for a charity that plants fruit trees in cities. A donate form with one-time or monthly gifts, proof for each tree, and other ways to help.
+
+Visitor: Someone who wants to give $30 and has been let down before. They want to see what it did, and they do not want ten emails.
+The one idea to build the page around: A tree with an address. People give, get the street where it stands, and a photo in spring, also if the tree died.
+
+Look: background #F2F2F1, surface #FFFFFF, text #24401A, secondary text #4A6041, accent #24401A. 0 everywhere, with 1px rules. Fonts: Libre Caslon Condensed 500 for headings, Newsreader 400 to 600 for the rest. Motion: 240ms ease-out fades; nothing slides.
+- Set the page like a printed magazine: one tall photo, one very large headline, and a column of text.
+- One ink color for all text, rules, and buttons, as if the page had one printing plate.
+- Headlines are in a condensed serif, and they break across two or three short lines.
+- Choices are an index: the name on the left, the answer on the right, and a thin rule between the lines.
+
+Sections, in order:
+1. Give: Once or monthly, with four amounts and a field of your own.
+2. The map: Each tree, its street, and its last photo.
+3. Where the money goes: Last year in one chart, with the full report.
+4. Other ways: Time, tools, a street that needs a tree, or a gift in a will.
+5. Who we are: Staff, board, and registration number.
+
+Voice: Grateful and factual. It shows people as neighbors, not as victims.
+- Say what an amount does, in things: "$30 is one tree and its first summer of water".
+- Report what failed.
+- Do not write: "Without you, they have nothing". Guilt, and photos of sad children.
+
+Sample copy (keep the tone, and replace names, prices, and times with real ones):
+- Headline: "Your tree is on Mill Street."
+- Amounts: "$30 plants one tree. $12 waters one for a summer."
+- Main button: "Give $30"
+- After the gift: "Thank you. We plant in November, and we send you the address. That is two emails in total."
+- What failed: "61 of 412 trees died last year. It was the heat in August. We now plant later."
+- Stop monthly gifts: "Stop here, with one button. Your trees stay."
+
+It must have:
+- The registration number, and the yearly accounts.
+- Once or monthly as an open choice, with neither one hidden.
+- The fee for the payment, and if people can cover it.
+- How to stop a monthly gift, next to where it starts.
+- Consent from each person in a photo.
+
+Leave out:
+- A monthly gift that is chosen by default.
+- A pop-up when people leave.
+- Numbers that count up with no source.
+
+Images: One real object from the business, such as a young tree in a clay pot, as a tall photo that runs off the page on three sides. Crop it, and let the headline lie over its edge. Use the same light for every photo on the site.
+
+Text has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them.
+```
+
 ## Curated Exemplar Websites
 
 ### Apple (`apple-dot-com` · apple.com)
@@ -7093,6 +8295,38 @@ Craft a consumer mobile-first interface driven by responsive spring feedback (or
 - Use rounded-full primary actions, generous 48px+ tap targets, and clean high-contrast monochrome ink on light surfaces with one friendly bright accent.
 - Animate container height changes smoothly (ease-out) when stepping through inline sheets or confirmation trays.
 - Animate numeric balances with tabular-nums and digit transitions, keeping durations under 320ms.
+```
+
+### Halide (`halide` · halide.cam)
+- Category: apple-native | URL: https://halide.cam/
+- Summary: A pro camera app that puts dense manual controls under one thumb and still looks calm.
+- Typography: A custom technical sans in wide capitals for short headings, with the system font for body text.
+- Surfaces: Near-black (#020507) from edge to edge, so that the photo is the only bright thing.
+- Signature detail: One acid yellow (#FDFE54) that marks the active control and the name of the version, and nothing else.
+- Avoid copying: The camera dial shapes and the icon. They belong to this app and only make sense with a lens.
+- What to study: Focus, exposure, and loupe controls that stay in reach of one hand. Tabs for editing modes that people can swipe or press.
+- Notable patterns: haptic-tick-wheel-picker, momentum-dial, sliding-segmented-control
+```text
+Design a one-handed pro tool with dense controls (original brand and content):
+- Use a near-black canvas, and let the user content be the brightest area.
+- Put all frequent controls in the lower third, at 44px or more, with a tick at each step.
+- Mark the active control with one bright color. Keep all other controls white or gray.
+```
+
+### Fantastical (`fantastical` · flexibits.com)
+- Category: apple-native | URL: https://flexibits.com/fantastical
+- Summary: A calendar where people type a sentence and it becomes an event.
+- Typography: A friendly humanist sans (Effra) with a bold, short headline and plain body text.
+- Surfaces: A white page with large, soft, translucent color tiles at the edges that repeat the event colors.
+- Signature detail: The typed sentence turns into a filled event, so people see what the app understood before they save.
+- Avoid copying: The red calendar icon and the color tiles. Without the product behind them they are only decoration.
+- What to study: One text field that understands "lunch with Sam on Friday at 1" and shows the result while people type. Sets of calendars that switch with one press, such as work and home.
+- Notable patterns: async-combobox, date-range-picker, sliding-segmented-control
+```text
+Build a fast entry field for events or tasks (original brand and content):
+- Accept one normal sentence, and show the parsed date, time, and place below it at once.
+- Let people correct each parsed part with one press. Do not make them type again.
+- Use color only for categories, and keep the page white.
 ```
 
 ### Linear (`linear` · linear.app)
@@ -7189,6 +8423,54 @@ Design crisp form and authentication components built for trust and speed (origi
 - Frame compact single-purpose dialogs on subtle neutral backdrops with crisp hairline rings and gentle layered elevation.
 - Support paste/autocomplete on verification codes, validate on blur, shake gently only on invalid submit, and disable spellcheck on codes/emails.
 - Keep button labels specific (e.g., "Continue to workspace") and lock width during async submissions.
+```
+
+### Cursor (`cursor` · cursor.com)
+- Category: dev-tools | URL: https://cursor.com/en-US/product
+- Summary: Sells a coding agent with working interface mockups in place of screenshots.
+- Typography: One custom grotesque at a modest 36px for headings, in two tones, and the system font inside the product scenes.
+- Surfaces: Warm off-white (#F7F7F4) with slightly darker sand panels, and almost no lines.
+- Signature detail: The mockups are real HTML, so the text in them can be selected and read by a screen reader.
+- Avoid copying: The warm sand palette with black pills. Many AI sites copy it, so it no longer marks a brand.
+- What to study: Product scenes built in code: task columns, a plan, and a list of commands, all sharp at any size. A headline in two tones: the claim in dark ink, and the detail in gray on the next lines.
+- Notable patterns: ai-tool-call-steps, notion-slash-command-menu, reasoning-scroll
+```text
+Show a complex product with interface scenes built in code (original brand and content):
+- Build each product scene from HTML with realistic content, and no screenshots.
+- Show one task from start to end, with its plan, its steps, and its result.
+- Use one warm neutral background and one dark button style.
+```
+
+### Warp (`warp` · warp.dev)
+- Category: dev-tools | URL: https://www.warp.dev/
+- Summary: A developer platform that looks like a technical drawing, with captions, grids, and small status marks.
+- Typography: A semi-mono face (Azeret) for headings with a plain sans for text, so the technical tone stays readable.
+- Surfaces: White with faint lilac panels (#F6F5FB), thin lines, and black pill navigation.
+- Signature detail: Status is shown by single squares that change color in a quiet grid, not by a chart.
+- Avoid copying: Mono type for all text. Here it is for headings and labels, and long text is in a sans.
+- What to study: Diagrams with captions such as "fig. 1a", so that each picture has a reason to be there. A hero grid of dots where a few change color to show live work.
+- Notable patterns: dot-field-reveal, status-bar-background-sync, copy-to-clipboard-morph
+```text
+Design a technical landing page that explains a system with figures (original brand and content):
+- Give each figure a number and a one-line caption that says what it proves.
+- Use a semi-mono face for headings and labels only, and a plain sans for paragraphs.
+- Use one bright accent for the main button, and let live marks change state at most once each second.
+```
+
+### Supabase (`supabase` · supabase.com)
+- Category: dev-tools | URL: https://supabase.com/
+- Summary: A backend platform that explains seven products in one grid, each with a picture of its own.
+- Typography: Manrope at a medium weight, with a two-line headline whose second line takes the brand green.
+- Surfaces: White cards on near-white (#FDFDFD) with hairlines, and a dark version with the same structure.
+- Signature detail: Each card has its own small line drawing that moves only when people point at it.
+- Avoid copying: A grid of equal cards with generic icons. The mixed sizes and real pictures are what make this one work.
+- What to study: A grid of product cards in mixed sizes, where each picture shows the thing and not an icon. A start button and a code sample close to the first line.
+- Notable patterns: border-tracking-grid, copy-to-clipboard-morph, container-query-card
+```text
+Design a product overview with one grid of different cards (original brand and content):
+- Give the most important product a card of double size, and the others one cell each.
+- Draw one specific picture for each card that shows what the product does.
+- Put a working code sample with a copy button in the first two screens.
 ```
 
 ### Emil Kowalski (`emil-kowalski` · emilkowal.ski)
@@ -7338,6 +8620,38 @@ Design a product page for a focused writing or reading tool (original brand, cop
 - Write each section heading as a full, plain sentence. Keep one idea in each section.
 ```
 
+### Klim Type Foundry (`klim` · klim.co.nz)
+- Category: editorial-type | URL: https://klim.co.nz/
+- Summary: A type foundry whose specimen pages are working tools: type in them, show the grid, and change the color.
+- Typography: The product is the type, so each page is set in the family that it sells, at sizes from caption to full width.
+- Surfaces: Full-width photos and flat fields of strong color, such as orange (#D33C03) and yellow (#FFCC01), with a thin black bar on top.
+- Signature detail: Each typeface gets its own essay and its own picture idea, and no two pages look the same.
+- Avoid copying: The fonts without a license, and a new layout for each page if you have only three pages.
+- What to study: Type testers that use the real font at any size, in the page. Keys that show the layout grid and turn the page to another color.
+- Notable patterns: slot-light-pulse, shortcut-hints, magnetic-slider
+```text
+Design a specimen page for a typeface or a design tool (original brand and content):
+- Let people type into the sample, and change size, weight, and line height with sliders and keys.
+- Use one strong flat color for each item, and check the contrast of the text on it.
+- Show each keyboard shortcut next to a button that does the same.
+```
+
+### Works in Progress (`works-in-progress` · worksinprogress.co)
+- Category: editorial-type | URL: https://www.worksinprogress.co/print
+- Summary: A magazine of ideas that keeps the weight of print on the web, with covers as the main image.
+- Typography: A bold display serif with sharp details for titles, and a light mono for topics and small notes.
+- Surfaces: Pale pink paper (#FFF7F4) with black text, and a mustard yellow (#F4D06F) for the price buttons only.
+- Signature detail: The price is on the button, by region, so people decide before they fill in a form.
+- Avoid copying: The engraved logo style and the pink paper together. They are the identity of the magazine.
+- What to study: Printed covers as the hero, so the subscription has a real object behind it. Topics in one plain line, and prices as buttons for each region.
+- Notable patterns: pretty-wrap-and-ste-copy, optical-cap-height-trim, tilt-card
+```text
+Design a subscription page for a printed or long-form publication (original brand and content):
+- Use the real covers as the main image, large and slightly overlapped.
+- Put the price and the region on the button itself.
+- Use a display serif for titles, a readable serif for text, and one tinted paper color.
+```
+
 ### Arc (`arc-net` · arc.net)
 - Category: consumer-mobile | URL: https://arc.net/
 - Summary: Expressive consumer browser identity pairing playful tactile motion with fresh sidebar spatial ergonomics.
@@ -7402,6 +8716,70 @@ Build a real-time mobile status tracker tuned for glanceable outdoor/cabin legib
 - Respect safe-area insets, add generous bottom-sheet detents, and keep primary controls inside the thumb arc.
 ```
 
+### Airbnb (`airbnb` · airbnb.com)
+- Category: consumer-mobile | URL: https://www.airbnb.com/
+- Summary: A booking app with one large search field, three kinds of things to book, and small 3D icons as its voice.
+- Typography: One custom sans (Cereal) at small, friendly sizes. Headings are rarely above 28px.
+- Surfaces: White and light gray (#F7F7F7), with one raised search bar that holds where, when, and who.
+- Signature detail: Three small 3D icons that move when people choose a tab, and stay still at all other times.
+- Avoid copying: The 3D icon style without the budget for a full set. One odd icon breaks the effect.
+- What to study: Homes, experiences, and services as three tabs that share one search field. A trip shown as one list in time order, for stays, services, and tours.
+- Notable patterns: sliding-segmented-control, date-range-picker, shared-element-flip
+```text
+Design a booking home screen with one search and three categories (original brand and content):
+- Put place, dates, and guests in one field with three parts, and open each part as its own step.
+- Use one icon style for all categories, and move an icon only when people choose it.
+- Show a booked trip as one list in time order.
+```
+
+### Partiful (`partiful` · partiful.com)
+- Category: consumer-mobile | URL: https://partiful.com/
+- Summary: Party invitations that look like posters, and that guests can answer without an account.
+- Typography: A heavy, slightly uneven grotesque in capitals for the headline, like a cut-out flyer.
+- Surfaces: Black first screen with one photo and chat bubbles, and light gray (#F7F7F7) for the rest.
+- Signature detail: The guest sees the party first and the app second. The link works in any browser.
+- Avoid copying: The uneven type on forms and settings. It is for posters, and it is hard to read when small.
+- What to study: An answer in one press: going, maybe, or cannot go, with no sign-up first. Strong poster themes that people fill with their own words and pictures.
+- Notable patterns: sliding-segmented-control, optimistic-updates, sonner-stacked-toasts
+```text
+Design an event invitation that guests can answer in one press (original brand and content):
+- Show title, time, place, and host before any button to install or sign up.
+- Offer three answers in one control, and save the choice at once.
+- Let the host choose a theme, and keep the text at 4.5:1 or more in each one.
+```
+
+### Duolingo shape language (`duolingo-shape-language` · blog.duolingo.com)
+- Category: consumer-mobile | URL: https://blog.duolingo.com/shape-language-duolingos-art-style/
+- Summary: A public guide to an illustration style that is built from a few round shapes.
+- Typography: A round custom face (Feather) for headings in brand green, with a plain sans for reading.
+- Surfaces: White page, flat bright greens (#58CC02 and #89E219), and no outlines or gradients in the drawings.
+- Signature detail: Characters are made from rounded rectangles, circles, and rounded triangles, so that they can be drawn at any size.
+- Avoid copying: The owl and the other characters, and a count of days that makes people feel guilty.
+- What to study: How a small set of shapes keeps hundreds of drawings from many artists in one family. Short celebrations after a lesson, and a count of days that is easy to see.
+- Notable patterns: spring-vs-easing-curves, diagonal-badge-pop, button-to-progress-bar
+```text
+Write and apply a small illustration system (original brand and content):
+- Allow three basic shapes, one corner style, and flat color with no outlines.
+- Draw each character so that it still reads at 32px.
+- Keep a celebration under one second, and give it a version with no motion.
+```
+
+### Headspace (`headspace` · headspace.com)
+- Category: consumer-mobile | URL: https://www.headspace.com/
+- Summary: A meditation app that asks for a goal first, and uses color to set the mood.
+- Typography: A rounded grotesque (a custom Apercu) in bold for short headings, with much space around it.
+- Surfaces: A sky gradient from lilac to pink behind the first screen, and warm off-white (#F9F4F2) below it.
+- Signature detail: One orange circle with a calm face. It is the logo, the character, and the play button.
+- Avoid copying: The gradient sky on a tool for work. Here the mood is the product.
+- What to study: A question, "What are you looking for?", with a few goals in place of a feature list. Plain answers about the free trial and when it starts to cost money.
+- Notable patterns: multi-select-tokens, zero-shift-bold-tabs, details-fragment-deep-link
+```text
+Design a calm start page for a wellness app (original brand and content):
+- Start with one question and four to six goals, and change the next section to fit the answer.
+- Use one soft scene for the first screen, and flat warm neutrals below it.
+- Say when the trial ends, what it costs then, and how to stop, next to the button.
+```
+
 ### Radix UI (`radix-ui` · radix-ui.com)
 - Category: design-systems | URL: https://www.radix-ui.com/
 - Summary: Perceptual color ramps and accessible web primitives setting the bar for design-system clarity.
@@ -7450,8 +8828,200 @@ Craft a direct-manipulation design or canvas inspector interface (original brand
 - Keep toolbars compact, aligned optically, and uncluttered at every zoom level.
 ```
 
+### IBM Carbon (`ibm-carbon` · carbondesignsystem.com)
+- Category: design-systems | URL: https://carbondesignsystem.com/
+- Summary: A system for dense business software, with detailed rules for data and a server for coding agents.
+- Typography: IBM Plex in three styles: Serif for large statements, Sans for interface text, and Mono for code.
+- Surfaces: Flat blue fields (#BAE6FF) for the site, and square white and gray (#F4F4F4) surfaces for products.
+- Signature detail: A strict grid with visible cells, where drawings of components stand on the lines.
+- Avoid copying: The square, dense look on a consumer product with three screens.
+- What to study: Tables, filters, and empty states with rules for each density. An MCP server, so that an agent can read the components and not guess them.
+- Notable patterns: sortable-sticky-table, bulk-action-bar, actionable-empty-state
+```text
+Design a dense data screen for business software (original brand and content):
+- Use a 2px or 8px step for all sizes, square corners, and one blue for actions.
+- Give the table a filter bar, a bar for selected rows, and an empty state that says what to do.
+- Offer two row heights, and keep numbers aligned to the right in tabular figures.
+```
+
+### GitHub Primer (`github-primer` · primer.style)
+- Category: design-systems | URL: https://primer.style/
+- Summary: Two design tracks in one place: one for the product, and one for the brand.
+- Typography: Mona Sans, with medium weight for statements and a gray second line, and regular text for docs.
+- Surfaces: White and pale gray (#F6F8FA) panels, with bright 3D shapes only on the brand side.
+- Signature detail: Themes for high contrast and for color blindness are part of the system, not an extra.
+- Avoid copying: The cat character, and product components on a marketing page.
+- What to study: Product and marketing have different components, and the site says which one to use. Tokens with names for their job, such as "fg.muted", across light, dark, and high contrast.
+- Notable patterns: stretch-tab-indicator, theme-switch-no-transition-flash, dark-mode-elevation-ladder
+```text
+Set up color tokens with more than two themes (original brand and content):
+- Name each token for its job and not for its color.
+- Ship light, dark, and a high contrast version of both, from the same names.
+- Keep marketing components in a separate package, with their own rules.
+```
+
+### Shopify Polaris (`shopify-polaris` · shopify.dev)
+- Category: design-systems | URL: https://shopify.dev/docs/api/app-home/polaris-web-components
+- Summary: The parts of a store admin, now as web components that work in any framework.
+- Typography: Inter at 13 to 14px for dense admin text, with few sizes and strong labels.
+- Surfaces: White panels on light gray (#F6F6F7), with soft edges and dark buttons.
+- Signature detail: Plain HTML tags, such as a button with a variant, in place of a library for one framework.
+- Avoid copying: The admin style on a storefront. Buyers and sellers need different things.
+- What to study: Cards for numbers, tables for orders and products, and a drop zone for files. Each component shows a small live example before its code.
+- Notable patterns: window-file-dropzone, resizable-table-columns, tabular-numbers
+```text
+Design the admin page of a small store (original brand and content):
+- Put three numbers for today at the top, and the list of orders below them.
+- Use one table for orders, with status as text and a color, never color only.
+- Accept files by drop, by a button, and by paste.
+```
+
+### Apple Liquid Glass (`apple-liquid-glass` · developer.apple.com)
+- Category: design-systems | URL: https://developer.apple.com/documentation/technologyoverviews/liquid-glass
+- Summary: The guide to the current material of iOS and macOS, where controls float over content that fills the screen.
+- Typography: San Francisco, with slightly heavier weights on glass so that text stays readable over moving content.
+- Surfaces: One clear layer for navigation and controls, and plain solid surfaces for content below it.
+- Signature detail: Controls that are close to each other join and part as one drop of material.
+- Avoid copying: Glass on cards, lists, or text. The guide keeps it for the control layer.
+- What to study: Content goes from edge to edge, and controls form a separate layer above it. Color is rare in controls, so that the content behind them can show through.
+- Notable patterns: liquid-glass-control-layer, floating-tab-bar, apple-large-title-collapse
+```text
+Design an app screen with a floating layer for controls (original brand and content):
+- Let content fill the screen, and put navigation in one floating layer above it.
+- Use the material for bars and buttons only. Do not put glass on glass.
+- Give a solid version for people who reduce transparency, and check contrast over light and dark content.
+```
+
+### Atlassian Design System (`atlassian-design-system` · atlassian.design)
+- Category: design-systems | URL: https://atlassian.design/
+- Summary: Foundations for work tools, with rules for how an AI assistant must behave next to people.
+- Typography: Atlassian Sans in heavy weights at a very large size, with the last word in blue.
+- Surfaces: White with a faint grid of dots, and name tags on cursors that show teamwork.
+- Signature detail: The home page shows people and an agent as cursors on the same canvas, with the same kind of label.
+- Avoid copying: Cursors with names as decoration, on a product where nobody works together.
+- What to study: Rules for an assistant panel: where it opens, what it may change, and how people stop it. A side navigation that opens, closes, and keeps its place.
+- Notable patterns: collapsible-sidebar-rail, ai-tool-call-steps, inline-click-to-rename
+```text
+Design an assistant panel inside a work tool (original brand and content):
+- Open the assistant beside the work and not over it. Keep both usable.
+- Show each change that it wants to make, and ask before it changes shared work.
+- Label people and agents in the same way, and make clear which is which.
+```
+
+### Mercury (`mercury` · mercury.com)
+- Category: fintech-banking | URL: https://mercury.com/
+- Summary: A bank account for companies that starts with one email field on a dark, quiet horizon.
+- Typography: A light custom display face (Arcadia) at up to 120px, with small, clear text below it.
+- Surfaces: Deep blue-black (#171721) with a soft light on the horizon, and raised panels one step lighter.
+- Signature detail: It says in the first screen that it is not a bank, and which banks hold the money.
+- Avoid copying: The glowing horizon. It is now common on dark product pages, and it says nothing about money.
+- What to study: The email field and the button to open an account are one control in the first screen. Legal notes have numbers, and they open in the place where people read them.
+- Notable patterns: blur-time-validation, details-fragment-deep-link, dark-mode-elevation-ladder
+```text
+Design the first screen of a finance product for companies (original brand and content):
+- Join the email field and the main button in one control, and check the address when people leave the field.
+- Say who holds the money, in normal text size, in the first screen.
+- Put a number on each claim that needs a note, and open the note in place.
+```
+
+### Monzo (`monzo` · monzo.com)
+- Category: fintech-banking | URL: https://monzo.com/
+- Summary: A bank that explains itself with real app screens and short sentences.
+- Typography: A bold rounded sans of its own (Monzo Sans), with headlines that sound like a person.
+- Surfaces: White with dark navy (#091723) buttons, soft green panels, and a photo of real life in the first screen.
+- Signature detail: A card in hot coral that people see across a room. The website keeps that color for the logo.
+- Avoid copying: The coral color for a bank card or a bank. It is the brand.
+- What to study: Each security feature has its own app screen, such as the one to freeze a card. Three numbered steps show how to open an account.
+- Notable patterns: biometric-auth-sheet, concrete-proof-card, step-directional-slide
+```text
+Design a page that builds trust in a money app (original brand and content):
+- Show one real screen for each promise, such as "freeze your card in one press".
+- Explain the start in three numbered steps, and say how long they take.
+- Write at the level of a 12-year-old reader, also for fees and limits.
+```
+
+### Wealthsimple (`wealthsimple` · wealthsimple.com)
+- Category: fintech-banking | URL: https://www.wealthsimple.com/
+- Summary: An investment app that moves like a film and still shows what it costs next to the others.
+- Typography: A warm text serif (Tiempos) for headlines and a geometric sans (The Future) for the interface.
+- Surfaces: Muted gradients in gray-blue and sand behind the first screen, and warm off-white (#F5F3EF) for content.
+- Signature detail: A button to pause all motion is on the first screen, next to the help button.
+- Avoid copying: A long film that moves with the scroll for a simple product. It needs a large team to do well.
+- What to study: One story that moves with the scroll, from a photo to a balance to a chart. Charts that compare fees with other companies, with the numbers written out.
+- Notable patterns: css-scroll-timeline-progress, odometer, reduced-motion-fallback
+```text
+Design a finance story that moves with the scroll (original brand and content):
+- Tie one visual to the scroll, and keep the text readable if nothing moves.
+- Put a pause button for all motion on the first screen.
+- Compare fees in a table with real numbers and a date, beside the chart.
+```
+
+### Aesop (`aesop` · aesop.com)
+- Category: ecommerce-retail | URL: https://www.aesop.com/
+- Summary: A skincare store that reads like a quiet library, with long names and short claims.
+- Typography: A neutral grotesque (Suisse) at small sizes, with a humanist serif for the names of collections.
+- Surfaces: Cream (#FFFEF2) and charcoal (#252525) fields, square corners, and lines in place of shadows.
+- Signature detail: Product cards and essays have the same size in the same grid, so that reading is part of the store.
+- Avoid copying: The brown bottles and the label layout. Many brands copied them, and people notice.
+- What to study: Menus by skin concern and not only by product type. Product cards that change to a picture of the texture, mixed with cards to read.
+- Notable patterns: amazon-safe-triangle, image-accordion, pretty-wrap-and-ste-copy
+```text
+Design a calm store where products and articles share one grid (original brand and content):
+- Let people start from their need, and then show three to six products.
+- Use one cream background, one dark color, and square corners. Use no badges.
+- Give articles the same card size as products, and mark them as reading.
+```
+
+### Oura (`oura` · ouraring.com)
+- Category: ecommerce-retail | URL: https://ouraring.com/product/rings
+- Summary: Sells a ring and a membership on one page, and makes clear that they are two things.
+- Typography: A clean grotesque (Akkurat) at a light weight and large size, with one word in italic.
+- Surfaces: Warm browns from the photo run into sand panels (#EFE6DB), with text in soft cream.
+- Signature detail: The cost of the membership is beside the price of the ring, before the checkout.
+- Avoid copying: Brown photos with cream text, if you cannot check the contrast on each one.
+- What to study: Swatches for each metal finish that change the large photo. Tabs for sleep, heart, and activity, with one app screen for each.
+- Notable patterns: apple-finish-swatch-switcher, zero-shift-bold-tabs, apple-floating-closer-look-bar
+```text
+Design a product page for hardware that needs a membership (original brand and content):
+- Show the price of the device and the price of the membership together, above the button.
+- Change the large photo when people choose a finish, and say the name of the finish.
+- Use tabs for three to five features, each with one real app screen.
+```
+
+### Glossier (`glossier` · glossier.com)
+- Category: ecommerce-retail | URL: https://www.glossier.com/
+- Summary: A beauty store with one electric blue, very large type, and a bag that never leaves the page.
+- Typography: A quirky grotesque (Apercu) for text, and a huge italic wordmark that crosses the first photo.
+- Surfaces: White, with one electric blue (#0600FF) for the top bar and the main button.
+- Signature detail: The logo is the size of the screen and goes behind the product, so the photo and the name are one picture.
+- Avoid copying: The pink of the early brand or the blue of this one. Choose your own single loud color.
+- What to study: A bar at the top with messages that change, and that people can move by hand. A bag that opens from the side, and a message when a product is back.
+- Notable patterns: depth-layered-hero-type, swipe-to-dismiss-sheets, optimistic-updates
+```text
+Design a beauty store with one loud color (original brand and content):
+- Use white, black, and one strong color that is only for the top bar and the main action.
+- Open the bag from the side, keep the page where it is, and move focus into the bag.
+- For a product that is sold out, keep the page and offer one message when it returns.
+```
+
+### Hermès (`hermes` · hermes.com)
+- Category: ecommerce-retail | URL: https://www.hermes.com/us/en/
+- Summary: A luxury house whose online store mixes drawings, stories, and products in the same menu.
+- Typography: A mono face in small capitals for navigation and labels, with a classic Garamond italic for stories.
+- Surfaces: Warm paper (#FCF7F1) with white panels, thin dark lines, and no shadow.
+- Signature detail: Mono labels next to a Garamond. It looks like a shipping label on an old box.
+- Avoid copying: The orange and the horse carriage, and the small, thin labels if your visitors need larger text.
+- What to study: Stories are entries in the menu, beside bags and scarves. A finder for fragrances that asks a few questions, and a way to try some items on by camera.
+- Notable patterns: amazon-safe-triangle, step-directional-slide, scroll-reveal
+```text
+Design a luxury store where stories and products are equal (original brand and content):
+- Put two or three stories in the main menu, with the same weight as the product groups.
+- Use a paper-colored background, thin lines, and one classic serif for stories.
+- Keep labels at 12px or more, and at 4.5:1 contrast, also when they look delicate.
+```
+
 ### GOV.UK Design System (`govuk-design-system` · design-system.service.gov.uk)
-- Category: design-systems | URL: https://design-system.service.gov.uk/
+- Category: public-sector | URL: https://design-system.service.gov.uk/
 - Summary: Components and patterns for public services, where each page says when to use a thing, when not to, and what research found.
 - Typography: GDS Transport at a 19px body size with 25px line height, and large bold headings. Almost no text is small or gray.
 - Surfaces: White pages with a pale blue band (#F4F8FB), a solid blue header (#1D70B8), square corners, and thin gray rules.
@@ -7465,6 +9035,230 @@ Design a calm, high-clarity public service or multi-step form (original brand an
 - Ask one question on each page. Put a hint under the label, and name the next step on the button.
 - Use a strong focus style: a bright background, dark text, and a thick dark underline at 3:1 or more against its surroundings.
 - On an error, show a linked summary at the top and a message next to each field. Keep all answers.
+```
+
+### U.S. Web Design System (`uswds` · designsystem.digital.gov)
+- Category: public-sector | URL: https://designsystem.digital.gov/
+- Summary: The shared parts of United States government sites, from the banner at the top to forms with many steps.
+- Typography: Public Sans, a neutral open face that was made for this system, at comfortable sizes.
+- Surfaces: White and light gray bands with a dark blue header (#252F3E), and red and blue for two kinds of buttons.
+- Signature detail: Each component has accessibility tests listed beside its code, with the date.
+- Avoid copying: The flag banner on a site that is not a government site. That is a false claim.
+- What to study: A banner that says that the site is official, and opens to explain how people can know. A step indicator and a pattern for long forms.
+- Notable patterns: step-directional-slide, form-error-summary, details-fragment-deep-link
+```text
+Design a long government or insurance form (original brand and content):
+- Show the steps, the current step, and the number of steps in total.
+- Ask one kind of thing on each page, and keep the answers if people go back.
+- List all errors at the top with links, and repeat each one beside its field.
+```
+
+### vote.gov (`vote-gov` · vote.gov)
+- Category: public-sector | URL: https://vote.gov/
+- Summary: A site with one job: choose your state, and start to register to vote.
+- Typography: Merriweather for headings in dark blue, and Roboto for text, both at generous sizes.
+- Surfaces: Flat pale teal (#A9CFD2) behind the first screen, and deep navy (#11385B) for the next section.
+- Signature detail: The button says exactly what comes next: "Select your state or territory to begin".
+- Avoid copying: Flag photos as a quick sign of trust. The proof here is the address and the banner, not the flag.
+- What to study: One heading and one button. The first question is the state, because all the rest depends on it. "Here’s how you know" opens a short proof that the site is official.
+- Notable patterns: async-combobox, details-fragment-deep-link, focus-visible-polish
+```text
+Design a site that does one public task (original brand and content):
+- Put one heading, one sentence, and one button on the first screen.
+- Ask first for the answer that changes everything after it, such as the place.
+- Name the next step on the button. Offer the page in the languages that people speak.
+```
+
+### Singapore Government Design System (`singapore-design-system` · designsystem.tech.gov.sg)
+- Category: public-sector | URL: https://designsystem.tech.gov.sg/
+- Summary: A government system made of web components, with tokens that work in Tailwind.
+- Typography: Inter at 80px for the main statement, tight and dark, with light text for the second line.
+- Surfaces: White, with black and violet (#6B4FEB) shapes, and 3D objects that stand for the tools.
+- Signature detail: Blocks and whole page templates are part of the system, so that a small team can start from a page.
+- Avoid copying: The official banner of the Singapore government, and 3D cursors with no link to the content.
+- What to study: Web components, so that each agency can use them with its own framework. Tokens that map to Tailwind v4, and ready page templates and blocks.
+- Notable patterns: async-combobox, focus-visible-polish, theme-switch-no-transition-flash
+```text
+Plan a design system for many teams with different code (original brand and content):
+- Ship web components first, and map the same tokens to Tailwind and plain CSS.
+- Offer blocks and full page templates, not only buttons.
+- Write for each component when to use it, when not to, and how it works with a keyboard.
+```
+
+### Our World in Data (`our-world-in-data` · ourworldindata.org)
+- Category: data-viz | URL: https://ourworldindata.org/grapher/life-expectancy
+- Summary: Charts that people can question: change the view, add a country, and take the data home.
+- Typography: Playfair Display for chart titles, and Lato for labels, controls, and long notes.
+- Surfaces: White charts under a dark navy (#002147) header, with pale blue (#EBEEF2) for what is selected.
+- Signature detail: Lines have their names at the end, in the same color, so people do not need a legend.
+- Avoid copying: All controls at once for a chart with one message. This is a tool to explore, not a slide.
+- What to study: One switch for table, map, and chart, with the same data and the same selection. A time slider, a list of countries with search, and a download with the source.
+- Notable patterns: brushing-and-linking, sliding-segmented-control, url-synced-filter-state
+```text
+Build a chart that people can explore (original brand and content):
+- Offer chart, map, and table for the same data, and keep the selection when people switch.
+- Put names at the end of lines, in place of a legend.
+- Keep the state in the link, and show the source, the date, and a download.
+```
+
+### Observable (`observable` · observablehq.com)
+- Category: data-viz | URL: https://observablehq.com/
+- Summary: Notebooks where code, charts, and text share a page, and an agent can see what people select.
+- Typography: A tight neutral sans for the product, with a serif inside notebooks for reading.
+- Surfaces: Navy (#101828) behind the first screen, with white notebook pages that rise into it.
+- Signature detail: Examples on the home page are real notebooks, so each picture is also a demo.
+- Avoid copying: Code cells for readers who only want the answer. Show the result first.
+- What to study: Each cell shows its current value next to the code that makes it. An agent that reads the selection in a chart, so that people can ask about "these points".
+- Notable patterns: brushing-and-linking, ai-tool-call-steps, resizable-split-pane
+```text
+Design a document that mixes text, code, and live charts (original brand and content):
+- Show the value of each step beside it, and update all later steps when it changes.
+- Let people select points in a chart, and use the selection as input for a question.
+- Give readers a view without code, with one button to show it.
+```
+
+### Perplexity (`perplexity` · perplexity.ai)
+- Category: ai-products | URL: https://www.perplexity.ai/
+- Summary: A search product that answers in sentences, and puts the sources where people can check them.
+- Typography: A custom grotesque (pplxSans) at small sizes. The question is the only large text.
+- Surfaces: Off-white (#FBFBFB) with one white prompt field in the middle, and a quiet side bar.
+- Signature detail: Sources are cards above the answer, so people see who is speaking before they read.
+- Avoid copying: An empty page with one field, if your users do not know yet what to ask.
+- What to study: Each claim has a number that opens its source. Suggestions for the next question, and a slower mode for deep research.
+- Notable patterns: origin-aware-citation-popover, streaming-answer-stop, ai-starter-prompt-chips
+```text
+Design an answer page that people can check (original brand and content):
+- Show the sources first, and put a number with a link after each claim.
+- Stream the answer, and always offer a stop button.
+- Suggest three next questions that come from this answer and not from a fixed list.
+```
+
+### Claude Artifacts (`claude-artifacts` · claude.com)
+- Category: ai-products | URL: https://claude.com/features/artifacts
+- Summary: A pane beside the chat where the result is a real thing: a document, a chart, or a small tool.
+- Typography: A text serif with strong details for headings, and a humanist sans for the interface.
+- Surfaces: Warm paper (#FAF9F5) with sand panels (#E8E6DC), and near-black buttons.
+- Signature detail: The result has versions. People can go back to an older one without losing the chat.
+- Avoid copying: The serif on warm paper with an orange accent. It is now a sign of copied AI design.
+- What to study: The conversation and the result are side by side, and each one scrolls alone. People can publish a result, and others can start from it.
+- Notable patterns: resizable-split-pane, undo-redo-history-stack, streaming-answer-stop
+```text
+Design a chat with a second pane for the result (original brand and content):
+- Open the result beside the chat, and let people change the width of both panes.
+- Keep each version, and show what changed between two of them.
+- On a phone, show one pane at a time, with a button to switch.
+```
+
+### v0 (`v0` · v0.app)
+- Category: ai-products | URL: https://v0.app/
+- Summary: A prompt becomes a working interface, and people improve it by words, by clicks, or in code.
+- Typography: Geist at 32px for the question, and 14px for all the rest.
+- Surfaces: Off-white (#FAFAFA) with a white prompt field, thin lines, and black buttons.
+- Signature detail: Templates are shown as small live pages with the number of people who used them.
+- Avoid copying: A gallery of results from other people, if you cannot check their quality.
+- What to study: One question in the middle, "What do you want to create?", with real starting points under it. Versions to choose from, and then a chat to change one of them.
+- Notable patterns: ai-starter-prompt-chips, auto-growing-textarea, undo-redo-history-stack
+```text
+Design a start page for a tool that makes things from a prompt (original brand and content):
+- Use one large prompt field, with a model menu and a button to add files inside it.
+- Offer four to six starting points that fill the field and do not send it.
+- Show the first result as soon as it exists, and let people compare two versions.
+```
+
+### Aman (`aman` · aman.com)
+- Category: hospitality-travel | URL: https://www.aman.com/hotels-resorts
+- Summary: Hotels shown with very few words, large photos, and clear labels for places that are not open yet.
+- Typography: A text serif (Lyon) at a moderate 31px for titles, and letters with wide space for the logo only.
+- Surfaces: Warm paper (#F3EEE7) with lighter panels (#FDF9F5), and dark gray in place of black.
+- Signature detail: The button to reserve is the only solid shape on the page.
+- Avoid copying: Gray serif text at small sizes, and a menu that hides the prices.
+- What to study: Tabs by region over one grid of places. Cards with a plain status, such as "Opening 2028".
+- Notable patterns: zero-shift-bold-tabs, blurhash-placeholders, url-synced-filter-state
+```text
+Design an index of places for a quiet, expensive brand (original brand and content):
+- Use tabs for regions, and keep the choice in the link.
+- Give each place one photo, one name, and one status. Put the details on its page.
+- Use a warm paper color, one serif, and one solid button on the page.
+```
+
+### Ace Hotel (`ace-hotel` · acehotel.com)
+- Category: hospitality-travel | URL: https://www.acehotel.com/
+- Summary: A hotel group with poster type, and a booking panel that opens over any page.
+- Typography: A heavy condensed gothic in capitals for headings, with a friendly sans for text.
+- Surfaces: White and near-black (#231F20), with film in the first screen and one orange (#FF944C) button.
+- Signature detail: The film has a large pause button in the same style as the page.
+- Avoid copying: Heavy condensed capitals for long text, and a film that plays with sound.
+- What to study: "Book Now" opens a panel with place, dates, guests, and a code, on every page. A calendar that works with the arrow keys.
+- Notable patterns: date-range-picker, bottom-sheet-detents, reduced-motion-fallback
+```text
+Design a booking panel for a group of hotels (original brand and content):
+- Open the panel over any page, keep the page behind it, and return focus when it closes.
+- Let people type dates, choose them in a calendar, and move by arrow keys.
+- Put a pause button on any film, and do not play sound.
+```
+
+### Expedia Route 66 (`expedia-route-66` · expedia.com)
+- Category: hospitality-travel | URL: https://www.expedia.com/route66
+- Summary: A road trip that people drag along, with 100 stories for the 100 years of Route 66.
+- Typography: A heavy geometric sans in capitals mixed with a script, like an old road sign.
+- Surfaces: Sand paper (#F4EBCC) with brown ink (#4B3D2E) and one signal yellow (#FDDB32).
+- Signature detail: The loading screen draws the real road on a map, with one fact to read while people wait.
+- Avoid copying: A heavy 3D world for information that people need fast. Give them a plain page too.
+- What to study: People move along the road by dragging, and collect things on the way. The start screen asks about sound, with "Enter without audio" as a clear second choice.
+- Notable patterns: infinite-canvas-pan-zoom, button-to-progress-bar, scroll-horizontal-parallax
+```text
+Design a story that people move through by dragging (original brand and content):
+- Ask before any sound, and make the quiet choice as easy as the other one.
+- Show progress along the route, and let people jump to a stop by button or key.
+- Offer the same stories as a normal page for people who cannot or will not drag.
+```
+
+### charity: water (`charity-water` · charitywater.org)
+- Category: nonprofit-impact | URL: https://www.charitywater.org/
+- Summary: A charity that puts the gift form in the first screen, and proof of each project close to it.
+- Typography: A warm display serif for the main line, with a geometric sans for the form and the numbers.
+- Surfaces: One large photo with a light form panel (#F4F5F0), and yellow (#FFCA0A) for giving only.
+- Signature detail: Yellow means "give" on every page. Nothing else has that color.
+- Avoid copying: The jerrycan yellow with water photos, and a monthly gift that people do not notice.
+- What to study: Once or monthly, four amounts, and a field of your own, in the first photo. Each water project has a place on a map, so people can see what was built.
+- Notable patterns: sliding-segmented-control, concrete-proof-card, form-error-summary
+```text
+Design the gift form of a charity (original brand and content):
+- Put once or monthly, four amounts, and a free field in the first screen.
+- Say what each amount does, in things that people can picture.
+- Keep one color for the gift button, and use it for nothing else.
+```
+
+### Code for America 2025 report (`code-for-america-report` · codeforamerica.org)
+- Category: nonprofit-impact | URL: https://codeforamerica.org/impact/2025/
+- Summary: A yearly report as one long page, with a menu that follows and very large numbers.
+- Typography: Source Sans at heavy weights. The title is a block of white capitals with a line under one word.
+- Surfaces: Deep violet (#2B1A78) chapters that change with pale blue (#E6EBF9) ones, and folded paper shapes.
+- Signature detail: The title is set as one solid block, and it is used again on social pictures.
+- Avoid copying: A large number with no source or no comparison. It looks strong and says little.
+- What to study: Links to each chapter stay at the top while people read. Large numbers, each with one sentence that says what it means.
+- Notable patterns: scroll-shadow-sticky-header, concrete-proof-card, css-scroll-timeline-progress
+```text
+Design a yearly report as one web page (original brand and content):
+- Use one page with six to eight chapters, and a menu that shows the current one.
+- Give each large number a sentence, a source, and last year’s number.
+- Make the page print well, and offer the same data as a file.
+```
+
+### Where Opportunity Takes Root (`walton-opportunity` · opportunity.waltonfamilyfoundation.org)
+- Category: nonprofit-impact | URL: https://opportunity.waltonfamilyfoundation.org/
+- Summary: A foundation tells eight stories in chapters, with photos that lie between the words of the title.
+- Typography: A compressed display serif at up to 200px, in capitals, with some words in italic.
+- Surfaces: Warm paper (#F7F4F0) with near-black ink, and color only from the photos.
+- Signature detail: Photos of different sizes are placed in front of and behind the letters of the title.
+- Avoid copying: Type of 200px on a phone without a smaller plan, and eight chapters for a story of two.
+- What to study: A counter such as 01/08 that shows where people are. Single numbers that people can share as a picture.
+- Notable patterns: depth-layered-hero-type, apple-carousel-progress-pill, scroll-card-depth-stack
+```text
+Design a story in chapters for a foundation or a brand (original brand and content):
+- Use four to eight chapters, show "2 of 8", and let people jump to any of them.
+- Mix photos with one very large serif title, and keep the title as real text.
+- Give each key number its own link, with a picture for sharing.
 ```
 
 ## UI Sound Engineering (Procedural Web Audio)
@@ -7715,6 +9509,90 @@ Adopt a Spatial Translucent Glass aesthetic (visionOS / OS 26 inspired):
 - Canvas: Deep calm twilight backdrop (#121826 with subtle muted indigo/slate depth — never loud neon magenta).
 - Glass panes: Semi-translucent white 10–14% fills with backdrop-filter: blur(28px) saturate(160%), crisp 1px rgba(255,255,255,0.22) rim, and bright top inset specular highlight.
 - Accessibility: Always include a solid high-contrast @media (prefers-reduced-transparency: reduce) fallback.
+```
+
+### Kinetic Typography (`kinetic-typography` · Loud · Moving · Type Only)
+- Fonts: Anton + Archivo | Radii: 0px everywhere | Motion: 700ms cubic-bezier(0.16, 1, 0.3, 1), tied to scroll or pointer
+```text
+Adopt the Kinetic Typography look:
+- Colors: #F1EEE6 page, #FFFFFF surface, #121210 text, #5A574F secondary text, and #D4330C for the main action.
+- Typography: Anton in capitals at 12 to 20vw for one headline on each screen, and Archivo 400 to 600 for the rest.
+- Motion: Lines move sideways with the scroll, by 10 to 20% of their width. Use transform only. Nothing loops without an end.
+- Reduced motion: Show the lines at their last position. The page must work with no movement.
+- Words: Three words or fewer in a moving line. Set long text still, in a normal size.
+- Fits agencies, gyms, and fast food. Avoid it where people read or fill in forms.
+```
+
+### Hand-Drawn Collage (`hand-drawn-collage` · Cut · Taped · Warm)
+- Fonts: Gaegu + Karla | Radii: 0px paper, 4px buttons | Motion: 200ms ease-out, with a turn of 1 to 2 degrees
+```text
+Adopt the Hand-Drawn Collage look:
+- Colors: #F4EFE4 page, #FFFFFF surface, #2B2A27 text, #6A655B secondary text, and #C73E1D for the main action.
+- Typography: Gaegu 700 for headings and notes of up to eight words, and Karla for all facts, prices, and forms.
+- Pieces: Photos and drawings are cut out and turned by 2 to 6 degrees. Use one kind of tape and one pen.
+- Layout: The grid below the pieces stays strict, so that text lines up and nothing covers a control.
+- Limit: Three pieces on each screen. Draw them for this brand, and do not use a stock set of doodles.
+- Fits bakeries, dentists for children, and products for teenagers.
+```
+
+### Maximalist Color (`maximalist-color` · Saturated · Patterned · Full)
+- Fonts: Bowlby One + Figtree | Radii: 0px blocks that touch | Motion: 160ms ease-out, color only
+```text
+Adopt the Maximalist Color look:
+- Colors: #FFF6E0 page, #FFFFFF surface, #1F1147 text, #54477A secondary text, and #E5127D for the main action.
+- Colors: Pink #E5127D, orange #FF6A13, yellow #FFD400, mint #7FE0C3, and blue #1FA2FF, with #1F1147 as the only dark color.
+- Patterns: Stripes and dots fill whole blocks. Never put text on a pattern.
+- Layout: Blocks touch, with no gaps, shadows, or round corners. One grid for the full page.
+- Typography: Bowlby One for a short headline, and Figtree for the rest. Text is #1F1147 or white, with 4.5:1 contrast on each color.
+- Fits lunch places, skincare for teenagers, and events.
+```
+
+### Art-Led Canvas (`art-led-canvas` · Painted · Calm · Crisp)
+- Fonts: Gloock + Instrument Sans | Radii: 10px product panels, 0px art | Motion: 400ms ease-out fade
+```text
+Adopt the Art-Led Canvas look:
+- Colors: #F3EADB page, #FFFFFF surface, #1E2A24 text, #566058 secondary text, and #2F4A3F for the main action.
+- Art: One painting or drawing for each chapter, made for the brand or free to use. Name the artist on the page.
+- Product: One real screen in front of it, on a solid white panel with a soft shadow. Keep the art out of the panel.
+- Colors: Take the page color, the ink, and the accent from the art.
+- Typography: Gloock for headings on plain areas. Do not put text on busy parts of the art.
+- Fits software and agencies. Avoid famous paintings that people know from posters.
+```
+
+### Bento Grid (`bento-grid` · Rounded · Dense · Clear)
+- Fonts: Onest + Onest | Radii: 14px tiles, 20px frame, 8px gaps | Motion: 220ms cubic-bezier(0.22, 1, 0.36, 1)
+```text
+Adopt the Bento Grid look:
+- Colors: #E9EBEE page, #FFFFFF surface, #14171C text, #575D67 secondary text, and #2456E6 for the main action.
+- Layout: 5 to 8 tiles on a grid of 4 columns. One tile is double size and holds the main claim. No two rows repeat.
+- Content: One fact in each tile: a number, a picture, or a small working control. No icon with a title and two lines of text.
+- Order: On a phone, tiles stack in the order of importance, at full width or half width.
+- Colors: One dark tile, one accent tile, and white for the others.
+- Fits software, hardware, and menus. Do not use it for text that people must read in order.
+```
+
+### Interactive 3D (`interactive-3d` · Tactile · Turnable · Real)
+- Fonts: Sora + Sora | Radii: 12px controls | Motion: Follows the hand, then a spring of 300ms
+```text
+Adopt the Interactive 3D look:
+- Colors: #E7ECE8 page, #FFFFFF surface, #17211D text, #54605A secondary text, and #1F6B52 for the main action.
+- Object: One product in 3D, with real materials and one light. It starts in its best position, as a still picture.
+- Control: People turn it by drag, and also with a slider or buttons. Keep vertical swipes for the page (touch-action: pan-y).
+- Weight: Load the 3D file after the page is ready, under 2 MB. Show a photo first, and keep it if 3D cannot start.
+- Words: Put the name of the part beside it when people turn to it.
+- Fits speakers, skincare, and hardware. Do not use it for software or services.
+```
+
+### Pixel Art (`pixel-art` · Gridded · Small · Exact)
+- Fonts: Pixelify Sans + Work Sans | Radii: 0px everywhere | Motion: Steps of 80ms, with no easing
+```text
+Adopt the Pixel Art look:
+- Colors: #E3E6DA page, #F7F8F1 surface, #1D2230 text, #555C6B secondary text, and #3A5A9B for the main action.
+- Grid: Choose one pixel size, such as 4px. All drawings, lines, and gaps are a whole number of it.
+- Drawing: Draw each picture by hand on the grid, with four colors or fewer. Do not run a dither filter over a photo and call it a style.
+- Typography: Pixelify Sans from 18px up, for labels of up to four words. Use Work Sans for all other text.
+- Motion: Two to four frames in steps. No easing and no blur.
+- Fits developer tools, speakers, and agencies with a reason to look back. Avoid it in forms.
 ```
 
 ## Font Pairings (Web + Apple SF / SwiftUI)

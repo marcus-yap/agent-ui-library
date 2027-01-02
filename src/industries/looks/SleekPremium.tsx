@@ -3,7 +3,7 @@ import { H } from '../ui';
 import { Choices, Cutout, useStudio, type LookProps } from './shared';
 
 /** Centered type, the product under it, and one floating glass bar. */
-export default function Apple({ industry }: LookProps) {
+export default function SleekPremium({ industry }: LookProps) {
   const s = useStudio(industry);
   return (
     <div

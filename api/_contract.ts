@@ -3,6 +3,8 @@
  * proxy.ts and the handlers enforce it, and scripts/generate/openapi.mjs documents it.
  * Keep this file free of Node imports, so the proxy can load it.
  */
+import { INDUSTRY_LOOKS, OLD_LOOK_IDS } from '../src/data/industryLooks.js';
+
 export const SITE_URL = 'https://uimd.dev';
 export const API_VERSION = 'v1';
 export const API_VERSION_DATE = '2026-01-01';
@@ -158,9 +160,9 @@ export const QUERY = {
       handlerChecked: true,
     },
     look: {
-      description: 'Look of the industry templates in `ids`. Changes their colors, fonts, layout rules, and photos, and keeps their words.',
-      schema: { type: 'string', enum: ['illustrated', 'minimal', 'modern', 'apple', 'futuristic', 'editorial'], default: 'illustrated' },
-      example: 'minimal',
+      description: 'Look of the industry templates in `ids`. Changes their colors, fonts, layout rules, and photos, and keeps their words. `styles` in /industries.json lists the looks that fit each template, and the others work too. `minimal`, `modern`, and `apple` are the old names of `minimalist`, `modern-clean`, and `sleek-premium`.',
+      schema: { type: 'string', enum: [...INDUSTRY_LOOKS.map((look) => look.id), ...Object.keys(OLD_LOOK_IDS)], default: 'illustrated' },
+      example: 'vintage',
     },
     accent: {
       description: 'Accent color that replaces the style kit accent (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).',

@@ -9,7 +9,7 @@ import { useCopy } from '../hooks/useCopy';
 import { useDialog } from '../hooks/useDialog';
 import { SHEET_MEDIA, useDragAway } from '../hooks/useDragAway';
 import { INDUSTRIES } from '../data/industries';
-import { INDUSTRY_LOOKS, withLook } from '../data/industryLooks';
+import { looksFor, withLook } from '../data/industryLooks';
 import type { BrandBagState, BrandColorMode, Industry, IndustryLookId, TargetPlatformMode } from '../types/catalog';
 import { countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
 
@@ -340,7 +340,7 @@ export function BrandCheckoutDrawer({
                 {resolved.industry && (
                   <Field label="Look of the template">
                     <select value={state.industryLook} onChange={(e) => onIndustryLook(e.target.value as IndustryLookId)} className={`${FIELD} h-10 px-2.5`}>
-                      {INDUSTRY_LOOKS.map((look) => <option key={look.id} value={look.id}>{look.name}</option>)}
+                      {looksFor(resolved.industry, state.industryLook).map((look) => <option key={look.id} value={look.id}>{look.name}</option>)}
                     </select>
                   </Field>
                 )}

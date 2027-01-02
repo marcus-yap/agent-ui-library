@@ -1,5 +1,4 @@
 import type { BrandBagState } from '../types/catalog';
-import { INDUSTRIES } from '../data/industries';
 
 type PresetBag = Omit<BrandBagState, 'brief' | 'industryId' | 'industryLook' | 'customAccent' | 'previewTintOnSite'>;
 
@@ -112,4 +111,4 @@ export const BRAND_PRESETS = {
 export type BrandPresetId = keyof typeof BRAND_PRESETS;
 
 /** Project names that a preset may replace. */
-export const PRESET_PROJECT_NAMES = new Set<string>(['', ...Object.values(BRAND_PRESETS).map((preset) => preset.bag.projectName), ...INDUSTRIES.map((item) => item.business)]);
+export const PRESET_PROJECT_NAMES = new Set<string>(['', ...Object.values(BRAND_PRESETS).map((preset) => preset.bag.projectName)]);

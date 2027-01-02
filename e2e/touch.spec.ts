@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { CATALOG_IDS, INDUSTRY_IDS, LOOK_IDS } from './catalogIds';
+import { CATALOG_IDS, LOOKS } from './catalogIds';
 
 // A phone: a finger and no mouse.
 test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
@@ -86,10 +86,10 @@ for (let group = 0; group < GROUPS; group += 1) {
   });
 }
 
-for (const look of LOOK_IDS) test(`controls in every ${look} template are large enough to tap, and nothing is cut off`, async ({ page }) => {
+for (const { look, industryIds } of LOOKS) test(`controls in every ${look} template are large enough to tap, and nothing is cut off`, async ({ page }) => {
   test.setTimeout(90_000);
   const problems: string[] = [];
-  for (const id of INDUSTRY_IDS) {
+  for (const id of industryIds) {
     await page.goto(`/industries/${id}?look=${look}`);
     const stage = page.locator('[data-industry]');
     await stage.scrollIntoViewIfNeeded();

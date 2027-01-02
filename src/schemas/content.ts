@@ -155,6 +155,13 @@ export const WebsiteCategoryIdSchema = z.enum([
   'editorial-type',
   'consumer-mobile',
   'design-systems',
+  'fintech-banking',
+  'ecommerce-retail',
+  'public-sector',
+  'data-viz',
+  'ai-products',
+  'hospitality-travel',
+  'nonprofit-impact',
 ]);
 export const WebsitePaletteSchema = z.object({ bg: hex, surface: hex, accent: hex, ink: hex });
 const breakdownText = z.string().min(20);
@@ -241,6 +248,13 @@ export const StylePreviewKindSchema = z.enum([
   'maison',
   'crt-terminal',
   'spatial-glass',
+  'kinetic-type',
+  'collage',
+  'maximalist',
+  'art-led',
+  'bento',
+  'turntable-3d',
+  'pixel-art',
 ]);
 export const StyleKitSchema = z.object({
   id: text,
@@ -302,8 +316,37 @@ export const LayoutBlueprintSchema = z.object({
   tags: list,
 });
 
-export const IndustrySectorIdSchema = z.enum(['food-drink', 'beauty-health', 'services', 'products']);
-export const IndustryLookIdSchema = z.enum(['minimal', 'modern', 'apple', 'futuristic', 'editorial', 'illustrated']);
+export const IndustrySectorIdSchema = z.enum([
+  'food-drink',
+  'beauty-health',
+  'hospitality',
+  'retail',
+  'professional-services',
+  'services',
+  'products',
+  'tech',
+  'education-community',
+]);
+export const IndustryLookIdSchema = z.enum([
+  'minimalist',
+  'modern-clean',
+  'sleek-premium',
+  'luxury',
+  'editorial',
+  'bold',
+  'playful',
+  'illustrated',
+  'vibrant',
+  'retro',
+  'vintage',
+  'classic',
+  'artisanal',
+  'corporate',
+  'clinical',
+  'dark-moody',
+  'futuristic',
+  'industrial',
+]);
 /** A template for one kind of business: its look, its words, and what it needs. */
 export const IndustrySchema = z.object({
   id: text,
@@ -311,14 +354,17 @@ export const IndustrySchema = z.object({
   sector: IndustrySectorIdSchema,
   /** An invented business, used in the preview and the sample copy. */
   business: text,
-  /** The look that the site shows first. `look` below is the illustrated one. */
+  /** The look that the site shows first. It is one of `styles`. */
   defaultLook: IndustryLookIdSchema,
+  /** The looks that fit this trade. `example` is a real site in that look, left out when none was checked. */
+  styles: z.array(z.object({ id: IndustryLookIdSchema, example: z.object({ name: text, url: z.url() }).optional() })).min(3).max(6),
   summary: text,
   visitor: text,
   /** The one thing people remember. The preview shows it. */
   idea: text,
   /** Fills "What are you building?" in the checkout. */
   brief: text.max(300),
+  /** The illustrated look if `styles` has it, and the default look if not. */
   look: z.object({
     /** The one mode this brand is made for. */
     mode: z.enum(['light', 'dark']),

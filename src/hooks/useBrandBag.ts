@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { BRAND_PRESETS, PRESET_PROJECT_NAMES, type BrandPresetId } from '../app/brandPresets';
-import { withLook } from '../data/industryLooks';
+import { readLookId, withLook } from '../data/industryLooks';
 import { loadLibrary, type Library } from '../data/library';
 import type { BrandBagState, CustomAccentSelection, Industry, IndustryLookId } from '../types/catalog';
 import { EMPTY_BRAND_BAG, countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
@@ -17,7 +17,7 @@ function loadSavedBag(): BrandBagState {
     if (!raw) return EMPTY_BRAND_BAG;
     const parsed = JSON.parse(raw) as Partial<BrandBagState>;
     const lists = Object.fromEntries(LIST_KEYS.map((key) => [key, Array.isArray(parsed[key]) ? parsed[key] : []]));
-    return { ...EMPTY_BRAND_BAG, ...parsed, ...lists };
+    return { ...EMPTY_BRAND_BAG, ...parsed, ...lists, industryLook: readLookId(parsed.industryLook) ?? EMPTY_BRAND_BAG.industryLook };
   } catch {
     return EMPTY_BRAND_BAG;
   }
@@ -122,6 +122,10 @@ export function useBrandBag({
     offerUndo('Brand bag cleared');
   };
 
+  /** A name that came from a preset or a template, and not from the user. */
+  const isSampleName = (name: string, templates: Industry[] = library?.industries ?? []) =>
+    PRESET_PROJECT_NAMES.has(name.trim()) || templates.some((t) => t.business === name.trim());
+
   const applyPreset = (id: BrandPresetId) => {
     const { label, bag } = BRAND_PRESETS[id];
     playSiteSound('confirm-chime', { volume: 0.22 });
@@ -131,7 +135,7 @@ export function useBrandBag({
       customAccent: null,
       industryId: null,
       // Keep a name the user typed. Replace an empty one or another preset's.
-      projectName: PRESET_PROJECT_NAMES.has(prev.projectName.trim()) ? bag.projectName : prev.projectName,
+      projectName: isSampleName(prev.projectName) ? bag.projectName : prev.projectName,
     }));
     if (total > 0) offerUndo(`Switched to ${label}`);
   };
@@ -149,7 +153,7 @@ export function useBrandBag({
         industryLook: look,
         targetPlatform: 'web',
         colorMode: withLook(item, look).look.mode,
-        projectName: PRESET_PROJECT_NAMES.has(prev.projectName.trim()) ? item.business : prev.projectName,
+        projectName: isSampleName(prev.projectName, templates) ? item.business : prev.projectName,
         brief: ownBrief ? prev.brief : item.brief,
       };
     });

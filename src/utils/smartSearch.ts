@@ -401,6 +401,7 @@ export interface SearchableIndustry {
   summary: string;
   visitor: string;
   brief: string;
+  styles: { id: string }[];
   tags: string[];
 }
 
@@ -411,6 +412,7 @@ export function rankIndustries<T extends SearchableIndustry>(industries: T[], qu
     { label: 'Tags', text: i.tags.join(' '), weight: 8 },
     { label: 'Business', text: i.business, weight: 6 },
     { label: 'Summary', text: i.summary, weight: 5 },
+    { label: 'Look', text: i.styles.map((style) => style.id.replace(/-/g, ' ')).join(' '), weight: 6 },
     { label: 'Visitor', text: `${i.visitor} ${i.brief}`, weight: 3 },
   ]);
 }

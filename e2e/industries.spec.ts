@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { INDUSTRY_IDS } from './catalogIds';
+import { INDUSTRY_IDS, LOOKS } from './catalogIds';
 
 test('Explore opens on the templates, and the filter and search narrow them', async ({ page }) => {
   await page.goto('/explore');
@@ -7,7 +7,7 @@ test('Explore opens on the templates, and the filter and search narrow them', as
   const cards = page.locator('article[id^="industry-"]');
   await expect(cards).toHaveCount(INDUSTRY_IDS.length);
   await page.getByRole('button', { name: /^Food & drink/ }).click();
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(5);
   await page.getByRole('button', { name: /^All/ }).click();
   await page.getByRole('searchbox', { name: 'Filter templates' }).or(page.getByLabel('Filter templates')).first().fill('salon');
   await expect(cards.first()).toHaveAttribute('id', 'industry-hair-salon');
@@ -31,11 +31,11 @@ test('a look changes the preview, the prompt, and the link, and the words stay',
   await expect(looks.getByRole('radio', { name: 'Editorial' })).toBeChecked();
   await expect(prompt).toContainText('Libre Caslon Condensed');
 
-  await looks.getByRole('radio', { name: 'Futuristic' }).click();
-  await expect(page).toHaveURL('/industries/hair-salon?look=futuristic');
-  await expect(prompt).toContainText('Geologica');
+  await looks.getByRole('radio', { name: 'Dark and moody' }).click();
+  await expect(page).toHaveURL('/industries/hair-salon?look=dark-moody');
+  await expect(prompt).toContainText('Gilda Display');
   await expect(prompt).toContainText('patch test');
-  await expect(page.locator('[data-design-link]')).toHaveAttribute('href', /&mode=dark&look=futuristic$/);
+  await expect(page.locator('[data-design-link]')).toHaveAttribute('href', /&mode=dark&look=dark-moody$/);
 
   await preview.getByRole('radio', { name: 'Ice' }).click();
   await expect(preview.getByText('$360')).toBeVisible();
@@ -43,14 +43,31 @@ test('a look changes the preview, the prompt, and the link, and the words stay',
   await expect(preview.getByText(/with Imani/)).toBeVisible();
 
   await page.reload();
-  await expect(looks.getByRole('radio', { name: 'Futuristic' })).toBeChecked();
+  await expect(looks.getByRole('radio', { name: 'Dark and moody' })).toBeChecked();
 });
 
-test('one menu changes the look of every template', async ({ page }) => {
+test('links with an old look name still open that look', async ({ page }) => {
+  await page.goto('/industries/hair-salon?look=apple');
+  await expect(page.getByRole('radio', { name: 'Sleek premium' })).toBeChecked();
+  // This template has no drawing, so it opens in its default look.
+  await page.goto('/industries/law-firm?look=illustrated');
+  await expect(page.getByRole('radio', { name: 'Editorial' })).toBeChecked();
+});
+
+test('one menu shows the templates that have a look, in that look', async ({ page }) => {
   await page.goto('/explore');
-  await page.getByLabel('Look of all templates').selectOption('minimal');
-  await expect(page.getByRole('radio', { name: 'Minimal' })).toHaveCount(INDUSTRY_IDS.length);
-  for (const radio of await page.getByRole('radio', { name: 'Minimal' }).all()) await expect(radio).toBeChecked();
+  await page.getByLabel('Show templates in one look').selectOption('vintage');
+  const radios = page.getByRole('radio', { name: 'Vintage' });
+  await expect(radios).toHaveCount(LOOKS.find(({ look }) => look === 'vintage')!.industryIds.length);
+  for (const radio of await radios.all()) await expect(radio).toBeChecked();
+});
+
+test('a search with a look and a business opens the template in that look', async ({ page }) => {
+  await page.goto('/explore');
+  await page.getByLabel('Filter templates').first().fill('retro bistro');
+  const first = page.locator('article[id^="industry-"]').first();
+  await expect(first).toHaveAttribute('id', 'industry-restaurant-bistro');
+  await expect(first.getByRole('radio', { name: 'Retro' })).toBeChecked();
 });
 
 test('a template fills the checkout with its look and its words', async ({ page }) => {
@@ -66,8 +83,8 @@ test('a template fills the checkout with its look and its words', async ({ page 
     await expect(file).toContainText(text);
   }
 
-  await checkout.getByLabel('Look of the template').selectOption('editorial');
-  await expect(file).toContainText('Libre Caslon Condensed');
+  await checkout.getByLabel('Look of the template').selectOption('vintage');
+  await expect(file).toContainText('IM Fell English');
   await expect(file).toContainText('Light only');
   await expect(file).toContainText('Plaice, brown butter, capers. 27');
 
@@ -77,7 +94,7 @@ test('a template fills the checkout with its look and its words', async ({ page 
   await checkout.getByRole('button', { name: 'Bakery and cafe' }).click();
   await expect(checkout.getByLabel('Project name')).toHaveValue('First Tray');
   await expect(checkout.getByLabel(/What are you building/)).toHaveValue('My own place by the sea.');
-  await expect(file).toContainText('--bg: #D7D3D0');
+  await expect(file).toContainText('--bg: #EBE0CD');
 });
 
 test('search finds a template by the kind of business', async ({ page }) => {

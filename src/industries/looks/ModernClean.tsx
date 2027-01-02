@@ -3,7 +3,7 @@ import { H } from '../ui';
 import { bannerPhoto, Choices, Photo, useStudio, type LookProps } from './shared';
 
 /** Text and choices beside one large photo. In a narrow space, the photo is on top. */
-export default function Modern({ industry }: LookProps) {
+export default function ModernClean({ industry }: LookProps) {
   const s = useStudio(industry);
   return (
     <div className="h-full p-3 flex flex-col @lg:flex-row-reverse gap-4 @lg:gap-0">

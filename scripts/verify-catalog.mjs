@@ -90,16 +90,20 @@ for (const p of prompts) {
 
 const { PREVIEW_IDS } = await loadTs('src/industries/IndustryPreview.tsx');
 const { STUDIO } = await loadTs('src/industries/looks/content.ts');
-const { PALETTES } = await loadTs('src/data/industryLooks.ts');
+const { PALETTES, INDUSTRY_LOOKS } = await loadTs('src/data/industryLooks.ts');
 const known = { patternIds: items, foundationIds: foundations, promptIds: prompts };
 for (const item of industries) {
   if (!STUDIO[item.id] || !PALETTES[item.id]) errors.push(`Industry "${item.id}" has no content or colors for the studio looks`);
   for (const mode of ['light', 'dark']) if (!fs.existsSync(`${rootDir}/src/assets/renders/${item.id}-${mode}.webp`)) errors.push(`Industry "${item.id}" has no ${mode} studio photo`);
-  if (!PREVIEW_IDS.includes(item.id)) errors.push(`Industry "${item.id}" has no preview in src/industries`);
+  const looks = item.styles.map((style) => style.id);
+  if (new Set(looks).size !== looks.length) errors.push(`Industry "${item.id}" lists a look twice`);
+  if (!looks.includes(item.defaultLook)) errors.push(`Industry "${item.id}" has the default look "${item.defaultLook}", which is not in its styles`);
+  if (looks.includes('illustrated') !== PREVIEW_IDS.includes(item.id)) errors.push(`Industry "${item.id}" must list the illustrated look only if it has a drawing in src/industries`);
   for (const [key, list] of Object.entries(known)) {
     for (const id of item.picks[key]) if (!list.some((entry) => entry.id === id)) errors.push(`Industry "${item.id}" picks unknown ${key} "${id}"`);
   }
 }
+for (const { id } of INDUSTRY_LOOKS) if (!industries.some((item) => item.styles.some((style) => style.id === id))) errors.push(`No industry uses the look "${id}"`);
 if (new Set(industries.map((i) => i.id)).size !== industries.length) errors.push('Duplicate industry id');
 
 const seenWebsites = new Set();

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { StyleKit, StylePalette } from '../../types/catalog';
 import { onColor, readableOn } from '../../utils/contrast';
+import { ArtLedScene, BentoScene, CollageScene, KineticScene, MaximalistScene, PixelScene, TurnScene } from './TrendScenes';
 
 interface SceneProps {
   kit: StyleKit;
@@ -312,6 +313,13 @@ const SCENES: Partial<Record<NonNullable<StyleKit['previewKind']>, (props: Scene
   'editorial-press': JournalScene,
   'japandi-stone': JournalScene,
   'swiss-braun': SwissScene,
+  'kinetic-type': KineticScene,
+  collage: CollageScene,
+  maximalist: MaximalistScene,
+  'art-led': ArtLedScene,
+  bento: BentoScene,
+  'turntable-3d': TurnScene,
+  'pixel-art': PixelScene,
 };
 
 interface KitSceneProps {

@@ -31,7 +31,18 @@ export function Cutout({ industry, className = '' }: LookProps & { className?: s
 }
 
 /** These objects fill a wide frame. The others are upright, so a wide frame shows them whole, on the same backdrop. */
-const WIDE = new Set(['restaurant-fast-casual', 'restaurant-fast-food', 'bakery-cafe', 'hair-salon', 'marketing-agency']);
+const WIDE = new Set([
+  'restaurant-fast-casual',
+  'restaurant-fast-food',
+  'bakery-cafe',
+  'hair-salon',
+  'marketing-agency',
+  'coffee-roaster',
+  'dtc-apparel-store',
+  'home-cleaning-service',
+  'veterinary-clinic',
+  'yoga-pilates-studio',
+]);
 
 /** Classes for a photo that is a wide banner in a narrow space and a tall panel from `@lg`. Its parent has the paper color. */
 export const bannerPhoto = (id: string) =>
@@ -74,6 +85,21 @@ export function Photo({ industry, dark, className, style }: LookProps & { dark?:
       className={className}
       style={style}
     />
+  );
+}
+
+/** The photo on a flat color. Its backdrop takes the color, with no edge where the photo ends. */
+export function TintedPhoto({ industry, color, className = '', children }: LookProps & { color: string; className?: string; children?: ReactNode }) {
+  return (
+    <div className={`overflow-hidden ${className}`} style={{ backgroundColor: color }}>
+      <div className="absolute inset-0 mix-blend-multiply" style={{ backgroundColor: PALETTES[industry.id].paper }}>
+        <Photo
+          industry={industry}
+          className="absolute left-1/2 -translate-x-1/2 bottom-0 h-[116%] @lg:h-full @lg:max-h-[116%] w-auto max-w-none aspect-square [mask-composite:intersect] [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent),linear-gradient(transparent,#000_12%)]"
+        />
+      </div>
+      {children}
+    </div>
   );
 }
 

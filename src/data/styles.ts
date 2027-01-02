@@ -271,6 +271,167 @@ export const STYLE_KITS: StyleKit[] = [
     cssTokens: `:root { --bg:#121826; --surface:rgba(255,255,255,0.11); --ink:#f5f8ff; --muted:#b8c4da; --accent:#64b5ff; --border:rgba(255,255,255,0.22); --radius:20px; }`,
     tags: ['spatial', 'visionos', 'glass', 'frosted', 'dark', 'apple', 'capsule'],
   },
+  {
+    id: 'kinetic-typography',
+    name: 'Kinetic Typography',
+    vibe: 'Loud · Moving · Type Only',
+    summary: 'Headlines that run from edge to edge replace the main photo, and move a little as people scroll.',
+    fontPair: 'Anton + Archivo',
+    radiusSpec: '0px everywhere',
+    motionSpec: '700ms cubic-bezier(0.16, 1, 0.3, 1), tied to scroll or pointer',
+    previewKind: 'kinetic-type',
+    displayFontCss: '"Anton", Impact, sans-serif',
+    bodyFontCss: '"Archivo", system-ui, sans-serif',
+    radiusPx: 0,
+    light: { bg: '#F1EEE6', surface: '#FFFFFF', accent: '#D4330C', ink: '#121210', muted: '#5A574F', border: 'rgba(18,18,16,0.16)' },
+    designMdPrompt: `Adopt the Kinetic Typography look:
+- Colors: #F1EEE6 page, #FFFFFF surface, #121210 text, #5A574F secondary text, and #D4330C for the main action.
+- Typography: Anton in capitals at 12 to 20vw for one headline on each screen, and Archivo 400 to 600 for the rest.
+- Motion: Lines move sideways with the scroll, by 10 to 20% of their width. Use transform only. Nothing loops without an end.
+- Reduced motion: Show the lines at their last position. The page must work with no movement.
+- Words: Three words or fewer in a moving line. Set long text still, in a normal size.
+- Fits agencies, gyms, and fast food. Avoid it where people read or fill in forms.`,
+    cssTokens: `:root { --bg:#f1eee6; --surface:#ffffff; --ink:#121210; --muted:#5a574f; --accent:#d4330c; --border:rgba(18,18,16,0.16); --radius:0px; }`,
+    tags: ['kinetic', 'typography', 'motion', 'bold', 'agency', 'scroll'],
+  },
+  {
+    id: 'hand-drawn-collage',
+    name: 'Hand-Drawn Collage',
+    vibe: 'Cut · Taped · Warm',
+    summary: 'Paper pieces, tape, and pen marks over a clean layout, as if someone made the page at a kitchen table.',
+    fontPair: 'Gaegu + Karla',
+    radiusSpec: '0px paper, 4px buttons',
+    motionSpec: '200ms ease-out, with a turn of 1 to 2 degrees',
+    previewKind: 'collage',
+    displayFontCss: '"Gaegu", "Comic Sans MS", cursive',
+    bodyFontCss: '"Karla", system-ui, sans-serif',
+    radiusPx: 6,
+    light: { bg: '#F4EFE4', surface: '#FFFFFF', accent: '#C73E1D', ink: '#2B2A27', muted: '#6A655B', border: 'rgba(43,42,39,0.18)' },
+    designMdPrompt: `Adopt the Hand-Drawn Collage look:
+- Colors: #F4EFE4 page, #FFFFFF surface, #2B2A27 text, #6A655B secondary text, and #C73E1D for the main action.
+- Typography: Gaegu 700 for headings and notes of up to eight words, and Karla for all facts, prices, and forms.
+- Pieces: Photos and drawings are cut out and turned by 2 to 6 degrees. Use one kind of tape and one pen.
+- Layout: The grid below the pieces stays strict, so that text lines up and nothing covers a control.
+- Limit: Three pieces on each screen. Draw them for this brand, and do not use a stock set of doodles.
+- Fits bakeries, dentists for children, and products for teenagers.`,
+    cssTokens: `:root { --bg:#f4efe4; --surface:#ffffff; --ink:#2b2a27; --muted:#6a655b; --accent:#c73e1d; --border:rgba(43,42,39,0.18); --radius:6px; }`,
+    tags: ['hand-drawn', 'collage', 'doodle', 'sticker', 'playful', 'craft'],
+  },
+  {
+    id: 'maximalist-color',
+    name: 'Maximalist Color',
+    vibe: 'Saturated · Patterned · Full',
+    summary: 'Five saturated colors with stripes and dots, held together by one strict grid.',
+    fontPair: 'Bowlby One + Figtree',
+    radiusSpec: '0px blocks that touch',
+    motionSpec: '160ms ease-out, color only',
+    previewKind: 'maximalist',
+    displayFontCss: '"Bowlby One", Impact, sans-serif',
+    bodyFontCss: '"Figtree", system-ui, sans-serif',
+    radiusPx: 0,
+    light: { bg: '#FFF6E0', surface: '#FFFFFF', accent: '#E5127D', ink: '#1F1147', muted: '#54477A', border: '#1F1147' },
+    designMdPrompt: `Adopt the Maximalist Color look:
+- Colors: #FFF6E0 page, #FFFFFF surface, #1F1147 text, #54477A secondary text, and #E5127D for the main action.
+- Colors: Pink #E5127D, orange #FF6A13, yellow #FFD400, mint #7FE0C3, and blue #1FA2FF, with #1F1147 as the only dark color.
+- Patterns: Stripes and dots fill whole blocks. Never put text on a pattern.
+- Layout: Blocks touch, with no gaps, shadows, or round corners. One grid for the full page.
+- Typography: Bowlby One for a short headline, and Figtree for the rest. Text is #1F1147 or white, with 4.5:1 contrast on each color.
+- Fits lunch places, skincare for teenagers, and events.`,
+    cssTokens: `:root { --bg:#fff6e0; --surface:#ffffff; --ink:#1f1147; --muted:#54477a; --accent:#e5127d; --border:#1f1147; --radius:0px; }`,
+    tags: ['maximalist', 'colorful', 'pattern', 'stripes', 'dots', 'vibrant'],
+  },
+  {
+    id: 'art-led-canvas',
+    name: 'Art-Led Canvas',
+    vibe: 'Painted · Calm · Crisp',
+    summary: 'A painted scene frames one sharp product screen, so that the page has a place and not only a feature.',
+    fontPair: 'Gloock + Instrument Sans',
+    radiusSpec: '10px product panels, 0px art',
+    motionSpec: '400ms ease-out fade',
+    previewKind: 'art-led',
+    displayFontCss: '"Gloock", Georgia, serif',
+    bodyFontCss: '"Instrument Sans", system-ui, sans-serif',
+    radiusPx: 12,
+    light: { bg: '#F3EADB', surface: '#FFFFFF', accent: '#2F4A3F', ink: '#1E2A24', muted: '#566058', border: 'rgba(30,42,36,0.16)' },
+    designMdPrompt: `Adopt the Art-Led Canvas look:
+- Colors: #F3EADB page, #FFFFFF surface, #1E2A24 text, #566058 secondary text, and #2F4A3F for the main action.
+- Art: One painting or drawing for each chapter, made for the brand or free to use. Name the artist on the page.
+- Product: One real screen in front of it, on a solid white panel with a soft shadow. Keep the art out of the panel.
+- Colors: Take the page color, the ink, and the accent from the art.
+- Typography: Gloock for headings on plain areas. Do not put text on busy parts of the art.
+- Fits software and agencies. Avoid famous paintings that people know from posters.`,
+    cssTokens: `:root { --bg:#f3eadb; --surface:#ffffff; --ink:#1e2a24; --muted:#566058; --accent:#2f4a3f; --border:rgba(30,42,36,0.16); --radius:12px; }`,
+    tags: ['art', 'painting', 'illustration', 'saas', 'serif', 'scene'],
+  },
+  {
+    id: 'bento-grid',
+    name: 'Bento Grid',
+    vibe: 'Rounded · Dense · Clear',
+    summary: 'Tiles of different sizes tell a product story in one look, with one fact in each tile.',
+    fontPair: 'Onest + Onest',
+    radiusSpec: '14px tiles, 20px frame, 8px gaps',
+    motionSpec: '220ms cubic-bezier(0.22, 1, 0.36, 1)',
+    previewKind: 'bento',
+    displayFontCss: '"Onest", system-ui, sans-serif',
+    bodyFontCss: '"Onest", system-ui, sans-serif',
+    radiusPx: 20,
+    light: { bg: '#E9EBEE', surface: '#FFFFFF', accent: '#2456E6', ink: '#14171C', muted: '#575D67', border: 'rgba(20,23,28,0.1)' },
+    designMdPrompt: `Adopt the Bento Grid look:
+- Colors: #E9EBEE page, #FFFFFF surface, #14171C text, #575D67 secondary text, and #2456E6 for the main action.
+- Layout: 5 to 8 tiles on a grid of 4 columns. One tile is double size and holds the main claim. No two rows repeat.
+- Content: One fact in each tile: a number, a picture, or a small working control. No icon with a title and two lines of text.
+- Order: On a phone, tiles stack in the order of importance, at full width or half width.
+- Colors: One dark tile, one accent tile, and white for the others.
+- Fits software, hardware, and menus. Do not use it for text that people must read in order.`,
+    cssTokens: `:root { --bg:#e9ebee; --surface:#ffffff; --ink:#14171c; --muted:#575d67; --accent:#2456e6; --border:rgba(20,23,28,0.1); --radius:20px; }`,
+    tags: ['bento', 'grid', 'tiles', 'saas', 'product', 'dashboard'],
+  },
+  {
+    id: 'interactive-3d',
+    name: 'Interactive 3D',
+    vibe: 'Tactile · Turnable · Real',
+    summary: 'The product is an object that people turn, press, or open on the page.',
+    fontPair: 'Sora + Sora',
+    radiusSpec: '12px controls',
+    motionSpec: 'Follows the hand, then a spring of 300ms',
+    previewKind: 'turntable-3d',
+    displayFontCss: '"Sora", system-ui, sans-serif',
+    bodyFontCss: '"Sora", system-ui, sans-serif',
+    radiusPx: 16,
+    light: { bg: '#E7ECE8', surface: '#FFFFFF', accent: '#1F6B52', ink: '#17211D', muted: '#54605A', border: 'rgba(23,33,29,0.14)' },
+    designMdPrompt: `Adopt the Interactive 3D look:
+- Colors: #E7ECE8 page, #FFFFFF surface, #17211D text, #54605A secondary text, and #1F6B52 for the main action.
+- Object: One product in 3D, with real materials and one light. It starts in its best position, as a still picture.
+- Control: People turn it by drag, and also with a slider or buttons. Keep vertical swipes for the page (touch-action: pan-y).
+- Weight: Load the 3D file after the page is ready, under 2 MB. Show a photo first, and keep it if 3D cannot start.
+- Words: Put the name of the part beside it when people turn to it.
+- Fits speakers, skincare, and hardware. Do not use it for software or services.`,
+    cssTokens: `:root { --bg:#e7ece8; --surface:#ffffff; --ink:#17211d; --muted:#54605a; --accent:#1f6b52; --border:rgba(23,33,29,0.14); --radius:16px; }`,
+    tags: ['3d', 'product', 'webgl', 'interactive', 'hardware', 'turntable'],
+  },
+  {
+    id: 'pixel-art',
+    name: 'Pixel Art',
+    vibe: 'Gridded · Small · Exact',
+    summary: 'Drawings on a visible pixel grid, with a pixel font for short words and a normal font for the rest.',
+    fontPair: 'Pixelify Sans + Work Sans',
+    radiusSpec: '0px everywhere',
+    motionSpec: 'Steps of 80ms, with no easing',
+    previewKind: 'pixel-art',
+    displayFontCss: '"Pixelify Sans", monospace',
+    bodyFontCss: '"Work Sans", system-ui, sans-serif',
+    radiusPx: 0,
+    light: { bg: '#E3E6DA', surface: '#F7F8F1', accent: '#3A5A9B', ink: '#1D2230', muted: '#555C6B', border: '#1D2230' },
+    designMdPrompt: `Adopt the Pixel Art look:
+- Colors: #E3E6DA page, #F7F8F1 surface, #1D2230 text, #555C6B secondary text, and #3A5A9B for the main action.
+- Grid: Choose one pixel size, such as 4px. All drawings, lines, and gaps are a whole number of it.
+- Drawing: Draw each picture by hand on the grid, with four colors or fewer. Do not run a dither filter over a photo and call it a style.
+- Typography: Pixelify Sans from 18px up, for labels of up to four words. Use Work Sans for all other text.
+- Motion: Two to four frames in steps. No easing and no blur.
+- Fits developer tools, speakers, and agencies with a reason to look back. Avoid it in forms.`,
+    cssTokens: `:root { --bg:#e3e6da; --surface:#f7f8f1; --ink:#1d2230; --muted:#555c6b; --accent:#3a5a9b; --border:#1d2230; --radius:0px; }`,
+    tags: ['pixel', '8-bit', 'retro', 'dither', 'devtools', 'game'],
+  },
 ];
 
 export const LAYOUT_BLUEPRINTS: LayoutBlueprint[] = [

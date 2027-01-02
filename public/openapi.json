@@ -513,20 +513,35 @@
             "name": "look",
             "in": "query",
             "required": false,
-            "description": "Look of the industry templates in `ids`. Changes their colors, fonts, layout rules, and photos, and keeps their words.",
+            "description": "Look of the industry templates in `ids`. Changes their colors, fonts, layout rules, and photos, and keeps their words. `styles` in /industries.json lists the looks that fit each template, and the others work too. `minimal`, `modern`, and `apple` are the old names of `minimalist`, `modern-clean`, and `sleek-premium`.",
             "schema": {
               "type": "string",
               "enum": [
+                "minimalist",
+                "modern-clean",
+                "sleek-premium",
+                "luxury",
+                "editorial",
+                "bold",
+                "playful",
                 "illustrated",
+                "vibrant",
+                "retro",
+                "vintage",
+                "classic",
+                "artisanal",
+                "corporate",
+                "clinical",
+                "dark-moody",
+                "futuristic",
+                "industrial",
                 "minimal",
                 "modern",
-                "apple",
-                "futuristic",
-                "editorial"
+                "apple"
               ],
               "default": "illustrated"
             },
-            "example": "minimal"
+            "example": "vintage"
           },
           {
             "name": "accent",
@@ -1363,7 +1378,7 @@
           "Static Feeds"
         ],
         "summary": "List all curated exemplar websites",
-        "description": "Returns all 27 production websites with study notes, palettes, notable pattern IDs, and style prompts.",
+        "description": "Returns all 64 production websites with study notes, palettes, notable pattern IDs, and style prompts.",
         "security": [],
         "parameters": [
           {
@@ -1398,7 +1413,7 @@
           "Static Feeds"
         ],
         "summary": "List all industry templates",
-        "description": "Returns all 12 templates for kinds of business, each with colors, fonts, voice, sample copy, page sections, needs, and one self-contained prompt.",
+        "description": "Returns all 36 templates for kinds of business, each with colors, fonts, voice, sample copy, page sections, needs, and one self-contained prompt.",
         "security": [],
         "parameters": [
           {
@@ -1468,7 +1483,7 @@
           "Static Feeds"
         ],
         "summary": "List all brand style kits, font pairings, and layout blueprints",
-        "description": "Returns 12 brand style kits, 12 font pairings (including Apple SF SwiftUI pairings), and 6 responsive layout blueprints.",
+        "description": "Returns 19 brand style kits, 12 font pairings (including Apple SF SwiftUI pairings), and 6 responsive layout blueprints.",
         "security": [],
         "parameters": [
           {
@@ -2740,7 +2755,14 @@
               "craft-labs",
               "editorial-type",
               "consumer-mobile",
-              "design-systems"
+              "design-systems",
+              "fintech-banking",
+              "ecommerce-retail",
+              "public-sector",
+              "data-viz",
+              "ai-products",
+              "hospitality-travel",
+              "nonprofit-impact"
             ]
           },
           "summary": {
@@ -2861,8 +2883,13 @@
             "enum": [
               "food-drink",
               "beauty-health",
+              "hospitality",
+              "retail",
+              "professional-services",
               "services",
-              "products"
+              "products",
+              "tech",
+              "education-community"
             ]
           },
           "business": {
@@ -2872,13 +2899,78 @@
           "defaultLook": {
             "type": "string",
             "enum": [
-              "minimal",
-              "modern",
-              "apple",
-              "futuristic",
+              "minimalist",
+              "modern-clean",
+              "sleek-premium",
+              "luxury",
               "editorial",
-              "illustrated"
+              "bold",
+              "playful",
+              "illustrated",
+              "vibrant",
+              "retro",
+              "vintage",
+              "classic",
+              "artisanal",
+              "corporate",
+              "clinical",
+              "dark-moody",
+              "futuristic",
+              "industrial"
             ]
+          },
+          "styles": {
+            "minItems": 3,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "enum": [
+                    "minimalist",
+                    "modern-clean",
+                    "sleek-premium",
+                    "luxury",
+                    "editorial",
+                    "bold",
+                    "playful",
+                    "illustrated",
+                    "vibrant",
+                    "retro",
+                    "vintage",
+                    "classic",
+                    "artisanal",
+                    "corporate",
+                    "clinical",
+                    "dark-moody",
+                    "futuristic",
+                    "industrial"
+                  ]
+                },
+                "example": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "url"
+                  ]
+                }
+              },
+              "required": [
+                "id"
+              ]
+            }
           },
           "summary": {
             "type": "string",
@@ -3151,6 +3243,7 @@
           "sector",
           "business",
           "defaultLook",
+          "styles",
           "summary",
           "visitor",
           "idea",
@@ -3405,7 +3498,14 @@
               "clay3d",
               "maison",
               "crt-terminal",
-              "spatial-glass"
+              "spatial-glass",
+              "kinetic-type",
+              "collage",
+              "maximalist",
+              "art-led",
+              "bento",
+              "turntable-3d",
+              "pixel-art"
             ]
           },
           "displayFontCss": {

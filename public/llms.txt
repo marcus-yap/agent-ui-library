@@ -5,7 +5,7 @@
 - Live Showcase: https://uimd.dev/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - Curated by: Marcus Yap · MIT License
-- Totals: 196 patterns | 52 dictionary terms | 14 UI sounds | 12 style kits | 12 font pairings | 6 blueprints | 17 guidelines | 28 prompts | 27 websites | 46 ecosystem resources
+- Totals: 196 patterns | 52 dictionary terms | 14 UI sounds | 19 style kits | 12 font pairings | 6 blueprints | 17 guidelines | 28 prompts | 64 websites | 46 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
@@ -52,10 +52,10 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - [UI/UX Dictionary JSON](https://uimd.dev/dictionary.json): 52 interactive UI/UX dictionary terms mapping vague prompts to precise agent specs.
 - [Foundations & HIG JSON](https://uimd.dev/foundations.json): 17 design system and accessibility foundation chapters.
 - [Prompt Library JSON](https://uimd.dev/prompts.json): 28 self-contained copy-ready AI coding agent prompts.
-- [Curated Websites JSON](https://uimd.dev/websites.json): 27 exemplar production websites with style prompts and notable pattern IDs.
-- [Industry Templates JSON](https://uimd.dev/industries.json): 12 website templates for kinds of business, with colors, fonts, voice, sample copy, page sections, and a prompt.
+- [Curated Websites JSON](https://uimd.dev/websites.json): 64 exemplar production websites with style prompts and notable pattern IDs.
+- [Industry Templates JSON](https://uimd.dev/industries.json): 36 website templates for kinds of business, with colors, fonts, voice, sample copy, page sections, and a prompt.
 - [UI Sounds JSON](https://uimd.dev/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
-- [Styles & Blueprints JSON](https://uimd.dev/styles.json): 12 brand aesthetic kits and 6 responsive page layout blueprints.
+- [Styles & Blueprints JSON](https://uimd.dev/styles.json): 19 brand aesthetic kits and 6 responsive page layout blueprints.
 - [Ecosystem Directory JSON](https://uimd.dev/ecosystem.json): 46 curated UI libraries, agent skills, motion guides, and HIG references.
 - [Agent Routing Guide](https://uimd.dev/AGENTS.md): Quick task routing table and repo defaults.
 - [Claude Guide](https://uimd.dev/CLAUDE.md): The same guide, at the path Claude Code looks for.
@@ -399,18 +399,23 @@ Install all of them in a project: `npx skills add marcus-yap/agent-ui-library`
 - **Self-contained frontend craft system prompt** (`self-contained-frontend-craft-system-prompt`): Drop-in zero-dependency instruction block covering optical typography, dark elevation, 4px spacing, compositor motion, and anti-slop copy.
 - **Live API lookup prompt (web-capable agents)** (`live-api-lookup-agent-prompt`): Lets web-capable coding agents fetch focused patterns, sound recipes, style kits, or starter CSS tokens straight from the live API.
 
-## Curated Exemplar Websites (27)
+## Curated Exemplar Websites (64)
 
 - [Apple](https://www.apple.com/) (`apple-dot-com`): Flagship product storytelling driven by generous negative space, crisp photography, and single-line headlines.
 - [Things 3](https://culturedcode.com/things/) (`things-3`): Masterclass in calm productivity UI with tactile checkboxes, soft depth, and zero visual shouting.
 - [Craft](https://www.craft.do/) (`craft-do`): Document editing elevated with tactile card sheets, warm surface layering, and graceful transitions.
 - [Family](https://family.co/) (`family-co`): Consumer mobile craft showcasing joyful spring physics, fluid tray navigation, and crisp number transitions.
+- [Halide](https://halide.cam/) (`halide`): A pro camera app that puts dense manual controls under one thumb and still looks calm.
+- [Fantastical](https://flexibits.com/fantastical) (`fantastical`): A calendar where people type a sentence and it becomes an event.
 - [Linear](https://linear.app/) (`linear`): The benchmark for keyboard-first dark SaaS craft, disciplined luminance ladders, and razor-sharp micro-density.
 - [Stripe](https://stripe.com/) (`stripe`): Complex financial infrastructure turned crystal-clear through realistic interactive UI demos and balanced grids.
 - [Vercel](https://vercel.com/) (`vercel`): Stark monochrome clarity, subtle architectural hairline grids, and fast accessible web-interface ergonomics.
 - [Raycast](https://www.raycast.com/) (`raycast`): Fast macOS-inspired dark aesthetic anchored around command-palette ergonomics and tactile keycap affordances.
 - [Resend](https://resend.com/) (`resend`): Minimalist dark developer marketing that mixes restrained serif display accents with surgical code clarity.
 - [Clerk](https://clerk.com/) (`clerk`): Polished authentication components demonstrating crisp micro-states, OTP flows, and reassuring error motion.
+- [Cursor](https://cursor.com/en-US/product) (`cursor`): Sells a coding agent with working interface mockups in place of screenshots.
+- [Warp](https://www.warp.dev/) (`warp`): A developer platform that looks like a technical drawing, with captions, grids, and small status marks.
+- [Supabase](https://supabase.com/) (`supabase`): A backend platform that explains seven products in one grid, each with a picture of its own.
 - [Emil Kowalski](https://emilkowal.ski/) (`emil-kowalski`): Precision web-animation writing paired with live interactive demos for drawers, toasts, and spring tuning.
 - [Paco Coursey](https://paco.me/) (`paco-coursey`): Ultra-minimal typographic index demonstrating speed, quiet confidence, and keyboard-centric elegance.
 - [Rauno Freiberg](https://rauno.me/) (`rauno-freiberg`): A portfolio built as one long row of white slides, moved by normal scrolling, with a small ruler that shows where you are.
@@ -420,31 +425,87 @@ Install all of them in a project: `npx skills add marcus-yap/agent-ui-library`
 - [U.S. Graphics Company](https://usgraphics.com/) (`us-graphics`): High-craft typographic foundry celebrating honest grid rules, technical clarity, and bold specimen layout.
 - [The Pudding](https://pudding.cool/) (`the-pudding`): Visual essays behind a simple white index, where each story brings its own color and the frame stays the same.
 - [iA Writer](https://ia.net/writer) (`ia-writer`): A product page that sells focus by showing it: one bright blue, one typeface family, and the app window as the hero.
+- [Klim Type Foundry](https://klim.co.nz/) (`klim`): A type foundry whose specimen pages are working tools: type in them, show the grid, and change the color.
+- [Works in Progress](https://www.worksinprogress.co/print) (`works-in-progress`): A magazine of ideas that keeps the weight of print on the web, with covers as the main image.
 - [Arc](https://arc.net/) (`arc-net`): Expressive consumer browser identity pairing playful tactile motion with fresh sidebar spatial ergonomics.
 - [Amie](https://amie.so/) (`amie-so`): Joyful calendar-and-email craft combining playful color coding, crisp dragging, and zero-lag optimism.
 - [Notion Calendar](https://www.notion.com/product/calendar) (`notion-calendar`): Dense temporal grid rendered razor-sharp with clean light/dark parity and instant keyboard velocity.
 - [Flighty](https://flighty.com/) (`flighty`): Real-time travel telemetry elevated to native iOS excellence with Dynamic Island clarity and scannable hierarchy.
+- [Airbnb](https://www.airbnb.com/) (`airbnb`): A booking app with one large search field, three kinds of things to book, and small 3D icons as its voice.
+- [Partiful](https://partiful.com/) (`partiful`): Party invitations that look like posters, and that guests can answer without an account.
+- [Duolingo shape language](https://blog.duolingo.com/shape-language-duolingos-art-style/) (`duolingo-shape-language`): A public guide to an illustration style that is built from a few round shapes.
+- [Headspace](https://www.headspace.com/) (`headspace`): A meditation app that asks for a goal first, and uses color to set the mood.
 - [Radix UI](https://www.radix-ui.com/) (`radix-ui`): Perceptual color ramps and accessible web primitives setting the bar for design-system clarity.
 - [Tailwind CSS](https://tailwindcss.com/) (`tailwind-css`): High-clarity technical docs combining tight visual utility previews with clean responsive code architecture.
 - [Figma](https://www.figma.com/) (`figma`): Collaborative design-tool precision famous for tactile scrubbers, marquee selection, and direct manipulation.
+- [IBM Carbon](https://carbondesignsystem.com/) (`ibm-carbon`): A system for dense business software, with detailed rules for data and a server for coding agents.
+- [GitHub Primer](https://primer.style/) (`github-primer`): Two design tracks in one place: one for the product, and one for the brand.
+- [Shopify Polaris](https://shopify.dev/docs/api/app-home/polaris-web-components) (`shopify-polaris`): The parts of a store admin, now as web components that work in any framework.
+- [Apple Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/liquid-glass) (`apple-liquid-glass`): The guide to the current material of iOS and macOS, where controls float over content that fills the screen.
+- [Atlassian Design System](https://atlassian.design/) (`atlassian-design-system`): Foundations for work tools, with rules for how an AI assistant must behave next to people.
+- [Mercury](https://mercury.com/) (`mercury`): A bank account for companies that starts with one email field on a dark, quiet horizon.
+- [Monzo](https://monzo.com/) (`monzo`): A bank that explains itself with real app screens and short sentences.
+- [Wealthsimple](https://www.wealthsimple.com/) (`wealthsimple`): An investment app that moves like a film and still shows what it costs next to the others.
+- [Aesop](https://www.aesop.com/) (`aesop`): A skincare store that reads like a quiet library, with long names and short claims.
+- [Oura](https://ouraring.com/product/rings) (`oura`): Sells a ring and a membership on one page, and makes clear that they are two things.
+- [Glossier](https://www.glossier.com/) (`glossier`): A beauty store with one electric blue, very large type, and a bag that never leaves the page.
+- [Hermès](https://www.hermes.com/us/en/) (`hermes`): A luxury house whose online store mixes drawings, stories, and products in the same menu.
 - [GOV.UK Design System](https://design-system.service.gov.uk/) (`govuk-design-system`): Components and patterns for public services, where each page says when to use a thing, when not to, and what research found.
+- [U.S. Web Design System](https://designsystem.digital.gov/) (`uswds`): The shared parts of United States government sites, from the banner at the top to forms with many steps.
+- [vote.gov](https://vote.gov/) (`vote-gov`): A site with one job: choose your state, and start to register to vote.
+- [Singapore Government Design System](https://designsystem.tech.gov.sg/) (`singapore-design-system`): A government system made of web components, with tokens that work in Tailwind.
+- [Our World in Data](https://ourworldindata.org/grapher/life-expectancy) (`our-world-in-data`): Charts that people can question: change the view, add a country, and take the data home.
+- [Observable](https://observablehq.com/) (`observable`): Notebooks where code, charts, and text share a page, and an agent can see what people select.
+- [Perplexity](https://www.perplexity.ai/) (`perplexity`): A search product that answers in sentences, and puts the sources where people can check them.
+- [Claude Artifacts](https://claude.com/features/artifacts) (`claude-artifacts`): A pane beside the chat where the result is a real thing: a document, a chart, or a small tool.
+- [v0](https://v0.app/) (`v0`): A prompt becomes a working interface, and people improve it by words, by clicks, or in code.
+- [Aman](https://www.aman.com/hotels-resorts) (`aman`): Hotels shown with very few words, large photos, and clear labels for places that are not open yet.
+- [Ace Hotel](https://www.acehotel.com/) (`ace-hotel`): A hotel group with poster type, and a booking panel that opens over any page.
+- [Expedia Route 66](https://www.expedia.com/route66) (`expedia-route-66`): A road trip that people drag along, with 100 stories for the 100 years of Route 66.
+- [charity: water](https://www.charitywater.org/) (`charity-water`): A charity that puts the gift form in the first screen, and proof of each project close to it.
+- [Code for America 2025 report](https://codeforamerica.org/impact/2025/) (`code-for-america-report`): A yearly report as one long page, with a menu that follows and very large numbers.
+- [Where Opportunity Takes Root](https://opportunity.waltonfamilyfoundation.org/) (`walton-opportunity`): A foundation tells eight stories in chapters, with photos that lie between the words of the title.
 
-## Industry Templates (12)
+## Industry Templates (36)
 
-Each one comes in 6 looks. Add `look=` to `/api/v1/pack`: `minimal`, `modern`, `apple`, `futuristic`, `editorial`, `illustrated`.
+Each one comes in three to six of these 18 looks. Add `look=` to `/api/v1/pack`: `minimalist`, `modern-clean`, `sleek-premium`, `luxury`, `editorial`, `bold`, `playful`, `illustrated`, `vibrant`, `retro`, `vintage`, `classic`, `artisanal`, `corporate`, `clinical`, `dark-moody`, `futuristic`, `industrial`.
 
-- [Fast casual restaurant](https://uimd.dev/industries/restaurant-fast-casual.md) (`restaurant-fast-casual`): A bowl and salad counter where the page lets people build their lunch before they join the line.
-- [Fast food restaurant](https://uimd.dev/industries/restaurant-fast-food.md) (`restaurant-fast-food`): A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.
-- [Neighborhood bistro](https://uimd.dev/industries/restaurant-bistro.md) (`restaurant-bistro`): A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.
-- [Bakery and cafe](https://uimd.dev/industries/bakery-cafe.md) (`bakery-cafe`): A corner bakery that answers the only question people have: what is warm right now?
-- [Modern hair salon](https://uimd.dev/industries/hair-salon.md) (`hair-salon`): A color salon where people pick the shade they have and the shade they want, and see the time and price before they book.
-- [Dental clinic](https://uimd.dev/industries/dental-clinic.md) (`dental-clinic`): A clinic page for people who do not like dentists. They choose how they want to be treated, and it goes to the dentist as a note.
-- [Fitness studio](https://uimd.dev/industries/fitness-studio.md) (`fitness-studio`): A class studio where the timetable is the homepage, with real spots left and one tap to hold one.
-- [Marketing agency](https://uimd.dev/industries/marketing-agency.md) (`marketing-agency`): A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed.
-- [Plumber and home services](https://uimd.dev/industries/home-services.md) (`home-services`): An emergency plumber whose first question is useful: is water running right now?
-- [Skincare product](https://uimd.dev/industries/skincare-product.md) (`skincare-product`): A serum sold by its formula: every ingredient, its share, and what it does, before any claim.
-- [Home speaker](https://uimd.dev/industries/audio-product.md) (`audio-product`): A small speaker explained by your own room: move a slider to your room size and see how loud and how long.
-- [SaaS for small businesses](https://uimd.dev/industries/saas-invoicing.md) (`saas-invoicing`): Invoicing software that sells one moment: the client pays late, and you do not have to write that email.
+- [Fast casual restaurant](https://uimd.dev/industries/restaurant-fast-casual.md) (`restaurant-fast-casual`): A bowl and salad counter where the page lets people build their lunch before they join the line. Looks: modern-clean, bold, artisanal, playful, illustrated.
+- [Fast food restaurant](https://uimd.dev/industries/restaurant-fast-food.md) (`restaurant-fast-food`): A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours. Looks: bold, modern-clean, retro, classic, illustrated.
+- [Neighborhood bistro](https://uimd.dev/industries/restaurant-bistro.md) (`restaurant-bistro`): A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it. Looks: luxury, classic, minimalist, retro, vintage, illustrated.
+- [Bakery and cafe](https://uimd.dev/industries/bakery-cafe.md) (`bakery-cafe`): A corner bakery that answers the only question people have: what is warm right now? Looks: artisanal, playful, classic, minimalist, illustrated.
+- [Coffee roaster](https://uimd.dev/industries/coffee-roaster.md) (`coffee-roaster`): A small roaster that sells by taste first: say how you like your cup, and get one bag. Looks: dark-moody, minimalist, bold, artisanal.
+- [Modern hair salon](https://uimd.dev/industries/hair-salon.md) (`hair-salon`): A color salon where people pick the shade they have and the shade they want, and see the time and price before they book. Looks: vibrant, editorial, luxury, dark-moody, illustrated.
+- [Dental clinic](https://uimd.dev/industries/dental-clinic.md) (`dental-clinic`): A clinic page for people who do not like dentists. They choose how they want to be treated, and it goes to the dentist as a note. Looks: vibrant, minimalist, editorial, corporate, illustrated.
+- [Fitness studio](https://uimd.dev/industries/fitness-studio.md) (`fitness-studio`): A class studio where the timetable is the homepage, with real spots left and one tap to hold one. Looks: bold, luxury, vibrant, dark-moody, minimalist, illustrated.
+- [Nail salon and spa](https://uimd.dev/industries/nail-salon-spa.md) (`nail-salon-spa`): A nail salon where people choose by how long it must last, and then by who does it. Looks: playful, luxury, vibrant, minimalist.
+- [Primary care clinic](https://uimd.dev/industries/primary-care-clinic.md) (`primary-care-clinic`): A doctor’s office that answers the first two questions first: can I be seen today, and what does it cost? Looks: clinical, modern-clean, corporate, editorial.
+- [Barbershop](https://uimd.dev/industries/barbershop.md) (`barbershop`): A three-chair barbershop where the page shows who is free now, and how long the wait is. Looks: vintage, dark-moody, retro, bold.
+- [Yoga and Pilates studio](https://uimd.dev/industries/yoga-pilates-studio.md) (`yoga-pilates-studio`): A small studio that asks how your body feels today, and then shows the class for it. Looks: artisanal, retro, minimalist, vibrant.
+- [Veterinary clinic](https://uimd.dev/industries/veterinary-clinic.md) (`veterinary-clinic`): A vet whose page sorts worry into three: come now, come today, or wait and watch. Looks: vibrant, corporate, playful, modern-clean.
+- [Boutique hotel](https://uimd.dev/industries/boutique-hotel.md) (`boutique-hotel`): A 24-room harbor hotel where people choose a room by what they hear when they wake up. Looks: retro, bold, artisanal, luxury.
+- [Wedding and event venue](https://uimd.dev/industries/wedding-event-venue.md) (`wedding-event-venue`): A venue that starts with the guest list: say how many people, and see the room, the day, and the price. Looks: luxury, classic, editorial, artisanal.
+- [Tour operator](https://uimd.dev/industries/tour-operator.md) (`tour-operator`): Small walking trips that people choose by how tired they want to be at dinner. Looks: retro, modern-clean, luxury, editorial.
+- [Clothing store](https://uimd.dev/industries/dtc-apparel-store.md) (`dtc-apparel-store`): An online clothing store that knows your size after one question, and shows only what is in stock in it. Looks: minimalist, vintage, editorial, bold.
+- [Furniture and home store](https://uimd.dev/industries/furniture-home-store.md) (`furniture-home-store`): A chair company that answers the real question first: will it go through my door? Looks: sleek-premium, minimalist, retro, modern-clean.
+- [Florist](https://uimd.dev/industries/florist.md) (`florist`): A flower shop that asks what you want to say, and then shows the flowers and the card. Looks: modern-clean, dark-moody, artisanal, vibrant.
+- [Jewelry brand](https://uimd.dev/industries/jewelry-brand.md) (`jewelry-brand`): A jeweler that shows what each part of a ring costs, from the gold to the hours at the bench. Looks: luxury, vintage, vibrant, dark-moody.
+- [Real estate agent](https://uimd.dev/industries/real-estate-agent.md) (`real-estate-agent`): A local agent whose page shows what homes sold for, not only what people ask for them. Looks: classic, modern-clean, luxury, editorial.
+- [Law firm](https://uimd.dev/industries/law-firm.md) (`law-firm`): A small firm whose page starts with the letter you just got, and how many days you have to answer it. Looks: editorial, corporate, dark-moody, classic.
+- [Photographer portfolio](https://uimd.dev/industries/photographer-portfolio.md) (`photographer-portfolio`): A portfolio that shows one full series, with the weak frames left in, in place of 200 best shots. Looks: dark-moody, minimalist, editorial, luxury.
+- [Architecture and interior studio](https://uimd.dev/industries/architecture-interior-studio.md) (`architecture-interior-studio`): A studio that files its projects by budget, and says what each one really cost. Looks: industrial, minimalist, classic, editorial.
+- [Marketing agency](https://uimd.dev/industries/marketing-agency.md) (`marketing-agency`): A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed. Looks: editorial, playful, minimalist, corporate, illustrated.
+- [Plumber and home services](https://uimd.dev/industries/home-services.md) (`home-services`): An emergency plumber whose first question is useful: is water running right now? Looks: classic, illustrated, modern-clean, luxury.
+- [Home cleaning service](https://uimd.dev/industries/home-cleaning-service.md) (`home-cleaning-service`): A cleaning company that gives the price by rooms, at once, and sends the same person each time. Looks: corporate, modern-clean, playful, vibrant.
+- [Auto repair shop](https://uimd.dev/industries/auto-repair-shop.md) (`auto-repair-shop`): A garage that starts with the noise: pick the sound, and see what it can be and what it costs to find out. Looks: industrial, bold, corporate, retro.
+- [Skincare product](https://uimd.dev/industries/skincare-product.md) (`skincare-product`): A serum sold by its formula: every ingredient, its share, and what it does, before any claim. Looks: minimalist, editorial, clinical, playful, vibrant, illustrated.
+- [Home speaker](https://uimd.dev/industries/audio-product.md) (`audio-product`): A small speaker explained by your own room: move a slider to your room size and see how loud and how long. Looks: vibrant, luxury, industrial, retro, futuristic, illustrated.
+- [SaaS for small businesses](https://uimd.dev/industries/saas-invoicing.md) (`saas-invoicing`): Invoicing software that sells one moment: the client pays late, and you do not have to write that email. Looks: vibrant, playful, corporate, minimalist, modern-clean, illustrated.
+- [AI startup](https://uimd.dev/industries/ai-startup.md) (`ai-startup`): An AI product that turns meetings into decisions, and proves it on the page with output that people can check. Looks: sleek-premium, minimalist, industrial, futuristic, editorial.
+- [Fintech app](https://uimd.dev/industries/fintech-app.md) (`fintech-app`): A shared money app that shows every fee as an amount on a real payment, not as a percentage. Looks: futuristic, modern-clean, minimalist, sleek-premium.
+- [Conference](https://uimd.dev/industries/conference-event.md) (`conference-event`): A one-day conference where people choose by the hour that they can come, not by the ticket. Looks: futuristic, industrial, bold, vibrant.
+- [Online course platform](https://uimd.dev/industries/online-course-platform.md) (`online-course-platform`): Live evening courses that people choose by the free hour that they have, with a real first lesson to try. Looks: playful, dark-moody, editorial, modern-clean.
+- [Nonprofit and charity](https://uimd.dev/industries/nonprofit-charity.md) (`nonprofit-charity`): A charity that plants fruit trees in city streets, where each gift has an address. Looks: editorial, vibrant, modern-clean, artisanal.
 
 ## UI Sound Engineering (14)
 
@@ -463,7 +524,7 @@ Each one comes in 6 looks. Add `look=` to `/api/v1/pack`: `minimal`, `modern`, `
 - **Harsh sawtooth error buzzer** (`slop-harsh-buzzer`, Avoid: 260ms sawtooth · Use: 85ms lowpass): Slop: piercing flat sawtooth buzzer that startles everyone nearby. Crafted: soft low-pass double thud.
 - **Hover-spam UI beeps** (`slop-hover-spam-audio`, Avoid: repetitive 1400 Hz square bursts): Slop: firing high-pitched beeps across every mouse hover. Crafted: silence on hover, quiet jittered click on commit.
 
-## Brand Style Kits (12)
+## Brand Style Kits (19)
 
 - **Apple HIG Clean** (`apple-hig-clean`, Calm · Optical · Native): Pure system sans typography, white/cool-gray surfaces, translucent floating chrome, and one disciplined blue accent.
 - **Linear Obsidian** (`linear-obsidian`, Sharp · Keyboard-First · Dark): Disciplined dark luminance ladder framed by translucent white hairlines and quiet cool-indigo focus states.
@@ -477,6 +538,13 @@ Each one comes in 6 looks. Add `look=` to `/api/v1/pack`: `minimal`, `modern`, `
 - **Luxury Maison Editorial** (`luxury-maison`, Ivory · Razor 0px · Haute): Museum-grade ivory parchment, razor 0px corners, ultra-refined serif spacing, and restrained champagne bronze accents.
 - **CRT Phosphor Terminal** (`crt-phosphor`, Console · Amber · Monospace): Deep phosphor obsidian canvas, bracketed monospace readouts, whisper scanlines, and glowing amber status prompts.
 - **Spatial Translucent Glass** (`spatial-glass-os`, Atmospheric · Floating · visionOS): Layered translucent glass panes floating over a deep twilight gradient with crisp specular top edges and capsule chrome.
+- **Kinetic Typography** (`kinetic-typography`, Loud · Moving · Type Only): Headlines that run from edge to edge replace the main photo, and move a little as people scroll.
+- **Hand-Drawn Collage** (`hand-drawn-collage`, Cut · Taped · Warm): Paper pieces, tape, and pen marks over a clean layout, as if someone made the page at a kitchen table.
+- **Maximalist Color** (`maximalist-color`, Saturated · Patterned · Full): Five saturated colors with stripes and dots, held together by one strict grid.
+- **Art-Led Canvas** (`art-led-canvas`, Painted · Calm · Crisp): A painted scene frames one sharp product screen, so that the page has a place and not only a feature.
+- **Bento Grid** (`bento-grid`, Rounded · Dense · Clear): Tiles of different sizes tell a product story in one look, with one fact in each tile.
+- **Interactive 3D** (`interactive-3d`, Tactile · Turnable · Real): The product is an object that people turn, press, or open on the page.
+- **Pixel Art** (`pixel-art`, Gridded · Small · Exact): Drawings on a visible pixel grid, with a pixel font for short words and a normal font for the rest.
 
 ## Font Pairings (12)
 
