@@ -13,6 +13,7 @@ import {
   type ApiSlug,
   type QueryParam,
 } from './api/_contract.js';
+import { ENTRY_IDS } from './api/_entryIds.js';
 import { jsonProblemError } from './api/_errors.js';
 import { SECTIONS } from './src/collections.js';
 import { SITE_PAGES } from './src/site.js';
@@ -96,6 +97,8 @@ const MARKDOWN_HEADERS = {
 const SECTION_LIST = Object.values(SECTIONS);
 const SECTION_PATHS = new Set<string>(SECTION_LIST.map((section) => section.path));
 const SITE_PAGE_PATHS = new Set(SITE_PAGES.map((page) => page.path));
+/** Pages for one entry, such as /patterns/hit-slop. */
+const ENTRY_PATHS = new Set(Object.entries(ENTRY_IDS).flatMap(([folder, ids]) => ids.map((id) => `/${folder}/${id}`)));
 
 const FEED_LINKS = [
   ['/llms.txt', 'Compact LLM index'],
@@ -240,7 +243,8 @@ export default function proxy(request: Request): Response {
     return next({ headers: { Vary: 'Accept' } });
   }
 
-  if (SITE_PAGE_PATHS.has(normPath)) {
+  // The build writes a Markdown file next to each of these pages.
+  if (SITE_PAGE_PATHS.has(normPath) || ENTRY_PATHS.has(normPath)) {
     if (wantsMd) {
       return rewrite(new URL(`${normPath}.md`, request.url), {
         headers: { ...MARKDOWN_HEADERS, 'Cache-Control': 'public, max-age=3600, s-maxage=86400' },
@@ -249,13 +253,9 @@ export default function proxy(request: Request): Response {
     return next({ headers: { Vary: 'Accept' } });
   }
 
-  // Section pages use the llms.txt index. Entry pages (/patterns/<id>) have a Markdown form in the pack API.
+  // Section pages use the llms.txt index.
   if (wantsMd && SECTION_PATHS.has(normPath)) {
     return rewrite(new URL('/api/md', request.url));
-  }
-  const entryId = normPath.match(/^\/(?:patterns|dictionary|hig|industries)\/([a-z0-9-]+)$/)?.[1];
-  if (wantsMd && entryId) {
-    return rewrite(new URL(`/api/pack?ids=${entryId}&format=md`, request.url));
   }
 
   if (wantsMd) {

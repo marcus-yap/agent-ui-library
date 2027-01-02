@@ -87,6 +87,12 @@
       ]
     },
     {
+      "source": "/accessibility",
+      "headers": [
+        { "key": "Vary", "value": "Accept" }
+      ]
+    },
+    {
       "source": "/privacy",
       "headers": [
         { "key": "Vary", "value": "Accept" }

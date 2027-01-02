@@ -16,7 +16,7 @@ const { industry } = Astro.props;
 const { look, voice, picks } = industry;
 const COLORS = [['Background', look.colors.bg], ['Surface', look.colors.surface], ['Text', look.colors.ink], ['Secondary text', look.colors.muted], ['Accent', look.colors.accent]];
 const patterns = picks.patternIds.map((id) => CATALOG.find((item) => item.id === id)!);
-const designMd = `/api/v1/pack?export=design&ids=${[industry.id, ...picks.foundationIds, ...picks.patternIds, ...picks.promptIds].join(',')}&name=${encodeURIComponent(industry.business)}&platform=web&mode=${look.mode}`;
+const designMd = `/api/v1/pack?export=design&ids=${[industry.id, ...picks.foundationIds, ...picks.patternIds, ...picks.promptIds].join(',')}&name=${encodeURIComponent(industry.business)}&brief=${encodeURIComponent(industry.brief)}&platform=web&mode=${look.mode}`;
 ---
 
 <EntryLayout

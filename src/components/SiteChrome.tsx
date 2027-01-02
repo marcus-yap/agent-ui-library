@@ -216,6 +216,8 @@ export function MobileDock({ section, inWorkspace, onNavigate, onOpenSearch }: N
       if (slideFrom.current === null || (!aimed && Math.abs(e.clientX - slideFrom.current) < 10)) return;
       const next = sectionAt(e.clientX);
       if (next === aimed) return;
+      // The bar keeps the finger, also when it leaves the bar. The link under it then gets no click.
+      if (!aimed) e.currentTarget.setPointerCapture(e.pointerId);
       setAimed(next);
       void preloadSection[next]();
       navigator.vibrate?.(8);
@@ -223,7 +225,11 @@ export function MobileDock({ section, inWorkspace, onNavigate, onOpenSearch }: N
     onPointerUp: () => {
       slideFrom.current = null;
       if (!aimed) return;
+      // A click that still comes belongs to the slide. Later ones, also from a keyboard, count.
       skipClick.current = true;
+      window.setTimeout(() => {
+        skipClick.current = false;
+      }, 50);
       setAimed(null);
       onNavigate(aimed);
     },

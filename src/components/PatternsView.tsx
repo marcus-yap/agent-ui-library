@@ -7,6 +7,7 @@ import { USE_CASE_CURATED_IDS } from '../data/patternEnrichment';
 import type { CatalogItem, CategoryId, Platform, UseCaseId } from '../types/catalog';
 import { PATTERN_QUICK_TOPICS, matchesQuickTopic, rankPatterns, type QuickTopicId } from '../utils/smartSearch';
 import { ClearableSearchInput } from './ClearableSearchInput';
+import { useKnownHeights } from '../hooks/useKnownHeights';
 import { PatternCard } from './PatternCard';
 import { UnslopBanner } from './UnslopBanner';
 
@@ -92,15 +93,6 @@ export function PatternsView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusedPatternId]);
 
-  // See .pattern-card in index.css. Two frames: one to lay out, one to remember the sizes.
-  const [settled, setSettled] = useState(false);
-  useEffect(() => {
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => setSettled(true));
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
   const scopedRanked = useMemo(() => {
     const q = query.trim();
     const prefiltered = CATALOG.filter((item) => {
@@ -165,6 +157,8 @@ export function PatternsView({
     : activeUseCaseMeta
     ? `Building a ${activeUseCaseMeta.label}`
     : 'All patterns';
+
+  const gridRef = useKnownHeights<HTMLDivElement>(filtered);
 
   return (
     <div
@@ -579,7 +573,7 @@ export function PatternsView({
             </button>
           </div>
         ) : (
-          <div data-settled={settled || undefined} className="grid min-[37.5rem]:grid-cols-2 3xl:grid-cols-3 gap-x-5 lg:gap-x-7 gap-y-8 lg:gap-y-10">
+          <div ref={gridRef} className="grid min-[37.5rem]:grid-cols-2 3xl:grid-cols-3 gap-x-5 lg:gap-x-7 gap-y-8 lg:gap-y-10">
             {filtered.map((item) => (
               <PatternCard
                 key={item.id}

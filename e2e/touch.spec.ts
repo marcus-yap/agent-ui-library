@@ -176,8 +176,10 @@ test('sliding a finger along the dock opens the section where it stops', async (
   await expect(page.locator('.pattern-card').first()).toBeVisible(); // the app has replaced the static page
   const from = await middleOf(dock.getByRole('link', { name: 'Patterns' }));
   const to = await middleOf(dock.getByRole('link', { name: 'Styles' }));
-  await drag(page, from, { x: to.x - from.x });
+  // People do not slide in a straight line, so end well above the bar.
+  await drag(page, from, { x: to.x - from.x, y: -140 });
   await expect(page).toHaveURL(/\/styles$/);
+  await expect(dock.locator('[aria-current="page"]')).toHaveText('Styles');
   await page.waitForTimeout(400); // the browser can ignore a tap right after a swipe
   await dock.getByRole('link', { name: 'Sound' }).tap();
   await expect(page).toHaveURL(/\/sound$/);
