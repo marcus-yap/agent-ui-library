@@ -255,6 +255,50 @@
   }
 }
 
+/* Large monitors: use the room instead of leaving the page small in the middle. */
+@media (min-width: 1700px) {
+  .site-main {
+    max-width: 1600px;
+  }
+}
+
+@media (min-width: 1700px) and (min-height: 900px) and (orientation: landscape) {
+  .hero-layout {
+    column-gap: 88px;
+  }
+
+  .hero-title {
+    font-size: 88px;
+  }
+
+  .hero-lead {
+    margin-top: 20px;
+    font-size: 22px;
+  }
+
+  .hero-index {
+    gap: 12px;
+  }
+
+  .hero-index button {
+    padding-block: 26px;
+    border-radius: 18px;
+    zoom: 1.12;
+  }
+
+  .hero-specimen {
+    max-height: 660px;
+  }
+
+  .hero-demo {
+    scale: 1.75;
+  }
+
+  .hero-prompt p {
+    font-size: 15px;
+  }
+}
+
 /* Custom demo keyframes */
 @keyframes ui-shimmer {
   0% {

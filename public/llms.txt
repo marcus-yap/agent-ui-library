@@ -364,7 +364,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 ## UI Sound Engineering (14)
 
 - **Micro-click (keyboard / tap tick)** (`micro-click`, 1.5ms attack · 18ms decay): Ultra-short bandpass noise transient inspired by native iOS key taps and precision trackpad clicks.
-- **Soft toggle pop (ON vs OFF)** (`soft-toggle-pop`, 3ms attack · 55ms pitch sweep): Directional pitch bend that rises subtly for ON and drops gently for OFF so state is audible with eyes closed.
+- **Soft toggle pop (ON vs OFF)** (`soft-toggle-pop`, 3ms attack · 48ms pitch sweep): Directional pitch bend that rises subtly for ON and drops gently for OFF so state is audible with eyes closed.
 - **Wheel / dial detent tick** (`detent-dial-tick`, 1ms attack · 16ms decay): Crisp low-energy triangle tick designed to repeat across scroll wheels, sliders, and scrubber steps.
 - **Mechanical key thock** (`mechanical-key-thock`, 2ms attack · 42ms body + 14ms top): Layered low-end body resonance plus muted bandpass transient recreating a damped tactile key switch.
 - **Task checkbox snap** (`checkbox-snap`, 2ms attack · 48ms decay): Cheerful compact upward micro-chirp that makes completing a list item feel quietly rewarding.

@@ -143,7 +143,7 @@ export function GlassIsland({
         onClick={onOverview}
         title="Back to overview"
         aria-label="Back to overview"
-        className="pr-2.5 mr-0.5 border-r border-[var(--ring)] text-[14px] font-semibold text-[var(--accent-text)] hover:opacity-75 transition-opacity cursor-pointer"
+        className="h-7 min-w-7 pr-2.5 mr-0.5 border-r border-[var(--ring)] text-[14px] font-semibold text-[var(--accent-text)] hover:opacity-75 transition-opacity cursor-pointer"
       >
         ◆
       </button>
