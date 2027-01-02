@@ -301,8 +301,7 @@ export function CommandMenuModal({
             <KeyHint keys="Esc" action="Close" />
           </div>
           <span className="tabular-nums hidden sm:inline">
-            {library.items.length} patterns · {library.dictionary.length} terms · {library.sounds.length} sounds ·{' '}
-            {library.styleKits.length} kits
+            {items.length} patterns · {dictionary.length} terms · {sounds.length} sounds · {styleKits.length} kits
           </span>
         </div>
       </div>

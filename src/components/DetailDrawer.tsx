@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, Plus, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { CatalogItem } from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
 import { useCopy } from '../hooks/useCopy';
 import { useDialog } from '../hooks/useDialog';
+import { BrandToggleButton } from './BrandToggleButton';
 import { CopyStatus } from './CopyButton';
 import { PatternDemo } from './PatternDemo';
 
@@ -99,18 +100,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
             </p>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => onTogglePack(item.id)}
-              className={`h-8 px-3 rounded-full text-xs font-medium inline-flex items-center gap-1 active:scale-[0.97] transition-[background-color,color,transform] duration-150 cursor-pointer ${
-                inPack
-                  ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
-                  : 'bg-[var(--surface-subtle)] text-[var(--ink)] hover:bg-[var(--surface-hover)]'
-              }`}
-            >
-              {inPack ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-              {inPack ? 'In pack' : 'Add to pack'}
-            </button>
+            <BrandToggleButton selected={inPack} onClick={() => onTogglePack(item.id)} />
             <button
               ref={closeBtnRef}
               type="button"

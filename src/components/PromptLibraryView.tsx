@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
-import { Check, ChevronDown, Plus } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { PROMPT_CATEGORIES } from '../data/categories';
 import type { PromptCategoryId, PromptEntry } from '../types/catalog';
 import { rankPrompts } from '../utils/smartSearch';
 import { useCopy } from '../hooks/useCopy';
 import { useFocusedEntry } from '../hooks/useFocusedEntry';
+import { BrandToggleButton } from './BrandToggleButton';
 import { CategoryStrip } from './CategoryFilter';
 import { ClearableSearchInput } from './ClearableSearchInput';
 import { SolidCopyButton } from './CopyButton';
@@ -105,18 +106,7 @@ export function PromptLibraryView({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => onTogglePack(entry.id)}
-                      className={`h-8 px-3 rounded-full text-xs font-medium inline-flex items-center gap-1 transition-colors active:scale-[0.97] cursor-pointer ${
-                        inPack
-                          ? 'bg-[var(--accent-soft)] text-[var(--accent-text)]'
-                          : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface-hover)]'
-                      }`}
-                    >
-                      {inPack ? <Check className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                      {inPack ? 'In pack' : 'Pack'}
-                    </button>
+                    <BrandToggleButton selected={inPack} onClick={() => onTogglePack(entry.id)} />
                     <SolidCopyButton
                       copied={copiedKey === entry.id}
                       label="Copy prompt"
