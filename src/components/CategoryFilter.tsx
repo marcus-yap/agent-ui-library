@@ -67,7 +67,7 @@ export function CategoryGroup<Id extends string>({
             value === c.id ? ACTIVE : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
           }`}
         >
-          {c.label} <span className="opacity-70 tabular-nums ml-1">{c.count}</span>
+          {c.label} <span className="tabular-nums ml-1">{c.count}</span>
         </button>
       ))}
     </div>

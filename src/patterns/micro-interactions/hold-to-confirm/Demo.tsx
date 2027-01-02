@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Trash2 } from 'lucide-react';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const [progress, setProgress] = useState(0);
   const [deleted, setDeleted] = useState(false);
   const rafRef = useRef<number | null>(null);
@@ -26,7 +28,7 @@ export function Demo() {
       if (p >= 1) {
         stop(true);
         setDeleted(true);
-        window.setTimeout(() => {
+        later(() => {
           setDeleted(false);
           setProgress(0);
         }, 1200);

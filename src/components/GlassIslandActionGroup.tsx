@@ -88,7 +88,7 @@ export function GlassIslandActionGroup({
     <div
       ref={groupRef}
       onPointerLeave={leaveGroup}
-      className="relative flex items-center gap-0.5 pl-1.5 ml-0.5 border-l border-[var(--ring)]"
+      className="hit-slop-row relative flex items-center gap-0.5 pl-1.5 ml-0.5 border-l border-[var(--ring)]"
     >
       <button
         ref={(el) => { btnRefs.current[0] = el; }}

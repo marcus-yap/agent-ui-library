@@ -37,7 +37,7 @@ export default function Agency() {
             </button>
           ))}
         </div>
-        <MainButton>Send us a sentence</MainButton>
+        <MainButton done="Sent. Thank you">Send us a sentence</MainButton>
       </div>
     </div>
   );

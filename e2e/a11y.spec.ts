@@ -1,7 +1,7 @@
 import { INDUSTRY_IDS, LOOKS } from './catalogIds';
 import { CATEGORIES } from '../src/data/categories';
 import { HERO_PICKS } from '../src/data/featured';
-import { SECTIONS, SECTION_IDS, THEMES, auditA11y, expect, openSection, test } from './fixtures';
+import { SECTIONS, SECTION_IDS, THEMES, auditA11y, expect, openSection, sectionContent, test } from './fixtures';
 
 // Contrast is not checked where low contrast is the subject of the demo. Every other rule still runs.
 const LOW_CONTRAST_ON_PURPOSE = [
@@ -22,6 +22,24 @@ for (const theme of THEMES) {
         expect(await auditA11y(page, undefined, ['article[id^="pattern-"] .specimen-stage'])).toEqual([]);
       });
     }
+
+    for (const path of ['/styles?sub=fonts', '/styles?sub=colors', '/styles?sub=blueprints', '/explore?sub=websites', '/explore?sub=ecosystem']) {
+      test(`${path} has no WCAG A or AA failures`, async ({ page }) => {
+        await page.goto(path);
+        await expect(sectionContent(page)).toBeVisible();
+        expect(await auditA11y(page)).toEqual([]);
+      });
+    }
+
+    test.describe('phone', () => {
+      test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+      for (const id of SECTION_IDS) {
+        test(`${id} section has no WCAG A or AA failures`, async ({ page }) => {
+          await openSection(page, id);
+          expect(await auditA11y(page, undefined, ['article[id^="pattern-"] .specimen-stage'])).toEqual([]);
+        });
+      }
+    });
 
     test('a section page without JavaScript has no WCAG A or AA failures', async ({ page }) => {
       await page.route('**/_astro/*.js', (route) => route.fulfill({ contentType: 'text/javascript', body: '' }));

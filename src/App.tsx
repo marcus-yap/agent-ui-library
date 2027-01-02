@@ -1,7 +1,9 @@
-import { Suspense, useEffect, useMemo, useState } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
+import { inApp } from './app/inApp';
 import { industryKit } from './brand/industry';
 import { SECTIONS, type Section } from './collections';
+import { loadLibrary } from './data/library';
 import type { CatalogItem, Industry, IndustryLookId } from './types/catalog';
 import { Hero } from './components/Hero';
 import { LoadBoundary } from './components/LoadBoundary';
@@ -22,6 +24,7 @@ import {
 import { PromptPackBar } from './components/PromptPackBar';
 import { UndoToast } from './components/UndoToast';
 import { useBrandBag } from './hooks/useBrandBag';
+import { useAnyDialogOpen } from './hooks/useDialog';
 import { usePatternFilters, writeFilterParams } from './hooks/usePatternFilters';
 import { useRoute } from './hooks/useRoute';
 import { useScrollProgress } from './hooks/useScrollProgress';
@@ -31,6 +34,7 @@ import { useTheme } from './hooks/useTheme';
 import { useToasts } from './hooks/useToasts';
 import { useWorkspaceScroll } from './hooks/useWorkspaceScroll';
 import { computeBrandTintVars } from './utils/brandExport';
+import { scrollBehavior } from './utils/motion';
 
 /** A kind of entry that search or a cross-link can scroll to. */
 type EntryKind =
@@ -45,8 +49,6 @@ type EntryKind =
   | 'industry'
   | 'ecosystem';
 
-const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
 function SectionFallback() {
   return (
     <div role="status" className="min-h-[100dvh]">
@@ -55,9 +57,18 @@ function SectionFallback() {
   );
 }
 
-function OverlayLoading({ label }: { label: string }) {
+/** Shown while an overlay downloads. A click or Escape stops the wait. */
+function OverlayLoading({ label, onCancel }: { label: string; onCancel: () => void }) {
+  const cancel = useStableCallback(onCancel);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cancel();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [cancel]);
   return (
-    <div role="status" className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] bg-black/20">
+    <div role="status" onClick={cancel} className="fixed inset-0 z-50 flex items-start justify-center pt-[14vh] bg-black/20">
       <span className="px-4 py-2 rounded-full elevated-surface text-[13px] font-medium text-[var(--ink-muted)]">{label}</span>
     </div>
   );
@@ -101,9 +112,12 @@ export function App() {
     setCheckoutOpen(false);
   });
   const { home, section, stylesSub, exploreSub } = route;
+  const covered = useAnyDialogOpen();
+  const mainRef = useRef<HTMLElement | null>(null);
+  const closeCheckout = useCallback(() => setCheckoutOpen(false), []);
   const { barRef, showTopBtn } = useScrollProgress(section);
   const { brandBag, total, resolved, libraryLoaded, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, applyIndustry, setIndustryLook, updateMeta } =
-    useBrandBag({ checkoutOpen, playSiteSound, pushToast });
+    useBrandBag({ checkoutOpen, onLoadFailed: closeCheckout, playSiteSound, pushToast });
   const { inWorkspace, upBarRef, scrollToWorkspace, scrollToHero } = useWorkspaceScroll({
     home,
     paused: cmdOpen || checkoutOpen || selected !== null,
@@ -122,11 +136,14 @@ export function App() {
 
   useEffect(preloadSectionsWhenIdle, []);
 
+  // The search closes itself, so that its exit animation runs and focus returns. It is null while it still loads.
+  const closeSearch = useRef<(() => void) | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setCmdOpen((open) => !open);
+        if (closeSearch.current) closeSearch.current();
+        else setCmdOpen((open) => !open);
         return;
       }
       if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
@@ -156,7 +173,10 @@ export function App() {
 
   /** Load a template into the brand bag and show the result. */
   const loadTemplate = (item: Industry, look: IndustryLookId) => {
-    void import('./data/industries').then(({ INDUSTRIES }) => applyIndustry(item, look, INDUSTRIES));
+    loadLibrary().then(
+      (library) => applyIndustry(item, look, library),
+      () => {}, // useBrandBag loads the same records and reports the failure
+    );
     setCheckoutOpen(true);
   };
 
@@ -184,6 +204,9 @@ export function App() {
       playSiteSound('micro-click', { volume: 0.24, pitchJitter: true });
       setFocus(null);
     }
+    // Search can open over a drawer, which would cover the page that it leads to.
+    setSelected(null);
+    setCheckoutOpen(false);
     openSection(id, subViews);
   };
 
@@ -193,7 +216,7 @@ export function App() {
     focusEntry(kind, entryId);
   };
 
-  const scrollToTop = () => window.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' });
+  const scrollToTop = () => window.scrollTo({ top: 0, behavior: scrollBehavior() });
 
   const followNavLink = (id: Section) => (isOpen(id) ? scrollToTop() : goToSection(id));
 
@@ -205,6 +228,11 @@ export function App() {
 
   return (
     <div data-section={section} style={siteTintStyle} className="relative min-h-[100dvh] flex flex-col">
+      {/* `contents`: this wrapper only makes the page inert behind a dialog. It does not change the layout. */}
+      <div className="contents" inert={covered}>
+      <a href="#content" onClick={inApp(() => mainRef.current?.focus())} className="skip-link">
+        Skip to content
+      </a>
       {/* Option B: Subtle per-studio radial ambient wash */}
       <div aria-hidden="true" className="studio-ambient-wash" />
       {/* Subtle 2px top scroll progress hairline */}
@@ -245,7 +273,7 @@ export function App() {
         onOpenSearch={() => setCmdOpen(true)}
       />
 
-      <main className="site-main relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+      <main ref={mainRef} id="content" tabIndex={-1} className="outline-none scroll-mt-16 site-main relative z-10 flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
         {home ? (
           <Hero
             onOpenSection={(id) => {
@@ -389,14 +417,23 @@ export function App() {
           aboveMobileDock={inWorkspace}
         />
       )}
+      </div>
 
+      {checkoutOpen && !libraryLoaded && <OverlayLoading label="Loading your brand" onCancel={closeCheckout} />}
       {overlaysUsed.checkout && libraryLoaded && (
-        <LoadBoundary fallback={null}>
-          <Suspense fallback={null}>
+        <LoadBoundary
+          fallback={null}
+          retryKey={checkoutOpen}
+          onFail={() => {
+            setCheckoutOpen(false);
+            pushToast('Brand checkout did not load. Check your connection, then try again.');
+          }}
+        >
+          <Suspense fallback={checkoutOpen ? <OverlayLoading label="Loading your brand" onCancel={closeCheckout} /> : null}>
             <LazyBrandCheckoutDrawer
               open={checkoutOpen}
               resolved={resolved}
-              onClose={() => setCheckoutOpen(false)}
+              onClose={closeCheckout}
               onUpdateMeta={updateMeta}
               onClearSlot={clearSlot}
               onRemoveItem={(kind, id) => toggleItem(kind, id, true)}
@@ -415,8 +452,15 @@ export function App() {
       )}
 
       {overlaysUsed.detail && (
-        <LoadBoundary fallback={null}>
-          <Suspense fallback={null}>
+        <LoadBoundary
+          fallback={null}
+          retryKey={selected?.id}
+          onFail={() => {
+            setSelected(null);
+            pushToast('Details did not load. Check your connection, then try again.');
+          }}
+        >
+          <Suspense fallback={selected ? <OverlayLoading label="Loading details" onCancel={() => setSelected(null)} /> : null}>
             <LazyDetailDrawer
               item={selected}
               inPack={selected ? picked.patternIds.has(selected.id) : false}
@@ -430,10 +474,18 @@ export function App() {
       <UndoToast toasts={toasts} onDismiss={dismissToast} />
 
       {overlaysUsed.cmd && (
-        <LoadBoundary fallback={null}>
-          <Suspense fallback={cmdOpen ? <OverlayLoading label="Loading search" /> : null}>
+        <LoadBoundary
+          fallback={null}
+          retryKey={cmdOpen}
+          onFail={() => {
+            setCmdOpen(false);
+            pushToast('Search did not load. Check your connection, then try again.');
+          }}
+        >
+          <Suspense fallback={cmdOpen ? <OverlayLoading label="Loading search" onCancel={() => setCmdOpen(false)} /> : null}>
             <LazyCommandMenu
               open={cmdOpen}
+              closeRef={closeSearch}
               brandBag={brandBag}
               onClose={() => setCmdOpen(false)}
               onJumpToPattern={(item) => {

@@ -120,7 +120,7 @@ export const STUDIO: Record<string, Studio> = {
     fact: '555 0142, day and night',
     question: 'The problem',
     choices: [
-      { label: 'Yes, a leak', value: 'Valve first', note: 'Under the sink or by the meter. Turn it right until it stops.', action: 'Call 555 0142', done: 'Calling 555 0142. We answer all night.' },
+      { label: 'Yes, a leak', value: 'Valve off', note: 'Under the sink or by the meter. Turn it right until it stops.', action: 'Call 555 0142', done: 'Calling 555 0142. We answer all night.' },
       { label: 'It drips', value: '$95', note: 'The visit and the first half hour. Then $60 for each half hour.' },
       { label: 'A new tap', value: '$155', note: 'One hour, and we take the old one away. You choose the tap.' },
     ],

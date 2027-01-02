@@ -1,5 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { CATALOG_IDS, LOOKS } from './catalogIds';
+import { expect, test } from './fixtures';
 
 // A phone: a finger and no mouse.
 test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
@@ -8,13 +9,17 @@ test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true
 async function drag(page: Page, from: { x: number; y: number }, by: { x?: number; y?: number }, { steps = 12, hold = 0 } = {}) {
   const cdp = await page.context().newCDPSession(page);
   const at = (share: number) => [{ x: from.x + (by.x ?? 0) * share, y: from.y + (by.y ?? 0) * share }];
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0) });
+  // The page reads the speed of the finger from these times. Without them, a slow test machine turns a flick into a drag.
+  let timestamp = Date.now() / 1000;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: at(0), timestamp });
   for (let i = 1; i <= steps; i += 1) {
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / steps) });
+    timestamp += 0.016;
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: at(i / steps), timestamp });
     await page.waitForTimeout(12);
   }
   if (hold) await page.waitForTimeout(hold);
-  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  timestamp += 0.016 + hold / 1000;
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [], timestamp });
 }
 async function middleOf(target: Locator) {
   const box = (await target.boundingBox())!;
@@ -103,6 +108,7 @@ for (const { look, industryIds } of LOOKS) test(`controls in every ${look} templ
 
 for (const path of ['/', '/patterns', '/dictionary', '/sound', '/styles', '/hig', '/prompts', '/explore', '/accessibility', '/developers']) {
   test(`controls on ${path} are large enough to tap`, async ({ page }) => {
+    await page.route('**/api/v1/**', (route) => route.fulfill({ json: { status: 'ok' } }));
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
     await page.waitForTimeout(700);

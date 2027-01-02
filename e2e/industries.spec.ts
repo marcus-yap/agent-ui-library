@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
 import { INDUSTRY_IDS, LOOKS } from './catalogIds';
+import { expect, test } from './fixtures';
 
 test('Explore opens on the templates, and the filter and search narrow them', async ({ page }) => {
   await page.goto('/explore');
@@ -21,6 +21,16 @@ test('a preview works: shades change the time and the price', async ({ page }) =
   await expect(preview.getByText('One visit, about 4 hours, from $255')).toBeVisible();
   await preview.getByRole('radiogroup', { name: 'What you want' }).getByRole('radio', { name: 'Ice' }).click();
   await expect(preview.getByText(/^Two visits, about 4\.5 hours, from \$/)).toBeVisible();
+});
+
+test('the main button of a preview replies, and a new choice brings the label back', async ({ page }) => {
+  await page.goto('/industries/restaurant-bistro?look=illustrated');
+  const preview = page.locator('[data-industry]');
+  await preview.getByRole('button', { name: 'Book 19:30 for two' }).click();
+  await expect(preview.getByRole('button', { name: 'Booked for 19:30' })).toBeVisible();
+  await expect(preview.getByRole('status')).toHaveText('Booked for 19:30');
+  await preview.getByRole('button', { name: '21:15' }).click();
+  await expect(preview.getByRole('button', { name: 'Book 21:15 for two' })).toBeVisible();
 });
 
 test('a look changes the preview, the prompt, and the link, and the words stay', async ({ page }) => {
@@ -52,6 +62,13 @@ test('links with an old look name still open that look', async ({ page }) => {
   // This template has no drawing, so it opens in its default look.
   await page.goto('/industries/law-firm?look=illustrated');
   await expect(page.getByRole('radio', { name: 'Editorial' })).toBeChecked();
+});
+
+test('a saved checkout with an old look name opens in the new one', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('agent-ui-brand-bag-v1', JSON.stringify({ industryId: 'skincare-product', industryLook: 'apple', projectName: 'Half Percent' })));
+  await page.goto('/explore');
+  await page.getByRole('button', { name: /checkout|brand bag/i }).first().click();
+  await expect(page.getByLabel('Look of the template')).toHaveValue('sleek-premium');
 });
 
 test('one menu shows the templates that have a look, in that look', async ({ page }) => {

@@ -1,12 +1,18 @@
 import { createElement, lazy, useState, type ComponentProps, type ComponentType } from 'react';
 import { loadLibrary } from '../data/library';
 import { loadSpecimenFonts } from '../utils/specimenFonts';
+import { beforeNextTry } from './LoadBoundary';
 
 // Each tab and overlay is its own chunk, fetched with the data it shows.
 // Call preload on hover or focus to start the download before the click.
-function lazyView<P extends object>(load: () => Promise<ComponentType<P>>) {
+// `onShow` runs when the view is first shown, and not on a preload. It can run more than once.
+function lazyView<P extends object>(load: () => Promise<ComponentType<P>>, onShow?: () => void) {
   let loaded: ComponentType<P> | null = null;
   let pending: Promise<{ default: ComponentType<P> }> | null = null;
+  // React keeps a failed lazy() failed, so the next try needs a new one.
+  const renew = () => {
+    LazyView = lazy(fetchOnce);
+  };
   const fetchOnce = () => {
     pending ??= load().then(
       (component) => {
@@ -15,6 +21,7 @@ function lazyView<P extends object>(load: () => Promise<ComponentType<P>>) {
       },
       (err) => {
         pending = null;
+        beforeNextTry.add(renew);
         throw err;
       },
     );
@@ -22,10 +29,13 @@ function lazyView<P extends object>(load: () => Promise<ComponentType<P>>) {
   };
   /** Settles when the view can render. The render path reports a failure. */
   const preload = () => fetchOnce().then(() => {}, () => {});
-  const LazyView = lazy(fetchOnce);
+  let LazyView = lazy(fetchOnce);
   // lazy() shows the Suspense fallback for a moment even when the chunk is here, so skip it then.
   const View = (props: P) => {
-    const [Component] = useState<ComponentType<P>>(() => loaded ?? LazyView);
+    const [Component] = useState<ComponentType<P>>(() => {
+      onShow?.();
+      return loaded ?? LazyView;
+    });
     return createElement(Component, props);
   };
   return { View, preload };
@@ -49,7 +59,6 @@ const sound = lazyView(async () => {
 });
 
 const styles = lazyView(async () => {
-  loadSpecimenFonts();
   const [{ StylesView }, { STYLE_KITS, LAYOUT_BLUEPRINTS }, { FONT_PAIRINGS }] = await Promise.all([
     import('./StylesView'),
     import('../data/styles'),
@@ -58,7 +67,7 @@ const styles = lazyView(async () => {
   return (props: Omit<ComponentProps<typeof StylesView>, 'styleKits' | 'fontPairings' | 'blueprints'>) => (
     <StylesView {...props} styleKits={STYLE_KITS} fontPairings={FONT_PAIRINGS} blueprints={LAYOUT_BLUEPRINTS} />
   );
-});
+}, loadSpecimenFonts);
 
 const guidelines = lazyView(async () => {
   const [{ FoundationsView }, { FOUNDATION_CHAPTERS }] = await Promise.all([
@@ -93,7 +102,6 @@ const explore = lazyView(async () => {
 });
 
 const commandMenu = lazyView(async () => {
-  loadSpecimenFonts();
   const [{ CommandMenuModal }, library] = await Promise.all([import('./CommandMenuModal'), loadLibrary()]);
   return (
     props: Omit<
@@ -115,12 +123,9 @@ const commandMenu = lazyView(async () => {
       industries={library.industries}
     />
   );
-});
+}, loadSpecimenFonts);
 
-const checkout = lazyView(() => {
-  loadSpecimenFonts();
-  return import('./BrandCheckoutDrawer').then((m) => m.BrandCheckoutDrawer);
-});
+const checkout = lazyView(() => import('./BrandCheckoutDrawer').then((m) => m.BrandCheckoutDrawer), loadSpecimenFonts);
 
 const detail = lazyView(() => import('./DetailDrawer').then((m) => m.DetailDrawer));
 
@@ -148,12 +153,12 @@ export const preloadCommandMenu = commandMenu.preload;
 
 /**
  * Fetches the other sections once the page is idle, so a tap on a phone, where there is no hover
- * to start a preload, opens them at once. Styles waits for a tap, because it also loads fonts.
+ * to start a preload, opens them at once.
  */
 export function preloadSectionsWhenIdle() {
   const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
   if (connection?.saveData || /2g/.test(connection?.effectiveType ?? '')) return () => {};
-  const queue = [dictionary, sound, guidelines, prompts, explore, detail];
+  const queue = [dictionary, sound, styles, guidelines, prompts, explore, detail];
   let stopped = false;
   const next = () => {
     const view = queue.shift();

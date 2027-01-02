@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { prefersReducedMotion } from '../../../utils/motion';
 
 export function Demo() {
   const [msgs, setMsgs] = useState([
@@ -8,9 +9,11 @@ export function Demo() {
     'Chunk 4: Applying ease-out…',
   ]);
   const [pinned, setPinned] = useState(true);
+  const [running, setRunning] = useState(() => !prefersReducedMotion());
   const feedRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
+    if (!running) return;
     const id = window.setInterval(() => {
       setMsgs((prev) => {
         const nextNum = prev.length + 1;
@@ -19,7 +22,7 @@ export function Demo() {
       });
     }, 1500);
     return () => window.clearInterval(id);
-  }, []);
+  }, [running]);
 
   useEffect(() => {
     const el = feedRef.current;
@@ -29,7 +32,8 @@ export function Demo() {
   }, [msgs, pinned]);
 
   return (
-    <div className="relative w-56">
+    <div className="flex flex-col items-center gap-2 w-56">
+      <div className="relative w-full">
       <div
         ref={feedRef}
         onScroll={(e) => {
@@ -59,6 +63,14 @@ export function Demo() {
           Jump to latest ↓
         </button>
       )}
+      </div>
+      <button
+        type="button"
+        onClick={() => setRunning((r) => !r)}
+        className="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] text-[var(--ink-muted)] cursor-pointer"
+      >
+        {running ? 'Pause' : 'Play'}
+      </button>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { scrollBehavior } from '../utils/motion';
 
 /**
  * Scroll to the entry that search or a cross-link asked for, and highlight it for a moment.
@@ -25,10 +26,12 @@ export function useFocusedEntry(
       const el = document.getElementById(`${elementIdPrefix}${focusedId}`);
       if (!el) return;
       const top = el.getBoundingClientRect().top + window.scrollY - topOffset;
-      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      window.scrollTo({ top: Math.max(0, top), behavior: scrollBehavior() });
     };
     // Scroll once the entry is rendered, then again after late layout changes.
-    const frame = window.requestAnimationFrame(() => window.requestAnimationFrame(scrollToEntry));
+    let frame = window.requestAnimationFrame(() => {
+      frame = window.requestAnimationFrame(scrollToEntry);
+    });
     const again = window.setTimeout(scrollToEntry, 180);
     const clear = window.setTimeout(() => setHighlightedId((id) => (id === focusedId ? null : id)), 1400);
     return () => {

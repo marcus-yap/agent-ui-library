@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const [ripples, setRipples] = useState<{ id: number; x: number; y: number }[]>([]);
   const idRef = useRef(0);
 
@@ -8,7 +10,7 @@ export function Demo() {
     const r = e.currentTarget.getBoundingClientRect();
     const id = ++idRef.current;
     setRipples((prev) => [...prev.slice(-3), { id, x: e.clientX - r.left, y: e.clientY - r.top }]);
-    window.setTimeout(() => {
+    later(() => {
       setRipples((prev) => prev.filter((item) => item.id !== id));
     }, 520);
   };

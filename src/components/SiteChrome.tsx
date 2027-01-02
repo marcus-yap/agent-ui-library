@@ -48,8 +48,8 @@ export function CornerChrome({
 }: ControlProps & { inWorkspace: boolean; onHome: () => void }) {
   return (
     <div
-      className={`fixed top-0 inset-x-0 z-30 h-14 px-4 sm:px-6 lg:px-8 flex items-center justify-between pointer-events-none transition-[opacity,transform] duration-200 ${
-        inWorkspace ? 'md:opacity-0 md:-translate-y-2 md:pointer-events-none' : 'opacity-100 translate-y-0'
+      className={`fixed top-0 inset-x-0 z-30 h-14 px-4 sm:px-6 lg:px-8 flex items-center justify-between pointer-events-none transition-[opacity,transform,visibility] duration-200 ${
+        inWorkspace ? 'md:invisible md:opacity-0 md:-translate-y-2' : 'opacity-100 translate-y-0'
       }`}
     >
       <a
@@ -65,7 +65,7 @@ export function CornerChrome({
         ui<span className="text-[var(--accent-text)]">.md</span>
       </a>
 
-      <div className="pointer-events-auto flex items-center gap-1.5">
+      <div className="hit-slop-row pointer-events-auto flex items-center gap-1.5">
         <button
           type="button"
           onClick={toggleSound}
@@ -194,8 +194,9 @@ export function GlassIsland({
 export function MobileDock({ section, inWorkspace, onNavigate, onOpenSearch }: NavProps & { onOpenSearch: () => void }) {
   // Slide a finger along the dock and the highlight follows. Lift it to open that section. Taps work as usual.
   const [aimed, setAimed] = useState<Section | null>(null);
-  const slideFrom = useRef<number | null>(null);
-  const skipClick = useRef(false);
+  // In a ref, because a fast slide can end before the state has changed.
+  const finger = useRef<{ id: number; x: number; aimed: Section | null } | null>(null);
+  const slideEndedAt = useRef(-Infinity);
   const shown = aimed ?? section;
   const { containerRef, itemRefs, thumb } = useSlidingThumb<Section, HTMLElement>(shown, inWorkspace);
 
@@ -208,38 +209,41 @@ export function MobileDock({ section, inWorkspace, onNavigate, onOpenSearch }: N
   };
   const slide = {
     onPointerDown: (e: PointerEvent) => {
-      skipClick.current = false;
-      slideFrom.current = e.pointerType === 'mouse' ? null : e.clientX;
-      if (slideFrom.current !== null) void preloadSection[sectionAt(e.clientX)]();
+      slideEndedAt.current = -Infinity;
+      if (e.pointerType === 'mouse' || !e.isPrimary) return;
+      finger.current = { id: e.pointerId, x: e.clientX, aimed: null };
+      void preloadSection[sectionAt(e.clientX)]();
     },
     onPointerMove: (e: PointerEvent) => {
-      if (slideFrom.current === null || (!aimed && Math.abs(e.clientX - slideFrom.current) < 10)) return;
+      const f = finger.current;
+      if (f?.id !== e.pointerId || (!f.aimed && Math.abs(e.clientX - f.x) < 10)) return;
       const next = sectionAt(e.clientX);
-      if (next === aimed) return;
+      if (next === f.aimed) return;
       // The bar keeps the finger, also when it leaves the bar. The link under it then gets no click.
-      if (!aimed) e.currentTarget.setPointerCapture(e.pointerId);
+      if (!f.aimed) e.currentTarget.setPointerCapture(e.pointerId);
+      f.aimed = next;
       setAimed(next);
       void preloadSection[next]();
       navigator.vibrate?.(8);
     },
-    onPointerUp: () => {
-      slideFrom.current = null;
-      if (!aimed) return;
-      // A click that still comes belongs to the slide. Later ones, also from a keyboard, count.
-      skipClick.current = true;
-      window.setTimeout(() => {
-        skipClick.current = false;
-      }, 50);
+    onPointerUp: (e: PointerEvent) => {
+      const f = finger.current;
+      if (f?.id !== e.pointerId) return;
+      finger.current = null;
+      if (!f.aimed) return;
+      slideEndedAt.current = e.timeStamp;
       setAimed(null);
-      onNavigate(aimed);
+      onNavigate(f.aimed);
     },
-    onPointerCancel: () => {
-      slideFrom.current = null;
+    onPointerCancel: (e: PointerEvent) => {
+      if (finger.current?.id !== e.pointerId) return;
+      finger.current = null;
       setAimed(null);
     },
+    // A click that comes with the end of a slide belongs to the slide. The time is when the finger
+    // lifted, so a section that is slow to open does not change the result.
     onClickCapture: (e: MouseEvent) => {
-      if (!skipClick.current) return;
-      skipClick.current = false;
+      if (e.timeStamp - slideEndedAt.current > 50) return;
       e.preventDefault();
       e.stopPropagation();
     },
@@ -312,7 +316,7 @@ export function SiteFooter() {
               Marcus
             </a>
           </span>
-          <nav aria-label="Site information" className="inline-flex flex-wrap items-center gap-3.5">
+          <nav aria-label="Site information" className="inline-flex flex-wrap items-center gap-x-3.5 [&_a]:min-w-6 [&_a]:min-h-6 [&_a]:inline-flex [&_a]:items-center [&_a]:justify-center">
             <a href="/about" className="hover:text-[var(--ink)] transition-colors">
               About
             </a>

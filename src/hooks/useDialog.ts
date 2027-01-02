@@ -1,13 +1,26 @@
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
+import { prefersReducedMotion } from '../utils/motion';
 
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
 /** Open dialogs, newest last. Only the newest one reacts to the keyboard. */
 const openDialogs: symbol[] = [];
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((run) => run());
+const subscribe = (run: () => void) => {
+  listeners.add(run);
+  return () => {
+    listeners.delete(run);
+  };
+};
+
+/** True while a dialog is open. The app makes the page behind it inert. */
+export const useAnyDialogOpen = () => useSyncExternalStore(subscribe, () => openDialogs.length > 0);
 
 function keepTabInside(e: KeyboardEvent, dialog: HTMLElement) {
-  const stops = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.getClientRects().length > 0);
+  const stops = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && el.getClientRects().length > 0);
   if (stops.length === 0) return;
   const first = stops[0];
   const last = stops[stops.length - 1];
@@ -49,10 +62,11 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>({ open, exitMs
     setClosing(true);
     exitTimer.current = window.setTimeout(() => {
       exitTimer.current = undefined;
-      latestOnClose.current();
+      // At once, because the page behind the dialog cannot get focus until the dialog is gone.
+      flushSync(() => latestOnClose.current());
       const target = returnFocusTo.current;
       if (target instanceof HTMLElement && target.isConnected) window.setTimeout(() => target.focus(), 0);
-    }, exitMs);
+    }, prefersReducedMotion() ? 0 : exitMs);
   };
 
   // `close` only reads refs, so it does not need to be a dependency.
@@ -67,6 +81,7 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>({ open, exitMs
 
     const id = Symbol('dialog');
     openDialogs.push(id);
+    notify();
     const onKey = (e: KeyboardEvent) => {
       if (openDialogs[openDialogs.length - 1] !== id) return;
       if (e.key === 'Escape') {
@@ -85,6 +100,7 @@ export function useDialog<T extends HTMLElement = HTMLDivElement>({ open, exitMs
       setClosing(false);
       window.removeEventListener('keydown', onKey);
       openDialogs.splice(openDialogs.indexOf(id), 1);
+      notify();
     };
   }, [open]);
 

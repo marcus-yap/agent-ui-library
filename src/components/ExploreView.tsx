@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useSlidingThumb } from '../hooks/useSlidingThumb';
 import type { EcosystemResource, Industry, IndustryLookId, WebsiteEntry } from '../types/catalog';
+import { moveWithArrows } from '../utils/moveWithArrows';
 import { EcosystemView } from './EcosystemView';
 import { IndustriesView } from './IndustriesView';
 import { WebsitesView } from './WebsitesView';
@@ -42,6 +43,7 @@ export function ExploreView({
   onOpenPattern,
 }: ExploreViewProps) {
   const [subTab, setSubTab] = useState<ExploreSubTab>(initialSubTab);
+  const tabsId = useId();
   const [subMotion, setSubMotion] = useState<{ dir: -1 | 0 | 1; seq: number }>({ dir: 0, seq: 0 });
   const { containerRef, itemRefs, thumb } = useSlidingThumb<ExploreSubTab, HTMLDivElement>(subTab, true);
 
@@ -70,6 +72,7 @@ export function ExploreView({
         <div
           ref={containerRef}
           role="tablist"
+          onKeyDown={moveWithArrows}
           aria-label="Explore sections"
           className="relative inline-flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)]"
         >
@@ -90,7 +93,10 @@ export function ExploreView({
               }}
               type="button"
               role="tab"
+              id={`${tabsId}-${id}`}
               aria-selected={subTab === id}
+              aria-controls={subTab === id ? `${tabsId}-panel` : undefined}
+              tabIndex={subTab === id ? 0 : -1}
               onClick={() => {
                 show(id);
                 onSubTabChange?.(id);
@@ -108,6 +114,9 @@ export function ExploreView({
       <div className="overflow-x-clip">
         <div
           key={`${subTab}-${subMotion.seq}`}
+          role="tabpanel"
+          id={`${tabsId}-panel`}
+          aria-labelledby={`${tabsId}-${subTab}`}
           className={subMotion.seq === 0 ? undefined : subMotion.dir > 0 ? 'page-scroll-sub-next' : 'page-scroll-sub-prev'}
         >
           {subTab === 'industries' && (
