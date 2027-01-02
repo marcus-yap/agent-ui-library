@@ -2,7 +2,8 @@
 // One catalog entry per page: /patterns/<id>, /dictionary/<id>, /hig/<id>, /industries/<id>.
 import SiteShell from './SiteShell.astro';
 import { SECTIONS, type Section } from '../collections';
-import { ORGANIZATION, SITE_URL } from '../site';
+import { OG_IMAGE_URL, ORGANIZATION, SITE_URL } from '../site';
+import pageDates from '../data/pageDates.json';
 
 interface Props {
   section: Section;
@@ -29,6 +30,10 @@ const jsonLd = {
       headline: title,
       description,
       url: `${SITE_URL}${path}`,
+      mainEntityOfPage: `${SITE_URL}${path}`,
+      image: OG_IMAGE_URL,
+      dateModified: (pageDates as Record<string, { date: string }>)[path]?.date,
+      author: ORGANIZATION.founder,
       keywords,
       inLanguage: 'en',
       isAccessibleForFree: true,

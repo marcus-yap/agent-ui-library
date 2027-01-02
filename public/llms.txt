@@ -13,8 +13,9 @@
 2. Use `https://uimd.dev/api/v1/search?q=<topic>&format=md` to fetch only the patterns, HIG rules, prompts, or reference sites needed.
 3. Use `https://uimd.dev/api/v1/pack?ids=<id1,id2>` to bundle selected IDs into one self-contained Markdown brief.
 4. Use `https://uimd.dev/api/v1/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json` for starter tokens.
-5. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.
-6. Versioned `/api/v1/*` paths are canonical (optional `X-API-Version: v1` or `2026-01-01`); unversioned `/api/*` paths remain live aliases. See `/developers#versioning` for rate-limit headers (`RateLimit-Policy`, `RateLimit`, `Retry-After`) and the 180-day `Deprecation`/`Sunset` policy.
+5. Each pattern, dictionary term, guideline, and industry template below links to its own Markdown page. Open one to read the full entry.
+6. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.
+7. Versioned `/api/v1/*` paths are canonical (optional `X-API-Version: v1` or `2026-01-01`); unversioned `/api/*` paths remain live aliases. See `/developers#versioning` for rate-limit headers (`RateLimit-Policy`, `RateLimit`, `Retry-After`) and the 180-day `Deprecation`/`Sunset` policy.
 
 ## Developer Portal, OpenAPI & CLI
 
@@ -63,6 +64,8 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 
 ## Agent Skills
 
+Install all of them in a project: `npx skills add marcus-yap/agent-ui-library`
+
 - [ui-design-foundations](https://uimd.dev/skills/ui-design-foundations/SKILL.md): Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.
 - [ui-craft-motion](https://uimd.dev/skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion patterns.
 - [ui-mobile-desktop](https://uimd.dev/skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns and ergonomics.
@@ -72,298 +75,298 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 
 ## Design Foundations & HIGs (17)
 
-- **Apple HIG & Liquid Glass** (`apple-hig-liquid-glass`, mobile/desktop): Translucent Liquid Glass belongs strictly on the floating control layer — never content cards. Enforce 44×44pt targets, SF Pro Dynamic Type, and Reduce Transparency fallbacks.
-- **Material Design 3 & M3 Expressive** (`material-design-3-expressive`, mobile/web): Use spring physics tokens (spatial vs. critically damped effects), 48×48dp touch targets, and adaptive Window Size Classes to reshape navigation cleanly from phone to desktop.
-- **Microsoft Fluent 2 & Desktop OS** (`fluent-2-desktop-conventions`, desktop/web): Match native desktop conventions: one primary action per view, platform-correct dialog button order (Windows left vs. macOS right), system fonts, sentence case, and strict modal focus trapping.
-- **Vercel Web Interface Guidelines & Emil's 7 Laws** (`vercel-web-interface-guidelines`, web/desktop/mobile): High-signal production engineering rules for web forms, hit areas, URL state, native links, and fast tactile motion (<300ms, never scale from 0, zero animation on repeated daily actions).
-- **OKLCH & Dark Mode Elevation Physics** (`oklch-color-dark-mode`, web/mobile/desktop): In dark mode, higher surfaces are lighter — never pure #000000 with glaring #FFFFFF copy. Use OKLCH semantic tokens, translucent white hairlines, and luminance steps to create crisp depth.
-- **Typography Math, 4pt/8pt Grid & Z-Index** (`typography-spacing-zindex`, web/mobile/desktop): Replace arbitrary pixel guesses with predictable reading math: 45–75ch line length, unitless line-heights, concentric border radii, 4pt/8pt rhythm, and a strict 6-tier z-index scale.
-- **WCAG 2.2 AA Accessibility Checklist** (`wcag-22-accessibility`, web/mobile/desktop): Mandatory baseline compliance: 4.5:1 normal text contrast, 3:1 large text and UI controls, 320px reflow, text-spacing tolerance, unobscured focus, and never locking pinch-zoom.
-- **Keyboard, Focus & Screen Readers** (`keyboard-focus-screen-readers`, web/desktop): Everything works without a mouse, the focus is always visible and in a sensible place, and each control says its name, role, and state.
-- **Touch & Gestures** (`touch-and-gestures`, mobile/web): Controls are large enough for a finger, gestures follow it exactly, the page still scrolls, and every gesture has a button that does the same.
-- **Gestalt Principles & Laws of UX** (`gestalt-laws-of-ux`, web/mobile/desktop): Use perceptual grouping and human response limits to organize forms, menus, and latencies: Proximity (4–6px label-input vs 16–24px field gaps), Fitts, Hick, Doherty (<400ms), and Jakob’s Law.
-- **Accent Color Systems & Non-AI Typography** (`accent-color-and-non-ai-typography`, web/mobile/desktop): Balance surface polarity with a single calm accent (60-30-10), interpolate gradients in OKLCH, and break out of overused AI default fonts with proportional line-heights.
-- **Motion Vocabulary & Sync/Focus Choreography** (`motion-vocabulary-and-sync-rules`, web/mobile/desktop): Replace vague "add cool animation" prompts with exact motion names, enforce Sync & Focus choreography (one target at a time), and lock the mobile web CSS floor.
-- **Production CSS & Form Baseline** (`production-css-baseline`, web/mobile/desktop): Eight one-line rules every web app should ship in global CSS and forms — zero layout shift, no iOS input zoom, safe-area padding, and duplicate-submit safety.
-- **Responsive & Adaptive Layout** (`responsive-adaptive-layout`, web/mobile/desktop): Design for the shape of the space, not for named devices. Check width and height, let components follow their container, scale type with clamp(), and reflow at 320 CSS px.
-- **Forms & Validation** (`forms-and-validation`, web/mobile/desktop): Visible labels, the right keyboard and autofill for each field, errors that arrive after the user finishes, and a submit that never loses what was typed.
-- **AI & Agent Interfaces** (`ai-agent-interfaces`, web/mobile/desktop): Stream without moving the page, keep Stop in reach, show what the agent did, be honest about doubt, link claims to sources, and ask before any step that cannot be undone.
-- **Tables & Data Display** (`tables-data-display`, web/desktop/mobile): Real table markup, numbers aligned to compare, headers that stay in view, sorting that announces itself, and a planned answer for small screens and missing values.
+- [Apple HIG & Liquid Glass](https://uimd.dev/hig/apple-hig-liquid-glass.md) (`apple-hig-liquid-glass`, mobile/desktop): Translucent Liquid Glass belongs strictly on the floating control layer — never content cards. Enforce 44×44pt targets, SF Pro Dynamic Type, and Reduce Transparency fallbacks.
+- [Material Design 3 & M3 Expressive](https://uimd.dev/hig/material-design-3-expressive.md) (`material-design-3-expressive`, mobile/web): Use spring physics tokens (spatial vs. critically damped effects), 48×48dp touch targets, and adaptive Window Size Classes to reshape navigation cleanly from phone to desktop.
+- [Microsoft Fluent 2 & Desktop OS](https://uimd.dev/hig/fluent-2-desktop-conventions.md) (`fluent-2-desktop-conventions`, desktop/web): Match native desktop conventions: one primary action per view, platform-correct dialog button order (Windows left vs. macOS right), system fonts, sentence case, and strict modal focus trapping.
+- [Vercel Web Interface Guidelines & Emil's 7 Laws](https://uimd.dev/hig/vercel-web-interface-guidelines.md) (`vercel-web-interface-guidelines`, web/desktop/mobile): High-signal production engineering rules for web forms, hit areas, URL state, native links, and fast tactile motion (<300ms, never scale from 0, zero animation on repeated daily actions).
+- [OKLCH & Dark Mode Elevation Physics](https://uimd.dev/hig/oklch-color-dark-mode.md) (`oklch-color-dark-mode`, web/mobile/desktop): In dark mode, higher surfaces are lighter — never pure #000000 with glaring #FFFFFF copy. Use OKLCH semantic tokens, translucent white hairlines, and luminance steps to create crisp depth.
+- [Typography Math, 4pt/8pt Grid & Z-Index](https://uimd.dev/hig/typography-spacing-zindex.md) (`typography-spacing-zindex`, web/mobile/desktop): Replace arbitrary pixel guesses with predictable reading math: 45–75ch line length, unitless line-heights, concentric border radii, 4pt/8pt rhythm, and a strict 6-tier z-index scale.
+- [WCAG 2.2 AA Accessibility Checklist](https://uimd.dev/hig/wcag-22-accessibility.md) (`wcag-22-accessibility`, web/mobile/desktop): Mandatory baseline compliance: 4.5:1 normal text contrast, 3:1 large text and UI controls, 320px reflow, text-spacing tolerance, unobscured focus, and never locking pinch-zoom.
+- [Keyboard, Focus & Screen Readers](https://uimd.dev/hig/keyboard-focus-screen-readers.md) (`keyboard-focus-screen-readers`, web/desktop): Everything works without a mouse, the focus is always visible and in a sensible place, and each control says its name, role, and state.
+- [Touch & Gestures](https://uimd.dev/hig/touch-and-gestures.md) (`touch-and-gestures`, mobile/web): Controls are large enough for a finger, gestures follow it exactly, the page still scrolls, and every gesture has a button that does the same.
+- [Gestalt Principles & Laws of UX](https://uimd.dev/hig/gestalt-laws-of-ux.md) (`gestalt-laws-of-ux`, web/mobile/desktop): Use perceptual grouping and human response limits to organize forms, menus, and latencies: Proximity (4–6px label-input vs 16–24px field gaps), Fitts, Hick, Doherty (<400ms), and Jakob’s Law.
+- [Accent Color Systems & Non-AI Typography](https://uimd.dev/hig/accent-color-and-non-ai-typography.md) (`accent-color-and-non-ai-typography`, web/mobile/desktop): Balance surface polarity with a single calm accent (60-30-10), interpolate gradients in OKLCH, and break out of overused AI default fonts with proportional line-heights.
+- [Motion Vocabulary & Sync/Focus Choreography](https://uimd.dev/hig/motion-vocabulary-and-sync-rules.md) (`motion-vocabulary-and-sync-rules`, web/mobile/desktop): Replace vague "add cool animation" prompts with exact motion names, enforce Sync & Focus choreography (one target at a time), and lock the mobile web CSS floor.
+- [Production CSS & Form Baseline](https://uimd.dev/hig/production-css-baseline.md) (`production-css-baseline`, web/mobile/desktop): Eight one-line rules every web app should ship in global CSS and forms — zero layout shift, no iOS input zoom, safe-area padding, and duplicate-submit safety.
+- [Responsive & Adaptive Layout](https://uimd.dev/hig/responsive-adaptive-layout.md) (`responsive-adaptive-layout`, web/mobile/desktop): Design for the shape of the space, not for named devices. Check width and height, let components follow their container, scale type with clamp(), and reflow at 320 CSS px.
+- [Forms & Validation](https://uimd.dev/hig/forms-and-validation.md) (`forms-and-validation`, web/mobile/desktop): Visible labels, the right keyboard and autofill for each field, errors that arrive after the user finishes, and a submit that never loses what was typed.
+- [AI & Agent Interfaces](https://uimd.dev/hig/ai-agent-interfaces.md) (`ai-agent-interfaces`, web/mobile/desktop): Stream without moving the page, keep Stop in reach, show what the agent did, be honest about doubt, link claims to sources, and ask before any step that cannot be undone.
+- [Tables & Data Display](https://uimd.dev/hig/tables-data-display.md) (`tables-data-display`, web/desktop/mobile): Real table markup, numbers aligned to compare, headers that stay in view, sorting that announces itself, and a planned answer for small screens and missing values.
 
 ## Micro-Interactions & Tactile Controls (23)
 
-- **Squash and stretch** (`squash-and-stretch-toggle`, web/mobile, css): The toggle thumb stretches along the axis of travel, then compresses back into a circle at rest.
-- **Overshoot toggle** (`overshoot-toggle`, web/mobile/desktop, css): The switch knob travels slightly past its resting point and pulls back using an overshoot curve.
-- **Ring to checkbox** (`ring-to-checkbox`, web/mobile/desktop, css): An empty ring fills with solid color while an SVG checkmark draws across in one sequence.
-- **Icon swap** (`icon-swap`, web/mobile/desktop, css): Stacked icons crossfade with scale/rotation or optional 4px blur so swaps melt cleanly instead of snapping.
-- **Morphing icons** (`morphing-icons`, web/mobile/desktop, css): One SVG geometry animates its bars directly into a close X mark with no opacity swap.
-- **Flipping chevron** (`flipping-chevron`, web/mobile/desktop, css): A disclosure chevron flips 180 degrees smoothly in lockstep with its collapsible panel.
-- **Icon to search bar** (`icon-to-search-bar`, web/mobile/desktop, css): A compact icon button expands smoothly into an active search input with a clear button.
-- **Magnetic button** (`magnetic-button`, web/mobile/desktop, css): The button shifts slightly toward the pointer on hover and springs back to center on leave.
-- **Rim glow button** (`rim-glow-button`, web/mobile/desktop, css): A rotating conic gradient traces a crisp luminous highlight around the button border.
-- **Hue rotation** (`hue-rotation`, web/mobile/desktop, css): CSS filter: hue-rotate cycles an accent gradient smoothly across the color wheel.
-- **Magnetic slider** (`magnetic-slider`, web/mobile/desktop, css): Drag freely across the track; releasing snaps the thumb smoothly to the closest discrete stop.
-- **Momentum dial** (`momentum-dial`, web/mobile/desktop, css): Flick the dial and it keeps spinning, slows down, and stops on a whole number. The needle leans with its speed.
-- **Diagonal badge pop** (`diagonal-badge-pop`, web/mobile/desktop, css): A notification badge slides diagonally outward from the icon center and pops into place.
-- **Active press scale** (`active-press-scale`, web/mobile/desktop, css): Buttons compress slightly to scale(0.97) on pointer-down to simulate real key travel.
-- **Sliding segmented control** (`sliding-segmented-control`, web/mobile/desktop, css): A single shared active pill glides horizontally between options instead of flashing on and off.
-- **Copy-to-clipboard morph** (`copy-to-clipboard-morph`, web/mobile/desktop, css): Clicking copy swaps the clipboard icon into a green checkmark with "Copied", then resets cleanly.
-- **Hold-to-confirm action** (`hold-to-confirm`, web/mobile/desktop, css): A destructive button requires a deliberate 1.2-second press with a live fill bar before firing.
-- **Light pulse on insert** (`slot-light-pulse`, web/mobile, css): When a card drops into a slot, one ring of light leaves the slot and runs up the edges of the screen.
-- **Never scale from 0** (`never-scale-from-zero`, web/mobile/desktop, css): Starts popover and modal entrances at scale(0.93–0.95) with opacity fade instead of popping cartoonishly from scale(0).
-- **Loading button width lock** (`loading-button-width-lock`, web/desktop/mobile, css): Overlays a spinner inside a CSS grid stack so the button keeps its exact width and never shifts sibling controls.
-- **Wrong-password horizontal shake** (`wrong-password-shake`, web/mobile/desktop, css): Triggers a damped horizontal shake (360ms) alongside red border focus and clear inline text when validation rejects input.
-- **Zero-shift bold tabs (inline-grid)** (`zero-shift-bold-tabs`, web/desktop, css): Reserves bold text width using a hidden inline-grid ::after copy so active tab weight changes cause 0px layout shift.
-- **Apple finish swatch switcher** (`apple-finish-swatch-switcher`, web/mobile/desktop, css): Uses recessed metallic double-ring swatches that crossfade a product preview and update the finish label with zero layout shift.
+- [Squash and stretch](https://uimd.dev/patterns/squash-and-stretch-toggle.md) (`squash-and-stretch-toggle`, web/mobile, css): The toggle thumb stretches along the axis of travel, then compresses back into a circle at rest.
+- [Overshoot toggle](https://uimd.dev/patterns/overshoot-toggle.md) (`overshoot-toggle`, web/mobile/desktop, css): The switch knob travels slightly past its resting point and pulls back using an overshoot curve.
+- [Ring to checkbox](https://uimd.dev/patterns/ring-to-checkbox.md) (`ring-to-checkbox`, web/mobile/desktop, css): An empty ring fills with solid color while an SVG checkmark draws across in one sequence.
+- [Icon swap](https://uimd.dev/patterns/icon-swap.md) (`icon-swap`, web/mobile/desktop, css): Stacked icons crossfade with scale/rotation or optional 4px blur so swaps melt cleanly instead of snapping.
+- [Morphing icons](https://uimd.dev/patterns/morphing-icons.md) (`morphing-icons`, web/mobile/desktop, css): One SVG geometry animates its bars directly into a close X mark with no opacity swap.
+- [Flipping chevron](https://uimd.dev/patterns/flipping-chevron.md) (`flipping-chevron`, web/mobile/desktop, css): A disclosure chevron flips 180 degrees smoothly in lockstep with its collapsible panel.
+- [Icon to search bar](https://uimd.dev/patterns/icon-to-search-bar.md) (`icon-to-search-bar`, web/mobile/desktop, css): A compact icon button expands smoothly into an active search input with a clear button.
+- [Magnetic button](https://uimd.dev/patterns/magnetic-button.md) (`magnetic-button`, web/mobile/desktop, css): The button shifts slightly toward the pointer on hover and springs back to center on leave.
+- [Rim glow button](https://uimd.dev/patterns/rim-glow-button.md) (`rim-glow-button`, web/mobile/desktop, css): A rotating conic gradient traces a crisp luminous highlight around the button border.
+- [Hue rotation](https://uimd.dev/patterns/hue-rotation.md) (`hue-rotation`, web/mobile/desktop, css): CSS filter: hue-rotate cycles an accent gradient smoothly across the color wheel.
+- [Magnetic slider](https://uimd.dev/patterns/magnetic-slider.md) (`magnetic-slider`, web/mobile/desktop, css): Drag freely across the track; releasing snaps the thumb smoothly to the closest discrete stop.
+- [Momentum dial](https://uimd.dev/patterns/momentum-dial.md) (`momentum-dial`, web/mobile/desktop, css): Flick the dial and it keeps spinning, slows down, and stops on a whole number. The needle leans with its speed.
+- [Diagonal badge pop](https://uimd.dev/patterns/diagonal-badge-pop.md) (`diagonal-badge-pop`, web/mobile/desktop, css): A notification badge slides diagonally outward from the icon center and pops into place.
+- [Active press scale](https://uimd.dev/patterns/active-press-scale.md) (`active-press-scale`, web/mobile/desktop, css): Buttons compress slightly to scale(0.97) on pointer-down to simulate real key travel.
+- [Sliding segmented control](https://uimd.dev/patterns/sliding-segmented-control.md) (`sliding-segmented-control`, web/mobile/desktop, css): A single shared active pill glides horizontally between options instead of flashing on and off.
+- [Copy-to-clipboard morph](https://uimd.dev/patterns/copy-to-clipboard-morph.md) (`copy-to-clipboard-morph`, web/mobile/desktop, css): Clicking copy swaps the clipboard icon into a green checkmark with "Copied", then resets cleanly.
+- [Hold-to-confirm action](https://uimd.dev/patterns/hold-to-confirm.md) (`hold-to-confirm`, web/mobile/desktop, css): A destructive button requires a deliberate 1.2-second press with a live fill bar before firing.
+- [Light pulse on insert](https://uimd.dev/patterns/slot-light-pulse.md) (`slot-light-pulse`, web/mobile, css): When a card drops into a slot, one ring of light leaves the slot and runs up the edges of the screen.
+- [Never scale from 0](https://uimd.dev/patterns/never-scale-from-zero.md) (`never-scale-from-zero`, web/mobile/desktop, css): Starts popover and modal entrances at scale(0.93–0.95) with opacity fade instead of popping cartoonishly from scale(0).
+- [Loading button width lock](https://uimd.dev/patterns/loading-button-width-lock.md) (`loading-button-width-lock`, web/desktop/mobile, css): Overlays a spinner inside a CSS grid stack so the button keeps its exact width and never shifts sibling controls.
+- [Wrong-password horizontal shake](https://uimd.dev/patterns/wrong-password-shake.md) (`wrong-password-shake`, web/mobile/desktop, css): Triggers a damped horizontal shake (360ms) alongside red border focus and clear inline text when validation rejects input.
+- [Zero-shift bold tabs (inline-grid)](https://uimd.dev/patterns/zero-shift-bold-tabs.md) (`zero-shift-bold-tabs`, web/desktop, css): Reserves bold text width using a hidden inline-grid ::after copy so active tab weight changes cause 0px layout shift.
+- [Apple finish swatch switcher](https://uimd.dev/patterns/apple-finish-swatch-switcher.md) (`apple-finish-swatch-switcher`, web/mobile/desktop, css): Uses recessed metallic double-ring swatches that crossfade a product preview and update the finish label with zero layout shift.
 
 ## Spatial Motion, Transitions & Physics (44)
 
-- **Arc paths** (`arc-paths`, web/desktop, css): Elements fly along a curved arc by giving X and Y different easing curves.
-- **Staggered fade-in** (`staggered-fade-in`, web/desktop, css): Reveals headline words or sibling list items sequentially with tight 30–55ms steps (capped at 300ms total).
-- **Genie effect** (`genie-effect`, web/desktop, css): A window or note panel compresses and pulls straight into its corner dock icon.
-- **Physics drag and drop** (`physics-drag-and-drop`, web/desktop, css): A dragged card leans dynamically based on horizontal pointer velocity before snapping into the drop zone.
-- **Gap-opening reorder** (`gap-opening-reorder`, web/desktop, css): Dragging a list row causes neighboring rows to slide smoothly apart and open a clear drop slot.
-- **Make room with overshoot** (`make-room-overshoot`, web/mobile/desktop, css): When someone joins, everyone moves over, goes a little too far, and settles back. The new person grows into the gap.
-- **Bending photo zoom** (`bending-photo-zoom`, web/desktop, css): A photo card subtly curves in 3D perspective as it scales up on click or tap.
-- **Blurred page slide** (`blurred-page-slide`, web/desktop, css): Sub-views glide horizontally with brief directional motion blur during mid-flight travel.
-- **Ease-out resize** (`ease-out-resize`, web/desktop, css): A container resizes rapidly at first and decelerates smoothly before coming to rest.
-- **Gravity dissolve** (`gravity-dissolve`, web/mobile, canvas): Deleting a photo samples its canvas pixels into particles that fall away under gravity.
-- **Pixel dissolve between images** (`pixel-dissolve-swap`, web/mobile/desktop, canvas): The image breaks into large pixels, the blocks change to the next image in random order, and it comes back into focus.
-- **View transitions** (`view-transitions`, web/desktop, css): Uses the browser View Transitions API (with fallback) to morph a card between list and detail states.
-- **Swipe-to-dismiss sheets** (`swipe-to-dismiss-sheets`, web/desktop/mobile, css): A mobile bottom sheet follows pointer drag downward and dismisses past threshold or springs back.
-- **Interruptible animations** (`interruptible-animations`, web/desktop, css): Rapidly changing targets retarget smoothly mid-flight instead of freezing or snapping awkwardly.
-- **Predictive back** (`predictive-back`, web/desktop/mobile, css): Dragging from the left edge shrinks the current screen and peeks the previous screen underneath.
-- **Scroll reveal** (`scroll-reveal`, web/desktop, css): Sections fade and settle upward once when scrolled into view via IntersectionObserver.
-- **Tilt card** (`tilt-card`, web/desktop, css): Pointer position rotates the card in 3D space with a subtle specular light reflection.
-- **Sticky frosted-glass nav** (`sticky-frosted-nav`, web/desktop, css): The top bar shrinks slightly and adds a translucent backdrop blur once content scrolls underneath.
-- **Back to top button** (`back-to-top-button`, web/desktop, css): A compact return button fades in only after the user scrolls past a sensible depth.
-- **Custom cursor** (`custom-cursor`, web/desktop, css): A responsive custom pointer ring expands and swaps context labels over interactive zones.
-- **Asymmetric enter/exit timing** (`asymmetric-enter-exit`, web/desktop, css): Overlays open with deliberate polish (240ms) and close faster (130ms) so the UI feels nimble.
-- **Origin-aware popover scaling** (`origin-aware-popover`, web/desktop, css): Menus scale out from their exact trigger button instead of popping awkwardly from the center.
-- **Spring vs. easing curves** (`spring-vs-easing-curves`, web/desktop, canvas): Interactive canvas curve plotter comparing linear, ease-out, spring overshoot, and ease-in-out across Slide, Pop, and Drawer previews.
-- **Shared-element FLIP morph** (`shared-element-flip`, web/desktop, css): Measures First and Last bounding rects, Inverts with transform, and Plays smoothly to rest at 60fps.
-- **Reduced-motion fallback** (`reduced-motion-fallback`, web/desktop, css): Replaces large slides and bounces with a gentle opacity crossfade when reduced motion is active.
-- **Progressive multi-layer blur** (`progressive-blur-header`, web/desktop, css): Stacks masked backdrop-filter layers so scrolled content fades smoothly into blur without a sharp header seam.
-- **Before / after comparison slider** (`before-after-slider`, web/desktop, css): A draggable vertical clip divider reveals Before vs. After states seamlessly, with optional velocity-driven follow-through spring curvature while dragging.
-- **Animated beam data flow** (`animated-beam-flow`, web/desktop, css): A quiet luminous dash travels along a clean 3-node SVG path to illustrate live pipeline flow.
-- **Infinite ticker with edge fade** (`marquee-edge-fade`, web/desktop, css): Smooth horizontal loop with soft transparent edge masks that pauses cleanly on hover.
-- **3-layer depth hero typography** (`depth-layered-hero-type`, web/desktop, css): Sandwiches oversized display lettering (-4% tracking) between a scenic background and a foreground ridge cutout for editorial depth.
-- **Pure CSS scroll-driven progress (scroll())** (`css-scroll-timeline-progress`, web/desktop, css): Drives a bidirectional horizontal or vertical progress bar directly on the compositor using animation-timeline: scroll(x) with zero JS listeners.
-- **CSS anchor flip popover (flip-block)** (`css-anchor-flip-popover`, web/desktop, css): Automatically flips a menu above or below its trigger near viewport edges using CSS position-try: flip-block instead of manual getBoundingClientRect JS.
-- **Fluted / reeded glass lens layering** (`fluted-glass-refraction`, web/desktop, css): Places vertical ribbed refraction strips over rich color art while keeping headline typography cleanly above the glass so letters stay razor-sharp.
-- **Directional stepper slide** (`step-directional-slide`, web/desktop/mobile, css): Slides multi-step content in from the right on Next and from the left on Back so users keep a clear mental map of progress.
-- **Hero scroll-resistance chapter snap** (`hero-scroll-resistance-snap`, web/desktop/mobile, css): Holds a full-viewport hero under light damped resistance on the first scroll nudge, springs back if stopped early, and snaps cleanly into the workspace chapter once the threshold is crossed.
-- **Apple sticky product scroll scrub** (`apple-sticky-scroll-scrub`, web/desktop, css): Pins a visual stage while scroll progress continuously drives 3D tilt settle, scale, and sequential callouts — reversing smoothly when scrolling back up.
-- **Scroll-linked word highlight reveal** (`scroll-text-highlight-reveal`, web/desktop, css): Dims a manifesto sentence at low opacity and illuminates words sequentially from left to right as scroll progresses.
-- **Scroll-driven card depth stack** (`scroll-card-depth-stack`, web/desktop, css): Stacks sticky feature cards so each underlying card scales down and dims softly as the next card glides over it.
-- **Scroll-driven opposing parallax strip** (`scroll-horizontal-parallax`, web/desktop, css): Translates two horizontal bands in opposite directions tied smoothly to vertical scroll progress at differential speeds.
-- **Apple carousel progress pill** (`apple-carousel-progress-pill`, web/desktop, css): Pairs a peeking multi-card showcase with a floating frosted pill holding Play/Pause and an active dot that stretches into a filling progress capsule.
-- **Apple floating "Closer look" pill** (`apple-floating-closer-look-bar`, web/desktop, css): Glides a section-scoped frosted action pill into view while the reader is inside a chapter and tucks it away cleanly past the boundary.
-- **Shared border-tracking bento grid** (`border-tracking-grid`, web/desktop, css): Uses one shared pointer coordinate on the parent grid so moving the cursor illuminates the 1px borders of adjacent cards simultaneously.
-- **Stripe organic flowing mesh canvas** (`stripe-animated-mesh-canvas`, web/desktop, canvas): Renders a calm, low-frequency multi-point gradient mesh on a single 2D canvas loop with smooth sinusoidal drift and pause support.
-- **Image accordion** (`image-accordion`, web/desktop, css): A horizontal row of vertical media strips smoothly expands the hovered or focused panel while neighbors compress into narrow preview slices.
+- [Arc paths](https://uimd.dev/patterns/arc-paths.md) (`arc-paths`, web/desktop, css): Elements fly along a curved arc by giving X and Y different easing curves.
+- [Staggered fade-in](https://uimd.dev/patterns/staggered-fade-in.md) (`staggered-fade-in`, web/desktop, css): Reveals headline words or sibling list items sequentially with tight 30–55ms steps (capped at 300ms total).
+- [Genie effect](https://uimd.dev/patterns/genie-effect.md) (`genie-effect`, web/desktop, css): A window or note panel compresses and pulls straight into its corner dock icon.
+- [Physics drag and drop](https://uimd.dev/patterns/physics-drag-and-drop.md) (`physics-drag-and-drop`, web/desktop, css): A dragged card leans dynamically based on horizontal pointer velocity before snapping into the drop zone.
+- [Gap-opening reorder](https://uimd.dev/patterns/gap-opening-reorder.md) (`gap-opening-reorder`, web/desktop, css): Dragging a list row causes neighboring rows to slide smoothly apart and open a clear drop slot.
+- [Make room with overshoot](https://uimd.dev/patterns/make-room-overshoot.md) (`make-room-overshoot`, web/mobile/desktop, css): When someone joins, everyone moves over, goes a little too far, and settles back. The new person grows into the gap.
+- [Bending photo zoom](https://uimd.dev/patterns/bending-photo-zoom.md) (`bending-photo-zoom`, web/desktop, css): A photo card subtly curves in 3D perspective as it scales up on click or tap.
+- [Blurred page slide](https://uimd.dev/patterns/blurred-page-slide.md) (`blurred-page-slide`, web/desktop, css): Sub-views glide horizontally with brief directional motion blur during mid-flight travel.
+- [Ease-out resize](https://uimd.dev/patterns/ease-out-resize.md) (`ease-out-resize`, web/desktop, css): A container resizes rapidly at first and decelerates smoothly before coming to rest.
+- [Gravity dissolve](https://uimd.dev/patterns/gravity-dissolve.md) (`gravity-dissolve`, web/mobile, canvas): Deleting a photo samples its canvas pixels into particles that fall away under gravity.
+- [Pixel dissolve between images](https://uimd.dev/patterns/pixel-dissolve-swap.md) (`pixel-dissolve-swap`, web/mobile/desktop, canvas): The image breaks into large pixels, the blocks change to the next image in random order, and it comes back into focus.
+- [View transitions](https://uimd.dev/patterns/view-transitions.md) (`view-transitions`, web/desktop, css): Uses the browser View Transitions API (with fallback) to morph a card between list and detail states.
+- [Swipe-to-dismiss sheets](https://uimd.dev/patterns/swipe-to-dismiss-sheets.md) (`swipe-to-dismiss-sheets`, web/desktop/mobile, css): A mobile bottom sheet follows pointer drag downward and dismisses past threshold or springs back.
+- [Interruptible animations](https://uimd.dev/patterns/interruptible-animations.md) (`interruptible-animations`, web/desktop, css): Rapidly changing targets retarget smoothly mid-flight instead of freezing or snapping awkwardly.
+- [Predictive back](https://uimd.dev/patterns/predictive-back.md) (`predictive-back`, web/desktop/mobile, css): Dragging from the left edge shrinks the current screen and peeks the previous screen underneath.
+- [Scroll reveal](https://uimd.dev/patterns/scroll-reveal.md) (`scroll-reveal`, web/desktop, css): Sections fade and settle upward once when scrolled into view via IntersectionObserver.
+- [Tilt card](https://uimd.dev/patterns/tilt-card.md) (`tilt-card`, web/desktop, css): Pointer position rotates the card in 3D space with a subtle specular light reflection.
+- [Sticky frosted-glass nav](https://uimd.dev/patterns/sticky-frosted-nav.md) (`sticky-frosted-nav`, web/desktop, css): The top bar shrinks slightly and adds a translucent backdrop blur once content scrolls underneath.
+- [Back to top button](https://uimd.dev/patterns/back-to-top-button.md) (`back-to-top-button`, web/desktop, css): A compact return button fades in only after the user scrolls past a sensible depth.
+- [Custom cursor](https://uimd.dev/patterns/custom-cursor.md) (`custom-cursor`, web/desktop, css): A responsive custom pointer ring expands and swaps context labels over interactive zones.
+- [Asymmetric enter/exit timing](https://uimd.dev/patterns/asymmetric-enter-exit.md) (`asymmetric-enter-exit`, web/desktop, css): Overlays open with deliberate polish (240ms) and close faster (130ms) so the UI feels nimble.
+- [Origin-aware popover scaling](https://uimd.dev/patterns/origin-aware-popover.md) (`origin-aware-popover`, web/desktop, css): Menus scale out from their exact trigger button instead of popping awkwardly from the center.
+- [Spring vs. easing curves](https://uimd.dev/patterns/spring-vs-easing-curves.md) (`spring-vs-easing-curves`, web/desktop, canvas): Interactive canvas curve plotter comparing linear, ease-out, spring overshoot, and ease-in-out across Slide, Pop, and Drawer previews.
+- [Shared-element FLIP morph](https://uimd.dev/patterns/shared-element-flip.md) (`shared-element-flip`, web/desktop, css): Measures First and Last bounding rects, Inverts with transform, and Plays smoothly to rest at 60fps.
+- [Reduced-motion fallback](https://uimd.dev/patterns/reduced-motion-fallback.md) (`reduced-motion-fallback`, web/desktop, css): Replaces large slides and bounces with a gentle opacity crossfade when reduced motion is active.
+- [Progressive multi-layer blur](https://uimd.dev/patterns/progressive-blur-header.md) (`progressive-blur-header`, web/desktop, css): Stacks masked backdrop-filter layers so scrolled content fades smoothly into blur without a sharp header seam.
+- [Before / after comparison slider](https://uimd.dev/patterns/before-after-slider.md) (`before-after-slider`, web/desktop, css): A draggable vertical clip divider reveals Before vs. After states seamlessly, with optional velocity-driven follow-through spring curvature while dragging.
+- [Animated beam data flow](https://uimd.dev/patterns/animated-beam-flow.md) (`animated-beam-flow`, web/desktop, css): A quiet luminous dash travels along a clean 3-node SVG path to illustrate live pipeline flow.
+- [Infinite ticker with edge fade](https://uimd.dev/patterns/marquee-edge-fade.md) (`marquee-edge-fade`, web/desktop, css): Smooth horizontal loop with soft transparent edge masks that pauses cleanly on hover.
+- [3-layer depth hero typography](https://uimd.dev/patterns/depth-layered-hero-type.md) (`depth-layered-hero-type`, web/desktop, css): Sandwiches oversized display lettering (-4% tracking) between a scenic background and a foreground ridge cutout for editorial depth.
+- [Pure CSS scroll-driven progress (scroll())](https://uimd.dev/patterns/css-scroll-timeline-progress.md) (`css-scroll-timeline-progress`, web/desktop, css): Drives a bidirectional horizontal or vertical progress bar directly on the compositor using animation-timeline: scroll(x) with zero JS listeners.
+- [CSS anchor flip popover (flip-block)](https://uimd.dev/patterns/css-anchor-flip-popover.md) (`css-anchor-flip-popover`, web/desktop, css): Automatically flips a menu above or below its trigger near viewport edges using CSS position-try: flip-block instead of manual getBoundingClientRect JS.
+- [Fluted / reeded glass lens layering](https://uimd.dev/patterns/fluted-glass-refraction.md) (`fluted-glass-refraction`, web/desktop, css): Places vertical ribbed refraction strips over rich color art while keeping headline typography cleanly above the glass so letters stay razor-sharp.
+- [Directional stepper slide](https://uimd.dev/patterns/step-directional-slide.md) (`step-directional-slide`, web/desktop/mobile, css): Slides multi-step content in from the right on Next and from the left on Back so users keep a clear mental map of progress.
+- [Hero scroll-resistance chapter snap](https://uimd.dev/patterns/hero-scroll-resistance-snap.md) (`hero-scroll-resistance-snap`, web/desktop/mobile, css): Holds a full-viewport hero under light damped resistance on the first scroll nudge, springs back if stopped early, and snaps cleanly into the workspace chapter once the threshold is crossed.
+- [Apple sticky product scroll scrub](https://uimd.dev/patterns/apple-sticky-scroll-scrub.md) (`apple-sticky-scroll-scrub`, web/desktop, css): Pins a visual stage while scroll progress continuously drives 3D tilt settle, scale, and sequential callouts — reversing smoothly when scrolling back up.
+- [Scroll-linked word highlight reveal](https://uimd.dev/patterns/scroll-text-highlight-reveal.md) (`scroll-text-highlight-reveal`, web/desktop, css): Dims a manifesto sentence at low opacity and illuminates words sequentially from left to right as scroll progresses.
+- [Scroll-driven card depth stack](https://uimd.dev/patterns/scroll-card-depth-stack.md) (`scroll-card-depth-stack`, web/desktop, css): Stacks sticky feature cards so each underlying card scales down and dims softly as the next card glides over it.
+- [Scroll-driven opposing parallax strip](https://uimd.dev/patterns/scroll-horizontal-parallax.md) (`scroll-horizontal-parallax`, web/desktop, css): Translates two horizontal bands in opposite directions tied smoothly to vertical scroll progress at differential speeds.
+- [Apple carousel progress pill](https://uimd.dev/patterns/apple-carousel-progress-pill.md) (`apple-carousel-progress-pill`, web/desktop, css): Pairs a peeking multi-card showcase with a floating frosted pill holding Play/Pause and an active dot that stretches into a filling progress capsule.
+- [Apple floating "Closer look" pill](https://uimd.dev/patterns/apple-floating-closer-look-bar.md) (`apple-floating-closer-look-bar`, web/desktop, css): Glides a section-scoped frosted action pill into view while the reader is inside a chapter and tucks it away cleanly past the boundary.
+- [Shared border-tracking bento grid](https://uimd.dev/patterns/border-tracking-grid.md) (`border-tracking-grid`, web/desktop, css): Uses one shared pointer coordinate on the parent grid so moving the cursor illuminates the 1px borders of adjacent cards simultaneously.
+- [Stripe organic flowing mesh canvas](https://uimd.dev/patterns/stripe-animated-mesh-canvas.md) (`stripe-animated-mesh-canvas`, web/desktop, canvas): Renders a calm, low-frequency multi-point gradient mesh on a single 2D canvas loop with smooth sinusoidal drift and pause support.
+- [Image accordion](https://uimd.dev/patterns/image-accordion.md) (`image-accordion`, web/desktop, css): A horizontal row of vertical media strips smoothly expands the hovered or focused panel while neighbors compress into narrow preview slices.
 
 ## Loading, Perceived Performance & Feedback (28)
 
-- **Edge glow** (`edge-glow`, web/mobile/desktop, css): A rotating luminous aura hugs the perimeter of a frame while AI processing or voice capture is active.
-- **Dot field reveal** (`dot-field-reveal`, web/mobile/desktop, canvas): A canvas grid of asynchronously blinking dots acts as a calm placeholder before dissolving into the photo.
-- **Dot matrix loaders** (`dot-matrix-loaders`, web/mobile/desktop, css): One compact 4x4 grid of dots powers four distinct spinners (wave, pulse, spiral, corners).
-- **Reasoning scroll** (`reasoning-scroll`, web/mobile/desktop, css): AI reasoning steps scroll upward two lines at a time inside a softly masked vertical window.
-- **Streaming answer with a stop button** (`streaming-answer-stop`, web/mobile/desktop, css): An AI answer appears as it is written. One button stops it at once, keeps the text, and then continues it.
-- **Text morph** (`text-morph`, web/mobile/desktop, css): Button status text transitions cleanly between states ("Signing in" -> "Signed in") without jarring flicker.
-- **Odometer** (`odometer`, web/mobile/desktop, css): Numeric digits roll vertically like mechanical reels whenever the displayed value changes.
-- **Skeleton loaders** (`skeleton-loaders`, web/mobile/desktop, css): Content-shaped shimmer blocks reserve exact layout geometry until real data arrives.
-- **Skeleton sweep reveal** (`skeleton-sweep-reveal`, web/mobile/desktop, css): When the content arrives, a band of light crosses the skeleton and leaves the real content behind it.
-- **BlurHash placeholders** (`blurhash-placeholders`, web/mobile/desktop, canvas): A tiny color-field canvas paints immediately and crossfades cleanly into the sharp loaded image.
-- **Optimistic updates** (`optimistic-updates`, web/mobile/desktop, css): UI updates immediately at 0ms on click while the network request completes in the background.
-- **Upload progress for each file, with retry** (`upload-progress-retry`, web/mobile/desktop, css): Every file has its own progress bar and its own button. One failure does not stop the others.
-- **Button that becomes its progress bar** (`button-to-progress-bar`, web/mobile/desktop, css): Press Upload and the button flattens into the progress bar for that upload. When it finishes, the button comes back.
-- **Stale-while-revalidate** (`stale-while-revalidate`, web/mobile/desktop, css): Displays cached data instantly at 0ms while refreshing silently in the background.
-- **Pre-rendering / Hover prefetch** (`pre-rendering`, web/mobile/desktop, css): Hovering a route or tab prefetches its payload so clicking switches instantaneously.
-- **Undo toasts** (`undo-toasts`, web/mobile/desktop, css): Low-risk deletes happen immediately and offer a timed Undo toast instead of a nagging dialog.
-- **Load more or infinite scroll** (`load-more-vs-infinite-scroll`, web/mobile, css): Compare the two ways to show a long list. A button keeps the footer in reach. Scroll loading suits feeds.
-- **Delayed spinner threshold** (`delayed-spinner-threshold`, web/mobile/desktop, css): Wait ~200ms before showing a spinner so fast responses never produce an annoying flash.
-- **Actionable empty state** (`actionable-empty-state`, web/mobile/desktop, css): An empty screen states what belongs there in one clear line and offers a single primary action.
-- **Optimistic error rollback** (`optimistic-error-rollback`, web/mobile/desktop, css): Applies a toggle immediately, rolls it back smoothly if the server rejects it, and shows inline Retry.
-- **Expandable stacked toasts** (`sonner-stacked-toasts`, web/desktop, css): Multiple notifications collapse into a crisp stacked deck at rest and fan out smoothly on hover.
-- **Starter prompt chips** (`ai-starter-prompt-chips`, web/mobile/desktop, css): Pairs a blank AI chat input with 3 concrete starter chips so users recognize good prompts immediately instead of staring at an empty box.
-- **AI tool-call steps** (`ai-tool-call-steps`, web/desktop/mobile, css): Each thing an agent does is one line with its state. Open a line for the details, or retry it when it fails.
-- **Origin-aware citation popover** (`origin-aware-citation-popover`, web/desktop, css): Expands inline citation details directly from the clicked [1] or [2] badge instead of flashing a detached centered modal.
-- **Pause-on-hover toast countdown** (`toast-pause-on-hover`, web/mobile/desktop, css): Freezes an auto-dismiss toast timer the instant the user hovers or focuses it, then resumes smoothly on leave.
-- **Smart auto-scroll pin (ChatGPT / iMessage)** (`smart-chat-auto-scroll`, web/mobile/desktop, css): Pins a streaming feed to the bottom only while the user is at the bottom — scrolling up disengages pin and reveals a Jump to latest pill.
-- **Border beam** (`border-beam`, web/mobile/desktop, css): A tight single-arc luminous comet orbits a 1.5px prompt-card hairline while AI processing is active, keeping waiting states focused without flooding the interior.
-- **Thinking orbs** (`thinking-orbs`, web/mobile/desktop, css): A compact dark AI status pill whose dot cluster switches motion choreography by agent phase (Listening, Working, Searching) so users read state at a glance.
+- [Edge glow](https://uimd.dev/patterns/edge-glow.md) (`edge-glow`, web/mobile/desktop, css): A rotating luminous aura hugs the perimeter of a frame while AI processing or voice capture is active.
+- [Dot field reveal](https://uimd.dev/patterns/dot-field-reveal.md) (`dot-field-reveal`, web/mobile/desktop, canvas): A canvas grid of asynchronously blinking dots acts as a calm placeholder before dissolving into the photo.
+- [Dot matrix loaders](https://uimd.dev/patterns/dot-matrix-loaders.md) (`dot-matrix-loaders`, web/mobile/desktop, css): One compact 4x4 grid of dots powers four distinct spinners (wave, pulse, spiral, corners).
+- [Reasoning scroll](https://uimd.dev/patterns/reasoning-scroll.md) (`reasoning-scroll`, web/mobile/desktop, css): AI reasoning steps scroll upward two lines at a time inside a softly masked vertical window.
+- [Streaming answer with a stop button](https://uimd.dev/patterns/streaming-answer-stop.md) (`streaming-answer-stop`, web/mobile/desktop, css): An AI answer appears as it is written. One button stops it at once, keeps the text, and then continues it.
+- [Text morph](https://uimd.dev/patterns/text-morph.md) (`text-morph`, web/mobile/desktop, css): Button status text transitions cleanly between states ("Signing in" -> "Signed in") without jarring flicker.
+- [Odometer](https://uimd.dev/patterns/odometer.md) (`odometer`, web/mobile/desktop, css): Numeric digits roll vertically like mechanical reels whenever the displayed value changes.
+- [Skeleton loaders](https://uimd.dev/patterns/skeleton-loaders.md) (`skeleton-loaders`, web/mobile/desktop, css): Content-shaped shimmer blocks reserve exact layout geometry until real data arrives.
+- [Skeleton sweep reveal](https://uimd.dev/patterns/skeleton-sweep-reveal.md) (`skeleton-sweep-reveal`, web/mobile/desktop, css): When the content arrives, a band of light crosses the skeleton and leaves the real content behind it.
+- [BlurHash placeholders](https://uimd.dev/patterns/blurhash-placeholders.md) (`blurhash-placeholders`, web/mobile/desktop, canvas): A tiny color-field canvas paints immediately and crossfades cleanly into the sharp loaded image.
+- [Optimistic updates](https://uimd.dev/patterns/optimistic-updates.md) (`optimistic-updates`, web/mobile/desktop, css): UI updates immediately at 0ms on click while the network request completes in the background.
+- [Upload progress for each file, with retry](https://uimd.dev/patterns/upload-progress-retry.md) (`upload-progress-retry`, web/mobile/desktop, css): Every file has its own progress bar and its own button. One failure does not stop the others.
+- [Button that becomes its progress bar](https://uimd.dev/patterns/button-to-progress-bar.md) (`button-to-progress-bar`, web/mobile/desktop, css): Press Upload and the button flattens into the progress bar for that upload. When it finishes, the button comes back.
+- [Stale-while-revalidate](https://uimd.dev/patterns/stale-while-revalidate.md) (`stale-while-revalidate`, web/mobile/desktop, css): Displays cached data instantly at 0ms while refreshing silently in the background.
+- [Pre-rendering / Hover prefetch](https://uimd.dev/patterns/pre-rendering.md) (`pre-rendering`, web/mobile/desktop, css): Hovering a route or tab prefetches its payload so clicking switches instantaneously.
+- [Undo toasts](https://uimd.dev/patterns/undo-toasts.md) (`undo-toasts`, web/mobile/desktop, css): Low-risk deletes happen immediately and offer a timed Undo toast instead of a nagging dialog.
+- [Load more or infinite scroll](https://uimd.dev/patterns/load-more-vs-infinite-scroll.md) (`load-more-vs-infinite-scroll`, web/mobile, css): Compare the two ways to show a long list. A button keeps the footer in reach. Scroll loading suits feeds.
+- [Delayed spinner threshold](https://uimd.dev/patterns/delayed-spinner-threshold.md) (`delayed-spinner-threshold`, web/mobile/desktop, css): Wait ~200ms before showing a spinner so fast responses never produce an annoying flash.
+- [Actionable empty state](https://uimd.dev/patterns/actionable-empty-state.md) (`actionable-empty-state`, web/mobile/desktop, css): An empty screen states what belongs there in one clear line and offers a single primary action.
+- [Optimistic error rollback](https://uimd.dev/patterns/optimistic-error-rollback.md) (`optimistic-error-rollback`, web/mobile/desktop, css): Applies a toggle immediately, rolls it back smoothly if the server rejects it, and shows inline Retry.
+- [Expandable stacked toasts](https://uimd.dev/patterns/sonner-stacked-toasts.md) (`sonner-stacked-toasts`, web/desktop, css): Multiple notifications collapse into a crisp stacked deck at rest and fan out smoothly on hover.
+- [Starter prompt chips](https://uimd.dev/patterns/ai-starter-prompt-chips.md) (`ai-starter-prompt-chips`, web/mobile/desktop, css): Pairs a blank AI chat input with 3 concrete starter chips so users recognize good prompts immediately instead of staring at an empty box.
+- [AI tool-call steps](https://uimd.dev/patterns/ai-tool-call-steps.md) (`ai-tool-call-steps`, web/desktop/mobile, css): Each thing an agent does is one line with its state. Open a line for the details, or retry it when it fails.
+- [Origin-aware citation popover](https://uimd.dev/patterns/origin-aware-citation-popover.md) (`origin-aware-citation-popover`, web/desktop, css): Expands inline citation details directly from the clicked [1] or [2] badge instead of flashing a detached centered modal.
+- [Pause-on-hover toast countdown](https://uimd.dev/patterns/toast-pause-on-hover.md) (`toast-pause-on-hover`, web/mobile/desktop, css): Freezes an auto-dismiss toast timer the instant the user hovers or focuses it, then resumes smoothly on leave.
+- [Smart auto-scroll pin (ChatGPT / iMessage)](https://uimd.dev/patterns/smart-chat-auto-scroll.md) (`smart-chat-auto-scroll`, web/mobile/desktop, css): Pins a streaming feed to the bottom only while the user is at the bottom — scrolling up disengages pin and reveals a Jump to latest pill.
+- [Border beam](https://uimd.dev/patterns/border-beam.md) (`border-beam`, web/mobile/desktop, css): A tight single-arc luminous comet orbits a 1.5px prompt-card hairline while AI processing is active, keeping waiting states focused without flooding the interior.
+- [Thinking orbs](https://uimd.dev/patterns/thinking-orbs.md) (`thinking-orbs`, web/mobile/desktop, css): A compact dark AI status pill whose dot cluster switches motion choreography by agent phase (Listening, Working, Searching) so users read state at a glance.
 
 ## Navigation, Menus & Ergonomics (20)
 
-- **Command menu (⌘K)** (`command-menu`, web/desktop, css): A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.
-- **Shortcut hints** (`shortcut-hints`, web/desktop, css): Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.
-- **Traveling tooltip** (`traveling-tooltip`, web/desktop, css): Waits 300ms on first hover, then glides one shared tooltip across sibling icons at 0ms delay with no flicker.
-- **Dropdown menus** (`dropdown-menus`, web/desktop, css): Menus anchor tightly to their trigger, separate destructive options cleanly, and close on outside click or Esc.
-- **Tabs that overflow into a More menu** (`priority-plus-tabs`, web/desktop, css): Tabs that do not fit move into a More menu. Choosing one there brings it back into the row, selected.
-- **Stretching tab indicator** (`stretch-tab-indicator`, web/mobile/desktop, css): The highlight stretches over the old and new tab, then shrinks to fit the new one.
-- **Amazon safe triangle** (`amazon-safe-triangle`, web/desktop, css): Keeps a nested submenu open while the pointer travels diagonally across adjacent parent rows.
-- **Hit slop** (`hit-slop`, web/desktop/mobile, css): Expands the clickable target of small 16px icons to 44x44px invisibly so taps never miss.
-- **Breadcrumb that collapses in the middle** (`breadcrumb-overflow`, web/desktop, css): When a path is too long, the middle levels fold into a “…” menu. The first and the current level stay visible.
-- **Roving tabindex** (`roving-tabindex`, web/desktop, css): Only the active toolbar button has tabIndex={0}; Left/Right arrows move focus cleanly inside the group.
-- **Focus-visible ring polish** (`focus-visible-polish`, web/desktop, css): Shows a crisp offset ring for keyboard navigation while staying clean on mouse clicks.
-- **Scroll-shadow sticky header** (`scroll-shadow-sticky-header`, web/desktop, css): Sticky table headers stay seamless at rest and fade in a subtle bottom line once rows scroll beneath.
-- **Zero checkbox/label dead zone** (`checkbox-no-dead-zone`, web/mobile/desktop, css): Wraps checkbox and label inside one padded clickable surface so tapping the gap between them still toggles the box.
-- **URL-synced filter state** (`url-synced-filter-state`, web/desktop, css): Mirrors active tabs, search queries, and sort options into URL query params so reload and sharing keep the exact view.
-- **Alignment-line reduction** (`alignment-line-reduction`, web/desktop/mobile, css): Snaps icons, titles, subtitles, and badges onto 3 shared vertical rails instead of 6 scattered offsets so sidebars read calmly.
-- **Zero-flicker sidebar hover gaps** (`zero-flicker-hover-gaps`, web/desktop, css): Eliminates hover blink-off dead zones between stacked rows or tabs by merging gap hit area directly onto adjacent items.
-- **Native <details> fragment deep-link** (`details-fragment-deep-link`, web/desktop, css): Links directly to an id placed inside a collapsed <details> panel so native browser navigation opens the accordion without JS glue.
-- **Brushing & linking across panels** (`brushing-and-linking`, web/desktop, css): Hovering a chart bar highlights its matching table row at 0ms — and vice versa — linking visual summaries to exact records.
-- **Caret-anchored slash menu (/)** (`notion-slash-command-menu`, web/desktop, css): Opens a filterable inline command popover right beneath the composer when typing /, supporting Arrow Up/Down and Enter insertion.
-- **Create menu morph** (`create-menu-morph`, web/desktop, css): A compact + Create pill smoothly morphs its own surface dimensions and border radius into a multi-item creation card instead of spawning a detached popup.
+- [Command menu (⌘K)](https://uimd.dev/patterns/command-menu.md) (`command-menu`, web/desktop, css): A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.
+- [Shortcut hints](https://uimd.dev/patterns/shortcut-hints.md) (`shortcut-hints`, web/desktop, css): Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.
+- [Traveling tooltip](https://uimd.dev/patterns/traveling-tooltip.md) (`traveling-tooltip`, web/desktop, css): Waits 300ms on first hover, then glides one shared tooltip across sibling icons at 0ms delay with no flicker.
+- [Dropdown menus](https://uimd.dev/patterns/dropdown-menus.md) (`dropdown-menus`, web/desktop, css): Menus anchor tightly to their trigger, separate destructive options cleanly, and close on outside click or Esc.
+- [Tabs that overflow into a More menu](https://uimd.dev/patterns/priority-plus-tabs.md) (`priority-plus-tabs`, web/desktop, css): Tabs that do not fit move into a More menu. Choosing one there brings it back into the row, selected.
+- [Stretching tab indicator](https://uimd.dev/patterns/stretch-tab-indicator.md) (`stretch-tab-indicator`, web/mobile/desktop, css): The highlight stretches over the old and new tab, then shrinks to fit the new one.
+- [Amazon safe triangle](https://uimd.dev/patterns/amazon-safe-triangle.md) (`amazon-safe-triangle`, web/desktop, css): Keeps a nested submenu open while the pointer travels diagonally across adjacent parent rows.
+- [Hit slop](https://uimd.dev/patterns/hit-slop.md) (`hit-slop`, web/desktop/mobile, css): Expands the clickable target of small 16px icons to 44x44px invisibly so taps never miss.
+- [Breadcrumb that collapses in the middle](https://uimd.dev/patterns/breadcrumb-overflow.md) (`breadcrumb-overflow`, web/desktop, css): When a path is too long, the middle levels fold into a “…” menu. The first and the current level stay visible.
+- [Roving tabindex](https://uimd.dev/patterns/roving-tabindex.md) (`roving-tabindex`, web/desktop, css): Only the active toolbar button has tabIndex={0}; Left/Right arrows move focus cleanly inside the group.
+- [Focus-visible ring polish](https://uimd.dev/patterns/focus-visible-polish.md) (`focus-visible-polish`, web/desktop, css): Shows a crisp offset ring for keyboard navigation while staying clean on mouse clicks.
+- [Scroll-shadow sticky header](https://uimd.dev/patterns/scroll-shadow-sticky-header.md) (`scroll-shadow-sticky-header`, web/desktop, css): Sticky table headers stay seamless at rest and fade in a subtle bottom line once rows scroll beneath.
+- [Zero checkbox/label dead zone](https://uimd.dev/patterns/checkbox-no-dead-zone.md) (`checkbox-no-dead-zone`, web/mobile/desktop, css): Wraps checkbox and label inside one padded clickable surface so tapping the gap between them still toggles the box.
+- [URL-synced filter state](https://uimd.dev/patterns/url-synced-filter-state.md) (`url-synced-filter-state`, web/desktop, css): Mirrors active tabs, search queries, and sort options into URL query params so reload and sharing keep the exact view.
+- [Alignment-line reduction](https://uimd.dev/patterns/alignment-line-reduction.md) (`alignment-line-reduction`, web/desktop/mobile, css): Snaps icons, titles, subtitles, and badges onto 3 shared vertical rails instead of 6 scattered offsets so sidebars read calmly.
+- [Zero-flicker sidebar hover gaps](https://uimd.dev/patterns/zero-flicker-hover-gaps.md) (`zero-flicker-hover-gaps`, web/desktop, css): Eliminates hover blink-off dead zones between stacked rows or tabs by merging gap hit area directly onto adjacent items.
+- [Native <details> fragment deep-link](https://uimd.dev/patterns/details-fragment-deep-link.md) (`details-fragment-deep-link`, web/desktop, css): Links directly to an id placed inside a collapsed <details> panel so native browser navigation opens the accordion without JS glue.
+- [Brushing & linking across panels](https://uimd.dev/patterns/brushing-and-linking.md) (`brushing-and-linking`, web/desktop, css): Hovering a chart bar highlights its matching table row at 0ms — and vice versa — linking visual summaries to exact records.
+- [Caret-anchored slash menu (/)](https://uimd.dev/patterns/notion-slash-command-menu.md) (`notion-slash-command-menu`, web/desktop, css): Opens a filterable inline command popover right beneath the composer when typing /, supporting Arrow Up/Down and Enter insertion.
+- [Create menu morph](https://uimd.dev/patterns/create-menu-morph.md) (`create-menu-morph`, web/desktop, css): A compact + Create pill smoothly morphs its own surface dimensions and border radius into a multi-item creation card instead of spawning a detached popup.
 
 ## Typography, Forms & Surface Details (24)
 
-- **Tabular numbers** (`tabular-numbers`, web/mobile/desktop, css): Locks every digit to the same advance width so live timers, counts, and prices never jitter.
-- **Continuous corners** (`continuous-corners`, web/mobile/desktop, css): Smooth superellipse corners transition gradually from straight edges to curves without a sharp tangent snap.
-- **One-time code autofill** (`one-time-code-autofill`, web/mobile/desktop, css): Six-digit OTP input supports full paste, auto-advance, backspace retreat, and SMS autofill attributes.
-- **Async combobox** (`async-combobox`, web/mobile/desktop, css): A text field that searches a server as you type, with clear loading and empty states and full keyboard control.
-- **Concentric border radii** (`concentric-border-radii`, web/mobile/desktop, css): Matches nested radii using outerRadius = innerRadius + padding so curves look optically parallel.
-- **Optical icon alignment** (`optical-icon-alignment`, web/mobile/desktop, css): Nudges asymmetrical shapes like Play triangles slightly right so they look truly centered to the eye.
-- **Hairline translucent borders** (`hairline-translucent-borders`, web/mobile/desktop, css): Translucent box-shadow rings blend smoothly over light and tinted backgrounds without muddy edges.
-- **Blur-time form validation** (`blur-time-validation`, web/mobile/desktop, css): Waits to validate until the user leaves the field, then clears the error immediately as they fix it.
-- **Form error summary** (`form-error-summary`, web/mobile/desktop, css): After a failed submit, a summary at the top lists every problem. Each line jumps to the field and focuses it.
-- **Password field with live requirements** (`password-requirements`, web/mobile/desktop, css): Shows each password rule before typing starts, ticks it off as it is met, and lets people see what they typed.
-- **Auto-growing textarea** (`auto-growing-textarea`, web/mobile/desktop, css): Expands height cleanly as the user types multiple lines so content never hides behind tiny scrollbars.
-- **Character counter with a soft limit** (`character-counter`, web/mobile/desktop, css): Counts down the characters left, warns near the limit, and lets people go over it so they can edit down.
-- **Pretty wrap & ASD-STE100 copy** (`pretty-wrap-and-ste-copy`, web/mobile/desktop, css): Pairs text-wrap: pretty with ASD-STE100 Simplified Technical English for clear, scannable UI instructions.
-- **Inline click-to-rename** (`inline-click-to-rename`, web/mobile/desktop, css): Clicking a document title swaps directly into an identically styled input — Enter saves, Escape reverts.
-- **Multi-select token input** (`multi-select-tokens`, web/desktop, css): Selected items become removable tokens inside the field, next to a filter that keeps the list open between choices.
-- **⌘/Ctrl+Enter textarea submit** (`cmd-enter-textarea-submit`, web/desktop, css): Lets Enter insert normal newlines inside textareas while ⌘/Ctrl+Enter submits cleanly with a subtle keycap hint.
-- **Dark mode luminance ladder** (`dark-mode-elevation-ladder`, web/mobile/desktop, css): Signals depth in dark UI by stepping higher surfaces lighter (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings.
-- **Concrete proof card (vs. emoji claims)** (`concrete-proof-card`, web/mobile, css): Replaces vague emoji bullet claims with one tight proof card of real tabular numbers, one specific CTA, and a quiet underlined link.
-- **Emotion-driven kinetic captions** (`emotion-driven-captions`, web/mobile, css): Shifts typography weight, scale, color, and cadence to mirror vocal stress instead of rendering flat monochrome subtitles.
-- **Middle truncation for filenames & IDs** (`middle-truncation-filenames`, web/desktop, css): Keeps file extensions and version suffixes (-v2.pdf) visible via flex-shrink: 0 while ellipsizing only the middle stem.
-- **Eased scrim gradients over photos** (`eased-scrim-gradient`, web/mobile/desktop, css): Uses a multi-stop eased alpha ramp instead of a blunt 2-stop linear fade so dark text protection melts cleanly into photography.
-- **OKLCH vs. RGB gradient interpolation** (`oklch-vs-rgb-gradient`, web/mobile/desktop, css): Interpolates color stops in OKLCH (in oklch) so complementary gradients stay vivid instead of passing through muddy gray.
-- **Optical label centering (text-box-trim)** (`optical-cap-height-trim`, web/desktop/mobile, css): Trims invisible top/bottom font leading inside buttons and badges using text-box-trim so labels align on true cap-height.
-- **Rounded gradient border (border-area)** (`rounded-gradient-border-area`, web/mobile/desktop, css): Paints a smooth rounded gradient outline directly on the element without wrapper divs or broken square border-image corners.
+- [Tabular numbers](https://uimd.dev/patterns/tabular-numbers.md) (`tabular-numbers`, web/mobile/desktop, css): Locks every digit to the same advance width so live timers, counts, and prices never jitter.
+- [Continuous corners](https://uimd.dev/patterns/continuous-corners.md) (`continuous-corners`, web/mobile/desktop, css): Smooth superellipse corners transition gradually from straight edges to curves without a sharp tangent snap.
+- [One-time code autofill](https://uimd.dev/patterns/one-time-code-autofill.md) (`one-time-code-autofill`, web/mobile/desktop, css): Six-digit OTP input supports full paste, auto-advance, backspace retreat, and SMS autofill attributes.
+- [Async combobox](https://uimd.dev/patterns/async-combobox.md) (`async-combobox`, web/mobile/desktop, css): A text field that searches a server as you type, with clear loading and empty states and full keyboard control.
+- [Concentric border radii](https://uimd.dev/patterns/concentric-border-radii.md) (`concentric-border-radii`, web/mobile/desktop, css): Matches nested radii using outerRadius = innerRadius + padding so curves look optically parallel.
+- [Optical icon alignment](https://uimd.dev/patterns/optical-icon-alignment.md) (`optical-icon-alignment`, web/mobile/desktop, css): Nudges asymmetrical shapes like Play triangles slightly right so they look truly centered to the eye.
+- [Hairline translucent borders](https://uimd.dev/patterns/hairline-translucent-borders.md) (`hairline-translucent-borders`, web/mobile/desktop, css): Translucent box-shadow rings blend smoothly over light and tinted backgrounds without muddy edges.
+- [Blur-time form validation](https://uimd.dev/patterns/blur-time-validation.md) (`blur-time-validation`, web/mobile/desktop, css): Waits to validate until the user leaves the field, then clears the error immediately as they fix it.
+- [Form error summary](https://uimd.dev/patterns/form-error-summary.md) (`form-error-summary`, web/mobile/desktop, css): After a failed submit, a summary at the top lists every problem. Each line jumps to the field and focuses it.
+- [Password field with live requirements](https://uimd.dev/patterns/password-requirements.md) (`password-requirements`, web/mobile/desktop, css): Shows each password rule before typing starts, ticks it off as it is met, and lets people see what they typed.
+- [Auto-growing textarea](https://uimd.dev/patterns/auto-growing-textarea.md) (`auto-growing-textarea`, web/mobile/desktop, css): Expands height cleanly as the user types multiple lines so content never hides behind tiny scrollbars.
+- [Character counter with a soft limit](https://uimd.dev/patterns/character-counter.md) (`character-counter`, web/mobile/desktop, css): Counts down the characters left, warns near the limit, and lets people go over it so they can edit down.
+- [Pretty wrap & ASD-STE100 copy](https://uimd.dev/patterns/pretty-wrap-and-ste-copy.md) (`pretty-wrap-and-ste-copy`, web/mobile/desktop, css): Pairs text-wrap: pretty with ASD-STE100 Simplified Technical English for clear, scannable UI instructions.
+- [Inline click-to-rename](https://uimd.dev/patterns/inline-click-to-rename.md) (`inline-click-to-rename`, web/mobile/desktop, css): Clicking a document title swaps directly into an identically styled input — Enter saves, Escape reverts.
+- [Multi-select token input](https://uimd.dev/patterns/multi-select-tokens.md) (`multi-select-tokens`, web/desktop, css): Selected items become removable tokens inside the field, next to a filter that keeps the list open between choices.
+- [⌘/Ctrl+Enter textarea submit](https://uimd.dev/patterns/cmd-enter-textarea-submit.md) (`cmd-enter-textarea-submit`, web/desktop, css): Lets Enter insert normal newlines inside textareas while ⌘/Ctrl+Enter submits cleanly with a subtle keycap hint.
+- [Dark mode luminance ladder](https://uimd.dev/patterns/dark-mode-elevation-ladder.md) (`dark-mode-elevation-ladder`, web/mobile/desktop, css): Signals depth in dark UI by stepping higher surfaces lighter (#121212 → #1E1E1E → #2D2D2D → #383838) with white hairline rings.
+- [Concrete proof card (vs. emoji claims)](https://uimd.dev/patterns/concrete-proof-card.md) (`concrete-proof-card`, web/mobile, css): Replaces vague emoji bullet claims with one tight proof card of real tabular numbers, one specific CTA, and a quiet underlined link.
+- [Emotion-driven kinetic captions](https://uimd.dev/patterns/emotion-driven-captions.md) (`emotion-driven-captions`, web/mobile, css): Shifts typography weight, scale, color, and cadence to mirror vocal stress instead of rendering flat monochrome subtitles.
+- [Middle truncation for filenames & IDs](https://uimd.dev/patterns/middle-truncation-filenames.md) (`middle-truncation-filenames`, web/desktop, css): Keeps file extensions and version suffixes (-v2.pdf) visible via flex-shrink: 0 while ellipsizing only the middle stem.
+- [Eased scrim gradients over photos](https://uimd.dev/patterns/eased-scrim-gradient.md) (`eased-scrim-gradient`, web/mobile/desktop, css): Uses a multi-stop eased alpha ramp instead of a blunt 2-stop linear fade so dark text protection melts cleanly into photography.
+- [OKLCH vs. RGB gradient interpolation](https://uimd.dev/patterns/oklch-vs-rgb-gradient.md) (`oklch-vs-rgb-gradient`, web/mobile/desktop, css): Interpolates color stops in OKLCH (in oklch) so complementary gradients stay vivid instead of passing through muddy gray.
+- [Optical label centering (text-box-trim)](https://uimd.dev/patterns/optical-cap-height-trim.md) (`optical-cap-height-trim`, web/desktop/mobile, css): Trims invisible top/bottom font leading inside buttons and badges using text-box-trim so labels align on true cap-height.
+- [Rounded gradient border (border-area)](https://uimd.dev/patterns/rounded-gradient-border-area.md) (`rounded-gradient-border-area`, web/mobile/desktop, css): Paints a smooth rounded gradient outline directly on the element without wrapper divs or broken square border-image corners.
 
 ## Mobile Craft (iOS & Android) (18)
 
-- **iOS rubber-band overscroll** (`ios-rubber-band-overscroll`, mobile, css): Dragging past the end of a list stretches smoothly with damped resistance and springs back on release.
-- **Pull-to-refresh spring** (`pull-to-refresh-spring`, mobile, css): Pulling a feed down past the threshold fills a progress ring, refreshes items, and springs cleanly back.
-- **Dynamic Island morph** (`dynamic-island-morph`, mobile, css): A compact capsule expands and contracts between live activity states with spring overshoot.
-- **Swipe-to-reveal list actions** (`swipe-row-actions`, mobile, css): Dragging a list row left reveals quick Archive and Delete buttons without opening a submenu.
-- **Floating mobile tab bar** (`floating-tab-bar`, mobile, css): A pill-shaped bottom tab bar tucks downward on scroll down and returns on scroll up.
-- **Multi-detent bottom sheet** (`bottom-sheet-detents`, mobile, css): A draggable mobile sheet snaps cleanly to Peek (25%), Half (55%), and Full (90%) height stops.
-- **Long-press context peek** (`long-press-context-peek`, mobile, css): Holding a tile blurs the background gently, scales the preview up, and reveals a floating menu.
-- **Thumb-zone ergonomics** (`thumb-zone-ergonomics`, mobile, css): Places primary actions inside the natural bottom thumb arc instead of hard-to-reach top corners.
-- **Material 3 origin ripple** (`material-ripple-feedback`, mobile, css): A translucent circle expands directly from the exact tap point to confirm touch input.
-- **FAB morphing speed dial** (`fab-speed-dial`, mobile, css): Tapping the floating + button rotates it 45° into × while fanning out labeled quick actions.
-- **Double-tap coordinate zoom** (`double-tap-zoom-media`, mobile, css): Double-tapping any spot on a photo zooms 2× anchored directly to those coordinates.
-- **Scroll-snap wheel picker** (`haptic-tick-wheel-picker`, mobile, css): A vertical drum selector snaps cleanly to discrete options with scale falloff around center.
-- **Passkey / biometric sheet** (`biometric-auth-sheet`, mobile, css): An authentication prompt transitions smoothly from idle icon → pulse scan ring → green verified check.
-- **Snackbar vs. top banner** (`mobile-snackbar-vs-banner`, mobile, css): Places reversible action feedback in a bottom snackbar while reserving top banners for incoming alerts.
-- **Apple Liquid Glass control layer** (`liquid-glass-control-layer`, mobile/desktop, css): Places frosted Liquid Glass strictly on floating navigation chrome above solid content cards, with a Reduce Transparency toggle.
-- **M3 adaptive navigation scaffold** (`adaptive-nav-breakpoints`, web/mobile/desktop, css): Switches navigation chrome smoothly across Material 3 Window Size Classes: Bottom bar (<600dp), Rail (600–839dp), and Drawer (≥840dp).
-- **Card that adapts to its container** (`container-query-card`, web/mobile/desktop, css): One card changes its layout by the space it is given, not by the screen. It works in a sidebar, a grid, or a full page.
-- **iOS / macOS large-title collapse** (`apple-large-title-collapse`, mobile/desktop, css): Collapses a bold left-aligned large title into a centered compact frosted top navigation bar as the user scrolls the list.
+- [iOS rubber-band overscroll](https://uimd.dev/patterns/ios-rubber-band-overscroll.md) (`ios-rubber-band-overscroll`, mobile, css): Dragging past the end of a list stretches smoothly with damped resistance and springs back on release.
+- [Pull-to-refresh spring](https://uimd.dev/patterns/pull-to-refresh-spring.md) (`pull-to-refresh-spring`, mobile, css): Pulling a feed down past the threshold fills a progress ring, refreshes items, and springs cleanly back.
+- [Dynamic Island morph](https://uimd.dev/patterns/dynamic-island-morph.md) (`dynamic-island-morph`, mobile, css): A compact capsule expands and contracts between live activity states with spring overshoot.
+- [Swipe-to-reveal list actions](https://uimd.dev/patterns/swipe-row-actions.md) (`swipe-row-actions`, mobile, css): Dragging a list row left reveals quick Archive and Delete buttons without opening a submenu.
+- [Floating mobile tab bar](https://uimd.dev/patterns/floating-tab-bar.md) (`floating-tab-bar`, mobile, css): A pill-shaped bottom tab bar tucks downward on scroll down and returns on scroll up.
+- [Multi-detent bottom sheet](https://uimd.dev/patterns/bottom-sheet-detents.md) (`bottom-sheet-detents`, mobile, css): A draggable mobile sheet snaps cleanly to Peek (25%), Half (55%), and Full (90%) height stops.
+- [Long-press context peek](https://uimd.dev/patterns/long-press-context-peek.md) (`long-press-context-peek`, mobile, css): Holding a tile blurs the background gently, scales the preview up, and reveals a floating menu.
+- [Thumb-zone ergonomics](https://uimd.dev/patterns/thumb-zone-ergonomics.md) (`thumb-zone-ergonomics`, mobile, css): Places primary actions inside the natural bottom thumb arc instead of hard-to-reach top corners.
+- [Material 3 origin ripple](https://uimd.dev/patterns/material-ripple-feedback.md) (`material-ripple-feedback`, mobile, css): A translucent circle expands directly from the exact tap point to confirm touch input.
+- [FAB morphing speed dial](https://uimd.dev/patterns/fab-speed-dial.md) (`fab-speed-dial`, mobile, css): Tapping the floating + button rotates it 45° into × while fanning out labeled quick actions.
+- [Double-tap coordinate zoom](https://uimd.dev/patterns/double-tap-zoom-media.md) (`double-tap-zoom-media`, mobile, css): Double-tapping any spot on a photo zooms 2× anchored directly to those coordinates.
+- [Scroll-snap wheel picker](https://uimd.dev/patterns/haptic-tick-wheel-picker.md) (`haptic-tick-wheel-picker`, mobile, css): A vertical drum selector snaps cleanly to discrete options with scale falloff around center.
+- [Passkey / biometric sheet](https://uimd.dev/patterns/biometric-auth-sheet.md) (`biometric-auth-sheet`, mobile, css): An authentication prompt transitions smoothly from idle icon → pulse scan ring → green verified check.
+- [Snackbar vs. top banner](https://uimd.dev/patterns/mobile-snackbar-vs-banner.md) (`mobile-snackbar-vs-banner`, mobile, css): Places reversible action feedback in a bottom snackbar while reserving top banners for incoming alerts.
+- [Apple Liquid Glass control layer](https://uimd.dev/patterns/liquid-glass-control-layer.md) (`liquid-glass-control-layer`, mobile/desktop, css): Places frosted Liquid Glass strictly on floating navigation chrome above solid content cards, with a Reduce Transparency toggle.
+- [M3 adaptive navigation scaffold](https://uimd.dev/patterns/adaptive-nav-breakpoints.md) (`adaptive-nav-breakpoints`, web/mobile/desktop, css): Switches navigation chrome smoothly across Material 3 Window Size Classes: Bottom bar (<600dp), Rail (600–839dp), and Drawer (≥840dp).
+- [Card that adapts to its container](https://uimd.dev/patterns/container-query-card.md) (`container-query-card`, web/mobile/desktop, css): One card changes its layout by the space it is given, not by the screen. It works in a sidebar, a grid, or a full page.
+- [iOS / macOS large-title collapse](https://uimd.dev/patterns/apple-large-title-collapse.md) (`apple-large-title-collapse`, mobile/desktop, css): Collapses a bold left-aligned large title into a centered compact frosted top navigation bar as the user scrolls the list.
 
 ## Desktop Craft (macOS & Windows) (21)
 
-- **Resizable split pane** (`resizable-split-pane`, desktop/web, css): A draggable vertical divider resizes neighboring panes smoothly with min/max clamps and double-click reset.
-- **Sortable table with sticky header and column** (`sortable-sticky-table`, web/desktop, css): The header row and the first column stay in view while a wide table scrolls. Each header is a button that sorts.
-- **Scrubbable numeric input** (`figma-number-scrubber`, desktop/web, css): Dragging horizontally across the input label adjusts numeric values continuously (Shift for 10× step).
-- **Right-click context menu** (`desktop-context-menu`, desktop/web, css): Right-clicking opens a pointer-anchored menu with keyboard shortcuts, separators, and edge clamping.
-- **Bulk action bar** (`bulk-action-bar`, web/desktop, css): Selecting rows swaps the list header for a bar with the count and the actions, in the same space.
-- **Keyboard master-detail (j/k)** (`vim-master-detail-list`, desktop/web, css): Pressing j/k or ↑/↓ glides down a list while updating the adjacent preview pane at 0ms.
-- **Resizable table columns** (`resizable-table-columns`, desktop/web, css): Drag the line between two headers to change a column width. Arrow keys work too, and a double-click fits the content.
-- **Command bar with action footer** (`raycast-action-bar`, desktop/web, css): A desktop command window pairs filtered results with a persistent bottom footer for primary and secondary actions.
-- **Marquee lasso multi-select** (`desktop-marquee-selection`, desktop/web, css): Dragging across empty canvas draws a translucent rectangle that live-selects every intersecting item.
-- **Full-window file dropzone** (`window-file-dropzone`, desktop/web, css): Dragging a file over the app raises a clean full-inset overlay instead of forcing users to hit a tiny upload box.
-- **Date range picker** (`date-range-picker`, web/desktop/mobile, css): Two clicks set a start and an end, with a live preview between them. Arrow keys reach every day.
-- **Collapsible sidebar & hover-peek** (`collapsible-sidebar-rail`, desktop/web, css): Collapsing the sidebar maximizes canvas width while hovering the left edge peeks navigation temporarily.
-- **macOS dock magnification** (`macos-dock-magnification`, desktop/web, css): Moving the pointer across a dock smoothly scales the hovered icon and its close neighbors.
-- **Undo / Redo history stack** (`undo-redo-history-stack`, desktop/web, css): Tracks discrete user edits in a reversible past/present/future stack with live step readout.
-- **Inactive window dimming** (`inactive-window-dimming`, desktop/web, css): Unfocused windows subtly mute their titlebar controls and soften elevation so the active window reads first.
-- **Quiet status bar progress** (`status-bar-background-sync`, desktop/web, css): A slim 24px footer bar shows live sync, branch, and background tasks without interrupting active work.
-- **macOS vs. Windows dialog buttons** (`platform-dialog-button-order`, desktop, css): Matches native muscle memory by placing primary commit on the far right for macOS ([Cancel] [Save]) and left for Windows ([Save] [Cancel]).
-- **Unsaved changes guard** (`unsaved-changes-guard`, web/desktop, css): Shows a calm dirty-state dot and intercepts close/navigation until the user explicitly chooses Keep editing or Discard.
-- **Instant theme swap (no lag flash)** (`theme-switch-no-transition-flash`, desktop/web, css): Temporarily suppresses CSS transitions during light/dark toggling so cards, headers, and borders flip in one crisp frame.
-- **Cursor-anchored canvas pan & zoom** (`infinite-canvas-pan-zoom`, desktop/web, css): Pans freely on pointer drag and zooms toward the exact cursor point instead of jumping to top-left, paired with a live % reset pill.
-- **Radial pie action menu** (`radial-pie-menu`, desktop/web, css): Pops a circular 4-sector action wheel centered directly on the cursor so directional flicks or clicks trigger actions at equal Fitts’s Law distance.
+- [Resizable split pane](https://uimd.dev/patterns/resizable-split-pane.md) (`resizable-split-pane`, desktop/web, css): A draggable vertical divider resizes neighboring panes smoothly with min/max clamps and double-click reset.
+- [Sortable table with sticky header and column](https://uimd.dev/patterns/sortable-sticky-table.md) (`sortable-sticky-table`, web/desktop, css): The header row and the first column stay in view while a wide table scrolls. Each header is a button that sorts.
+- [Scrubbable numeric input](https://uimd.dev/patterns/figma-number-scrubber.md) (`figma-number-scrubber`, desktop/web, css): Dragging horizontally across the input label adjusts numeric values continuously (Shift for 10× step).
+- [Right-click context menu](https://uimd.dev/patterns/desktop-context-menu.md) (`desktop-context-menu`, desktop/web, css): Right-clicking opens a pointer-anchored menu with keyboard shortcuts, separators, and edge clamping.
+- [Bulk action bar](https://uimd.dev/patterns/bulk-action-bar.md) (`bulk-action-bar`, web/desktop, css): Selecting rows swaps the list header for a bar with the count and the actions, in the same space.
+- [Keyboard master-detail (j/k)](https://uimd.dev/patterns/vim-master-detail-list.md) (`vim-master-detail-list`, desktop/web, css): Pressing j/k or ↑/↓ glides down a list while updating the adjacent preview pane at 0ms.
+- [Resizable table columns](https://uimd.dev/patterns/resizable-table-columns.md) (`resizable-table-columns`, desktop/web, css): Drag the line between two headers to change a column width. Arrow keys work too, and a double-click fits the content.
+- [Command bar with action footer](https://uimd.dev/patterns/raycast-action-bar.md) (`raycast-action-bar`, desktop/web, css): A desktop command window pairs filtered results with a persistent bottom footer for primary and secondary actions.
+- [Marquee lasso multi-select](https://uimd.dev/patterns/desktop-marquee-selection.md) (`desktop-marquee-selection`, desktop/web, css): Dragging across empty canvas draws a translucent rectangle that live-selects every intersecting item.
+- [Full-window file dropzone](https://uimd.dev/patterns/window-file-dropzone.md) (`window-file-dropzone`, desktop/web, css): Dragging a file over the app raises a clean full-inset overlay instead of forcing users to hit a tiny upload box.
+- [Date range picker](https://uimd.dev/patterns/date-range-picker.md) (`date-range-picker`, web/desktop/mobile, css): Two clicks set a start and an end, with a live preview between them. Arrow keys reach every day.
+- [Collapsible sidebar & hover-peek](https://uimd.dev/patterns/collapsible-sidebar-rail.md) (`collapsible-sidebar-rail`, desktop/web, css): Collapsing the sidebar maximizes canvas width while hovering the left edge peeks navigation temporarily.
+- [macOS dock magnification](https://uimd.dev/patterns/macos-dock-magnification.md) (`macos-dock-magnification`, desktop/web, css): Moving the pointer across a dock smoothly scales the hovered icon and its close neighbors.
+- [Undo / Redo history stack](https://uimd.dev/patterns/undo-redo-history-stack.md) (`undo-redo-history-stack`, desktop/web, css): Tracks discrete user edits in a reversible past/present/future stack with live step readout.
+- [Inactive window dimming](https://uimd.dev/patterns/inactive-window-dimming.md) (`inactive-window-dimming`, desktop/web, css): Unfocused windows subtly mute their titlebar controls and soften elevation so the active window reads first.
+- [Quiet status bar progress](https://uimd.dev/patterns/status-bar-background-sync.md) (`status-bar-background-sync`, desktop/web, css): A slim 24px footer bar shows live sync, branch, and background tasks without interrupting active work.
+- [macOS vs. Windows dialog buttons](https://uimd.dev/patterns/platform-dialog-button-order.md) (`platform-dialog-button-order`, desktop, css): Matches native muscle memory by placing primary commit on the far right for macOS ([Cancel] [Save]) and left for Windows ([Save] [Cancel]).
+- [Unsaved changes guard](https://uimd.dev/patterns/unsaved-changes-guard.md) (`unsaved-changes-guard`, web/desktop, css): Shows a calm dirty-state dot and intercepts close/navigation until the user explicitly chooses Keep editing or Discard.
+- [Instant theme swap (no lag flash)](https://uimd.dev/patterns/theme-switch-no-transition-flash.md) (`theme-switch-no-transition-flash`, desktop/web, css): Temporarily suppresses CSS transitions during light/dark toggling so cards, headers, and borders flip in one crisp frame.
+- [Cursor-anchored canvas pan & zoom](https://uimd.dev/patterns/infinite-canvas-pan-zoom.md) (`infinite-canvas-pan-zoom`, desktop/web, css): Pans freely on pointer drag and zooms toward the exact cursor point instead of jumping to top-left, paired with a live % reset pill.
+- [Radial pie action menu](https://uimd.dev/patterns/radial-pie-menu.md) (`radial-pie-menu`, desktop/web, css): Pops a circular 4-sector action wheel centered directly on the cursor so directional flicks or clicks trigger actions at equal Fitts’s Law distance.
 
 ## AI Design Slop Anti-Patterns (18)
 
-- **Tags & pills overuse** (`slop-tags-and-pills`, web/mobile/desktop, css): AI covers cards in 5-8 bright pill badges that compete for attention and obscure the real data.
-- **Typography noise (italics, caps & kerning)** (`slop-excessive-italics`, web/mobile/desktop, css): Mixing forced italics, wide-tracked ALL CAPS subtitles, and crushed negative kerning (-0.08em) breaks reading rhythm.
-- **Instrument Serif cliché** (`slop-instrument-serif`, web/mobile/desktop, css): Dropping generic editorial display serifs onto utilitarian SaaS tools has become an instant AI-template tell.
-- **Overusing dividers** (`slop-overusing-dividers`, web/mobile/desktop, css): Drawing solid horizontal rules between every single item fragments layouts into noisy cages.
-- **Muddy color shades & opacities** (`slop-color-shades-opacities`, web/mobile/desktop, css): Mixing five competing translucent accent tints creates low contrast and amateur color harmony.
-- **Bordered card soup & visual clutter** (`slop-containers-with-borders`, web/mobile/desktop, css): Nesting bordered boxes inside bordered boxes, fake telemetry widgets, and unreadable 9-box diagrams fatigues users.
-- **Decorative code breadcrumbs** (`slop-code-breadcrumbs`, web/mobile/desktop, css): Pasting fake file paths like "src / core / engine.ts" on non-code cards mimics AI dev templates.
-- **Eyebrow & section-number spam** (`slop-eyebrows`, web/mobile/desktop, css): Sparkled uppercase eyebrow pills and arbitrary "01 /", "02 /" prefixes on unordered sections add synthetic noise.
-- **Gratuitous dithering** (`slop-dithering`, web/mobile/desktop, canvas): Slapping harsh Bayer pixel dithering behind text kills sharpness and looks like visual static.
-- **Gratuitous ASCII images** (`slop-ascii-images`, web/mobile/desktop, css): Filler ASCII art blocks take up prime hero real estate while communicating nothing useful.
-- **Overused squircles** (`slop-squircles`, web/mobile/desktop, css): Wrapping every tiny icon, stat, and badge in chunky oversized rounded squares creates repetitive clutter.
-- **Excessive mono fonts** (`slop-excessive-mono-fonts`, web/mobile/desktop, css): Setting labels, navigation, and paragraphs in monospace hurts readability and mimics generic dev-tool templates.
-- **Neon SaaS glow, ambient orbs & fake hype** (`slop-purple-cyan-glow`, web/mobile/desktop, css): Purple-to-cyan gradients, drifting ambient orbs, pastel wash backgrounds, glowing pricing tiers, and invented testimonials scream AI template.
-- **3-column icon-box feature grid** (`slop-three-column-icon-grid`, web/mobile/desktop, css): Three identical tinted icon squares above generic two-line blurbs create forgettable sameness.
-- **Low-contrast glassmorphism everywhere** (`slop-low-contrast-glassmorphism`, web/mobile/desktop, css): Translucent frosted panels over busy saturated art drop contrast below readable thresholds.
-- **Buzzwords, filler & choppy titles** (`slop-generic-ai-buzzwords`, web/mobile/desktop, css): Hollow slogans ("Supercharge your workflow"), redundant subtitles, and punch-period titles ("Fast. Smart. Easy.") say zero concrete facts.
-- **Claude slop (cream + terracotta + fake chart)** (`slop-claude-terracotta-template`, web/desktop, css): Replacing purple AI slop often lands in recognizable cream-and-terracotta templates with one italic serif word and fake +12.4% charts.
-- **Autonomous pulsing & bouncing UI** (`slop-autonomous-bouncing-ui`, web/mobile/desktop, css): Badges pulsing, CTAs bobbing, and ambient blobs drifting on their own distract readers; reserve motion strictly for user interaction.
+- [Tags & pills overuse](https://uimd.dev/patterns/slop-tags-and-pills.md) (`slop-tags-and-pills`, web/mobile/desktop, css): AI covers cards in 5-8 bright pill badges that compete for attention and obscure the real data.
+- [Typography noise (italics, caps & kerning)](https://uimd.dev/patterns/slop-excessive-italics.md) (`slop-excessive-italics`, web/mobile/desktop, css): Mixing forced italics, wide-tracked ALL CAPS subtitles, and crushed negative kerning (-0.08em) breaks reading rhythm.
+- [Instrument Serif cliché](https://uimd.dev/patterns/slop-instrument-serif.md) (`slop-instrument-serif`, web/mobile/desktop, css): Dropping generic editorial display serifs onto utilitarian SaaS tools has become an instant AI-template tell.
+- [Overusing dividers](https://uimd.dev/patterns/slop-overusing-dividers.md) (`slop-overusing-dividers`, web/mobile/desktop, css): Drawing solid horizontal rules between every single item fragments layouts into noisy cages.
+- [Muddy color shades & opacities](https://uimd.dev/patterns/slop-color-shades-opacities.md) (`slop-color-shades-opacities`, web/mobile/desktop, css): Mixing five competing translucent accent tints creates low contrast and amateur color harmony.
+- [Bordered card soup & visual clutter](https://uimd.dev/patterns/slop-containers-with-borders.md) (`slop-containers-with-borders`, web/mobile/desktop, css): Nesting bordered boxes inside bordered boxes, fake telemetry widgets, and unreadable 9-box diagrams fatigues users.
+- [Decorative code breadcrumbs](https://uimd.dev/patterns/slop-code-breadcrumbs.md) (`slop-code-breadcrumbs`, web/mobile/desktop, css): Pasting fake file paths like "src / core / engine.ts" on non-code cards mimics AI dev templates.
+- [Eyebrow & section-number spam](https://uimd.dev/patterns/slop-eyebrows.md) (`slop-eyebrows`, web/mobile/desktop, css): Sparkled uppercase eyebrow pills and arbitrary "01 /", "02 /" prefixes on unordered sections add synthetic noise.
+- [Gratuitous dithering](https://uimd.dev/patterns/slop-dithering.md) (`slop-dithering`, web/mobile/desktop, canvas): Slapping harsh Bayer pixel dithering behind text kills sharpness and looks like visual static.
+- [Gratuitous ASCII images](https://uimd.dev/patterns/slop-ascii-images.md) (`slop-ascii-images`, web/mobile/desktop, css): Filler ASCII art blocks take up prime hero real estate while communicating nothing useful.
+- [Overused squircles](https://uimd.dev/patterns/slop-squircles.md) (`slop-squircles`, web/mobile/desktop, css): Wrapping every tiny icon, stat, and badge in chunky oversized rounded squares creates repetitive clutter.
+- [Excessive mono fonts](https://uimd.dev/patterns/slop-excessive-mono-fonts.md) (`slop-excessive-mono-fonts`, web/mobile/desktop, css): Setting labels, navigation, and paragraphs in monospace hurts readability and mimics generic dev-tool templates.
+- [Neon SaaS glow, ambient orbs & fake hype](https://uimd.dev/patterns/slop-purple-cyan-glow.md) (`slop-purple-cyan-glow`, web/mobile/desktop, css): Purple-to-cyan gradients, drifting ambient orbs, pastel wash backgrounds, glowing pricing tiers, and invented testimonials scream AI template.
+- [3-column icon-box feature grid](https://uimd.dev/patterns/slop-three-column-icon-grid.md) (`slop-three-column-icon-grid`, web/mobile/desktop, css): Three identical tinted icon squares above generic two-line blurbs create forgettable sameness.
+- [Low-contrast glassmorphism everywhere](https://uimd.dev/patterns/slop-low-contrast-glassmorphism.md) (`slop-low-contrast-glassmorphism`, web/mobile/desktop, css): Translucent frosted panels over busy saturated art drop contrast below readable thresholds.
+- [Buzzwords, filler & choppy titles](https://uimd.dev/patterns/slop-generic-ai-buzzwords.md) (`slop-generic-ai-buzzwords`, web/mobile/desktop, css): Hollow slogans ("Supercharge your workflow"), redundant subtitles, and punch-period titles ("Fast. Smart. Easy.") say zero concrete facts.
+- [Claude slop (cream + terracotta + fake chart)](https://uimd.dev/patterns/slop-claude-terracotta-template.md) (`slop-claude-terracotta-template`, web/desktop, css): Replacing purple AI slop often lands in recognizable cream-and-terracotta templates with one italic serif word and fake +12.4% charts.
+- [Autonomous pulsing & bouncing UI](https://uimd.dev/patterns/slop-autonomous-bouncing-ui.md) (`slop-autonomous-bouncing-ui`, web/mobile/desktop, css): Badges pulsing, CTAs bobbing, and ambient blobs drifting on their own distract readers; reserve motion strictly for user interaction.
 
 ## UI/UX Dictionary (52)
 
-- **Optical center** (`optical-center`, replaces "center the play icon"): Nudge asymmetric glyphs so visual weight feels centered.
-- **Gaze cueing** (`gaze-cueing`, replaces "draw eyes to the CTA"): People look wherever a portrait’s eyes or arrow points.
-- **Concentric radius** (`concentric-radius`, replaces "make the corners match"): Inner corner radius equals outer radius minus padding.
-- **Visual hierarchy** (`visual-hierarchy`, replaces "make it pop"): One focal lead, muted secondary text, quiet metadata.
-- **Negative space** (`negative-space`, replaces "make it look cleaner"): Use open whitespace instead of extra divider lines.
-- **Hairline border** (`hairline-border`, replaces "add a subtle border"): Translucent alpha ring blends naturally with any surface.
-- **Aspect ratio lock** (`aspect-ratio-lock`, replaces "stop stretching photos"): Lock container ratio with object-cover to prevent distortion.
-- **Stacking scale (z-index)** (`stacking-scale`, replaces "put it on top"): Fixed numeric tiers beat arbitrary z-index: 99999 hacks.
-- **Truncation vs wrapping** (`truncation-vs-wrapping`, replaces "text is getting cut off"): Wrap text people must read. Truncate only names and IDs.
-- **Gutter** (`gutter`, replaces "even out the gaps between cards"): The fixed space between columns, set once on the grid.
-- **Measure (line length)** (`measure`, replaces "paragraphs are hard to read"): Line length of body text. Aim for about 65 characters.
-- **Vertical rhythm** (`vertical-rhythm`, replaces "spacing feels off"): Vertical gaps come from one scale, and related items sit closer.
-- **Density** (`density`, replaces "fit more on the screen"): How much each screen shows, set by row height and padding.
-- **Sticky vs fixed** (`sticky-vs-fixed`, replaces "keep the header at the top"): Sticky keeps its place in the layout. Fixed floats over it.
-- **Scrim** (`scrim`, replaces "text over the photo is hard to read"): A dark or light layer that separates text from an image.
-- **Safe area** (`safe-area`, replaces "button is under the iPhone bar"): The part of the screen clear of notches and home indicators.
-- **Breakpoint vs container query** (`container-query`, replaces "card breaks in the sidebar"): Breakpoints read the screen. Container queries read the slot.
-- **Affordance** (`affordance`, replaces "make it look clickable"): Shape, fill, and elevation communicate what accepts interaction.
-- **Signifier** (`signifier`, replaces "show you can drag it"): A visible cue like a grip icon reveals hidden actions.
-- **Progressive disclosure** (`progressive-disclosure`, replaces "less cluttered settings"): Show core choices now; tuck rare options behind expand.
-- **Hit slop** (`hit-slop`, replaces "hard to tap on mobile"): Invisible padding expands touch area past small icons.
-- **Optimistic UI** (`optimistic-ui`, replaces "make likes feel instant"): Update UI immediately, then roll back if request fails.
-- **Fitts’s Law** (`fitts-law`, replaces "make it easier to reach"): Big, close targets are faster and less error-prone to hit.
-- **Rubber-banding** (`rubber-banding`, replaces "add iOS scroll bounce"): Damped 0.5x stretch past boundaries confirms scroll edge.
-- **Empty state** (`empty-state`, replaces "show something when empty"): Calm message plus one clear action when lists have zero rows.
-- **Focus trap** (`focus-trap`, replaces "tab key goes behind the popup"): Tab stays inside an open modal until it closes.
-- **Inert** (`inert`, replaces "disable everything behind the menu"): An attribute that blocks clicks, focus, and screen readers.
-- **Focus ring** (`focus-ring`, replaces "remove the blue outline"): The outline that shows keyboard users where they are.
-- **Inline validation** (`inline-validation`, replaces "show errors on the form"): Show the error beside the field, after the user finishes it.
-- **Destructive action** (`destructive-action`, replaces "add an are you sure popup"): A step that loses data. Name the loss, or offer undo.
-- **Toast vs banner vs dialog** (`toast-banner-dialog`, replaces "show a popup message"): Toast reports, banner persists, dialog needs an answer.
-- **Stagger** (`stagger`, replaces "make the list animate in nicely"): Start each item a few milliseconds after the last one.
-- **Easing** (`easing`, replaces "animation feels robotic"): How speed changes during a move. Use ease-out to enter.
-- **Open Graph** (`open-graph`, replaces "make shared links look good"): Meta tags rendering crisp 1200x630 social preview cards.
-- **HiDPI images** (`hidpi-images`, replaces "fix blurry photos"): Serve 2x/3x resolution assets matched to Retina pixel density.
-- **BlurHash** (`blurhash`, replaces "nicer image loading"): Tiny blurred color hash fills frame until image decodes.
-- **Layout shift (CLS)** (`layout-shift`, replaces "stop the page jumping"): Reserve exact width/height so arriving elements never push text.
-- **Skeleton screen** (`skeleton-screen`, replaces "replace the spinner"): Geometry-matched shimmering blocks beat blank waiting spinners.
-- **Compositor properties** (`compositor-properties`, replaces "fix laggy animation"): Animate transform, opacity, and clip-path for 60fps frames.
-- **Debounce vs throttle** (`debounce-vs-throttle`, replaces "search fires on every key"): Debounce waits for a pause. Throttle runs at a steady rate.
-- **Determinate progress** (`determinate-progress`, replaces "show that it is loading"): Show how much is done when the total is known.
-- **Lazy loading** (`lazy-loading`, replaces "page with many images is slow"): Load off-screen images late, and the top image first.
-- **Microcopy** (`microcopy`, replaces "better button labels"): Short, specific words on buttons, errors, and empty states.
-- **Front-loading** (`front-loading`, replaces "make headings scannable"): Lead every button, heading, and bullet with the key word.
-- **Semantic tokens** (`semantic-tokens`, replaces "fix dark mode colors"): Name variables by role (--bg, --ink), never raw hex values.
-- **Tabular numerals** (`tabular-numerals`, replaces "stop counters shaking"): Equal-width digits keep tables, prices, and timers aligned.
-- **Dark elevation ladder** (`elevation-ladder`, replaces "dark mode looks flat"): In dark mode, higher layers get slightly lighter.
-- **Reduced motion** (`reduced-motion`, replaces "make motion accessible"): Honor prefers-reduced-motion with instant fades, zero bounce.
-- **Design token** (`design-token`, replaces "make the buttons consistent"): A named value for spacing, radius, type, color, or motion.
-- **Accessible name** (`accessible-name`, replaces "use an icon instead of text"): The name a screen reader says for a control.
-- **Contrast ratio** (`contrast-ratio`, replaces "the gray text is hard to see"): Measured difference between text and background, 1:1 to 21:1.
-- **Color-only signal** (`color-only-signal`, replaces "make errors red and success green"): Pair every status color with a word, icon, or shape.
+- [Optical center](https://uimd.dev/dictionary/optical-center.md) (`optical-center`, replaces "center the play icon"): Nudge asymmetric glyphs so visual weight feels centered.
+- [Gaze cueing](https://uimd.dev/dictionary/gaze-cueing.md) (`gaze-cueing`, replaces "draw eyes to the CTA"): People look wherever a portrait’s eyes or arrow points.
+- [Concentric radius](https://uimd.dev/dictionary/concentric-radius.md) (`concentric-radius`, replaces "make the corners match"): Inner corner radius equals outer radius minus padding.
+- [Visual hierarchy](https://uimd.dev/dictionary/visual-hierarchy.md) (`visual-hierarchy`, replaces "make it pop"): One focal lead, muted secondary text, quiet metadata.
+- [Negative space](https://uimd.dev/dictionary/negative-space.md) (`negative-space`, replaces "make it look cleaner"): Use open whitespace instead of extra divider lines.
+- [Hairline border](https://uimd.dev/dictionary/hairline-border.md) (`hairline-border`, replaces "add a subtle border"): Translucent alpha ring blends naturally with any surface.
+- [Aspect ratio lock](https://uimd.dev/dictionary/aspect-ratio-lock.md) (`aspect-ratio-lock`, replaces "stop stretching photos"): Lock container ratio with object-cover to prevent distortion.
+- [Stacking scale (z-index)](https://uimd.dev/dictionary/stacking-scale.md) (`stacking-scale`, replaces "put it on top"): Fixed numeric tiers beat arbitrary z-index: 99999 hacks.
+- [Truncation vs wrapping](https://uimd.dev/dictionary/truncation-vs-wrapping.md) (`truncation-vs-wrapping`, replaces "text is getting cut off"): Wrap text people must read. Truncate only names and IDs.
+- [Gutter](https://uimd.dev/dictionary/gutter.md) (`gutter`, replaces "even out the gaps between cards"): The fixed space between columns, set once on the grid.
+- [Measure (line length)](https://uimd.dev/dictionary/measure.md) (`measure`, replaces "paragraphs are hard to read"): Line length of body text. Aim for about 65 characters.
+- [Vertical rhythm](https://uimd.dev/dictionary/vertical-rhythm.md) (`vertical-rhythm`, replaces "spacing feels off"): Vertical gaps come from one scale, and related items sit closer.
+- [Density](https://uimd.dev/dictionary/density.md) (`density`, replaces "fit more on the screen"): How much each screen shows, set by row height and padding.
+- [Sticky vs fixed](https://uimd.dev/dictionary/sticky-vs-fixed.md) (`sticky-vs-fixed`, replaces "keep the header at the top"): Sticky keeps its place in the layout. Fixed floats over it.
+- [Scrim](https://uimd.dev/dictionary/scrim.md) (`scrim`, replaces "text over the photo is hard to read"): A dark or light layer that separates text from an image.
+- [Safe area](https://uimd.dev/dictionary/safe-area.md) (`safe-area`, replaces "button is under the iPhone bar"): The part of the screen clear of notches and home indicators.
+- [Breakpoint vs container query](https://uimd.dev/dictionary/container-query.md) (`container-query`, replaces "card breaks in the sidebar"): Breakpoints read the screen. Container queries read the slot.
+- [Affordance](https://uimd.dev/dictionary/affordance.md) (`affordance`, replaces "make it look clickable"): Shape, fill, and elevation communicate what accepts interaction.
+- [Signifier](https://uimd.dev/dictionary/signifier.md) (`signifier`, replaces "show you can drag it"): A visible cue like a grip icon reveals hidden actions.
+- [Progressive disclosure](https://uimd.dev/dictionary/progressive-disclosure.md) (`progressive-disclosure`, replaces "less cluttered settings"): Show core choices now; tuck rare options behind expand.
+- [Hit slop](https://uimd.dev/dictionary/hit-slop.md) (`hit-slop`, replaces "hard to tap on mobile"): Invisible padding expands touch area past small icons.
+- [Optimistic UI](https://uimd.dev/dictionary/optimistic-ui.md) (`optimistic-ui`, replaces "make likes feel instant"): Update UI immediately, then roll back if request fails.
+- [Fitts’s Law](https://uimd.dev/dictionary/fitts-law.md) (`fitts-law`, replaces "make it easier to reach"): Big, close targets are faster and less error-prone to hit.
+- [Rubber-banding](https://uimd.dev/dictionary/rubber-banding.md) (`rubber-banding`, replaces "add iOS scroll bounce"): Damped 0.5x stretch past boundaries confirms scroll edge.
+- [Empty state](https://uimd.dev/dictionary/empty-state.md) (`empty-state`, replaces "show something when empty"): Calm message plus one clear action when lists have zero rows.
+- [Focus trap](https://uimd.dev/dictionary/focus-trap.md) (`focus-trap`, replaces "tab key goes behind the popup"): Tab stays inside an open modal until it closes.
+- [Inert](https://uimd.dev/dictionary/inert.md) (`inert`, replaces "disable everything behind the menu"): An attribute that blocks clicks, focus, and screen readers.
+- [Focus ring](https://uimd.dev/dictionary/focus-ring.md) (`focus-ring`, replaces "remove the blue outline"): The outline that shows keyboard users where they are.
+- [Inline validation](https://uimd.dev/dictionary/inline-validation.md) (`inline-validation`, replaces "show errors on the form"): Show the error beside the field, after the user finishes it.
+- [Destructive action](https://uimd.dev/dictionary/destructive-action.md) (`destructive-action`, replaces "add an are you sure popup"): A step that loses data. Name the loss, or offer undo.
+- [Toast vs banner vs dialog](https://uimd.dev/dictionary/toast-banner-dialog.md) (`toast-banner-dialog`, replaces "show a popup message"): Toast reports, banner persists, dialog needs an answer.
+- [Stagger](https://uimd.dev/dictionary/stagger.md) (`stagger`, replaces "make the list animate in nicely"): Start each item a few milliseconds after the last one.
+- [Easing](https://uimd.dev/dictionary/easing.md) (`easing`, replaces "animation feels robotic"): How speed changes during a move. Use ease-out to enter.
+- [Open Graph](https://uimd.dev/dictionary/open-graph.md) (`open-graph`, replaces "make shared links look good"): Meta tags rendering crisp 1200x630 social preview cards.
+- [HiDPI images](https://uimd.dev/dictionary/hidpi-images.md) (`hidpi-images`, replaces "fix blurry photos"): Serve 2x/3x resolution assets matched to Retina pixel density.
+- [BlurHash](https://uimd.dev/dictionary/blurhash.md) (`blurhash`, replaces "nicer image loading"): Tiny blurred color hash fills frame until image decodes.
+- [Layout shift (CLS)](https://uimd.dev/dictionary/layout-shift.md) (`layout-shift`, replaces "stop the page jumping"): Reserve exact width/height so arriving elements never push text.
+- [Skeleton screen](https://uimd.dev/dictionary/skeleton-screen.md) (`skeleton-screen`, replaces "replace the spinner"): Geometry-matched shimmering blocks beat blank waiting spinners.
+- [Compositor properties](https://uimd.dev/dictionary/compositor-properties.md) (`compositor-properties`, replaces "fix laggy animation"): Animate transform, opacity, and clip-path for 60fps frames.
+- [Debounce vs throttle](https://uimd.dev/dictionary/debounce-vs-throttle.md) (`debounce-vs-throttle`, replaces "search fires on every key"): Debounce waits for a pause. Throttle runs at a steady rate.
+- [Determinate progress](https://uimd.dev/dictionary/determinate-progress.md) (`determinate-progress`, replaces "show that it is loading"): Show how much is done when the total is known.
+- [Lazy loading](https://uimd.dev/dictionary/lazy-loading.md) (`lazy-loading`, replaces "page with many images is slow"): Load off-screen images late, and the top image first.
+- [Microcopy](https://uimd.dev/dictionary/microcopy.md) (`microcopy`, replaces "better button labels"): Short, specific words on buttons, errors, and empty states.
+- [Front-loading](https://uimd.dev/dictionary/front-loading.md) (`front-loading`, replaces "make headings scannable"): Lead every button, heading, and bullet with the key word.
+- [Semantic tokens](https://uimd.dev/dictionary/semantic-tokens.md) (`semantic-tokens`, replaces "fix dark mode colors"): Name variables by role (--bg, --ink), never raw hex values.
+- [Tabular numerals](https://uimd.dev/dictionary/tabular-numerals.md) (`tabular-numerals`, replaces "stop counters shaking"): Equal-width digits keep tables, prices, and timers aligned.
+- [Dark elevation ladder](https://uimd.dev/dictionary/elevation-ladder.md) (`elevation-ladder`, replaces "dark mode looks flat"): In dark mode, higher layers get slightly lighter.
+- [Reduced motion](https://uimd.dev/dictionary/reduced-motion.md) (`reduced-motion`, replaces "make motion accessible"): Honor prefers-reduced-motion with instant fades, zero bounce.
+- [Design token](https://uimd.dev/dictionary/design-token.md) (`design-token`, replaces "make the buttons consistent"): A named value for spacing, radius, type, color, or motion.
+- [Accessible name](https://uimd.dev/dictionary/accessible-name.md) (`accessible-name`, replaces "use an icon instead of text"): The name a screen reader says for a control.
+- [Contrast ratio](https://uimd.dev/dictionary/contrast-ratio.md) (`contrast-ratio`, replaces "the gray text is hard to see"): Measured difference between text and background, 1:1 to 21:1.
+- [Color-only signal](https://uimd.dev/dictionary/color-only-signal.md) (`color-only-signal`, replaces "make errors red and success green"): Pair every status color with a word, icon, or shape.
 
 ## Prompt Library (28)
 
@@ -398,50 +401,50 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 
 ## Curated Exemplar Websites (27)
 
-- **Apple** (`apple-dot-com`, apple.com): Flagship product storytelling driven by generous negative space, crisp photography, and single-line headlines.
-- **Things 3** (`things-3`, culturedcode.com): Masterclass in calm productivity UI with tactile checkboxes, soft depth, and zero visual shouting.
-- **Craft** (`craft-do`, craft.do): Document editing elevated with tactile card sheets, warm surface layering, and graceful transitions.
-- **Family** (`family-co`, family.co): Consumer mobile craft showcasing joyful spring physics, fluid tray navigation, and crisp number transitions.
-- **Linear** (`linear`, linear.app): The benchmark for keyboard-first dark SaaS craft, disciplined luminance ladders, and razor-sharp micro-density.
-- **Stripe** (`stripe`, stripe.com): Complex financial infrastructure turned crystal-clear through realistic interactive UI demos and balanced grids.
-- **Vercel** (`vercel`, vercel.com): Stark monochrome clarity, subtle architectural hairline grids, and fast accessible web-interface ergonomics.
-- **Raycast** (`raycast`, raycast.com): Fast macOS-inspired dark aesthetic anchored around command-palette ergonomics and tactile keycap affordances.
-- **Resend** (`resend`, resend.com): Minimalist dark developer marketing that mixes restrained serif display accents with surgical code clarity.
-- **Clerk** (`clerk`, clerk.com): Polished authentication components demonstrating crisp micro-states, OTP flows, and reassuring error motion.
-- **Emil Kowalski** (`emil-kowalski`, emilkowal.ski): Precision web-animation writing paired with live interactive demos for drawers, toasts, and spring tuning.
-- **Paco Coursey** (`paco-coursey`, paco.me): Ultra-minimal typographic index demonstrating speed, quiet confidence, and keyboard-centric elegance.
-- **Rauno Freiberg** (`rauno-freiberg`, rauno.me): A portfolio built as one long row of white slides, moved by normal scrolling, with a small ruler that shows where you are.
-- **Stripe Press** (`stripe-press`, stripe.press): Bookish digital editorial design combining classical serif elegance, warm paper neutrals, and restrained pacing.
-- **Panic** (`panic`, panic.com): Playful independent software craft balancing unmistakable personality with crisp usable structure.
-- **Teenage Engineering** (`teenage-engineering`, teenage.engineering): Industrial Braun-inspired digital catalog with strict grid geometry, monochrome restraint, and tiny signal accents.
-- **U.S. Graphics Company** (`us-graphics`, usgraphics.com): High-craft typographic foundry celebrating honest grid rules, technical clarity, and bold specimen layout.
-- **The Pudding** (`the-pudding`, pudding.cool): Visual essays behind a simple white index, where each story brings its own color and the frame stays the same.
-- **iA Writer** (`ia-writer`, ia.net): A product page that sells focus by showing it: one bright blue, one typeface family, and the app window as the hero.
-- **Arc** (`arc-net`, arc.net): Expressive consumer browser identity pairing playful tactile motion with fresh sidebar spatial ergonomics.
-- **Amie** (`amie-so`, amie.so): Joyful calendar-and-email craft combining playful color coding, crisp dragging, and zero-lag optimism.
-- **Notion Calendar** (`notion-calendar`, notion.com): Dense temporal grid rendered razor-sharp with clean light/dark parity and instant keyboard velocity.
-- **Flighty** (`flighty`, flighty.com): Real-time travel telemetry elevated to native iOS excellence with Dynamic Island clarity and scannable hierarchy.
-- **Radix UI** (`radix-ui`, radix-ui.com): Perceptual color ramps and accessible web primitives setting the bar for design-system clarity.
-- **Tailwind CSS** (`tailwind-css`, tailwindcss.com): High-clarity technical docs combining tight visual utility previews with clean responsive code architecture.
-- **Figma** (`figma`, figma.com): Collaborative design-tool precision famous for tactile scrubbers, marquee selection, and direct manipulation.
-- **GOV.UK Design System** (`govuk-design-system`, design-system.service.gov.uk): Components and patterns for public services, where each page says when to use a thing, when not to, and what research found.
+- [Apple](https://www.apple.com/) (`apple-dot-com`): Flagship product storytelling driven by generous negative space, crisp photography, and single-line headlines.
+- [Things 3](https://culturedcode.com/things/) (`things-3`): Masterclass in calm productivity UI with tactile checkboxes, soft depth, and zero visual shouting.
+- [Craft](https://www.craft.do/) (`craft-do`): Document editing elevated with tactile card sheets, warm surface layering, and graceful transitions.
+- [Family](https://family.co/) (`family-co`): Consumer mobile craft showcasing joyful spring physics, fluid tray navigation, and crisp number transitions.
+- [Linear](https://linear.app/) (`linear`): The benchmark for keyboard-first dark SaaS craft, disciplined luminance ladders, and razor-sharp micro-density.
+- [Stripe](https://stripe.com/) (`stripe`): Complex financial infrastructure turned crystal-clear through realistic interactive UI demos and balanced grids.
+- [Vercel](https://vercel.com/) (`vercel`): Stark monochrome clarity, subtle architectural hairline grids, and fast accessible web-interface ergonomics.
+- [Raycast](https://www.raycast.com/) (`raycast`): Fast macOS-inspired dark aesthetic anchored around command-palette ergonomics and tactile keycap affordances.
+- [Resend](https://resend.com/) (`resend`): Minimalist dark developer marketing that mixes restrained serif display accents with surgical code clarity.
+- [Clerk](https://clerk.com/) (`clerk`): Polished authentication components demonstrating crisp micro-states, OTP flows, and reassuring error motion.
+- [Emil Kowalski](https://emilkowal.ski/) (`emil-kowalski`): Precision web-animation writing paired with live interactive demos for drawers, toasts, and spring tuning.
+- [Paco Coursey](https://paco.me/) (`paco-coursey`): Ultra-minimal typographic index demonstrating speed, quiet confidence, and keyboard-centric elegance.
+- [Rauno Freiberg](https://rauno.me/) (`rauno-freiberg`): A portfolio built as one long row of white slides, moved by normal scrolling, with a small ruler that shows where you are.
+- [Stripe Press](https://stripe.press/) (`stripe-press`): Bookish digital editorial design combining classical serif elegance, warm paper neutrals, and restrained pacing.
+- [Panic](https://panic.com/) (`panic`): Playful independent software craft balancing unmistakable personality with crisp usable structure.
+- [Teenage Engineering](https://teenage.engineering/) (`teenage-engineering`): Industrial Braun-inspired digital catalog with strict grid geometry, monochrome restraint, and tiny signal accents.
+- [U.S. Graphics Company](https://usgraphics.com/) (`us-graphics`): High-craft typographic foundry celebrating honest grid rules, technical clarity, and bold specimen layout.
+- [The Pudding](https://pudding.cool/) (`the-pudding`): Visual essays behind a simple white index, where each story brings its own color and the frame stays the same.
+- [iA Writer](https://ia.net/writer) (`ia-writer`): A product page that sells focus by showing it: one bright blue, one typeface family, and the app window as the hero.
+- [Arc](https://arc.net/) (`arc-net`): Expressive consumer browser identity pairing playful tactile motion with fresh sidebar spatial ergonomics.
+- [Amie](https://amie.so/) (`amie-so`): Joyful calendar-and-email craft combining playful color coding, crisp dragging, and zero-lag optimism.
+- [Notion Calendar](https://www.notion.com/product/calendar) (`notion-calendar`): Dense temporal grid rendered razor-sharp with clean light/dark parity and instant keyboard velocity.
+- [Flighty](https://flighty.com/) (`flighty`): Real-time travel telemetry elevated to native iOS excellence with Dynamic Island clarity and scannable hierarchy.
+- [Radix UI](https://www.radix-ui.com/) (`radix-ui`): Perceptual color ramps and accessible web primitives setting the bar for design-system clarity.
+- [Tailwind CSS](https://tailwindcss.com/) (`tailwind-css`): High-clarity technical docs combining tight visual utility previews with clean responsive code architecture.
+- [Figma](https://www.figma.com/) (`figma`): Collaborative design-tool precision famous for tactile scrubbers, marquee selection, and direct manipulation.
+- [GOV.UK Design System](https://design-system.service.gov.uk/) (`govuk-design-system`): Components and patterns for public services, where each page says when to use a thing, when not to, and what research found.
 
 ## Industry Templates (12)
 
 Each one comes in 6 looks. Add `look=` to `/api/v1/pack`: `minimal`, `modern`, `apple`, `futuristic`, `editorial`, `illustrated`.
 
-- **Fast casual restaurant** (`restaurant-fast-casual`): A bowl and salad counter where the page lets people build their lunch before they join the line.
-- **Fast food restaurant** (`restaurant-fast-food`): A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.
-- **Neighborhood bistro** (`restaurant-bistro`): A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.
-- **Bakery and cafe** (`bakery-cafe`): A corner bakery that answers the only question people have: what is warm right now?
-- **Modern hair salon** (`hair-salon`): A color salon where people pick the shade they have and the shade they want, and see the time and price before they book.
-- **Dental clinic** (`dental-clinic`): A clinic page for people who do not like dentists. They choose how they want to be treated, and it goes to the dentist as a note.
-- **Fitness studio** (`fitness-studio`): A class studio where the timetable is the homepage, with real spots left and one tap to hold one.
-- **Marketing agency** (`marketing-agency`): A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed.
-- **Plumber and home services** (`home-services`): An emergency plumber whose first question is useful: is water running right now?
-- **Skincare product** (`skincare-product`): A serum sold by its formula: every ingredient, its share, and what it does, before any claim.
-- **Home speaker** (`audio-product`): A small speaker explained by your own room: move a slider to your room size and see how loud and how long.
-- **SaaS for small businesses** (`saas-invoicing`): Invoicing software that sells one moment: the client pays late, and you do not have to write that email.
+- [Fast casual restaurant](https://uimd.dev/industries/restaurant-fast-casual.md) (`restaurant-fast-casual`): A bowl and salad counter where the page lets people build their lunch before they join the line.
+- [Fast food restaurant](https://uimd.dev/industries/restaurant-fast-food.md) (`restaurant-fast-food`): A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.
+- [Neighborhood bistro](https://uimd.dev/industries/restaurant-bistro.md) (`restaurant-bistro`): A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.
+- [Bakery and cafe](https://uimd.dev/industries/bakery-cafe.md) (`bakery-cafe`): A corner bakery that answers the only question people have: what is warm right now?
+- [Modern hair salon](https://uimd.dev/industries/hair-salon.md) (`hair-salon`): A color salon where people pick the shade they have and the shade they want, and see the time and price before they book.
+- [Dental clinic](https://uimd.dev/industries/dental-clinic.md) (`dental-clinic`): A clinic page for people who do not like dentists. They choose how they want to be treated, and it goes to the dentist as a note.
+- [Fitness studio](https://uimd.dev/industries/fitness-studio.md) (`fitness-studio`): A class studio where the timetable is the homepage, with real spots left and one tap to hold one.
+- [Marketing agency](https://uimd.dev/industries/marketing-agency.md) (`marketing-agency`): A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed.
+- [Plumber and home services](https://uimd.dev/industries/home-services.md) (`home-services`): An emergency plumber whose first question is useful: is water running right now?
+- [Skincare product](https://uimd.dev/industries/skincare-product.md) (`skincare-product`): A serum sold by its formula: every ingredient, its share, and what it does, before any claim.
+- [Home speaker](https://uimd.dev/industries/audio-product.md) (`audio-product`): A small speaker explained by your own room: move a slider to your room size and see how loud and how long.
+- [SaaS for small businesses](https://uimd.dev/industries/saas-invoicing.md) (`saas-invoicing`): Invoicing software that sells one moment: the client pays late, and you do not have to write that email.
 
 ## UI Sound Engineering (14)
 

@@ -17,6 +17,9 @@ import {
   SKILLS,
 } from './data.mjs';
 
+/** The Markdown file that the build writes next to each entry page. */
+const pageUrl = (folder, id) => `${SITE_URL}/${folder}/${id}.md`;
+
 // llms.txt (llmstxt.org compliant compact cross-agent index)
 const llmsLines = [
   '# ui.md',
@@ -34,8 +37,9 @@ const llmsLines = [
   `2. Use \`${SITE_URL}/api/v1/search?q=<topic>&format=md\` to fetch only the patterns, HIG rules, prompts, or reference sites needed.`,
   `3. Use \`${SITE_URL}/api/v1/pack?ids=<id1,id2>\` to bundle selected IDs into one self-contained Markdown brief.`,
   `4. Use \`${SITE_URL}/api/v1/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json\` for starter tokens.`,
-  '5. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.',
-  '6. Versioned `/api/v1/*` paths are canonical (optional `X-API-Version: v1` or `2026-01-01`); unversioned `/api/*` paths remain live aliases. See `/developers#versioning` for rate-limit headers (`RateLimit-Policy`, `RateLimit`, `Retry-After`) and the 180-day `Deprecation`/`Sunset` policy.',
+  '5. Each pattern, dictionary term, guideline, and industry template below links to its own Markdown page. Open one to read the full entry.',
+  '6. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.',
+  '7. Versioned `/api/v1/*` paths are canonical (optional `X-API-Version: v1` or `2026-01-01`); unversioned `/api/*` paths remain live aliases. See `/developers#versioning` for rate-limit headers (`RateLimit-Policy`, `RateLimit`, `Retry-After`) and the 180-day `Deprecation`/`Sunset` policy.',
   '',
   '## Developer Portal, OpenAPI & CLI',
   '',
@@ -84,11 +88,13 @@ const llmsLines = [
   '',
   '## Agent Skills',
   '',
+  `Install all of them in a project: \`npx skills add ${REPO_URL.replace('https://github.com/', '')}\``,
+  '',
   ...SKILLS.map((s) => `- [${s.name}](${SITE_URL}/${s.path}): ${s.description}`),
   '',
   `## Design Foundations & HIGs (${foundations.length})`,
   '',
-  ...foundations.map((f) => `- **${f.title}** (\`${f.id}\`, ${f.platforms.join('/')}): ${f.summary}`),
+  ...foundations.map((f) => `- [${f.title}](${pageUrl('hig', f.id)}) (\`${f.id}\`, ${f.platforms.join('/')}): ${f.summary}`),
   '',
 ];
 
@@ -97,7 +103,7 @@ for (const cat of categories) {
   llmsLines.push(`## ${cat.title} (${catItems.length})`);
   llmsLines.push('');
   for (const item of catItems) {
-    llmsLines.push(`- **${item.title}** (\`${item.id}\`, ${item.platforms.join('/')}, ${item.renderMode}): ${item.summary}`);
+    llmsLines.push(`- [${item.title}](${pageUrl('patterns', item.id)}) (\`${item.id}\`, ${item.platforms.join('/')}, ${item.renderMode}): ${item.summary}`);
   }
   llmsLines.push('');
 }
@@ -105,7 +111,7 @@ for (const cat of categories) {
 llmsLines.push(`## UI/UX Dictionary (${dictionary.length})`);
 llmsLines.push('');
 for (const d of dictionary) {
-  llmsLines.push(`- **${d.term}** (\`${d.id}\`, replaces "${d.vaguePrompt}"): ${d.shortDef}`);
+  llmsLines.push(`- [${d.term}](${pageUrl('dictionary', d.id)}) (\`${d.id}\`, replaces "${d.vaguePrompt}"): ${d.shortDef}`);
 }
 llmsLines.push('');
 llmsLines.push(`## Prompt Library (${prompts.length})`);
@@ -117,14 +123,14 @@ llmsLines.push('');
 llmsLines.push(`## Curated Exemplar Websites (${websites.length})`);
 llmsLines.push('');
 for (const w of websites) {
-  llmsLines.push(`- **${w.name}** (\`${w.id}\`, ${w.domain}): ${w.summary}`);
+  llmsLines.push(`- [${w.name}](${w.url}) (\`${w.id}\`): ${w.summary}`);
 }
 llmsLines.push('');
 llmsLines.push(`## Industry Templates (${industries.length})`);
 llmsLines.push('');
 llmsLines.push(`Each one comes in ${industryLooks.length} looks. Add \`look=\` to \`/api/v1/pack\`: ${industryLooks.map((look) => `\`${look.id}\``).join(', ')}.`, '');
 for (const item of industries) {
-  llmsLines.push(`- **${item.name}** (\`${item.id}\`): ${item.summary}`);
+  llmsLines.push(`- [${item.name}](${pageUrl('industries', item.id)}) (\`${item.id}\`): ${item.summary}`);
 }
 llmsLines.push('');
 llmsLines.push(`## UI Sound Engineering (${sounds.length})`);

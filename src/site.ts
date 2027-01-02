@@ -24,7 +24,7 @@ export const ORGANIZATION = {
   name: 'ui.md',
   alternateName: 'uimd',
   url: `${SITE_URL}/`,
-  logo: OG_IMAGE_URL,
+  logo: `${SITE_URL}/apple-touch-icon.png`,
   founder: { '@type': 'Person', name: 'Marcus Yap', url: 'https://github.com/marcus-yap' },
   sameAs: [REPO_URL, 'https://github.com/marcus-yap'],
   contactPoint: {

@@ -751,6 +751,9 @@ check('public/robots.txt, llms files, and agent-skills manifest include API refs
   for (const ref of ['/openapi.json', '/.well-known/api-catalog', '/developers', '/cli', '/api/v1/health', '/about', '/contact', '/privacy']) {
     assert.ok(llms.includes(`${SITE_URL}${ref}`), `llms.txt missing ${ref}`);
   }
+  const entryLinks = [...llms.matchAll(/\]\(https:\/\/uimd\.dev(\/(?:patterns|dictionary|hig|industries)\/[^)]+)\)/g)].map((m) => m[1]);
+  assert.ok(entryLinks.length > 200, `llms.txt links to only ${entryLinks.length} entry pages`);
+  for (const link of entryLinks) assert.ok(fs.existsSync(path.join(distDir, link)), `llms.txt links to ${link}, which the build did not write`);
   const llmsFull = fs.readFileSync(path.join(publicDir, 'llms-full.txt'), 'utf8');
   assert.ok(llmsFull.length > 5000);
   const manifest = JSON.parse(
@@ -768,6 +771,12 @@ check('public/robots.txt, llms files, and agent-skills manifest include API refs
     const actualDigest = `sha256-${crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex')}`;
     assert.equal(s.digest, actualDigest, `Digest mismatch for skill ${s.name}`);
   }
+});
+
+check('the IndexNow key file holds its own name', () => {
+  const keys = fs.readdirSync(publicDir).filter((name) => /^[0-9a-f]{32}\.txt$/.test(name));
+  assert.equal(keys.length, 1, 'public/ must hold one IndexNow key file');
+  assert.equal(fs.readFileSync(path.join(publicDir, keys[0]), 'utf8'), keys[0].replace('.txt', ''));
 });
 
 check('vercel.json security headers, enforced CSP, and API maxDuration', () => {
@@ -814,6 +823,12 @@ check('every pattern, dictionary term, guideline, and template has an indexable 
     titles.add(html.match(/<title>([^<]*)<\/title>/)?.[1]);
   }
   assert.equal(titles.size, entries.length, 'Page titles must be unique');
+  const pageDates = JSON.parse(fs.readFileSync(path.join(rootDir, 'src/data/pageDates.json'), 'utf8'));
+  for (const [route] of entries) {
+    const html = fs.readFileSync(path.join(distDir, `${route}.html`), 'utf8');
+    const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+    assert.equal(ld['@graph'][0].dateModified, pageDates[route].date, `${route} has the wrong dateModified`);
+  }
 });
 
 check('HTML pages contain zero executable inline script tags', () => {

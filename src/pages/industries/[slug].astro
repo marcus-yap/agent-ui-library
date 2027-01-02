@@ -7,6 +7,7 @@ import { INDUSTRIES } from '../../data/industries';
 import { INDUSTRY_LOOKS, withLook } from '../../data/industryLooks';
 import CopyBlock from '../../layouts/CopyBlock.astro';
 import EntryLayout from '../../layouts/EntryLayout.astro';
+import { metaDescription } from '../../utils/metaDescription';
 
 export function getStaticPaths() {
   return INDUSTRIES.map((industry) => ({ params: { slug: industry.id }, props: { industry } }));
@@ -25,8 +26,8 @@ const patterns = picks.patternIds.map((id) => CATALOG.find((item) => item.id ===
   basePath="/industries"
   id={industry.id}
   title={industry.name}
-  titleSuffix="website template, copy, and agent prompt"
-  description={`${industry.summary} Includes a live preview in ${INDUSTRY_LOOKS.length} looks, colors, fonts, sample copy, page sections, and a copy-ready prompt.`}
+  titleSuffix="website template and copy"
+  description={metaDescription(industry.summary, `Live preview in ${INDUSTRY_LOOKS.length} looks, sample copy, and a prompt.`)}
   lead={industry.summary}
   meta={[`Sample business: ${industry.business}`, `${INDUSTRY_LOOKS.length} looks`]}
   keywords={industry.tags}

@@ -11,7 +11,7 @@ const APP_VERSION: string = readJson('package.json').version;
 const apiPathCount = Object.keys(readJson('public/openapi.json').paths).length;
 const antiPatternCount = CATALOG.filter((item) => item.category === 'anti-patterns').length;
 
-const description = `ui.md (uimd.dev), curated by Marcus — ${n.patterns} interactive UI patterns, ${n.dictionary} UI/UX dictionary terms, ${n.sounds} procedural Web Audio UI sounds, ${n.styleKits} brand style kits, ${n.fonts} font pairings, ${n.blueprints} layout blueprints, ${n.foundations} Guidelines & HIG chapters, ${n.prompts} self-contained prompts, ${n.websites} exemplar websites, ${n.industries} industry templates, and ${n.ecosystem} ecosystem tools.`;
+const description = `${n.patterns} live UI patterns, platform guidelines, and design prompts to copy into Claude Code, Cursor, or Codex. Free and open source, with no sign-up.`;
 const ogDescription = `${n.patterns} live UI patterns, ${n.dictionary} UI/UX dictionary terms, ${n.sounds} Web Audio sound recipes, ${n.styleKits} brand style kits, ${n.fonts} font pairings, ${n.foundations} HIG chapters, ${n.prompts} self-contained prompts, ${n.websites} exemplar websites, and live search/pack/token APIs.`;
 const twitterDescription = `${n.patterns} live UI patterns, ${n.sounds} UI sound recipes, ${n.styleKits} style kits, ${n.fonts} font pairings, ${n.foundations} HIG chapters, ${n.prompts} self-contained prompts, and ${n.websites} exemplar websites.`;
 
@@ -26,7 +26,7 @@ const jsonLd = {
     {
       '@type': 'WebSite',
       name: 'ui.md',
-      alternateName: 'uimd.dev',
+      alternateName: ['uimd', 'uimd.dev'],
       url: 'https://uimd.dev/',
       publisher: {
         '@id': 'https://uimd.dev/#organization'
@@ -189,8 +189,6 @@ const jsonLd = {
 <AppLayout
   title={HOME_TITLE}
   path="/"
-  ogTitle="ui.md — UI Craft, Sound, Apple HIG & Anti-Slop Reference"
-  twitterTitle="ui.md — UI Craft, Sound, HIG & Anti-Slop Reference"
   {description}
   {ogDescription}
   {twitterDescription}

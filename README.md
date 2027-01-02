@@ -42,6 +42,12 @@ npx uimd-dev tokens all --format tailwind > src/tokens.css
 
 Install globally with `npm install -g uimd-dev` to use the short `uimd` command directly.
 
+Add the six agent skills in [`skills/`](skills) to Claude Code, Cursor, Codex, and other agents that read `SKILL.md` files:
+
+```bash
+npx skills add marcus-yap/agent-ui-library
+```
+
 Or call the public, zero-auth, read-only **`/api/v1/*`** REST API directly (CORS `*`, backward-compatible `/api/*` aliases, `X-API-Version: v1`, 180-day `Deprecation`/`Sunset` policy, dynamic per-IP IETF `RateLimit` headers at `120 req/min`, and RFC 9457 `application/problem+json` errors). See the **[API & Developer Portal](https://uimd.dev/developers)** for OpenAPI 3.1.0, quickstarts, and the live sandbox:
 
 ```bash

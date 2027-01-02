@@ -81,7 +81,7 @@ const CONTENT: Record<Section, { description: string; groups: Group[] }> = {
     groups: byCategory(PROMPT_CATEGORIES, PROMPT_LIBRARY, (e) => ({ name: e.title, text: e.summary, prompt: e.prompt })),
   },
   explore: {
-    description: `${INDUSTRIES.length} templates for kinds of business, each with its look, words, and page structure, ${WEBSITES_LIBRARY.length} websites worth studying, with notes on their type, surfaces, and details, and ${ECOSYSTEM_RESOURCES.length} libraries, skills, and guides for building interfaces.`,
+    description: `${INDUSTRIES.length} website templates by kind of business, ${WEBSITES_LIBRARY.length} websites worth studying, and ${ECOSYSTEM_RESOURCES.length} libraries, skills, and guides for building interfaces.`,
     groups: [
       ...INDUSTRY_SECTORS.map((sector) => ({
         title: sector.title,

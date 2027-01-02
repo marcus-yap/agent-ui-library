@@ -5,6 +5,7 @@ import CopyBlock from '../../layouts/CopyBlock.astro';
 import EntryLayout from '../../layouts/EntryLayout.astro';
 import { CATALOG } from '../../data/catalog';
 import { CATEGORY_MAP } from '../../data/categories';
+import { metaDescription } from '../../utils/metaDescription';
 import { touchHintOf } from '../../utils/touchHint';
 
 export function getStaticPaths() {
@@ -24,8 +25,8 @@ const related = Array.from({ length: Math.min(6, siblings.length - 1) }, (_, i) 
   section="patterns"
   id={item.id}
   title={item.title}
-  titleSuffix="UI pattern, code, and agent prompt"
-  description={`${item.summary} Includes a live demo, timing spec, accessibility notes, code, and a copy-ready prompt.`}
+  titleSuffix="UI pattern and code"
+  description={metaDescription(item.summary, 'Live demo, code, and a copy-ready prompt.')}
   lead={item.summary}
   meta={[category.title, item.timingSpec, ...(item.platforms ?? [])]}
   keywords={item.tags}
