@@ -31,7 +31,7 @@ Commands:
   help                            Show this help text
 
 Options:
-  --type <type>                   all | pattern | dictionary | sound | style | font | foundation | prompt | website | ecosystem
+  --type <type>                   all | pattern | dictionary | sound | style | font | foundation | prompt | website | industry | ecosystem
   --platform <platform>           web | mobile | desktop (search) or web | ios | desktop (pack)
   --render <mode>                 all | css | canvas
   --limit <1..50>                 Maximum number of search results

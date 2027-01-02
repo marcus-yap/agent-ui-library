@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
@@ -34,7 +34,13 @@ const extras: Record<string, () => Promise<string>> = {
   },
 };
 
-/** Write a Markdown version next to each site page, such as about.md. proxy.ts serves it for Accept: text/markdown. */
+/** Folders with one page for each library entry, such as patterns/hit-slop.html. */
+const ENTRY_FOLDERS = ['patterns', 'dictionary', 'hig', 'industries'];
+
+/**
+ * Write a Markdown version next to each site page and entry page, such as about.md and patterns/hit-slop.md.
+ * proxy.ts serves it for Accept: text/markdown.
+ */
 export function pageMarkdown(): AstroIntegration {
   return {
     name: 'page-markdown',
@@ -49,6 +55,16 @@ export function pageMarkdown(): AstroIntegration {
             await writeFile(path.join(root, `${route}.md`), `${markdown}\n${links}\n`);
           }),
         );
+        for (const folder of ENTRY_FOLDERS) {
+          const pages = (await readdir(path.join(root, folder))).filter((name) => name.endsWith('.html'));
+          await Promise.all(
+            pages.map(async (name) => {
+              const file = path.join(root, folder, name);
+              const markdown = htmlToMarkdown(await readFile(file, 'utf8'), 'doc');
+              await writeFile(file.replace(/\.html$/, '.md'), markdown);
+            }),
+          );
+        }
       },
     },
   };

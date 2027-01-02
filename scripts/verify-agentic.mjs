@@ -365,20 +365,27 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
     assert.equal(res.headers.get('vary'), 'Accept');
   });
 
-  await checkAsync('entry pages have a Markdown version for every pattern, term, and guideline', async () => {
+  await checkAsync('every entry page has its own Markdown file, and a wrong address is a Markdown 404', async () => {
     const read = (name) => JSON.parse(fs.readFileSync(path.join(publicDir, name), 'utf8'));
     const routes = [
       ...read('catalog.json').items.map((e) => `/patterns/${e.id}`),
       ...read('dictionary.json').terms.map((e) => `/dictionary/${e.id}`),
       ...read('foundations.json').chapters.map((e) => `/hig/${e.id}`),
+      ...read('industries.json').industries.map((e) => `/industries/${e.id}`),
     ];
     for (const route of routes) {
       const res = proxy(new Request(`${SITE_URL}${route}`, { headers: { Accept: 'text/markdown' } }));
-      const target = res.headers.get('x-middleware-rewrite');
-      assert.ok(target, `${route} does not rewrite for Accept: text/markdown`);
-      const md = await packMod.GET(new Request(target));
-      assert.equal(md.status, 200, `${route} Markdown returned ${md.status}`);
-      assert.ok((await md.text()).includes(route.split('/')[2]), `${route} Markdown does not contain the entry`);
+      assert.equal(res.headers.get('x-middleware-rewrite'), `${SITE_URL}${route}.md`, `${route} has no Markdown version`);
+      assert.match(res.headers.get('content-type') ?? '', /text\/markdown/);
+      const h1 = fs.readFileSync(path.join(distDir, `${route}.html`), 'utf8').match(/<h1[^>]*>([\s\S]+?)<\/h1>/)[1];
+      const md = fs.readFileSync(path.join(distDir, `${route}.md`), 'utf8');
+      assert.ok(md.startsWith(`# ${h1.replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#39;', "'").replaceAll('&amp;', '&')}\n`), `${route}.md is about something else`);
+    }
+    // An ID from another collection, and one that does not exist.
+    for (const wrong of ['/patterns/apple-hig', '/patterns/nonexistent', '/hig/hit-slop']) {
+      const res = proxy(new Request(`${SITE_URL}${wrong}`, { headers: { Accept: 'text/markdown' } }));
+      assert.equal(res.status, 404, `${wrong} should be a 404`);
+      assert.match(res.headers.get('content-type') ?? '', /text\/markdown/);
     }
     for (const { path: section } of sections) {
       const res = proxy(new Request(`${SITE_URL}${section}`, { headers: { Accept: 'text/markdown' } }));
@@ -653,7 +660,7 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
   });
 
   await checkAsync('api/search "Bundle top results" links resolve fully in api/pack for every type', async () => {
-    for (const type of ['pattern', 'dictionary', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'ecosystem']) {
+    for (const type of ['pattern', 'dictionary', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'industry', 'ecosystem']) {
       const md = await (await searchMod.GET(new Request(`${SITE_URL}/api/search?type=${type}&format=md`))).text();
       const link = md.match(/Bundle top results: `([^`]+)`/)?.[1];
       assert.ok(link, `No bundle link for type=${type}`);
@@ -786,13 +793,14 @@ check('vercel.json security headers, enforced CSP, and API maxDuration', () => {
   }
 });
 
-check('every pattern, dictionary term, and guideline has an indexable page in the sitemap', () => {
+check('every pattern, dictionary term, guideline, and template has an indexable page in the sitemap', () => {
   const sitemap = fs.readFileSync(path.join(publicDir, 'sitemap.xml'), 'utf8');
   const read = (name) => JSON.parse(fs.readFileSync(path.join(publicDir, name), 'utf8'));
   const entries = [
     ...read('catalog.json').items.map((e) => [`/patterns/${e.id}`, e.title]),
     ...read('dictionary.json').terms.map((e) => [`/dictionary/${e.id}`, e.term]),
     ...read('foundations.json').chapters.map((e) => [`/hig/${e.id}`, e.title]),
+    ...read('industries.json').industries.map((e) => [`/industries/${e.id}`, e.name]),
   ];
   const titles = new Set();
   for (const [route, name] of entries) {

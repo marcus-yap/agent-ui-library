@@ -11,7 +11,7 @@ const APP_VERSION: string = readJson('package.json').version;
 const apiPathCount = Object.keys(readJson('public/openapi.json').paths).length;
 const antiPatternCount = CATALOG.filter((item) => item.category === 'anti-patterns').length;
 
-const description = `ui.md (uimd.dev), curated by Marcus — ${n.patterns} interactive UI patterns, ${n.dictionary} UI/UX dictionary terms, ${n.sounds} procedural Web Audio UI sounds, ${n.styleKits} brand style kits, ${n.fonts} font pairings, ${n.blueprints} layout blueprints, ${n.foundations} Guidelines & HIG chapters, ${n.prompts} self-contained prompts, ${n.websites} exemplar websites, and ${n.ecosystem} ecosystem tools.`;
+const description = `ui.md (uimd.dev), curated by Marcus — ${n.patterns} interactive UI patterns, ${n.dictionary} UI/UX dictionary terms, ${n.sounds} procedural Web Audio UI sounds, ${n.styleKits} brand style kits, ${n.fonts} font pairings, ${n.blueprints} layout blueprints, ${n.foundations} Guidelines & HIG chapters, ${n.prompts} self-contained prompts, ${n.websites} exemplar websites, ${n.industries} industry templates, and ${n.ecosystem} ecosystem tools.`;
 const ogDescription = `${n.patterns} live UI patterns, ${n.dictionary} UI/UX dictionary terms, ${n.sounds} Web Audio sound recipes, ${n.styleKits} brand style kits, ${n.fonts} font pairings, ${n.foundations} HIG chapters, ${n.prompts} self-contained prompts, ${n.websites} exemplar websites, and live search/pack/token APIs.`;
 const twitterDescription = `${n.patterns} live UI patterns, ${n.sounds} UI sound recipes, ${n.styleKits} style kits, ${n.fonts} font pairings, ${n.foundations} HIG chapters, ${n.prompts} self-contained prompts, and ${n.websites} exemplar websites.`;
 
@@ -153,6 +153,12 @@ const jsonLd = {
         {
           '@type': 'DataDownload',
           encodingFormat: 'application/json',
+          contentUrl: 'https://uimd.dev/industries.json',
+          name: 'Industry Templates JSON'
+        },
+        {
+          '@type': 'DataDownload',
+          encodingFormat: 'application/json',
           contentUrl: 'https://uimd.dev/sounds.json',
           name: 'UI Sound Engineering recipes JSON'
         },
@@ -223,6 +229,7 @@ const jsonLd = {
       <li><a href="/foundations.json">/foundations.json</a> — {n.foundations} Foundations &amp; HIG chapters JSON</li>
       <li><a href="/prompts.json">/prompts.json</a> — {n.prompts} self-contained agent prompts JSON</li>
       <li><a href="/websites.json">/websites.json</a> — {n.websites} curated exemplar websites JSON</li>
+      <li><a href="/industries.json">/industries.json</a> — {n.industries} website templates for kinds of business JSON</li>
       <li><a href="/sounds.json">/sounds.json</a> — {n.sounds} Web Audio UI sound engineering recipes JSON</li>
       <li><a href="/styles.json">/styles.json</a> — {n.styleKits} brand style kits, {n.fonts} font pairings, and {n.blueprints} layout blueprints JSON</li>
       <li><a href="/ecosystem.json">/ecosystem.json</a> — {n.ecosystem} ecosystem resources JSON</li>
@@ -232,13 +239,14 @@ const jsonLd = {
     <ul>
       {Object.values(SECTIONS).map(({ path, title }) => <li><a href={path}>{title}</a></li>)}
     </ul>
-    <h2>About, Contact, and Privacy</h2>
+    <h2>About this site</h2>
     <nav aria-label="Site information">
       <ul>
         <li><a href="/developers">Developer Portal</a> — ui.md API reference and sandbox</li>
         <li><a href="/cli">CLI Tool</a> — <code>uimd</code> command-line usage for coding agents</li>
         <li><a href="/about">About ui.md</a> — Mission, methodology, open-source MIT maintenance, and catalog totals</li>
         <li><a href="/contact">Contact</a> — GitHub Issues, private security reports, and removal requests</li>
+        <li><a href="/accessibility">Accessibility</a> — What works, how it is tested, and the known limits</li>
         <li><a href="/privacy">Privacy Policy</a> — Zero tracking cookies, cookieless aggregate Vercel Web Analytics, local preferences only</li>
       </ul>
     </nav>

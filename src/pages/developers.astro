@@ -1,4 +1,5 @@
 ---
+import { readFileSync } from 'node:fs';
 import { API_VERSION, API_VERSION_DATE, CORS_HEADERS, MAX_PACK_IDS, QUERY, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS } from '../../api/_contract';
 import PageLayout from '../layouts/PageLayout.astro';
 import { LIBRARY_COUNTS } from '../data/counts';
@@ -33,6 +34,7 @@ const page = {
     ],
   },
 };
+const apiPathCount = Object.keys(JSON.parse(readFileSync('public/openapi.json', 'utf8')).paths).length;
 ---
 
 <PageLayout {...page}>
@@ -50,7 +52,7 @@ const page = {
     <ul>
       <li><strong>Rate limit:</strong> <code>{RATE_LIMIT_MAX}</code> requests per <code>{RATE_LIMIT_WINDOW_SECONDS}s</code> per IP (see <a href="#versioning">Versioning &amp; rate limits</a> below).</li>
       <li><strong>Content negotiation:</strong> Request <code>Accept: application/json</code> for typed JSON or <code>Accept: text/markdown</code> for compact Markdown responses.</li>
-      <li><strong>Function calling:</strong> All 15 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and explicit typed parameter schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
+      <li><strong>Function calling:</strong> All {apiPathCount} operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and explicit typed parameter schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
     </ul>
   </section>
   <section id="versioning">
@@ -130,7 +132,7 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
         </tbody>
       </table>
     </div>
-    <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> ({LIBRARY_COUNTS.patterns} patterns), <code>/dictionary.json</code> ({LIBRARY_COUNTS.dictionary} terms), <code>/sounds.json</code> ({LIBRARY_COUNTS.sounds}), <code>/styles.json</code> ({LIBRARY_COUNTS.styleKits} kits, {LIBRARY_COUNTS.fonts} fonts), <code>/foundations.json</code> ({LIBRARY_COUNTS.foundations}), <code>/prompts.json</code> ({LIBRARY_COUNTS.prompts}), <code>/websites.json</code> ({LIBRARY_COUNTS.websites}), and <code>/ecosystem.json</code> ({LIBRARY_COUNTS.ecosystem}).</p>
+    <p>Bulk cached JSON feeds are also documented in <a href="/openapi.json">/openapi.json</a>: <code>/catalog.json</code> ({LIBRARY_COUNTS.patterns} patterns), <code>/dictionary.json</code> ({LIBRARY_COUNTS.dictionary} terms), <code>/sounds.json</code> ({LIBRARY_COUNTS.sounds}), <code>/styles.json</code> ({LIBRARY_COUNTS.styleKits} kits, {LIBRARY_COUNTS.fonts} fonts), <code>/foundations.json</code> ({LIBRARY_COUNTS.foundations}), <code>/prompts.json</code> ({LIBRARY_COUNTS.prompts}), <code>/websites.json</code> ({LIBRARY_COUNTS.websites}), <code>/industries.json</code> ({LIBRARY_COUNTS.industries}), and <code>/ecosystem.json</code> ({LIBRARY_COUNTS.ecosystem}).</p>
   </section>
   <section id="errors">
     <h2>Structured JSON error responses (RFC 9457)</h2>

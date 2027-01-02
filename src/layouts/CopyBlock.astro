@@ -7,6 +7,6 @@ const { text, label } = Astro.props;
 ---
 
 <div class="copy-block">
-  <button type="button" data-copy aria-label={`Copy ${label}`}>Copy</button>
+  <button type="button" data-markdown-skip data-copy aria-label={`Copy ${label}`}>Copy</button>
   <pre tabindex="0"><code set:text={text} /></pre>
 </div>

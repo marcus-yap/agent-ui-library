@@ -58,11 +58,14 @@ for (const id of SECTION_IDS) {
   test(`${SECTIONS[id].path} opens on its section, with no hero, loading state, or jump`, async ({ page }) => {
     await page.addInitScript(() => {
       const seen: string[] = [];
+      let filled = false; // the browser can report #root before it has read what is inside
       Object.assign(window, { seen });
       new MutationObserver(() => {
+        const size = document.querySelector('#root')?.childElementCount;
+        if (size) filled = true;
         if (document.querySelector('#home-banner')) seen.push('hero');
         if (document.querySelector('#root [role="status"].min-h-\\[100dvh\\]')) seen.push('loading');
-        if (document.querySelector('#root')?.childElementCount === 0) seen.push('blank');
+        if (filled && size === 0) seen.push('blank');
       }).observe(document, { childList: true, subtree: true });
       addEventListener('scroll', () => seen.push('scroll'));
     });
@@ -503,15 +506,25 @@ test('skipping the cards off screen does not change the height of the page', asy
     });
   });
   await page.goto('/patterns');
-  const grid = page.locator('[data-settled]');
-  await expect(grid).toBeVisible();
-  await page.waitForTimeout(500);
-  const heights = await grid.evaluate((el) => {
-    const skipping = el.getBoundingClientRect().height;
-    for (const card of el.children) (card as HTMLElement).style.contentVisibility = 'visible'; // lay out every card
-    return [skipping, el.getBoundingClientRect().height];
-  });
-  expect(Math.abs(heights[0] - heights[1])).toBeLessThan(2);
+  const error = async () => {
+    await expect(page.locator('[data-settled]')).toBeVisible();
+    await page.waitForTimeout(400);
+    return page.locator('[data-settled]').evaluate((el) => {
+      const skipping = el.getBoundingClientRect().height;
+      for (const card of el.children) (card as HTMLElement).style.contentVisibility = 'visible'; // lay out every card
+      const real = el.getBoundingClientRect().height;
+      for (const card of el.children) (card as HTMLElement).style.contentVisibility = '';
+      return Math.abs(skipping - real);
+    });
+  };
+  expect(await error(), 'at first').toBeLessThan(2);
+  await page.setViewportSize({ width: 700, height: 900 });
+  expect(await error(), 'after a resize').toBeLessThan(2);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole('button', { name: /^Motion/ }).first().click();
+  expect(await error(), 'after a filter').toBeLessThan(2);
+  await page.getByRole('button', { name: /^All/ }).first().click();
+  expect(await error(), 'with all cards again').toBeLessThan(2);
 });
 
 test('scrolling does not redraw the page', async ({ page }) => {
