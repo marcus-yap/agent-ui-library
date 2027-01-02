@@ -5,19 +5,12 @@ import '../styles/pages.css';
 import type { ComponentProps } from 'astro/types';
 import BaseHead from './BaseHead.astro';
 import { SECTIONS } from '../collections';
-import { REPO_URL } from '../site';
+import { REPO_URL, SITE_PAGES } from '../site';
 
 type Props = ComponentProps<typeof BaseHead> & { maxWidth?: number; section?: string };
 
 const { maxWidth = 720, section, ...head } = Astro.props;
-const NAV = [
-  ['/patterns', 'Patterns'],
-  ['/developers', 'Developers'],
-  ['/cli', 'CLI'],
-  ['/about', 'About'],
-  ['/contact', 'Contact'],
-  ['/privacy', 'Privacy'],
-];
+const NAV = [SECTIONS.patterns, ...SITE_PAGES];
 ---
 
 <!doctype html>
@@ -31,7 +24,7 @@ const NAV = [
         <a href="/" class="brand">ui<span class="brand-dot">.md</span></a>
         <nav class="nav-links" aria-label="Site navigation">
           {
-            NAV.map(([href, label]) =>
+            NAV.map(({ path: href, label }) =>
               href === head.path ? (
                 <a href={href} aria-current="page" class="active">{label}</a>
               ) : (
@@ -51,12 +44,7 @@ const NAV = [
         <span>ui.md · Curated by Marcus · Open-source MIT reference</span>
         <nav class="footer-links" aria-label="Footer links">
           <a href="/">Home</a>
-          {Object.values(SECTIONS).map(({ path, label }) => <a href={path}>{label}</a>)}
-          <a href="/developers">Developers</a>
-          <a href="/cli">CLI</a>
-          <a href="/about">About</a>
-          <a href="/contact">Contact</a>
-          <a href="/privacy">Privacy</a>
+          {[...Object.values(SECTIONS), ...SITE_PAGES].map(({ path, label }) => <a href={path}>{label}</a>)}
           <a href={REPO_URL} target="_blank" rel="noreferrer">GitHub</a>
         </nav>
       </div>
