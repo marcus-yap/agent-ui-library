@@ -35,7 +35,7 @@ export const SKILLS = [
   {
     name: 'ui-design-foundations',
     path: 'skills/ui-design-foundations/SKILL.md',
-    description: 'Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.',
+    description: 'Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, keyboard and touch, Gestalt, responsive layout, forms, tables, and AI interfaces.',
   },
   {
     name: 'ui-craft-motion',

@@ -46,14 +46,15 @@ export async function GET(request: Request): Promise<Response> {
       const guide = [
         '# ui.md — Shareable Prompt Pack API',
         '',
-        'Pass comma-separated IDs (up to 40) from any collection (patterns, foundations, prompts, websites, ecosystem tools, and more):',
+        'Pass comma-separated IDs (up to 40) from any collection (patterns, foundations, prompts, industry templates, websites, ecosystem tools, and more):',
         '',
         '```text',
-        '/api/pack?ids=liquid-glass-control-layer,overshoot-toggle,asd-ste100-plain-technical-english',
+        '/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle,asd-ste100-plain-technical-english',
+        '/api/v1/pack?ids=restaurant-bistro&look=vintage&export=design',
         '```',
         '',
-        'Optional query parameter: `format=md` (default) or `format=json`.',
-        'Find IDs with `/api/search?q=<topic>&format=md` or browse the web showcase.',
+        'Optional query parameters: `export` (`design`, `claude`, `agents`, `cursorrules`, or `tokens`) builds a project file, `look` sets the look of an industry template, and `name`, `brief`, `platform`, `mode`, and `accent` describe the project. `format` is `md` (default) or `json`.',
+        'Find IDs with `/api/v1/search?q=<topic>&format=md` or at https://uimd.dev/. All parameters: https://uimd.dev/developers#endpoints.',
         '',
       ].join('\n');
 
@@ -61,8 +62,8 @@ export async function GET(request: Request): Promise<Response> {
         return new Response(
           JSON.stringify(
             {
-              usage: '/api/pack?ids=id1,id2&format=md|json',
-              example: '/api/pack?ids=liquid-glass-control-layer,overshoot-toggle',
+              usage: '/api/v1/pack?ids=id1,id2&export=design|claude|agents|cursorrules|tokens&look=<look>&format=md|json',
+              example: '/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle',
               maxIds: MAX_PACK_IDS,
             },
             null,

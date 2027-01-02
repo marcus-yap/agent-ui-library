@@ -9,7 +9,7 @@ labels: bug
 Describe the unexpected behavior clearly.
 
 ## Where?
-- URL / tab / pattern ID / API endpoint / CLI command:
+- URL / section / pattern ID / API endpoint / CLI command:
 - Browser / OS / Node version:
 
 ## Steps to reproduce

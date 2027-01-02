@@ -12,8 +12,8 @@ const apiPathCount = Object.keys(readJson('public/openapi.json').paths).length;
 const antiPatternCount = CATALOG.filter((item) => item.category === 'anti-patterns').length;
 
 const description = `${n.patterns} live UI patterns, platform guidelines, and design prompts to copy into Claude Code, Cursor, or Codex. Free and open source, with no sign-up.`;
-const ogDescription = `${n.patterns} live UI patterns, ${n.dictionary} UI/UX dictionary terms, ${n.sounds} Web Audio sound recipes, ${n.styleKits} brand style kits, ${n.fonts} font pairings, ${n.foundations} HIG chapters, ${n.prompts} self-contained prompts, ${n.websites} exemplar websites, and live search/pack/token APIs.`;
-const twitterDescription = `${n.patterns} live UI patterns, ${n.sounds} UI sound recipes, ${n.styleKits} style kits, ${n.fonts} font pairings, ${n.foundations} HIG chapters, ${n.prompts} self-contained prompts, and ${n.websites} exemplar websites.`;
+const ogDescription = `${n.patterns} live UI patterns, ${n.dictionary} UI/UX dictionary terms, ${n.sounds} Web Audio sound recipes, ${n.styleKits} brand style kits, ${n.fonts} font pairings, ${n.foundations} HIG chapters, ${n.prompts} self-contained prompts, ${n.industries} industry website templates, ${n.websites} exemplar websites, and live search/pack/token APIs.`;
+const twitterDescription = `${n.patterns} live UI patterns, ${n.sounds} UI sound recipes, ${n.styleKits} style kits, ${n.fonts} font pairings, ${n.foundations} HIG chapters, ${n.prompts} self-contained prompts, ${n.industries} website templates, and ${n.websites} exemplar websites.`;
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -31,7 +31,7 @@ const jsonLd = {
       publisher: {
         '@id': 'https://uimd.dev/#organization'
       },
-      description: 'Cross-platform interactive UI craft showcase, Web Audio sound recipes, brand style kits, font pairings, Foundations & HIG guide, self-contained AI coding agent prompt library, curated exemplar websites, and anti-slop reference.'
+      description: 'Cross-platform interactive UI craft showcase, Web Audio sound recipes, brand style kits, font pairings, Foundations & HIG guide, self-contained AI coding agent prompt library, UI/UX dictionary, industry website templates, curated exemplar websites, and anti-slop reference.'
     },
     {
       '@type': 'SoftwareApplication',
@@ -65,7 +65,7 @@ const jsonLd = {
         price: '0',
         priceCurrency: 'USD'
       },
-      description: 'Interactive UI pattern catalog, Apple HIG / Material 3 / Fluent 2 reference, Web Audio sound specs, copy-ready self-contained agent prompts, curated websites, official uimd CLI, and versioned live API endpoints (/api/v1/health, /api/v1/search, /api/v1/pack, /api/v1/tokens).'
+      description: 'Interactive UI pattern catalog, Apple HIG / Material 3 / Fluent 2 reference, Web Audio sound specs, copy-ready self-contained agent prompts, industry website templates, curated websites, official uimd CLI, and versioned live API endpoints (/api/v1/health, /api/v1/search, /api/v1/pack, /api/v1/tokens).'
     },
     {
       '@type': 'WebAPI',
@@ -88,7 +88,7 @@ const jsonLd = {
       publisher: {
         '@id': 'https://uimd.dev/#organization'
       },
-      description: `Machine-readable catalog of ${n.patterns} cross-platform UI patterns, ${n.dictionary} UI/UX dictionary terms, ${n.sounds} procedural Web Audio UI sounds, ${n.styleKits} brand style kits, ${n.fonts} font pairings, ${n.blueprints} layout blueprints, ${n.foundations} Guidelines & HIG chapters, ${n.prompts} self-contained AI coding agent prompts, ${n.websites} exemplar websites, and ${n.ecosystem} ecosystem resources.`,
+      description: `Machine-readable catalog of ${n.patterns} cross-platform UI patterns, ${n.dictionary} UI/UX dictionary terms, ${n.sounds} procedural Web Audio UI sounds, ${n.styleKits} brand style kits, ${n.fonts} font pairings, ${n.blueprints} layout blueprints, ${n.foundations} Guidelines & HIG chapters, ${n.prompts} self-contained AI coding agent prompts, ${n.industries} industry website templates, ${n.websites} exemplar websites, and ${n.ecosystem} ecosystem resources.`,
       url: 'https://uimd.dev/',
       license: 'https://opensource.org/licenses/MIT',
       isAccessibleForFree: true,
@@ -201,13 +201,13 @@ const jsonLd = {
   </Fragment>
   <main style="max-width: 760px; margin: 48px auto; padding: 0 24px; font-family: -apple-system, BlinkMacSystemFont, sans-serif; color: var(--ink); line-height: 1.55;">
     <h1>ui.md — UI patterns, Apple HIG, sound, and anti-slop API</h1>
-    <p>Cross-platform interactive UI craft showcase at uimd.dev, curated by Marcus for humans and AI coding agents. Contains {n.patterns} live UI patterns across Web, Mobile, and Desktop, {n.dictionary} UI/UX dictionary terms, {n.sounds} procedural Web Audio UI sounds, {n.styleKits} brand style kits, {n.fonts} font pairings, {n.blueprints} layout blueprints, {n.foundations} Guidelines and Human Interface Guidelines chapters, {n.prompts} self-contained copy-ready AI coding agent prompts, {n.websites} curated exemplar websites, and {n.ecosystem} ecosystem tools.</p>
+    <p>Cross-platform interactive UI craft showcase at uimd.dev, curated by Marcus for humans and AI coding agents. Contains {n.patterns} live UI patterns across Web, Mobile, and Desktop, {n.dictionary} UI/UX dictionary terms, {n.sounds} procedural Web Audio UI sounds, {n.styleKits} brand style kits, {n.fonts} font pairings, {n.blueprints} layout blueprints, {n.foundations} Guidelines and Human Interface Guidelines chapters, {n.prompts} self-contained copy-ready AI coding agent prompts, {n.industries} website templates for kinds of business, {n.websites} curated exemplar websites, and {n.ecosystem} ecosystem tools.</p>
     <h2>Live UI Pattern Catalog ({n.patterns} Patterns)</h2>
     <p>Explore tactile micro-interactions, spatial transitions, perceived-performance loaders, keyboard navigation ergonomics, typography and form polish, native iOS/Android mobile gestures, macOS/Windows desktop patterns, and {antiPatternCount} side-by-side anti-slop UI comparisons. Every pattern includes timing specifications, accessibility notes, Do/Avoid rules, and CSS snippets.</p>
     <h2>Foundations and Human Interface Guidelines ({n.foundations} Chapters)</h2>
-    <p>Structured reference rules covering Apple HIG and Liquid Glass, Material Design 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA contrast, Gestalt layout principles, and the production CSS baseline.</p>
-    <h2>Self-Contained Agent Prompts and Great Websites</h2>
-    <p>Every prompt copies completely self-contained with zero broken local file paths, including ASD-STE100 plain technical English, DESIGN.md brief gate, the 3-step unslop audit, modern CSS audits, and WCAG/HIG reviews. Browse {n.websites} real exemplar websites with structured craft tear-downs, clickable notable pattern tags, and original style prompts.</p>
+    <p>Structured reference rules covering Apple HIG and Liquid Glass, Material Design 3 Expressive, Fluent 2, Vercel Web Interface Guidelines, Emil Kowalski motion laws, OKLCH dark-mode luminance ladders, typography math, WCAG 2.2 AA contrast, keyboard and touch, Gestalt layout principles, responsive layout, forms, tables, AI interfaces, and the production CSS baseline.</p>
+    <h2>Self-Contained Agent Prompts, Templates, and Websites</h2>
+    <p>Every prompt copies completely self-contained with zero broken local file paths, including ASD-STE100 plain technical English, DESIGN.md brief gate, the 3-step unslop audit, modern CSS audits, and WCAG/HIG reviews. Pick one of {n.industries} website templates for a kind of business, each in three to six looks with sample copy and a prompt. Browse {n.websites} real exemplar websites with structured craft tear-downs, clickable notable pattern tags, and original style prompts.</p>
     <h2>Live Agent APIs and Machine-Readable Indexes</h2>
     <ul>
       <li><a href="/developers">/developers</a> — ui.md API Documentation &amp; Developer Portal (auth model, quickstarts, RFC 9457 errors, live sandbox)</li>
@@ -217,7 +217,7 @@ const jsonLd = {
       <li><a href="/api/v1/health">/api/v1/health</a> — Service status, API version, rate limits, and live catalog totals</li>
       <li><a href="/llms.txt">/llms.txt</a> — Compact llmstxt.org Markdown index</li>
       <li><a href="/llms-full.txt">/llms-full.txt</a> — Complete single-file reference</li>
-      <li><a href="/api/v1/search?q=glass&amp;format=md">/api/v1/search</a> — Search patterns, dictionary terms, HIGs, prompts, websites, and tools (JSON or Markdown)</li>
+      <li><a href="/api/v1/search?q=glass&amp;format=md">/api/v1/search</a> — Search patterns, dictionary terms, HIGs, prompts, templates, websites, and tools (JSON or Markdown)</li>
       <li><a href="/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle">/api/v1/pack</a> — Shareable Markdown/JSON prompt pack builder</li>
       <li><a href="/api/v1/tokens?preset=apple-hig">/api/v1/tokens</a> — Downloadable Apple HIG, dark ladder, and motion CSS/Tailwind token presets</li>
       <li><a href="/catalog.json">/catalog.json</a> — {n.patterns} UI patterns JSON</li>
@@ -229,7 +229,7 @@ const jsonLd = {
       <li><a href="/sounds.json">/sounds.json</a> — {n.sounds} Web Audio UI sound engineering recipes JSON</li>
       <li><a href="/styles.json">/styles.json</a> — {n.styleKits} brand style kits, {n.fonts} font pairings, and {n.blueprints} layout blueprints JSON</li>
       <li><a href="/ecosystem.json">/ecosystem.json</a> — {n.ecosystem} ecosystem resources JSON</li>
-      <li><a href="https://github.com/marcus-yap">GitHub Organization (marcus-yap)</a> &amp; <a href="https://github.com/marcus-yap/agent-ui-library">Source Repository</a></li>
+      <li><a href="https://github.com/marcus-yap">GitHub Profile (marcus-yap)</a> &amp; <a href="https://github.com/marcus-yap/agent-ui-library">Source Repository</a></li>
     </ul>
     <h2>Browse by page</h2>
     <ul>

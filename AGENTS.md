@@ -15,7 +15,7 @@ This is the only agent guide in the repository. `CLAUDE.md` imports it. Edit thi
 
 | Task | Load first |
 |---|---|
-| Apple HIG / Liquid Glass, Material 3, Fluent 2, Vercel Guidelines, OKLCH dark mode, accent polarity, motion vocab, WCAG 2.2 AA, Gestalt | `skills/ui-design-foundations/SKILL.md` |
+| Apple HIG / Liquid Glass, Material 3, Fluent 2, Vercel Guidelines, OKLCH dark mode, accent polarity, motion vocab, WCAG 2.2 AA, Gestalt, forms, tables, responsive layout, AI interfaces | `skills/ui-design-foundations/SKILL.md` |
 | Web controls, hover states, transitions, drag physics, modals | `skills/ui-craft-motion/SKILL.md` |
 | iOS, Android, macOS, Windows native-feel patterns & ergonomics | `skills/ui-mobile-desktop/SKILL.md` |
 | Loading states, SWR, optimistic UI, ⌘K menus, hit slop, forms, typography | `skills/ui-product-polish/SKILL.md` |
@@ -23,7 +23,7 @@ This is the only agent guide in the repository. `CLAUDE.md` imports it. Edit thi
 | Copy-ready prompts (ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, HIG/WCAG/Vercel reviews) | `skills/agent-prompts/SKILL.md` |
 | UI/UX dictionary terms (`"make it pop"` → exact term) | `public/dictionary.json` |
 | Procedural Web Audio sounds, style kits, font pairings, blueprints, websites | `public/sounds.json`, `public/styles.json`, `public/websites.json` |
-| Websites for a kind of business (restaurant, clinic, trades, and more) | `public/industries.json`, or `https://uimd.dev/industries/<id>.md` |
+| Websites for a kind of business (restaurant, clinic, trades, and more) | `public/industries.json`, or `https://uimd.dev/industries/<id>.md`. For one look: `GET https://uimd.dev/api/v1/pack?ids=<id>&look=<look>&export=design` |
 | Libraries, skills, platform HIGs & inspiration archives | `ECOSYSTEM.md` or `public/ecosystem.json` |
 | Targeted low-token retrieval | `GET https://uimd.dev/api/v1/search?q=<topic>&format=md` |
 | Complete verbose reference (single file) | `public/llms-full.txt` |

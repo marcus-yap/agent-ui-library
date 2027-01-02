@@ -15,7 +15,7 @@ export const RATE_LIMIT_WINDOW_SECONDS = 60;
 /** Each slug is served at /api/v1/<slug>, with /api/<slug> as an alias. */
 export const API_SUMMARIES = {
   health: 'Check API health, versioning, and catalog totals',
-  search: 'Search patterns, sounds, styles, fonts, guidelines, prompts, websites, industry templates, and tools',
+  search: 'Search patterns, dictionary terms, sounds, styles, fonts, guidelines, prompts, websites, industry templates, and tools',
   pack: 'Bundle selected IDs into a self-contained spec',
   tokens: 'Export starter design tokens',
   preview: 'Fetch allowlisted website OG preview image',

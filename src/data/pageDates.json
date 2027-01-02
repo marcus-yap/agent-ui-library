@@ -1,22 +1,22 @@
 {
   "/": {
-    "hash": "db1b13d34c94",
+    "hash": "b96f4353e30c",
     "date": "2027-01-02"
   },
   "/developers": {
-    "hash": "ca3b4e787ddd",
+    "hash": "cdc323e9a477",
     "date": "2027-01-02"
   },
   "/cli": {
-    "hash": "e392b835c468",
+    "hash": "8c99168c3e35",
     "date": "2027-01-02"
   },
   "/about": {
-    "hash": "fc6cc50ea4dc",
+    "hash": "8d3179b0fe1a",
     "date": "2027-01-02"
   },
   "/contact": {
-    "hash": "38374f4730a5",
+    "hash": "6b555d182507",
     "date": "2027-01-02"
   },
   "/accessibility": {
@@ -24,7 +24,7 @@
     "date": "2027-01-02"
   },
   "/privacy": {
-    "hash": "a53425a0ab6d",
+    "hash": "cb5a35d268a3",
     "date": "2027-01-02"
   },
   "/patterns": {
@@ -1260,7 +1260,7 @@
     "date": "2027-01-02"
   },
   "/openapi.json": {
-    "hash": "e548c6bd4d64",
+    "hash": "e41b25120b38",
     "date": "2027-01-02"
   },
   "/.well-known/api-catalog": {
@@ -1268,11 +1268,11 @@
     "date": "2027-01-02"
   },
   "/llms.txt": {
-    "hash": "ac8565d1596b",
+    "hash": "53728e42871f",
     "date": "2027-01-02"
   },
   "/llms-full.txt": {
-    "hash": "a897d064e8ba",
+    "hash": "ed0827598665",
     "date": "2027-01-02"
   },
   "/catalog.json": {
@@ -1308,27 +1308,27 @@
     "date": "2027-01-02"
   },
   "/ecosystem.json": {
-    "hash": "f393ad3d5a9d",
+    "hash": "862cb2069f20",
     "date": "2027-01-02"
   },
   "/AGENTS.md": {
-    "hash": "4a7686f2158d",
+    "hash": "ac66c9136479",
     "date": "2027-01-02"
   },
   "/CLAUDE.md": {
-    "hash": "4a7686f2158d",
+    "hash": "ac66c9136479",
     "date": "2027-01-02"
   },
   "/ECOSYSTEM.md": {
-    "hash": "1b45043e9029",
+    "hash": "5b18701b6ea1",
     "date": "2027-01-02"
   },
   "/.well-known/agent-skills/index.json": {
-    "hash": "ae0bc64f253f",
+    "hash": "9922193dc3e0",
     "date": "2027-01-02"
   },
   "/skills/ui-design-foundations/SKILL.md": {
-    "hash": "c218447ec436",
+    "hash": "9344f993ac2e",
     "date": "2027-01-02"
   },
   "/skills/ui-craft-motion/SKILL.md": {

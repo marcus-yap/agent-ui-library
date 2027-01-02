@@ -11,4 +11,4 @@ Include the affected URL or endpoint, steps to reproduce, and any suggested fix.
 
 ## Content Removal Requests
 
-If you own or represent a website listed in the **Explore → Great Websites** directory and want its entry or preview image updated or removed, open a [GitHub issue](https://github.com/marcus-yap/agent-ui-library/issues) with the exact URL and details. Verified requests are handled promptly.
+If you own or represent a website listed in the **Explore → Websites** directory and want its entry or preview image updated or removed, open a [GitHub issue](https://github.com/marcus-yap/agent-ui-library/issues) with the exact URL and details. Verified requests are handled promptly.

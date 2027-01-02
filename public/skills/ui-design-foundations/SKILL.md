@@ -1,6 +1,6 @@
 ---
 name: ui-design-foundations
-description: Authoritative design foundations, platform HIGs (Apple Liquid Glass, Material 3 Expressive, Fluent 2), Vercel Web Interface Guidelines, Emil Kowalski's 7 motion laws, OKLCH dark mode elevation physics, typography math, WCAG 2.2 AA, and Gestalt UX laws.
+description: Authoritative design foundations, platform HIGs (Apple Liquid Glass, Material 3 Expressive, Fluent 2), Vercel Web Interface Guidelines, Emil Kowalski's 7 motion laws, OKLCH dark mode elevation physics, typography math, WCAG 2.2 AA, keyboard and touch, Gestalt UX laws, responsive layout, forms, tables, and AI interfaces.
 ---
 
 # UI Design Foundations & Platform HIGs

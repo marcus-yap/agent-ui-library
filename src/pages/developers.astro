@@ -11,7 +11,7 @@ const page = {
   fullTitle: 'ui.md API Docs & Developer Portal',
   description: 'Free, no-key API for UI patterns, design prompts, and design tokens, as JSON or Markdown. Quickstarts, OpenAPI 3.1 spec, error reference, and a live sandbox.',
   heading: 'ui.md API Documentation &amp; Developer Portal',
-  lead: 'Public, zero-auth, versioned REST API (/api/v1/*) and tooling for searching UI craft patterns, bundling prompt packs, exporting Apple HIG &amp; motion tokens, and integrating ui.md into AI coding agents.',
+  lead: 'Public, zero-auth, versioned REST API (/api/v1/*) and tooling for searching UI craft patterns, bundling prompt packs and industry templates, exporting Apple HIG &amp; motion tokens, and integrating ui.md into AI coding agents.',
   maxWidth: 880,
   jsonLd: {
     '@context': 'https://schema.org',
@@ -44,7 +44,7 @@ const apiPathCount = Object.keys(JSON.parse(readFileSync('public/openapi.json', 
     <a class="spec-card" href="/api/v1/health"><div class="spec-kicker">Health &amp; Totals</div><div class="spec-title">/api/v1/health</div></a>
     <a class="spec-card" href="/cli"><div class="spec-kicker">Official Tool</div><div class="spec-title">uimd CLI</div></a>
     <a class="spec-card" href="/llms.txt"><div class="spec-kicker">LLM Index</div><div class="spec-title">/llms.txt</div></a>
-    <a class="spec-card" href="https://github.com/marcus-yap" target="_blank" rel="noreferrer"><div class="spec-kicker">GitHub Org</div><div class="spec-title">github.com/marcus-yap</div></a>
+    <a class="spec-card" href="https://github.com/marcus-yap" target="_blank" rel="noreferrer"><div class="spec-kicker">GitHub</div><div class="spec-title">github.com/marcus-yap</div></a>
   </div>
   <section id="auth">
     <h2>API keys and authentication</h2>
@@ -75,6 +75,7 @@ const apiPathCount = Object.keys(JSON.parse(readFileSync('public/openapi.json', 
           <option value="/api/v1/search?type=dictionary&amp;q=make+it+pop">Search Dictionary: make it pop (200 JSON)</option>
           <option value="/api/v1/search?q=click+sound&amp;limit=2&amp;format=md">Search: click sound (200 Markdown)</option>
           <option value="/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle&amp;format=json">Prompt Pack (200 JSON)</option>
+          <option value="/api/v1/pack?ids=restaurant-bistro&amp;look=vintage&amp;export=design&amp;format=md">Template in one look: DESIGN.md (200 Markdown)</option>
           <option value="/api/v1/tokens?preset=apple-hig&amp;format=json">Tokens: apple-hig (200 JSON)</option>
           <option value="/api/v1/search?type=invalid">Error: 400 Invalid Parameter</option>
           <option value="/api/v1/nonexistent">Error: 404 Unknown Endpoint</option>
@@ -111,7 +112,8 @@ with urllib.request.urlopen('{SITE_URL}/api/v1/tokens?preset=apple-hig&amp;forma
 print(tokens['tokens']['light']['--accent'])</code></pre>
     <p><strong>Official CLI</strong> (see <a href="/cli">/cli</a> for full options)</p>
     <pre tabindex="0"><code>npx uimd-dev search "sf pro" --limit 3 --json
-npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</code></pre>
+npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design
+npx uimd-dev pack restaurant-bistro --look vintage --export design</code></pre>
   </section>
   <section id="endpoints">
     <h2>API endpoints reference</h2>
@@ -123,7 +125,7 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
         </thead>
         <tbody>
           <tr><td><code>GET /api/v1/health</code></td><td><code>get_api_health</code></td><td>Optional <code>X-API-Version</code></td><td><code>200</code> JSON health &amp; counts</td></tr>
-          <tr><td><code>GET /api/v1/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max {QUERY.search.q.schema.maxLength} chars), <code>type</code> (incl. <code>dictionary</code>), <code>platform</code>, <code>render</code>, <code>limit</code> ({QUERY.search.limit.schema.minimum}–{QUERY.search.limit.schema.maximum}), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code>/<code>429</code> Problem</td></tr>
+          <tr><td><code>GET /api/v1/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max {QUERY.search.q.schema.maxLength} chars), <code>type</code> (incl. <code>dictionary</code> and <code>industry</code>), <code>platform</code>, <code>render</code>, <code>limit</code> ({QUERY.search.limit.schema.minimum}–{QUERY.search.limit.schema.maximum}), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code>/<code>429</code> Problem</td></tr>
           <tr><td><code>GET /api/v1/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max {MAX_PACK_IDS} / {QUERY.pack.ids.schema.maxLength} chars), <code>export</code>, <code>name</code>, <code>brief</code> (max {MAX_BRIEF_LENGTH} chars), <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>look</code> (industry templates), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
           <tr><td><code>GET /api/v1/tokens</code></td><td><code>get_design_tokens</code></td><td><code>preset</code>, <code>format</code> (<code>css</code>/<code>tailwind</code>/<code>json</code>), <code>download</code></td><td><code>200</code> CSS/JSON, <code>400</code>/<code>429</code> Problem</td></tr>
           <tr><td><code>GET /api/v1/preview</code></td><td><code>get_website_preview</code></td><td><code>id</code> (required, from <code>/websites.json</code>)</td><td><code>200</code> Image/SVG, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>

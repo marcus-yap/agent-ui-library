@@ -6,7 +6,7 @@ import { ORGANIZATION, REPO_URL, SITE_URL } from '../site';
 const page = {
   slug: 'about',
   title: 'About',
-  description: 'About ui.md (uimd.dev): open-source cross-platform UI craft patterns, Web Audio sounds, HIG foundations, self-contained agent prompts, curated by Marcus in Singapore.',
+  description: 'About ui.md (uimd.dev): open-source cross-platform UI craft patterns, Web Audio sounds, HIG foundations, agent prompts, and website templates, curated by Marcus in Singapore.',
   heading: 'About ui.md',
   lead: 'An open-source reference at uimd.dev, curated by Marcus, that helps designers, frontend engineers, and AI coding agents build calm, accessible, high-craft interfaces across Web, Mobile, and Desktop.',
   jsonLd: {
@@ -31,8 +31,11 @@ const page = {
     <div><div class="meta-label">UI Sounds</div><div class="meta-value">{LIBRARY_COUNTS.sounds}</div></div>
     <div><div class="meta-label">Style Kits</div><div class="meta-value">{LIBRARY_COUNTS.styleKits}</div></div>
     <div><div class="meta-label">Font Pairings</div><div class="meta-value">{LIBRARY_COUNTS.fonts}</div></div>
-    <div><div class="meta-label">HIG Chapters</div><div class="meta-value">{LIBRARY_COUNTS.foundations}</div></div>
+    <div><div class="meta-label">Guidelines</div><div class="meta-value">{LIBRARY_COUNTS.foundations}</div></div>
     <div><div class="meta-label">Agent Prompts</div><div class="meta-value">{LIBRARY_COUNTS.prompts}</div></div>
+    <div><div class="meta-label">Templates</div><div class="meta-value">{LIBRARY_COUNTS.industries}</div></div>
+    <div><div class="meta-label">Websites</div><div class="meta-value">{LIBRARY_COUNTS.websites}</div></div>
+    <div><div class="meta-label">Tools</div><div class="meta-value">{LIBRARY_COUNTS.ecosystem}</div></div>
   </div>
   <section>
     <h2>Why this library exists</h2>
@@ -51,6 +54,6 @@ const page = {
   <section>
     <h2>Maintenance and ownership</h2>
     <p>ui.md is created and curated by Marcus Yap in Singapore as an independent open-source project. Source code, catalog updates, and issue tracking live in the public GitHub repository at <a href={REPO_URL} target="_blank" rel="noreferrer">github.com/marcus-yap/agent-ui-library</a>.</p>
-    <p>For questions, corrections, or site-entry requests, visit the <a href="/contact">Contact page</a>. To understand how the site handles browser storage and server requests, read the <a href="/privacy">Privacy Policy</a>. Return to the <a href="/">main interactive library</a> to explore all patterns and prompts.</p>
+    <p>For questions, corrections, or site-entry requests, visit the <a href="/contact">Contact page</a>. To understand how the site handles browser storage and server requests, read the <a href="/privacy">Privacy Policy</a>. Return to the <a href="/">main interactive library</a> to explore all patterns, prompts, and templates.</p>
   </section>
 </PageLayout>

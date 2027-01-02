@@ -2,7 +2,7 @@
 
 Live showcase: https://uimd.dev/ | Curated by Marcus Yap | Repository: https://github.com/marcus-yap/agent-ui-library
 API Portal: https://uimd.dev/developers | CLI: https://uimd.dev/cli | OpenAPI 3.1: https://uimd.dev/openapi.json | API Catalog: https://uimd.dev/.well-known/api-catalog
-Total patterns: 196 | Dictionary terms: 52 | Sounds: 14 | Style kits: 19 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 17 | Prompts: 28 | Websites: 64 | Ecosystem resources: 45
+Total patterns: 196 | Dictionary terms: 52 | Sounds: 14 | Style kits: 19 | Fonts: 12 | Blueprints: 6 | Foundation chapters: 17 | Prompts: 28 | Websites: 64 | Industry templates: 36 | Ecosystem resources: 45
 All descriptions follow ASD-STE100 Simplified Technical English.
 
 ## Design Foundations & Platform HIGs
@@ -6447,6 +6447,7 @@ Apply the returned timing specs, accessibility rules, and anti-slop constraints 
 
 ### Fast casual restaurant (`restaurant-fast-casual`)
 - Summary: A bowl and salad counter where the page lets people build their lunch before they join the line.
+- Looks: modern-clean, bold, artisanal, playful, illustrated
 ```text
 Design and build a website for this business: fast casual restaurant. A website for a fast casual bowl restaurant with three locations. People build a bowl, see price and allergens, and order for pickup.
 
@@ -6496,6 +6497,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Fast food restaurant (`restaurant-fast-food`)
 - Summary: A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.
+- Looks: bold, modern-clean, retro, classic, illustrated
 ```text
 Design and build a website for this business: fast food restaurant. A mobile ordering site for a burger drive-through. Four numbered meals, large prices, and an order in three taps.
 
@@ -6545,6 +6547,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Neighborhood bistro (`restaurant-bistro`)
 - Summary: A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.
+- Looks: luxury, classic, minimalist, retro, vintage, illustrated
 ```text
 Design and build a website for this business: neighborhood bistro. A website for a small dinner restaurant. It shows tonight’s menu, free tables by time, and takes bookings for two to six people.
 
@@ -6594,6 +6597,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Bakery and cafe (`bakery-cafe`)
 - Summary: A corner bakery that answers the only question people have: what is warm right now?
+- Looks: artisanal, playful, classic, minimalist, illustrated
 ```text
 Design and build a website for this business: bakery and cafe. A website for a neighborhood bakery. It shows what is fresh now, what comes out next, and takes cake orders two days ahead.
 
@@ -6643,6 +6647,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Coffee roaster (`coffee-roaster`)
 - Summary: A small roaster that sells by taste first: say how you like your cup, and get one bag.
+- Looks: dark-moody, minimalist, bold, artisanal
 ```text
 Design and build a website for this business: coffee roaster. An online shop for a small coffee roaster. People pick a taste, see one coffee with its origin and roast date, and buy a bag or a subscription.
 
@@ -6693,6 +6698,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Modern hair salon (`hair-salon`)
 - Summary: A color salon where people pick the shade they have and the shade they want, and see the time and price before they book.
+- Looks: vibrant, editorial, luxury, dark-moody, illustrated
 ```text
 Design and build a website for this business: modern hair salon. A booking website for a hair color salon. People choose their shade now and the shade they want, see time and price, and book a stylist.
 
@@ -6742,6 +6748,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Dental clinic (`dental-clinic`)
 - Summary: A clinic page for people who do not like dentists. They choose how they want to be treated, and it goes to the dentist as a note.
+- Looks: vibrant, minimalist, editorial, corporate, illustrated
 ```text
 Design and build a website for this business: dental clinic. A website for a neighborhood dental clinic. Nervous patients can say what helps them, see prices, and book a first visit.
 
@@ -6791,6 +6798,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Fitness studio (`fitness-studio`)
 - Summary: A class studio where the timetable is the homepage, with real spots left and one tap to hold one.
+- Looks: bold, luxury, vibrant, dark-moody, minimalist, illustrated
 ```text
 Design and build a website for this business: fitness studio. A website for a small group training gym. Visitors see today’s classes with free spots, hold one, and try the first class free.
 
@@ -6840,6 +6848,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Nail salon and spa (`nail-salon-spa`)
 - Summary: A nail salon where people choose by how long it must last, and then by who does it.
+- Looks: playful, luxury, vibrant, minimalist
 ```text
 Design and build a website for this business: nail salon and spa. A website for a nail salon with two locations. Priced services, booking by location and then by technician, gift cards, and clear hygiene facts.
 
@@ -6890,6 +6899,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Primary care clinic (`primary-care-clinic`)
 - Summary: A doctor’s office that answers the first two questions first: can I be seen today, and what does it cost?
+- Looks: clinical, modern-clean, corporate, editorial
 ```text
 Design and build a website for this business: primary care clinic. A website for a primary care clinic. People check insurance, see self-pay prices, and choose a visit in person, by video, or by message.
 
@@ -6940,6 +6950,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Barbershop (`barbershop`)
 - Summary: A three-chair barbershop where the page shows who is free now, and how long the wait is.
+- Looks: vintage, dark-moody, retro, bold
 ```text
 Design and build a website for this business: barbershop. A website for a neighborhood barbershop. Live wait for each chair, booking by barber, plain prices, and a monthly plan.
 
@@ -6990,6 +7001,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Yoga and Pilates studio (`yoga-pilates-studio`)
 - Summary: A small studio that asks how your body feels today, and then shows the class for it.
+- Looks: artisanal, retro, minimalist, vibrant
 ```text
 Design and build a website for this business: yoga and pilates studio. A website for a yoga and Pilates studio. A day-by-day schedule, an offer for the first visit, a comparison of passes, and answers for beginners.
 
@@ -7040,6 +7052,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Veterinary clinic (`veterinary-clinic`)
 - Summary: A vet whose page sorts worry into three: come now, come today, or wait and watch.
+- Looks: vibrant, corporate, playful, modern-clean
 ```text
 Design and build a website for this business: veterinary clinic. A website for a veterinary clinic. Urgent and normal paths, openings today by location, prices, a yearly plan, and pet records.
 
@@ -7090,6 +7103,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Boutique hotel (`boutique-hotel`)
 - Summary: A 24-room harbor hotel where people choose a room by what they hear when they wake up.
+- Looks: retro, bold, artisanal, luxury
 ```text
 Design and build a website for this business: boutique hotel. A website for a small hotel with 24 rooms. A booking bar with dates and guests, honest room pages, offers, and the restaurant downstairs.
 
@@ -7140,6 +7154,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Wedding and event venue (`wedding-event-venue`)
 - Summary: A venue that starts with the guest list: say how many people, and see the room, the day, and the price.
+- Looks: luxury, classic, editorial, artisanal
 ```text
 Design and build a website for this business: wedding and event venue. A website for a barn venue for weddings and events. Three spaces with capacity, prices by season and weekday, real weddings, and tours.
 
@@ -7190,6 +7205,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Tour operator (`tour-operator`)
 - Summary: Small walking trips that people choose by how tired they want to be at dinner.
+- Looks: retro, modern-clean, luxury, editorial
 ```text
 Design and build a website for this business: tour operator. A website for small group walking trips. A finder by place, month, and effort, departures with places left, and a day-by-day plan.
 
@@ -7240,6 +7256,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Clothing store (`dtc-apparel-store`)
 - Summary: An online clothing store that knows your size after one question, and shows only what is in stock in it.
+- Looks: minimalist, vintage, editorial, bold
 ```text
 Design and build a website for this business: clothing store. An online store for knitwear and basics. Filters by fit and fabric, a saved size, clear shipping limits, and easy returns.
 
@@ -7290,6 +7307,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Furniture and home store (`furniture-home-store`)
 - Summary: A chair company that answers the real question first: will it go through my door?
+- Looks: sleek-premium, minimalist, retro, modern-clean
 ```text
 Design and build a website for this business: furniture and home store. An online store for armchairs and sofas. A configurator with live price, free fabric samples, delivery dates, and two showrooms.
 
@@ -7340,6 +7358,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Florist (`florist`)
 - Summary: A flower shop that asks what you want to say, and then shows the flowers and the card.
+- Looks: modern-clean, dark-moody, artisanal, vibrant
 ```text
 Design and build a website for this business: florist. A website for a city florist with same-day delivery. A zip code check with the cut-off time, flowers by occasion, and a card.
 
@@ -7390,6 +7409,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Jewelry brand (`jewelry-brand`)
 - Summary: A jeweler that shows what each part of a ring costs, from the gold to the hours at the bench.
+- Looks: luxury, vintage, vibrant, dark-moody
 ```text
 Design and build a website for this business: jewelry brand. An online store for rings and fine jewelry. Metal and stone choices with live price, a ring size guide, gifts by price, and appointments.
 
@@ -7440,6 +7460,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Real estate agent (`real-estate-agent`)
 - Summary: A local agent whose page shows what homes sold for, not only what people ask for them.
+- Looks: classic, modern-clean, luxury, editorial
 ```text
 Design and build a website for this business: real estate agent. A website for a real estate agent. Listing search with filters and saved searches, recently sold homes, and a request for a home value.
 
@@ -7490,6 +7511,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Law firm (`law-firm`)
 - Summary: A small firm whose page starts with the letter you just got, and how many days you have to answer it.
+- Looks: editorial, corporate, dark-moody, classic
 ```text
 Design and build a website for this business: law firm. A website for a small law firm. Plain pages for each problem, lawyer profiles with bar admissions, fees, and a fast first call.
 
@@ -7540,6 +7562,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Photographer portfolio (`photographer-portfolio`)
 - Summary: A portfolio that shows one full series, with the weak frames left in, in place of 200 best shots.
+- Looks: dark-moody, minimalist, editorial, luxury
 ```text
 Design and build a website for this business: photographer portfolio. A website for a photographer. Full-screen series with keyboard control, work by subject, and an inquiry form with date and place.
 
@@ -7590,6 +7613,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Architecture and interior studio (`architecture-interior-studio`)
 - Summary: A studio that files its projects by budget, and says what each one really cost.
+- Looks: industrial, minimalist, classic, editorial
 ```text
 Design and build a website for this business: architecture and interior studio. A website for an architecture and interior studio. A project index with filters, project pages with year, cost, and credits, and an inquiry with budget.
 
@@ -7640,6 +7664,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Marketing agency (`marketing-agency`)
 - Summary: A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed.
+- Looks: editorial, playful, minimalist, corporate, illustrated
 ```text
 Design and build a website for this business: marketing agency. A website for a small marketing agency. It shows real edits from campaigns with results, price ranges, and a short brief form.
 
@@ -7689,6 +7714,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Plumber and home services (`home-services`)
 - Summary: An emergency plumber whose first question is useful: is water running right now?
+- Looks: classic, illustrated, modern-clean, luxury
 ```text
 Design and build a website for this business: plumber and home services. A website for a local plumber. It helps people stop a leak and call at once, or book a normal visit with a fixed price.
 
@@ -7738,6 +7764,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Home cleaning service (`home-cleaning-service`)
 - Summary: A cleaning company that gives the price by rooms, at once, and sends the same person each time.
+- Looks: corporate, modern-clean, playful, vibrant
 ```text
 Design and build a website for this business: home cleaning service. A website for a home cleaning service. An instant price by rooms, then how often, a zip code check, and proof of insurance.
 
@@ -7788,6 +7815,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Auto repair shop (`auto-repair-shop`)
 - Summary: A garage that starts with the noise: pick the sound, and see what it can be and what it costs to find out.
+- Looks: industrial, bold, corporate, retro
 ```text
 Design and build a website for this business: auto repair shop. A website for an independent garage. People describe the problem, see the fee to check it, book a time, and leave the key after hours.
 
@@ -7838,6 +7866,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Skincare product (`skincare-product`)
 - Summary: A serum sold by its formula: every ingredient, its share, and what it does, before any claim.
+- Looks: minimalist, editorial, clinical, playful, vibrant, illustrated
 ```text
 Design and build a website for this business: skincare product. A product page for one skincare serum. It shows the full formula to scale, who should not use it, and sells one size or a refill.
 
@@ -7887,6 +7916,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Home speaker (`audio-product`)
 - Summary: A small speaker explained by your own room: move a slider to your room size and see how loud and how long.
+- Looks: vibrant, luxury, industrial, retro, futuristic, illustrated
 ```text
 Design and build a website for this business: home speaker. A product page for a small home speaker. Visitors set their room size, see how it will sound, choose a color, and buy.
 
@@ -7936,6 +7966,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### SaaS for small businesses (`saas-invoicing`)
 - Summary: Invoicing software that sells one moment: the client pays late, and you do not have to write that email.
+- Looks: vibrant, playful, corporate, minimalist, modern-clean, illustrated
 ```text
 Design and build a website for this business: saas for small businesses. A marketing site for invoicing software for freelancers. It shows one late invoice and how the product follows up until it is paid.
 
@@ -7985,6 +8016,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### AI startup (`ai-startup`)
 - Summary: An AI product that turns meetings into decisions, and proves it on the page with output that people can check.
+- Looks: sleek-premium, minimalist, industrial, futuristic, editorial
 ```text
 Design and build a website for this business: ai startup. A website for an AI product that turns recorded meetings into decisions. A live demo, API samples, a trust center, and self-serve or sales.
 
@@ -8036,6 +8068,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Fintech app (`fintech-app`)
 - Summary: A shared money app that shows every fee as an amount on a real payment, not as a percentage.
+- Looks: futuristic, modern-clean, minimalist, sleek-premium
 ```text
 Design and build a website for this business: fintech app. A website for an app for shared money. Sign-up by email, a table of fees with examples, and clear words about how money is protected.
 
@@ -8086,6 +8119,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Conference (`conference-event`)
 - Summary: A one-day conference where people choose by the hour that they can come, not by the ticket.
+- Looks: futuristic, industrial, bold, vibrant
 ```text
 Design and build a website for this business: conference. A website for a one-day conference for people who run events. Date and place first, ticket types with a deadline, and an agenda by track.
 
@@ -8136,6 +8170,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Online course platform (`online-course-platform`)
 - Summary: Live evening courses that people choose by the free hour that they have, with a real first lesson to try.
+- Looks: playful, dark-moody, editorial, modern-clean
 ```text
 Design and build a website for this business: online course platform. A website for live online courses. A catalog with a "starts soon" filter, cards with time and teacher, a syllabus, and a free first lesson.
 
@@ -8186,6 +8221,7 @@ Text has at least 4.5:1 contrast. Everything works with a keyboard and with one 
 
 ### Nonprofit and charity (`nonprofit-charity`)
 - Summary: A charity that plants fruit trees in city streets, where each gift has an address.
+- Looks: editorial, vibrant, modern-clean, artisanal
 ```text
 Design and build a website for this business: nonprofit and charity. A website for a charity that plants fruit trees in cities. A donate form with one-time or monthly gifts, proof for each tree, and other ways to help.
 
@@ -9805,7 +9841,7 @@ Use IBM Plex Mono strictly when building a genuine hardware, synth, ledger, or t
 - **Chrome DevTools MCP** (agent-skills, web/desktop, Free): Official MCP bridge exposing DOM, network, console errors, performance traces, and screenshots directly to coding agents. Best for: Debugging broken UI, slow LCP, memory leaks, and verifying real browser behavior. Agent usage: Attach to your coding agent so UI fixes start from live console and layout measurements. Ref: https://github.com/ChromeDevTools/chrome-devtools-mcp
 - **Playwright MCP** (agent-skills, web, Free): Microsoft’s MCP server that lets an agent drive a real browser through the accessibility tree instead of screenshots. Best for: Clicking through flows, testing forms and keyboard paths, and checking that controls have accessible names. Agent usage: Ask the agent to walk the main flow after each UI change. If a control is missing from the snapshot, a screen reader cannot use it well either. Ref: https://github.com/microsoft/playwright-mcp
 - **animations.dev (Emil Kowalski)** (motion-guides, web/mobile, Paid): Definitive design-engineering curriculum on timing curves, springs, interruptibility, and tactile web motion. Best for: Learning why great animations feel effortless instead of slow or robotic. Agent usage: Cite Emil’s principles: composite properties only, ease-out entrances, interruptible transitions, 100–300ms caps. Ref: https://animations.dev/
-- **Jakub Krehel — Interfaces** (motion-guides, web/mobile, Free): Home of "Make Interfaces Feel Better" and the 10%-speed slow-motion animation audit. Best for: Catching subtle optical, shadow, radius, and easing flaws during final polish. Agent usage: Pair with our `10% speed motion audit` prompt in the Prompts tab. Ref: https://jakub.kr/
+- **Jakub Krehel — Interfaces** (motion-guides, web/mobile, Free): Home of "Make Interfaces Feel Better" and the 10%-speed slow-motion animation audit. Best for: Catching subtle optical, shadow, radius, and easing flaws during final polish. Agent usage: Pair with our `10% speed motion audit` prompt in the Prompts section. Ref: https://jakub.kr/
 - **Josh W. Comeau — Interactive Guides** (motion-guides, web, Free): Crystal-clear interactive tutorials on CSS shadows, Flexbox, Grid, sprites, and spring physics. Best for: Deeply understanding why layered translucent shadows, springs, and layouts look crisp. Agent usage: Reference layered shadow elevation and spring damping values when tuning design tokens. Ref: https://www.joshwcomeau.com/
 - **Laws of UX** (motion-guides, web/mobile/desktop, Free): Concise visual reference covering Fitts’s Law, Hick’s Law, Jakob’s Law, Doherty Threshold, and more. Best for: Justifying hit slop, progressive disclosure, 400ms latency budgets, and simplified menus. Agent usage: Cite named UX laws during product critiques to ground decisions in human perception. Ref: https://lawsofux.com/
 - **OKLCH Color Picker & Converter** (motion-guides, web/mobile/desktop, Free): Interactive perceptually uniform color space tool by Evil Martians for crafting balanced light/dark ramps. Best for: Building accessible semantic badges, hover states, and uniform dark-mode contrast ladders. Agent usage: Author palette CSS variables in `oklch(L% C H)` so equal lightness guarantees consistent legibility. Ref: https://oklch.com/

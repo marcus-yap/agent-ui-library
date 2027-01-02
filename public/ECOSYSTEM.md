@@ -5,7 +5,7 @@ Machine-readable source: [ecosystem.json](https://uimd.dev/ecosystem.json)
 ## Recommended Stack for AI Coding Agents
 
 1. **Core foundation:** `shadcn/ui` or `Base UI` so agents own local source code and design tokens.
-2. **Specialized blocks:** `21st.dev`, `Origin UI` (forms), `Sonner` (toasts), `Vaul` (mobile sheets), `Floating UI` (`safePolygon()`).
+2. **Specialized blocks:** `coss ui` (formerly Origin UI, forms), `Sonner` (toasts), `Vaul` (mobile sheets), `Floating UI` (`safePolygon()`).
 3. **Selective motion flourish:** `Motion-Primitives`, `Magic UI`, or `React Bits` — limit to 1–2 moments per page.
 4. **Agent quality guardrails:** `ui.md` skills (`uimd.dev`), `heydamir/unslop`, `pbakaus/impeccable`, `mattpocock/skills`, Lauren Tan `pstack`.
 5. **Platform truth:** Apple Human Interface Guidelines, Google Material Design 3, Microsoft Fluent 2.
