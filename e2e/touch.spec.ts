@@ -158,11 +158,12 @@ test('hints on phones say what a finger can do', async ({ page }) => {
 test('sliding a finger along the dock opens the section where it stops', async ({ page }) => {
   await page.goto('/patterns');
   const dock = page.getByRole('navigation', { name: 'Primary sections' }).last();
-  await expect(dock.getByRole('link', { name: 'Dict' })).toBeVisible(); // only the app has the dock, not the HTML before it
+  await expect(page.locator('.pattern-card').first()).toBeVisible(); // the app has replaced the static page
   const from = await middleOf(dock.getByRole('link', { name: 'Patterns' }));
   const to = await middleOf(dock.getByRole('link', { name: 'Styles' }));
   await drag(page, from, { x: to.x - from.x });
   await expect(page).toHaveURL(/\/styles$/);
+  await page.waitForTimeout(400); // the browser can ignore a tap right after a swipe
   await dock.getByRole('link', { name: 'Sound' }).tap();
   await expect(page).toHaveURL(/\/sound$/);
 });
