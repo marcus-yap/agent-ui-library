@@ -380,7 +380,7 @@ test.describe('homepage', () => {
     const specimen = page.getByRole('region', { name: 'Try a pattern' });
     for (const pick of HERO_PICKS) {
       await expect(specimen.getByText(pick.title, { exact: true })).toBeVisible();
-      const stage = specimen.locator('[data-scroll-isolated]');
+      const stage = specimen.locator('[data-stage]');
       await expect(stage.locator('.hero-demo > *').first()).toBeVisible();
       const fits = await stage.evaluate((el) => {
         const outer = el.getBoundingClientRect();
@@ -491,4 +491,25 @@ test.describe('brand checkout', () => {
       expect(overflow).toBeLessThanOrEqual(0);
     });
   }
+});
+
+test('scrolling does not redraw the page', async ({ page }) => {
+  await page.goto('/patterns');
+  await expect(page.locator('#pattern-overshoot-toggle')).toBeAttached();
+  await page.waitForTimeout(1000);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  const scriptMs = async () => {
+    const { metrics } = await cdp.send('Performance.getMetrics');
+    return metrics.find((m) => m.name === 'ScriptDuration')!.value * 1000;
+  };
+  const before = await scriptMs();
+  await page.evaluate(async () => {
+    for (let i = 0; i < 120; i += 1) {
+      window.scrollBy({ top: 24, behavior: 'instant' });
+      await new Promise(requestAnimationFrame);
+    }
+  });
+  // About 60ms here. With the scroll position in React state it was over 1,000ms, and the page stuttered.
+  expect((await scriptMs()) - before).toBeLessThan(500);
 });

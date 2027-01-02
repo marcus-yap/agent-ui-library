@@ -50,7 +50,7 @@ export function Demo() {
   const progress = Math.round(pull * 100);
 
   return (
-    <div className="w-56 flex flex-col gap-2" data-scroll-isolated="true">
+    <div className="w-56 flex flex-col gap-2">
       <div
         onWheel={(e) => {
           e.preventDefault();

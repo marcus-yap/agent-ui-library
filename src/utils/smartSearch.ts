@@ -11,7 +11,7 @@ export interface SearchMatch<T> {
   matchedVia: 'exact' | 'synonym' | 'fuzzy' | null;
 }
 
-export type QuickTopicId = 'motion' | 'a11y' | 'css-native' | 'glass-dark' | 'forms';
+export type QuickTopicId = 'touch' | 'motion' | 'a11y' | 'css-native' | 'glass-dark' | 'forms';
 
 export const STARTER_SEARCH_CHIPS = [
   'click sound',
@@ -25,6 +25,7 @@ export const STARTER_SEARCH_CHIPS = [
 ] as const;
 
 export const PATTERN_QUICK_TOPICS: { id: QuickTopicId; label: string; query: string }[] = [
+  { id: 'touch', label: 'Swipe & drag', query: 'swipe drag gesture touch' },
   { id: 'motion', label: 'Motion & springs', query: 'spring motion ease' },
   { id: 'a11y', label: 'Accessibility', query: 'wcag focus reduced-motion a11y' },
   { id: 'css-native', label: 'Modern CSS', query: 'css scroll anchor field-sizing popover' },
@@ -297,6 +298,8 @@ export interface SearchablePattern {
   codeSnippet?: string;
   tags: string[];
   realWorldExamples?: string[];
+  interactionHint?: string;
+  touchHint?: string;
 }
 
 export function rankPatterns<T extends SearchablePattern>(items: T[], query: string): SearchMatch<T>[] {
@@ -506,6 +509,8 @@ export function rankDictionary<T extends SearchableDictionary>(entries: T[], que
 export function matchesQuickTopic(item: SearchablePattern, topicId: QuickTopicId): boolean {
   const hay = `${item.id} ${item.category ?? ''} ${item.tags.join(' ')} ${item.codeSnippet ?? ''}`.toLowerCase();
   switch (topicId) {
+    case 'touch':
+      return /\b(swipe|drag|flick|pull|pinch|hold|slide|double-tap)\b/i.test(item.touchHint ?? item.interactionHint ?? '');
     case 'motion':
       return (
         item.category === 'spatial-motion' ||

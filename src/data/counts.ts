@@ -6,7 +6,7 @@ export const LIBRARY_COUNTS = {
   styleKits: 12,
   fonts: 12,
   blueprints: 6,
-  foundations: 15,
+  foundations: 17,
   prompts: 28,
   websites: 27,
   ecosystem: 46,

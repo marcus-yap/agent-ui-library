@@ -12,14 +12,15 @@ export function Demo() {
 
   return (
     <div className="flex flex-col items-center gap-2">
-      <div className="relative flex w-56 h-24 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden">
+      <div className="relative flex w-56 h-24 pointer-coarse:h-28 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden">
         <div className="w-24 border-r border-[var(--ring)] p-1 flex flex-col justify-center gap-0.5">
           {Object.keys(subItems).map((cat) => (
             <button
               key={cat}
               type="button"
               onPointerEnter={() => setActive(cat)}
-              className={`px-2 py-1 rounded-md text-[11px] flex items-center justify-between cursor-pointer ${
+              onFocus={() => setActive(cat)}
+              className={`px-2 py-1 pointer-coarse:py-2 rounded-md text-[11px] flex items-center justify-between cursor-pointer ${
                 active === cat ? 'bg-[var(--accent-soft)] text-[var(--accent-text)] font-medium' : 'text-[var(--ink-muted)]'
               }`}
             >

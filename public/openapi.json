@@ -1273,7 +1273,7 @@
           "Static Feeds"
         ],
         "summary": "List all Foundations and HIG chapters",
-        "description": "Returns all 15 chapters covering Apple HIG, Material 3 Expressive, Fluent 2, Vercel guidelines, motion laws, OKLCH color, typography, WCAG 2.2 AA, and Gestalt.",
+        "description": "Returns all 17 chapters covering Apple HIG, Material 3 Expressive, Fluent 2, Vercel guidelines, motion laws, OKLCH color, typography, WCAG 2.2 AA, and Gestalt.",
         "security": [],
         "parameters": [
           {
@@ -2154,6 +2154,10 @@
             "minLength": 1
           },
           "interactionHint": {
+            "type": "string",
+            "minLength": 1
+          },
+          "touchHint": {
             "type": "string",
             "minLength": 1
           },

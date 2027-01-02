@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a 3-layer depth hero: Layer 1 scenic backdrop, Layer 2 oversized display wordmark with -0.04em tracking across the upper sky, and Layer 3 sky-removed foreground silhouette overlapping the lower half of the letters.',
   timingSpec: 'Subtle pointer parallax · compositor transform only',
   interactionHint: 'Hover & toggle depth',
+  touchHint: 'Slide across the picture',
   dos: [
     'Eyedropper 1 accent color from the hero photo for the single primary CTA.',
     'Keep headline contrast high against the quiet sky zone behind it.',

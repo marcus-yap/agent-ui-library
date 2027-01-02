@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Trigger data/route prefetching on onPointerEnter and onFocus so clicking navigates at 0ms instead of waiting for a cold fetch.',
   timingSpec: '0ms cached click vs 450ms cold fetch',
   interactionHint: 'Hover tab before clicking',
+  touchHint: 'Tap Metrics: the load starts on touch',
   dos: [
     'Prefetch on both hover and keyboard focus.',
     'Deduplicate in-flight requests so repeated hovers cost nothing.',

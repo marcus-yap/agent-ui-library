@@ -4,7 +4,7 @@ export function Demo() {
   const [p, setP] = useState(0.32);
   const beat = p < 0.34 ? 'Titanium shell' : p < 0.68 ? 'Precision tilt settle' : 'Full-bleed reveal';
   return (
-    <div className="w-56 flex flex-col gap-1.5" data-scroll-isolated="true">
+    <div className="w-56 flex flex-col gap-1.5">
       <div
         onScroll={(e) => {
           const el = e.currentTarget;

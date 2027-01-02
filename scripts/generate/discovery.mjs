@@ -162,6 +162,7 @@ const sitemapUrls = [
   `${SITE_URL}/cli`,
   `${SITE_URL}/about`,
   `${SITE_URL}/contact`,
+  `${SITE_URL}/accessibility`,
   `${SITE_URL}/privacy`,
   ...Object.values(SECTIONS).map((section) => `${SITE_URL}${section.path}`),
   ...items.map((item) => `${SITE_URL}/patterns/${item.id}`),

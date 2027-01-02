@@ -1,16 +1,18 @@
 import { useState } from 'react';
+import { releaseTouch } from '../../touch';
 
 export function Demo() {
   const [pos, setPos] = useState({ x: 100, y: 70, inside: false, overTarget: false });
 
   return (
     <div
+      onPointerDown={releaseTouch}
       onPointerMove={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
         setPos((p) => ({ ...p, x: e.clientX - r.left, y: e.clientY - r.top, inside: true }));
       }}
       onPointerLeave={() => setPos((p) => ({ ...p, inside: false, overTarget: false }))}
-      className="relative w-56 h-32 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center overflow-hidden cursor-none"
+      className="touch-none select-none relative w-56 h-32 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center justify-center overflow-hidden cursor-none"
     >
       <button
         type="button"
@@ -18,7 +20,7 @@ export function Demo() {
         onPointerLeave={() => setPos((p) => ({ ...p, overTarget: false }))}
         className="px-4 py-1.5 rounded-full bg-[var(--surface-subtle)] text-xs font-medium text-[var(--ink)] cursor-none"
       >
-        Hover target
+        Target
       </button>
       {pos.inside && (
         <div

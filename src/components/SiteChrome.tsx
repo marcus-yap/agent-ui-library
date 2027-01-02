@@ -1,3 +1,5 @@
+import { useRef, useState } from 'react';
+import type { MouseEvent, PointerEvent } from 'react';
 import { Moon, Search, Sun, Volume2, VolumeX } from 'lucide-react';
 import { inApp } from '../app/inApp';
 import { NAV_ITEMS, type Section } from '../app/routing';
@@ -190,7 +192,52 @@ export function GlassIsland({
 
 /** Bottom navigation for phones. */
 export function MobileDock({ section, inWorkspace, onNavigate, onOpenSearch }: NavProps & { onOpenSearch: () => void }) {
-  const { containerRef, itemRefs, thumb } = useSlidingThumb<Section, HTMLElement>(section, inWorkspace);
+  // Slide a finger along the dock and the highlight follows. Lift it to open that section. Taps work as usual.
+  const [aimed, setAimed] = useState<Section | null>(null);
+  const slideFrom = useRef<number | null>(null);
+  const skipClick = useRef(false);
+  const shown = aimed ?? section;
+  const { containerRef, itemRefs, thumb } = useSlidingThumb<Section, HTMLElement>(shown, inWorkspace);
+
+  const sectionAt = (x: number) => {
+    const distance = ({ id }: { id: Section }) => {
+      const box = itemRefs.current[id]?.getBoundingClientRect();
+      return box ? Math.abs(box.left + box.width / 2 - x) : Infinity;
+    };
+    return NAV_ITEMS.reduce((best, item) => (distance(item) < distance(best) ? item : best)).id;
+  };
+  const slide = {
+    onPointerDown: (e: PointerEvent) => {
+      skipClick.current = false;
+      slideFrom.current = e.pointerType === 'mouse' ? null : e.clientX;
+      if (slideFrom.current !== null) void preloadSection[sectionAt(e.clientX)]();
+    },
+    onPointerMove: (e: PointerEvent) => {
+      if (slideFrom.current === null || (!aimed && Math.abs(e.clientX - slideFrom.current) < 10)) return;
+      const next = sectionAt(e.clientX);
+      if (next === aimed) return;
+      setAimed(next);
+      void preloadSection[next]();
+      navigator.vibrate?.(8);
+    },
+    onPointerUp: () => {
+      slideFrom.current = null;
+      if (!aimed) return;
+      skipClick.current = true;
+      setAimed(null);
+      onNavigate(aimed);
+    },
+    onPointerCancel: () => {
+      slideFrom.current = null;
+      setAimed(null);
+    },
+    onClickCapture: (e: MouseEvent) => {
+      if (!skipClick.current) return;
+      skipClick.current = false;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+  };
   return (
     <div
       inert={!inWorkspace}
@@ -202,12 +249,13 @@ export function MobileDock({ section, inWorkspace, onNavigate, onOpenSearch }: N
     >
       <nav
         ref={containerRef}
+        {...slide}
         aria-label="Primary sections"
-        className="relative flex-1 max-w-[356px] flex items-center justify-between px-1 py-1 rounded-full glass-chrome shadow-[var(--shadow-elevated)]"
+        className="touch-none select-none relative flex-1 max-w-[356px] flex items-center justify-between px-1 py-1 rounded-full glass-chrome shadow-[var(--shadow-elevated)]"
       >
         <span aria-hidden="true" className={`${THUMB} top-1 bottom-1 shadow-sm`} style={thumbStyle(thumb)} />
         {NAV_ITEMS.map(({ id, mobileLabel, href, Icon }) => {
-          const active = section === id;
+          const active = shown === id;
           return (
             <a
               key={id}
@@ -215,14 +263,15 @@ export function MobileDock({ section, inWorkspace, onNavigate, onOpenSearch }: N
                 itemRefs.current[id] = el;
               }}
               href={href}
-              aria-current={active ? 'page' : undefined}
+              draggable={false}
+              aria-current={section === id ? 'page' : undefined}
               onClick={inApp(() => onNavigate(id))}
-              className={`relative z-10 flex-1 min-w-0 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 ${
+              className={`relative z-10 flex-1 min-w-0 min-h-11 py-1.5 rounded-full flex flex-col items-center justify-center gap-0.5 transition-colors duration-150 ${
                 active ? 'text-[var(--accent-text)]' : 'text-[var(--ink-muted)]'
               }`}
             >
-              <Icon className="w-[14px] h-[14px] shrink-0" />
-              <span className="text-[9px] font-medium leading-none truncate max-w-full px-0.5">{mobileLabel}</span>
+              <Icon className="w-4 h-4 shrink-0" />
+              <span className="text-[10px] font-medium leading-none truncate max-w-full">{mobileLabel}</span>
             </a>
           );
         })}
@@ -233,7 +282,7 @@ export function MobileDock({ section, inWorkspace, onNavigate, onOpenSearch }: N
         onPointerEnter={preloadCommandMenu}
         onClick={onOpenSearch}
         aria-label="Search library"
-        className="w-10 h-10 rounded-full shrink-0 glass-chrome shadow-[var(--shadow-elevated)] flex items-center justify-center text-[var(--ink)] active:scale-95 transition-transform cursor-pointer"
+        className="w-12 h-12 rounded-full shrink-0 glass-chrome shadow-[var(--shadow-elevated)] flex items-center justify-center text-[var(--ink)] active:scale-95 transition-transform cursor-pointer"
       >
         <Search className="w-4 h-4" />
       </button>
@@ -269,6 +318,9 @@ export function SiteFooter() {
             </a>
             <a href="/contact" className="hover:text-[var(--ink)] transition-colors">
               Contact
+            </a>
+            <a href="/accessibility" className="hover:text-[var(--ink)] transition-colors">
+              Accessibility
             </a>
             <a href="/privacy" className="hover:text-[var(--ink)] transition-colors">
               Privacy

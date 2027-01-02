@@ -56,7 +56,7 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 
 ## Site Design Rules
 
-- The header shows only `ui.md`. The footer shows `ui.md · Curated by Marcus` and links to About, Developers, CLI, Contact, Privacy, and GitHub.
+- The header shows only `ui.md`. The footer shows `ui.md · Curated by Marcus` and links to About, Developers, CLI, Contact, Accessibility, Privacy, and GitHub.
 - Do not link to machine files (`/llms.txt`, `/openapi.json`, the JSON feeds) from the app. Agents find them through `Link` headers, `<link rel="alternate">`, JSON-LD, `robots.txt`, and `sitemap.xml`.
 - Do not show source or creator credits in the app. Keep them in the data.
 - Navigation has two levels at most: the floating bar (768px and wider) or the bottom dock (phones), then one row of filters.
@@ -64,6 +64,8 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 - To change section, scroll or fade. Do not leave a `transform` or `will-change` on the page wrapper, because it breaks the sticky Patterns sidebar.
 - Search (`⌘K`) keeps the last query and goes to the card. It does not open the detail drawer.
 - Use `ClearableSearchInput`, `CopyButton`, `BrandToggleButton`, and `useDialog`. Do not write new versions of them.
+- Every gesture is a shortcut. Give it a button or a key that does the same, and set `touch-action` (`touch-pan-y` for sideways swipes). Use `useDragAway` for sheets and toasts, and `releaseTouch` in demos that react to hover.
+- Do not block or change the page scroll. Do not put the scroll position in React state, because that renders the whole app on each frame.
 - Follow the rules the site teaches: no `transition: all`, `100dvh` and not `100vh`, 44px touch targets (`.hit-slop-touch`), focus returned on close, sound off by default, and a reduced-motion version of each animation.
 
 ## Content Rules
@@ -75,6 +77,7 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 - Build demos from local HTML, CSS, and SVG. The CSP blocks images from other sites. Use `useId()` for SVG `<clipPath>` IDs, because a card and its drawer can show the same demo.
 - Before you add a pattern, search for a similar one. Keep different states as separate entries (`optimistic-updates` and `optimistic-error-rollback`). Put one-line CSS defaults in the `production-css-baseline` guideline.
 - Websites are real products and studios. Tools are libraries, skills, and guides. A site belongs in one of them only.
+- Each demo must work with a finger. If `interactionHint` names a mouse or a key, add a `touchHint`. `e2e/touch.spec.ts` checks the size of each control.
 - SwiftUI snippets must compile. `npm run verify:swift` checks them on a Mac, and CI runs it.
 
 ## API and Security Rules
@@ -95,7 +98,7 @@ After you change content, docs, or the API, run `npm run generate:docs`, then `n
 
 - `npm run generate:docs` — regenerates `public/` from `src/patterns/`, `src/data/`, and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
 <!-- AUTO:VERIFY_TOTALS:START -->
-- `npm run verify:catalog` — verifies 1-to-1 match for all 196 patterns, 52 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 15 guidelines, 28 self-contained prompts, 27 websites, and 46 ecosystem resources.
+- `npm run verify:catalog` — verifies 1-to-1 match for all 196 patterns, 52 dictionary terms, 14 sounds, 12 style kits, 12 fonts, 6 blueprints, 17 guidelines, 28 self-contained prompts, 27 websites, and 46 ecosystem resources.
 <!-- AUTO:VERIFY_TOTALS:END -->
 - `npm run verify:agentic` — validates the build in `dist/`, OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.

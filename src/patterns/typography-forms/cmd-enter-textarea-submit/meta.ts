@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'In multi-line <textarea> fields, keep Enter for newlines and bind (e.metaKey || e.ctrlKey) && e.key === "Enter" to submit the form, showing a matching ⌘↵ or Ctrl+↵ hint beside the button.',
   timingSpec: '0ms shortcut commit',
   interactionHint: 'Type & press ⌘/Ctrl+Enter',
+  touchHint: 'Type, then tap Send',
   dos: [
     'Show platform-aware hint text (⌘↵ on Mac, Ctrl+↵ on Windows/Linux).',
     'Skip submission if the textarea is empty or already submitting.',

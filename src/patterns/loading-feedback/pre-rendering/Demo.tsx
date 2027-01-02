@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
+import { ByInput } from '../../touch';
 
 export function Demo() {
   const [tab, setTab] = useState<'overview' | 'metrics'>('overview');
@@ -49,7 +50,7 @@ export function Demo() {
             Cold loading (450ms)...
           </span>
         ) : tab === 'overview' ? (
-          <span className="text-[var(--ink-muted)]">Hover Metrics to prefetch.</span>
+          <span className="text-[var(--ink-muted)]"><ByInput mouse="Hover Metrics to prefetch." touch="A touch on Metrics starts the load." /></span>
         ) : (
           <span className="text-emerald-700 dark:text-emerald-400 font-medium">
             {prefetched ? 'Loaded at 0ms (prefetched)' : 'Loaded'}

@@ -58,6 +58,10 @@ for (const item of items) {
   if (/skills\/[a-z0-9-]+\/SKILL\.md/i.test(JSON.stringify(item))) {
     errors.push(`Pattern "${item.id}" references local skills/*.md path`);
   }
+  // People on phones cannot hover, right-click, or use shortcuts.
+  if (!item.touchHint && /hover|cursor|pointer|right-click|double-click|keys?\b|⌘|ctrl|backspace/i.test(item.interactionHint)) {
+    errors.push(`Pattern "${item.id}" needs a touchHint: "${item.interactionHint}" does not work on a phone`);
+  }
   if (!demoCategory.has(item.id)) {
     errors.push(`Catalog item "${item.id}" has no Demo.tsx in its pattern folder`);
   } else if (demoCategory.get(item.id) !== item.category) {

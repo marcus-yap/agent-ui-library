@@ -9,7 +9,7 @@ export function Demo() {
       <div
         onPointerEnter={() => setPaused(true)}
         onPointerLeave={() => setPaused(false)}
-        className="relative w-full rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden p-2.5 flex items-center justify-between text-[11px]"
+        className="touch-pan-y select-none relative w-full rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] overflow-hidden p-2.5 flex items-center justify-between text-[11px]"
       >
         <span className="font-medium text-[var(--ink)]">
           {paused ? 'Timer paused' : 'Archived item'}

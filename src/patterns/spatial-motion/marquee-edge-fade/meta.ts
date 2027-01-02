@@ -10,7 +10,8 @@ export const meta: CatalogItem = {
   whenToUse: 'Partner logo strips, short testimonial quotes, or supported integration bars.',
   prompt: 'Build a seamless CSS marquee: duplicate the track items once, animate translateX(0 -> -50%) linearly, apply horizontal mask-image edge fades, and pause on hover and reduced-motion.',
   timingSpec: '12s linear infinite · pause on hover',
-  interactionHint: 'Hover strip to pause',
+  interactionHint: 'Hover the strip, or press Pause',
+  touchHint: 'Tap Pause',
   dos: [
     'Always pause on hover/focus and stop under prefers-reduced-motion.',
     'Fade both left and right edges with CSS mask-image.',

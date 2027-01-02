@@ -19,7 +19,7 @@ const FOUNDATION_CATEGORIES: { id: FoundationCategoryId; label: string }[] = [
   { id: 'web-interface', label: 'Web & Forms' },
   { id: 'color-surface', label: 'Color & Dark' },
   { id: 'typography-layout', label: 'Layout & Type' },
-  { id: 'accessibility', label: 'WCAG 2.2' },
+  { id: 'accessibility', label: 'Accessibility' },
   { id: 'ux-laws', label: 'UX & AI' },
 ];
 

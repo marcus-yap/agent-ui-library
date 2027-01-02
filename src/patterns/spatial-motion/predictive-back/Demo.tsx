@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
+import { ByInput } from '../../touch';
 
 export function Demo() {
   const [dx, setDx] = useState(0);
@@ -36,7 +37,7 @@ export function Demo() {
 
       {!popped && (
         <div
-          className="absolute inset-0 bg-[var(--surface)] p-3 flex flex-col justify-between shadow-lg select-none touch-none cursor-grab active:cursor-grabbing"
+          className="absolute inset-0 bg-[var(--surface)] p-3 flex flex-col justify-between shadow-lg select-none touch-pan-y cursor-grab active:cursor-grabbing"
           style={{
             transform: `translateX(${dx}px) scale(${1 - p * 0.08})`,
             borderRadius: `${p * 16}px`,
@@ -56,12 +57,23 @@ export function Demo() {
             if (dx > 66) setPopped(true);
             setDx(0);
           }}
+          onPointerCancel={() => {
+            setDragging(false);
+            setDx(0);
+          }}
         >
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink)]">
-            <ChevronLeft className="w-3.5 h-3.5 text-[var(--ink-subtle)]" />
-            Message
-          </span>
-          <span className="text-[11px] text-[var(--ink-muted)]">Drag right from here →</span>
+          {/* The gesture is a shortcut. The button always works. */}
+          <button
+            type="button"
+            aria-label="Back to Inbox"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setPopped(true)}
+            className="self-start inline-flex items-center gap-1 text-xs font-semibold text-[var(--ink)] cursor-pointer"
+          >
+            <ChevronLeft aria-hidden="true" className="w-3.5 h-3.5 text-[var(--ink-subtle)]" />
+            Inbox
+          </button>
+          <span className="text-[11px] text-[var(--ink-muted)]"><ByInput mouse="Drag right from here →" touch="Swipe right from here →" /></span>
         </div>
       )}
     </div>

@@ -7,6 +7,7 @@ import { resolveThemes, type Theme } from '../brand/palette';
 import { buildBrandFile, type BrandExportFormat } from '../brand/spec';
 import { useCopy } from '../hooks/useCopy';
 import { useDialog } from '../hooks/useDialog';
+import { SHEET_MEDIA, useDragAway } from '../hooks/useDragAway';
 import type { BrandBagState, BrandColorMode, TargetPlatformMode } from '../types/catalog';
 import { countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
 
@@ -124,7 +125,9 @@ export function BrandCheckoutDrawer({
   const fileCopy = useCopy();
   const linkCopy = useCopy();
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const { dialogRef, closing, close } = useDialog({ open, exitMs: 135, initialFocusRef: closeBtnRef, onClose });
+  const { dialogRef, closing, close } = useDialog({ open, exitMs: 160, initialFocusRef: closeBtnRef, onClose });
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const pullDown = useDragAway({ target: panelRef, direction: 'down', onAway: close, media: SHEET_MEDIA });
 
   if (!open) return null;
 
@@ -173,7 +176,7 @@ export function BrandCheckoutDrawer({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-end bg-black/35 dark:bg-black/65 backdrop-blur-[2px] transition-opacity duration-[135ms] ${
+      className={`fixed inset-0 z-50 flex justify-end bg-black/40 dark:bg-black/65 transition-opacity duration-[135ms] ${
         closing ? 'opacity-0' : 'backdrop-enter'
       }`}
       onClick={close}
@@ -183,12 +186,14 @@ export function BrandCheckoutDrawer({
       aria-labelledby="brand-checkout-title"
     >
       <div
+        ref={panelRef}
         onClick={(e) => e.stopPropagation()}
         className={`w-full max-w-xl h-full bg-[var(--bg)] shadow-[var(--shadow-elevated)] flex flex-col overflow-hidden ${
           total > 0 ? 'lg:max-w-[1120px]' : ''
         } ${closing ? 'drawer-exit' : 'drawer-enter'}`}
       >
-        <header className="px-5 h-14 flex items-center justify-between gap-3 shrink-0 border-b border-[var(--ring)]">
+        <header {...pullDown} className="relative max-sm:touch-none px-5 h-14 flex items-center justify-between gap-3 shrink-0 border-b border-[var(--ring)]">
+          <span aria-hidden="true" className="sm:hidden absolute top-1.5 left-1/2 -translate-x-1/2 w-9 h-1 rounded-full bg-[var(--ink-subtle)] opacity-40" />
           <h2 id="brand-checkout-title" className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">
             Brand checkout
           </h2>

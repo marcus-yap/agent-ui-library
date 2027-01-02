@@ -26,13 +26,24 @@ export function Demo() {
       </div>
       <div
         role="separator"
+        tabIndex={0}
+        aria-label="Resize panes"
+        aria-valuemin={25}
+        aria-valuemax={75}
+        aria-valuenow={Math.round(pct)}
+        onKeyDown={(e) => {
+          const step = { ArrowLeft: -5, ArrowRight: 5, Home: -100, End: 100 }[e.key];
+          if (step === undefined) return;
+          e.preventDefault();
+          setPct((p) => Math.max(25, Math.min(75, p + step)));
+        }}
         aria-orientation="vertical"
         onDoubleClick={() => setPct(50)}
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           setDragging(true);
         }}
-        className={`w-2 -mx-0.5 z-10 cursor-col-resize flex items-center justify-center group`}
+        className={`w-2 -mx-0.5 pointer-coarse:w-7 pointer-coarse:-mx-3 z-10 cursor-col-resize flex items-center justify-center group`}
       >
         <span className={`w-[2px] h-full transition-colors ${dragging ? 'bg-[var(--accent)]' : 'bg-[var(--ring-strong)] group-hover:bg-[var(--accent)]'}`} />
       </div>

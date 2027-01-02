@@ -46,6 +46,7 @@ const llmsLines = [
   '',
   `- [About ui.md](${SITE_URL}/about): Purpose, craft methodology, MIT maintenance, and catalog totals.`,
   `- [Contact](${SITE_URL}/contact): GitHub Issues, private security reports, and content removal requests.`,
+  `- [Accessibility](${SITE_URL}/accessibility): What the site supports, how it is tested, known limits, and every accessibility guideline, pattern, and prompt.`,
   `- [Privacy Policy](${SITE_URL}/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.`,
   '',
   '## Live Vercel API Endpoints (Canonical `/api/v1/*`)',

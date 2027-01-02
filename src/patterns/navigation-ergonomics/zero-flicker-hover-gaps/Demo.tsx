@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { releaseTouch } from '../../touch';
 
 export function Demo() {
   const rows = ['General', 'Billing', 'Members'];
@@ -8,8 +9,9 @@ export function Demo() {
   return (
     <div className="w-56 flex flex-col items-center gap-2">
       <div
+        onPointerDown={releaseTouch}
         onPointerLeave={() => setHovered(null)}
-        className={`w-full p-1.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex flex-col ${
+        className={`touch-none select-none w-full p-1.5 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex flex-col ${
           bridged ? 'gap-0' : 'gap-2.5'
         }`}
       >
@@ -33,7 +35,7 @@ export function Demo() {
       </div>
       <div className="flex items-center justify-between w-full text-[10.5px]">
         <span className="text-[var(--ink-subtle)]">
-          Hover: <strong className="text-[var(--ink)]">{hovered !== null ? rows[hovered] : 'gap/none'}</strong>
+          Over: <strong className="text-[var(--ink)]">{hovered !== null ? rows[hovered] : 'gap/none'}</strong>
         </span>
         <button
           type="button"

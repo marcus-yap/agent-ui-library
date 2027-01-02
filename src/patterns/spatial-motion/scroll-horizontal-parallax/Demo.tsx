@@ -5,7 +5,7 @@ export function Demo() {
   const rowA = ['HIG', 'Motion', 'Sound', 'OKLCH', 'SwiftUI'];
   const rowB = ['Web', 'iOS', 'macOS', 'WCAG', 'Tokens'];
   return (
-    <div className="w-56 flex flex-col gap-1.5" data-scroll-isolated="true">
+    <div className="w-56 flex flex-col gap-1.5">
       <div
         onScroll={(e) => {
           const el = e.currentTarget;

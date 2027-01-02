@@ -420,6 +420,7 @@
       "prompt": "Make this CTA a magnetic button: track pointer offset from center on pointermove, translate by 25% of that delta (clamped to 10px), and spring back on pointerleave.",
       "timingSpec": "Follow: 120ms · Release: 360ms cubic-bezier(0.34, 1.56, 0.64, 1)",
       "interactionHint": "Hover button · toggle Field",
+      "touchHint": "Drag around the button",
       "dos": [
         "Clamp maximum travel to 8-12px so the button stays easy to click.",
         "Disable magnetic tracking on coarse/touch pointers."
@@ -469,7 +470,7 @@
       "whenToUse": "Single flagship upgrade actions (\"Get Pro\") or active AI prompt triggers.",
       "prompt": "Add a subtle rim-glow border to this pill button using an oversized rotating conic-gradient pseudo-element masked inside a 1.5px border padding.",
       "timingSpec": "2.8s linear infinite rotation (pause on reduced-motion)",
-      "interactionHint": "Hover button",
+      "interactionHint": "Watch the rim",
       "dos": [
         "Limit rim glow to one primary action per viewport.",
         "Use a crisp opaque inner surface so label contrast stays high."
@@ -616,6 +617,7 @@
       "prompt": "Build a horizontal number dial: a ruler of tick marks that moves under a fixed needle, with the value above it in tabular figures. Dragging moves the ruler 1:1 with the finger. Keep a smoothed speed while dragging. On release, continue from that speed and slow down exponentially (time constant 300ms). Choose the end value first: round(position + speed * 300), limited to the range. Then ease to it, so the dial always stops on a mark and never jumps at the end. If the finger was still for more than 60ms before release, do not spin. A press catches a spinning dial. Lean the needle up to 28 degrees in proportion to the current speed, turning around its foot, and bring it back to vertical as the dial slows. Make it a role=\"slider\" with a label, aria-valuenow, and a text value (\"30 minutes\"). Arrow keys move by 1, Page Up and Page Down by 10, Home and End go to the limits. Set touch-action: pan-y so the page still scrolls. With reduced motion, go to the end value at once and keep the needle still. For exact entry, offer a number field too.",
       "timingSpec": "300ms exponential slowdown · needle leans up to 28°",
       "interactionHint": "Flick the ruler, or use arrow keys",
+      "touchHint": "Flick the ruler",
       "dos": [
         "Work out where the dial will stop before it starts to slow down.",
         "Let a press catch the dial while it spins.",
@@ -852,6 +854,7 @@
       "prompt": "Implement a hold-to-confirm destructive button labelled \"Hold to delete\". While it is pressed, a solid fill grows from left to right over 1200ms, linear, with transform: scaleX(). If the person lets go early, or the pointer leaves, empty it in 180ms and do nothing, so an accidental tap is harmless. At 100%, run the action once and change the label to \"Deleted\". Support the keyboard: holding Space or Enter does the same, releasing the key or losing focus cancels, and repeated keydown events are ignored. Set touch-action: none and user-select: none so a long press does not scroll or select text. Offer another way for people who cannot hold a key or a finger down, such as a dialog with a Delete button, and offer Undo when the action can be undone.",
       "timingSpec": "1200ms linear hold · 180ms cancel rollback",
       "interactionHint": "Hold the button, Space, or Enter",
+      "touchHint": "Press and hold",
       "dos": [
         "Provide immediate feedback and clear label (\"Hold to delete\").",
         "Cancel cleanly on pointerleave, pointercancel, keyup, and blur."
@@ -1319,6 +1322,7 @@
       "prompt": "Add velocity-based tilt to this draggable card: compute pointer vx = dx / dt, map to rotate(clamp(vx * 8, -14, 14)deg), and highlight the drop target on overlap.",
       "timingSpec": "Drag: 0ms lag · Release: 280ms spring settle",
       "interactionHint": "Drag card · compare Flat",
+      "touchHint": "Drag the card across, or tap it",
       "dos": [
         "Smooth or clamp rotation between -14deg and +14deg.",
         "Always capture the pointer with setPointerCapture for reliable dragging."
@@ -1366,6 +1370,7 @@
       "prompt": "Build a gap-opening reorderable list: elevate the dragged row, track its target index, and translate sibling rows smoothly by ±rowHeight to open the drop gap.",
       "timingSpec": "200ms · cubic-bezier(0.22, 1, 0.36, 1)",
       "interactionHint": "Drag row · compare Instant",
+      "touchHint": "Drag a row, or tap its arrow",
       "dos": [
         "Animate sibling displacement with transform only (zero reflow).",
         "Elevate the active row slightly with shadow and scale(1.02)."
@@ -1750,6 +1755,7 @@
       "prompt": "Add swipe-to-dismiss to this bottom sheet: track vertical pointer delta while dragging down, resist upward drag, dismiss past 72px or velocity, else spring back.",
       "timingSpec": "Drag: 0ms · Snap/dismiss: 240ms ease-out",
       "interactionHint": "Drag sheet handle down",
+      "touchHint": "Swipe the sheet down",
       "dos": [
         "Show a subtle pill drag handle at the top edge.",
         "Fade the backdrop opacity proportionally to drag distance."
@@ -1847,6 +1853,7 @@
       "prompt": "Build a predictive back gesture: drag from the left edge to translate and scale down the foreground screen while brightening and translating the previous view behind it.",
       "timingSpec": "Gesture-driven · release threshold 42%",
       "interactionHint": "Drag from left edge",
+      "touchHint": "Swipe right from the left edge",
       "dos": [
         "Scale down the active page subtly (1 -> 0.88) as the user swipes.",
         "Give immediate tactile visual preview of where back leads."
@@ -1946,6 +1953,7 @@
       "prompt": "Add a 3D tilt card effect: map pointer position inside the card to rotateX/rotateY (±10deg) with perspective(700px) and a subtle radial sheen.",
       "timingSpec": "Move: 90ms · Reset: 360ms ease-out",
       "interactionHint": "Move pointer across card",
+      "touchHint": "Drag across the card",
       "dos": [
         "Keep maximum tilt under 12 degrees for calm realism.",
         "Reset cleanly to 0deg on pointerleave."
@@ -2093,6 +2101,7 @@
       "prompt": "Create a lightweight custom cursor ring that tracks pointer position smoothly via transform: translate3d, expands over interactive targets, and hides on touch devices.",
       "timingSpec": "rAF lerp or 90ms transform follow",
       "interactionHint": "Move pointer inside box",
+      "touchHint": "Drag inside the box",
       "dos": [
         "Keep native pointer usable inside forms, inputs, and text selection areas.",
         "Disable on @media (pointer: coarse)."
@@ -2489,7 +2498,8 @@
       "whenToUse": "Partner logo strips, short testimonial quotes, or supported integration bars.",
       "prompt": "Build a seamless CSS marquee: duplicate the track items once, animate translateX(0 -> -50%) linearly, apply horizontal mask-image edge fades, and pause on hover and reduced-motion.",
       "timingSpec": "12s linear infinite · pause on hover",
-      "interactionHint": "Hover strip to pause",
+      "interactionHint": "Hover the strip, or press Pause",
+      "touchHint": "Tap Pause",
       "dos": [
         "Always pause on hover/focus and stop under prefers-reduced-motion.",
         "Fade both left and right edges with CSS mask-image."
@@ -2534,6 +2544,7 @@
       "prompt": "Build a 3-layer depth hero: Layer 1 scenic backdrop, Layer 2 oversized display wordmark with -0.04em tracking across the upper sky, and Layer 3 sky-removed foreground silhouette overlapping the lower half of the letters.",
       "timingSpec": "Subtle pointer parallax · compositor transform only",
       "interactionHint": "Hover & toggle depth",
+      "touchHint": "Slide across the picture",
       "dos": [
         "Eyedropper 1 accent color from the hero photo for the single primary CTA.",
         "Keep headline contrast high against the quiet sky zone behind it."
@@ -2578,6 +2589,7 @@
       "prompt": "Replace JS scrollLeft/scrollTop progress listeners with CSS animation-timeline: scroll(x) (or scroll(root)) scaling a progress bar via transform: scaleX(). Keep reduced-motion safe.",
       "timingSpec": "Compositor scroll-linked · 0ms JS overhead",
       "interactionHint": "Scroll cards horizontally",
+      "touchHint": "Swipe the cards",
       "dos": [
         "Attach animation-timeline to the actual scrollable container axis.",
         "Use transform: scaleX() with transform-origin: left for GPU execution."
@@ -2758,6 +2770,7 @@
       "prompt": "Implement a chapter-boundary scroll-resistance snap between the full-viewport hero (100dvh - header) and the main tabs section: accumulate wheel/touch delta up to ~135px (clamping per tick to 75px) to apply damped hero scale/translate resistance and a hairline progress fill. Rebound after ~200ms if released early; once crossed, smoothly scroll to the sticky tab bar. Guard inner scrollable elements, overlays, and prefers-reduced-motion: reduce.",
       "timingSpec": "135px threshold · 200ms rebound · smooth chapter snap",
       "interactionHint": "Scroll or drag inside frame",
+      "touchHint": "Drag up inside the frame",
       "dos": [
         "Clamp per-tick wheel delta so one gentle trackpad flick fills resistance smoothly.",
         "Exclude overlays, inputs, and nested scrollable containers from interception.",
@@ -3079,6 +3092,7 @@
       "prompt": "Build a shared border-tracking grid: attach one onPointerMove handler to the parent container passing --mx/--my CSS vars into each card wrapper (or relative card offsets); render a 1px radial-gradient ring behind each card fill so one virtual light smoothly bridges adjacent borders.",
       "timingSpec": "60fps pointer radial mask · 1px border light",
       "interactionHint": "Move cursor across cards",
+      "touchHint": "Slide your finger across the cards",
       "dos": [
         "Keep the radial illumination tight and understated (18–26% alpha).",
         "Compute coordinates once on the grid wrapper rather than attaching N listeners."
@@ -3172,6 +3186,7 @@
       "prompt": "Build a horizontal image accordion: render 4–5 vertical <button aria-expanded> panels inside a flex row. Grow the active panel to flex-grow: 3.4 while siblings compress to flex-grow: 0.85, transitioning strictly flex-grow over 360ms cubic-bezier(0.22, 1, 0.36, 1). Support pointer hover, keyboard focus, and click activation; show compact numeric indexes on collapsed strips and reveal captions over an eased bottom dark scrim on the active strip. Disable transitions under prefers-reduced-motion: reduce.",
       "timingSpec": "360ms cubic-bezier(0.22, 1, 0.36, 1) · flex-grow",
       "interactionHint": "Hover or tap strip · compare Snap",
+      "touchHint": "Slide across the strips",
       "dos": [
         "Use real <button> elements with aria-expanded so keyboard users can step across strips cleanly.",
         "Fade captions in over a smooth dark bottom scrim only on the active expanded strip."
@@ -3920,6 +3935,7 @@
       "prompt": "Trigger data/route prefetching on onPointerEnter and onFocus so clicking navigates at 0ms instead of waiting for a cold fetch.",
       "timingSpec": "0ms cached click vs 450ms cold fetch",
       "interactionHint": "Hover tab before clicking",
+      "touchHint": "Tap Metrics: the load starts on touch",
       "dos": [
         "Prefetch on both hover and keyboard focus.",
         "Deduplicate in-flight requests so repeated hovers cost nothing."
@@ -4202,6 +4218,7 @@
       "prompt": "Build Sonner-style expandable stacked toasts: stack items vertically with depth scaling (scale 1 - i*0.05, translateY -i*8px) at rest, then fan out to full gap height cleanly on hover.",
       "timingSpec": "240ms · cubic-bezier(0.22, 1, 0.36, 1)",
       "interactionHint": "Hover deck or compare Flat",
+      "touchHint": "Tap the stack to open it",
       "dos": [
         "Limit visible collapsed depth to 3 notifications.",
         "Allow keyboard focus and individual close buttons when expanded."
@@ -4387,6 +4404,7 @@
       "prompt": "Pause toast auto-dismiss timers whenever the pointer hovers the toast, keyboard focus sits inside, or document.hidden is true (animation-play-state: paused).",
       "timingSpec": "4.5s linear countdown · hover pause",
       "interactionHint": "Hover toast to pause",
+      "touchHint": "Hold the toast to pause",
       "dos": [
         "Display a thin linear progress bar so remaining read time is visible.",
         "Always allow explicit close and action click while paused."
@@ -4581,6 +4599,7 @@
       "prompt": "Build a keyboard-first ⌘K command menu: auto-focus search input, filter items instantaneously, support ArrowUp/ArrowDown/Enter/Esc, and show right-aligned shortcut hints.",
       "timingSpec": "180ms enter · 0ms instant filter",
       "interactionHint": "Type or use ↑ ↓ keys",
+      "touchHint": "Type, then tap a result",
       "dos": [
         "Return focus to the previous trigger element when closed.",
         "Highlight the first matching result automatically."
@@ -4680,6 +4699,7 @@
       "prompt": "Build a grouped traveling tooltip: wait 300ms before the initial tooltip appears, keep a warm window for ~500ms after leaving, and slide one shared tooltip between sibling icons at 0ms delay via translateX() over 200ms cubic-bezier(0.22, 1, 0.36, 1).",
       "timingSpec": "First: 300ms delay · Siblings: 0ms glide (200ms)",
       "interactionHint": "Hover icons across bar",
+      "touchHint": "Slide your finger across the icons",
       "dos": [
         "Delay the very first appearance to prevent noise, then slide instantly between siblings.",
         "Set pointer-events: none on the tooltip and reset warm state ~500ms after leave."
@@ -4875,6 +4895,7 @@
       "prompt": "Implement an Amazon safe triangle aim corridor: when the pointer moves toward an open submenu corner triangle, keep the current submenu open instead of switching rows immediately.",
       "timingSpec": "Geometric cross-product check on pointermove",
       "interactionHint": "Hover rows & move diagonally",
+      "touchHint": "Tap a row (the triangle helps a mouse)",
       "dos": [
         "Compute a triangle from the pointer exit point to the submenu top-left and bottom-left corners.",
         "Offer a debug overlay during testing to verify hit corridors."
@@ -5023,6 +5044,7 @@
       "prompt": "Implement roving tabindex on this toolbar: assign tabIndex={0} only to the active item and -1 to siblings, moving focus on ArrowLeft/ArrowRight with wrap-around.",
       "timingSpec": "Keyboard 0ms · 1 Tab stop for entire group",
       "interactionHint": "Focus button & press ← / →",
+      "touchHint": "Tap a filter (arrow keys need a keyboard)",
       "dos": [
         "Allow users to Tab past an entire toolbar in a single keypress.",
         "Wrap cleanly from last button back to first."
@@ -5067,6 +5089,7 @@
       "prompt": "Style focus rings exclusively with :focus-visible (outline: 2px solid var(--accent); outline-offset: 2px) instead of removing outlines globally.",
       "timingSpec": "Instant keyboard indicator",
       "interactionHint": "Click vs Tab to compare",
+      "touchHint": "Tap: no ring (a keyboard shows it)",
       "dos": [
         "Keep at least 3:1 contrast between the focus ring and surrounding surface.",
         "Offset the ring by 2px so button edges stay legible."
@@ -5296,6 +5319,7 @@
       "prompt": "Remove margin/gap dead zones between adjacent hoverable nav items: apply spacing as inner padding inside each button (or extend hit pseudo-elements) so hovering across rows never blinks off.",
       "timingSpec": "0px hover dead zone",
       "interactionHint": "Sweep pointer vertically",
+      "touchHint": "Slide your finger down the rows",
       "dos": [
         "Use padding inside each item or negative margin compensation to keep visual rhythm.",
         "Animate hover highlights cleanly with crisp color shifts."
@@ -5387,6 +5411,7 @@
       "prompt": "Share a single activeId state between visual summaries (bars, pins, citations) and detail rows so hovering either side highlights its counterpart instantaneously.",
       "timingSpec": "0ms linked state highlight",
       "interactionHint": "Hover bars or rows",
+      "touchHint": "Slide across the bars",
       "dos": [
         "Support keyboard focus alongside pointer hover for linked highlighting.",
         "Dim non-matching siblings slightly instead of flashing bright neon outlines."
@@ -5676,6 +5701,7 @@
       "prompt": "Build an async combobox: a labelled text input with role=\"combobox\" and a popup with role=\"listbox\". Search 250ms after the last key press. Each new search aborts the one before it, so an old response can never replace a newer one. Show four popup states: loading (a spinner in the field and \"Searching…\", with earlier results kept but not selectable), results (the first one highlighted), empty (No city matches \"zz\"), and error (with a way to try again). Keys: Down and Up open the list and move the highlight with wrap-around, Enter selects, Escape closes the list and a second Escape clears the field. Keep DOM focus in the input and point aria-activedescendant at the highlighted option. Set aria-expanded, aria-controls, and aria-autocomplete=\"list\". Announce the result count in a role=\"status\" element. If focus leaves before a choice is made, put back the last selected value. The popup sits on top of the page and never pushes content down.",
       "timingSpec": "250ms debounce · 180ms popup fade · 0ms highlight",
       "interactionHint": "Type “li”, then ↓ and Enter",
+      "touchHint": "Type “li”, then tap a name",
       "dos": [
         "Abort or ignore the older request when a new search starts.",
         "Stop the pointer press on an option from taking focus away from the input.",
@@ -5994,6 +6020,7 @@
       "prompt": "Make this textarea auto-grow smoothly with content up to a sensible max-height (field-sizing: content with JS scrollHeight fallback).",
       "timingSpec": "Progressive CSS + scrollHeight fallback",
       "interactionHint": "Type or press Enter",
+      "touchHint": "Type a few lines",
       "dos": [
         "Set a max-height (e.g., 160px or 40vh) so long pastes stay navigable.",
         "Pair cleanly with Enter-to-submit or Shift+Enter for newlines."
@@ -6187,6 +6214,7 @@
       "prompt": "Build a multi-select token input. One bordered field holds the selected items as tokens, then a text input with role=\"combobox\" that filters a listbox with aria-multiselectable=\"true\". Enter or a click toggles an option, clears the filter text, and keeps the list open for the next choice. Selected options stay in the list with a check mark and aria-selected=\"true\". Show the highlighted option in a different way from the selected ones, and point aria-activedescendant at it. Down and Up move the highlight with wrap-around. Escape closes the list. Backspace in an empty input removes the last token. Each token has a real button named \"Remove Design\" of at least 24×24px. After a removal, focus goes back to the input. Announce \"Design added\" and \"Design removed\" in a role=\"status\" element. Tokens wrap to new lines up to two rows, then the field scrolls. Show the total count under the field.",
       "timingSpec": "0ms toggle · 180ms list fade · 24px tokens",
       "interactionHint": "Click the field, pick teams, Backspace removes",
+      "touchHint": "Tap the field and pick teams",
       "dos": [
         "Keep the list open after each choice, so picking five items needs one opening.",
         "Limit the height of the field and scroll it when there are many tokens.",
@@ -6234,6 +6262,7 @@
       "prompt": "In multi-line <textarea> fields, keep Enter for newlines and bind (e.metaKey || e.ctrlKey) && e.key === \"Enter\" to submit the form, showing a matching ⌘↵ or Ctrl+↵ hint beside the button.",
       "timingSpec": "0ms shortcut commit",
       "interactionHint": "Type & press ⌘/Ctrl+Enter",
+      "touchHint": "Type, then tap Send",
       "dos": [
         "Show platform-aware hint text (⌘↵ on Mac, Ctrl+↵ on Windows/Linux).",
         "Skip submission if the textarea is empty or already submitting."
@@ -6788,6 +6817,7 @@
       "prompt": "Build a swipe-to-reveal row: drag horizontally left with pointer capture to snap open at -116px exposing Archive and Delete buttons, or release past -170px to archive immediately.",
       "timingSpec": "Drag: 0ms · Snap: 220ms cubic-bezier(0.22, 1, 0.36, 1)",
       "interactionHint": "Drag row left",
+      "touchHint": "Swipe the row left",
       "dos": [
         "Provide a clear Undo toast after any swipe-committed destructive action.",
         "Keep buttons large enough for thumb taps (at least 56px wide)."
@@ -6874,9 +6904,10 @@
       "origin": "curated",
       "summary": "A draggable mobile sheet snaps cleanly to Peek (25%), Half (55%), and Full (90%) height stops.",
       "whenToUse": "Maps, filters, music players, and secondary editors on mobile viewports.",
-      "prompt": "Implement a multi-detent bottom sheet with snap stops at 26%, 56%, and 90% container height. Track vertical drag smoothly and snap to the nearest detent on release.",
-      "timingSpec": "260ms · cubic-bezier(0.22, 1, 0.36, 1)",
-      "interactionHint": "Click stop or drag bar",
+      "prompt": "Implement a bottom sheet with three stops at 26%, 56%, and 90% of the container height. The sheet follows the finger 1:1 with transform: translateY(). Past the top stop it follows at a quarter of the speed. On release, add the speed to the position (pixels per millisecond × 120) and go to the nearest stop, so a short flick is enough. If the finger was still for 80ms before release, ignore the speed. Settle in 340ms with cubic-bezier(0.22, 1, 0.36, 1). Set touch-action: none on the part people drag, and treat pointercancel like a release. Dragging needs an alternative: show one button for each stop, with aria-pressed. With reduced motion, go to the stop at once. Lists inside the sheet scroll only at the top stop.",
+      "timingSpec": "340ms · cubic-bezier(0.22, 1, 0.36, 1)",
+      "interactionHint": "Drag the sheet, or pick a stop",
+      "touchHint": "Drag or flick the sheet",
       "dos": [
         "Match native iOS presentationDetents behavior for familiar thumb navigation.",
         "Keep the top grabber bar clearly visible with generous touch padding."
@@ -6885,7 +6916,7 @@
         "Do not nest scrollable lists awkwardly inside non-locked sheet heights.",
         "Do not trap focus outside the full detent sheet."
       ],
-      "codeSnippet": "const DETENTS = [26, 56, 90];\nconst nearest = DETENTS.reduce((a, b) => Math.abs(b - pct) < Math.abs(a - pct) ? b : a);",
+      "codeSnippet": "const STOPS = [0.26, 0.56, 0.9]; // share of the container height\n\n/** Call on pointerup and pointercancel. `speed` is upward, in pixels per millisecond. */\nexport function nextStop(height: number, speed: number, msSinceLastMove: number, container: number) {\n  const flick = msSinceLastMove > 80 ? 0 : speed * 120; // a short, fast swipe reaches the next stop\n  const end = (height + flick) / container;\n  return STOPS.reduce((best, stop) => (Math.abs(stop - end) < Math.abs(best - end) ? stop : best));\n}\n\n/** While dragging: past the top stop, follow at a quarter of the speed. */\nexport function dragHeight(wanted: number, container: number) {\n  const top = STOPS[STOPS.length - 1] * container;\n  return wanted > top ? top + (wanted - top) / 4 : wanted;\n}\n// .sheet { touch-action: none; transform: translateY(calc(-1 * var(--height))); }",
       "swiftUiSnippet": ".sheet(isPresented: $showFilters) {\n  FilterSheetView()\n    .presentationDetents([.fraction(0.26), .medium, .large])\n    .presentationDragIndicator(.visible)\n    .presentationCornerRadius(24)\n}",
       "tags": [
         "ios",
@@ -6909,7 +6940,7 @@
         "Things 3",
         "Spotify Mobile"
       ],
-      "verbosePrompt": "Implement \"Multi-detent bottom sheet\" (bottom-sheet-detents) for mobile:\n- Behavior: A draggable mobile sheet snaps cleanly to Peek (25%), Half (55%), and Full (90%) height stops.\n- Use case: Maps, filters, music players, and secondary editors on mobile viewports.\n- Timing/Spec: 260ms · cubic-bezier(0.22, 1, 0.36, 1)\n- Exact instruction: Implement a multi-detent bottom sheet with snap stops at 26%, 56%, and 90% container height. Track vertical drag smoothly and snap to the nearest detent on release.\n- Must do: Match native iOS presentationDetents behavior for familiar thumb navigation. Keep the top grabber bar clearly visible with generous touch padding.\n- Avoid: Do not nest scrollable lists awkwardly inside non-locked sheet heights. Do not trap focus outside the full detent sheet.\n- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+      "verbosePrompt": "Implement \"Multi-detent bottom sheet\" (bottom-sheet-detents) for mobile:\n- Behavior: A draggable mobile sheet snaps cleanly to Peek (25%), Half (55%), and Full (90%) height stops.\n- Use case: Maps, filters, music players, and secondary editors on mobile viewports.\n- Timing/Spec: 340ms · cubic-bezier(0.22, 1, 0.36, 1)\n- Exact instruction: Implement a bottom sheet with three stops at 26%, 56%, and 90% of the container height. The sheet follows the finger 1:1 with transform: translateY(). Past the top stop it follows at a quarter of the speed. On release, add the speed to the position (pixels per millisecond × 120) and go to the nearest stop, so a short flick is enough. If the finger was still for 80ms before release, ignore the speed. Settle in 340ms with cubic-bezier(0.22, 1, 0.36, 1). Set touch-action: none on the part people drag, and treat pointercancel like a release. Dragging needs an alternative: show one button for each stop, with aria-pressed. With reduced motion, go to the stop at once. Lists inside the sheet scroll only at the top stop.\n- Must do: Match native iOS presentationDetents behavior for familiar thumb navigation. Keep the top grabber bar clearly visible with generous touch padding.\n- Avoid: Do not nest scrollable lists awkwardly inside non-locked sheet heights. Do not trap focus outside the full detent sheet.\n- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
       "id": "long-press-context-peek",
@@ -7094,18 +7125,20 @@
       "origin": "curated",
       "summary": "Double-tapping any spot on a photo zooms 2× anchored directly to those coordinates.",
       "whenToUse": "Image lightboxes, maps, product galleries, and document previews.",
-      "prompt": "Implement double-tap zoom anchored at the tap point: set transform-origin to exact percentage (px%, py%) and toggle scale(1 -> 2) with 280ms cubic-bezier(0.22, 1, 0.36, 1).",
-      "timingSpec": "280ms · cubic-bezier(0.22, 1, 0.36, 1)",
+      "prompt": "Implement double-tap zoom on a photo. Detect two taps within 320ms and 28px with pointer events, because dblclick is not reliable on touch. Zoom to 2.2× and keep the tapped point under the finger: with transform-origin 0 0, set x = tapX - tapX * scale and y = tapY - tapY * scale, limited so that no edge shows. Animate the transform for 300ms with cubic-bezier(0.22, 1, 0.36, 1). While zoomed, a drag pans the photo 1:1 and stops at the edges. A second double tap goes back to fit. Use touch-action: pan-y at fit size so the page scrolls, and touch-action: none while zoomed. Add a Zoom in button for people who cannot double-tap. In a full-screen viewer, support pinch too. With reduced motion, zoom at once.",
+      "timingSpec": "300ms · cubic-bezier(0.22, 1, 0.36, 1)",
       "interactionHint": "Double-click photo",
+      "touchHint": "Double-tap the photo, then drag it",
       "dos": [
         "Anchor zoom to the tapped coordinates so the subject stays under the user finger.",
+        "Let people drag the photo while it is zoomed.",
         "Always allow double-tap or Escape to return to 1× fit."
       ],
       "donts": [
         "Do not always zoom into dead center when the user tapped a corner detail.",
         "Do not skip pinch-to-zoom compatibility on real mobile devices."
       ],
-      "codeSnippet": "const ox = ((e.clientX - rect.left) / rect.width) * 100;\nconst oy = ((e.clientY - rect.top) / rect.height) * 100;\nimg.style.transformOrigin = `${ox}% ${oy}%`;",
+      "codeSnippet": "const SCALE = 2.2;\nconst limit = (n: number, size: number) => Math.min(0, Math.max(size - size * SCALE, n));\nlet last = { time: 0, x: 0, y: 0 };\n\n/** Call on pointerup when the finger did not move. Returns the new view, or null for a single tap. */\nexport function onTap(e: PointerEvent, zoomed: boolean) {\n  const near = Math.hypot(e.clientX - last.x, e.clientY - last.y) < 28;\n  if (e.timeStamp - last.time > 320 || !near) {\n    last = { time: e.timeStamp, x: e.clientX, y: e.clientY };\n    return null;\n  }\n  last = { time: 0, x: 0, y: 0 };\n  if (zoomed) return { scale: 1, x: 0, y: 0 };\n  const box = (e.currentTarget as HTMLElement).getBoundingClientRect();\n  const x = e.clientX - box.left;\n  const y = e.clientY - box.top;\n  // transform-origin: 0 0; the tapped point stays under the finger.\n  return { scale: SCALE, x: limit(x - x * SCALE, box.width), y: limit(y - y * SCALE, box.height) };\n}",
       "tags": [
         "mobile",
         "media",
@@ -7127,7 +7160,7 @@
         "Things 3",
         "Spotify Mobile"
       ],
-      "verbosePrompt": "Implement \"Double-tap coordinate zoom\" (double-tap-zoom-media) for mobile:\n- Behavior: Double-tapping any spot on a photo zooms 2× anchored directly to those coordinates.\n- Use case: Image lightboxes, maps, product galleries, and document previews.\n- Timing/Spec: 280ms · cubic-bezier(0.22, 1, 0.36, 1)\n- Exact instruction: Implement double-tap zoom anchored at the tap point: set transform-origin to exact percentage (px%, py%) and toggle scale(1 -> 2) with 280ms cubic-bezier(0.22, 1, 0.36, 1).\n- Must do: Anchor zoom to the tapped coordinates so the subject stays under the user finger. Always allow double-tap or Escape to return to 1× fit.\n- Avoid: Do not always zoom into dead center when the user tapped a corner detail. Do not skip pinch-to-zoom compatibility on real mobile devices.\n- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
+      "verbosePrompt": "Implement \"Double-tap coordinate zoom\" (double-tap-zoom-media) for mobile:\n- Behavior: Double-tapping any spot on a photo zooms 2× anchored directly to those coordinates.\n- Use case: Image lightboxes, maps, product galleries, and document previews.\n- Timing/Spec: 300ms · cubic-bezier(0.22, 1, 0.36, 1)\n- Exact instruction: Implement double-tap zoom on a photo. Detect two taps within 320ms and 28px with pointer events, because dblclick is not reliable on touch. Zoom to 2.2× and keep the tapped point under the finger: with transform-origin 0 0, set x = tapX - tapX * scale and y = tapY - tapY * scale, limited so that no edge shows. Animate the transform for 300ms with cubic-bezier(0.22, 1, 0.36, 1). While zoomed, a drag pans the photo 1:1 and stops at the edges. A second double tap goes back to fit. Use touch-action: pan-y at fit size so the page scrolls, and touch-action: none while zoomed. Add a Zoom in button for people who cannot double-tap. In a full-screen viewer, support pinch too. With reduced motion, zoom at once.\n- Must do: Anchor zoom to the tapped coordinates so the subject stays under the user finger. Let people drag the photo while it is zoomed. Always allow double-tap or Escape to return to 1× fit.\n- Avoid: Do not always zoom into dead center when the user tapped a corner detail. Do not skip pinch-to-zoom compatibility on real mobile devices.\n- Accessibility: Never rely solely on hidden swipe/long-press gestures — always provide an explicit tap button or menu alternative. Maintain `44×44pt` (iOS) / `48×48dp` (Android) targets and respect safe-area insets.\n- Verify: Confirm timing/layout on desktop (1440px) and mobile (390px), keyboard/focus accessibility, and prefers-reduced-motion fallback."
     },
     {
       "id": "haptic-tick-wheel-picker",
@@ -7461,6 +7494,7 @@
       "prompt": "Build a resizable split pane: track pointer drag on a 1px divider with an expanded 10px hit area, clamp width between 25% and 75%, highlight on hover, and reset to 50% on double-click.",
       "timingSpec": "0ms drag tracking · 120ms rail highlight",
       "interactionHint": "Drag divider (2× click resets)",
+      "touchHint": "Drag the divider",
       "dos": [
         "Give the thin visual divider a wider invisible hit rail (8–12px).",
         "Persist user-preferred split sizes in localStorage."
@@ -7599,6 +7633,7 @@
       "prompt": "Implement a custom context menu on onContextMenu: preventDefault, anchor cleanly inside container bounds so it never clips off-screen, include hairline separators + shortcut hints, and close on Esc or outside click.",
       "timingSpec": "Enter: 140ms ease-out · Exit: 90ms ease-in",
       "interactionHint": "Right-click (or click trigger)",
+      "touchHint": "Hold your finger on the box",
       "dos": [
         "Clamp X/Y so the menu flips neatly near right or bottom edges.",
         "Keep destructive options separated at the bottom."
@@ -7693,6 +7728,7 @@
       "prompt": "Build a keyboard-first master-detail list supporting j/k and ArrowUp/ArrowDown navigation with instant preview pane updates and automatic scroll-into-view on selection.",
       "timingSpec": "0ms selection swap",
       "interactionHint": "Click list & press j / k",
+      "touchHint": "Tap a row (j and k need a keyboard)",
       "dos": [
         "Ignore j/k global shortcuts whenever focus is inside an input or textarea.",
         "Show clear active row contrast independent of mouse hover."
@@ -7740,6 +7776,7 @@
       "prompt": "Make these table columns resizable. Use table-layout: fixed with one <col> width per column, and set the table width to max(100%, sum of the column widths), so a wider column makes the table scroll instead of squeezing the others. On the right edge of each header put a handle: a 1px line inside a 24px-wide hit area with cursor: col-resize and touch-action: none. Use pointer capture, and make the edge follow the pointer exactly, with no easing. Limit widths to a range such as 56–480px. Double-click, or Enter on a focused handle, fits the column to its longest content. Escape during a drag restores the old width. Each handle has role=\"separator\", aria-orientation=\"vertical\", tabindex=\"0\", the name \"Resize Name column\", and aria-valuenow, aria-valuemin, and aria-valuemax. Left and Right change the width by 8px, or 32px with Shift. Home and End go to the limits. On hover, focus, and drag the line becomes 2px wide in the accent color. Cut long text with an ellipsis, and save the widths for each user.",
       "timingSpec": "0ms drag tracking · 150ms handle highlight · 8px key step",
       "interactionHint": "Drag a header edge, double-click to fit",
+      "touchHint": "Drag a header edge, double-tap to fit",
       "dos": [
         "Make the hit area about 24px wide, even if the line is 1px.",
         "Turn off text selection and keep the resize cursor during the whole drag.",
@@ -7928,6 +7965,7 @@
       "prompt": "Build a date range picker as a month grid. The first click sets the start. Until the second click, preview the range up to the day under the pointer or the focused day. The second click sets the end. If it is before the start, swap the two. A third click starts a new range. Show the result as text (\"Mar 10 to Mar 14\") in a role=\"status\" element. Use a table with role=\"grid\" and cells with role=\"gridcell\", and keep only one day in the tab order. Keys: Left and Right move one day, Up and Down one week, Home and End go to the start and end of the week, PageUp and PageDown change the month, and Shift+PageUp and Shift+PageDown change the year. Moving past the last day shows the next month. Enter or Space picks the day. Escape cancels a range that is not finished. Name each cell with the full date (\"Tuesday, March 10, 2026\") and add \"start of range\" or \"end of range\". Set aria-selected on the days in the range and aria-current=\"date\" on today. Always draw six week rows, so the height does not change between months. Fill the two ends with the accent color and tint the days between them. Store plain dates without a time or a time zone.",
       "timingSpec": "0ms preview · 6 fixed week rows · 24px minimum cells",
       "interactionHint": "Pick two days, or use the arrow keys",
+      "touchHint": "Tap two days",
       "dos": [
         "Also offer two text inputs, so people can type or paste a date.",
         "Start the week on the day that the locale uses.",
@@ -7978,6 +8016,7 @@
       "prompt": "Allow collapsing the desktop sidebar smoothly; while collapsed, hovering a 12px left edge trigger floats the sidebar over content as a crisp shadow drawer without shifting the main layout.",
       "timingSpec": "220ms · cubic-bezier(0.22, 1, 0.36, 1)",
       "interactionHint": "Collapse, then hover left edge",
+      "touchHint": "Swipe right to peek",
       "dos": [
         "Keep a clear toggle button + shortcut hint (e.g., ⌘\\) visible.",
         "Use overlay positioning during hover-peek so content never reflows."
@@ -8026,6 +8065,7 @@
       "prompt": "Build a macOS-style dock magnification bar: compute horizontal pointer distance to each icon center and apply cosine/Gaussian scale interpolation from 1.0 up to 1.45 with smooth upward lift.",
       "timingSpec": "0ms live curve · 180ms reset on leave",
       "interactionHint": "Move pointer across icons",
+      "touchHint": "Slide your finger across the icons",
       "dos": [
         "Anchor scaling to transform-origin: bottom center so icons rise cleanly above the dock floor.",
         "Keep magnification restrained (1.35×–1.5×) so adjacent tooltips stay legible."
@@ -8357,6 +8397,7 @@
       "prompt": "Implement cursor-anchored pan & zoom: store {x, y, scale} and on zoom adjust offset using tx = mx - (mx - tx) * (nextScale / scale) so the point beneath the pointer stays locked. Clamp scale (0.5..3), support pointer drag pan, and show a 1-click percentage Reset button.",
       "timingSpec": "60fps transform translate + scale",
       "interactionHint": "Drag to pan · wheel or +/− zoom",
+      "touchHint": "Drag to pan, pinch to zoom",
       "dos": [
         "Anchor zoom strictly to cursor coordinates (mx, my), never top-left origin.",
         "Provide accessible + / − / Reset buttons alongside wheel gestures."

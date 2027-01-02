@@ -19,12 +19,13 @@ export function Demo() {
   return (
     <div className="flex flex-col items-center gap-1.5">
       <div
+        onPointerDown={onMove}
         onPointerMove={onMove}
         onPointerLeave={() => {
           setActive(false);
           setOffset({ x: 0, y: 0 });
         }}
-        className={`relative px-8 py-4 flex items-center justify-center rounded-full transition-colors ${
+        className={`touch-pan-y relative px-8 py-4 flex items-center justify-center rounded-full transition-colors ${
           showField ? 'border border-dashed border-[var(--accent)]/45 bg-[var(--accent-soft)]/30' : 'border border-transparent'
         }`}
       >

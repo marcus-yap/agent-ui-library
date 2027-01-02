@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Build Sonner-style expandable stacked toasts: stack items vertically with depth scaling (scale 1 - i*0.05, translateY -i*8px) at rest, then fan out to full gap height cleanly on hover.',
   timingSpec: '240ms · cubic-bezier(0.22, 1, 0.36, 1)',
   interactionHint: 'Hover deck or compare Flat',
+  touchHint: 'Tap the stack to open it',
   dos: [
     'Limit visible collapsed depth to 3 notifications.',
     'Allow keyboard focus and individual close buttons when expanded.',
