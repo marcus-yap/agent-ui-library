@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BRAND_PRESETS, PRESET_PROJECT_NAMES } from '../app/brandPresets';
-import type { BrandPresetId } from '../components/BrandCheckoutDrawer';
+import { BRAND_PRESETS, PRESET_PROJECT_NAMES, type BrandPresetId } from '../app/brandPresets';
 import { loadLibrary, type Library } from '../data/library';
 import type { BrandBagState, CustomAccentSelection } from '../types/catalog';
 import { EMPTY_BRAND_BAG, countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';

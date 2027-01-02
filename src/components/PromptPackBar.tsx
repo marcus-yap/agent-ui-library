@@ -1,6 +1,8 @@
-import { useState } from 'react';
 import { Check, Copy, ShoppingBag } from 'lucide-react';
-import { buildDesignMd, countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
+import { useCopy } from '../hooks/useCopy';
+import { countBrandBagItems, type ResolvedBrandBag } from '../utils/brandExport';
+
+const loadBuilder = () => import('../brand/bag');
 
 interface PromptPackBarProps {
   resolved: ResolvedBrandBag;
@@ -15,7 +17,7 @@ export function PromptPackBar({
   onCopySound,
   aboveMobileDock = false,
 }: PromptPackBarProps) {
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
   const total = countBrandBagItems(resolved.state);
   if (total === 0) return null;
 
@@ -25,20 +27,9 @@ export function PromptPackBar({
     'var(--accent)';
 
   const copyDesignMd = async () => {
-    const md = buildDesignMd(resolved);
-    try {
-      await navigator.clipboard.writeText(md);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = md;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      ta.remove();
-    }
-    setCopied(true);
+    const { designMdFor } = await loadBuilder();
+    await copy(designMdFor(resolved));
     onCopySound?.();
-    window.setTimeout(() => setCopied(false), 1600);
   };
 
   return (
@@ -63,7 +54,7 @@ export function PromptPackBar({
           <span className="tabular-nums font-semibold">{total} in brand</span>
           {resolved.styleKit && (
             <span className="hidden sm:inline opacity-65 truncate max-w-[130px]">
-              · {resolved.styleKit.name}
+              {resolved.styleKit.name}
             </span>
           )}
         </button>
@@ -72,6 +63,7 @@ export function PromptPackBar({
           <button
             type="button"
             onClick={copyDesignMd}
+            onPointerEnter={loadBuilder}
             className="min-w-[108px] h-8 px-2.5 sm:px-3 rounded-full bg-white/12 hover:bg-white/20 dark:bg-black/10 dark:hover:bg-black/16 text-[#f5f5f7] dark:text-[#18181b] text-xs font-medium whitespace-nowrap inline-flex items-center justify-center gap-1.5 active:scale-[0.97] transition-[background-color,color,transform] duration-150 cursor-pointer"
           >
             <span className="relative w-3.5 h-3.5 flex items-center justify-center shrink-0">
@@ -87,7 +79,7 @@ export function PromptPackBar({
               />
             </span>
             <span className={copied ? 'text-emerald-300 dark:text-emerald-800' : ''}>
-              {copied ? 'Copied' : 'DESIGN.md'}
+              {copied ? 'Copied' : 'Copy spec'}
             </span>
           </button>
 

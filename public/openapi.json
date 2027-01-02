@@ -455,16 +455,16 @@
             "name": "export",
             "in": "query",
             "required": false,
-            "description": "Markdown heading format preset.",
+            "description": "Build a project file from the IDs instead of a plain list: `design` (DESIGN.md, full spec), `claude` (CLAUDE.md), `agents` (AGENTS.md), `cursorrules` (a Cursor rule file), or `tokens` (tokens.css, or Theme.swift for platform `ios`). The same files as the website checkout.",
             "schema": {
               "type": "string",
               "enum": [
                 "design",
                 "claude",
                 "agents",
-                "cursorrules"
-              ],
-              "default": "design"
+                "cursorrules",
+                "tokens"
+              ]
             },
             "example": "design"
           },
@@ -479,10 +479,20 @@
             "example": "Acme Workspace"
           },
           {
+            "name": "brief",
+            "in": "query",
+            "required": false,
+            "description": "What is being built, in one or two sentences. Opens the file when `export` is set. Cut to 300 characters.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "A habit tracker for busy parents"
+          },
+          {
             "name": "platform",
             "in": "query",
             "required": false,
-            "description": "Optional target platform metadata label. Cut to 80 characters.",
+            "description": "Target platform. With `export`, `web`, `ios`, and `desktop` change what the file contains. Otherwise it is a label, cut to 80 characters.",
             "schema": {
               "type": "string"
             },
@@ -492,7 +502,7 @@
             "name": "mode",
             "in": "query",
             "required": false,
-            "description": "Optional color mode metadata label. Cut to 80 characters.",
+            "description": "Color mode. With `export`, `light` and `dark` limit the tokens to one mode. Otherwise it is a label, cut to 80 characters.",
             "schema": {
               "type": "string"
             },
@@ -502,7 +512,7 @@
             "name": "accent",
             "in": "query",
             "required": false,
-            "description": "Optional brand accent hex override metadata label (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).",
+            "description": "Accent color that replaces the style kit accent (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).",
             "schema": {
               "type": "string",
               "maxLength": 9,
@@ -1958,7 +1968,8 @@
               "design",
               "claude",
               "agents",
-              "cursorrules"
+              "cursorrules",
+              "tokens"
             ]
           },
           "foundations": {

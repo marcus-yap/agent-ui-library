@@ -21,7 +21,7 @@ export const meta: CatalogItem = {
     'Do not skip keyboard or click-to-move alternatives in real apps.',
   ],
   codeSnippet: `const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tilt = reduce ? 0 : Math.max(-14, Math.min(14, velocityX * 14));
+const tilt = reduce ? 0 : Math.max(-14, Math.min(14, velocityX * 8));
 card.style.transform = \`translate(\${x}px, \${y}px) rotate(\${tilt}deg) scale(\${reduce ? 1 : 1.03})\`;`,
   tags: ['drag', 'physics', 'tilt', 'velocity'],
   source: CHARLES_UNEMPLOYED_10_INSANE_TRANSITIONS,

@@ -58,6 +58,8 @@ export type BrandColorMode = 'light' | 'dark' | 'both';
 
 export interface BrandBagState {
   projectName: string;
+  /** What the user is building, in their own words. */
+  brief: string;
   targetPlatform: TargetPlatformMode;
   colorMode: BrandColorMode;
   styleKitId: string | null;
