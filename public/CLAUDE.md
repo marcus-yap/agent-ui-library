@@ -92,6 +92,14 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 - Keep `/api/*` and `/llms.txt` open to bots and agents.
 - Do not commit personal email addresses, platform IDs, or keys.
 
+## Versioning
+
+- The site, the API spec, the JSON feeds, and the npm package `uimd-dev` share one version number. Set it in the root `package.json`, `package-lock.json`, and `packages/cli/package.json`, then run `npm run generate:docs`.
+- Raise the version only in a pull request that prepares an npm release. Content, site, and docs changes do not raise it.
+- Default to a patch (`1.1.0` → `1.1.1`). Use a minor (`1.1.0` → `1.2.0`) only when the CLI gets a new command or option.
+- Use a major (`1.x` → `2.0.0`) only when a command, option, or output that people use stops working. Ask the maintainer first.
+- Go up one step from the version on npm (`npm view uimd-dev version`). Do not skip numbers. Many changes in one release are still one step.
+
 ## Repo Commands
 
 After you change content, docs, or the API, run `npm run generate:docs`, then `npm run check`, and commit the changes in `public/`. CI fails when they are out of date.
