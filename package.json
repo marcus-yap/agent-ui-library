@@ -34,6 +34,7 @@
     "verify:agentic": "node scripts/verify-agentic.mjs",
     "verify:search": "node scripts/verify-search.mjs",
     "verify:brand": "node scripts/verify-brand.mjs",
+    "verify:swift": "node scripts/verify-swift.mjs",
     "check": "npm run build && npm run verify:catalog && npm run verify:agentic && npm run verify:search && npm run verify:brand && npm run typecheck"
   },
   "dependencies": {
