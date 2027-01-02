@@ -42,11 +42,12 @@ const WIDGETS: Partial<Record<string, ComponentType>> = {
 interface FoundationCardProps {
   chapter: FoundationChapter;
   index: number;
+  highlighted: boolean;
   inPack: boolean;
   onTogglePack: (id: string) => void;
 }
 
-export function FoundationCard({ chapter, index, inPack, onTogglePack }: FoundationCardProps) {
+export function FoundationCard({ chapter, index, highlighted, inPack, onTogglePack }: FoundationCardProps) {
   const { copied, copy } = useCopy();
   const Widget = WIDGETS[chapter.id];
 
@@ -55,7 +56,7 @@ export function FoundationCard({ chapter, index, inPack, onTogglePack }: Foundat
   return (
     <article
       id={`foundation-${chapter.id}`}
-      className="py-9 border-b border-[var(--ring)] first:pt-2 space-y-6 scroll-mt-32"
+      className={`py-9 border-b border-[var(--ring)] first:pt-2 space-y-6 scroll-mt-32 ${highlighted ? 'focus-highlight' : ''}`}
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="space-y-1 max-w-2xl">
@@ -64,9 +65,9 @@ export function FoundationCard({ chapter, index, inPack, onTogglePack }: Foundat
             <span>·</span>
             <span className="capitalize">{chapter.platforms.join(', ')}</span>
           </div>
-          <h2 className="font-display text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
+          <h3 className="font-display text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
             {chapter.title}
-          </h2>
+          </h3>
           <p className="text-[13.5px] leading-[1.45] text-[var(--ink-muted)] line-clamp-1">
             {chapter.summary}
           </p>

@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const [page, setPage] = useState<0 | 1>(0);
   const [transitioning, setTransitioning] = useState(false);
 
@@ -8,7 +10,7 @@ export function Demo() {
     if (next === page) return;
     setTransitioning(true);
     setPage(next);
-    window.setTimeout(() => setTransitioning(false), 260);
+    later(() => setTransitioning(false), 260);
   };
 
   return (

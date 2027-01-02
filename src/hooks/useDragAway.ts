@@ -22,10 +22,10 @@ const FAST = 0.5; // pixels per millisecond
 /**
  * Moves an element with the finger and throws it away on release, or puts it back.
  * Spread the handlers on the part people hold, and give that part `touch-none` (down) or `touch-pan-y` (side).
- * It is a shortcut only: keep a close button.
+ * It is a shortcut only: keep a close button. A press on a button inside is left to that button.
  */
 export function useDragAway({ target, direction, onAway, media }: DragAwayOptions) {
-  const drag = useRef<{ x: number; y: number; at: number; time: number; speed: number; active: boolean } | null>(null);
+  const drag = useRef<{ id: number; x: number; y: number; at: number; time: number; speed: number; active: boolean } | null>(null);
   const along = (e: PointerEvent, from: { x: number; y: number }) => (direction === 'down' ? e.clientY - from.y : e.clientX - from.x);
   const move = (distance: number, transition = '') => {
     const el = target.current;
@@ -38,14 +38,22 @@ export function useDragAway({ target, direction, onAway, media }: DragAwayOption
     onPointerDown: (e: PointerEvent) => {
       if (e.pointerType === 'mouse' && e.button !== 0) return;
       if (media && !window.matchMedia(media).matches) return;
-      drag.current = { x: e.clientX, y: e.clientY, at: 0, time: e.timeStamp, speed: 0, active: false };
+      if (!e.isPrimary || (e.target as Element).closest('button, a, input')) return;
+      drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, at: 0, time: e.timeStamp, speed: 0, active: false };
     },
     onPointerMove: (e: PointerEvent) => {
       const d = drag.current;
-      if (!d) return;
+      if (d?.id !== e.pointerId) return;
       const raw = along(e, d);
       if (!d.active) {
-        if (Math.abs(raw) < START) return;
+        const dx = Math.abs(e.clientX - d.x);
+        const dy = Math.abs(e.clientY - d.y);
+        if (Math.max(dx, dy) < START) return;
+        // The first move decides the direction. Across is a scroll or a slip, not this gesture.
+        if (direction === 'down' ? dx > dy : dy > dx) {
+          drag.current = null;
+          return;
+        }
         d.active = true;
         e.currentTarget.setPointerCapture(e.pointerId);
       }
@@ -57,8 +65,9 @@ export function useDragAway({ target, direction, onAway, media }: DragAwayOption
     },
     onPointerUp: (e: PointerEvent) => {
       const d = drag.current;
+      if (d?.id !== e.pointerId) return;
       drag.current = null;
-      if (!d?.active) return;
+      if (!d.active) return;
       const speed = e.timeStamp - d.time > 80 ? 0 : d.speed;
       const away = Math.abs(d.at) > FAR || (Math.abs(speed) > FAST && Math.sign(speed) === Math.sign(d.at));
       if (away && (direction === 'side' || d.at > 0)) {
@@ -66,8 +75,9 @@ export function useDragAway({ target, direction, onAway, media }: DragAwayOption
         onAway(d.at);
       } else move(0, 'translate 260ms cubic-bezier(0.22, 1, 0.36, 1)');
     },
-    onPointerCancel: () => {
-      if (drag.current?.active) move(0, 'translate 260ms cubic-bezier(0.22, 1, 0.36, 1)');
+    onPointerCancel: (e: PointerEvent) => {
+      if (drag.current?.id !== e.pointerId) return;
+      if (drag.current.active) move(0, 'translate 260ms cubic-bezier(0.22, 1, 0.36, 1)');
       drag.current = null;
     },
   };

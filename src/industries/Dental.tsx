@@ -46,7 +46,7 @@ export default function Dental() {
       </div>
       <div className="flex items-center justify-between gap-4">
         <p className="text-[12px] leading-snug text-[var(--t-muted)]">First visit: 40 minutes, $65. A talk and a plan, no treatment.</p>
-        <MainButton className="shrink-0">Send and book</MainButton>
+        <MainButton done="Booked" about={text} className="shrink-0">Send and book</MainButton>
       </div>
     </div>
   );

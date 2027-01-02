@@ -49,7 +49,7 @@ export default function Bistro() {
             ))}
           </div>
         </div>
-        <MainButton className="mt-3 w-full rounded-none">Book {at} for {people === 2 ? 'two' : people === 4 ? 'four' : 'six'}</MainButton>
+        <MainButton done={`Booked for ${at}`} about={`${people} ${at}`} className="mt-3 w-full rounded-none"><span>Book {at} for {people === 2 ? 'two' : people === 4 ? 'four' : 'six'}</span></MainButton>
       </div>
     </div>
   );

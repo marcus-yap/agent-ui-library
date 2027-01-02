@@ -32,7 +32,7 @@ export function FoundationsView({
   const [cat, setCat] = useState<'all' | FoundationCategoryId>('all');
   const [query, setQuery] = useState('');
 
-  useFocusedEntry(
+  const highlightedId = useFocusedEntry(
     focusedFoundationId,
     'foundation-',
     () => {
@@ -76,6 +76,7 @@ export function FoundationsView({
               key={chapter.id}
               chapter={chapter}
               index={chapters.findIndex((c) => c.id === chapter.id)}
+              highlighted={highlightedId === chapter.id}
               inPack={selectedFoundationIds.has(chapter.id)}
               onTogglePack={onTogglePack}
             />

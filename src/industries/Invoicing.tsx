@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { H, MainButton } from './ui';
 
@@ -14,6 +14,10 @@ export default function Invoicing() {
   const [step, setStep] = useState(1);
   const paid = step === STORY.length - 1;
   const late = step > 0 && !paid;
+  const storyRef = useRef<HTMLOListElement | null>(null);
+  useEffect(() => {
+    if (storyRef.current) storyRef.current.scrollTop = storyRef.current.scrollHeight;
+  }, [step]);
   return (
     <div className="h-full p-5 flex flex-col">
       <div className="flex items-baseline justify-between text-[12px]">
@@ -32,7 +36,7 @@ export default function Invoicing() {
             <span className={`text-[12px] font-semibold ${paid ? 'text-[var(--t-accent-text)]' : late ? 'text-[var(--t-danger)]' : 'text-[var(--t-muted)]'}`}>{paid ? 'Paid' : late ? 'Late' : 'Sent'}</span>
           </span>
         </div>
-        <ol className="flex-1 min-h-0 px-4 py-3 flex flex-col gap-2.5 overflow-hidden" aria-live="polite">
+        <ol ref={storyRef} tabIndex={0} aria-label="What happens" className="flex-1 min-h-0 px-4 py-3 flex flex-col gap-2.5 overflow-y-auto focus-visible:-outline-offset-2" aria-live="polite">
           {STORY.slice(0, step + 1).map((s, i, shown) => {
             const last = i === shown.length - 1;
             return (
@@ -54,7 +58,7 @@ export default function Invoicing() {
         <button type="button" onClick={() => setStep(paid ? 0 : step + 1)} className="min-h-10 px-3.5 rounded-[8px] text-[13px] font-semibold shadow-[inset_0_0_0_1px_var(--t-control)] cursor-pointer">
           {paid ? 'Start again' : 'Some days go by'}
         </button>
-        <MainButton>Send an invoice</MainButton>
+        <MainButton done="Invoice sent">Send an invoice</MainButton>
       </div>
     </div>
   );

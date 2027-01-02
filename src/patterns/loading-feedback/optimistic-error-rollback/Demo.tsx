@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const [enabled, setEnabled] = useState(false);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -10,7 +12,7 @@ export function Demo() {
     setError(false);
     setEnabled(true);
     setBusy(true);
-    window.setTimeout(() => {
+    later(() => {
       setEnabled(false);
       setError(true);
       setBusy(false);

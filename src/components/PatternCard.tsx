@@ -53,7 +53,7 @@ export const PatternCard = memo(function PatternCard({ item, inPack, onTogglePac
             {item.title}
           </button>
 
-          <div className="flex items-center gap-0.5 shrink-0 -mt-0.5 -mr-1.5">
+          <div className="hit-slop-row flex items-center gap-0.5 shrink-0 -mt-0.5 -mr-1.5">
             <button
               type="button"
               onClick={() => copy(item.prompt)}

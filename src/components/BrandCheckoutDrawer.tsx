@@ -168,13 +168,10 @@ export function BrandCheckoutDrawer({
   const link = buildPackUrl(window.location.origin, state, format);
 
   const copyFile = async () => {
-    await fileCopy.copy(file.content);
-    onCopySound?.();
+    if (await fileCopy.copy(file.content)) onCopySound?.();
   };
   const copyLink = async () => {
-    if (!link) return;
-    await linkCopy.copy(link);
-    onCopySound?.();
+    if (link && (await linkCopy.copy(link))) onCopySound?.();
   };
   const downloadFile = () => {
     const url = URL.createObjectURL(new Blob([file.content], { type: `${file.mime};charset=utf-8` }));
@@ -182,7 +179,7 @@ export function BrandCheckoutDrawer({
     a.href = url;
     a.download = file.filename;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 10_000); // Safari reads the file after the click
   };
   const browse = (tab: Tab) => {
     onClose();
@@ -227,7 +224,7 @@ export function BrandCheckoutDrawer({
           <h2 id="brand-checkout-title" className="font-display text-[17px] font-semibold tracking-[-0.02em] text-[var(--ink)] truncate">
             Brand checkout
           </h2>
-          <div className="flex items-center gap-1">
+          <div className="hit-slop-row flex items-center gap-1">
             {total > 0 && (
               <button
                 type="button"
@@ -436,12 +433,16 @@ export function BrandCheckoutDrawer({
               <pre
                 tabIndex={0}
                 aria-label={`${file.filename} contents`}
-                className="p-4 rounded-2xl bg-[#18181b] text-[#ececf0] font-mono text-[12px] leading-[1.6] max-h-[60vh] lg:max-h-none lg:flex-1 overflow-auto demo-scroll whitespace-pre-wrap [overflow-wrap:anywhere]"
+                className="p-4 rounded-2xl bg-[#18181b] text-[#ececf0] font-mono text-[12px] leading-[1.6] max-h-[60dvh] lg:max-h-none lg:flex-1 overflow-auto demo-scroll whitespace-pre-wrap [overflow-wrap:anywhere]"
               >
                 <code>{file.content}</code>
               </pre>
               {!link && (
-                <p className="text-[12.5px] text-[var(--ink-muted)]">A link can hold {MAX_PACK_IDS} picks. Copy or download the file instead.</p>
+                <p className="text-[12.5px] text-[var(--ink-muted)]">
+                  {state.customAccent && total === 1
+                    ? 'A link needs one more pick, such as a style or a pattern. Copy or download the file instead.'
+                    : `A link can hold ${MAX_PACK_IDS} picks. Copy or download the file instead.`}
+                </p>
               )}
             </section>
           </div>

@@ -210,6 +210,115 @@ for (const [name, trigger] of [
   });
 }
 
+test('⌘K closes an open search and returns focus', async ({ page }) => {
+  await openSection(page, 'patterns');
+  const opener = page.getByRole('button', { name: 'Search library' });
+  await opener.press('Enter');
+  await expect(page.getByRole('combobox', { name: 'Search the library' })).toBeFocused();
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(opener).toBeFocused();
+});
+
+test('the arrow keys in search move through the results', async ({ page }) => {
+  await openSection(page, 'patterns');
+  await page.keyboard.press('ControlOrMeta+k');
+  const field = page.getByRole('combobox', { name: 'Search the library' });
+  await field.fill('button');
+  const options = page.getByRole('listbox', { name: 'Search results' }).getByRole('option');
+  await expect(options.first()).toHaveAttribute('aria-selected', 'true');
+  for (let i = 0; i < 9; i += 1) await field.press('ArrowDown');
+  await expect(options.nth(9)).toHaveAttribute('aria-selected', 'true');
+  await expect(options.nth(9)).toBeInViewport();
+  await expect(field).toHaveAttribute('aria-activedescendant', (await options.nth(9).getAttribute('id'))!);
+  await expect(field).toBeFocused();
+});
+
+test('a search result opens above a drawer and closes it', async ({ page }) => {
+  await openSection(page, 'patterns');
+  await page.getByRole('button', { name: 'Inspect Overshoot toggle' }).click();
+  await page.keyboard.press('ControlOrMeta+k');
+  await page.getByRole('combobox', { name: 'Search the library' }).fill('visual hierarchy');
+  await page.getByRole('option', { name: /Visual hierarchy/i }).first().click();
+  await expect(page).toHaveURL('/dictionary');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});
+
+test('the page behind a dialog cannot get focus', async ({ page }) => {
+  await openSection(page, 'patterns');
+  await page.getByRole('button', { name: 'Inspect Overshoot toggle' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const taken = await page.evaluate(() => {
+    const link = document.querySelector<HTMLElement>('nav[aria-label="Primary sections"] a')!;
+    link.focus();
+    return document.activeElement === link;
+  });
+  expect(taken).toBe(false);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('navigation', { name: 'Primary sections' }).getByRole('link').first()).toBeVisible();
+});
+
+test('the first tab stop skips to the content, and no tab stop is invisible', async ({ page }) => {
+  await openSection(page, 'sound');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
+  for (let i = 0; i < 12; i += 1) {
+    await page.keyboard.press('Tab');
+    const hidden = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
+      return el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) ? null : el.outerHTML.slice(0, 200);
+    });
+    expect(hidden).toBeNull();
+  }
+  await skip.press('Enter');
+  await expect(page.locator('#content')).toBeFocused();
+  await expect(page).toHaveURL('/sound');
+});
+
+test('tabs and radio buttons are one tab stop and move with the arrow keys', async ({ page }) => {
+  await openSection(page, 'styles');
+  const kits = page.getByRole('tab', { name: /^Brand Kits/ });
+  await kits.focus();
+  await kits.press('ArrowRight');
+  const fonts = page.getByRole('tab', { name: /^Fonts/ });
+  await expect(fonts).toBeFocused();
+  await expect(fonts).toHaveAttribute('aria-selected', 'true');
+  await expect(kits).toHaveAttribute('tabindex', '-1');
+  await expect(page).toHaveURL('/styles?sub=fonts');
+  await expect(page.getByRole('tabpanel', { name: /^Fonts/ })).toBeVisible();
+
+  await page.goto('/industries/hair-salon?look=illustrated');
+  const wanted = page.locator('[data-industry]').getByRole('radiogroup', { name: 'What you want' });
+  await wanted.getByRole('radio', { checked: true }).press('End');
+  await expect(wanted.getByRole('radio', { name: 'Ice' })).toBeFocused();
+  await expect(wanted.getByRole('radio', { name: 'Ice' })).toBeChecked();
+});
+
+test('a font search with no match offers a way back', async ({ page }) => {
+  await openSection(page, 'styles', '?sub=fonts');
+  await page.getByLabel('Filter font pairings').fill('zzzz');
+  await page.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(page.locator('article[id^="font-"]').first()).toBeVisible();
+});
+
+test('search that fails to load says so, and the next try works', async ({ page, problems }) => {
+  let offline = true;
+  let tries = 0;
+  await page.route(/CommandMenu.*\.js/, (route) => {
+    tries += 1;
+    return offline ? route.abort() : route.fallback();
+  });
+  await openSection(page, 'patterns');
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByText('Search did not load.', { exact: false })).toBeVisible();
+  expect(tries).toBeLessThan(4); // it must not load again and again while offline
+  offline = false;
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(page.getByRole('combobox', { name: 'Search the library' })).toBeFocused();
+  problems.length = 0; // the failed download is a console error
+});
+
 test('Escape closes only the newest dialog', async ({ page }) => {
   await openSection(page, 'patterns');
   await page.getByRole('button', { name: 'Inspect Overshoot toggle' }).click();
@@ -529,6 +638,8 @@ test('skipping the cards off screen does not change the height of the page', asy
 });
 
 test('scrolling does not redraw the page', async ({ page }) => {
+  // With "save data" on, the app does not load the other sections while it is idle. That work would count here.
+  await page.addInitScript(() => Object.defineProperty(navigator, 'connection', { value: { saveData: true } }));
   await page.goto('/patterns');
   await expect(page.locator('#pattern-overshoot-toggle')).toBeAttached();
   await page.waitForTimeout(1000);

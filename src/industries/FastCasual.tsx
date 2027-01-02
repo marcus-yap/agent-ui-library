@@ -69,7 +69,7 @@ export default function FastCasual() {
           <span className="block tabular-nums">{calories} calories</span>
           {allergens.length ? `Contains ${allergens.join(', ')}` : 'No listed allergens'}
         </p>
-        <MainButton className="rounded-full tabular-nums shrink-0">Order, {money(price)}</MainButton>
+        <MainButton done="Ready in 9 min" about={picked.join()} className="rounded-full tabular-nums shrink-0"><span>Order, {money(price)}</span></MainButton>
       </div>
     </div>
   );

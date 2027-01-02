@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Check, Fingerprint } from 'lucide-react';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const [state, setState] = useState<'idle' | 'scanning' | 'verified'>('idle');
 
   const trigger = () => {
@@ -11,7 +13,7 @@ export function Demo() {
       return;
     }
     setState('scanning');
-    window.setTimeout(() => setState('verified'), 750);
+    later(() => setState('verified'), 750);
   };
 
   return (

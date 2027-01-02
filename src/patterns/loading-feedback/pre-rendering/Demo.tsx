@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { ByInput } from '../../touch';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const [tab, setTab] = useState<'overview' | 'metrics'>('overview');
   const [prefetched, setPrefetched] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -12,7 +14,7 @@ export function Demo() {
     if (next === 'metrics' && !prefetched) {
       setLoading(true);
       setTab(next);
-      window.setTimeout(() => setLoading(false), 450);
+      later(() => setLoading(false), 450);
     } else {
       setLoading(false);
       setTab(next);

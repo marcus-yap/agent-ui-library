@@ -31,7 +31,7 @@ export function PromptLibraryView({
     focusedPromptId ? new Set([focusedPromptId]) : new Set(['design-md-brief-gate']),
   );
 
-  useFocusedEntry(
+  const highlightedId = useFocusedEntry(
     focusedPromptId,
     'prompt-',
     () => {
@@ -88,7 +88,7 @@ export function PromptLibraryView({
               <article
                 key={entry.id}
                 id={`prompt-${entry.id}`}
-                className="py-7 border-b border-[var(--ring)] first:pt-2 space-y-4 scroll-mt-32"
+                className={`py-7 border-b border-[var(--ring)] first:pt-2 space-y-4 scroll-mt-32 ${highlightedId === entry.id ? 'focus-highlight' : ''}`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1 min-w-0 max-w-2xl">
@@ -97,9 +97,9 @@ export function PromptLibraryView({
                       <span>·</span>
                       <span>{entry.id}</span>
                     </div>
-                    <h2 className="font-display text-[17px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
+                    <h3 className="font-display text-[17px] font-semibold tracking-[-0.015em] text-[var(--ink)]">
                       {entry.title}
-                    </h2>
+                    </h3>
                     <p className="text-[13px] leading-[1.55] text-[var(--ink-muted)] text-pretty">
                       {entry.summary}
                     </p>

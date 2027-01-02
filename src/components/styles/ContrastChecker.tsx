@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { CONTRAST_PRESET_PAIRS } from '../../data/styles';
 import { contrastRatio } from '../../utils/contrast';
 
@@ -22,18 +23,20 @@ interface HexFieldProps {
 }
 
 function HexField({ label, pickerLabel, value, fallback, onChange }: HexFieldProps) {
+  const textId = useId();
   return (
-    <label className="space-y-1">
-      <span className="text-[var(--ink-muted)]">{label}</span>
+    <div className="space-y-1">
+      <label htmlFor={textId} className="text-[var(--ink-muted)]">{label}</label>
       <div className="h-9 px-2 rounded-[9px] bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] flex items-center gap-2">
         <input
           type="color"
           aria-label={pickerLabel}
           value={/^#[0-9a-fA-F]{6}$/.test(value.trim()) ? value.trim() : fallback}
           onChange={(e) => onChange(e.target.value.toUpperCase())}
-          className="w-5 h-5 rounded border-0 bg-transparent p-0 cursor-pointer shrink-0"
+          className="w-6 h-6 pointer-coarse:w-7 pointer-coarse:h-7 rounded border-0 bg-transparent p-0 cursor-pointer shrink-0"
         />
         <input
+          id={textId}
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -41,7 +44,7 @@ function HexField({ label, pickerLabel, value, fallback, onChange }: HexFieldPro
           className="w-full bg-transparent font-mono text-base sm:text-[12.5px] text-[var(--ink)] outline-none min-w-0"
         />
       </div>
-    </label>
+    </div>
   );
 }
 
@@ -112,8 +115,8 @@ export function ContrastChecker({ pair: { fg, bg }, onChange }: ContrastCheckerP
                 key={label}
                 className={`px-2.5 py-1 rounded-full ${
                   pass
-                    ? 'bg-emerald-500/14 text-emerald-700 dark:text-emerald-400'
-                    : 'bg-red-500/14 text-red-700 dark:text-red-400'
+                    ? 'bg-emerald-500/14 text-emerald-800 dark:text-emerald-400'
+                    : 'bg-red-500/14 text-red-800 dark:text-red-400'
                 }`}
               >
                 {pass ? 'PASS' : 'FAIL'} · {label}

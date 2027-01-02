@@ -1,5 +1,4 @@
 import type { BrandBagState } from '../types/catalog';
-import { INDUSTRIES } from '../data/industries';
 
 type PresetBag = Omit<BrandBagState, 'brief' | 'industryId' | 'industryLook' | 'customAccent' | 'previewTintOnSite'>;
 
@@ -111,5 +110,11 @@ export const BRAND_PRESETS = {
 
 export type BrandPresetId = keyof typeof BRAND_PRESETS;
 
-/** Project names that a preset may replace. */
-export const PRESET_PROJECT_NAMES = new Set<string>(['', ...Object.values(BRAND_PRESETS).map((preset) => preset.bag.projectName), ...INDUSTRIES.map((item) => item.business)]);
+const PRESET_NAMES = new Set<string>(['', ...Object.values(BRAND_PRESETS).map((preset) => preset.bag.projectName)]);
+
+/**
+ * Whether a preset may replace this project name: it is empty, or it came from a preset or a template.
+ * The templates are an argument because this file loads with every page, and they do not.
+ */
+export const isSampleName = (name: string, templates: readonly { business: string }[]) =>
+  PRESET_NAMES.has(name.trim()) || templates.some((item) => item.business === name.trim());

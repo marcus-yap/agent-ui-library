@@ -3,6 +3,7 @@
 import '../styles/tokens.css';
 import '../styles/pages.css';
 import '../styles/touch.css';
+import '../styles/skip-link.css';
 import type { ComponentProps } from 'astro/types';
 import BaseHead from './BaseHead.astro';
 import { SECTIONS } from '../collections';
@@ -20,6 +21,7 @@ const NAV = [SECTIONS.patterns, ...SITE_PAGES];
     <BaseHead {...head} />
   </head>
   <body data-section={section}>
+    <a href="#content" class="skip-link">Skip to content</a>
     <header class="site-header">
       <div class="bar">
         <a href="/" class="brand">ui<span class="brand-dot">.md</span></a>
@@ -37,7 +39,7 @@ const NAV = [SECTIONS.patterns, ...SITE_PAGES];
         </nav>
       </div>
     </header>
-    <main style={`max-width: ${maxWidth}px`}>
+    <main id="content" tabindex="-1" style={`max-width: ${maxWidth}px`}>
       <slot />
     </main>
     <footer class="site-footer">

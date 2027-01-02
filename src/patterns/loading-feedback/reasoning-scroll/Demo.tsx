@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { prefersReducedMotion } from '../../../utils/motion';
 
 const REASONING_LINES = [
   'Reading layout constraints',
@@ -12,7 +13,7 @@ const REASONING_LINES = [
 
 export function Demo() {
   const [offset, setOffset] = useState(0);
-  const [running, setRunning] = useState(true);
+  const [running, setRunning] = useState(() => !prefersReducedMotion());
 
   useEffect(() => {
     if (!running) return;
@@ -28,7 +29,7 @@ export function Demo() {
     <div className="flex flex-col items-center gap-2 w-56">
       <div className="w-full h-[86px] overflow-hidden demo-fade-mask-y rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] px-3">
         <div
-          className="transition-transform duration-350 ease-out"
+          className="motion-safe:transition-transform duration-350 ease-out"
           style={{ transform: `translateY(${-offset * 24 + 12}px)` }}
         >
           {extended.map((line, i) => (

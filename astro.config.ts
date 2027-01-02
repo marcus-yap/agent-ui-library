@@ -29,6 +29,8 @@ export default defineConfig({
     build: {
       // The CSP allows scripts from this origin only, so never inline one.
       assetsInlineLimit: 0,
+      // Safari 17 and older need -webkit-backdrop-filter. The CSS minifier adds it only when a target needs it.
+      cssTarget: ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'],
       rollupOptions: {
         output: {
           manualChunks(id) {

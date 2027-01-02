@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { moveWithArrows } from '../utils/moveWithArrows';
 import { H, MainButton, Top } from './ui';
 
 const SHADES = [
@@ -12,18 +13,23 @@ function Strip({ legend, value, onChange }: { legend: string; value: number; onC
       <p className="text-[12px] text-[var(--t-muted)]">
         {legend}: <strong className="font-semibold text-[var(--t-ink)]">{SHADES[value][0]}</strong>
       </p>
-      <div role="radiogroup" aria-label={legend} className="mt-1.5 flex gap-[3px] h-[84px] @lg:h-[100px] items-end">
+      <div role="radiogroup" aria-label={legend} onKeyDown={moveWithArrows} className="mt-1.5 flex gap-[3px] h-[84px] @lg:h-[100px]">
         {SHADES.map(([name, hex], i) => (
           <button
             key={name}
             type="button"
             role="radio"
             aria-checked={value === i}
+            tabIndex={value === i ? 0 : -1}
             aria-label={name}
             onClick={() => onChange(i)}
-            className={`flex-1 min-w-0 rounded-[2px] cursor-pointer transition-[height] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${value === i ? 'h-full' : 'h-[68%]'}`}
-            style={{ background: `repeating-linear-gradient(92deg, rgba(255,255,255,.10) 0 1px, transparent 1px 4px), ${hex}`, boxShadow: 'inset 0 0 0 1px rgba(38,27,46,.16)' }}
-          />
+            className="flex-1 min-w-0 cursor-pointer"
+          >
+            <span
+              className={`block h-full rounded-[2px] origin-bottom transition-transform duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${value === i ? '' : 'scale-y-[0.68]'}`}
+              style={{ background: `repeating-linear-gradient(92deg, rgba(255,255,255,.10) 0 1px, transparent 1px 4px), ${hex}`, boxShadow: 'inset 0 0 0 1px rgba(38,27,46,.16)' }}
+            />
+          </button>
         ))}
       </div>
     </div>
@@ -54,7 +60,7 @@ export default function Salon() {
           </strong>
           <span className="text-[var(--t-muted)]">{note}</span>
         </p>
-        <MainButton className="shrink-0">Book it</MainButton>
+        <MainButton done="Booked" about={`${now} ${wanted}`} className="shrink-0">Book it</MainButton>
       </div>
     </div>
   );
