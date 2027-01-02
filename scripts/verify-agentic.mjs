@@ -833,7 +833,7 @@ check('HTML pages contain zero executable inline script tags', () => {
   }
 });
 
-check('one version number across package.json, package-lock.json, OpenAPI, JSON-LD, and the API', () => {
+check('one version number across package.json, package-lock.json, OpenAPI, JSON feeds, JSON-LD, and the API', () => {
   const { version } = JSON.parse(fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'));
   const lock = JSON.parse(fs.readFileSync(path.join(rootDir, 'package-lock.json'), 'utf8'));
   assert.equal(lock.version, version);
@@ -841,6 +841,10 @@ check('one version number across package.json, package-lock.json, OpenAPI, JSON-
   assert.equal(cli.version, version, 'packages/cli/package.json version differs');
   assert.equal(lock.packages[''].version, version);
   assert.equal(JSON.parse(fs.readFileSync(path.join(publicDir, 'openapi.json'), 'utf8')).info.version, version);
+  for (const name of ['catalog', 'dictionary', 'foundations', 'prompts', 'ecosystem', 'websites', 'industries', 'sounds', 'styles']) {
+    const feed = JSON.parse(fs.readFileSync(path.join(publicDir, `${name}.json`), 'utf8'));
+    assert.equal(feed.version, version, `public/${name}.json version differs`);
+  }
   assert.ok(indexHtml.includes(`"softwareVersion": "${version}"`), 'index.html softwareVersion differs');
   assert.ok(fs.readFileSync(path.join(rootDir, 'api', '_version.ts'), 'utf8').includes(`'${version}'`), 'api/_version.ts differs');
 });
