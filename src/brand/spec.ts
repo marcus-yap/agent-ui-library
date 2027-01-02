@@ -10,6 +10,7 @@ import type {
   EcosystemResource,
   FontPairing,
   FoundationChapter,
+  Industry,
   LayoutBlueprint,
   PromptEntry,
   SoundEntry,
@@ -18,6 +19,7 @@ import type {
   WebsiteEntry,
 } from '../types/catalog.js';
 import { contrastRatio } from '../utils/contrast.js';
+import { industrySections } from './industry.js';
 import { flatten, kitExtras, resolveThemes, type BrandThemes, type Theme } from './palette.js';
 
 export type BrandExportFormat = 'design' | 'claude' | 'agents' | 'cursorrules' | 'tokens';
@@ -39,6 +41,8 @@ export interface BrandSpec {
   prompts: PromptEntry[];
   dictionary?: DictionaryEntry[];
   ecosystem?: EcosystemResource[];
+  /** Adds the business, the page structure, the voice, and the needs of one kind of business. */
+  industry?: Industry | null;
 }
 
 const PLATFORM_TEXT: Record<TargetPlatformMode, string> = {
@@ -311,6 +315,9 @@ function designMd(spec: BrandSpec): string {
     'The exception is timing: a component keeps its own timing, even where Direction or a guideline names a different limit.',
   );
 
+  const [business, ...content] = spec.industry ? industrySections(spec.industry) : [];
+  if (business) section(business.title, ...business.lines);
+
   section('Direction', ...directionLines(spec));
 
   out.push('', '## Tokens', '');
@@ -337,6 +344,8 @@ function designMd(spec: BrandSpec): string {
     section(`Layout: ${spec.blueprint.name}`, spec.blueprint.prompt);
     if (usesCss(spec)) out.push('', 'Starting structure (Tailwind classes):', ...code('tsx', spec.blueprint.tailwindSnippet));
   }
+
+  for (const part of content) section(part.title, ...part.lines);
 
   if (build.length > 0) {
     section('Components', `Build ${build.length === 1 ? 'this' : `these ${build.length}`} where the product needs ${build.length === 1 ? 'it' : 'them'}.`);
@@ -436,6 +445,7 @@ function rulesBody(spec: BrandSpec): string {
     ...typographyLines(spec),
   ];
   if (spec.blueprint) out.push('', `## Layout: ${spec.blueprint.name}`, '', spec.blueprint.prompt);
+  if (spec.industry) for (const part of industrySections(spec.industry)) out.push('', `## ${part.title}`, '', ...part.lines);
   if (build.length + sounds.length > 0) {
     out.push('', '## Components', '', ...build.map((p) => `- ${p.title}: ${p.prompt}`), ...sounds.map((s) => `- Sound, ${s.title}: ${sentence(s.whenToUse)} ${sentence(s.timingSpec.replace(/ · /g, ', '))}`));
   }

@@ -23,6 +23,7 @@ Requires **Node.js 22+** (the published CLI in `packages/cli` supports Node.js 1
 - **Font pairings:** Add under `src/data/fonts.ts`.
 - **Guidelines & HIG chapters:** Add under `src/data/foundations.ts`.
 - **Agent prompts:** Add under `src/data/prompts.ts`. Every prompt must be **100% self-contained** — do not reference local `skills/*.md` file paths inside copyable prompt text.
+- **Industry templates:** Add the look and the words under `src/data/industries.ts`, and a working preview in `src/industries/`. Register the preview in `IndustryPreview.tsx`. The brand checkout, `/industries/<id>`, and the API use the same entry.
 - **Exemplar websites:** Add under `src/data/websites.ts` using valid pattern IDs in `notablePatterns` and 6-digit hex palette colors.
 
 ## Pages

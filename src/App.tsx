@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import { SECTIONS, type Section } from './collections';
-import type { CatalogItem } from './types/catalog';
+import type { CatalogItem, Industry } from './types/catalog';
 import { Hero } from './components/Hero';
 import { LoadBoundary } from './components/LoadBoundary';
 import { CornerChrome, GlassIsland, MobileDock, SiteFooter } from './components/SiteChrome';
@@ -41,6 +41,7 @@ type EntryKind =
   | 'foundation'
   | 'prompt'
   | 'website'
+  | 'industry'
   | 'ecosystem';
 
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -100,7 +101,7 @@ export function App() {
   });
   const { home, section, stylesSub, exploreSub } = route;
   const { barRef, showTopBtn } = useScrollProgress(section);
-  const { brandBag, total, resolved, libraryLoaded, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, updateMeta } =
+  const { brandBag, total, resolved, libraryLoaded, picked, toggleItem, toggleSlot, saveAccent, clearSlot, clearAll, applyPreset, applyIndustry, updateMeta } =
     useBrandBag({ checkoutOpen, playSiteSound, pushToast });
   const { inWorkspace, scrollToWorkspace, scrollToHero } = useWorkspaceScroll(home);
   const togglePattern = useStableCallback((id: string) => toggleItem('patternIds', id));
@@ -140,13 +141,19 @@ export function App() {
     const url = new URL(window.location.href);
     const sub =
       section === 'styles' && stylesSub !== 'kits' ? stylesSub
-      : section === 'explore' && exploreSub !== 'websites' ? exploreSub
+      : section === 'explore' && exploreSub !== 'industries' ? exploreSub
       : null;
     if (sub) url.searchParams.set('sub', sub);
     else url.searchParams.delete('sub');
     if (section === 'patterns') writeFilterParams(filters, url.searchParams);
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
   }, [section, stylesSub, exploreSub, filters]);
+
+  /** Load a template into the brand bag and show the result. */
+  const loadTemplate = (item: Industry) => {
+    void import('./data/industries').then(({ INDUSTRIES }) => applyIndustry(item, INDUSTRIES));
+    setCheckoutOpen(true);
+  };
 
   const openPatternById = (id: string) => {
     import('./data/catalog').then(
@@ -316,6 +323,9 @@ export function App() {
             <LazyExploreView
               initialSubTab={exploreSub}
               onSubTabChange={setExploreSub}
+              focusedIndustryId={focusedId('industry')}
+              brandIndustryId={brandBag.industryId}
+              onUseIndustry={loadTemplate}
               focusedWebsiteId={focusedId('website')}
               focusedEcosystemId={focusedId('ecosystem')}
               selectedWebsiteIds={picked.websiteIds}
@@ -380,6 +390,7 @@ export function App() {
               onRemoveItem={(kind, id) => toggleItem(kind, id, true)}
               onClearAll={clearAll}
               onApplyPreset={applyPreset}
+              onApplyIndustry={loadTemplate}
               onCopySound={() => playSiteSound('confirm-chime', { volume: 0.22 })}
               onJumpToTab={(tab) => {
                 if (tab === 'fonts' || tab === 'colors' || tab === 'blueprints') goToSection('styles', { stylesSub: tab });
@@ -424,6 +435,7 @@ export function App() {
               onSelectFoundation={(f) => goToEntry('guidelines', 'foundation', f.id)}
               onSelectPrompt={(p) => goToEntry('prompts', 'prompt', p.id)}
               onSelectWebsite={(w) => goToEntry('explore', 'website', w.id, { exploreSub: 'websites' })}
+              onSelectIndustry={(i) => goToEntry('explore', 'industry', i.id, { exploreSub: 'industries' })}
               onSelectEcosystem={(e) => goToEntry('explore', 'ecosystem', e.id, { exploreSub: 'ecosystem' })}
               onToggleBrandPattern={(id) => toggleItem('patternIds', id)}
               onToggleBrandSound={(id) => toggleItem('soundIds', id)}

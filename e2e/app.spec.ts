@@ -79,7 +79,7 @@ const OLD_LINKS = {
   ...Object.fromEntries(SECTION_IDS.map((id) => [`/?tab=${id}`, SECTIONS[id].path])),
   '/?tab=foundations': '/hig',
   '/?tab=playbook': '/styles?sub=colors',
-  '/?tab=websites': '/explore',
+  '/?tab=websites': '/explore?sub=websites',
   '/?tab=ecosystem': '/explore?sub=ecosystem',
   '/?tab=styles&sub=fonts': '/styles?sub=fonts',
   '/?tab=styles&sub=motion': '/styles?sub=colors',
@@ -218,7 +218,7 @@ test('Escape closes only the newest dialog', async ({ page }) => {
 
 test('every section adds entries with a Brand button', async ({ page }) => {
   for (const id of ['sound', 'styles', 'guidelines', 'prompts', 'explore'] as const) {
-    await openSection(page, id);
+    await openSection(page, id, id === 'explore' ? '?sub=websites' : '');
     const button = page.locator('#workspace-tabs article').first().getByRole('button', { name: /^(In brand|Brand)$/ });
     await button.click();
     await expect(button).toHaveText('In brand');
@@ -420,7 +420,7 @@ const WIDE_COLUMNS = [
   ['/styles', 'Copy DESIGN.md', 3],
   ['/sound', 'Copy Web Audio', 3],
   ['/dictionary', 'Copy prompt', 4],
-  ['/explore', 'Copy style prompt', 4],
+  ['/explore?sub=websites', 'Copy style prompt', 4],
 ] as const;
 for (const [path, button, columns] of WIDE_COLUMNS) {
   test(`${path} uses ${columns} columns on a large monitor`, async ({ page }) => {

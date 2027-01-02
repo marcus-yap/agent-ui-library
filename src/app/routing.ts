@@ -30,7 +30,7 @@ export interface Route {
 const LEGACY_TABS: Record<string, { section: Section; sub?: string }> = {
   foundations: { section: 'guidelines' },
   playbook: { section: 'styles', sub: 'colors' },
-  websites: { section: 'explore' },
+  websites: { section: 'explore', sub: 'websites' },
   ecosystem: { section: 'explore', sub: 'ecosystem' },
   ...Object.fromEntries(SECTION_IDS.map((section) => [section, { section }])),
 };
@@ -39,6 +39,8 @@ const LEGACY_TABS: Record<string, { section: Section; sub?: string }> = {
 const SECTION_PARAMS = ['tab', 'sub', 'cat', 'use', 'platform', 'q', 'render', 'topic', 'sort'];
 
 const STYLES_SUBS: readonly string[] = ['kits', 'fonts', 'colors', 'blueprints'] satisfies StylesSubView[];
+
+const EXPLORE_SUBS: readonly string[] = ['industries', 'websites', 'ecosystem'] satisfies ExploreSubTab[];
 
 /** `/index` and `/patterns.html` are the same pages as `/` and `/patterns`. */
 const pagePath = (pathname: string) => pathname.replace(/\.html$/, '').replace(/\/(index)?$/, '') || '/';
@@ -65,7 +67,7 @@ export function readRoute(): Route {
     section: section ?? 'patterns',
     // "motion" was a sub-view of Styles until it moved into the color page.
     stylesSub: sub === 'motion' ? 'colors' : STYLES_SUBS.includes(sub) ? (sub as StylesSubView) : 'kits',
-    exploreSub: sub === 'ecosystem' ? 'ecosystem' : 'websites',
+    exploreSub: EXPLORE_SUBS.includes(sub) ? (sub as ExploreSubTab) : 'industries',
   };
 }
 

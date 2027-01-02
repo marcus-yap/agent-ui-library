@@ -7,7 +7,7 @@ import { loadTs } from './_loadTs.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 
-const { items, foundations, prompts, ecosystem, websites, sounds, styleKits, layoutBlueprints: blueprints, fontPairings, dictionary } = data;
+const { items, foundations, prompts, ecosystem, websites, industries, sounds, styleKits, layoutBlueprints: blueprints, fontPairings, dictionary } = data;
 
 // Load every demo chunk, and record which category each demo ships in.
 const { demosByCategory } = await loadTs('scripts/_allDemos.ts');
@@ -40,6 +40,7 @@ for (const [name, list, schema] of [
   ['guideline', foundations, schemas.FoundationChapterSchema],
   ['prompt', prompts, schemas.PromptEntrySchema],
   ['website', websites, schemas.WebsiteEntrySchema],
+  ['industry', industries, schemas.IndustrySchema],
   ['ecosystem resource', ecosystem, schemas.EcosystemResourceSchema],
 ]) {
   for (const entry of list) {
@@ -86,6 +87,16 @@ for (const p of prompts) {
     errors.push(`Prompt "${p.id}" still references local skills/*.md path`);
   }
 }
+
+const { PREVIEW_IDS } = await loadTs('src/industries/IndustryPreview.tsx');
+const known = { patternIds: items, foundationIds: foundations, promptIds: prompts };
+for (const item of industries) {
+  if (!PREVIEW_IDS.includes(item.id)) errors.push(`Industry "${item.id}" has no preview in src/industries`);
+  for (const [key, list] of Object.entries(known)) {
+    for (const id of item.picks[key]) if (!list.some((entry) => entry.id === id)) errors.push(`Industry "${item.id}" picks unknown ${key} "${id}"`);
+  }
+}
+if (new Set(industries.map((i) => i.id)).size !== industries.length) errors.push('Duplicate industry id');
 
 const seenWebsites = new Set();
 for (const w of websites) {
@@ -223,5 +234,5 @@ if (errors.length > 0) {
 const canvasCount = items.filter((i) => i.renderMode === 'canvas').length;
 const swiftUiCount = items.filter((i) => Boolean(i.swiftUiSnippet)).length;
 console.log(
-  `Verification PASSED: ${items.length}/${demoCategory.size} patterns matched 1-to-1 (${canvasCount} canvas, ${swiftUiCount} SwiftUI), ${dictionary.length} dictionary terms, ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${ecosystem.length} ecosystem resources.`,
+  `Verification PASSED: ${items.length}/${demoCategory.size} patterns matched 1-to-1 (${canvasCount} canvas, ${swiftUiCount} SwiftUI), ${dictionary.length} dictionary terms, ${sounds.length} sounds, ${styleKits.length} style kits, ${fontPairings.length} font pairings, ${blueprints.length} blueprints, ${foundations.length} guidelines, ${prompts.length} self-contained prompts, ${websites.length} websites, ${industries.length} industries, ${ecosystem.length} ecosystem resources.`,
 );

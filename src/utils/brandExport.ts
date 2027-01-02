@@ -6,6 +6,7 @@ import type {
   CustomAccentSelection,
   FontPairing,
   FoundationChapter,
+  Industry,
   LayoutBlueprint,
   PromptEntry,
   SoundEntry,
@@ -24,6 +25,7 @@ export const EMPTY_BRAND_BAG: BrandBagState = {
   fontPairingId: null,
   customAccent: null,
   blueprintId: null,
+  industryId: null,
   patternIds: [],
   soundIds: [],
   foundationIds: [],
@@ -37,6 +39,7 @@ export interface ResolvedBrandBag {
   styleKit: StyleKit | null;
   fontPairing: FontPairing | null;
   blueprint: LayoutBlueprint | null;
+  industry: Industry | null;
   patterns: CatalogItem[];
   sounds: SoundEntry[];
   foundations: FoundationChapter[];
@@ -50,6 +53,7 @@ export function countBrandBagItems(state: BrandBagState): number {
     (state.fontPairingId ? 1 : 0) +
     (state.customAccent ? 1 : 0) +
     (state.blueprintId ? 1 : 0) +
+    (state.industryId ? 1 : 0) +
     state.patternIds.length +
     state.soundIds.length +
     state.foundationIds.length +

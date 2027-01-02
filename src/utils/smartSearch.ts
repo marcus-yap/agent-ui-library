@@ -394,6 +394,27 @@ export function rankWebsites<T extends SearchableWebsite>(websites: T[], query: 
   ]);
 }
 
+export interface SearchableIndustry {
+  id: string;
+  name: string;
+  business: string;
+  summary: string;
+  visitor: string;
+  brief: string;
+  tags: string[];
+}
+
+export function rankIndustries<T extends SearchableIndustry>(industries: T[], query: string): SearchMatch<T>[] {
+  return rankCollection(industries, query, (i) => [
+    { label: 'Name', text: i.name, weight: 10 },
+    { label: 'ID', text: `${i.id} ${i.id.replace(/-/g, ' ')}`, weight: 8 },
+    { label: 'Tags', text: i.tags.join(' '), weight: 8 },
+    { label: 'Business', text: i.business, weight: 6 },
+    { label: 'Summary', text: i.summary, weight: 5 },
+    { label: 'Visitor', text: `${i.visitor} ${i.brief}`, weight: 3 },
+  ]);
+}
+
 export interface SearchableEcosystem {
   id: string;
   name: string;

@@ -1,6 +1,7 @@
 import type { BrandBagState } from '../types/catalog';
+import { INDUSTRIES } from '../data/industries';
 
-type PresetBag = Omit<BrandBagState, 'brief' | 'customAccent' | 'previewTintOnSite'>;
+type PresetBag = Omit<BrandBagState, 'brief' | 'industryId' | 'customAccent' | 'previewTintOnSite'>;
 
 /** One-tap starter kits in the Brand Checkout. IDs refer to entries in src/data. */
 export const BRAND_PRESETS = {
@@ -111,4 +112,4 @@ export const BRAND_PRESETS = {
 export type BrandPresetId = keyof typeof BRAND_PRESETS;
 
 /** Project names that a preset may replace. */
-export const PRESET_PROJECT_NAMES = new Set<string>(['', ...Object.values(BRAND_PRESETS).map((preset) => preset.bag.projectName)]);
+export const PRESET_PROJECT_NAMES = new Set<string>(['', ...Object.values(BRAND_PRESETS).map((preset) => preset.bag.projectName), ...INDUSTRIES.map((item) => item.business)]);

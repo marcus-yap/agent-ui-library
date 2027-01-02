@@ -210,7 +210,7 @@
         "tags": [
           "Search"
         ],
-        "summary": "Search patterns, sounds, styles, fonts, guidelines, prompts, websites, and tools",
+        "summary": "Search patterns, sounds, styles, fonts, guidelines, prompts, websites, industry templates, and tools",
         "description": "Runs synonym-aware, fuzzy-ranked search across all ui.md collections. Ideal for LLM function calling when looking up concrete UI patterns, Apple HIG rules, prompts, or design references.",
         "security": [],
         "parameters": [
@@ -258,6 +258,7 @@
                 "foundation",
                 "prompt",
                 "website",
+                "industry",
                 "ecosystem"
               ],
               "default": "all"
@@ -1371,6 +1372,41 @@
         }
       }
     },
+    "/industries.json": {
+      "get": {
+        "operationId": "list_industry_templates",
+        "tags": [
+          "Static Feeds"
+        ],
+        "summary": "List all industry templates",
+        "description": "Returns all 12 templates for kinds of business, each with colors, fonts, voice, sample copy, page sections, needs, and one self-contained prompt.",
+        "security": [],
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "description": "Optional ETag value for conditional caching (returns HTTP 304 Not Modified when unchanged).",
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Industry templates JSON feed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndustriesFeedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/sounds.json": {
       "get": {
         "operationId": "list_ui_sounds",
@@ -1741,6 +1777,11 @@
                 "minimum": 0,
                 "maximum": 9007199254740991
               },
+              "industries": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 9007199254740991
+              },
               "ecosystem": {
                 "type": "integer",
                 "minimum": 0,
@@ -1756,6 +1797,7 @@
               "foundations",
               "prompts",
               "websites",
+              "industries",
               "ecosystem"
             ]
           },
@@ -1805,6 +1847,7 @@
               "foundation",
               "prompt",
               "website",
+              "industry",
               "ecosystem"
             ]
           },
@@ -2026,6 +2069,12 @@
               "$ref": "#/components/schemas/WebsiteItem"
             }
           },
+          "industries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IndustryItem"
+            }
+          },
           "ecosystem": {
             "type": "array",
             "items": {
@@ -2051,6 +2100,7 @@
           "blueprints",
           "prompts",
           "websites",
+          "industries",
           "ecosystem"
         ]
       },
@@ -2774,6 +2824,317 @@
           "palette",
           "stylePrompt",
           "tags"
+        ]
+      },
+      "IndustryItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sector": {
+            "type": "string",
+            "enum": [
+              "food-drink",
+              "beauty-health",
+              "services",
+              "products"
+            ]
+          },
+          "business": {
+            "type": "string",
+            "minLength": 1
+          },
+          "summary": {
+            "type": "string",
+            "minLength": 1
+          },
+          "visitor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "idea": {
+            "type": "string",
+            "minLength": 1
+          },
+          "brief": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "look": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "light",
+                  "dark"
+                ]
+              },
+              "colors": {
+                "type": "object",
+                "properties": {
+                  "bg": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "surface": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "accent": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "ink": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "muted": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "border": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "bg",
+                  "surface",
+                  "accent",
+                  "ink",
+                  "muted",
+                  "border"
+                ]
+              },
+              "radiusPx": {
+                "type": "number"
+              },
+              "radiusSpec": {
+                "type": "string",
+                "minLength": 1
+              },
+              "motionSpec": {
+                "type": "string",
+                "minLength": 1
+              },
+              "direction": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "displayFont": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bodyFont": {
+                "type": "string",
+                "minLength": 1
+              },
+              "displayCss": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bodyCss": {
+                "type": "string",
+                "minLength": 1
+              },
+              "fontImport": {
+                "type": "string",
+                "minLength": 1
+              },
+              "trackingSpec": {
+                "type": "string",
+                "minLength": 1
+              },
+              "leadingSpec": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "mode",
+              "colors",
+              "radiusPx",
+              "radiusSpec",
+              "motionSpec",
+              "direction",
+              "displayFont",
+              "bodyFont",
+              "displayCss",
+              "bodyCss",
+              "fontImport",
+              "trackingSpec",
+              "leadingSpec"
+            ]
+          },
+          "voice": {
+            "type": "object",
+            "properties": {
+              "tone": {
+                "type": "string",
+                "minLength": 1
+              },
+              "say": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "avoid": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "tone",
+              "say",
+              "avoid"
+            ]
+          },
+          "copy": {
+            "minItems": 4,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "where": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "where",
+                "text"
+              ]
+            }
+          },
+          "sections": {
+            "minItems": 3,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "purpose": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "name",
+                "purpose"
+              ]
+            }
+          },
+          "mustHave": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "avoid": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "images": {
+            "type": "string",
+            "minLength": 1
+          },
+          "picks": {
+            "type": "object",
+            "properties": {
+              "patternIds": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "foundationIds": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "promptIds": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "patternIds",
+              "foundationIds",
+              "promptIds"
+            ]
+          },
+          "tags": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "prompt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sector",
+          "business",
+          "summary",
+          "visitor",
+          "idea",
+          "brief",
+          "look",
+          "voice",
+          "copy",
+          "sections",
+          "mustHave",
+          "avoid",
+          "images",
+          "picks",
+          "tags",
+          "prompt"
         ]
       },
       "SoundItem": {
@@ -3509,6 +3870,46 @@
           "totalWebsites",
           "categories",
           "websites"
+        ]
+      },
+      "IndustriesFeedResponse": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "homepage": {
+            "type": "string",
+            "format": "uri"
+          },
+          "totalIndustries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoryMetaItem"
+            }
+          },
+          "industries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IndustryItem"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "version",
+          "homepage",
+          "totalIndustries",
+          "categories",
+          "industries"
         ]
       },
       "SoundsFeedResponse": {

@@ -1,7 +1,8 @@
 import { buildBrandFile, nestMarkdown, type BrandExportFormat } from '../src/brand/spec.js';
+import { industryFont, industryKit } from '../src/brand/industry.js';
 import { normalizeHex } from '../src/brand/palette.js';
 import { CORS_HEADERS, MAX_BRIEF_LENGTH, MAX_LABEL_LENGTH, MAX_PACK_IDS, QUERY, prefersMarkdown } from './_contract.js';
-import { getBlueprints, getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
+import { getBlueprints, getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getIndustries, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
 import { jsonProblemError } from './_errors.js';
 import { parseQuery } from './_query.js';
 
@@ -97,7 +98,7 @@ export async function GET(request: Request): Promise<Response> {
       });
     }
 
-    const [catalog, dictionary, foundations, prompts, websites, sounds, styles, fonts, blueprints, ecosystem] = await Promise.all([
+    const [catalog, dictionary, foundations, prompts, websites, sounds, styles, fonts, blueprints, ecosystem, industries] = await Promise.all([
       getCatalog(),
       getDictionary(),
       getFoundations(),
@@ -108,6 +109,7 @@ export async function GET(request: Request): Promise<Response> {
       getFonts(),
       getBlueprints(),
       getEcosystem(),
+      getIndustries(),
     ]);
 
     const projectName = sanitizeMeta(query.name);
@@ -138,7 +140,11 @@ export async function GET(request: Request): Promise<Response> {
     const matchedBlueprints = blueprints.filter((bp) => idSet.has(bp.id));
     const matchedEcosystem = ecosystem.filter((e) => idSet.has(e.id));
 
+    const matchedIndustries = industries.filter((i) => idSet.has(i.id));
+    const industry = matchedIndustries[0] ?? null;
+
     const foundSet = new Set([
+      ...matchedIndustries.map((i) => i.id),
       ...matchedFoundations.map((f) => f.id),
       ...matchedPatterns.map((p) => p.id),
       ...matchedDictionary.map((d) => d.id),
@@ -184,6 +190,7 @@ export async function GET(request: Request): Promise<Response> {
             blueprints: matchedBlueprints,
             prompts: matchedPrompts,
             websites: matchedWebsites,
+            industries: matchedIndustries,
             ecosystem: matchedEcosystem,
           },
           null,
@@ -209,8 +216,9 @@ export async function GET(request: Request): Promise<Response> {
         platform: platforms.find((p) => p === targetPlatform) ?? 'cross-platform',
         mode: colorMode === 'light' || colorMode === 'dark' ? colorMode : 'both',
         accent: accentOverride ? normalizeHex(accentOverride) : null,
-        kit: matchedStyles[0] ?? null,
-        font: matchedFonts[0] ?? null,
+        kit: matchedStyles[0] ?? (industry ? industryKit(industry) : null),
+        font: matchedFonts[0] ?? (industry ? industryFont(industry) : null),
+        industry,
         blueprint: matchedBlueprints[0] ?? null,
         patterns: matchedPatterns,
         sounds: matchedSounds,
@@ -248,6 +256,11 @@ export async function GET(request: Request): Promise<Response> {
       'Apply these selected visual, typography, layout, HIG, pattern, sound, and workflow rules directly. Every instruction below is self-contained.',
       '',
     );
+
+    if (matchedIndustries.length > 0) {
+      lines.push(`## Industry Templates (${matchedIndustries.length})`, '');
+      for (const i of matchedIndustries) lines.push(`### ${i.name} (\`${i.id}\`)`, '', i.prompt, '');
+    }
 
     if (matchedFoundations.length > 0) {
       lines.push(`## Foundations & HIG Rules (${matchedFoundations.length})`, '');

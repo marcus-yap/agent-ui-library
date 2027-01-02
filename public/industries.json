@@ -1,0 +1,1615 @@
+{
+  "name": "uimd-industries",
+  "version": "5.0.0",
+  "homepage": "https://uimd.dev",
+  "totalIndustries": 12,
+  "categories": [
+    {
+      "id": "food-drink",
+      "title": "Food and drink",
+      "shortTitle": "Food & drink",
+      "description": "Places where people decide in a minute, often on a phone in the street."
+    },
+    {
+      "id": "beauty-health",
+      "title": "Beauty, health, and fitness",
+      "shortTitle": "Beauty & health",
+      "description": "Services that people book, often with some nerves."
+    },
+    {
+      "id": "services",
+      "title": "Agencies and home services",
+      "shortTitle": "Services",
+      "description": "Work that people buy from someone they have not met yet."
+    },
+    {
+      "id": "products",
+      "title": "Products",
+      "shortTitle": "Products",
+      "description": "Physical goods and software with one thing to explain well."
+    }
+  ],
+  "industries": [
+    {
+      "id": "restaurant-fast-casual",
+      "name": "Fast casual restaurant",
+      "sector": "food-drink",
+      "business": "Beet Street",
+      "summary": "A bowl and salad counter where the page lets people build their lunch before they join the line.",
+      "visitor": "An office worker with 30 minutes for lunch. They want to know what is in it, what it costs, and when it is ready.",
+      "idea": "The bowl on the page is the order. Each ingredient you tap appears in it, and the price, calories, and allergens change with it.",
+      "brief": "A website for a fast casual bowl restaurant with three locations. People build a bowl, see price and allergens, and order for pickup.",
+      "look": {
+        "mode": "light",
+        "colors": {
+          "bg": "#EAF0D6",
+          "surface": "#FFFFFF",
+          "accent": "#A3154F",
+          "ink": "#1E3512",
+          "muted": "#52653F",
+          "border": "rgba(30,53,18,0.16)"
+        },
+        "radiusPx": 14,
+        "radiusSpec": "14px cards, 999px ingredient chips",
+        "motionSpec": "220ms cubic-bezier(0.22, 1, 0.36, 1); ingredients drop in with one small overshoot",
+        "direction": [
+          "Pale leaf green behind everything, and beet red only for the order and its price.",
+          "Show food from above and large. Crop it, and let it touch the edge of the card.",
+          "Chips are round and close together, like trays at the counter."
+        ],
+        "displayFont": "Bricolage Grotesque 700",
+        "bodyFont": "Instrument Sans 400 to 600",
+        "displayCss": "\"Bricolage Grotesque\", sans-serif",
+        "bodyCss": "\"Instrument Sans\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700&family=Instrument+Sans:wght@400;500;600&display=swap');",
+        "trackingSpec": "-0.02em on headings",
+        "leadingSpec": "1.05 headings, 1.5 body"
+      },
+      "voice": {
+        "tone": "Quick and friendly, like someone at the counter who knows the menu.",
+        "say": [
+          "Name the ingredient: \"roasted beets\", not \"seasonal goodness\".",
+          "Give the number: minutes, price, calories."
+        ],
+        "avoid": [
+          "\"Guilt-free\", \"clean eating\", or other words that judge food.",
+          "\"Nourish your soul\"."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "Build it here. Pick it up in nine minutes."
+        },
+        {
+          "where": "Under the headline",
+          "text": "Grains, greens, and roasted things, cooked this morning on Alder Street."
+        },
+        {
+          "where": "Main button",
+          "text": "Order this bowl"
+        },
+        {
+          "where": "Allergen note",
+          "text": "Contains sesame. Made in a kitchen that also handles nuts and milk."
+        },
+        {
+          "where": "Sold out",
+          "text": "We are out of salmon today. The roasted tofu is good with the same dressing."
+        },
+        {
+          "where": "Order placed",
+          "text": "Got it. Your bowl is on shelf B at 12:42."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Bowl builder",
+          "purpose": "Base, toppings, and dressing, with the price and calories always in view."
+        },
+        {
+          "name": "House bowls",
+          "purpose": "Five ready answers for people who do not want to choose."
+        },
+        {
+          "name": "Pickup",
+          "purpose": "Nearest location, how long the wait is now, and opening hours."
+        },
+        {
+          "name": "What is in it",
+          "purpose": "A table of allergens and nutrition for each ingredient."
+        },
+        {
+          "name": "Group orders",
+          "purpose": "Lunch for 10 or more, with one link for everyone."
+        }
+      ],
+      "mustHave": [
+        "Allergens for each ingredient, updated as the bowl changes.",
+        "The current wait and the closing time of the nearest location.",
+        "Prices before people sign in.",
+        "Sold-out items stay visible, marked, with a swap."
+      ],
+      "avoid": [
+        "A menu as a PDF.",
+        "A full-screen video of someone chopping herbs.",
+        "An app download that blocks the order."
+      ],
+      "images": "Real bowls from above, in daylight, one per frame. No hands, no props, no steam added later.",
+      "picks": {
+        "patternIds": [
+          "multi-select-tokens",
+          "odometer",
+          "bottom-sheet-detents",
+          "thumb-zone-ergonomics"
+        ],
+        "foundationIds": [
+          "touch-and-gestures"
+        ],
+        "promptIds": [
+          "mobile-native-feel-pass"
+        ]
+      },
+      "tags": [
+        "restaurant",
+        "fast-casual",
+        "food",
+        "salad",
+        "ordering",
+        "menu",
+        "allergens",
+        "pickup"
+      ],
+      "prompt": "Design and build a website for this business: fast casual restaurant. A website for a fast casual bowl restaurant with three locations. People build a bowl, see price and allergens, and order for pickup.\n\nVisitor: An office worker with 30 minutes for lunch. They want to know what is in it, what it costs, and when it is ready.\nThe one idea to build the page around: The bowl on the page is the order. Each ingredient you tap appears in it, and the price, calories, and allergens change with it.\n\nLook: background #EAF0D6, surface #FFFFFF, text #1E3512, secondary text #52653F, accent #A3154F. 14px cards, 999px ingredient chips. Fonts: Bricolage Grotesque 700 for headings, Instrument Sans 400 to 600 for the rest. Motion: 220ms cubic-bezier(0.22, 1, 0.36, 1); ingredients drop in with one small overshoot.\n- Pale leaf green behind everything, and beet red only for the order and its price.\n- Show food from above and large. Crop it, and let it touch the edge of the card.\n- Chips are round and close together, like trays at the counter.\n\nSections, in order:\n1. Bowl builder: Base, toppings, and dressing, with the price and calories always in view.\n2. House bowls: Five ready answers for people who do not want to choose.\n3. Pickup: Nearest location, how long the wait is now, and opening hours.\n4. What is in it: A table of allergens and nutrition for each ingredient.\n5. Group orders: Lunch for 10 or more, with one link for everyone.\n\nVoice: Quick and friendly, like someone at the counter who knows the menu.\n- Name the ingredient: \"roasted beets\", not \"seasonal goodness\".\n- Give the number: minutes, price, calories.\n- Do not write: \"Guilt-free\", \"clean eating\", or other words that judge food. \"Nourish your soul\".\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"Build it here. Pick it up in nine minutes.\"\n- Under the headline: \"Grains, greens, and roasted things, cooked this morning on Alder Street.\"\n- Main button: \"Order this bowl\"\n- Allergen note: \"Contains sesame. Made in a kitchen that also handles nuts and milk.\"\n- Sold out: \"We are out of salmon today. The roasted tofu is good with the same dressing.\"\n- Order placed: \"Got it. Your bowl is on shelf B at 12:42.\"\n\nIt must have:\n- Allergens for each ingredient, updated as the bowl changes.\n- The current wait and the closing time of the nearest location.\n- Prices before people sign in.\n- Sold-out items stay visible, marked, with a swap.\n\nLeave out:\n- A menu as a PDF.\n- A full-screen video of someone chopping herbs.\n- An app download that blocks the order.\n\nImages: Real bowls from above, in daylight, one per frame. No hands, no props, no steam added later.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "restaurant-fast-food",
+      "name": "Fast food restaurant",
+      "sector": "food-drink",
+      "business": "Big Tuesday",
+      "summary": "A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.",
+      "visitor": "Someone hungry in a car or on a sofa. They know what they want and will leave if it takes more than three taps.",
+      "idea": "The page is the menu board. Meals have numbers, people order by number, and the receipt prints at the bottom.",
+      "brief": "A mobile ordering site for a burger drive-through. Four numbered meals, large prices, and an order in three taps.",
+      "look": {
+        "mode": "light",
+        "colors": {
+          "bg": "#F9D23C",
+          "surface": "#FFF6DC",
+          "accent": "#C8102E",
+          "ink": "#2B0D08",
+          "muted": "#6B3A1E",
+          "border": "rgba(43,13,8,0.22)"
+        },
+        "radiusPx": 6,
+        "radiusSpec": "6px board panels, 0 on the receipt",
+        "motionSpec": "120ms ease-out; numbers swap at once, with no count-up",
+        "direction": [
+          "Mustard yellow fills the screen. Ketchup red is for the order button and the chosen meal.",
+          "Prices are as large as the names. People read them from two meters away.",
+          "Condensed heavy type in short lines. No thin weights anywhere."
+        ],
+        "displayFont": "Passion One 700",
+        "bodyFont": "Rubik 400 to 600",
+        "displayCss": "\"Passion One\", sans-serif",
+        "bodyCss": "\"Rubik\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Passion+One:wght@700&family=Rubik:wght@400;500;600&display=swap');",
+        "trackingSpec": "0 on headings",
+        "leadingSpec": "0.9 headings, 1.4 body"
+      },
+      "voice": {
+        "tone": "Loud, short, and in on the joke.",
+        "say": [
+          "Say it in under six words.",
+          "Use the meal number in every message about the order."
+        ],
+        "avoid": [
+          "\"Artisan\", \"crafted\", \"elevated\".",
+          "Apologies longer than one line."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "Say a number."
+        },
+        {
+          "where": "Meal 1",
+          "text": "The Tuesday. Double burger, fries, drink."
+        },
+        {
+          "where": "Main button",
+          "text": "Order number 1"
+        },
+        {
+          "where": "Add-on",
+          "text": "Make it large for $1.20"
+        },
+        {
+          "where": "Kitchen is busy",
+          "text": "Busy. 11 minutes instead of 4."
+        },
+        {
+          "where": "Order placed",
+          "text": "Number 1, lane 2. Go."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Menu board",
+          "purpose": "Four numbered meals with price, photo, and calories."
+        },
+        {
+          "name": "Order strip",
+          "purpose": "Fixed at the bottom: what is chosen, the total, and the button."
+        },
+        {
+          "name": "Just the burger",
+          "purpose": "Single items, smaller, below the meals."
+        },
+        {
+          "name": "Drive-through",
+          "purpose": "Nearest lane, wait time, and whether it is open now."
+        },
+        {
+          "name": "Allergens and calories",
+          "purpose": "One table, one tap away from every meal."
+        }
+      ],
+      "mustHave": [
+        "Calories next to the price. Large chains must show them in many places.",
+        "Open or closed now, on the first screen.",
+        "Payment by phone wallet, with no account.",
+        "Buttons of at least 56px, because people order with one hand."
+      ],
+      "avoid": [
+        "A rewards sign-up before the menu.",
+        "Carousels of offers.",
+        "Small gray legal text over the photos."
+      ],
+      "images": "One burger per frame on flat color, shot straight on and cut out. The same light and size for every item, so that they compare fairly.",
+      "picks": {
+        "patternIds": [
+          "active-press-scale",
+          "loading-button-width-lock",
+          "thumb-zone-ergonomics",
+          "tabular-numbers"
+        ],
+        "foundationIds": [
+          "touch-and-gestures"
+        ],
+        "promptIds": [
+          "mobile-native-feel-pass"
+        ]
+      },
+      "tags": [
+        "restaurant",
+        "fast-food",
+        "burger",
+        "drive-through",
+        "ordering",
+        "menu-board",
+        "mobile"
+      ],
+      "prompt": "Design and build a website for this business: fast food restaurant. A mobile ordering site for a burger drive-through. Four numbered meals, large prices, and an order in three taps.\n\nVisitor: Someone hungry in a car or on a sofa. They know what they want and will leave if it takes more than three taps.\nThe one idea to build the page around: The page is the menu board. Meals have numbers, people order by number, and the receipt prints at the bottom.\n\nLook: background #F9D23C, surface #FFF6DC, text #2B0D08, secondary text #6B3A1E, accent #C8102E. 6px board panels, 0 on the receipt. Fonts: Passion One 700 for headings, Rubik 400 to 600 for the rest. Motion: 120ms ease-out; numbers swap at once, with no count-up.\n- Mustard yellow fills the screen. Ketchup red is for the order button and the chosen meal.\n- Prices are as large as the names. People read them from two meters away.\n- Condensed heavy type in short lines. No thin weights anywhere.\n\nSections, in order:\n1. Menu board: Four numbered meals with price, photo, and calories.\n2. Order strip: Fixed at the bottom: what is chosen, the total, and the button.\n3. Just the burger: Single items, smaller, below the meals.\n4. Drive-through: Nearest lane, wait time, and whether it is open now.\n5. Allergens and calories: One table, one tap away from every meal.\n\nVoice: Loud, short, and in on the joke.\n- Say it in under six words.\n- Use the meal number in every message about the order.\n- Do not write: \"Artisan\", \"crafted\", \"elevated\". Apologies longer than one line.\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"Say a number.\"\n- Meal 1: \"The Tuesday. Double burger, fries, drink.\"\n- Main button: \"Order number 1\"\n- Add-on: \"Make it large for $1.20\"\n- Kitchen is busy: \"Busy. 11 minutes instead of 4.\"\n- Order placed: \"Number 1, lane 2. Go.\"\n\nIt must have:\n- Calories next to the price. Large chains must show them in many places.\n- Open or closed now, on the first screen.\n- Payment by phone wallet, with no account.\n- Buttons of at least 56px, because people order with one hand.\n\nLeave out:\n- A rewards sign-up before the menu.\n- Carousels of offers.\n- Small gray legal text over the photos.\n\nImages: One burger per frame on flat color, shot straight on and cut out. The same light and size for every item, so that they compare fairly.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "restaurant-bistro",
+      "name": "Neighborhood bistro",
+      "sector": "food-drink",
+      "business": "Oriel",
+      "summary": "A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.",
+      "visitor": "Two people who choose a place for Friday. They want to see the food, feel the room, and get a table.",
+      "idea": "The menu is the design. It changes with the date, and the last order time and free tables are part of the same sheet.",
+      "brief": "A website for a small dinner restaurant. It shows tonight’s menu, free tables by time, and takes bookings for two to six people.",
+      "look": {
+        "mode": "dark",
+        "colors": {
+          "bg": "#14302B",
+          "surface": "#1C3E38",
+          "accent": "#F0A98C",
+          "ink": "#F1ECDA",
+          "muted": "#B5C4B6",
+          "border": "rgba(241,236,218,0.18)"
+        },
+        "radiusPx": 0,
+        "radiusSpec": "0 everywhere, 1px lines between courses",
+        "motionSpec": "280ms ease-out fades; nothing slides",
+        "direction": [
+          "Dark bottle green, like the front door. Salmon is for the booking and nothing else.",
+          "The menu is set like a printed sheet: dish, one line of detail, price. No icons and no photos inside it.",
+          "Large margins. Let the page be quiet."
+        ],
+        "displayFont": "Bodoni Moda 500",
+        "bodyFont": "Instrument Sans 400 to 500",
+        "displayCss": "\"Bodoni Moda\", Didot, serif",
+        "bodyCss": "\"Instrument Sans\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Instrument+Sans:wght@400;500&display=swap');",
+        "trackingSpec": "-0.01em on headings",
+        "leadingSpec": "1.1 headings, 1.55 body"
+      },
+      "voice": {
+        "tone": "Calm and certain. It names the thing and stops.",
+        "say": [
+          "List what is on the plate: \"Plaice, brown butter, capers\".",
+          "Say where it is from only when it is close."
+        ],
+        "avoid": [
+          "\"Culinary journey\", \"curated\", \"elevated comfort food\".",
+          "Describing how the guest will feel."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "Tonight"
+        },
+        {
+          "where": "Dish",
+          "text": "Plaice, brown butter, capers. 27"
+        },
+        {
+          "where": "Main button",
+          "text": "Book 19:30 for two"
+        },
+        {
+          "where": "Dietary note",
+          "text": "Tell us what you cannot eat when you book. We change dishes, not the price."
+        },
+        {
+          "where": "Fully booked",
+          "text": "Full tonight. Eight seats at the bar are for people who walk in, from 18:00."
+        },
+        {
+          "where": "Booking confirmed",
+          "text": "Friday, 19:30, two people. The kitchen takes last orders at 21:45."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Tonight’s menu",
+          "purpose": "The real menu, as text, with prices and the date."
+        },
+        {
+          "name": "Tables",
+          "purpose": "Party size and free times, without leaving the page."
+        },
+        {
+          "name": "The room",
+          "purpose": "Two photos: the room at night, and the bar."
+        },
+        {
+          "name": "Find us",
+          "purpose": "Address, hours by day, nearest stop, step-free access."
+        },
+        {
+          "name": "Private dinners",
+          "purpose": "For 12 to 32 people, with a price from."
+        }
+      ],
+      "mustHave": [
+        "The menu as text with prices, dated. Search engines and screen readers can read it.",
+        "Booking rules before the button: how long the table is yours, and the no-show fee.",
+        "Dietary needs asked in the booking form.",
+        "Hours in words and in structured data, with holidays."
+      ],
+      "avoid": [
+        "A PDF menu from last season.",
+        "Music that starts by itself.",
+        "A chef portrait with folded arms."
+      ],
+      "images": "The room after dark with its own lights. Plates by the window before service. No stock photos of wine being poured.",
+      "picks": {
+        "patternIds": [
+          "staggered-fade-in",
+          "date-range-picker",
+          "pretty-wrap-and-ste-copy",
+          "optical-cap-height-trim"
+        ],
+        "foundationIds": [
+          "typography-spacing-zindex"
+        ],
+        "promptIds": [
+          "one-feeling-master-prompt"
+        ]
+      },
+      "tags": [
+        "restaurant",
+        "bistro",
+        "dinner",
+        "menu",
+        "reservations",
+        "booking",
+        "fine-dining"
+      ],
+      "prompt": "Design and build a website for this business: neighborhood bistro. A website for a small dinner restaurant. It shows tonight’s menu, free tables by time, and takes bookings for two to six people.\n\nVisitor: Two people who choose a place for Friday. They want to see the food, feel the room, and get a table.\nThe one idea to build the page around: The menu is the design. It changes with the date, and the last order time and free tables are part of the same sheet.\n\nLook: background #14302B, surface #1C3E38, text #F1ECDA, secondary text #B5C4B6, accent #F0A98C. 0 everywhere, 1px lines between courses. Fonts: Bodoni Moda 500 for headings, Instrument Sans 400 to 500 for the rest. Motion: 280ms ease-out fades; nothing slides.\n- Dark bottle green, like the front door. Salmon is for the booking and nothing else.\n- The menu is set like a printed sheet: dish, one line of detail, price. No icons and no photos inside it.\n- Large margins. Let the page be quiet.\n\nSections, in order:\n1. Tonight’s menu: The real menu, as text, with prices and the date.\n2. Tables: Party size and free times, without leaving the page.\n3. The room: Two photos: the room at night, and the bar.\n4. Find us: Address, hours by day, nearest stop, step-free access.\n5. Private dinners: For 12 to 32 people, with a price from.\n\nVoice: Calm and certain. It names the thing and stops.\n- List what is on the plate: \"Plaice, brown butter, capers\".\n- Say where it is from only when it is close.\n- Do not write: \"Culinary journey\", \"curated\", \"elevated comfort food\". Describing how the guest will feel.\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"Tonight\"\n- Dish: \"Plaice, brown butter, capers. 27\"\n- Main button: \"Book 19:30 for two\"\n- Dietary note: \"Tell us what you cannot eat when you book. We change dishes, not the price.\"\n- Fully booked: \"Full tonight. Eight seats at the bar are for people who walk in, from 18:00.\"\n- Booking confirmed: \"Friday, 19:30, two people. The kitchen takes last orders at 21:45.\"\n\nIt must have:\n- The menu as text with prices, dated. Search engines and screen readers can read it.\n- Booking rules before the button: how long the table is yours, and the no-show fee.\n- Dietary needs asked in the booking form.\n- Hours in words and in structured data, with holidays.\n\nLeave out:\n- A PDF menu from last season.\n- Music that starts by itself.\n- A chef portrait with folded arms.\n\nImages: The room after dark with its own lights. Plates by the window before service. No stock photos of wine being poured.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "bakery-cafe",
+      "name": "Bakery and cafe",
+      "sector": "food-drink",
+      "business": "First Tray",
+      "summary": "A corner bakery that answers the only question people have: what is warm right now?",
+      "visitor": "A neighbor on the way to work or the school run. They want to know what is left and what comes out next.",
+      "idea": "A day of baking on one line. Move along it and see what comes out of the oven at each hour.",
+      "brief": "A website for a neighborhood bakery. It shows what is fresh now, what comes out next, and takes cake orders two days ahead.",
+      "look": {
+        "mode": "light",
+        "colors": {
+          "bg": "#F9DDE2",
+          "surface": "#FFFFFF",
+          "accent": "#20357A",
+          "ink": "#1B2C66",
+          "muted": "#56618C",
+          "border": "rgba(27,44,102,0.16)"
+        },
+        "radiusPx": 20,
+        "radiusSpec": "20px cards, 999px time markers",
+        "motionSpec": "260ms cubic-bezier(0.34, 1.3, 0.64, 1) for trays that arrive",
+        "direction": [
+          "Pink like the cake box, and blue like the string around it. Two colors and white.",
+          "Draw the bread as simple shapes. One drawing for each product, always from the side.",
+          "Times are round and friendly, and prices are plain."
+        ],
+        "displayFont": "Young Serif 400",
+        "bodyFont": "Figtree 400 to 600",
+        "displayCss": "\"Young Serif\", serif",
+        "bodyCss": "\"Figtree\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600&display=swap');",
+        "trackingSpec": "-0.01em on headings",
+        "leadingSpec": "1.1 headings, 1.5 body"
+      },
+      "voice": {
+        "tone": "Warm and early. A person who has been up since four.",
+        "say": [
+          "Say when: \"out at 8:10\".",
+          "Say when it is gone, and what to take in its place."
+        ],
+        "avoid": [
+          "\"Baked with love\".",
+          "Puns on \"dough\", \"knead\", and \"rise\"."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "Warm right now: rye, and the second tray of buns."
+        },
+        {
+          "where": "Next out",
+          "text": "Cheese twists at 9:30"
+        },
+        {
+          "where": "Main button",
+          "text": "Hold two for me"
+        },
+        {
+          "where": "Sold out",
+          "text": "The sourdough is gone. Rye keeps longer anyway."
+        },
+        {
+          "where": "Cake order",
+          "text": "Order by Thursday noon for Saturday."
+        },
+        {
+          "where": "Order placed",
+          "text": "Two buns are under your name until 10:00."
+        }
+      ],
+      "sections": [
+        {
+          "name": "The day’s bake",
+          "purpose": "What is out, what is next, and what has sold out."
+        },
+        {
+          "name": "Cakes to order",
+          "purpose": "Sizes, flavors, price, and the last day to order."
+        },
+        {
+          "name": "Bread list",
+          "purpose": "Each loaf with weight, price, ingredients, and baking days."
+        },
+        {
+          "name": "Where and when",
+          "purpose": "Map, hours, and the days it is closed."
+        },
+        {
+          "name": "Wholesale",
+          "purpose": "A short note for cafes, with a phone number."
+        }
+      ],
+      "mustHave": [
+        "Ingredients and allergens for each loaf and cake.",
+        "The last day and time to order a cake.",
+        "Closed days, above the map.",
+        "Weight with the price of bread."
+      ],
+      "avoid": [
+        "Brown paper, wheat ears, and handwriting fonts.",
+        "A webshop that hides the opening hours.",
+        "Photos of flour in the air."
+      ],
+      "images": "Simple drawings for products. One real photo of the counter at seven in the morning.",
+      "picks": {
+        "patternIds": [
+          "before-after-slider",
+          "actionable-empty-state",
+          "css-scroll-timeline-progress",
+          "undo-toasts"
+        ],
+        "foundationIds": [
+          "keyboard-focus-screen-readers"
+        ],
+        "promptIds": [
+          "asd-ste100-plain-technical-english"
+        ]
+      },
+      "tags": [
+        "bakery",
+        "cafe",
+        "coffee",
+        "bread",
+        "cake",
+        "local-business",
+        "opening-hours"
+      ],
+      "prompt": "Design and build a website for this business: bakery and cafe. A website for a neighborhood bakery. It shows what is fresh now, what comes out next, and takes cake orders two days ahead.\n\nVisitor: A neighbor on the way to work or the school run. They want to know what is left and what comes out next.\nThe one idea to build the page around: A day of baking on one line. Move along it and see what comes out of the oven at each hour.\n\nLook: background #F9DDE2, surface #FFFFFF, text #1B2C66, secondary text #56618C, accent #20357A. 20px cards, 999px time markers. Fonts: Young Serif 400 for headings, Figtree 400 to 600 for the rest. Motion: 260ms cubic-bezier(0.34, 1.3, 0.64, 1) for trays that arrive.\n- Pink like the cake box, and blue like the string around it. Two colors and white.\n- Draw the bread as simple shapes. One drawing for each product, always from the side.\n- Times are round and friendly, and prices are plain.\n\nSections, in order:\n1. The day’s bake: What is out, what is next, and what has sold out.\n2. Cakes to order: Sizes, flavors, price, and the last day to order.\n3. Bread list: Each loaf with weight, price, ingredients, and baking days.\n4. Where and when: Map, hours, and the days it is closed.\n5. Wholesale: A short note for cafes, with a phone number.\n\nVoice: Warm and early. A person who has been up since four.\n- Say when: \"out at 8:10\".\n- Say when it is gone, and what to take in its place.\n- Do not write: \"Baked with love\". Puns on \"dough\", \"knead\", and \"rise\".\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"Warm right now: rye, and the second tray of buns.\"\n- Next out: \"Cheese twists at 9:30\"\n- Main button: \"Hold two for me\"\n- Sold out: \"The sourdough is gone. Rye keeps longer anyway.\"\n- Cake order: \"Order by Thursday noon for Saturday.\"\n- Order placed: \"Two buns are under your name until 10:00.\"\n\nIt must have:\n- Ingredients and allergens for each loaf and cake.\n- The last day and time to order a cake.\n- Closed days, above the map.\n- Weight with the price of bread.\n\nLeave out:\n- Brown paper, wheat ears, and handwriting fonts.\n- A webshop that hides the opening hours.\n- Photos of flour in the air.\n\nImages: Simple drawings for products. One real photo of the counter at seven in the morning.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "hair-salon",
+      "name": "Modern hair salon",
+      "sector": "beauty-health",
+      "business": "Ninth Street Hair",
+      "summary": "A color salon where people pick the shade they have and the shade they want, and see the time and price before they book.",
+      "visitor": "Someone who wants to change their hair color and is afraid of the price, the time, and the result.",
+      "idea": "The shade card from the salon drawer. Choose two swatches, and the page works out the visits, hours, and cost.",
+      "brief": "A booking website for a hair color salon. People choose their shade now and the shade they want, see time and price, and book a stylist.",
+      "look": {
+        "mode": "light",
+        "colors": {
+          "bg": "#EDEBF2",
+          "surface": "#FFFFFF",
+          "accent": "#6A2C91",
+          "ink": "#261B2E",
+          "muted": "#665A70",
+          "border": "rgba(38,27,46,0.14)"
+        },
+        "radiusPx": 4,
+        "radiusSpec": "4px cards and buttons, 2px swatches",
+        "motionSpec": "240ms cubic-bezier(0.22, 1, 0.36, 1)",
+        "direction": [
+          "Silver lilac and white, like toner and foil. Violet is the only strong color in the interface.",
+          "The hair shades are the color on the page. Keep everything around them neutral, so that they look true.",
+          "Swatches are tall strips, like hair samples. They are never circles."
+        ],
+        "displayFont": "Familjen Grotesk 600",
+        "bodyFont": "Familjen Grotesk 400 to 500",
+        "displayCss": "\"Familjen Grotesk\", sans-serif",
+        "bodyCss": "\"Familjen Grotesk\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap');",
+        "trackingSpec": "-0.025em on headings",
+        "leadingSpec": "1.05 headings, 1.5 body"
+      },
+      "voice": {
+        "tone": "Honest and expert. A stylist who tells you if it will not work in one visit.",
+        "say": [
+          "Give the time and the number of visits first.",
+          "Use the words from the chair: level, toner, gloss, root."
+        ],
+        "avoid": [
+          "\"Pamper yourself\", \"treat yourself\", \"new year, new you\".",
+          "Words that say the hair is a problem."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "From this shade to that one."
+        },
+        {
+          "where": "Result",
+          "text": "Two visits, about 5 hours in total, from $310."
+        },
+        {
+          "where": "Main button",
+          "text": "Book a color visit"
+        },
+        {
+          "where": "Honest note",
+          "text": "Six levels lighter in one day breaks hair. We do it in two."
+        },
+        {
+          "where": "First visit",
+          "text": "New color clients need a patch test 48 hours before."
+        },
+        {
+          "where": "Booking confirmed",
+          "text": "Thursday, 10:30, with Imani. Come with dry hair, two days after a wash."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Shade finder",
+          "purpose": "Now and wanted, with visits, hours, and price."
+        },
+        {
+          "name": "Stylists",
+          "purpose": "What each one does best, and the next free day."
+        },
+        {
+          "name": "Price list",
+          "purpose": "Every service with a real price, by hair length where it matters."
+        },
+        {
+          "name": "Work",
+          "purpose": "Before and after pairs, with the number of visits."
+        },
+        {
+          "name": "Before you come",
+          "purpose": "Patch test, how to prepare, parking, and the cancellation rule."
+        }
+      ],
+      "mustHave": [
+        "Prices \"from\", with what changes them.",
+        "The patch test rule before someone books a color.",
+        "Photos of many hair types and textures, with the same light.",
+        "The cancellation fee before the booking is confirmed."
+      ],
+      "avoid": [
+        "Black, gold, and a thin script logo.",
+        "Stock models with perfect hair.",
+        "\"Call for prices\"."
+      ],
+      "images": "Hair from behind and from the side, against one plain wall, before and after in the same light. Show the texture.",
+      "picks": {
+        "patternIds": [
+          "before-after-slider",
+          "apple-finish-swatch-switcher",
+          "date-range-picker",
+          "odometer"
+        ],
+        "foundationIds": [
+          "wcag-22-accessibility"
+        ],
+        "promptIds": [
+          "one-feeling-master-prompt"
+        ]
+      },
+      "tags": [
+        "salon",
+        "hair",
+        "beauty",
+        "booking",
+        "color",
+        "local-business",
+        "stylist",
+        "barber"
+      ],
+      "prompt": "Design and build a website for this business: modern hair salon. A booking website for a hair color salon. People choose their shade now and the shade they want, see time and price, and book a stylist.\n\nVisitor: Someone who wants to change their hair color and is afraid of the price, the time, and the result.\nThe one idea to build the page around: The shade card from the salon drawer. Choose two swatches, and the page works out the visits, hours, and cost.\n\nLook: background #EDEBF2, surface #FFFFFF, text #261B2E, secondary text #665A70, accent #6A2C91. 4px cards and buttons, 2px swatches. Fonts: Familjen Grotesk 600 for headings, Familjen Grotesk 400 to 500 for the rest. Motion: 240ms cubic-bezier(0.22, 1, 0.36, 1).\n- Silver lilac and white, like toner and foil. Violet is the only strong color in the interface.\n- The hair shades are the color on the page. Keep everything around them neutral, so that they look true.\n- Swatches are tall strips, like hair samples. They are never circles.\n\nSections, in order:\n1. Shade finder: Now and wanted, with visits, hours, and price.\n2. Stylists: What each one does best, and the next free day.\n3. Price list: Every service with a real price, by hair length where it matters.\n4. Work: Before and after pairs, with the number of visits.\n5. Before you come: Patch test, how to prepare, parking, and the cancellation rule.\n\nVoice: Honest and expert. A stylist who tells you if it will not work in one visit.\n- Give the time and the number of visits first.\n- Use the words from the chair: level, toner, gloss, root.\n- Do not write: \"Pamper yourself\", \"treat yourself\", \"new year, new you\". Words that say the hair is a problem.\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"From this shade to that one.\"\n- Result: \"Two visits, about 5 hours in total, from $310.\"\n- Main button: \"Book a color visit\"\n- Honest note: \"Six levels lighter in one day breaks hair. We do it in two.\"\n- First visit: \"New color clients need a patch test 48 hours before.\"\n- Booking confirmed: \"Thursday, 10:30, with Imani. Come with dry hair, two days after a wash.\"\n\nIt must have:\n- Prices \"from\", with what changes them.\n- The patch test rule before someone books a color.\n- Photos of many hair types and textures, with the same light.\n- The cancellation fee before the booking is confirmed.\n\nLeave out:\n- Black, gold, and a thin script logo.\n- Stock models with perfect hair.\n- \"Call for prices\".\n\nImages: Hair from behind and from the side, against one plain wall, before and after in the same light. Show the texture.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "dental-clinic",
+      "name": "Dental clinic",
+      "sector": "beauty-health",
+      "business": "Tansley Dental",
+      "summary": "A clinic page for people who do not like dentists. They choose how they want to be treated, and it goes to the dentist as a note.",
+      "visitor": "An adult who has put it off for three years. They worry about pain, price, and being told off.",
+      "idea": "A note to the dentist. People pick what helps them, such as \"tell me before you start\", and it goes with the booking.",
+      "brief": "A website for a neighborhood dental clinic. Nervous patients can say what helps them, see prices, and book a first visit.",
+      "look": {
+        "mode": "light",
+        "colors": {
+          "bg": "#E3F1E9",
+          "surface": "#FFFFFF",
+          "accent": "#B23347",
+          "ink": "#173B2C",
+          "muted": "#4C6A5C",
+          "border": "rgba(23,59,44,0.14)"
+        },
+        "radiusPx": 18,
+        "radiusSpec": "18px cards, 12px controls",
+        "motionSpec": "200ms ease-out; nothing moves without a tap",
+        "direction": [
+          "Mint and white, with a gum pink for the one main action. No clinical blue.",
+          "Large, friendly text. People who are worried read less.",
+          "Never show tools, drills, or open mouths."
+        ],
+        "displayFont": "Figtree 600",
+        "bodyFont": "Figtree 400 to 500",
+        "displayCss": "\"Figtree\", sans-serif",
+        "bodyCss": "\"Figtree\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap');",
+        "trackingSpec": "-0.02em on headings",
+        "leadingSpec": "1.15 headings, 1.55 body"
+      },
+      "voice": {
+        "tone": "Kind, plain, and never surprised.",
+        "say": [
+          "Say what will happen, in order.",
+          "Give prices with and without insurance."
+        ],
+        "avoid": [
+          "\"Smile makeover\", \"pearly whites\".",
+          "Anything that blames people for waiting."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "It has been a while. That is fine."
+        },
+        {
+          "where": "Under the headline",
+          "text": "Tell us what helps, and your dentist reads it before you sit down."
+        },
+        {
+          "where": "Main button",
+          "text": "Book a first visit"
+        },
+        {
+          "where": "First visit",
+          "text": "40 minutes: a talk, photos, and a plan with prices. No treatment that day unless you ask."
+        },
+        {
+          "where": "In pain today",
+          "text": "In pain? Call before 10:00 and we will see you today."
+        },
+        {
+          "where": "Booking confirmed",
+          "text": "Monday, 9:20, with Dr. Okafor. She has your note."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Your note",
+          "purpose": "Choices that help a nervous patient, sent with the booking."
+        },
+        {
+          "name": "First visit",
+          "purpose": "What happens, how long it takes, and what it costs."
+        },
+        {
+          "name": "Prices",
+          "purpose": "The ten most common treatments, with and without insurance."
+        },
+        {
+          "name": "In pain today",
+          "purpose": "A phone number and the time to call, on every page."
+        },
+        {
+          "name": "People",
+          "purpose": "Each dentist with languages, days, and a normal photo."
+        }
+      ],
+      "mustHave": [
+        "The emergency number at the top of every page.",
+        "Prices, and which insurance plans you take.",
+        "Health details only in a secure form, never by email.",
+        "License numbers and names, as local rules require."
+      ],
+      "avoid": [
+        "White teeth on a blue gradient.",
+        "A countdown for a whitening offer.",
+        "A chat window that opens by itself."
+      ],
+      "images": "The people who work there, in normal light, and the waiting room with someone in it. No stock smiles.",
+      "picks": {
+        "patternIds": [
+          "form-error-summary",
+          "blur-time-validation",
+          "unsaved-changes-guard",
+          "date-range-picker"
+        ],
+        "foundationIds": [
+          "forms-and-validation",
+          "wcag-22-accessibility"
+        ],
+        "promptIds": [
+          "asd-ste100-plain-technical-english"
+        ]
+      },
+      "tags": [
+        "dentist",
+        "clinic",
+        "health",
+        "medical",
+        "booking",
+        "anxiety",
+        "forms",
+        "local-business"
+      ],
+      "prompt": "Design and build a website for this business: dental clinic. A website for a neighborhood dental clinic. Nervous patients can say what helps them, see prices, and book a first visit.\n\nVisitor: An adult who has put it off for three years. They worry about pain, price, and being told off.\nThe one idea to build the page around: A note to the dentist. People pick what helps them, such as \"tell me before you start\", and it goes with the booking.\n\nLook: background #E3F1E9, surface #FFFFFF, text #173B2C, secondary text #4C6A5C, accent #B23347. 18px cards, 12px controls. Fonts: Figtree 600 for headings, Figtree 400 to 500 for the rest. Motion: 200ms ease-out; nothing moves without a tap.\n- Mint and white, with a gum pink for the one main action. No clinical blue.\n- Large, friendly text. People who are worried read less.\n- Never show tools, drills, or open mouths.\n\nSections, in order:\n1. Your note: Choices that help a nervous patient, sent with the booking.\n2. First visit: What happens, how long it takes, and what it costs.\n3. Prices: The ten most common treatments, with and without insurance.\n4. In pain today: A phone number and the time to call, on every page.\n5. People: Each dentist with languages, days, and a normal photo.\n\nVoice: Kind, plain, and never surprised.\n- Say what will happen, in order.\n- Give prices with and without insurance.\n- Do not write: \"Smile makeover\", \"pearly whites\". Anything that blames people for waiting.\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"It has been a while. That is fine.\"\n- Under the headline: \"Tell us what helps, and your dentist reads it before you sit down.\"\n- Main button: \"Book a first visit\"\n- First visit: \"40 minutes: a talk, photos, and a plan with prices. No treatment that day unless you ask.\"\n- In pain today: \"In pain? Call before 10:00 and we will see you today.\"\n- Booking confirmed: \"Monday, 9:20, with Dr. Okafor. She has your note.\"\n\nIt must have:\n- The emergency number at the top of every page.\n- Prices, and which insurance plans you take.\n- Health details only in a secure form, never by email.\n- License numbers and names, as local rules require.\n\nLeave out:\n- White teeth on a blue gradient.\n- A countdown for a whitening offer.\n- A chat window that opens by itself.\n\nImages: The people who work there, in normal light, and the waiting room with someone in it. No stock smiles.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "fitness-studio",
+      "name": "Fitness studio",
+      "sector": "beauty-health",
+      "business": "Baseline Gym",
+      "summary": "A class studio where the timetable is the homepage, with real spots left and one tap to hold one.",
+      "visitor": "A person who decides at 16:00 if they will train at 18:00. They need the time, the coach, and a free spot.",
+      "idea": "The timetable painted on the gym floor. Court lines divide the day, and each class shows its free spots as marks on the line.",
+      "brief": "A website for a small group training gym. Visitors see today’s classes with free spots, hold one, and try the first class free.",
+      "look": {
+        "mode": "dark",
+        "colors": {
+          "bg": "#1B3C9E",
+          "surface": "#16327F",
+          "accent": "#FFD60A",
+          "ink": "#FFFFFF",
+          "muted": "#CAD5F7",
+          "border": "rgba(255,255,255,0.3)"
+        },
+        "radiusPx": 0,
+        "radiusSpec": "0 everywhere, with 2px lines like court paint",
+        "motionSpec": "140ms ease-out; spots fill at once",
+        "direction": [
+          "Court blue edge to edge, white lines, and one yellow for the thing you can press.",
+          "Wide, heavy capitals for class names, as if they were painted on the floor.",
+          "Divide the page with 2px lines. Do not use cards or shadows."
+        ],
+        "displayFont": "Archivo 800, 125% width",
+        "bodyFont": "Archivo 400 to 600",
+        "displayCss": "\"Archivo\", sans-serif",
+        "bodyCss": "\"Archivo\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap');",
+        "trackingSpec": "-0.01em on headings",
+        "leadingSpec": "1.0 headings, 1.45 body"
+      },
+      "voice": {
+        "tone": "A coach who counts for you. Clear and dry.",
+        "say": [
+          "Say what people do: \"row, carry, rest\".",
+          "Say what to bring and how hard it is, from 1 to 5."
+        ],
+        "avoid": [
+          "\"Beast mode\", \"no excuses\", \"crush it\".",
+          "Promises about weight or bodies."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "Today on the floor"
+        },
+        {
+          "where": "Class",
+          "text": "Row and carry. 45 min, effort 4 of 5, with Dana."
+        },
+        {
+          "where": "Main button",
+          "text": "Hold a spot"
+        },
+        {
+          "where": "Full class",
+          "text": "Full. You are second on the list, and we text by 17:15."
+        },
+        {
+          "where": "First time",
+          "text": "First class is free. Come ten minutes early for the tour."
+        },
+        {
+          "where": "Spot held",
+          "text": "You are on the line at 18:00. Cancel free until 16:00."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Today",
+          "purpose": "Classes in order of time, with free spots and the coach."
+        },
+        {
+          "name": "The week",
+          "purpose": "The same table for the next seven days."
+        },
+        {
+          "name": "First class",
+          "purpose": "What happens, what to bring, and where the showers are."
+        },
+        {
+          "name": "Prices",
+          "purpose": "Drop-in, ten classes, and monthly, with how to cancel."
+        },
+        {
+          "name": "Coaches",
+          "purpose": "Name, what they teach, and their certificates."
+        }
+      ],
+      "mustHave": [
+        "Free spots that are true right now.",
+        "The cancellation time before people hold a spot.",
+        "How to end a membership, in the same place as the prices.",
+        "Effort level and changes for injuries and pregnancy."
+      ],
+      "avoid": [
+        "Black with neon green.",
+        "Photos of abs without a face.",
+        "A price that appears only after a phone call."
+      ],
+      "images": "The floor from above during a class. People of different ages in the middle of the work, not posing.",
+      "picks": {
+        "patternIds": [
+          "optimistic-updates",
+          "undo-toasts",
+          "sortable-sticky-table",
+          "tabular-numbers"
+        ],
+        "foundationIds": [
+          "tables-data-display"
+        ],
+        "promptIds": [
+          "three-step-unslop-workflow"
+        ]
+      },
+      "tags": [
+        "gym",
+        "fitness",
+        "studio",
+        "classes",
+        "timetable",
+        "booking",
+        "yoga",
+        "training"
+      ],
+      "prompt": "Design and build a website for this business: fitness studio. A website for a small group training gym. Visitors see today’s classes with free spots, hold one, and try the first class free.\n\nVisitor: A person who decides at 16:00 if they will train at 18:00. They need the time, the coach, and a free spot.\nThe one idea to build the page around: The timetable painted on the gym floor. Court lines divide the day, and each class shows its free spots as marks on the line.\n\nLook: background #1B3C9E, surface #16327F, text #FFFFFF, secondary text #CAD5F7, accent #FFD60A. 0 everywhere, with 2px lines like court paint. Fonts: Archivo 800, 125% width for headings, Archivo 400 to 600 for the rest. Motion: 140ms ease-out; spots fill at once.\n- Court blue edge to edge, white lines, and one yellow for the thing you can press.\n- Wide, heavy capitals for class names, as if they were painted on the floor.\n- Divide the page with 2px lines. Do not use cards or shadows.\n\nSections, in order:\n1. Today: Classes in order of time, with free spots and the coach.\n2. The week: The same table for the next seven days.\n3. First class: What happens, what to bring, and where the showers are.\n4. Prices: Drop-in, ten classes, and monthly, with how to cancel.\n5. Coaches: Name, what they teach, and their certificates.\n\nVoice: A coach who counts for you. Clear and dry.\n- Say what people do: \"row, carry, rest\".\n- Say what to bring and how hard it is, from 1 to 5.\n- Do not write: \"Beast mode\", \"no excuses\", \"crush it\". Promises about weight or bodies.\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"Today on the floor\"\n- Class: \"Row and carry. 45 min, effort 4 of 5, with Dana.\"\n- Main button: \"Hold a spot\"\n- Full class: \"Full. You are second on the list, and we text by 17:15.\"\n- First time: \"First class is free. Come ten minutes early for the tour.\"\n- Spot held: \"You are on the line at 18:00. Cancel free until 16:00.\"\n\nIt must have:\n- Free spots that are true right now.\n- The cancellation time before people hold a spot.\n- How to end a membership, in the same place as the prices.\n- Effort level and changes for injuries and pregnancy.\n\nLeave out:\n- Black with neon green.\n- Photos of abs without a face.\n- A price that appears only after a phone call.\n\nImages: The floor from above during a class. People of different ages in the middle of the work, not posing.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "marketing-agency",
+      "name": "Marketing agency",
+      "sector": "services",
+      "business": "Plainspoken",
+      "summary": "A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed.",
+      "visitor": "A marketing lead with a budget and three agencies to compare. They want proof, a price range, and a name to talk to.",
+      "idea": "The red pen. Each case is the client’s own sentence with the edit on top of it, and the result under it.",
+      "brief": "A website for a small marketing agency. It shows real edits from campaigns with results, price ranges, and a short brief form.",
+      "look": {
+        "mode": "light",
+        "colors": {
+          "bg": "#CFE5FB",
+          "surface": "#FFFFFF",
+          "accent": "#C5210F",
+          "ink": "#0B1F3F",
+          "muted": "#3F5474",
+          "border": "rgba(11,31,63,0.18)"
+        },
+        "radiusPx": 2,
+        "radiusSpec": "2px on paper, 0 on lines",
+        "motionSpec": "320ms ease-in-out for the pen stroke, then still",
+        "direction": [
+          "A flat pale blue desk, white paper, and one red pen. Red is only for edits and the main button.",
+          "The work is set as text, large enough to read. Logos come last.",
+          "Show the edit itself: a line through the old words and the new words above."
+        ],
+        "displayFont": "Schibsted Grotesk 800",
+        "bodyFont": "Schibsted Grotesk 400 to 500",
+        "displayCss": "\"Schibsted Grotesk\", sans-serif",
+        "bodyCss": "\"Schibsted Grotesk\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap');",
+        "trackingSpec": "-0.03em on headings",
+        "leadingSpec": "1.02 headings, 1.5 body"
+      },
+      "voice": {
+        "tone": "An editor who is paid by the word they cut.",
+        "say": [
+          "Use the number and the time: \"31% more sign-ups in six weeks\".",
+          "Say what you do not do."
+        ],
+        "avoid": [
+          "\"We are storytellers\", \"full-service\", \"passionate about brands\".",
+          "\"Results-driven synergy\"."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "We cross things out."
+        },
+        {
+          "where": "Case, before",
+          "text": "Empowering households to optimize their energy journey"
+        },
+        {
+          "where": "Case, after",
+          "text": "Your boiler is costing you $40 a month"
+        },
+        {
+          "where": "Result",
+          "text": "31% more sign-ups in six weeks. Same budget."
+        },
+        {
+          "where": "Main button",
+          "text": "Send us a sentence to fix"
+        },
+        {
+          "where": "Price",
+          "text": "Projects start at $12,000. Most take six weeks."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Edits",
+          "purpose": "Three to five cases: before, after, and the measured result."
+        },
+        {
+          "name": "What we do",
+          "purpose": "Four services in one sentence each, and what you do not do."
+        },
+        {
+          "name": "How it goes",
+          "purpose": "Week by week, with who does what."
+        },
+        {
+          "name": "Prices",
+          "purpose": "Where projects start and what changes the price."
+        },
+        {
+          "name": "Brief",
+          "purpose": "Four questions and a reply within one working day."
+        }
+      ],
+      "mustHave": [
+        "Results with a number, a time span, and how it was measured.",
+        "A starting price.",
+        "The names of the people who do the work.",
+        "Written permission from the client for each case."
+      ],
+      "avoid": [
+        "A wall of gray logos as the first screen.",
+        "A full-screen showreel.",
+        "Headlines that any other agency could use."
+      ],
+      "images": "The work itself. Posters in the street, emails on a phone. No team photos on beanbags.",
+      "picks": {
+        "patternIds": [
+          "scroll-text-highlight-reveal",
+          "concrete-proof-card",
+          "text-morph",
+          "pretty-wrap-and-ste-copy"
+        ],
+        "foundationIds": [
+          "accent-color-and-non-ai-typography"
+        ],
+        "promptIds": [
+          "three-step-unslop-workflow"
+        ]
+      },
+      "tags": [
+        "agency",
+        "marketing",
+        "portfolio",
+        "case-study",
+        "copywriting",
+        "b2b",
+        "services",
+        "studio"
+      ],
+      "prompt": "Design and build a website for this business: marketing agency. A website for a small marketing agency. It shows real edits from campaigns with results, price ranges, and a short brief form.\n\nVisitor: A marketing lead with a budget and three agencies to compare. They want proof, a price range, and a name to talk to.\nThe one idea to build the page around: The red pen. Each case is the client’s own sentence with the edit on top of it, and the result under it.\n\nLook: background #CFE5FB, surface #FFFFFF, text #0B1F3F, secondary text #3F5474, accent #C5210F. 2px on paper, 0 on lines. Fonts: Schibsted Grotesk 800 for headings, Schibsted Grotesk 400 to 500 for the rest. Motion: 320ms ease-in-out for the pen stroke, then still.\n- A flat pale blue desk, white paper, and one red pen. Red is only for edits and the main button.\n- The work is set as text, large enough to read. Logos come last.\n- Show the edit itself: a line through the old words and the new words above.\n\nSections, in order:\n1. Edits: Three to five cases: before, after, and the measured result.\n2. What we do: Four services in one sentence each, and what you do not do.\n3. How it goes: Week by week, with who does what.\n4. Prices: Where projects start and what changes the price.\n5. Brief: Four questions and a reply within one working day.\n\nVoice: An editor who is paid by the word they cut.\n- Use the number and the time: \"31% more sign-ups in six weeks\".\n- Say what you do not do.\n- Do not write: \"We are storytellers\", \"full-service\", \"passionate about brands\". \"Results-driven synergy\".\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"We cross things out.\"\n- Case, before: \"Empowering households to optimize their energy journey\"\n- Case, after: \"Your boiler is costing you $40 a month\"\n- Result: \"31% more sign-ups in six weeks. Same budget.\"\n- Main button: \"Send us a sentence to fix\"\n- Price: \"Projects start at $12,000. Most take six weeks.\"\n\nIt must have:\n- Results with a number, a time span, and how it was measured.\n- A starting price.\n- The names of the people who do the work.\n- Written permission from the client for each case.\n\nLeave out:\n- A wall of gray logos as the first screen.\n- A full-screen showreel.\n- Headlines that any other agency could use.\n\nImages: The work itself. Posters in the street, emails on a phone. No team photos on beanbags.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "home-services",
+      "name": "Plumber and home services",
+      "sector": "services",
+      "business": "Dry by Noon",
+      "summary": "An emergency plumber whose first question is useful: is water running right now?",
+      "visitor": "A person with wet socks and a phone at 12% battery. Or the same person a month later, with a slow drain.",
+      "idea": "The page asks one question and splits. Yes: how to close the main valve, and a large call button. No: prices and a booking.",
+      "brief": "A website for a local plumber. It helps people stop a leak and call at once, or book a normal visit with a fixed price.",
+      "look": {
+        "mode": "light",
+        "colors": {
+          "bg": "#F2F5F8",
+          "surface": "#FFFFFF",
+          "accent": "#0B57B0",
+          "ink": "#10202E",
+          "muted": "#4E5F6E",
+          "border": "rgba(16,32,46,0.16)"
+        },
+        "radiusPx": 8,
+        "radiusSpec": "8px on everything people press",
+        "motionSpec": "0 to 120ms; in an emergency nothing animates",
+        "direction": [
+          "White and work blue, with a band of safety yellow for urgent things only.",
+          "The phone number is the largest text on the page.",
+          "One question on each screen, with two large answers."
+        ],
+        "displayFont": "Atkinson Hyperlegible 700",
+        "bodyFont": "Atkinson Hyperlegible 400",
+        "displayCss": "\"Atkinson Hyperlegible\", sans-serif",
+        "bodyCss": "\"Atkinson Hyperlegible\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap');",
+        "trackingSpec": "-0.015em on headings",
+        "leadingSpec": "1.1 headings, 1.5 body"
+      },
+      "voice": {
+        "tone": "Steady. A person who has seen worse.",
+        "say": [
+          "Start with the action: \"Turn the valve to the right\".",
+          "Say the price of the visit before you ask for the address."
+        ],
+        "avoid": [
+          "\"Your trusted partner for all your plumbing needs\".",
+          "Jokes, when water is running."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Question",
+          "text": "Is water running right now?"
+        },
+        {
+          "where": "Emergency step",
+          "text": "Find the main valve. It is often under the kitchen sink or by the water meter. Turn it to the right until it stops."
+        },
+        {
+          "where": "Emergency button",
+          "text": "Call 555 0142. We answer all night"
+        },
+        {
+          "where": "Price",
+          "text": "$95 for the visit and the first half hour. $60 for each half hour after that."
+        },
+        {
+          "where": "Main button",
+          "text": "Book Tuesday, 8 to 10"
+        },
+        {
+          "where": "On the way",
+          "text": "Marek is 12 minutes away in a white van, plate 41-KTR."
+        }
+      ],
+      "sections": [
+        {
+          "name": "The question",
+          "purpose": "Emergency or not, before anything else."
+        },
+        {
+          "name": "Stop the water",
+          "purpose": "Three steps with drawings that also work on a slow connection."
+        },
+        {
+          "name": "Prices",
+          "purpose": "The visit, each half hour, nights, and five common jobs."
+        },
+        {
+          "name": "Book",
+          "purpose": "Two-hour windows for the next days."
+        },
+        {
+          "name": "Area and license",
+          "purpose": "Where they go, the license number, and insurance."
+        }
+      ],
+      "mustHave": [
+        "A phone link that works with one tap, on every screen.",
+        "License and insurance numbers.",
+        "The area they serve, as a list of places.",
+        "The emergency page in under 50 KB, so that it opens on a weak signal."
+      ],
+      "avoid": [
+        "A cartoon plumber with a thumb up.",
+        "A form as the only way to get in touch.",
+        "Fake \"3 people are looking at this\" messages."
+      ],
+      "images": "The real van, and the real people with their names. Line drawings for the valve steps.",
+      "picks": {
+        "patternIds": [
+          "form-error-summary",
+          "password-requirements",
+          "adaptive-nav-breakpoints",
+          "focus-visible-polish"
+        ],
+        "foundationIds": [
+          "forms-and-validation"
+        ],
+        "promptIds": [
+          "asd-ste100-plain-technical-english"
+        ]
+      },
+      "tags": [
+        "plumber",
+        "home-services",
+        "trades",
+        "emergency",
+        "local-business",
+        "booking",
+        "electrician",
+        "contractor"
+      ],
+      "prompt": "Design and build a website for this business: plumber and home services. A website for a local plumber. It helps people stop a leak and call at once, or book a normal visit with a fixed price.\n\nVisitor: A person with wet socks and a phone at 12% battery. Or the same person a month later, with a slow drain.\nThe one idea to build the page around: The page asks one question and splits. Yes: how to close the main valve, and a large call button. No: prices and a booking.\n\nLook: background #F2F5F8, surface #FFFFFF, text #10202E, secondary text #4E5F6E, accent #0B57B0. 8px on everything people press. Fonts: Atkinson Hyperlegible 700 for headings, Atkinson Hyperlegible 400 for the rest. Motion: 0 to 120ms; in an emergency nothing animates.\n- White and work blue, with a band of safety yellow for urgent things only.\n- The phone number is the largest text on the page.\n- One question on each screen, with two large answers.\n\nSections, in order:\n1. The question: Emergency or not, before anything else.\n2. Stop the water: Three steps with drawings that also work on a slow connection.\n3. Prices: The visit, each half hour, nights, and five common jobs.\n4. Book: Two-hour windows for the next days.\n5. Area and license: Where they go, the license number, and insurance.\n\nVoice: Steady. A person who has seen worse.\n- Start with the action: \"Turn the valve to the right\".\n- Say the price of the visit before you ask for the address.\n- Do not write: \"Your trusted partner for all your plumbing needs\". Jokes, when water is running.\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Question: \"Is water running right now?\"\n- Emergency step: \"Find the main valve. It is often under the kitchen sink or by the water meter. Turn it to the right until it stops.\"\n- Emergency button: \"Call 555 0142. We answer all night\"\n- Price: \"$95 for the visit and the first half hour. $60 for each half hour after that.\"\n- Main button: \"Book Tuesday, 8 to 10\"\n- On the way: \"Marek is 12 minutes away in a white van, plate 41-KTR.\"\n\nIt must have:\n- A phone link that works with one tap, on every screen.\n- License and insurance numbers.\n- The area they serve, as a list of places.\n- The emergency page in under 50 KB, so that it opens on a weak signal.\n\nLeave out:\n- A cartoon plumber with a thumb up.\n- A form as the only way to get in touch.\n- Fake \"3 people are looking at this\" messages.\n\nImages: The real van, and the real people with their names. Line drawings for the valve steps.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "skincare-product",
+      "name": "Skincare product",
+      "sector": "products",
+      "business": "Half Percent",
+      "summary": "A serum sold by its formula: every ingredient, its share, and what it does, before any claim.",
+      "visitor": "A person who reads labels and has sensitive skin. They compare three tabs and look for what is missing.",
+      "idea": "The bottle as a bar chart. All 100% of the formula is shown to scale, and you can press each part.",
+      "brief": "A product page for one skincare serum. It shows the full formula to scale, who should not use it, and sells one size or a refill.",
+      "look": {
+        "mode": "light",
+        "colors": {
+          "bg": "#DDE8EE",
+          "surface": "#FFFFFF",
+          "accent": "#005F73",
+          "ink": "#12232B",
+          "muted": "#4A6069",
+          "border": "rgba(18,35,43,0.14)"
+        },
+        "radiusPx": 10,
+        "radiusSpec": "10px cards, 3px chart parts",
+        "motionSpec": "260ms cubic-bezier(0.22, 1, 0.36, 1) for the chart",
+        "direction": [
+          "Cool glass blue, clear and a little wet. The colors in the chart come from the ingredients.",
+          "Set percentages large and in tabular figures. They are the brand.",
+          "The bottle is plain. The label carries the design."
+        ],
+        "displayFont": "Instrument Sans 600",
+        "bodyFont": "Instrument Sans 400 to 500",
+        "displayCss": "\"Instrument Sans\", sans-serif",
+        "bodyCss": "\"Instrument Sans\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..600&display=swap');",
+        "trackingSpec": "-0.025em on headings",
+        "leadingSpec": "1.08 headings, 1.5 body"
+      },
+      "voice": {
+        "tone": "A chemist who explains it to a friend.",
+        "say": [
+          "Say the share and the job: \"4% niacinamide, for redness\".",
+          "Say who should not use it."
+        ],
+        "avoid": [
+          "\"Anti-aging\", \"flawless\", \"miracle\", \"chemical-free\".",
+          "Claims that only a medicine may make."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "All 100% of it."
+        },
+        {
+          "where": "Ingredient",
+          "text": "Niacinamide, 4%. Calms redness. You will see it after about eight weeks."
+        },
+        {
+          "where": "Main button",
+          "text": "Add 30 ml, $28"
+        },
+        {
+          "where": "Refill",
+          "text": "Refill pouch, $19. Uses 80% less plastic than a new bottle."
+        },
+        {
+          "where": "Not for you if",
+          "text": "You react to niacin, or you use a prescription retinoid. Ask your doctor first."
+        },
+        {
+          "where": "How to use",
+          "text": "Three drops on dry skin, in the morning. Then sunscreen."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Formula",
+          "purpose": "Every ingredient to scale, with its job."
+        },
+        {
+          "name": "Who it is for",
+          "purpose": "And who should not use it."
+        },
+        {
+          "name": "How to use it",
+          "purpose": "Amount, order, and when to expect a change."
+        },
+        {
+          "name": "Tests",
+          "purpose": "How many people, how long, and who paid."
+        },
+        {
+          "name": "Buy",
+          "purpose": "Bottle or refill, delivery date, and returns after opening."
+        }
+      ],
+      "mustHave": [
+        "The full ingredient list with its official INCI names.",
+        "Warnings and the patch test advice near the button.",
+        "Test results with the number of people.",
+        "The price per 100 ml."
+      ],
+      "avoid": [
+        "Beige, a marble shelf, and a eucalyptus branch.",
+        "Before and after photos with different light.",
+        "A subscription that is already selected."
+      ],
+      "images": "The bottle on a plain ground with hard light through the liquid. Skin close up, with no retouching.",
+      "picks": {
+        "patternIds": [
+          "concrete-proof-card",
+          "brushing-and-linking",
+          "apple-floating-closer-look-bar",
+          "odometer"
+        ],
+        "foundationIds": [
+          "oklch-color-dark-mode"
+        ],
+        "promptIds": [
+          "three-step-unslop-workflow"
+        ]
+      },
+      "tags": [
+        "skincare",
+        "cosmetics",
+        "product-page",
+        "ecommerce",
+        "dtc",
+        "ingredients",
+        "beauty"
+      ],
+      "prompt": "Design and build a website for this business: skincare product. A product page for one skincare serum. It shows the full formula to scale, who should not use it, and sells one size or a refill.\n\nVisitor: A person who reads labels and has sensitive skin. They compare three tabs and look for what is missing.\nThe one idea to build the page around: The bottle as a bar chart. All 100% of the formula is shown to scale, and you can press each part.\n\nLook: background #DDE8EE, surface #FFFFFF, text #12232B, secondary text #4A6069, accent #005F73. 10px cards, 3px chart parts. Fonts: Instrument Sans 600 for headings, Instrument Sans 400 to 500 for the rest. Motion: 260ms cubic-bezier(0.22, 1, 0.36, 1) for the chart.\n- Cool glass blue, clear and a little wet. The colors in the chart come from the ingredients.\n- Set percentages large and in tabular figures. They are the brand.\n- The bottle is plain. The label carries the design.\n\nSections, in order:\n1. Formula: Every ingredient to scale, with its job.\n2. Who it is for: And who should not use it.\n3. How to use it: Amount, order, and when to expect a change.\n4. Tests: How many people, how long, and who paid.\n5. Buy: Bottle or refill, delivery date, and returns after opening.\n\nVoice: A chemist who explains it to a friend.\n- Say the share and the job: \"4% niacinamide, for redness\".\n- Say who should not use it.\n- Do not write: \"Anti-aging\", \"flawless\", \"miracle\", \"chemical-free\". Claims that only a medicine may make.\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"All 100% of it.\"\n- Ingredient: \"Niacinamide, 4%. Calms redness. You will see it after about eight weeks.\"\n- Main button: \"Add 30 ml, $28\"\n- Refill: \"Refill pouch, $19. Uses 80% less plastic than a new bottle.\"\n- Not for you if: \"You react to niacin, or you use a prescription retinoid. Ask your doctor first.\"\n- How to use: \"Three drops on dry skin, in the morning. Then sunscreen.\"\n\nIt must have:\n- The full ingredient list with its official INCI names.\n- Warnings and the patch test advice near the button.\n- Test results with the number of people.\n- The price per 100 ml.\n\nLeave out:\n- Beige, a marble shelf, and a eucalyptus branch.\n- Before and after photos with different light.\n- A subscription that is already selected.\n\nImages: The bottle on a plain ground with hard light through the liquid. Skin close up, with no retouching.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "audio-product",
+      "name": "Home speaker",
+      "sector": "products",
+      "business": "Murmur One",
+      "summary": "A small speaker explained by your own room: move a slider to your room size and see how loud and how long.",
+      "visitor": "A person in a flat who likes music and has neighbors. Watts and decibels mean nothing to them.",
+      "idea": "Your room in place of a spec sheet. Change its size, and the sound rings, battery hours, and advice change with it.",
+      "brief": "A product page for a small home speaker. Visitors set their room size, see how it will sound, choose a color, and buy.",
+      "look": {
+        "mode": "light",
+        "colors": {
+          "bg": "#D3DBCD",
+          "surface": "#E9EEE5",
+          "accent": "#2F4A33",
+          "ink": "#1A231A",
+          "muted": "#4B5A4A",
+          "border": "rgba(26,35,26,0.16)"
+        },
+        "radiusPx": 22,
+        "radiusSpec": "22px cards, like the corner of the speaker",
+        "motionSpec": "400ms ease-out for the sound rings; 200ms for controls",
+        "direction": [
+          "The whole page takes the color of the speaker you choose: moss, clay, or slate.",
+          "The product is large, in the middle, and lit from one side.",
+          "Specs become sentences about a room."
+        ],
+        "displayFont": "Red Hat Display 700",
+        "bodyFont": "Red Hat Text 400 to 500",
+        "displayCss": "\"Red Hat Display\", sans-serif",
+        "bodyCss": "\"Red Hat Text\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;600&display=swap');",
+        "trackingSpec": "-0.03em on headings",
+        "leadingSpec": "1.05 headings, 1.5 body"
+      },
+      "voice": {
+        "tone": "Quiet and sure, like the product.",
+        "say": [
+          "Explain a number with a room: \"fills a kitchen at half volume\".",
+          "Say what it cannot do."
+        ],
+        "avoid": [
+          "\"Immersive\", \"crystal clear\", \"redefined\".",
+          "Spec lists with no meaning."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "How big is your room?"
+        },
+        {
+          "where": "Small room",
+          "text": "In 12 square meters, a third of the volume is enough. The battery lasts 19 hours."
+        },
+        {
+          "where": "Large room",
+          "text": "In 45 square meters, get two. One will sound thin at the far wall."
+        },
+        {
+          "where": "Main button",
+          "text": "Buy in moss, $189"
+        },
+        {
+          "where": "Repair",
+          "text": "The battery comes out with one screw. A new one is $24."
+        },
+        {
+          "where": "Delivery",
+          "text": "Order today and it arrives on Thursday. 60 days to send it back."
+        }
+      ],
+      "sections": [
+        {
+          "name": "Your room",
+          "purpose": "Size slider with volume, battery, and advice."
+        },
+        {
+          "name": "Color",
+          "purpose": "Three colors that change the page."
+        },
+        {
+          "name": "How it sounds",
+          "purpose": "A short recording made in a real kitchen."
+        },
+        {
+          "name": "Repair",
+          "purpose": "Parts, prices, and how long they will be sold."
+        },
+        {
+          "name": "Details",
+          "purpose": "The full specification, for people who want it."
+        }
+      ],
+      "mustHave": [
+        "Sound that starts only after a press, with a stop button.",
+        "Battery life with the volume it was measured at.",
+        "Size compared with a thing people know.",
+        "Warranty, returns, and repair prices."
+      ],
+      "avoid": [
+        "A black page with a glowing product.",
+        "Scrolling that drives a 3D model.",
+        "Studio words such as \"soundstage\" with no explanation."
+      ],
+      "images": "The speaker in normal rooms at normal heights: on a shelf, by a sink, on the floor.",
+      "picks": {
+        "patternIds": [
+          "apple-finish-swatch-switcher",
+          "magnetic-slider",
+          "momentum-dial",
+          "apple-floating-closer-look-bar"
+        ],
+        "foundationIds": [
+          "motion-vocabulary-and-sync-rules"
+        ],
+        "promptIds": [
+          "one-feeling-master-prompt"
+        ]
+      },
+      "tags": [
+        "speaker",
+        "audio",
+        "electronics",
+        "hardware",
+        "product-page",
+        "ecommerce",
+        "gadget"
+      ],
+      "prompt": "Design and build a website for this business: home speaker. A product page for a small home speaker. Visitors set their room size, see how it will sound, choose a color, and buy.\n\nVisitor: A person in a flat who likes music and has neighbors. Watts and decibels mean nothing to them.\nThe one idea to build the page around: Your room in place of a spec sheet. Change its size, and the sound rings, battery hours, and advice change with it.\n\nLook: background #D3DBCD, surface #E9EEE5, text #1A231A, secondary text #4B5A4A, accent #2F4A33. 22px cards, like the corner of the speaker. Fonts: Red Hat Display 700 for headings, Red Hat Text 400 to 500 for the rest. Motion: 400ms ease-out for the sound rings; 200ms for controls.\n- The whole page takes the color of the speaker you choose: moss, clay, or slate.\n- The product is large, in the middle, and lit from one side.\n- Specs become sentences about a room.\n\nSections, in order:\n1. Your room: Size slider with volume, battery, and advice.\n2. Color: Three colors that change the page.\n3. How it sounds: A short recording made in a real kitchen.\n4. Repair: Parts, prices, and how long they will be sold.\n5. Details: The full specification, for people who want it.\n\nVoice: Quiet and sure, like the product.\n- Explain a number with a room: \"fills a kitchen at half volume\".\n- Say what it cannot do.\n- Do not write: \"Immersive\", \"crystal clear\", \"redefined\". Spec lists with no meaning.\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"How big is your room?\"\n- Small room: \"In 12 square meters, a third of the volume is enough. The battery lasts 19 hours.\"\n- Large room: \"In 45 square meters, get two. One will sound thin at the far wall.\"\n- Main button: \"Buy in moss, $189\"\n- Repair: \"The battery comes out with one screw. A new one is $24.\"\n- Delivery: \"Order today and it arrives on Thursday. 60 days to send it back.\"\n\nIt must have:\n- Sound that starts only after a press, with a stop button.\n- Battery life with the volume it was measured at.\n- Size compared with a thing people know.\n- Warranty, returns, and repair prices.\n\nLeave out:\n- A black page with a glowing product.\n- Scrolling that drives a 3D model.\n- Studio words such as \"soundstage\" with no explanation.\n\nImages: The speaker in normal rooms at normal heights: on a shelf, by a sink, on the floor.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    },
+    {
+      "id": "saas-invoicing",
+      "name": "SaaS for small businesses",
+      "sector": "products",
+      "business": "Tallybird",
+      "summary": "Invoicing software that sells one moment: the client pays late, and you do not have to write that email.",
+      "visitor": "A freelancer with two unpaid invoices. They do not want \"financial clarity\". They want the money.",
+      "idea": "One invoice, lived through. Press \"a week goes by\" and watch the product do the chasing.",
+      "brief": "A marketing site for invoicing software for freelancers. It shows one late invoice and how the product follows up until it is paid.",
+      "look": {
+        "mode": "light",
+        "colors": {
+          "bg": "#F4F6EF",
+          "surface": "#FFFFFF",
+          "accent": "#0A6B42",
+          "ink": "#18211B",
+          "muted": "#57635A",
+          "border": "rgba(24,33,27,0.14)"
+        },
+        "radiusPx": 12,
+        "radiusSpec": "12px cards, 8px controls",
+        "motionSpec": "240ms cubic-bezier(0.22, 1, 0.36, 1); one step at a time",
+        "direction": [
+          "Ledger paper and a bank-note green. Green means paid, so use it for paid things and the main action only.",
+          "Show the real product with one real invoice. Do not use floating cards.",
+          "Amounts are in tabular figures and lined up on the right."
+        ],
+        "displayFont": "Onest 700",
+        "bodyFont": "Onest 400 to 500",
+        "displayCss": "\"Onest\", sans-serif",
+        "bodyCss": "\"Onest\", sans-serif",
+        "fontImport": "@import url('https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap');",
+        "trackingSpec": "-0.03em on headings",
+        "leadingSpec": "1.08 headings, 1.5 body"
+      },
+      "voice": {
+        "tone": "On your side, and a little tired of your client too.",
+        "say": [
+          "Talk about the client, the amount, and the day.",
+          "Say what the free plan does not include."
+        ],
+        "avoid": [
+          "\"Streamline your workflow\", \"all-in-one\", \"supercharge\".",
+          "\"Trusted by thousands\", with no names."
+        ]
+      },
+      "copy": [
+        {
+          "where": "Headline",
+          "text": "You did the work. We ask for the money."
+        },
+        {
+          "where": "Reminder email",
+          "text": "Hi Nora, invoice 118 for $1,840 was due on Friday. Here is the link to pay."
+        },
+        {
+          "where": "Main button",
+          "text": "Send your first invoice"
+        },
+        {
+          "where": "Price",
+          "text": "Free for three invoices a month. Then $9."
+        },
+        {
+          "where": "Empty state",
+          "text": "No invoices yet. The first one takes about two minutes."
+        },
+        {
+          "where": "Paid",
+          "text": "Nora paid. $1,840 is in your account on Tuesday."
+        }
+      ],
+      "sections": [
+        {
+          "name": "One invoice",
+          "purpose": "The story of a late payment, in the real interface."
+        },
+        {
+          "name": "What it sends",
+          "purpose": "The three reminder emails, in full, to read and edit."
+        },
+        {
+          "name": "Price",
+          "purpose": "Two plans, and what the free one leaves out."
+        },
+        {
+          "name": "Moving in",
+          "purpose": "Import from a spreadsheet, and how to take your data out."
+        },
+        {
+          "name": "Security",
+          "purpose": "Where the data is and who can see it."
+        }
+      ],
+      "mustHave": [
+        "Prices on the site, with tax explained.",
+        "A way to export everything.",
+        "Status, security, and support pages that exist.",
+        "Screenshots with true product states, such as empty and late."
+      ],
+      "avoid": [
+        "Purple gradients and a tilted dashboard.",
+        "Three feature cards with icons as the whole story.",
+        "\"Book a demo\" as the only button."
+      ],
+      "images": "The product itself, at a size where the text can be read. One invoice, the same one on the whole site.",
+      "picks": {
+        "patternIds": [
+          "concrete-proof-card",
+          "optimistic-updates",
+          "ai-tool-call-steps",
+          "tabular-numbers"
+        ],
+        "foundationIds": [
+          "tables-data-display",
+          "vercel-web-interface-guidelines"
+        ],
+        "promptIds": [
+          "three-step-unslop-workflow"
+        ]
+      },
+      "tags": [
+        "saas",
+        "software",
+        "invoicing",
+        "b2b",
+        "landing-page",
+        "freelance",
+        "finance",
+        "startup"
+      ],
+      "prompt": "Design and build a website for this business: saas for small businesses. A marketing site for invoicing software for freelancers. It shows one late invoice and how the product follows up until it is paid.\n\nVisitor: A freelancer with two unpaid invoices. They do not want \"financial clarity\". They want the money.\nThe one idea to build the page around: One invoice, lived through. Press \"a week goes by\" and watch the product do the chasing.\n\nLook: background #F4F6EF, surface #FFFFFF, text #18211B, secondary text #57635A, accent #0A6B42. 12px cards, 8px controls. Fonts: Onest 700 for headings, Onest 400 to 500 for the rest. Motion: 240ms cubic-bezier(0.22, 1, 0.36, 1); one step at a time.\n- Ledger paper and a bank-note green. Green means paid, so use it for paid things and the main action only.\n- Show the real product with one real invoice. Do not use floating cards.\n- Amounts are in tabular figures and lined up on the right.\n\nSections, in order:\n1. One invoice: The story of a late payment, in the real interface.\n2. What it sends: The three reminder emails, in full, to read and edit.\n3. Price: Two plans, and what the free one leaves out.\n4. Moving in: Import from a spreadsheet, and how to take your data out.\n5. Security: Where the data is and who can see it.\n\nVoice: On your side, and a little tired of your client too.\n- Talk about the client, the amount, and the day.\n- Say what the free plan does not include.\n- Do not write: \"Streamline your workflow\", \"all-in-one\", \"supercharge\". \"Trusted by thousands\", with no names.\n\nSample copy (keep the tone, and replace names, prices, and times with real ones):\n- Headline: \"You did the work. We ask for the money.\"\n- Reminder email: \"Hi Nora, invoice 118 for $1,840 was due on Friday. Here is the link to pay.\"\n- Main button: \"Send your first invoice\"\n- Price: \"Free for three invoices a month. Then $9.\"\n- Empty state: \"No invoices yet. The first one takes about two minutes.\"\n- Paid: \"Nora paid. $1,840 is in your account on Tuesday.\"\n\nIt must have:\n- Prices on the site, with tax explained.\n- A way to export everything.\n- Status, security, and support pages that exist.\n- Screenshots with true product states, such as empty and late.\n\nLeave out:\n- Purple gradients and a tilted dashboard.\n- Three feature cards with icons as the whole story.\n- \"Book a demo\" as the only button.\n\nImages: The product itself, at a size where the text can be read. One invoice, the same one on the whole site.\n\nText has at least 4.5:1 contrast. Everything works with a keyboard and with one thumb at 320px wide. Ask for the real name, prices, hours, and photos before you invent them."
+    }
+  ]
+}

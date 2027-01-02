@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import { loadTs } from './_loadTs.mjs';
 
-const [{ BRAND_PRESETS }, bag, { buildBrandFile }, { resolveThemes, flatten }, { contrastRatio }, { loadAll }, packApi] =
+const [{ BRAND_PRESETS }, bag, { buildBrandFile }, { industryKit }, { resolveThemes, flatten }, { contrastRatio }, { loadAll }, packApi] =
   await Promise.all([
     loadTs('src/app/brandPresets.ts'),
     loadTs('scripts/_brandBag.ts'),
     loadTs('src/brand/spec.ts'),
+    loadTs('src/brand/industry.ts'),
     loadTs('src/brand/palette.ts'),
     loadTs('src/utils/contrast.ts'),
     loadTs('scripts/_library.ts'),
@@ -18,7 +19,7 @@ const ACCENTS = [null, '#FFE600', '#1E3A5F', '#FF2E93'];
 
 // Every style kit, color mode, and accent gives readable colors.
 let pairs = 0;
-for (const kit of [null, ...lib.styleKits]) {
+for (const kit of [null, ...lib.styleKits, ...lib.industries.map(industryKit)]) {
   for (const mode of ['light', 'dark', 'both']) {
     for (const accent of ACCENTS) {
       const themes = resolveThemes(kit, mode, accent);
@@ -56,6 +57,7 @@ const resolve = (state) => ({
   state,
   styleKit: lib.styleKits.find((x) => x.id === state.styleKitId) ?? null,
   fontPairing: lib.fonts.find((x) => x.id === state.fontPairingId) ?? null,
+  industry: lib.industries.find((x) => x.id === state.industryId) ?? null,
   blueprint: lib.blueprints.find((x) => x.id === state.blueprintId) ?? null,
   patterns: pick(lib.patterns, state.patternIds),
   sounds: pick(lib.sounds, state.soundIds),
@@ -93,6 +95,9 @@ for (const item of lib.foundations) bags.push([item.id, { ...bag.EMPTY_BRAND_BAG
 for (const item of lib.sounds) bags.push([item.id, { ...bag.EMPTY_BRAND_BAG, soundIds: [item.id] }]);
 for (const item of lib.prompts) bags.push([item.id, { ...bag.EMPTY_BRAND_BAG, promptIds: [item.id] }]);
 
+const industryBags = lib.industries.map((item) => [item.id, { ...bag.EMPTY_BRAND_BAG, ...item.picks, industryId: item.id, colorMode: item.look.mode, projectName: item.business, brief: item.brief }]);
+bags.unshift(...industryBags);
+
 let files = 0;
 let links = 0;
 for (const [id, state] of bags) {
@@ -111,7 +116,7 @@ for (const [id, state] of bags) {
     }
   }
 }
-for (const [id, state] of bags.slice(0, 7)) {
+for (const [id, state] of bags.slice(0, industryBags.length + 7)) {
   for (const format of FORMATS) {
     for (const extra of [{}, { targetPlatform: 'ios', colorMode: 'both', customAccent: { hue: 40, chroma: 0.2, hex: '#ff5500' } }]) {
       const full = { ...state, ...extra };

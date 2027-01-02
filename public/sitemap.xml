@@ -279,6 +279,18 @@
   <url><loc>https://uimd.dev/hig/forms-and-validation</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/hig/ai-agent-interfaces</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/hig/tables-data-display</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/restaurant-fast-casual</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/restaurant-fast-food</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/restaurant-bistro</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/bakery-cafe</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/hair-salon</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/dental-clinic</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/fitness-studio</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/marketing-agency</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/home-services</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/skincare-product</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/audio-product</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries/saas-invoicing</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/openapi.json</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/.well-known/api-catalog</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/llms.txt</loc><lastmod>2027-01-02</lastmod></url>
@@ -290,6 +302,7 @@
   <url><loc>https://uimd.dev/foundations.json</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/prompts.json</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/websites.json</loc><lastmod>2027-01-02</lastmod></url>
+  <url><loc>https://uimd.dev/industries.json</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/ecosystem.json</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/AGENTS.md</loc><lastmod>2027-01-02</lastmod></url>
   <url><loc>https://uimd.dev/CLAUDE.md</loc><lastmod>2027-01-02</lastmod></url>

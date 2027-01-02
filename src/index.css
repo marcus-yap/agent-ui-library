@@ -978,3 +978,21 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* The red pen in the agency template. */
+.agency-strike {
+  background: linear-gradient(var(--t-accent), var(--t-accent)) 0 56% / 100% 2.5px no-repeat;
+  animation: agency-strike 420ms ease-in-out 120ms backwards;
+}
+
+@keyframes agency-strike {
+  from {
+    background-size: 0 2.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agency-strike {
+    animation: none;
+  }
+}

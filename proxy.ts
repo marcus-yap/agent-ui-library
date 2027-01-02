@@ -104,6 +104,7 @@ const FEED_LINKS = [
   ['/.well-known/api-catalog', 'RFC 9727 API catalog'],
   ['/catalog.json', 'Pattern catalog JSON'],
   ['/websites.json', 'Curated websites JSON'],
+  ['/industries.json', 'Industry templates JSON'],
   ['/sitemap.xml', 'Full sitemap'],
 ];
 
@@ -252,7 +253,7 @@ export default function proxy(request: Request): Response {
   if (wantsMd && SECTION_PATHS.has(normPath)) {
     return rewrite(new URL('/api/md', request.url));
   }
-  const entryId = normPath.match(/^\/(?:patterns|dictionary|hig)\/([a-z0-9-]+)$/)?.[1];
+  const entryId = normPath.match(/^\/(?:patterns|dictionary|hig|industries)\/([a-z0-9-]+)$/)?.[1];
   if (wantsMd && entryId) {
     return rewrite(new URL(`/api/pack?ids=${entryId}&format=md`, request.url));
   }
