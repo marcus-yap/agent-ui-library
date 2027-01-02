@@ -16,11 +16,11 @@ interface FoundationsViewProps {
 
 const FOUNDATION_CATEGORIES: { id: FoundationCategoryId; label: string }[] = [
   { id: 'platform-hig', label: 'Platform HIGs' },
-  { id: 'web-interface', label: 'Web & Motion' },
+  { id: 'web-interface', label: 'Web & Forms' },
   { id: 'color-surface', label: 'Color & Dark' },
-  { id: 'typography-layout', label: 'Type & Grid' },
+  { id: 'typography-layout', label: 'Layout & Type' },
   { id: 'accessibility', label: 'WCAG 2.2' },
-  { id: 'ux-laws', label: 'Gestalt & UX' },
+  { id: 'ux-laws', label: 'UX & AI' },
 ];
 
 export function FoundationsView({

@@ -15,6 +15,10 @@ import { ProductionBaselineWidget } from './ProductionBaselineWidget';
 import { TypographyZIndexWidget } from './TypographyZIndexWidget';
 import { VercelEmilWidget } from './VercelEmilWidget';
 import { Wcag22Widget } from './Wcag22Widget';
+import { TablesWidget } from './TablesWidget';
+import { AiInterfacesWidget } from './AiInterfacesWidget';
+import { FormsWidget } from './FormsWidget';
+import { ResponsiveLayoutWidget } from './ResponsiveLayoutWidget';
 
 /** The interactive example of each chapter, by chapter ID. */
 const WIDGETS: Partial<Record<string, ComponentType>> = {
@@ -29,6 +33,10 @@ const WIDGETS: Partial<Record<string, ComponentType>> = {
   'accent-color-and-non-ai-typography': AccentAndTypeWidget,
   'motion-vocabulary-and-sync-rules': MotionVocabWidget,
   'production-css-baseline': ProductionBaselineWidget,
+  'tables-data-display': TablesWidget,
+  'ai-agent-interfaces': AiInterfacesWidget,
+  'forms-and-validation': FormsWidget,
+  'responsive-adaptive-layout': ResponsiveLayoutWidget,
 };
 
 interface FoundationCardProps {

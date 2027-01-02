@@ -68,7 +68,7 @@ export function WebsitesView({
           onClear={clearFilters}
         />
       ) : (
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-11">
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 min-[1700px]:grid-cols-4 gap-x-7 gap-y-11">
           {filtered.map((site) => (
             <WebsiteCard
               key={site.id}

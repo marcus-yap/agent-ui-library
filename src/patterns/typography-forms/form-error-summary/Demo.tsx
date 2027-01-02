@@ -73,7 +73,7 @@ export function Demo() {
       noValidate
       onSubmit={submit}
       aria-label="Book a table"
-      className="relative w-[calc(100%-20px)] max-w-72 h-[186px] p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto overscroll-contain demo-scroll flex flex-col gap-2.5"
+      className="relative w-[calc(100%-20px)] max-w-72 h-[186px] p-3 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] overflow-y-auto overscroll-contain demo-scroll scroll-pb-12 flex flex-col gap-2.5"
     >
       {found.length > 0 && (
         <section
@@ -147,12 +147,14 @@ export function Demo() {
           </div>
         );
       })}
+      <div className="sticky -bottom-3 -mx-3 -mb-3 mt-auto shrink-0 px-3 py-2 bg-[var(--surface)] border-t border-[var(--ring)]">
       <button
         type="submit"
-        className="shrink-0 h-8 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-medium cursor-pointer"
+        className="w-full h-8 rounded-lg bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--on-accent)] text-xs font-medium cursor-pointer"
       >
         Request table
       </button>
+      </div>
     </form>
   );
 }

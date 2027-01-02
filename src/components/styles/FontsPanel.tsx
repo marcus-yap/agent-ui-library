@@ -134,7 +134,7 @@ export function FontsPanel({ fonts, total, options, onOptionsChange, highlighted
         </div>
       </div>
 
-      <div className="grid sm:grid-cols-2 gap-x-7 gap-y-9">
+      <div className="grid sm:grid-cols-2 min-[1700px]:grid-cols-3 gap-x-7 gap-y-9">
         {fonts.map((font) => (
           <FontCard
             key={font.id}

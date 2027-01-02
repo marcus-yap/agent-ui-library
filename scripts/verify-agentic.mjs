@@ -592,6 +592,13 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
     assert.ok(dictBody.returned >= 1 && dictBody.results.some((r) => r.id === 'visual-hierarchy'));
   });
 
+  check('every API endpoint answers HEAD like GET', () => {
+    for (const mod of [tokensMod, packMod]) assert.equal(mod.HEAD, mod.GET);
+    for (const slug of contract.API_SLUGS) {
+      assert.match(fs.readFileSync(path.join(rootDir, 'api', `${slug}.ts`), 'utf8'), /export (\{ GET as HEAD \}|.*function HEAD\b)/, `api/${slug}.ts`);
+    }
+  });
+
   await checkAsync('api/tokens validation & happy path', async () => {
     const rBadPreset = tokensMod.GET(new Request(`${SITE_URL}/api/tokens?preset=bad`));
     assert.equal(rBadPreset.status, 400);

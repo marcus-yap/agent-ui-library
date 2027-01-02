@@ -1,14 +1,15 @@
 import { Download } from 'lucide-react';
+import { buildCss, type TokenPresetId } from '../../brand/starterTokens';
 import type { CustomAccentSelection } from '../../types/catalog';
 import { CopyButton } from '../CopyButton';
 import { ContrastChecker, type ColorPair } from './ContrastChecker';
 import { OklchRamp, type Accent } from './OklchRamp';
 
-const TOKEN_PRESETS = [
-  { id: 'apple-hig', title: 'Apple HIG Light & Dark', summary: 'SF Pro system stack, soft neutral surfaces, and blue accent pairs.', css: `:root {\n  --bg: #f7f7f9;\n  --surface: #ffffff;\n  --ink: #242428;\n  --accent: #0071e3;\n}\n.dark {\n  --bg: #18181b;\n  --surface: #202024;\n  --ink: #ececf0;\n  --accent: #3b9eff;\n}` },
-  { id: 'dark-ladder', title: 'Dark Mode Elevation Ladder', summary: '4-step luminance ramp (#121212 → #383838) with alpha hairlines.', css: `:root.dark {\n  --elev-0: #121212;\n  --elev-1: #1e1e1e;\n  --elev-2: #2d2d2d;\n  --elev-3: #383838;\n}` },
-  { id: 'motion', title: 'Motion & Easing Scale', summary: 'ease-out/ease-in curves, press timing, and reduced-motion baseline.', css: `:root {\n  --dur-press: 100ms;\n  --dur-micro: 180ms;\n  --dur-transition: 240ms;\n  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n}` },
-  { id: 'all', title: 'Complete Starter Tokens', summary: 'Palette, dark elevation ladder, radii, and motion curves combined.', css: `:root {\n  --bg: #f7f7f9;\n  --surface: #ffffff;\n  --ink: #242428;\n  --accent: #0071e3;\n  --radius-md: 12px;\n  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);\n}` },
+const TOKEN_PRESETS: { id: TokenPresetId; title: string; summary: string }[] = [
+  { id: 'apple-hig', title: 'Apple HIG Light & Dark', summary: 'SF Pro system stack, soft neutral surfaces, and blue accent pairs.' },
+  { id: 'dark-ladder', title: 'Dark Mode Elevation Ladder', summary: '4-step luminance ramp (#121212 → #383838) with alpha hairlines.' },
+  { id: 'motion', title: 'Motion & Easing Scale', summary: 'ease-out/ease-in curves, press timing, and reduced-motion baseline.' },
+  { id: 'all', title: 'Complete Starter Tokens', summary: 'Palette, dark elevation ladder, radii, and motion curves combined.' },
 ];
 
 function DarkModeReference() {
@@ -61,7 +62,7 @@ function TokenPresets() {
               <p className="text-[12px] text-[var(--ink-muted)] mt-0.5">{preset.summary}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <CopyButton text={preset.css} label="Copy CSS" />
+              <CopyButton text={buildCss(preset.id)} label="Copy CSS" />
               <a href={`/api/tokens?preset=${encodeURIComponent(preset.id)}&download=1`} download={`${preset.id}-tokens.css`} className="h-8 px-3 rounded-full border border-[var(--ring-strong)] hover:bg-[var(--surface-subtle)] text-[12px] font-medium text-[var(--ink-muted)] hover:text-[var(--ink)] inline-flex items-center gap-1.5 transition-colors">
                 <Download className="w-3.5 h-3.5" />
                 .css
