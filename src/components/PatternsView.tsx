@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { CATALOG, CATALOG_MAP } from '../data/catalog';
+import { CATALOG } from '../data/catalog';
 import { CATEGORIES, PLATFORMS, USE_CASES } from '../data/categories';
-import { STARTER_IDS } from '../data/featured';
+import { GALLERY_LEAD_IDS } from '../data/featured';
 import { USE_CASE_CURATED_IDS } from '../data/patternEnrichment';
 import type { CatalogItem, CategoryId, Platform, UseCaseId } from '../types/catalog';
 import { PATTERN_QUICK_TOPICS, matchesQuickTopic, rankPatterns, type QuickTopicId } from '../utils/smartSearch';
@@ -124,8 +124,8 @@ export function PatternsView({
     if (sortMode === 'az') {
       return [...base].sort((a, b) => a.title.localeCompare(b.title));
     }
-    if (useCase === 'all') return base;
-    const order = USE_CASE_CURATED_IDS[useCase] ?? [];
+    // Curated order: picks for the chosen use case, or the general ones, then the rest.
+    const order = useCase === 'all' ? GALLERY_LEAD_IDS : (USE_CASE_CURATED_IDS[useCase] ?? []);
     const rank = new Map(order.map((id, idx) => [id, idx]));
     return [...base].sort((a, b) => {
       const ra = rank.has(a.id) ? rank.get(a.id)! : order.length + 1000;
@@ -133,21 +133,6 @@ export function PatternsView({
       return ra - rb;
     });
   }, [scopedByUseCaseAndQuery, catTab, useCase, query, sortMode]);
-
-  // The unfiltered gallery opens with a short list of picks. Any filter, search, or A-Z sort shows one list.
-  const groups = useMemo((): { id: string; title?: string; note?: string; items: CatalogItem[] }[] => {
-    if (hasActiveFilters || query.trim() || sortMode !== 'default') return [{ id: 'results', items: filtered }];
-    const starters = new Set(STARTER_IDS);
-    return [
-      {
-        id: 'start',
-        title: 'Start here',
-        note: `${STARTER_IDS.length} details that improve almost any product.`,
-        items: STARTER_IDS.map((id) => CATALOG_MAP[id]),
-      },
-      { id: 'rest', title: 'Everything else', items: filtered.filter((item) => !starters.has(item.id)) },
-    ];
-  }, [filtered, hasActiveFilters, query, sortMode]);
 
   const scopedCategoryCounts = useMemo(() => {
     const byCat: Record<string, number> = {};
@@ -565,34 +550,17 @@ export function PatternsView({
             </button>
           </div>
         ) : (
-          <div className="space-y-12">
-            {groups.map(({ id, title, note, items }) => (
-              <section key={id} aria-labelledby={title ? `patterns-${id}` : undefined}>
-                {title && (
-                  <div className="mb-4">
-                    <h3
-                      id={`patterns-${id}`}
-                      className="font-display text-[17px] font-semibold tracking-[-0.018em] text-[var(--ink)]"
-                    >
-                      {title}
-                    </h3>
-                    {note && <p className="mt-0.5 text-[13px] text-[var(--ink-muted)]">{note}</p>}
-                  </div>
-                )}
-                <div className="grid min-[600px]:grid-cols-2 gap-x-5 lg:gap-x-7 gap-y-8 lg:gap-y-10">
-                  {items.map((item) => (
-                    <PatternCard
-                      key={item.id}
-                      item={item}
-                      inPack={packPatternSet.has(item.id)}
-                      onTogglePack={togglePatternPack}
-                      onOpenDetail={onOpenDetail}
-                      matchHint={matchHintById[item.id] ?? null}
-                      highlighted={focusedPatternId === item.id}
-                    />
-                  ))}
-                </div>
-              </section>
+          <div className="grid min-[600px]:grid-cols-2 min-[1700px]:grid-cols-3 gap-x-5 lg:gap-x-7 gap-y-8 lg:gap-y-10">
+            {filtered.map((item) => (
+              <PatternCard
+                key={item.id}
+                item={item}
+                inPack={packPatternSet.has(item.id)}
+                onTogglePack={togglePatternPack}
+                onOpenDetail={onOpenDetail}
+                matchHint={matchHintById[item.id] ?? null}
+                highlighted={focusedPatternId === item.id}
+              />
             ))}
           </div>
         )}

@@ -1,17 +1,19 @@
-import { CORS_HEADERS, MAX_LABEL_LENGTH, MAX_PACK_IDS, QUERY, prefersMarkdown } from './_contract.js';
+import { buildBrandFile, nestMarkdown, type BrandExportFormat } from '../src/brand/spec.js';
+import { normalizeHex } from '../src/brand/palette.js';
+import { CORS_HEADERS, MAX_BRIEF_LENGTH, MAX_LABEL_LENGTH, MAX_PACK_IDS, QUERY, prefersMarkdown } from './_contract.js';
 import { getBlueprints, getCatalog, getDictionary, getEcosystem, getFonts, getFoundations, getPrompts, getSounds, getStyles, getWebsites } from './_data.js';
 import { jsonProblemError } from './_errors.js';
 import { parseQuery } from './_query.js';
 
 const ACCENT_HEX_RE = new RegExp(QUERY.pack.accent.schema.pattern);
 
-function sanitizeMeta(raw: string): string {
+function sanitizeMeta(raw: string, maxLength = MAX_LABEL_LENGTH): string {
   return raw
     .replace(/[\x00-\x1f\x7f]/g, ' ')
     .replace(/`/g, '')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, MAX_LABEL_LENGTH);
+    .slice(0, maxLength);
 }
 
 export async function GET(request: Request): Promise<Response> {
@@ -123,7 +125,6 @@ export async function GET(request: Request): Promise<Response> {
       });
     }
     const accentOverride = rawAccent;
-    const exportMode = query.export || QUERY.pack.export.schema.default;
 
     const idSet = new Set(ids);
     const matchedFoundations = foundations.filter((f) => idSet.has(f.id));
@@ -173,7 +174,7 @@ export async function GET(request: Request): Promise<Response> {
             targetPlatform: targetPlatform || null,
             colorMode: colorMode || null,
             accentOverride: accentOverride || null,
-            exportMode,
+            exportMode: query.export || 'design',
             foundations: matchedFoundations,
             patterns: matchedPatterns,
             dictionary: matchedDictionary,
@@ -200,14 +201,39 @@ export async function GET(request: Request): Promise<Response> {
       );
     }
 
-    const heading =
-      exportMode === 'claude'
-        ? `# CLAUDE.md${projectName ? ` — ${projectName}` : ''}`
-        : exportMode === 'agents'
-        ? `# AGENTS.md${projectName ? ` — ${projectName}` : ''}`
-        : exportMode === 'cursorrules'
-        ? `# .cursorrules${projectName ? ` — ${projectName}` : ''}`
-        : `# ${projectName ? `${projectName} — ` : ''}Frontend Build Spec (ui.md)`;
+    if (query.export) {
+      const platforms = ['web', 'ios', 'desktop'] as const;
+      const file = buildBrandFile(query.export as BrandExportFormat, {
+        name: projectName,
+        brief: sanitizeMeta(query.brief, MAX_BRIEF_LENGTH),
+        platform: platforms.find((p) => p === targetPlatform) ?? 'cross-platform',
+        mode: colorMode === 'light' || colorMode === 'dark' ? colorMode : 'both',
+        accent: accentOverride ? normalizeHex(accentOverride) : null,
+        kit: matchedStyles[0] ?? null,
+        font: matchedFonts[0] ?? null,
+        blueprint: matchedBlueprints[0] ?? null,
+        patterns: matchedPatterns,
+        sounds: matchedSounds,
+        foundations: matchedFoundations,
+        websites: matchedWebsites,
+        prompts: matchedPrompts,
+        dictionary: matchedDictionary,
+        // A few tools share an ID with a guideline or website, which is the one the checkout can pick.
+        ecosystem: matchedEcosystem.filter((e) => ![...matchedFoundations, ...matchedWebsites].some((x) => x.id === e.id)),
+      });
+      return new Response(file.content, {
+        status: 200,
+        headers: {
+          ...CORS_HEADERS,
+          'Content-Type': `${file.mime}; charset=utf-8`,
+          'Content-Disposition': `inline; filename="${file.filename}"`,
+          'Vary': 'Accept',
+          'Cache-Control': 'public, s-maxage=3600, stale-while-revalidate=86400',
+        },
+      });
+    }
+
+    const heading = `# ${projectName ? `${projectName} — ` : ''}Frontend Build Spec (ui.md)`;
 
     const lines: string[] = [heading, ''];
     if (targetPlatform || colorMode || accentOverride) {
@@ -226,7 +252,7 @@ export async function GET(request: Request): Promise<Response> {
     if (matchedFoundations.length > 0) {
       lines.push(`## Foundations & HIG Rules (${matchedFoundations.length})`, '');
       for (const f of matchedFoundations) {
-        lines.push(`### ${f.title} (\`${f.id}\`)`, '', f.agentRules, '');
+        lines.push(`### ${f.title} (\`${f.id}\`)`, '', nestMarkdown(f.agentRules, 4), '');
       }
     }
 

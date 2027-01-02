@@ -19,8 +19,8 @@ export const HERO_PICKS: CatalogItem[] = [
   zeroShiftBoldTabs,
 ];
 
-/** First in the pattern gallery: details that improve almost any product, across every category. */
-export const STARTER_IDS = [
+/** The first cards in the pattern gallery: details that improve almost any product, across every category. */
+export const GALLERY_LEAD_IDS = [
   'hold-to-confirm',
   'undo-toasts',
   'interruptible-animations',

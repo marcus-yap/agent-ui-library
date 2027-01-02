@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ChevronDown, Search } from 'lucide-react';
+import { inApp } from '../app/inApp';
 import { NAV_ITEMS, type Section } from '../app/routing';
 import { LIBRARY_COUNTS } from '../data/counts';
 import { HeroSpecimen } from './HeroSpecimen';
@@ -111,17 +112,17 @@ export function Hero({ heroPull, onOpenSection, onOpenSearch, onOpenPattern, onE
         <HeroSpecimen onOpenPattern={onOpenPattern} />
 
         <nav aria-label="Library sections" className="hero-index grid grid-cols-4 gap-1.5 sm:gap-2">
-          {NAV_ITEMS.map(({ id, label }) => (
-            <button
+          {NAV_ITEMS.map(({ id, label, href }) => (
+            <a
               key={id}
-              type="button"
+              href={href}
               data-section={id}
-              onClick={() => onOpenSection(id)}
+              onClick={inApp(() => onOpenSection(id))}
               onPointerEnter={preloadSection[id]}
               className={TILE}
             >
               <TileContent glyph={GLYPHS[id]} label={label} note={SECTION_COUNTS[id]} />
-            </button>
+            </a>
           ))}
           <button
             type="button"

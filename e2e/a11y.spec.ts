@@ -77,7 +77,7 @@ for (const theme of THEMES) {
       await expect(dialog).toHaveCount(0);
 
       await card.getByRole('button', { name: 'Brand' }).click();
-      await page.getByRole('button', { name: 'Open Brand Checkout' }).click();
+      await page.getByRole('button', { name: 'Open brand checkout' }).click();
       await expect(dialog.getByText('Overshoot toggle').first()).toBeVisible();
       expect(await auditA11y(page, dialog)).toEqual([]);
     });

@@ -1,5 +1,5 @@
-import type { MouseEvent } from 'react';
 import { Moon, Search, Sun, Volume2, VolumeX } from 'lucide-react';
+import { inApp } from '../app/inApp';
 import { NAV_ITEMS, type Section } from '../app/routing';
 import { useSlidingThumb } from '../hooks/useSlidingThumb';
 import { GlassIslandActionGroup } from './GlassIslandActionGroup';
@@ -17,13 +17,6 @@ interface ControlProps {
   toggleTheme: () => void;
   toggleSound: () => void;
 }
-
-/** Run `go` in place of a page load. Opening a link in a new tab or window still works. */
-const inApp = (go: () => void) => (e: MouseEvent) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  e.preventDefault();
-  go();
-};
 
 function ThemeGlyph({ dark }: { dark: boolean }) {
   return (
@@ -142,7 +135,7 @@ export function GlassIsland({
         onClick={inApp(onHome)}
         title="Home"
         aria-label="ui.md home"
-        className="pr-2.5 mr-0.5 border-r border-[var(--ring)] text-[14px] font-semibold text-[var(--accent-text)] hover:opacity-75 transition-opacity"
+        className="h-7 min-w-7 inline-flex items-center justify-center pr-2.5 mr-0.5 border-r border-[var(--ring)] text-[14px] font-semibold text-[var(--accent-text)] hover:opacity-75 transition-opacity"
       >
         ◆
       </a>
