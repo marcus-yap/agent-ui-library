@@ -18,9 +18,10 @@ export function Demo() {
 
   return (
     <div
+      onPointerDown={onMove}
       onPointerMove={onMove}
       onPointerLeave={() => setRot({ rx: 0, ry: 0, gx: 50, gy: 50, active: false })}
-      className="relative w-44 h-24 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-800 text-white p-3.5 flex flex-col justify-between overflow-hidden shadow-lg cursor-pointer"
+      className="touch-pan-y select-none relative w-44 h-24 rounded-xl bg-gradient-to-br from-zinc-900 to-zinc-800 text-white p-3.5 flex flex-col justify-between overflow-hidden shadow-lg cursor-pointer"
       style={{
         transform: `perspective(650px) rotateX(${rot.rx}deg) rotateY(${rot.ry}deg)`,
         transition: rot.active ? 'transform 80ms ease-out' : 'transform 340ms ease-out',

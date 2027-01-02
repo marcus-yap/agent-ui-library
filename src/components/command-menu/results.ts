@@ -5,6 +5,7 @@ import type {
   EcosystemResource,
   FontPairing,
   FoundationChapter,
+  Industry,
   PromptEntry,
   SoundEntry,
   StyleKit,
@@ -15,6 +16,7 @@ import {
   rankEcosystem,
   rankFonts,
   rankFoundations,
+  rankIndustries,
   rankPatterns,
   rankPrompts,
   rankSounds,
@@ -32,6 +34,7 @@ interface EntryByKind {
   foundation: FoundationChapter;
   prompt: PromptEntry;
   website: WebsiteEntry;
+  industry: Industry;
   ecosystem: EcosystemResource;
 }
 export type ResultKind = keyof EntryByKind;
@@ -59,6 +62,7 @@ export const KIND_TABS: { id: 'all' | ResultKind; label: string }[] = [
   { id: 'font', label: 'Fonts' },
   { id: 'foundation', label: 'Guides' },
   { id: 'prompt', label: 'Prompts' },
+  { id: 'industry', label: 'Templates' },
   { id: 'website', label: 'Websites' },
   { id: 'ecosystem', label: 'Tools' },
 ];
@@ -72,6 +76,7 @@ export interface SearchableLibrary {
   foundations: FoundationChapter[];
   prompts: PromptEntry[];
   websites: WebsiteEntry[];
+  industries: Industry[];
   ecosystem: EcosystemResource[];
 }
 
@@ -133,6 +138,10 @@ export function rankLibrary(library: SearchableLibrary, query: string): RankedLi
       title: w.name,
       subtitle: `Website · ${w.domain}`,
     })),
+    industry: toResults('industry', rankIndustries(library.industries, q), (i) => ({
+      title: i.name,
+      subtitle: `Template · ${i.summary}`,
+    })),
     ecosystem: toResults('ecosystem', rankEcosystem(library.ecosystem, q), (r) => ({
       title: r.name,
       subtitle: `Tool · ${r.summary}`,
@@ -153,6 +162,7 @@ export function pickResults(ranked: RankedLibrary, tab: 'all' | ResultKind, quer
       ...ranked.font.slice(0, 1),
       ...ranked.foundation.slice(0, 2),
       ...ranked.prompt.slice(0, 1),
+      ...ranked.industry.slice(0, 1),
     ];
   }
   // Equal scores keep this order.
@@ -163,6 +173,7 @@ export function pickResults(ranked: RankedLibrary, tab: 'all' | ResultKind, quer
     ...ranked.font,
     ...ranked.foundation,
     ...ranked.pattern,
+    ...ranked.industry,
     ...ranked.website,
     ...ranked.prompt,
     ...ranked.ecosystem,

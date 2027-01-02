@@ -58,11 +58,14 @@ for (const id of SECTION_IDS) {
   test(`${SECTIONS[id].path} opens on its section, with no hero, loading state, or jump`, async ({ page }) => {
     await page.addInitScript(() => {
       const seen: string[] = [];
+      let filled = false; // the browser can report #root before it has read what is inside
       Object.assign(window, { seen });
       new MutationObserver(() => {
+        const size = document.querySelector('#root')?.childElementCount;
+        if (size) filled = true;
         if (document.querySelector('#home-banner')) seen.push('hero');
         if (document.querySelector('#root [role="status"].min-h-\\[100dvh\\]')) seen.push('loading');
-        if (document.querySelector('#root')?.childElementCount === 0) seen.push('blank');
+        if (filled && size === 0) seen.push('blank');
       }).observe(document, { childList: true, subtree: true });
       addEventListener('scroll', () => seen.push('scroll'));
     });
@@ -79,7 +82,7 @@ const OLD_LINKS = {
   ...Object.fromEntries(SECTION_IDS.map((id) => [`/?tab=${id}`, SECTIONS[id].path])),
   '/?tab=foundations': '/hig',
   '/?tab=playbook': '/styles?sub=colors',
-  '/?tab=websites': '/explore',
+  '/?tab=websites': '/explore?sub=websites',
   '/?tab=ecosystem': '/explore?sub=ecosystem',
   '/?tab=styles&sub=fonts': '/styles?sub=fonts',
   '/?tab=styles&sub=motion': '/styles?sub=colors',
@@ -218,7 +221,7 @@ test('Escape closes only the newest dialog', async ({ page }) => {
 
 test('every section adds entries with a Brand button', async ({ page }) => {
   for (const id of ['sound', 'styles', 'guidelines', 'prompts', 'explore'] as const) {
-    await openSection(page, id);
+    await openSection(page, id, id === 'explore' ? '?sub=websites' : '');
     const button = page.locator('#workspace-tabs article').first().getByRole('button', { name: /^(In brand|Brand)$/ });
     await button.click();
     await expect(button).toHaveText('In brand');
@@ -239,6 +242,36 @@ test('accent buttons use dark text in dark mode', async ({ page }) => {
   await page.evaluate(() => localStorage.setItem('agent-ui-theme', 'dark'));
   await page.reload();
   await expect.poll(onAccent).toBe('#18181b');
+});
+
+test('hold to confirm works from the keyboard, and an early release does nothing', async ({ page }) => {
+  await page.goto('/patterns/hold-to-confirm');
+  const button = page.locator('[data-demo]').getByRole('button', { name: 'Hold to delete' });
+  await button.focus();
+  await page.keyboard.down('Space');
+  await page.waitForTimeout(300);
+  await page.keyboard.up('Space');
+  await page.waitForTimeout(1200);
+  await expect(button).toBeVisible();
+  await page.keyboard.down('Space');
+  await expect(page.locator('[data-demo]').getByText('Deleted')).toBeVisible();
+  await page.keyboard.up('Space');
+});
+
+test('the stretching tab highlight ends exactly on the selected tab', async ({ page }) => {
+  await page.goto('/patterns/stretch-tab-indicator');
+  const demo = page.locator('[data-demo]');
+  const tab = demo.getByRole('tab', { name: 'Artists' });
+  await tab.click();
+  await expect(tab).toHaveAttribute('aria-selected', 'true');
+  const off = await tab.evaluate((el) => {
+    const layer = el.closest('[data-demo]')!.querySelector<HTMLElement>('[role=tablist] + [aria-hidden]')!;
+    const [, right, , left] = layer.style.clipPath.match(/[\d.]+(?=px)/g)!.map(Number);
+    const box = layer.getBoundingClientRect();
+    const target = el.getBoundingClientRect();
+    return Math.max(Math.abs(box.left + left - target.left), Math.abs(box.right - right - target.right));
+  });
+  expect(off).toBeLessThan(1);
 });
 
 test('a pattern page runs its live demo', async ({ page }) => {
@@ -350,7 +383,7 @@ test.describe('homepage', () => {
     const specimen = page.getByRole('region', { name: 'Try a pattern' });
     for (const pick of HERO_PICKS) {
       await expect(specimen.getByText(pick.title, { exact: true })).toBeVisible();
-      const stage = specimen.locator('[data-scroll-isolated]');
+      const stage = specimen.locator('[data-stage]');
       await expect(stage.locator('.hero-demo > *').first()).toBeVisible();
       const fits = await stage.evaluate((el) => {
         const outer = el.getBoundingClientRect();
@@ -390,7 +423,7 @@ const WIDE_COLUMNS = [
   ['/styles', 'Copy DESIGN.md', 3],
   ['/sound', 'Copy Web Audio', 3],
   ['/dictionary', 'Copy prompt', 4],
-  ['/explore', 'Copy style prompt', 4],
+  ['/explore?sub=websites', 'Copy style prompt', 4],
 ] as const;
 for (const [path, button, columns] of WIDE_COLUMNS) {
   test(`${path} uses ${columns} columns on a large monitor`, async ({ page }) => {
@@ -461,4 +494,56 @@ test.describe('brand checkout', () => {
       expect(overflow).toBeLessThanOrEqual(0);
     });
   }
+});
+
+test('skipping the cards off screen does not change the height of the page', async ({ page }) => {
+  // Taller than the guess in index.css, as with a font that wraps to more lines.
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = '.pattern-card > :last-child { padding-bottom: 70px }';
+      document.head.append(style);
+    });
+  });
+  await page.goto('/patterns');
+  const error = async () => {
+    await expect(page.locator('[data-settled]')).toBeVisible();
+    await page.waitForTimeout(400);
+    return page.locator('[data-settled]').evaluate((el) => {
+      const skipping = el.getBoundingClientRect().height;
+      for (const card of el.children) (card as HTMLElement).style.contentVisibility = 'visible'; // lay out every card
+      const real = el.getBoundingClientRect().height;
+      for (const card of el.children) (card as HTMLElement).style.contentVisibility = '';
+      return Math.abs(skipping - real);
+    });
+  };
+  expect(await error(), 'at first').toBeLessThan(2);
+  await page.setViewportSize({ width: 700, height: 900 });
+  expect(await error(), 'after a resize').toBeLessThan(2);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole('button', { name: /^Motion/ }).first().click();
+  expect(await error(), 'after a filter').toBeLessThan(2);
+  await page.getByRole('button', { name: /^All/ }).first().click();
+  expect(await error(), 'with all cards again').toBeLessThan(2);
+});
+
+test('scrolling does not redraw the page', async ({ page }) => {
+  await page.goto('/patterns');
+  await expect(page.locator('#pattern-overshoot-toggle')).toBeAttached();
+  await page.waitForTimeout(1000);
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Performance.enable');
+  const scriptMs = async () => {
+    const { metrics } = await cdp.send('Performance.getMetrics');
+    return metrics.find((m) => m.name === 'ScriptDuration')!.value * 1000;
+  };
+  const before = await scriptMs();
+  await page.evaluate(async () => {
+    for (let i = 0; i < 120; i += 1) {
+      window.scrollBy({ top: 24, behavior: 'instant' });
+      await new Promise(requestAnimationFrame);
+    }
+  });
+  // About 60ms here. With the scroll position in React state it was over 1,000ms, and the page stuttered.
+  expect((await scriptMs()) - before).toBeLessThan(500);
 });

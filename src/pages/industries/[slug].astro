@@ -1,0 +1,94 @@
+---
+import '../../index.css';
+import type { InferGetStaticPropsType } from 'astro';
+import { industryColors, industryDesignUrl, industryLookLines, industryPrompt } from '../../brand/industry';
+import { CATALOG } from '../../data/catalog';
+import { INDUSTRIES } from '../../data/industries';
+import { INDUSTRY_LOOKS, withLook } from '../../data/industryLooks';
+import CopyBlock from '../../layouts/CopyBlock.astro';
+import EntryLayout from '../../layouts/EntryLayout.astro';
+
+export function getStaticPaths() {
+  return INDUSTRIES.map((industry) => ({ params: { slug: industry.id }, props: { industry } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { industry: base } = Astro.props;
+// The page is built in the default look. mountIndustry.tsx changes the preview, the prompt, and the look when people switch.
+const industry = withLook(base, base.defaultLook);
+const { look, voice, picks } = industry;
+const patterns = picks.patternIds.map((id) => CATALOG.find((item) => item.id === id)!);
+---
+
+<EntryLayout
+  section="explore"
+  basePath="/industries"
+  id={industry.id}
+  title={industry.name}
+  titleSuffix="website template, copy, and agent prompt"
+  description={`${industry.summary} Includes a live preview in ${INDUSTRY_LOOKS.length} looks, colors, fonts, sample copy, page sections, and a copy-ready prompt.`}
+  lead={industry.summary}
+  meta={[`Sample business: ${industry.business}`, `${INDUSTRY_LOOKS.length} looks`]}
+  keywords={industry.tags}
+>
+  <div slot="stage" class="industry-looks" data-industry-looks data-markdown-skip></div>
+  <div slot="stage" class="industry-stage" data-industry={industry.id} style={`background:${look.colors.bg}`}>
+    <noscript>This preview needs JavaScript.</noscript>
+  </div>
+  <section>
+    <h2>The idea</h2>
+    <p>{industry.idea}</p>
+    <p>Who visits: {industry.visitor}</p>
+  </section>
+  <section data-industry-prompt>
+    <h2>Prompt for your coding agent</h2>
+    <CopyBlock text={industryPrompt(industry)} label="prompt" />
+    <p>Or take the <a href={industryDesignUrl(industry, industry.defaultLook)} data-design-link>full DESIGN.md</a>, which adds tokens, components, and checks.</p>
+  </section>
+  <section>
+    <h2>Words</h2>
+    <p>{voice.tone}</p>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Sample copy">
+      <table>
+        <thead><tr><th>Where</th><th>Sample copy</th></tr></thead>
+        <tbody>{industry.copy.map((c) => <tr><td>{c.where}</td><td>{c.text}</td></tr>)}</tbody>
+      </table>
+    </div>
+    <ul>
+      {voice.say.map((line) => <li>Do: {line}</li>)}
+      {voice.avoid.map((line) => <li>Do not write: {line}</li>)}
+    </ul>
+  </section>
+  <section>
+    <h2>Page sections, in order</h2>
+    <ol>{industry.sections.map((s) => <li><strong>{s.name}.</strong> {s.purpose}</li>)}</ol>
+  </section>
+  <section>
+    <h2>What this business needs</h2>
+    <ul>{industry.mustHave.map((line) => <li>{line}</li>)}</ul>
+    <h2>Leave out</h2>
+    <ul>{industry.avoid.map((line) => <li>{line}</li>)}</ul>
+  </section>
+  <section>
+    <h2>Look</h2>
+    <ul class="industry-colors">
+      {industryColors(industry).map(([name, hex]) => <li><span aria-hidden="true" style={`background:${hex}`}></span>{name} <code>{hex}</code></li>)}
+    </ul>
+    <ul class="industry-look-lines">
+      {industryLookLines(industry).map((line) => <li>{line}</li>)}
+    </ul>
+    <p>The same business also comes in other looks: {INDUSTRY_LOOKS.filter((other) => other.id !== base.defaultLook).map((other) => other.name).join(', ')}.</p>
+  </section>
+  <section>
+    <h2>Patterns that fit</h2>
+    <ul>{patterns.map((item) => <li><a href={`/patterns/${item.id}`}>{item.title}</a>: {item.summary}</li>)}</ul>
+  </section>
+  <section>
+    <h2>Other templates</h2>
+    <ul>{INDUSTRIES.filter((other) => other !== base).map((other) => <li><a href={`/industries/${other.id}`}>{other.name}</a></li>)}</ul>
+    <p>The business, its people, and its prices are invented. Check the rules for your own trade and place.</p>
+  </section>
+  <script>
+    import '../../scripts/mountIndustry';
+  </script>
+</EntryLayout>

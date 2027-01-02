@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a macOS-style dock magnification bar: compute horizontal pointer distance to each icon center and apply cosine/Gaussian scale interpolation from 1.0 up to 1.45 with smooth upward lift.',
   timingSpec: '0ms live curve · 180ms reset on leave',
   interactionHint: 'Move pointer across icons',
+  touchHint: 'Slide your finger across the icons',
   dos: [
     'Anchor scaling to transform-origin: bottom center so icons rise cleanly above the dock floor.',
     'Keep magnification restrained (1.35×–1.5×) so adjacent tooltips stay legible.',

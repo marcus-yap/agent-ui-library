@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Implement a chapter-boundary scroll-resistance snap between the full-viewport hero (100dvh - header) and the main tabs section: accumulate wheel/touch delta up to ~135px (clamping per tick to 75px) to apply damped hero scale/translate resistance and a hairline progress fill. Rebound after ~200ms if released early; once crossed, smoothly scroll to the sticky tab bar. Guard inner scrollable elements, overlays, and prefers-reduced-motion: reduce.',
   timingSpec: '135px threshold · 200ms rebound · smooth chapter snap',
   interactionHint: 'Scroll or drag inside frame',
+  touchHint: 'Drag up inside the frame',
   dos: [
     'Clamp per-tick wheel delta so one gentle trackpad flick fills resistance smoothly.',
     'Exclude overlays, inputs, and nested scrollable containers from interception.',

@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
+@import "./styles/touch.css";
 
 /* In rem, like Tailwind's own breakpoints. It cannot sort px among them, so a px one would lose. */
 @theme {
@@ -89,6 +90,18 @@
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
 }
 
+/* The browser skips layout and paint for cards that are far off screen. PatternsView sets data-settled
+   after the first layout, when the browser knows the height of each card. Before that it would use the
+   guess below, and Back would return to the wrong place. */
+.pattern-card {
+  contain-intrinsic-size: auto 290px;
+  overflow-clip-margin: 8px; /* room for focus rings and the highlight */
+}
+
+[data-settled] > .pattern-card {
+  content-visibility: auto;
+}
+
 @media (hover: hover) {
   .group:hover .specimen-stage {
     box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.09), 0 10px 24px -18px rgba(0, 0, 0, 0.18);
@@ -106,14 +119,13 @@
 
 .glass-chrome {
   background-color: var(--header-glass);
+  /* No -webkit- copy: the build then keeps only that one, and Chrome shows no blur. */
   backdrop-filter: saturate(180%) blur(22px);
-  -webkit-backdrop-filter: saturate(180%) blur(22px);
 }
 
 @media (prefers-reduced-transparency: reduce) {
   .glass-chrome {
     backdrop-filter: none;
-    -webkit-backdrop-filter: none;
     background-color: var(--surface-elevated);
   }
 }
@@ -545,11 +557,45 @@
 }
 
 .drawer-enter {
-  animation: ui-drawer-in 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: ui-drawer-in 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .drawer-exit {
   animation: ui-drawer-out 160ms ease-in forwards;
+}
+
+/* On phones the drawers are bottom sheets, which people can pull down to close. */
+@media (max-width: 639.98px) {
+  .drawer-enter,
+  .drawer-exit {
+    height: calc(100dvh - 24px);
+    align-self: flex-end;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .drawer-enter {
+    animation: ui-sheet-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Starts from where the finger let go. */
+  .drawer-exit {
+    animation: ui-sheet-out 160ms ease-in forwards;
+  }
+}
+
+@keyframes ui-sheet-in {
+  from {
+    translate: 0 100%;
+  }
+}
+
+@keyframes ui-sheet-out {
+  from {
+    translate: 0 var(--drag, 0px);
+  }
+  to {
+    translate: 0 100%;
+  }
 }
 
 @keyframes ui-modal-in {
@@ -931,5 +977,23 @@
   .backdrop-enter,
   .demo-error-shake {
     animation-duration: 0.01ms !important;
+  }
+}
+
+/* The red pen in the agency template. */
+.agency-strike {
+  background: linear-gradient(var(--t-accent), var(--t-accent)) 0 56% / 100% 2.5px no-repeat;
+  animation: agency-strike 420ms ease-in-out 120ms backwards;
+}
+
+@keyframes agency-strike {
+  from {
+    background-size: 0 2.5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agency-strike {
+    animation: none;
   }
 }

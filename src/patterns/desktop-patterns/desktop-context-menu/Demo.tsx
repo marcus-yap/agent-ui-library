@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react';
+import { ByInput } from '../../touch';
 
 export function Demo() {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
+  const hold = useRef(0);
+  const held = useRef(false);
 
   const openAt = (clientX: number, clientY: number) => {
     const r = boxRef.current?.getBoundingClientRect();
@@ -16,12 +19,28 @@ export function Demo() {
   return (
     <div
       ref={boxRef}
-      onClick={() => setMenu(null)}
+      onClick={() => {
+        // The click that ends a long press must not close the menu it opened.
+        if (held.current) held.current = false;
+        else setMenu(null);
+      }}
+      // iPhones send no contextmenu event, so time the press.
+      onPointerDown={(e) => {
+        held.current = false;
+        if (e.pointerType === 'mouse' || (e.target as Element).closest('button')) return;
+        const { clientX, clientY } = e;
+        hold.current = window.setTimeout(() => {
+          held.current = true;
+          openAt(clientX, clientY);
+        }, 450);
+      }}
+      onPointerUp={() => window.clearTimeout(hold.current)}
+      onPointerCancel={() => window.clearTimeout(hold.current)}
       onContextMenu={(e) => {
         e.preventDefault();
         openAt(e.clientX, e.clientY);
       }}
-      className="relative w-60 h-32 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center text-xs text-[var(--ink-muted)] overflow-hidden"
+      className="touch-pan-y select-none relative w-60 h-32 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] flex items-center justify-center text-xs text-[var(--ink-muted)] overflow-hidden"
     >
       <button
         type="button"
@@ -31,7 +50,7 @@ export function Demo() {
         }}
         className="px-3 py-1.5 rounded-lg bg-[var(--surface-subtle)] text-[var(--ink)] font-medium cursor-pointer"
       >
-        Right-click or tap here
+        <ByInput mouse="Right-click, or click here" touch="Hold the box, or tap here" />
       </button>
       {menu && (
         <div

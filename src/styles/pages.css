@@ -1,6 +1,7 @@
 /* Content pages: header, footer, and prose. Load tokens.css first. */
 * { box-sizing: border-box; }
 html, body {
+  overflow-wrap: break-word; /* long method names must not widen a phone page */
   margin: 0;
   padding: 0;
   background: var(--bg);
@@ -9,6 +10,12 @@ html, body {
   -webkit-font-smoothing: antialiased;
   line-height: 1.55;
 }
+.industry-looks { min-height: 32px; margin: 24px 0 12px; }
+.industry-stage { height: 560px; margin: 0; border-radius: 20px; overflow: hidden; box-shadow: 0 0 0 1px var(--ring); }
+.doc ul.industry-colors { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.industry-colors span { display: inline-block; width: 16px; height: 16px; margin-right: 7px; border-radius: 5px; vertical-align: -3px; box-shadow: inset 0 0 0 1px var(--ring-strong); }
+.try-it { margin: 10px 2px 0; font-size: 13px; color: var(--ink-muted); }
+.try-it strong { font-weight: 600; color: var(--ink); }
 .site-header a, .site-footer a { text-decoration: none; }
 .site-header a:hover, .site-footer a:hover { text-decoration: underline; text-underline-offset: 2px; }
 :is(.site-header, .site-footer) a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
@@ -20,7 +27,6 @@ html, body {
   border-bottom: 1px solid var(--ring);
   background: color-mix(in srgb, var(--bg) 90%, transparent);
   backdrop-filter: saturate(180%) blur(20px);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
 }
 .bar {
   max-width: 960px;
@@ -187,6 +193,9 @@ main {
     color: var(--ink);
     font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     font-size: 12.5px;
+  }
+  @media (pointer: coarse) {
+    .sandbox select, .sandbox input { font-size: 16px; }
   }
   .sandbox input { flex: 1 1 260px; min-width: 180px; }
   .sandbox button {

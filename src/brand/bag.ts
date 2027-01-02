@@ -2,6 +2,7 @@
 import { MAX_PACK_IDS, QUERY } from '../../api/_contract';
 import type { BrandBagState } from '../types/catalog';
 import type { ResolvedBrandBag } from '../utils/brandExport';
+import { industryFont, industryKit } from './industry';
 import { normalizeHex } from './palette';
 import { buildBrandFile, type BrandExportFormat, type BrandSpec } from './spec';
 
@@ -15,14 +16,16 @@ export function toBrandSpec(resolved: ResolvedBrandBag): BrandSpec {
     platform: state.targetPlatform,
     mode: state.colorMode,
     accent: state.customAccent ? normalizeHex(state.customAccent.hex) : null,
-    kit: styleKit,
-    font: fontPairing,
+    // A picked style or font replaces that part of the template. Its words stay.
+    kit: styleKit ?? (resolved.industry ? industryKit(resolved.industry) : null),
+    font: fontPairing ?? (resolved.industry ? industryFont(resolved.industry) : null),
   };
 }
 
 /** A link that serves the same file, or null when the picks do not fit in one request. */
 export function buildPackUrl(origin: string, state: BrandBagState, format: BrandExportFormat): string | null {
   const ids = [
+    state.industryId,
     state.styleKitId,
     state.fontPairingId,
     state.blueprintId,
@@ -39,6 +42,7 @@ export function buildPackUrl(origin: string, state: BrandBagState, format: Brand
   if (state.brief.trim()) params.set('brief', state.brief.trim());
   if (state.targetPlatform !== 'cross-platform') params.set('platform', state.targetPlatform);
   if (state.colorMode !== 'both') params.set('mode', state.colorMode);
+  if (state.industryId && state.industryLook !== 'illustrated') params.set('look', state.industryLook);
   if (state.customAccent) params.set('accent', state.customAccent.hex);
   return `${origin}/api/v1/pack?${params.toString().replaceAll('%2C', ',')}`;
 }

@@ -6,7 +6,7 @@ export const SECTIONS = {
   styles: { path: '/styles', label: 'Styles', title: 'Style kits, fonts, color, and layouts' },
   guidelines: { path: '/hig', label: 'Guidelines', title: 'Guidelines and HIG chapters' },
   prompts: { path: '/prompts', label: 'Prompts', title: 'Prompts for coding agents' },
-  explore: { path: '/explore', label: 'Explore', title: 'Websites and tools' },
+  explore: { path: '/explore', label: 'Explore', title: 'Templates, websites, and tools' },
 } as const;
 
 export type Section = keyof typeof SECTIONS;

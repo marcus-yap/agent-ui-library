@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a grouped traveling tooltip: wait 300ms before the initial tooltip appears, keep a warm window for ~500ms after leaving, and slide one shared tooltip between sibling icons at 0ms delay via translateX() over 200ms cubic-bezier(0.22, 1, 0.36, 1).',
   timingSpec: 'First: 300ms delay · Siblings: 0ms glide (200ms)',
   interactionHint: 'Hover icons across bar',
+  touchHint: 'Slide your finger across the icons',
   dos: [
     'Delay the very first appearance to prevent noise, then slide instantly between siblings.',
     'Set pointer-events: none on the tooltip and reset warm state ~500ms after leave.',

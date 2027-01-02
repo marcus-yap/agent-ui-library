@@ -12,6 +12,10 @@ import {
   dictionary,
   dictionaryCategories,
   websites,
+  industries,
+  industryLooks,
+  industrySectors,
+  industryPrompt,
   sounds,
   soundPrinciples,
   styleKits,
@@ -69,6 +73,16 @@ export const feeds = {
     totalWebsites: websites.length,
     categories: websiteCategories,
     websites,
+  },
+  'industries.json': {
+    name: 'uimd-industries',
+    version: '5.0.0',
+    homepage: SITE_URL,
+    totalIndustries: industries.length,
+    categories: industrySectors,
+    // `look` below is the illustrated one. /api/v1/pack?look= serves the others.
+    looks: industryLooks,
+    industries: industries.map((item) => ({ ...item, prompt: industryPrompt(item) })),
   },
   'sounds.json': {
     name: 'uimd-sounds',

@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Add swipe-to-dismiss to this bottom sheet: track vertical pointer delta while dragging down, resist upward drag, dismiss past 72px or velocity, else spring back.',
   timingSpec: 'Drag: 0ms · Snap/dismiss: 240ms ease-out',
   interactionHint: 'Drag sheet handle down',
+  touchHint: 'Swipe the sheet down',
   dos: [
     'Show a subtle pill drag handle at the top edge.',
     'Fade the backdrop opacity proportionally to drag distance.',

@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react';
+import { X } from 'lucide-react';
+import { ByInput } from '../../touch';
 
 export function Demo() {
   const [open, setOpen] = useState(true);
@@ -41,10 +43,23 @@ export function Demo() {
             if (dy > 44) setOpen(false);
             setDy(0);
           }}
+          onPointerCancel={() => {
+            setDragging(false);
+            setDy(0);
+          }}
         >
           <span className="w-8 h-1 rounded-full bg-zinc-300 dark:bg-zinc-700 mb-2 cursor-grab" />
           <span className="text-xs font-semibold text-[var(--ink)]">Filter options</span>
-          <span className="text-[10px] text-[var(--ink-muted)] mt-1">Drag handle down to dismiss</span>
+          <span className="text-[10px] text-[var(--ink-muted)] mt-1"><ByInput mouse="Drag down to dismiss" touch="Swipe down to dismiss" /></span>
+          <button
+            type="button"
+            aria-label="Close sheet"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={() => setOpen(false)}
+            className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[var(--surface-subtle)] text-[var(--ink-muted)] inline-flex items-center justify-center cursor-pointer"
+          >
+            <X aria-hidden="true" className="w-3 h-3" />
+          </button>
         </div>
       )}
     </div>

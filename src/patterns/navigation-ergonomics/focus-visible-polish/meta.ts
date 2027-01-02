@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Style focus rings exclusively with :focus-visible (outline: 2px solid var(--accent); outline-offset: 2px) instead of removing outlines globally.',
   timingSpec: 'Instant keyboard indicator',
   interactionHint: 'Click vs Tab to compare',
+  touchHint: 'Tap: no ring (a keyboard shows it)',
   dos: [
     'Keep at least 3:1 contrast between the focus ring and surrounding surface.',
     'Offset the ring by 2px so button edges stay legible.',

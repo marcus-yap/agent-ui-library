@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Create a lightweight custom cursor ring that tracks pointer position smoothly via transform: translate3d, expands over interactive targets, and hides on touch devices.',
   timingSpec: 'rAF lerp or 90ms transform follow',
   interactionHint: 'Move pointer inside box',
+  touchHint: 'Drag inside the box',
   dos: [
     'Keep native pointer usable inside forms, inputs, and text selection areas.',
     'Disable on @media (pointer: coarse).',

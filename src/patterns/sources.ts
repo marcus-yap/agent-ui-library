@@ -51,3 +51,8 @@ export const CHARLES_UNEMPLOYED_20_AI_DESIGN_SLOP_INDICATORS: SourceRef = {
   label: '20 AI Design Slop Indicators',
   url: 'https://www.tiktok.com/@charles.unemployed/video/7703999846109318408',
 };
+export const CHARLES_UNEMPLOYED_10_SATISFYING_TRANSITIONS: SourceRef = {
+  creator: '@charles.unemployed',
+  label: '10 Satisfying Transitions',
+  url: 'https://www.tiktok.com/@charles.unemployed/video/7725922075218660609',
+};

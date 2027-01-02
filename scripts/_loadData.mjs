@@ -1,8 +1,8 @@
 import { loadTs } from './_loadTs.mjs';
 
-const [catalog, categories, dictionary, ecosystem, fonts, foundations, prompts, sounds, styles, websites] =
+const [catalog, categories, dictionary, ecosystem, fonts, foundations, prompts, sounds, styles, websites, industries] =
   await Promise.all(
-    ['catalog', 'categories', 'dictionary', 'ecosystem', 'fonts', 'foundations', 'prompts', 'sounds', 'styles', 'websites'].map(
+    ['catalog', 'categories', 'dictionary', 'ecosystem', 'fonts', 'foundations', 'prompts', 'sounds', 'styles', 'websites', 'industries'].map(
       (name) => loadTs(`src/data/${name}.ts`),
     ),
   );
@@ -26,4 +26,6 @@ export const data = {
   styleKits: styles.STYLE_KITS,
   layoutBlueprints: styles.LAYOUT_BLUEPRINTS,
   websites: websites.WEBSITES_LIBRARY,
+  industries: industries.INDUSTRIES,
+  industrySectors: industries.INDUSTRY_SECTORS,
 };

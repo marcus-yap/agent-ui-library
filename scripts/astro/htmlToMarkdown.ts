@@ -62,6 +62,13 @@ function definitions(node: ElementNode): string {
     .trim();
 }
 
+/** A prompt can contain code fences, so the fence around it must be longer. */
+function fenced(text: string): string {
+  const longest = Math.max(2, ...[...text.matchAll(/`+/g)].map((run) => run[0].length));
+  const fence = '`'.repeat(longest + 1);
+  return `${fence}\n${text}\n${fence}`;
+}
+
 function blocks(node: ElementNode): string[] {
   if ('data-markdown-skip' in node.attributes) return [];
   switch (node.name) {
@@ -69,16 +76,22 @@ function blocks(node: ElementNode): string[] {
       return [`# ${line(node)}`];
     case 'h2':
       return [`## ${line(node)}`];
+    case 'h3':
+      return [`### ${line(node)}`];
     case 'p':
       return [line(node)];
     case 'ul':
       return [elements(node).map((item) => `- ${line(item)}`).join('\n')];
+    case 'ol':
+      return [elements(node).map((item, i) => `${i + 1}. ${line(item)}`).join('\n')];
+    case 'script':
+      return [];
     case 'dl':
       return [definitions(node)];
     case 'table':
       return [table(node)];
     case 'pre':
-      return [`\`\`\`\n${rawText(node).trim()}\n\`\`\``];
+      return [fenced(rawText(node).trim())];
     case 'div':
     case 'section': {
       const children = elements(node);
@@ -91,22 +104,18 @@ function blocks(node: ElementNode): string[] {
   }
 }
 
-function find(node: Node, matches: (el: ElementNode) => boolean): ElementNode | undefined {
-  if (isElement(node) && matches(node)) return node;
+function findAll(node: Node, matches: (el: ElementNode) => boolean): ElementNode[] {
+  if (isElement(node) && matches(node)) return [node];
   const children: Node[] = 'children' in node ? node.children : [];
-  for (const child of children) {
-    const found = find(child, matches);
-    if (found) return found;
-  }
-  return undefined;
+  return children.flatMap((child) => findAll(child, matches));
 }
 
 /**
- * Markdown for the first element with the class.
+ * Markdown for every element with the class, in order.
  * An element with `data-markdown-skip` is left out, for controls that only work in a browser.
  */
 export function htmlToMarkdown(html: string, className: string): string {
-  const root = find(parse(html), (el) => (el.attributes.class ?? '').split(' ').includes(className));
-  if (!root) throw new Error(`htmlToMarkdown: no element with class "${className}"`);
-  return `${blocks(root).join('\n\n')}\n`;
+  const roots = findAll(parse(html), (el) => (el.attributes.class ?? '').split(' ').includes(className));
+  if (roots.length === 0) throw new Error(`htmlToMarkdown: no element with class "${className}"`);
+  return `${roots.flatMap(blocks).join('\n\n')}\n`;
 }

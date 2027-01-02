@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Implement cursor-anchored pan & zoom: store {x, y, scale} and on zoom adjust offset using tx = mx - (mx - tx) * (nextScale / scale) so the point beneath the pointer stays locked. Clamp scale (0.5..3), support pointer drag pan, and show a 1-click percentage Reset button.',
   timingSpec: '60fps transform translate + scale',
   interactionHint: 'Drag to pan · wheel or +/− zoom',
+  touchHint: 'Drag to pan, pinch to zoom',
   dos: [
     'Anchor zoom strictly to cursor coordinates (mx, my), never top-left origin.',
     'Provide accessible + / − / Reset buttons alongside wheel gestures.',

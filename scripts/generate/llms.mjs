@@ -7,6 +7,9 @@ import {
   ecosystem,
   dictionary,
   websites,
+  industries,
+  industryLooks,
+  industryPrompt,
   sounds,
   styleKits,
   layoutBlueprints,
@@ -46,6 +49,7 @@ const llmsLines = [
   '',
   `- [About ui.md](${SITE_URL}/about): Purpose, craft methodology, MIT maintenance, and catalog totals.`,
   `- [Contact](${SITE_URL}/contact): GitHub Issues, private security reports, and content removal requests.`,
+  `- [Accessibility](${SITE_URL}/accessibility): What the site supports, how it is tested, known limits, and every accessibility guideline, pattern, and prompt.`,
   `- [Privacy Policy](${SITE_URL}/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.`,
   '',
   '## Live Vercel API Endpoints (Canonical `/api/v1/*`)',
@@ -69,6 +73,7 @@ const llmsLines = [
   `- [Foundations & HIG JSON](${SITE_URL}/foundations.json): ${foundations.length} design system and accessibility foundation chapters.`,
   `- [Prompt Library JSON](${SITE_URL}/prompts.json): ${prompts.length} self-contained copy-ready AI coding agent prompts.`,
   `- [Curated Websites JSON](${SITE_URL}/websites.json): ${websites.length} exemplar production websites with style prompts and notable pattern IDs.`,
+  `- [Industry Templates JSON](${SITE_URL}/industries.json): ${industries.length} website templates for kinds of business, with colors, fonts, voice, sample copy, page sections, and a prompt.`,
   `- [UI Sounds JSON](${SITE_URL}/sounds.json): ${sounds.length} procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.`,
   `- [Styles & Blueprints JSON](${SITE_URL}/styles.json): ${styleKits.length} brand aesthetic kits and ${layoutBlueprints.length} responsive page layout blueprints.`,
   `- [Ecosystem Directory JSON](${SITE_URL}/ecosystem.json): ${ecosystem.length} curated UI libraries, agent skills, motion guides, and HIG references.`,
@@ -113,6 +118,13 @@ llmsLines.push(`## Curated Exemplar Websites (${websites.length})`);
 llmsLines.push('');
 for (const w of websites) {
   llmsLines.push(`- **${w.name}** (\`${w.id}\`, ${w.domain}): ${w.summary}`);
+}
+llmsLines.push('');
+llmsLines.push(`## Industry Templates (${industries.length})`);
+llmsLines.push('');
+llmsLines.push(`Each one comes in ${industryLooks.length} looks. Add \`look=\` to \`/api/v1/pack\`: ${industryLooks.map((look) => `\`${look.id}\``).join(', ')}.`, '');
+for (const item of industries) {
+  llmsLines.push(`- **${item.name}** (\`${item.id}\`): ${item.summary}`);
 }
 llmsLines.push('');
 llmsLines.push(`## UI Sound Engineering (${sounds.length})`);
@@ -174,7 +186,7 @@ for (const cat of categories) {
     fullLines.push(`- Summary: ${item.summary}`);
     fullLines.push(`- Use when: ${item.whenToUse}`);
     fullLines.push(`- Why it works: ${item.whyItWorks}`);
-    fullLines.push(`- Seen in: ${item.realWorldExamples.join(', ')}`);
+    if (item.realWorldExamples.length) fullLines.push(`- Seen in: ${item.realWorldExamples.join(', ')}`);
     fullLines.push(`- Cross-platform implementation: ${item.implementationGuide}`);
     fullLines.push(`- Accessibility: ${item.accessibilityNotes}`);
     fullLines.push(`- Quick prompt: ${item.prompt}`);
@@ -214,6 +226,11 @@ for (const p of prompts) {
   fullLines.push('```text');
   fullLines.push(p.prompt);
   fullLines.push('```', '');
+}
+
+fullLines.push('## Industry Templates', '');
+for (const item of industries) {
+  fullLines.push(`### ${item.name} (\`${item.id}\`)`, `- Summary: ${item.summary}`, '```text', industryPrompt(item), '```', '');
 }
 
 fullLines.push('## Curated Exemplar Websites', '');

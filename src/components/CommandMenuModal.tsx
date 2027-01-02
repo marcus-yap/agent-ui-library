@@ -8,6 +8,7 @@ import type {
   EcosystemResource,
   FontPairing,
   FoundationChapter,
+  Industry,
   PromptEntry,
   SoundEntry,
   StyleKit,
@@ -30,6 +31,7 @@ interface CommandMenuModalProps extends SearchableLibrary, BrandActions {
   onSelectFoundation: (item: FoundationChapter) => void;
   onSelectPrompt: (item: PromptEntry) => void;
   onSelectWebsite: (item: WebsiteEntry) => void;
+  onSelectIndustry: (item: Industry) => void;
   onSelectEcosystem: (item: EcosystemResource) => void;
 }
 
@@ -55,6 +57,7 @@ export function CommandMenuModal({
   prompts,
   websites,
   ecosystem,
+  industries,
   brandBag,
   onClose,
   onJumpToPattern,
@@ -66,6 +69,7 @@ export function CommandMenuModal({
   onSelectFoundation,
   onSelectPrompt,
   onSelectWebsite,
+  onSelectIndustry,
   onSelectEcosystem,
   ...brandActions
 }: CommandMenuModalProps) {
@@ -77,8 +81,8 @@ export function CommandMenuModal({
   const { dialogRef, closing, close } = useDialog({ open, exitMs: 110, initialFocusRef: inputRef, onClose });
 
   const library = useMemo(
-    () => ({ items, dictionary, sounds, styleKits, fonts, foundations, prompts, websites, ecosystem }),
-    [items, dictionary, sounds, styleKits, fonts, foundations, prompts, websites, ecosystem],
+    () => ({ items, dictionary, sounds, styleKits, fonts, foundations, prompts, websites, ecosystem, industries }),
+    [items, dictionary, sounds, styleKits, fonts, foundations, prompts, websites, ecosystem, industries],
   );
   const ranked = useMemo(() => rankLibrary(library, query), [library, query]);
   const results = useMemo(() => pickResults(ranked, kindFilter, query), [ranked, kindFilter, query]);
@@ -101,6 +105,7 @@ export function CommandMenuModal({
     else if (r.kind === 'foundation') onSelectFoundation(r.item);
     else if (r.kind === 'prompt') onSelectPrompt(r.item);
     else if (r.kind === 'website') onSelectWebsite(r.item);
+    else if (r.kind === 'industry') onSelectIndustry(r.item);
     else onSelectEcosystem(r.item);
     onClose();
   };

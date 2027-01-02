@@ -389,6 +389,177 @@ export const FOUNDATION_CHAPTERS: FoundationChapter[] = [
     tags: ['wcag', 'a11y', 'contrast', 'reflow', 'focus', 'target-size', '2.2'],
   },
   {
+    id: 'keyboard-focus-screen-readers',
+    title: 'Keyboard, Focus & Screen Readers',
+    shortTitle: 'Keyboard & Focus',
+    category: 'accessibility',
+    platforms: ['web', 'desktop'],
+    authority: 'W3C ARIA Authoring Practices and WCAG 2.2',
+    summary: 'Everything works without a mouse, the focus is always visible and in a sensible place, and each control says its name, role, and state.',
+    whenToApply: 'Every custom control, dialog, menu, tab list, and page that changes without a full load.',
+    metrics: [
+      { label: '2.1.1 Keyboard', value: 'All functions', note: 'No action needs a mouse' },
+      { label: '2.4.7 Focus visible', value: 'Always', note: 'Use :focus-visible, 2px or more' },
+      { label: '1.4.11 Focus ring', value: '≥ 3 : 1', note: 'Against the colors next to it' },
+      { label: '4.1.2 Name, role, value', value: 'Each control', note: 'Use native elements first' },
+      { label: '4.1.3 Status messages', value: 'role="status"', note: 'Announced without moving focus' },
+      { label: 'Composite widgets', value: '1 tab stop', note: 'Arrow keys move inside' },
+    ],
+    rules: [
+      {
+        rule: 'Start with the native element.',
+        rationale:
+          'A <button>, <a>, <dialog>, <input>, or <select> brings focus, keys, and a role for free. A <div> with a click handler brings none of them.',
+        bad: '<div onClick> styled as a button',
+        good: '<button type="button">',
+      },
+      {
+        rule: 'Use the keys people expect.',
+        rationale:
+          'Enter and Space press a button. Escape closes the top layer. Arrow keys move inside tabs, menus, and radio groups, and Tab leaves the group. Use the pattern for that widget from the ARIA Authoring Practices.',
+        bad: 'Tab stops on all 12 menu items',
+        good: 'Tab enters the menu once, arrows move in it',
+      },
+      {
+        rule: 'Decide where focus goes.',
+        rationale:
+          'When a dialog opens, move focus into it. When it closes, return focus to the control that opened it. When an item is deleted, move focus to the next item or the list heading. Focus must never fall back to the top of the page.',
+        bad: 'Close a dialog and start from the top again',
+        good: 'Focus returns to the button that opened it',
+      },
+      {
+        rule: 'Name each control by its result.',
+        rationale:
+          'An icon button needs a label. In a list, say which item it acts on. The accessible name must include the visible text, so that voice control works.',
+        bad: 'Five buttons named "Delete"',
+        good: '"Delete invoice 1042"',
+      },
+      {
+        rule: 'Announce changes that happen elsewhere.',
+        rationale:
+          'A screen reader reads only the place where the focus is. Put saved, failed, and result-count messages in a role="status" element that is already on the page. Keep them short.',
+        bad: 'A silent "Saved" toast',
+        good: 'role="status" with "Saved"',
+      },
+      {
+        rule: 'Hide only what is really hidden.',
+        rationale:
+          'Content off screen or behind a dialog must leave the tab order too. Use inert, hidden, or visibility: hidden. Opacity 0 is not enough.',
+        bad: 'A closed drawer that still gets focus',
+        good: 'inert on the closed drawer',
+      },
+    ],
+    pitfalls: [
+      'outline: none with no replacement.',
+      'tabindex above 0, which breaks the order of the whole page.',
+      'aria-label on an element with no role, which most screen readers ignore.',
+      'ARIA roles with no keyboard support. role="menu" promises arrow keys.',
+      'A live region for each keystroke or each percent of progress.',
+    ],
+    agentRules: `## Keyboard, Focus & Screen Reader Rules
+- Use native elements: <button>, <a href>, <dialog>, <input>, <select>, <details>. Add ARIA only when no native element fits.
+- Everything works with the keyboard: Enter and Space activate, Escape closes the top layer, arrow keys move inside tabs, menus, radio groups, and sliders.
+- Composite widgets have one tab stop (roving tabindex or aria-activedescendant). Never use tabindex above 0.
+- Show focus with :focus-visible, at least 2px thick and 3:1 against the colors next to it. Never remove an outline without a replacement.
+- Dialogs: move focus in, keep Tab inside, close on Escape, return focus to the control that opened them. Use <dialog> with showModal(), or inert on the rest of the page.
+- After a delete or a route change, move focus to a sensible place: the next item, the list heading, or the new page heading.
+- Each control has an accessible name that includes its visible text. In lists, add the item: "Delete invoice 1042".
+- Put results that appear elsewhere in a role="status" element that is already in the page. Use role="alert" only for urgent errors. Do not announce each keystroke or percent.
+- Remove hidden content from the tab order with hidden, inert, or visibility: hidden.
+- Use one <h1>, headings in order, and landmarks: header, nav, main, footer. Name each nav when there are several.
+- Verify: unplug the mouse and do the main task. Then repeat with VoiceOver or NVDA. Then run axe.`,
+    sourceUrl: 'https://www.w3.org/WAI/ARIA/apg/',
+    sourceLabel: 'W3C WAI: ARIA Authoring Practices Guide',
+    tags: ['a11y', 'keyboard', 'focus', 'screen-reader', 'aria', 'tabindex', 'dialog', 'live-region', 'focus-visible'],
+  },
+  {
+    id: 'touch-and-gestures',
+    title: 'Touch & Gestures',
+    shortTitle: 'Touch & Gestures',
+    category: 'accessibility',
+    platforms: ['mobile', 'web'],
+    authority: 'WCAG 2.2, Apple HIG, Material 3, and W3C Pointer Events',
+    summary: 'Controls are large enough for a finger, gestures follow it exactly, the page still scrolls, and every gesture has a button that does the same.',
+    whenToApply: 'Any interface that people use on a phone or tablet: sheets, lists, carousels, sliders, maps, and drag and drop.',
+    metrics: [
+      { label: '2.5.8 Target size', value: '≥ 24 × 24 px', note: 'The minimum for AA' },
+      { label: 'Comfortable target', value: '44 pt / 48 dp', note: 'Apple / Android' },
+      { label: '2.5.7 Dragging', value: '1 alternative', note: 'A tap does the same' },
+      { label: '2.5.1 Path gestures', value: '1 alternative', note: 'Pinch and swipe too' },
+      { label: 'Drag starts after', value: '6 to 10 px', note: 'A smaller move is a tap' },
+      { label: 'Flick', value: '> 0.5 px/ms', note: 'Counts even when short' },
+    ],
+    rules: [
+      {
+        rule: 'Give each gesture a button or a key.',
+        rationale:
+          'Some people cannot swipe, drag, or pinch, and many will not find the gesture. A swipe on a row also needs a menu or buttons. A sheet also needs a close button. This is required by WCAG 2.5.7 and 2.5.1.',
+        bad: 'Swipe is the only way to archive',
+        good: 'Swipe, or the Archive button',
+      },
+      {
+        rule: 'Make the touch area larger than the icon.',
+        rationale:
+          'A 16px icon can keep its size and have a 44px touch area from padding or a pseudo-element. Touch areas must not cover each other.',
+        bad: 'A 16px close icon with no padding',
+        good: 'A 16px icon in a 44px button',
+      },
+      {
+        rule: 'Follow the finger 1:1, then decide on release.',
+        rationale:
+          'During the drag, set the transform directly with no transition. On release, use distance and speed together, so that a short flick works too. Past the end, move at a part of the speed.',
+        bad: 'A sheet that waits, then jumps',
+        good: 'A sheet that stays under the finger',
+      },
+      {
+        rule: 'Tell the browser which direction is yours.',
+        rationale:
+          'touch-action: pan-y keeps vertical page scrolling while you handle sideways swipes. Use none only on a small handle. Without it, the browser takes the gesture and sends pointercancel.',
+        bad: 'touch-action: none on a full-width card',
+        good: 'touch-action: pan-y on a swipe row',
+      },
+      {
+        rule: 'Do not depend on hover.',
+        rationale:
+          'A phone has no hover. Show row actions, hints, and labels all the time, or behind a tap. Put hover styles inside @media (hover: hover), so they do not stick after a tap.',
+        bad: 'Actions that appear on hover',
+        good: 'Actions in a visible menu button',
+      },
+      {
+        rule: 'Leave the page scroll alone.',
+        rationale:
+          'Do not block, slow, or redirect the scroll of the page. People scroll by habit, and a page that resists feels broken.',
+        bad: 'A hero that swallows the first swipe',
+        good: 'Normal scrolling from the first pixel',
+      },
+    ],
+    pitfalls: [
+      'Missing pointercancel, which leaves a card stuck halfway when the system takes the touch.',
+      'Text fields under 16px. iPhones zoom the page when they get focus.',
+      'Swipes that start at the screen edge and fight with the back gesture of the system.',
+      'Relying on dblclick or contextmenu on iPhones. Time the taps and the press.',
+      'Gestures with no hint. Show a handle, a part of the next card, or a short text.',
+    ],
+    agentRules: `## Touch & Gesture Rules
+- Touch targets: at least 24x24 CSS px (WCAG 2.5.8), 44x44 pt on iOS and 48x48 dp on Android for main controls. Enlarge the area with padding or a pseudo-element. Areas must not overlap.
+- Every drag, swipe, pinch, and long press has an alternative with a single tap and with the keyboard (WCAG 2.5.1 and 2.5.7).
+- Use Pointer Events with setPointerCapture. Start a drag after 6-10px of movement, so taps still work.
+- While dragging, set transform directly with no transition. Past the limit, follow at 15-35% of the speed.
+- On release, decide with distance and speed: act above about 110px or above 0.5px/ms in the same direction. Ignore the speed if the finger was still for 80ms. Otherwise spring back in 200-300ms.
+- Handle pointercancel like a release that does nothing.
+- Set touch-action: pan-y on sideways swipes, pan-x on vertical ones inside a horizontal scroller, and none only on small handles and canvases.
+- For controls that react to sliding across siblings, call releasePointerCapture on pointerdown, because touch captures the first element.
+- Do not use hover for anything that people need. Put hover styles in @media (hover: hover) and larger sizes in @media (pointer: coarse).
+- Text fields have a font size of at least 16px on touch devices.
+- Never block, slow, or snap the main page scroll. Use overscroll-behavior: contain inside sheets and lists.
+- Show that a gesture exists: a grab handle, part of the next item, or a short hint.
+- With prefers-reduced-motion, keep the drag and remove the springs.
+- Verify on a real phone with one hand, then with the keyboard, then with VoiceOver or TalkBack.`,
+    sourceUrl: 'https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html',
+    sourceLabel: 'W3C: Understanding Dragging Movements',
+    tags: ['touch', 'gesture', 'swipe', 'drag', 'target-size', 'touch-action', 'pointer-events', 'mobile', 'a11y', 'pinch'],
+  },
+  {
     id: 'gestalt-laws-of-ux',
     title: 'Gestalt Principles & Laws of UX',
     shortTitle: 'Gestalt & UX Laws',

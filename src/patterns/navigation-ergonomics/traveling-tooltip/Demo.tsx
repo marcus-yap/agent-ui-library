@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Bold, Italic, Link2, Underline } from 'lucide-react';
+import { releaseTouch } from '../../touch';
 
 export function Demo() {
   const items = [
@@ -47,8 +48,9 @@ export function Demo() {
           {hovered !== null ? items[hovered].label : ''}
         </div>
         <div
+          onPointerDown={releaseTouch}
           onPointerLeave={leaveGroup}
-          className="inline-flex rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] p-1"
+          className="touch-none select-none inline-flex rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring-strong)] p-1"
         >
           {items.map(({ label, Icon }, i) => (
             <button

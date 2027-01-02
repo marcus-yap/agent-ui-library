@@ -12,6 +12,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a gap-opening reorderable list: elevate the dragged row, track its target index, and translate sibling rows smoothly by ±rowHeight to open the drop gap.',
   timingSpec: '200ms · cubic-bezier(0.22, 1, 0.36, 1)',
   interactionHint: 'Drag row · compare Instant',
+  touchHint: 'Drag a row, or tap its arrow',
   dos: [
     'Animate sibling displacement with transform only (zero reflow).',
     'Elevate the active row slightly with shadow and scale(1.02).',

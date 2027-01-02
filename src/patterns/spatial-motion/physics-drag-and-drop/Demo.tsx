@@ -9,11 +9,13 @@ export function Demo() {
   const [crafted, setCrafted] = useState(true);
   const prevRef = useRef<{ x: number; y: number; t: number } | null>(null);
   const startRef = useRef({ x: 0, y: 0 });
+  const fromX = useRef(0);
 
   const onDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     setDragging(true);
     setDropped(false);
+    fromX.current = pos.x;
     startRef.current = { x: e.clientX - pos.x, y: e.clientY - pos.y };
     prevRef.current = { x: e.clientX, y: e.clientY, t: performance.now() };
   };
@@ -30,9 +32,16 @@ export function Demo() {
     prevRef.current = { x: e.clientX, y: e.clientY, t: now };
   };
 
+  const place = (there: boolean) => {
+    setDropped(there);
+    setPos({ x: there ? 112 : 0, y: 0 });
+  };
+
   const onUp = () => {
     setDragging(false);
     setTilt(0);
+    // No movement is a tap: send the card across, or back.
+    if (Math.abs(pos.x - fromX.current) < 4) return place(fromX.current === 0);
     if (pos.x > 68) {
       setDropped(true);
       setPos({ x: 112, y: 0 });
@@ -64,6 +73,14 @@ export function Demo() {
         </div>
 
         <div
+          role="button"
+          tabIndex={0}
+          aria-pressed={dropped}
+          onKeyDown={(e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            place(!dropped);
+          }}
           onPointerDown={onDown}
           onPointerMove={onMove}
           onPointerUp={onUp}
@@ -79,7 +96,7 @@ export function Demo() {
           className="relative z-10 w-24 h-20 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white p-2.5 flex flex-col justify-between shadow-lg cursor-grab active:cursor-grabbing select-none touch-none"
         >
           <div className="flex items-center justify-between text-[10px] opacity-85">
-            <span>Drag me</span>
+            <span>Drag or tap</span>
             {crafted && dragging && (
               <span className="font-mono tabular-nums">{tilt.toFixed(0)}°</span>
             )}

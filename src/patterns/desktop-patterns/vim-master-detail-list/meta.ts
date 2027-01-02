@@ -11,6 +11,7 @@ export const meta: CatalogItem = {
   prompt: 'Build a keyboard-first master-detail list supporting j/k and ArrowUp/ArrowDown navigation with instant preview pane updates and automatic scroll-into-view on selection.',
   timingSpec: '0ms selection swap',
   interactionHint: 'Click list & press j / k',
+  touchHint: 'Tap a row (j and k need a keyboard)',
   dos: [
     'Ignore j/k global shortcuts whenever focus is inside an input or textarea.',
     'Show clear active row contrast independent of mouse hover.',

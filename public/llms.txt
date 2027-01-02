@@ -5,7 +5,7 @@
 - Live Showcase: https://uimd.dev/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - Curated by: Marcus Yap · MIT License
-- Totals: 189 patterns | 52 dictionary terms | 14 UI sounds | 12 style kits | 12 font pairings | 6 blueprints | 15 guidelines | 28 prompts | 27 websites | 46 ecosystem resources
+- Totals: 196 patterns | 52 dictionary terms | 14 UI sounds | 12 style kits | 12 font pairings | 6 blueprints | 17 guidelines | 28 prompts | 27 websites | 46 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
@@ -28,6 +28,7 @@
 
 - [About ui.md](https://uimd.dev/about): Purpose, craft methodology, MIT maintenance, and catalog totals.
 - [Contact](https://uimd.dev/contact): GitHub Issues, private security reports, and content removal requests.
+- [Accessibility](https://uimd.dev/accessibility): What the site supports, how it is tested, known limits, and every accessibility guideline, pattern, and prompt.
 - [Privacy Policy](https://uimd.dev/privacy): Zero accounts, zero tracking cookies, local theme preference only, and preview proxy disclosure.
 
 ## Live Vercel API Endpoints (Canonical `/api/v1/*`)
@@ -46,11 +47,12 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 
 - [LLMs Index](https://uimd.dev/llms.txt): Compact Markdown index following llmstxt.org.
 - [Full LLM Reference](https://uimd.dev/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
-- [Pattern Catalog JSON](https://uimd.dev/catalog.json): 189 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
+- [Pattern Catalog JSON](https://uimd.dev/catalog.json): 196 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
 - [UI/UX Dictionary JSON](https://uimd.dev/dictionary.json): 52 interactive UI/UX dictionary terms mapping vague prompts to precise agent specs.
-- [Foundations & HIG JSON](https://uimd.dev/foundations.json): 15 design system and accessibility foundation chapters.
+- [Foundations & HIG JSON](https://uimd.dev/foundations.json): 17 design system and accessibility foundation chapters.
 - [Prompt Library JSON](https://uimd.dev/prompts.json): 28 self-contained copy-ready AI coding agent prompts.
 - [Curated Websites JSON](https://uimd.dev/websites.json): 27 exemplar production websites with style prompts and notable pattern IDs.
+- [Industry Templates JSON](https://uimd.dev/industries.json): 12 website templates for kinds of business, with colors, fonts, voice, sample copy, page sections, and a prompt.
 - [UI Sounds JSON](https://uimd.dev/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
 - [Styles & Blueprints JSON](https://uimd.dev/styles.json): 12 brand aesthetic kits and 6 responsive page layout blueprints.
 - [Ecosystem Directory JSON](https://uimd.dev/ecosystem.json): 46 curated UI libraries, agent skills, motion guides, and HIG references.
@@ -68,7 +70,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - [ui-unslop](https://uimd.dev/skills/ui-unslop/SKILL.md): 18 AI design slop anti-patterns, DESIGN.md gate, 3-step unslop workflow, and ASD-STE100 copy.
 - [agent-prompts](https://uimd.dev/skills/agent-prompts/SKILL.md): 28 self-contained frontend & design prompts including ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, and HIG/WCAG/Vercel audits.
 
-## Design Foundations & HIGs (15)
+## Design Foundations & HIGs (17)
 
 - **Apple HIG & Liquid Glass** (`apple-hig-liquid-glass`, mobile/desktop): Translucent Liquid Glass belongs strictly on the floating control layer — never content cards. Enforce 44×44pt targets, SF Pro Dynamic Type, and Reduce Transparency fallbacks.
 - **Material Design 3 & M3 Expressive** (`material-design-3-expressive`, mobile/web): Use spring physics tokens (spatial vs. critically damped effects), 48×48dp touch targets, and adaptive Window Size Classes to reshape navigation cleanly from phone to desktop.
@@ -77,6 +79,8 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - **OKLCH & Dark Mode Elevation Physics** (`oklch-color-dark-mode`, web/mobile/desktop): In dark mode, higher surfaces are lighter — never pure #000000 with glaring #FFFFFF copy. Use OKLCH semantic tokens, translucent white hairlines, and luminance steps to create crisp depth.
 - **Typography Math, 4pt/8pt Grid & Z-Index** (`typography-spacing-zindex`, web/mobile/desktop): Replace arbitrary pixel guesses with predictable reading math: 45–75ch line length, unitless line-heights, concentric border radii, 4pt/8pt rhythm, and a strict 6-tier z-index scale.
 - **WCAG 2.2 AA Accessibility Checklist** (`wcag-22-accessibility`, web/mobile/desktop): Mandatory baseline compliance: 4.5:1 normal text contrast, 3:1 large text and UI controls, 320px reflow, text-spacing tolerance, unobscured focus, and never locking pinch-zoom.
+- **Keyboard, Focus & Screen Readers** (`keyboard-focus-screen-readers`, web/desktop): Everything works without a mouse, the focus is always visible and in a sensible place, and each control says its name, role, and state.
+- **Touch & Gestures** (`touch-and-gestures`, mobile/web): Controls are large enough for a finger, gestures follow it exactly, the page still scrolls, and every gesture has a button that does the same.
 - **Gestalt Principles & Laws of UX** (`gestalt-laws-of-ux`, web/mobile/desktop): Use perceptual grouping and human response limits to organize forms, menus, and latencies: Proximity (4–6px label-input vs 16–24px field gaps), Fitts, Hick, Doherty (<400ms), and Jakob’s Law.
 - **Accent Color Systems & Non-AI Typography** (`accent-color-and-non-ai-typography`, web/mobile/desktop): Balance surface polarity with a single calm accent (60-30-10), interpolate gradients in OKLCH, and break out of overused AI default fonts with proportional line-heights.
 - **Motion Vocabulary & Sync/Focus Choreography** (`motion-vocabulary-and-sync-rules`, web/mobile/desktop): Replace vague "add cool animation" prompts with exact motion names, enforce Sync & Focus choreography (one target at a time), and lock the mobile web CSS floor.
@@ -86,7 +90,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - **AI & Agent Interfaces** (`ai-agent-interfaces`, web/mobile/desktop): Stream without moving the page, keep Stop in reach, show what the agent did, be honest about doubt, link claims to sources, and ask before any step that cannot be undone.
 - **Tables & Data Display** (`tables-data-display`, web/desktop/mobile): Real table markup, numbers aligned to compare, headers that stay in view, sorting that announces itself, and a planned answer for small screens and missing values.
 
-## Micro-Interactions & Tactile Controls (21)
+## Micro-Interactions & Tactile Controls (23)
 
 - **Squash and stretch** (`squash-and-stretch-toggle`, web/mobile, css): The toggle thumb stretches along the axis of travel, then compresses back into a circle at rest.
 - **Overshoot toggle** (`overshoot-toggle`, web/mobile/desktop, css): The switch knob travels slightly past its resting point and pulls back using an overshoot curve.
@@ -99,28 +103,32 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - **Rim glow button** (`rim-glow-button`, web/mobile/desktop, css): A rotating conic gradient traces a crisp luminous highlight around the button border.
 - **Hue rotation** (`hue-rotation`, web/mobile/desktop, css): CSS filter: hue-rotate cycles an accent gradient smoothly across the color wheel.
 - **Magnetic slider** (`magnetic-slider`, web/mobile/desktop, css): Drag freely across the track; releasing snaps the thumb smoothly to the closest discrete stop.
+- **Momentum dial** (`momentum-dial`, web/mobile/desktop, css): Flick the dial and it keeps spinning, slows down, and stops on a whole number. The needle leans with its speed.
 - **Diagonal badge pop** (`diagonal-badge-pop`, web/mobile/desktop, css): A notification badge slides diagonally outward from the icon center and pops into place.
 - **Active press scale** (`active-press-scale`, web/mobile/desktop, css): Buttons compress slightly to scale(0.97) on pointer-down to simulate real key travel.
 - **Sliding segmented control** (`sliding-segmented-control`, web/mobile/desktop, css): A single shared active pill glides horizontally between options instead of flashing on and off.
 - **Copy-to-clipboard morph** (`copy-to-clipboard-morph`, web/mobile/desktop, css): Clicking copy swaps the clipboard icon into a green checkmark with "Copied", then resets cleanly.
 - **Hold-to-confirm action** (`hold-to-confirm`, web/mobile/desktop, css): A destructive button requires a deliberate 1.2-second press with a live fill bar before firing.
+- **Light pulse on insert** (`slot-light-pulse`, web/mobile, css): When a card drops into a slot, one ring of light leaves the slot and runs up the edges of the screen.
 - **Never scale from 0** (`never-scale-from-zero`, web/mobile/desktop, css): Starts popover and modal entrances at scale(0.93–0.95) with opacity fade instead of popping cartoonishly from scale(0).
 - **Loading button width lock** (`loading-button-width-lock`, web/desktop/mobile, css): Overlays a spinner inside a CSS grid stack so the button keeps its exact width and never shifts sibling controls.
 - **Wrong-password horizontal shake** (`wrong-password-shake`, web/mobile/desktop, css): Triggers a damped horizontal shake (360ms) alongside red border focus and clear inline text when validation rejects input.
 - **Zero-shift bold tabs (inline-grid)** (`zero-shift-bold-tabs`, web/desktop, css): Reserves bold text width using a hidden inline-grid ::after copy so active tab weight changes cause 0px layout shift.
 - **Apple finish swatch switcher** (`apple-finish-swatch-switcher`, web/mobile/desktop, css): Uses recessed metallic double-ring swatches that crossfade a product preview and update the finish label with zero layout shift.
 
-## Spatial Motion, Transitions & Physics (42)
+## Spatial Motion, Transitions & Physics (44)
 
 - **Arc paths** (`arc-paths`, web/desktop, css): Elements fly along a curved arc by giving X and Y different easing curves.
 - **Staggered fade-in** (`staggered-fade-in`, web/desktop, css): Reveals headline words or sibling list items sequentially with tight 30–55ms steps (capped at 300ms total).
 - **Genie effect** (`genie-effect`, web/desktop, css): A window or note panel compresses and pulls straight into its corner dock icon.
 - **Physics drag and drop** (`physics-drag-and-drop`, web/desktop, css): A dragged card leans dynamically based on horizontal pointer velocity before snapping into the drop zone.
 - **Gap-opening reorder** (`gap-opening-reorder`, web/desktop, css): Dragging a list row causes neighboring rows to slide smoothly apart and open a clear drop slot.
+- **Make room with overshoot** (`make-room-overshoot`, web/mobile/desktop, css): When someone joins, everyone moves over, goes a little too far, and settles back. The new person grows into the gap.
 - **Bending photo zoom** (`bending-photo-zoom`, web/desktop, css): A photo card subtly curves in 3D perspective as it scales up on click or tap.
 - **Blurred page slide** (`blurred-page-slide`, web/desktop, css): Sub-views glide horizontally with brief directional motion blur during mid-flight travel.
 - **Ease-out resize** (`ease-out-resize`, web/desktop, css): A container resizes rapidly at first and decelerates smoothly before coming to rest.
 - **Gravity dissolve** (`gravity-dissolve`, web/mobile, canvas): Deleting a photo samples its canvas pixels into particles that fall away under gravity.
+- **Pixel dissolve between images** (`pixel-dissolve-swap`, web/mobile/desktop, canvas): The image breaks into large pixels, the blocks change to the next image in random order, and it comes back into focus.
 - **View transitions** (`view-transitions`, web/desktop, css): Uses the browser View Transitions API (with fallback) to morph a card between list and detail states.
 - **Swipe-to-dismiss sheets** (`swipe-to-dismiss-sheets`, web/desktop/mobile, css): A mobile bottom sheet follows pointer drag downward and dismisses past threshold or springs back.
 - **Interruptible animations** (`interruptible-animations`, web/desktop, css): Rapidly changing targets retarget smoothly mid-flight instead of freezing or snapping awkwardly.
@@ -155,7 +163,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - **Stripe organic flowing mesh canvas** (`stripe-animated-mesh-canvas`, web/desktop, canvas): Renders a calm, low-frequency multi-point gradient mesh on a single 2D canvas loop with smooth sinusoidal drift and pause support.
 - **Image accordion** (`image-accordion`, web/desktop, css): A horizontal row of vertical media strips smoothly expands the hovered or focused panel while neighbors compress into narrow preview slices.
 
-## Loading, Perceived Performance & Feedback (26)
+## Loading, Perceived Performance & Feedback (28)
 
 - **Edge glow** (`edge-glow`, web/mobile/desktop, css): A rotating luminous aura hugs the perimeter of a frame while AI processing or voice capture is active.
 - **Dot field reveal** (`dot-field-reveal`, web/mobile/desktop, canvas): A canvas grid of asynchronously blinking dots acts as a calm placeholder before dissolving into the photo.
@@ -165,9 +173,11 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - **Text morph** (`text-morph`, web/mobile/desktop, css): Button status text transitions cleanly between states ("Signing in" -> "Signed in") without jarring flicker.
 - **Odometer** (`odometer`, web/mobile/desktop, css): Numeric digits roll vertically like mechanical reels whenever the displayed value changes.
 - **Skeleton loaders** (`skeleton-loaders`, web/mobile/desktop, css): Content-shaped shimmer blocks reserve exact layout geometry until real data arrives.
+- **Skeleton sweep reveal** (`skeleton-sweep-reveal`, web/mobile/desktop, css): When the content arrives, a band of light crosses the skeleton and leaves the real content behind it.
 - **BlurHash placeholders** (`blurhash-placeholders`, web/mobile/desktop, canvas): A tiny color-field canvas paints immediately and crossfades cleanly into the sharp loaded image.
 - **Optimistic updates** (`optimistic-updates`, web/mobile/desktop, css): UI updates immediately at 0ms on click while the network request completes in the background.
 - **Upload progress for each file, with retry** (`upload-progress-retry`, web/mobile/desktop, css): Every file has its own progress bar and its own button. One failure does not stop the others.
+- **Button that becomes its progress bar** (`button-to-progress-bar`, web/mobile/desktop, css): Press Upload and the button flattens into the progress bar for that upload. When it finishes, the button comes back.
 - **Stale-while-revalidate** (`stale-while-revalidate`, web/mobile/desktop, css): Displays cached data instantly at 0ms while refreshing silently in the background.
 - **Pre-rendering / Hover prefetch** (`pre-rendering`, web/mobile/desktop, css): Hovering a route or tab prefetches its payload so clicking switches instantaneously.
 - **Undo toasts** (`undo-toasts`, web/mobile/desktop, css): Low-risk deletes happen immediately and offer a timed Undo toast instead of a nagging dialog.
@@ -184,13 +194,14 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - **Border beam** (`border-beam`, web/mobile/desktop, css): A tight single-arc luminous comet orbits a 1.5px prompt-card hairline while AI processing is active, keeping waiting states focused without flooding the interior.
 - **Thinking orbs** (`thinking-orbs`, web/mobile/desktop, css): A compact dark AI status pill whose dot cluster switches motion choreography by agent phase (Listening, Working, Searching) so users read state at a glance.
 
-## Navigation, Menus & Ergonomics (19)
+## Navigation, Menus & Ergonomics (20)
 
 - **Command menu (⌘K)** (`command-menu`, web/desktop, css): A fast keyboard-driven palette filters actions and jumps anywhere without leaving the home row.
 - **Shortcut hints** (`shortcut-hints`, web/desktop, css): Context menus display subtle right-aligned keycaps (⌘C, ⌘V, ⌘D, ⌫) so power users learn shortcuts naturally.
 - **Traveling tooltip** (`traveling-tooltip`, web/desktop, css): Waits 300ms on first hover, then glides one shared tooltip across sibling icons at 0ms delay with no flicker.
 - **Dropdown menus** (`dropdown-menus`, web/desktop, css): Menus anchor tightly to their trigger, separate destructive options cleanly, and close on outside click or Esc.
 - **Tabs that overflow into a More menu** (`priority-plus-tabs`, web/desktop, css): Tabs that do not fit move into a More menu. Choosing one there brings it back into the row, selected.
+- **Stretching tab indicator** (`stretch-tab-indicator`, web/mobile/desktop, css): The highlight stretches over the old and new tab, then shrinks to fit the new one.
 - **Amazon safe triangle** (`amazon-safe-triangle`, web/desktop, css): Keeps a nested submenu open while the pointer travels diagonally across adjacent parent rows.
 - **Hit slop** (`hit-slop`, web/desktop/mobile, css): Expands the clickable target of small 16px icons to 44x44px invisibly so taps never miss.
 - **Breadcrumb that collapses in the middle** (`breadcrumb-overflow`, web/desktop, css): When a path is too long, the middle levels fold into a “…” menu. The first and the current level stay visible.
@@ -414,6 +425,23 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - **Tailwind CSS** (`tailwind-css`, tailwindcss.com): High-clarity technical docs combining tight visual utility previews with clean responsive code architecture.
 - **Figma** (`figma`, figma.com): Collaborative design-tool precision famous for tactile scrubbers, marquee selection, and direct manipulation.
 - **GOV.UK Design System** (`govuk-design-system`, design-system.service.gov.uk): Components and patterns for public services, where each page says when to use a thing, when not to, and what research found.
+
+## Industry Templates (12)
+
+Each one comes in 6 looks. Add `look=` to `/api/v1/pack`: `minimal`, `modern`, `apple`, `futuristic`, `editorial`, `illustrated`.
+
+- **Fast casual restaurant** (`restaurant-fast-casual`): A bowl and salad counter where the page lets people build their lunch before they join the line.
+- **Fast food restaurant** (`restaurant-fast-food`): A burger drive-through with a menu board you can order from: four numbered meals, large prices, and no detours.
+- **Neighborhood bistro** (`restaurant-bistro`): A 32-seat dinner place where the page is tonight’s menu, and the free tables are beside it.
+- **Bakery and cafe** (`bakery-cafe`): A corner bakery that answers the only question people have: what is warm right now?
+- **Modern hair salon** (`hair-salon`): A color salon where people pick the shade they have and the shade they want, and see the time and price before they book.
+- **Dental clinic** (`dental-clinic`): A clinic page for people who do not like dentists. They choose how they want to be treated, and it goes to the dentist as a note.
+- **Fitness studio** (`fitness-studio`): A class studio where the timetable is the homepage, with real spots left and one tap to hold one.
+- **Marketing agency** (`marketing-agency`): A copy and campaign agency that shows its edits: what the client wrote, what ran, and what it changed.
+- **Plumber and home services** (`home-services`): An emergency plumber whose first question is useful: is water running right now?
+- **Skincare product** (`skincare-product`): A serum sold by its formula: every ingredient, its share, and what it does, before any claim.
+- **Home speaker** (`audio-product`): A small speaker explained by your own room: move a slider to your room size and see how loud and how long.
+- **SaaS for small businesses** (`saas-invoicing`): Invoicing software that sells one moment: the client pays late, and you do not have to write that email.
 
 ## UI Sound Engineering (14)
 

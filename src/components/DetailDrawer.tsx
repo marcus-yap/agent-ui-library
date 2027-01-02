@@ -4,6 +4,7 @@ import type { CatalogItem } from '../types/catalog';
 import { CATEGORY_MAP } from '../data/categories';
 import { useCopy } from '../hooks/useCopy';
 import { useDialog } from '../hooks/useDialog';
+import { SHEET_MEDIA, useDragAway } from '../hooks/useDragAway';
 import { BrandToggleButton } from './BrandToggleButton';
 import { CopyStatus } from './CopyButton';
 import { PatternDemo } from './PatternDemo';
@@ -51,7 +52,9 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
   const [codeLang, setCodeLang] = useState<'web' | 'swiftui'>('web');
   const { copiedKey, copy } = useCopy();
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
-  const { dialogRef, closing, close } = useDialog({ open: item, exitMs: 135, initialFocusRef: closeBtnRef, onClose });
+  const { dialogRef, closing, close } = useDialog({ open: item, exitMs: 160, initialFocusRef: closeBtnRef, onClose });
+  const panelRef = useRef<HTMLElement | null>(null);
+  const pullDown = useDragAway({ target: panelRef, direction: 'down', onAway: close, media: SHEET_MEDIA });
 
   useEffect(() => {
     if (!item) return;
@@ -70,13 +73,14 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-50 flex justify-end bg-black/30 dark:bg-black/60 backdrop-blur-[2px] backdrop-enter"
+      className="fixed inset-0 z-50 flex justify-end bg-black/40 dark:bg-black/65 backdrop-enter"
       onClick={close}
       role="dialog"
       aria-modal="true"
       aria-label={item.title}
     >
       <aside
+        ref={panelRef}
         onClick={(e) => e.stopPropagation()}
         onScroll={(e) => setDrawerScrolled(e.currentTarget.scrollTop > 4)}
         className={`w-full max-w-xl h-full elevated-surface overflow-y-auto overscroll-contain demo-scroll flex flex-col ${
@@ -84,12 +88,14 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
         }`}
       >
         <div
-          className={`sticky top-0 z-20 px-5 py-4 bg-[var(--surface-elevated)]/92 backdrop-blur-md transition-shadow duration-150 flex items-start justify-between gap-4 ${
+          {...pullDown}
+          className={`sticky top-0 z-20 px-5 py-4 max-sm:touch-none bg-[var(--surface-elevated)] transition-shadow duration-150 flex items-start justify-between gap-4 ${
             drawerScrolled
               ? 'shadow-[0_1px_0_var(--ring-strong),0_8px_18px_-10px_rgba(0,0,0,0.18)]'
               : 'shadow-[0_1px_0_var(--ring)]'
           }`}
         >
+          <span aria-hidden="true" className="sm:hidden absolute top-1.5 left-1/2 -translate-x-1/2 w-9 h-1 rounded-full bg-[var(--ink-subtle)] opacity-40" />
           <div className="min-w-0">
             <h2 className="font-display text-[22px] sm:text-[24px] font-semibold tracking-[-0.022em] leading-tight text-[var(--ink)]">
               {item.title}

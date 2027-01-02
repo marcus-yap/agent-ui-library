@@ -87,6 +87,12 @@
       ]
     },
     {
+      "source": "/accessibility",
+      "headers": [
+        { "key": "Vary", "value": "Accept" }
+      ]
+    },
+    {
       "source": "/privacy",
       "headers": [
         { "key": "Vary", "value": "Accept" }
@@ -166,6 +172,13 @@
     },
     {
       "source": "/ecosystem.json",
+      "headers": [
+        { "key": "Content-Type", "value": "application/json; charset=utf-8" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" }
+      ]
+    },
+    {
+      "source": "/industries.json",
       "headers": [
         { "key": "Content-Type", "value": "application/json; charset=utf-8" },
         { "key": "Access-Control-Allow-Origin", "value": "*" }

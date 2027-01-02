@@ -13,7 +13,7 @@ export const RATE_LIMIT_WINDOW_SECONDS = 60;
 /** Each slug is served at /api/v1/<slug>, with /api/<slug> as an alias. */
 export const API_SUMMARIES = {
   health: 'Check API health, versioning, and catalog totals',
-  search: 'Search patterns, sounds, styles, fonts, guidelines, prompts, websites, and tools',
+  search: 'Search patterns, sounds, styles, fonts, guidelines, prompts, websites, industry templates, and tools',
   pack: 'Bundle selected IDs into a self-contained spec',
   tokens: 'Export starter design tokens',
   preview: 'Fetch allowlisted website OG preview image',
@@ -91,7 +91,7 @@ export const QUERY = {
       description: 'Restrict search to a single collection or search all.',
       schema: {
         type: 'string',
-        enum: ['all', 'pattern', 'dictionary', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'ecosystem'],
+        enum: ['all', 'pattern', 'dictionary', 'sound', 'style', 'font', 'foundation', 'prompt', 'website', 'industry', 'ecosystem'],
         default: 'all',
       },
       example: 'pattern',
@@ -156,6 +156,11 @@ export const QUERY = {
       schema: { type: 'string' },
       example: 'light-and-dark',
       handlerChecked: true,
+    },
+    look: {
+      description: 'Look of the industry templates in `ids`. Changes their colors, fonts, layout rules, and photos, and keeps their words.',
+      schema: { type: 'string', enum: ['illustrated', 'minimal', 'modern', 'apple', 'futuristic', 'editorial'], default: 'illustrated' },
+      example: 'minimal',
     },
     accent: {
       description: 'Accent color that replaces the style kit accent (#RGB, #RGBA, #RRGGBB, or #RRGGBBAA).',

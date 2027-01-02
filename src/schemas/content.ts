@@ -45,6 +45,8 @@ export const PatternSourceSchema = z.object({
   prompt: z.string().min(110),
   timingSpec: text,
   interactionHint: text,
+  /** What to do on a touch screen, when it is not the same. */
+  touchHint: text.optional(),
   dos: list,
   donts: list,
   codeSnippet: z.string().min(110),
@@ -297,6 +299,50 @@ export const LayoutBlueprintSchema = z.object({
   kind: z.enum(['source-list', 'bento-hero', 'split-ide', 'settings-sheet', 'editorial-reader', 'mobile-dock']),
   prompt: text,
   tailwindSnippet: text,
+  tags: list,
+});
+
+export const IndustrySectorIdSchema = z.enum(['food-drink', 'beauty-health', 'services', 'products']);
+export const IndustryLookIdSchema = z.enum(['minimal', 'modern', 'apple', 'futuristic', 'editorial', 'illustrated']);
+/** A template for one kind of business: its look, its words, and what it needs. */
+export const IndustrySchema = z.object({
+  id: text,
+  name: text,
+  sector: IndustrySectorIdSchema,
+  /** An invented business, used in the preview and the sample copy. */
+  business: text,
+  /** The look that the site shows first. `look` below is the illustrated one. */
+  defaultLook: IndustryLookIdSchema,
+  summary: text,
+  visitor: text,
+  /** The one thing people remember. The preview shows it. */
+  idea: text,
+  /** Fills "What are you building?" in the checkout. */
+  brief: text.max(300),
+  look: z.object({
+    /** The one mode this brand is made for. */
+    mode: z.enum(['light', 'dark']),
+    colors: StylePaletteSchema,
+    radiusPx: z.number(),
+    radiusSpec: text,
+    motionSpec: text,
+    direction: list,
+    displayFont: text,
+    bodyFont: text,
+    displayCss: text,
+    bodyCss: text,
+    /** Left out for system fonts. */
+    fontImport: text.optional(),
+    trackingSpec: text,
+    leadingSpec: text,
+  }),
+  voice: z.object({ tone: text, say: list, avoid: list }),
+  copy: z.array(z.object({ where: text, text })).min(4),
+  sections: z.array(z.object({ name: text, purpose: text })).min(3),
+  mustHave: list,
+  avoid: list,
+  images: text,
+  picks: z.object({ patternIds: list, foundationIds: list, promptIds: list }),
   tags: list,
 });
 
