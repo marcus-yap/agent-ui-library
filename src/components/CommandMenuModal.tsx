@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
 import { CornerDownLeft, Search, X } from 'lucide-react';
 import { useDialog } from '../hooks/useDialog';
 import type {
@@ -20,6 +20,8 @@ import { KIND_TABS, pickResults, rankLibrary, type Result, type ResultKind, type
 
 interface CommandMenuModalProps extends SearchableLibrary, BrandActions {
   open: boolean;
+  /** Holds the function that closes the search with its animation, for the ⌘K key. */
+  closeRef?: RefObject<(() => void) | null>;
   brandBag: BrandBagState;
   onClose: () => void;
   onJumpToPattern: (item: CatalogItem) => void;
@@ -48,6 +50,7 @@ function KeyHint({ keys, action }: { keys: string; action: string }) {
 
 export function CommandMenuModal({
   open,
+  closeRef,
   items,
   dictionary,
   sounds,
@@ -79,6 +82,16 @@ export function CommandMenuModal({
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const { dialogRef, closing, close } = useDialog({ open, exitMs: 110, initialFocusRef: inputRef, onClose });
+  const listId = useId();
+  const optionId = (index: number) => `${listId}-${index}`;
+
+  useEffect(() => {
+    if (!closeRef) return;
+    closeRef.current = open ? close : null;
+    return () => {
+      closeRef.current = null;
+    };
+  });
 
   const library = useMemo(
     () => ({ items, dictionary, sounds, styleKits, fonts, foundations, prompts, websites, ecosystem, industries }),
@@ -91,6 +104,12 @@ export function CommandMenuModal({
 
   const clamped = Math.min(activeIndex, Math.max(0, results.length - 1));
   const activeResult = results[clamped] ?? null;
+  const moveTo = (index: number) => {
+    if (results.length === 0) return;
+    const next = (index + results.length) % results.length;
+    setActiveIndex(next);
+    document.getElementById(optionId(next))?.scrollIntoView({ block: 'nearest' });
+  };
   const hasQuery = query.trim().length > 0;
   const countOf = (tab: 'all' | ResultKind) =>
     tab === 'all' ? Object.values(ranked).reduce((sum, list) => sum + list.length, 0) : ranked[tab].length;
@@ -133,6 +152,12 @@ export function CommandMenuModal({
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-label="Search the library"
+            aria-autocomplete="list"
+            aria-expanded={results.length > 0}
+            aria-controls={results.length > 0 ? listId : undefined}
+            aria-activedescendant={activeResult ? optionId(clamped) : undefined}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -141,10 +166,10 @@ export function CommandMenuModal({
             onKeyDown={(e) => {
               if (e.key === 'ArrowDown') {
                 e.preventDefault();
-                setActiveIndex((i) => (results.length ? (i + 1) % results.length : 0));
+                moveTo(clamped + 1);
               } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
-                setActiveIndex((i) => (results.length ? (i - 1 + results.length) % results.length : 0));
+                moveTo(clamped - 1);
               } else if (e.key === 'Enter' && activeResult) {
                 e.preventDefault();
                 e.stopPropagation();
@@ -183,6 +208,7 @@ export function CommandMenuModal({
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => {
                   setKindFilter(tab.id);
                   setActiveIndex(0);
@@ -230,7 +256,12 @@ export function CommandMenuModal({
 
         {/* Spotlight 2-pane split body */}
         <div className="md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)]">
-          <div className="max-h-[410px] overflow-y-auto overscroll-contain demo-scroll p-2">
+          <div
+            id={listId}
+            role={results.length > 0 ? 'listbox' : undefined}
+            aria-label={results.length > 0 ? 'Search results' : undefined}
+            className="max-h-[410px] overflow-y-auto overscroll-contain demo-scroll p-2"
+          >
             {results.length === 0 ? (
               <div className="py-12 text-center text-xs text-[var(--ink-muted)] space-y-2">
                 <p>No matches for &ldquo;{query}&rdquo;.</p>
@@ -250,8 +281,13 @@ export function CommandMenuModal({
                 return (
                   <button
                     key={res.id}
+                    id={optionId(i)}
                     type="button"
-                    onPointerEnter={() => setActiveIndex(i)}
+                    role="option"
+                    aria-selected={isSelected}
+                    tabIndex={-1}
+                    // Not `enter`: the list also moves under a pointer that is still, when the arrow keys scroll it.
+                    onPointerMove={() => setActiveIndex(i)}
                     onClick={() => choose(res)}
                     className={`w-full px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-left transition-colors cursor-pointer ${
                       isSelected ? 'bg-[var(--accent-soft)]' : 'hover:bg-[var(--surface-subtle)]'
@@ -298,6 +334,10 @@ export function CommandMenuModal({
             )}
           </div>
         </div>
+
+        <p role="status" className="sr-only">
+          {hasQuery ? `${results.length} ${results.length === 1 ? 'result' : 'results'}` : ''}
+        </p>
 
         <div className="px-4 py-2 border-t border-[var(--ring)] flex items-center justify-between gap-2 text-[11px] text-[var(--ink-subtle)]">
           <div className="flex items-center gap-3">

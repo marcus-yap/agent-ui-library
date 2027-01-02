@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const [loading, setLoading] = useState(false);
   const trigger = () => {
     if (loading) return;
     setLoading(true);
-    window.setTimeout(() => setLoading(false), 1100);
+    later(() => setLoading(false), 1100);
   };
   return (
     <div className="flex items-center gap-2">

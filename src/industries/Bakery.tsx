@@ -46,7 +46,7 @@ export default function Bakery() {
       </label>
       <div className="mt-2 flex items-center justify-between gap-3 text-[13px]">
         <span>{next ? `Next out: ${next.name.toLowerCase()} at ${clock(next.out)}` : 'That was the last tray today'}</span>
-        <MainButton className="rounded-full shrink-0">Hold two for me</MainButton>
+        <MainButton done="Two are on hold" className="rounded-full shrink-0">Hold two for me</MainButton>
       </div>
     </div>
   );

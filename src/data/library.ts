@@ -11,7 +11,9 @@ import type {
   StyleKit,
   WebsiteEntry,
 } from '../types/catalog';
+import type { withLook } from './industryLooks';
 
+/** industryLooks.ts is part of the library so that the first page does not load it. */
 export interface Library {
   patterns: CatalogItem[];
   dictionary: DictionaryEntry[];
@@ -24,6 +26,7 @@ export interface Library {
   websites: WebsiteEntry[];
   ecosystem: EcosystemResource[];
   industries: Industry[];
+  withLook: typeof withLook;
 }
 
 let pending: Promise<Library> | null = null;
@@ -41,8 +44,9 @@ export function loadLibrary(): Promise<Library> {
     import('./websites'),
     import('./ecosystem'),
     import('./industries'),
+    import('./industryLooks'),
   ]).then(
-    ([catalog, dictionary, sounds, styles, fonts, foundations, prompts, websites, ecosystem, industries]) => ({
+    ([catalog, dictionary, sounds, styles, fonts, foundations, prompts, websites, ecosystem, industries, looks]) => ({
       patterns: catalog.CATALOG,
       dictionary: dictionary.DICTIONARY_ENTRIES,
       sounds: sounds.SOUND_LIBRARY,
@@ -54,6 +58,7 @@ export function loadLibrary(): Promise<Library> {
       websites: websites.WEBSITES_LIBRARY,
       ecosystem: ecosystem.ECOSYSTEM_RESOURCES,
       industries: industries.INDUSTRIES,
+      withLook: looks.withLook,
     }),
     (err) => {
       pending = null;

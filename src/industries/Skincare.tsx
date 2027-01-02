@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { moveWithArrows } from '../utils/moveWithArrows';
 import { H, MainButton, Top } from './ui';
 
 const FORMULA = [
@@ -21,16 +22,17 @@ export default function Skincare() {
         <div className="min-h-0 flex flex-col items-center">
           <span aria-hidden="true" className="w-8 h-7 rounded-t-[4px] bg-[var(--t-ink)]" />
           <span aria-hidden="true" className="w-12 h-2.5 bg-[var(--t-ink)]" />
-          <div role="radiogroup" aria-label="Ingredients, to scale" className="flex-1 min-h-0 w-full rounded-[12px] overflow-hidden bg-[var(--t-surface)] p-1.5 flex flex-col gap-[2px]">
+          <div role="radiogroup" aria-label="Ingredients, to scale" onKeyDown={moveWithArrows} className="touch-exact flex-1 min-h-0 w-full rounded-[12px] overflow-hidden bg-[var(--t-surface)] p-1.5 flex flex-col gap-[2px]">
             {FORMULA.map((f, i) => (
               <button
                 key={f.name}
                 type="button"
                 role="radio"
                 aria-checked={index === i}
+                tabIndex={index === i ? 0 : -1}
                 aria-label={`${f.name}, ${f.share}%`}
                 onClick={() => setIndex(i)}
-                className="touch-exact w-full min-h-[25px] cursor-pointer rounded-[3px] text-[11.5px] font-semibold tabular-nums focus-visible:-outline-offset-2"
+                className="w-full min-h-[25px] cursor-pointer rounded-[3px] text-[11.5px] font-semibold tabular-nums focus-visible:-outline-offset-2"
                 style={{ flexGrow: f.share, flexBasis: 0, backgroundColor: f.color, color: i < 2 ? '#12232B' : i === 4 ? '#12232B' : i === 2 ? '#0B1B22' : '#FFFFFF', boxShadow: index === i ? 'inset 0 0 0 2px #12232B, inset 0 0 0 4px #FFFFFF' : undefined }}
               >
                 {f.share}%
@@ -50,7 +52,7 @@ export default function Skincare() {
       </div>
       <div className="mt-4 flex items-center justify-between gap-4">
         <p className="text-[12px] leading-snug text-[var(--t-muted)]">Not for you if you react to niacin. Test a small spot first.</p>
-        <MainButton className="shrink-0">Add 30 ml, $28</MainButton>
+        <MainButton done="In your bag" className="shrink-0">Add 30 ml, $28</MainButton>
       </div>
     </div>
   );

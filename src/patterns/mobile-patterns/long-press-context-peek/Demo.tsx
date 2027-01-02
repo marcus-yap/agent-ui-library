@@ -3,13 +3,18 @@ import { useEffect, useRef, useState } from 'react';
 export function Demo() {
   const [peeking, setPeeking] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const heldRef = useRef(false);
 
   useEffect(() => () => {
     if (timerRef.current !== null) clearTimeout(timerRef.current);
   }, []);
 
   const down = () => {
-    timerRef.current = window.setTimeout(() => setPeeking(true), 280);
+    heldRef.current = false;
+    timerRef.current = window.setTimeout(() => {
+      heldRef.current = true;
+      setPeeking(true);
+    }, 280);
   };
   const cancel = () => {
     if (timerRef.current !== null) clearTimeout(timerRef.current);
@@ -29,7 +34,12 @@ export function Demo() {
           onPointerDown={down}
           onPointerUp={cancel}
           onPointerLeave={cancel}
-          onClick={() => setPeeking((p) => !p)}
+          onPointerCancel={cancel}
+          onClick={() => {
+            // The click that ends a hold must not close the menu that the hold opened.
+            if (!heldRef.current) setPeeking((p) => !p);
+            heldRef.current = false;
+          }}
           className={`w-28 h-16 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-[11px] font-medium shadow-md flex items-end p-2 transition-transform duration-200 ease-out cursor-pointer ${
             peeking ? 'scale-105 shadow-2xl' : 'scale-100'
           }`}

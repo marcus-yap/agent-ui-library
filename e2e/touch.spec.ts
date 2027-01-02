@@ -1,5 +1,6 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { CATALOG_IDS, INDUSTRY_IDS, LOOK_IDS } from './catalogIds';
+import { expect, test } from './fixtures';
 
 // A phone: a finger and no mouse.
 test.use({ viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true });
@@ -103,6 +104,7 @@ for (const look of LOOK_IDS) test(`controls in every ${look} template are large 
 
 for (const path of ['/', '/patterns', '/dictionary', '/sound', '/styles', '/hig', '/prompts', '/explore', '/accessibility', '/developers']) {
   test(`controls on ${path} are large enough to tap`, async ({ page }) => {
+    await page.route('**/api/v1/**', (route) => route.fulfill({ json: { status: 'ok' } }));
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeAttached();
     await page.waitForTimeout(700);

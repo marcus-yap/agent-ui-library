@@ -6,6 +6,7 @@ import { GALLERY_LEAD_IDS } from '../data/featured';
 import { USE_CASE_CURATED_IDS } from '../data/patternEnrichment';
 import type { CatalogItem, CategoryId, Platform, UseCaseId } from '../types/catalog';
 import { PATTERN_QUICK_TOPICS, matchesQuickTopic, rankPatterns, type QuickTopicId } from '../utils/smartSearch';
+import { scrollBehavior } from '../utils/motion';
 import { ClearableSearchInput } from './ClearableSearchInput';
 import { useKnownHeights } from '../hooks/useKnownHeights';
 import { PatternCard } from './PatternCard';
@@ -78,7 +79,7 @@ export function PatternsView({
     const scrollToCard = () => {
       const el = document.getElementById(`pattern-${focusedPatternId}`);
       if (!el) return;
-      window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 96), behavior: 'smooth' });
+      window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - 96), behavior: scrollBehavior() });
     };
     let raf = window.requestAnimationFrame(() => {
       raf = window.requestAnimationFrame(scrollToCard);
@@ -417,7 +418,7 @@ export function PatternsView({
                 : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
             }`}
           >
-            All <span className="text-[10.5px] opacity-70 tabular-nums ml-0.5">{scopedByUseCaseAndQuery.length}</span>
+            All <span className="text-[10.5px] tabular-nums ml-0.5">{scopedByUseCaseAndQuery.length}</span>
           </button>
           {CATEGORIES.map((cat) => {
             const catCount = scopedCategoryCounts[cat.id] ?? 0;
@@ -435,7 +436,7 @@ export function PatternsView({
                 }`}
               >
                 {cat.shortTitle}{' '}
-                <span className="text-[10.5px] opacity-70 tabular-nums ml-0.5">{catCount}</span>
+                <span className="text-[10.5px] tabular-nums ml-0.5">{catCount}</span>
               </button>
             );
           })}

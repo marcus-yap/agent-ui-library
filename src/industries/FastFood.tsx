@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { moveWithArrows } from '../utils/moveWithArrows';
 import { H, money } from './ui';
 
 const MEALS = [
@@ -34,13 +35,14 @@ export default function FastFood() {
         <h3 className={`${H} text-[46px] @lg:text-[64px] leading-[0.8] uppercase`}>Say a number.</h3>
         <span className="text-[12px] font-semibold text-right leading-tight whitespace-nowrap">Big Tuesday<br />Open till 2 am</span>
       </div>
-      <div role="radiogroup" aria-label="Meals" className="flex-1 min-h-0 p-4 grid grid-cols-2 gap-2">
+      <div role="radiogroup" aria-label="Meals" onKeyDown={moveWithArrows} className="flex-1 min-h-0 p-4 grid grid-cols-2 gap-2">
         {MEALS.map((item, i) => (
           <button
             key={item.name}
             type="button"
             role="radio"
             aria-checked={chosen === i}
+            tabIndex={chosen === i ? 0 : -1}
             onClick={() => {
               setChosen(i);
               setPlaced(false);
@@ -65,7 +67,10 @@ export default function FastFood() {
         <span className="text-[12px] leading-snug min-w-0" role="status">
           {placed ? `Number ${chosen + 1}, lane 2. Go.` : meal.what}
           <label className="mt-0.5 flex items-center gap-1.5 cursor-pointer">
-            <input type="checkbox" checked={large} onChange={(e) => setLarge(e.target.checked)} className="w-4 h-4 pointer-coarse:w-6 pointer-coarse:h-6 accent-[#F9D23C]" />
+            <input type="checkbox" checked={large} onChange={(e) => {
+                setLarge(e.target.checked);
+                setPlaced(false);
+              }} className="w-4 h-4 pointer-coarse:w-6 pointer-coarse:h-6 accent-[#F9D23C]" />
             Make it large, {money(1.2)}
           </label>
         </span>

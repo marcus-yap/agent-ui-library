@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const [visits, setVisits] = useState(1240);
   const [updating, setUpdating] = useState(false);
 
   const refresh = () => {
     if (updating) return;
     setUpdating(true);
-    window.setTimeout(() => {
+    later(() => {
       setVisits((v) => v + 12 + Math.floor(Math.random() * 28));
       setUpdating(false);
     }, 750);

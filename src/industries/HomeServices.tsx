@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Phone } from 'lucide-react';
+import { moveWithArrows } from '../utils/moveWithArrows';
 import { H, MainButton } from './ui';
 
 const STEPS = ['Find the main valve: under the kitchen sink, or by the meter.', 'Turn it to the right until it stops.', 'Open the lowest tap, so that the pipes empty.'];
@@ -41,21 +42,21 @@ export default function HomeServices() {
                 </li>
               ))}
             </ol>
-            <MainButton className="h-14 text-[18px] inline-flex items-center justify-center gap-2.5"><Phone aria-hidden="true" className="w-5 h-5" />Call 555 0142</MainButton>
+            <MainButton done="Calling 555 0142" className="h-14 text-[18px]"><Phone aria-hidden="true" className="w-5 h-5" />Call 555 0142</MainButton>
           </div>
         )}
         {running === false && (
           <div className="flex-1 flex flex-col">
             <h3 className={`${H} text-[28px] leading-tight`}>$95 for the visit and the first half hour.</h3>
             <p className="mt-2 text-[14px] text-[var(--t-muted)]">Then $60 for each half hour. We say the total before we start.</p>
-            <div role="radiogroup" aria-label="Time of the visit" className="mt-4 flex-1 flex flex-col gap-2">
+            <div role="radiogroup" aria-label="Time of the visit" onKeyDown={moveWithArrows} className="mt-4 flex-1 flex flex-col gap-2">
               {SLOTS.map((s) => (
-                <button key={s} type="button" role="radio" aria-checked={slot === s} onClick={() => setSlot(s)} className={`h-12 px-4 rounded-[8px] text-left text-[15px] font-bold cursor-pointer ${slot === s ? 'bg-[var(--t-ink)] text-white' : 'bg-[var(--t-surface)] shadow-[inset_0_0_0_1.5px_var(--t-control)]'}`}>
+                <button key={s} type="button" role="radio" aria-checked={slot === s} tabIndex={slot === s ? 0 : -1} onClick={() => setSlot(s)} className={`h-12 px-4 rounded-[8px] text-left text-[15px] font-bold cursor-pointer ${slot === s ? 'bg-[var(--t-ink)] text-white' : 'bg-[var(--t-surface)] shadow-[inset_0_0_0_1.5px_var(--t-control)]'}`}>
                   {s}
                 </button>
               ))}
             </div>
-            <MainButton className="h-12 text-[15px]">Book {slot}</MainButton>
+            <MainButton done={`Booked, ${slot}`} about={slot} className="h-12 text-[15px]"><span>Book {slot}</span></MainButton>
           </div>
         )}
         {running !== null && (

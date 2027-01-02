@@ -1,6 +1,8 @@
 import { useState } from 'react';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const [shown, setShown] = useState(true);
   const [mode, setMode] = useState<'headline' | 'list'>('headline');
   const words = 'Small motion details make software feel calm and direct'.split(' ');
@@ -8,7 +10,7 @@ export function Demo() {
 
   const replay = () => {
     setShown(false);
-    window.setTimeout(() => setShown(true), 120);
+    later(() => setShown(true), 120);
   };
 
   return (

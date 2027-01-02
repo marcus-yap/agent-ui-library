@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Check, Loader2 } from 'lucide-react';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const states = ['Sign in', 'Signing in...', 'Signed in'] as const;
   const [idx, setIdx] = useState(0);
 
@@ -12,7 +14,7 @@ export function Demo() {
       return;
     }
     setIdx(1);
-    window.setTimeout(() => setIdx(2), 850);
+    later(() => setIdx(2), 850);
   };
 
   return (

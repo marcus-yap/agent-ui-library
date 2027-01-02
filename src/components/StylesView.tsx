@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { useFocusedEntry } from '../hooks/useFocusedEntry';
 import { useSlidingThumb } from '../hooks/useSlidingThumb';
 import type { CustomAccentSelection, FontPairing, LayoutBlueprint, StyleKit } from '../types/catalog';
+import { moveWithArrows } from '../utils/moveWithArrows';
 import { rankFonts, rankStyleKits } from '../utils/smartSearch';
 import { ClearableSearchInput } from './ClearableSearchInput';
 import { ViewHeader } from './ViewHeader';
@@ -50,6 +51,7 @@ export function StylesView({
   onSaveAccent,
 }: StylesViewProps) {
   const [subView, setSubView] = useState<StylesSubView>(initialSubView);
+  const tabsId = useId();
   const [subMotion, setSubMotion] = useState<{ dir: -1 | 0 | 1; seq: number }>({ dir: 0, seq: 0 });
   const { containerRef, itemRefs, thumb } = useSlidingThumb<StylesSubView, HTMLDivElement>(subView, true);
 
@@ -117,6 +119,7 @@ export function StylesView({
         <div
           ref={containerRef}
           role="tablist"
+          onKeyDown={moveWithArrows}
           aria-label="Styles sections"
           className="relative inline-flex items-center p-[3px] rounded-full bg-[var(--surface-subtle)] min-w-max"
         >
@@ -137,7 +140,10 @@ export function StylesView({
               }}
               type="button"
               role="tab"
+              id={`${tabsId}-${id}`}
               aria-selected={subView === id}
+              aria-controls={subView === id ? `${tabsId}-panel` : undefined}
+              tabIndex={subView === id ? 0 : -1}
               onClick={() => switchSubView(id)}
               className={`relative z-10 px-3.5 py-1.5 rounded-full text-[12.5px] font-medium whitespace-nowrap transition-colors cursor-pointer ${
                 subView === id ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
@@ -152,6 +158,9 @@ export function StylesView({
       <div className="overflow-x-clip">
         <div
           key={`${subView}-${subMotion.seq}`}
+          role="tabpanel"
+          id={`${tabsId}-panel`}
+          aria-labelledby={`${tabsId}-${subView}`}
           className={
             subMotion.seq === 0
               ? undefined
@@ -175,6 +184,10 @@ export function StylesView({
               total={fontPairings.length}
               options={fontOptions}
               onOptionsChange={setFontOptions}
+              onClearFilters={() => {
+                setFontOptions((o) => ({ ...o, family: 'all' }));
+                setQuery('');
+              }}
               highlightedId={highlightedFontId}
               selectedId={selectedFontId}
               onSelect={onSelectFont}

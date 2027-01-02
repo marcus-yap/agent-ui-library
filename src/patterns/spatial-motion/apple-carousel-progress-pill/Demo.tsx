@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
+import { prefersReducedMotion } from '../../../utils/motion';
 
 export function Demo() {
   const slides = [
@@ -8,7 +9,7 @@ export function Demo() {
     { label: 'Optics', tone: 'from-blue-600 to-indigo-800' },
   ];
   const [idx, setIdx] = useState(0);
-  const [playing, setPlaying] = useState(true);
+  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
   const [prog, setProg] = useState(0);
 
   useEffect(() => {
@@ -34,7 +35,7 @@ export function Demo() {
     <div className="w-56 flex flex-col items-center gap-2.5">
       <div className="w-full h-20 rounded-xl overflow-hidden relative">
         <div
-          className="h-full flex transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          className="h-full flex motion-safe:transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
           style={{ transform: `translateX(-${idx * 100}%)` }}
         >
           {slides.map((s) => (
@@ -70,7 +71,7 @@ export function Demo() {
                 className="flex h-6 min-w-6 items-center justify-center cursor-pointer"
               >
                 <span
-                  className="relative h-2 rounded-full bg-[var(--ring-strong)] overflow-hidden transition-[width] duration-200"
+                  className="relative h-2 rounded-full bg-[var(--ring-strong)] overflow-hidden motion-safe:transition-[width] duration-200"
                   style={{ width: active ? 32 : 8 }}
                 >
                   {active && (

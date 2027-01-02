@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Bold, Italic, Link2, Underline } from 'lucide-react';
 import { releaseTouch } from '../../touch';
 
@@ -14,6 +14,13 @@ export function Demo() {
   const delayRef = useRef<number | null>(null);
   const coolRef = useRef<number | null>(null);
   const btnWidth = 40;
+  useEffect(
+    () => () => {
+      if (delayRef.current !== null) clearTimeout(delayRef.current);
+      if (coolRef.current !== null) clearTimeout(coolRef.current);
+    },
+    [],
+  );
 
   const enter = (i: number) => {
     if (coolRef.current !== null) clearTimeout(coolRef.current);

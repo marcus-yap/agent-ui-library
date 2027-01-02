@@ -352,14 +352,14 @@ export function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
     case 'skeleton-screen':
       return good ? (
         <div className="w-48 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-3 flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-full bg-[var(--surface-hover)] animate-pulse shrink-0" />
+          <div className="w-9 h-9 rounded-full bg-[var(--surface-hover)] motion-safe:animate-pulse shrink-0" />
           <div className="flex-1 space-y-1.5">
-            <div className="h-2.5 w-3/4 rounded bg-[var(--surface-hover)] animate-pulse" />
-            <div className="h-2 w-1/2 rounded bg-[var(--surface-subtle)] animate-pulse" />
+            <div className="h-2.5 w-3/4 rounded bg-[var(--surface-hover)] motion-safe:animate-pulse" />
+            <div className="h-2 w-1/2 rounded bg-[var(--surface-subtle)] motion-safe:animate-pulse" />
           </div>
         </div>
       ) : (
-        <div className="w-9 h-9 rounded-full border-2 border-[var(--ring-strong)] border-t-[var(--ink)] animate-spin" />
+        <div className="w-9 h-9 rounded-full border-2 border-[var(--ring-strong)] border-t-[var(--ink)] motion-safe:animate-spin" />
       );
 
     case 'compositor-properties':
@@ -440,7 +440,7 @@ export function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
       return (
         <div className="w-44 rounded-xl bg-[var(--surface)] shadow-[0_0_0_1px_var(--ring)] p-3 flex items-center justify-between text-[11px] font-mono">
           <span className="text-[var(--ink)]">{good ? 'opacity 120ms' : 'bounce 800ms'}</span>
-          <span className={`w-2.5 h-2.5 rounded-full ${good ? 'bg-emerald-500' : 'bg-rose-500 animate-bounce'}`} />
+          <span className={`w-2.5 h-2.5 rounded-full ${good ? 'bg-emerald-500' : 'bg-rose-500 motion-safe:animate-bounce'}`} />
         </div>
       );
 
@@ -900,7 +900,7 @@ export function DictionaryVisual({ id, good }: { id: string; good: boolean }) {
         </div>
       ) : (
         <div className="flex flex-col items-center gap-2.5 text-[11.5px] text-[var(--ink-muted)]">
-          <div className="w-7 h-7 rounded-full border-2 border-[var(--ring-strong)] border-t-[var(--ink)] animate-spin" />
+          <div className="w-7 h-7 rounded-full border-2 border-[var(--ring-strong)] border-t-[var(--ink)] motion-safe:animate-spin" />
           Please wait…
         </div>
       );

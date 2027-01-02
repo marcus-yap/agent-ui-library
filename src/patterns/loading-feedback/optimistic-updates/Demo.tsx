@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Heart } from 'lucide-react';
+import { useLater } from '../../useLater';
 
 export function Demo() {
+  const later = useLater();
   const [optimistic, setOptimistic] = useState(true);
   const [liked, setLiked] = useState(false);
   const [count, setCount] = useState(42);
@@ -14,10 +16,10 @@ export function Demo() {
       setLiked(next);
       setCount((c) => c + (next ? 1 : -1));
       setSyncing(true);
-      window.setTimeout(() => setSyncing(false), 600);
+      later(() => setSyncing(false), 600);
     } else {
       setSyncing(true);
-      window.setTimeout(() => {
+      later(() => {
         setLiked(next);
         setCount((c) => c + (next ? 1 : -1));
         setSyncing(false);

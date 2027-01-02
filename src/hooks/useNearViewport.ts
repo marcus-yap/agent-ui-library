@@ -8,15 +8,24 @@ export function useNearViewport<T extends Element>(margin = 600) {
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    let inside = false;
     const io = new IntersectionObserver(
       (entries) => {
-        const inside = entries[entries.length - 1].isIntersecting;
+        inside = entries[entries.length - 1].isIntersecting;
         if (inside || !el.contains(document.activeElement)) setNear(inside);
       },
       { rootMargin: `${margin}px 0px` },
     );
+    // The focus leaves an element that is already off screen.
+    const onFocusOut = (e: Event) => {
+      if (!inside && !el.contains((e as FocusEvent).relatedTarget as Node | null)) setNear(false);
+    };
     io.observe(el);
-    return () => io.disconnect();
+    el.addEventListener('focusout', onFocusOut);
+    return () => {
+      io.disconnect();
+      el.removeEventListener('focusout', onFocusOut);
+    };
   }, [margin]);
 
   return [ref, near] as const;

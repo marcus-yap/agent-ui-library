@@ -34,6 +34,7 @@ function TwoWaySwitch<Id extends string>({ value, options, onChange }: TwoWaySwi
         <button
           key={id}
           type="button"
+          aria-pressed={value === id}
           onClick={() => onChange(id)}
           className={`relative z-10 px-2.5 py-0.5 rounded-full transition-colors cursor-pointer ${
             value === id ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
@@ -58,6 +59,7 @@ export function DetailDrawer({ item, inPack, onTogglePack, onClose }: DetailDraw
 
   useEffect(() => {
     if (!item) return;
+    if (panelRef.current) panelRef.current.scrollTop = 0;
     setDrawerScrolled(false);
     setPromptMode('quick');
     setCodeLang('web');

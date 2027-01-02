@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { moveWithArrows } from '../../../utils/moveWithArrows';
 
 export function Demo() {
   const options = ['Day', 'Week', 'Month'];
@@ -7,6 +8,7 @@ export function Demo() {
     <div
       role="tablist"
       aria-label="Timeframe"
+      onKeyDown={moveWithArrows}
       className="relative inline-grid grid-cols-3 p-1 rounded-xl bg-zinc-200/70 dark:bg-zinc-800/80 w-56"
     >
       <span
@@ -20,6 +22,7 @@ export function Demo() {
           type="button"
           role="tab"
           aria-selected={index === i}
+          tabIndex={index === i ? 0 : -1}
           onClick={() => setIndex(i)}
           className={`relative z-10 py-1.5 text-xs font-medium rounded-lg transition-colors cursor-pointer ${
             index === i ? 'text-[var(--ink)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'

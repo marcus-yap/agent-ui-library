@@ -2,6 +2,7 @@ import { FONT_CATEGORIES } from '../../data/fonts';
 import type { FontCategoryId, FontPairing } from '../../types/catalog';
 import { BrandToggleButton } from '../BrandToggleButton';
 import { CopyButton } from '../CopyButton';
+import { EmptyResults } from '../EmptyResults';
 
 export interface FontOptions {
   family: 'all' | FontCategoryId;
@@ -80,12 +81,13 @@ interface FontsPanelProps {
   total: number;
   options: FontOptions;
   onOptionsChange: (next: FontOptions) => void;
+  onClearFilters: () => void;
   highlightedId: string | null;
   selectedId?: string | null;
   onSelect?: (id: string) => void;
 }
 
-export function FontsPanel({ fonts, total, options, onOptionsChange, highlightedId, selectedId, onSelect }: FontsPanelProps) {
+export function FontsPanel({ fonts, total, options, onOptionsChange, onClearFilters, highlightedId, selectedId, onSelect }: FontsPanelProps) {
   const change = (patch: Partial<FontOptions>) => onOptionsChange({ ...options, ...patch });
 
   return (
@@ -122,6 +124,7 @@ export function FontsPanel({ fonts, total, options, onOptionsChange, highlighted
               <button
                 key={id}
                 type="button"
+                aria-pressed={options.scale === id}
                 onClick={() => change({ scale: id })}
                 className={`px-3 py-1 rounded-full text-[11.5px] font-medium cursor-pointer ${
                   options.scale === id ? 'bg-[var(--ink)] text-[var(--bg)]' : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
@@ -134,6 +137,9 @@ export function FontsPanel({ fonts, total, options, onOptionsChange, highlighted
         </div>
       </div>
 
+      {fonts.length === 0 && (
+        <EmptyResults title="No matching fonts" hint={`Clear your filters to see all ${total} font pairings.`} onClear={onClearFilters} />
+      )}
       <div className="grid sm:grid-cols-2 3xl:grid-cols-3 gap-x-7 gap-y-9">
         {fonts.map((font) => (
           <FontCard

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { CSSProperties } from 'react';
+import { moveWithArrows } from '../utils/moveWithArrows';
 import { H, MainButton, Top } from './ui';
 
 /** Each color changes the whole page. Text stays at 4.5:1 or more on each one. */
@@ -24,7 +25,7 @@ export default function Speaker() {
       <div className="relative flex-1 min-h-0 flex items-center justify-center overflow-hidden">
         <svg viewBox="0 0 320 200" role="img" aria-label={two ? 'Two speakers' : `${c.name} speaker`} className="h-full w-full">
           {[1, 2, 3, 4].map((ring) => (
-            <circle key={ring} cx="160" cy="100" fill="none" stroke={c.edge} strokeWidth="1.5" opacity={0.42 - ring * 0.08} style={{ r: `${44 + ring * (5 + size * 0.75)}px`, transition: 'r 400ms ease-out' } as CSSProperties} className="motion-reduce:!transition-none" />
+            <circle key={ring} cx="160" cy="100" r="44" fill="none" stroke={c.edge} strokeWidth="1.5" vectorEffect="non-scaling-stroke" opacity={0.42 - ring * 0.08} style={{ transformOrigin: '160px 100px', transform: `scale(${1 + (ring * (5 + size * 0.75)) / 44})` }} className="transition-transform duration-[400ms] ease-out motion-reduce:transition-none" />
           ))}
           {(two ? [118, 202] : [160]).map((x) => (
             <g key={x}>
@@ -45,12 +46,12 @@ export default function Speaker() {
         {size} square meters: volume at {volume}%, {hours} hours on a charge. {advice}
       </p>
       <div className="mt-3 flex items-center justify-between gap-3">
-        <div role="radiogroup" aria-label="Color" className="flex gap-2">
+        <div role="radiogroup" aria-label="Color" onKeyDown={moveWithArrows} className="flex gap-2">
           {COLORS.map((option, i) => (
-            <button key={option.name} type="button" role="radio" aria-checked={color === i} aria-label={option.name} onClick={() => setColor(i)} className="w-8 h-8 rounded-[10px] cursor-pointer" style={{ backgroundColor: option.body, boxShadow: color === i ? `0 0 0 2px ${c.bg}, 0 0 0 4px ${option.edge}` : undefined }} />
+            <button key={option.name} type="button" role="radio" aria-checked={color === i} tabIndex={color === i ? 0 : -1} aria-label={option.name} onClick={() => setColor(i)} className="w-8 h-8 rounded-[10px] cursor-pointer" style={{ backgroundColor: option.body, boxShadow: color === i ? `0 0 0 2px ${c.bg}, 0 0 0 4px ${option.edge}` : undefined }} />
           ))}
         </div>
-        <MainButton className="rounded-full">Buy {two ? 'two' : 'one'}, ${two ? 349 : 189}</MainButton>
+        <MainButton done="In your bag" about={`${color} ${two}`} className="rounded-full"><span>Buy {two ? 'two' : 'one'}, ${two ? 349 : 189}</span></MainButton>
       </div>
     </div>
   );

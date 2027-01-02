@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
 import { Undo2, X } from 'lucide-react';
 import { useDragAway } from '../hooks/useDragAway';
+import { prefersReducedMotion } from '../utils/motion';
 
 export interface ToastNotice {
   id: number;
@@ -24,6 +25,7 @@ function SwipeRow({ onAway, ...props }: { onAway: () => void } & ComponentProps<
     target: ref,
     direction: 'side',
     onAway: (distance) => {
+      if (prefersReducedMotion()) return onAway();
       const gone = ref.current?.animate(
         { translate: [`${distance}px 0`, `${Math.sign(distance) * 120}% 0`], opacity: [1, 0] },
         { duration: 160, easing: 'ease-out', fill: 'forwards' },
@@ -36,8 +38,9 @@ function SwipeRow({ onAway, ...props }: { onAway: () => void } & ComponentProps<
 }
 
 export function UndoToast({ toasts, onDismiss }: UndoToastProps) {
-  const [paused, setPaused] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const paused = hovered || focused;
   const remainingRef = useRef<Map<number, number>>(new Map());
   const startedAtRef = useRef<number>(Date.now());
   const timersRef = useRef<Map<number, number>>(new Map());
@@ -85,34 +88,40 @@ export function UndoToast({ toasts, onDismiss }: UndoToastProps) {
 
   useEffect(() => () => clearTimers(), []);
 
-  if (toasts.length === 0) return null;
+  // A toast that goes away under the pointer or with the focus sends no leave or blur event.
+  const empty = toasts.length === 0;
+  const regionRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (empty) setHovered(false);
+    if (!regionRef.current?.contains(document.activeElement)) setFocused(false);
+  }, [toasts, empty]);
 
   const visible = toasts.slice(-3).reverse();
 
+  // The region stays in the page when it is empty. Screen readers announce only changes to a region they know.
   return (
     <div
+      ref={regionRef}
       role="status"
       aria-live="polite"
-      onPointerEnter={() => {
-        setPaused(true);
-        setExpanded(true);
-      }}
-      onPointerLeave={() => {
-        setPaused(false);
-        setExpanded(false);
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={(e) => setFocused(e.target.matches(':focus-visible'))}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
       }}
       className="fixed top-16 right-4 sm:right-5 z-[60] w-[calc(100vw-2rem)] max-w-[300px] pointer-events-none"
-      style={{ height: expanded ? `${visible.length * 58}px` : '56px' }}
+      style={{ height: empty ? 0 : paused ? `${visible.length * 58}px` : '56px' }}
     >
       {visible.map((toast, depth) => (
         <SwipeRow
           key={toast.id}
           onAway={() => onDismiss(toast.id)}
           style={{
-            transform: expanded
+            transform: paused
               ? `translateY(${depth * 56}px) scale(1)`
               : `translateY(${depth * 7}px) scale(${1 - depth * 0.045})`,
-            opacity: expanded ? 1 : Math.max(0.55, 1 - depth * 0.22),
+            opacity: paused ? 1 : Math.max(0.55, 1 - depth * 0.22),
             zIndex: 30 - depth,
           }}
           className="toast-enter pointer-events-auto touch-pan-y select-none absolute inset-x-0 top-0 overflow-hidden rounded-2xl bg-[var(--surface-elevated)] shadow-[var(--shadow-elevated)] px-3.5 py-2.5 flex items-center justify-between gap-2.5 transition-[transform,opacity] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]"

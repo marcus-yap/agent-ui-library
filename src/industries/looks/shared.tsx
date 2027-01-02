@@ -1,6 +1,7 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { PALETTES } from '../../data/industryLooks';
 import type { Industry } from '../../types/catalog';
+import { moveWithArrows } from '../../utils/moveWithArrows';
 import { STUDIO, type Choice } from './content';
 
 /** Made with scripts/renders/render.mjs. */
@@ -88,9 +89,9 @@ export function Choices({ label, choices, index, onChoose, className, button, ch
   children?: (choice: Choice, on: boolean) => ReactNode;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className={className}>
+    <div role="radiogroup" aria-label={label} onKeyDown={moveWithArrows} className={className}>
       {choices.map((choice, i) => (
-        <button key={choice.label} type="button" role="radio" aria-checked={index === i} aria-label={choice.label} onClick={() => onChoose(i)} className={`cursor-pointer ${button(index === i)}`}>
+        <button key={choice.label} type="button" role="radio" aria-checked={index === i} tabIndex={index === i ? 0 : -1} onClick={() => onChoose(i)} className={`cursor-pointer ${button(index === i)}`}>
           {children ? children(choice, index === i) : choice.label}
         </button>
       ))}
