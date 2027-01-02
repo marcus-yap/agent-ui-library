@@ -1,18 +1,18 @@
 /** Connects the saved brand bag to the files and links built from it. Loaded with the checkout. */
-import { MAX_PACK_IDS, QUERY } from '../../api/_contract';
+import { MAX_BRIEF_LENGTH, MAX_LABEL_LENGTH, MAX_PACK_IDS, QUERY } from '../../api/_contract';
 import type { BrandBagState } from '../types/catalog';
 import type { ResolvedBrandBag } from '../utils/brandExport';
 import { industryFont, industryKit } from './industry';
 import { normalizeHex } from './palette';
-import { buildBrandFile, type BrandExportFormat, type BrandSpec } from './spec';
+import { buildBrandFile, cleanLabel, type BrandExportFormat, type BrandSpec } from './spec';
 
 /** The picks as the input of buildBrandFile(). */
 export function toBrandSpec(resolved: ResolvedBrandBag): BrandSpec {
   const { state, styleKit, fontPairing, ...lists } = resolved;
   return {
     ...lists,
-    name: state.projectName.trim(),
-    brief: state.brief.trim(),
+    name: cleanLabel(state.projectName, MAX_LABEL_LENGTH),
+    brief: cleanLabel(state.brief, MAX_BRIEF_LENGTH),
     platform: state.targetPlatform,
     mode: state.colorMode,
     accent: state.customAccent ? normalizeHex(state.customAccent.hex) : null,
@@ -38,8 +38,10 @@ export function buildPackUrl(origin: string, state: BrandBagState, format: Brand
   const { maxLength } = QUERY.pack.ids.schema;
   if (ids.length === 0 || ids.length > MAX_PACK_IDS || ids.join(',').length > maxLength) return null;
   const params = new URLSearchParams({ export: format, ids: ids.join(',') });
-  if (state.projectName.trim()) params.set('name', state.projectName.trim());
-  if (state.brief.trim()) params.set('brief', state.brief.trim());
+  const name = cleanLabel(state.projectName, MAX_LABEL_LENGTH);
+  const brief = cleanLabel(state.brief, MAX_BRIEF_LENGTH);
+  if (name) params.set('name', name);
+  if (brief) params.set('brief', brief);
   if (state.targetPlatform !== 'cross-platform') params.set('platform', state.targetPlatform);
   if (state.colorMode !== 'both') params.set('mode', state.colorMode);
   if (state.industryId && state.industryLook !== 'illustrated') params.set('look', state.industryLook);

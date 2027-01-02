@@ -1,5 +1,5 @@
 import type { QueryParam } from './_contract.js';
-import { jsonProblemError } from './_errors.js';
+import { jsonProblemError, shorten } from './_errors.js';
 
 type Parsed<P> = { query: Record<keyof P, string>; error?: undefined } | { query?: undefined; error: Response };
 
@@ -17,8 +17,8 @@ function checkParam(name: string, param: QueryParam, value: string): Response | 
     });
 
   if (allowed && !allowed.includes(value)) {
-    return invalid(`Parameter "${name}" value "${value}" is not supported.`, `Pass one of: ${allowed.join(', ')}.`, {
-      received: value,
+    return invalid(`Parameter "${name}" value "${shorten(value)}" is not supported.`, `Pass one of: ${allowed.join(', ')}.`, {
+      received: shorten(value),
       allowed,
     });
   }
@@ -34,9 +34,9 @@ function checkParam(name: string, param: QueryParam, value: string): Response | 
     const range = { resolution: `Pass an integer ${name} between ${minimum} and ${maximum}.`, allowed: `integer ${minimum}..${maximum}` };
     if (!/^\d+$/.test(value)) {
       return invalid(
-        `Parameter "${name}" value "${value}" must be an integer between ${minimum} and ${maximum}.`,
+        `Parameter "${name}" value "${shorten(value)}" must be an integer between ${minimum} and ${maximum}.`,
         range.resolution,
-        { received: value, allowed: range.allowed },
+        { received: shorten(value), allowed: range.allowed },
       );
     }
     const number = Number.parseInt(value, 10);

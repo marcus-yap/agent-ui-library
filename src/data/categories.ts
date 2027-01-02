@@ -90,7 +90,7 @@ export const USE_CASES: { id: UseCaseId; label: string; description: string }[] 
 export const PROMPT_CATEGORIES: { id: PromptCategoryId; label: string; description: string }[] = [
   { id: 'writing-copy', label: 'Writing & UI Copy', description: 'Clear, direct prose rules like ASD-STE100 Simplified Technical English.' },
   { id: 'design-anti-slop', label: 'Design & Anti-Slop', description: 'DESIGN.md briefs, 3-step unslop workflows, and typography/color locks.' },
-  { id: 'motion-platform', label: 'Motion, Mobile & Desktop', description: 'Exact animation specs, Jakub Krehel 10% audits, and native-feeling polish passes.' },
+  { id: 'motion-platform', label: 'Motion, Mobile & Desktop', description: 'Exact animation specs, slow-motion audits, and native-feeling polish passes.' },
   { id: 'verification-workflow', label: 'Verification & Workflows', description: 'Real-browser verification loops, interview-first scoping, and artifact shipping.' },
   { id: 'prompt-anti-patterns', label: 'Prompt Anti-Patterns', description: 'Weak vague prompts vs. high-craft constrained prompts side-by-side.' },
 ];

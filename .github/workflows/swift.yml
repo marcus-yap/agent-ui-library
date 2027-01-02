@@ -9,7 +9,11 @@ on:
       - scripts/verify-swift.mjs
       - src/brand/**
       - src/data/fonts.ts
+      - src/data/industries.ts
+      - src/data/industryLooks.ts
       - src/data/styles.ts
+      - src/utils/brandExport.ts
+      - src/utils/contrast.ts
       - src/patterns/**/meta.ts
 
 permissions:

@@ -45,15 +45,28 @@ export function normalizeHex(raw: string): string | null {
 
 const hexToRgb = (hex: string): Rgb => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16)) as Rgb;
 
-/** A hex or rgba() color as the solid hex it shows over `under`. */
-export function flatten(color: string, under: string): string {
-  const hex = normalizeHex(color);
-  if (hex) return hex;
-  const parts = color.match(/[\d.]+/g)?.map(Number);
-  if (!parts || parts.length < 3) return under;
-  const alpha = parts[3] ?? 1;
-  return toHex(hexToRgb(under).map((base, i) => base + (parts[i] - base) * alpha));
+/** Red, green, and blue from 0 to 255, and alpha from 0 to 1. Reads hex and rgb(), with commas or spaces, and percentages. */
+function parseColor(color: string): { rgb: Rgb; alpha: number } | null {
+  const solid = normalizeHex(color);
+  if (solid) {
+    const digits = color.trim().replace(/^#/, '');
+    const alpha = digits.length === 4 ? digits[3].repeat(2) : digits.slice(6);
+    return { rgb: hexToRgb(solid), alpha: alpha ? Number.parseInt(alpha, 16) / 255 : 1 };
+  }
+  if (!/^\s*rgba?\(/i.test(color)) return null;
+  const parts = [...color.matchAll(/([\d.]+)(%?)/g)].map(([, n, percent], i) => Number(n) * (percent ? (i < 3 ? 2.55 : 0.01) : 1));
+  if (parts.length < 3) return null;
+  return { rgb: parts.slice(0, 3).map((v) => clamp(v, 0, 255)) as Rgb, alpha: clamp(parts[3] ?? 1) };
 }
+
+/** A hex or rgb() color as the solid hex it shows over `under`. */
+export function flatten(color: string, under: string): string {
+  const parsed = parseColor(color);
+  if (!parsed) return under;
+  return toHex(hexToRgb(under).map((base, i) => base + (parsed.rgb[i] - base) * parsed.alpha));
+}
+
+const isSolid = (color: string) => parseColor(color)?.alpha === 1;
 
 // Oklab conversions, after Björn Ottosson.
 export function oklchToHex(l: number, c: number, hDeg: number): string {
@@ -98,7 +111,7 @@ const isDark = (palette: StylePalette) => (hexToLuminance(flatten(palette.bg, '#
 function visibleAccent(accent: string, behind: string[], dark: boolean): string {
   let { l, c, h } = hexToOklch(accent);
   let next = accent;
-  while (behind.some((under) => (contrastRatio(next, under) ?? 21) < 3) && l > 0.05 && l < 0.98) {
+  while (behind.some((under) => (contrastRatio(next, under) ?? 21) < 3) && (dark ? l < 0.98 : l > 0.05)) {
     l += dark ? 0.02 : -0.02;
     next = oklchToHex(l, c, h);
   }
@@ -113,7 +126,7 @@ function otherMode(palette: StylePalette, toDark: boolean): StylePalette {
   const hue = tint.c > 0.004 ? tint.h : inkTint.h;
   const chroma = Math.min(Math.max(tint.c, inkTint.c), 0.016);
   const shade = (l: number, c = chroma) => oklchToHex(l, c, hue);
-  const solidBorder = normalizeHex(palette.border) !== null;
+  const solidBorder = isSolid(palette.border);
   const ink = shade(toDark ? 0.95 : 0.22);
   return {
     bg: shade(toDark ? 0.17 : 0.975),
@@ -155,7 +168,7 @@ function toTheme(palette: StylePalette, dark: boolean, accentOverride: string | 
     onAccent: onColor(accent).toUpperCase(),
     accentText: readable(accent),
     border: palette.border,
-    control: normalizeHex(palette.border) ?? visibleLine(),
+    control: isSolid(palette.border) ? flatten(palette.border, bg) : visibleLine(),
     danger: readable(dark ? '#FF6B5E' : '#C4281C'),
   };
 }

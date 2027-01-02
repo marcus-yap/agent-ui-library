@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadTs } from './_loadTs.mjs';
@@ -141,6 +142,7 @@ for (const slug of ['about', 'contact', 'accessibility', 'privacy', 'developers'
     const html = fs.readFileSync(htmlPath, 'utf8');
     assert.match(html, /<html\s+lang="en"/i);
     assert.ok(html.includes(`rel="canonical" href="${SITE_URL}/${slug}"`), `Bad canonical on ${slug}`);
+    assert.ok(html.includes(`rel="alternate" type="text/markdown" href="/${slug}.md"`), `No Markdown link on ${slug}`);
     assert.match(html, /<meta\s+property="og:type"\s+content="website"/i);
     assert.ok(html.includes(`content="${SITE_URL}/api/og"`), `Missing og:image on ${slug}`);
     const h1Match = html.match(/<h1>([\s\S]+?)<\/h1>/i);
@@ -295,7 +297,8 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
   const searchMod = await loadTs('api/search.ts');
   const packMod = await loadTs('api/pack.ts');
   const tokensMod = await loadTs('api/tokens.ts');
-  const errorsMod = await loadTs('api/_errors.ts');
+  const ogMod = await loadTs('api/og.ts');
+  const fetchMod = await loadTs('api/_publicFetch.ts');
 
   const { API_SCHEMAS } = await loadTs('src/schemas/api.ts');
   const contract = await loadTs('api/_contract.ts');
@@ -329,6 +332,22 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
       const issue = schema.safeParse(body).error?.issues[0];
       assert.ok(!issue, `${name} ${issue?.path.join('.')}: ${issue?.message}`);
     }
+  });
+
+  check('code that runs on Vercel imports files with their .js extension', () => {
+    const queue = ['proxy.ts', ...fs.readdirSync(path.join(rootDir, 'api')).filter((name) => name.endsWith('.ts')).map((name) => `api/${name}`)];
+    const seen = new Set(queue);
+    for (const file of queue) {
+      const source = fs.readFileSync(path.join(rootDir, file), 'utf8');
+      // `import type` is gone at run time, so it needs no extension.
+      for (const [, target] of source.matchAll(/^(?:import|export)\s(?!type\s)[^;]*?from\s+'(\.[^']*)'/gm)) {
+        assert.match(target, /\.js$/, `${file} imports ${target}`);
+        const next = path.posix.join(path.posix.dirname(file), target).replace(/\.js$/, '.ts');
+        if (!seen.has(next)) queue.push(next);
+        seen.add(next);
+      }
+    }
+    assert.ok(seen.has('src/brand/spec.ts'), 'The check did not follow the imports');
   });
 
   check('vercel.json API headers match the API contract', () => {
@@ -551,16 +570,69 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
     assert.ok(body.totals.dictionary >= 25, `Expected >= 25 dictionary terms, got ${body.totals.dictionary}`);
   });
 
-  await checkAsync('api/md GET & rateLimitedProblemError -> standard headers + Retry-After', async () => {
+  await checkAsync('api/md GET -> standard headers', async () => {
     const mdRes = await mdMod.GET(new Request(`${SITE_URL}/api/md`));
     assert.equal(mdRes.status, 200);
     assertApiStdHeaders(mdRes, 'api/md');
-    const r429 = errorsMod.rateLimitedProblemError(45);
-    assert.equal(r429.status, 429);
-    assertDynamicRateLimitHeaders(r429, 'rateLimitedProblemError');
-    assert.equal(r429.headers.get('x-ratelimit-remaining'), '0');
-    assert.equal(r429.headers.get('retry-after'), '45');
-    assert.equal((await r429.json()).code, 'rate_limit_exceeded');
+  });
+
+  check('api/preview only fetches public addresses', () => {
+    const blocked = ['127.0.0.1', '10.1.2.3', '100.64.0.1', '169.254.169.254', '172.16.0.1', '192.168.1.1', '0.0.0.0', '224.0.0.1', '255.255.255.255', '::', '::1', '::ffff:10.0.0.1', '::ffff:a00:1', '64:ff9b::a9fe:a9fe', 'fc00::1', 'fe80::1', 'ff02::1', '2001:db8::1', '2002:7f00:1::', 'not-an-address'];
+    for (const address of blocked) assert.equal(fetchMod.isPublicAddress(address), false, address);
+    for (const address of ['1.1.1.1', '172.32.0.1', '2606:4700:4700::1111']) assert.equal(fetchMod.isPublicAddress(address), true, address);
+
+    const badUrls = ['http://example.com/', 'https://example.com:8443/', 'https://user:pass@example.com/', 'https://localhost/', 'https://localhost./', 'https://127.0.0.1/', 'https://2130706433/', 'https://0x7f.1/', 'https://[::1]/', 'https://[::ffff:127.0.0.1]/', 'file:///etc/passwd', 'example.com'];
+    for (const url of badUrls) assert.equal(fetchMod.isPublicUrl(url), false, url);
+    for (const url of ['https://example.com/a.png', 'https://example.com:443/']) assert.equal(fetchMod.isPublicUrl(url), true, url);
+  });
+
+  await checkAsync('api/preview checks the address that a host name resolves to', async () => {
+    const lookup = (host) => new Promise((resolve) => fetchMod.publicLookup(host, { all: true }, (error) => resolve(error?.message)));
+    assert.match((await lookup('localhost')) ?? '', /does not resolve to a public address/);
+  });
+
+  check('api/preview trusts the bytes of an image, not its stated type', () => {
+    const bytes = (...parts) => Buffer.concat(parts.map((part) => (typeof part === 'string' ? Buffer.from(part, 'latin1') : Buffer.from(part))));
+    for (const [data, type] of [
+      [bytes('\x89PNG\r\n\x1a\n', 'data'), 'image/png'],
+      [bytes([0xff, 0xd8, 0xff, 0xe0]), 'image/jpeg'],
+      [bytes('RIFF', [1, 2, 3, 4], 'WEBP'), 'image/webp'],
+      [bytes([0, 0, 0, 32], 'ftypavif'), 'image/avif'],
+      [bytes('GIF89a'), 'image/gif'],
+      [bytes('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>'), null],
+      [bytes('<!doctype html>'), null],
+      [bytes(''), null],
+    ]) assert.equal(previewMod.rasterType(data), type);
+    const image = (content) => previewMod.extractMetaImage(`<meta property="og:image" content="${content}">`, 'https://example.com/page');
+    assert.equal(image('/og?a=1&amp;b=2'), 'https://example.com/og?a=1&b=2');
+  });
+
+  check('SVG responses cannot run scripts, and api/og answers OPTIONS', () => {
+    assert.match(contract.SVG_HEADERS['Content-Security-Policy'], /default-src 'none'.*sandbox/);
+    assert.equal(ogMod.OPTIONS().status, 204);
+  });
+
+  check('Accept picks Markdown only when it ranks first', () => {
+    for (const [accept, markdown] of [
+      ['text/markdown', true],
+      ['text/markdown, text/html;q=0.8', true],
+      ['text/html, text/markdown;q=0.5', false],
+      ['application/json, text/markdown;q=0.5', false],
+      ['text/markdown;q=0', false],
+      ['*/*', false],
+      [null, false],
+    ]) assert.equal(contract.prefersMarkdown(accept), markdown, String(accept));
+  });
+
+  await checkAsync('errors shorten what the caller sent, and /api/search.html is not an endpoint', async () => {
+    const long = 'x'.repeat(5000);
+    for (const res of [
+      proxy(new Request(`${SITE_URL}/api/${long}`)),
+      proxy(new Request(`${SITE_URL}/api/v1/health`, { headers: { 'X-API-Version': long } })),
+      await searchMod.GET(new Request(`${SITE_URL}/api/search?type=${long}`)),
+      await previewMod.GET(new Request(`${SITE_URL}/api/preview?id=${long}`)),
+    ]) assert.ok((await res.text()).length < 3000, 'An error repeats a long value');
+    assert.equal(proxy(new Request(`${SITE_URL}/api/search.html`)).status, 404);
   });
 
   await checkAsync('api/preview missing & unknown id -> 400 / 404 problem+json', async () => {
@@ -644,6 +716,9 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
     assert.equal(rBadAccent.status, 400);
     assert.equal((await rBadAccent.json()).code, 'invalid_parameter');
 
+    const usage = await packMod.GET(new Request(`${SITE_URL}/api/pack?format=json`));
+    assert.ok(API_SCHEMAS.PromptPackUsageResponse.strict().safeParse(await usage.json()).success, 'The usage answer does not match its schema');
+
     for (const [hex, status] of [['#07e', 200], ['#07ef', 200], ['#0071e3', 200], ['#0071e3ff', 200], ['#12345', 400], ['#1234567', 400]]) {
       const res = await packMod.GET(new Request(`${SITE_URL}/api/pack?ids=overshoot-toggle&accent=${encodeURIComponent(hex)}`));
       assert.equal(res.status, status, `accent ${hex} returned ${res.status}`);
@@ -686,6 +761,38 @@ check('CLI uimd.mjs and agent-ui-library.mjs alias --help and --version', () => 
   assert.match(verOut, /^uimd v\d+\.\d+\.\d+/);
   const aliasVer = execFileSync(process.execPath, [aliasPath, '--version'], { encoding: 'utf8' });
   assert.match(aliasVer, /^uimd v\d+\.\d+\.\d+/);
+});
+
+await checkAsync('CLI sends the right request, and reports errors as documented', async () => {
+  const cliPath = path.join(rootDir, 'packages', 'cli', 'bin', 'uimd.mjs');
+  const requests = [];
+  const server = http.createServer((req, res) => {
+    requests.push(req.url);
+    if (req.url.startsWith('/base/api/v1/health')) res.writeHead(502, { 'Content-Type': 'text/html' }).end('<h1>Bad gateway</h1>');
+    else res.end('{}');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const run = (...args) =>
+    new Promise((resolve) => {
+      const base = `http://127.0.0.1:${server.address().port}/base/?x=1#y`;
+      execFile(process.execPath, [cliPath, ...args, '--base-url', base], (error, stdout, stderr) => resolve({ code: error?.code ?? 0, stdout, stderr }));
+    });
+  try {
+    assert.equal((await run('pack', 'bistro', '--look', 'minimal', '--name', '-x-', '--json')).code, 0);
+    assert.equal(requests.at(-1), '/base/api/v1/pack?ids=bistro&name=-x-&look=minimal&format=json');
+    await run('search', 'glass', '--limit', '-5');
+    assert.equal(requests.at(-1), '/base/api/v1/search?q=glass&limit=-5&format=md');
+    const down = await run('health', '--json');
+    assert.equal(down.code, 1);
+    assert.equal(JSON.parse(down.stderr).status, 502);
+    const sent = requests.length;
+    for (const args of [['search', 'x', '--limt', '5'], ['search', 'x', '--limit', '--json'], ['health', '--json=1'], ['nope'], ['pack']]) {
+      assert.equal((await run(...args)).code, 2, args.join(' '));
+    }
+    assert.equal(requests.length, sent, 'A usage error still sent a request');
+  } finally {
+    server.close();
+  }
 });
 
 check('published CLI package has zero dependencies', () => {
@@ -764,7 +871,7 @@ check('public/robots.txt, llms files, and agent-skills manifest include API refs
   assert.equal(manifest.endpoints?.apiCatalog, `${SITE_URL}/.well-known/api-catalog`);
   assert.equal(manifest.endpoints?.developerPortal, `${SITE_URL}/developers`);
   assert.equal(manifest.endpoints?.cliDocs, `${SITE_URL}/cli`);
-  assert.equal(manifest.endpoints?.healthApi, `${SITE_URL}/api/health`);
+  assert.equal(manifest.endpoints?.healthApi, `${SITE_URL}/api/v1/health`);
   for (const s of manifest.skills) {
     assert.match(s.digest ?? '', /^sha256-[0-9a-f]{64}$/, `Missing/invalid digest on skill ${s.name}`);
     const filePath = path.join(rootDir, 'skills', s.name, 'SKILL.md');

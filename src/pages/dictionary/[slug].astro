@@ -37,11 +37,11 @@ const related = DICTIONARY_ENTRIES.filter((other) => other.category === entry.ca
   <div slot="stage" class="entry-compare">
     <figure>
       <div class="specimen-stage" set:html={visual(false)} />
-      <figcaption><strong>Avoid:</strong> {entry.badLabel}</figcaption>
+      <figcaption data-markdown><strong>Avoid:</strong> {entry.badLabel}</figcaption>
     </figure>
     <figure>
       <div class="specimen-stage" set:html={visual(true)} />
-      <figcaption><strong>Better:</strong> {entry.goodLabel}</figcaption>
+      <figcaption data-markdown><strong>Better:</strong> {entry.goodLabel}</figcaption>
     </figure>
   </div>
   <section>

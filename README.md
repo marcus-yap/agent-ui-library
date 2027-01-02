@@ -20,7 +20,7 @@
 - **28 self-contained frontend & design prompts** that copy cleanly with zero broken local file paths (ASD-STE100 plain technical English, DESIGN.md brief gate, 3-step unslop workflow, modern CSS audit, and HIG/WCAG/Vercel reviews).
 - **27 curated exemplar websites** with structured craft tear-downs, clickable notable pattern tags, and original style prompts.
 - **12 industry templates** (restaurants, salon, clinic, gym, agency, trades, products, and software), each with a live preview in six looks (minimal, modern, Apple-like, futuristic, editorial, and illustrated), colors, fonts, sample copy, page sections, and what that business needs.
-- **46 ecosystem resources** covering copy-paste component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.
+- **45 ecosystem resources** covering copy-paste component libraries, agent skills, motion guides, platform HIGs, and inspiration archives.
 <!-- AUTO:WHATS_INSIDE:END -->
 - **Build Your Brand Checkout + Spotlight Search (`⌘K`):** assemble a style kit, font pairing, custom accent, patterns, sounds, guidelines, and prompts into one downloadable `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, Cursor rule file, `tokens.css`, or shareable `/api/v1/pack` URL.
 

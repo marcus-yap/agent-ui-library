@@ -41,6 +41,7 @@ Options:
   --brief <text>                  What you are building, in one or two sentences (pack with --export)
   --mode <mode>                   light | dark | both (pack)
   --accent <hex>                  Accent color that replaces the style kit's (pack)
+  --look <look>                   illustrated | minimal | modern | apple | futuristic | editorial (pack, for industry templates)
   --json                          Prefer JSON output and structured JSON errors on stderr
   --base-url <url>                Override API host (default: ${DEFAULT_BASE_URL})
   -v, --version                   Print CLI version
@@ -53,40 +54,40 @@ Examples:
   uimd tokens apple-hig --format css
 `;
 
+const BOOLEAN_FLAGS = new Set(['json', 'help', 'version']);
+const VALUE_FLAGS = new Set(['type', 'platform', 'render', 'limit', 'format', 'export', 'name', 'brief', 'mode', 'accent', 'look', 'base-url']);
+
 function parseArgs(argv) {
   const positionals = [];
   const flags = {};
+  const asJson = argv.includes('--json');
   for (let i = 0; i < argv.length; i += 1) {
     const token = argv[i];
     if (token === '--') {
       positionals.push(...argv.slice(i + 1));
       break;
     }
-    if (token.startsWith('--')) {
-      const eqIdx = token.indexOf('=');
-      if (eqIdx !== -1) {
-        const key = token.slice(2, eqIdx);
-        flags[key] = token.slice(eqIdx + 1);
-      } else {
-        const key = token.slice(2);
-        const next = argv[i + 1];
-        if (
-          key === 'json' ||
-          key === 'help' ||
-          key === 'version' ||
-          next === undefined ||
-          next.startsWith('-')
-        ) {
-          flags[key] = true;
-        } else {
-          flags[key] = next;
-          i += 1;
-        }
-      }
-    } else if (token === '-h') {
+    if (token === '-h') {
       flags.help = true;
     } else if (token === '-v') {
       flags.version = true;
+    } else if (token.startsWith('--')) {
+      const eqIdx = token.indexOf('=');
+      const key = token.slice(2, eqIdx === -1 ? undefined : eqIdx);
+      if (BOOLEAN_FLAGS.has(key)) {
+        if (eqIdx !== -1) failUsage(`Option "--${key}" does not take a value.`, asJson);
+        flags[key] = true;
+      } else if (!VALUE_FLAGS.has(key)) {
+        failUsage(`Unknown option "--${key}".`, asJson);
+      } else if (eqIdx !== -1) {
+        flags[key] = token.slice(eqIdx + 1);
+      } else {
+        // A value can start with one dash, such as `--limit -5`. Two dashes are the next option.
+        const next = argv[i + 1];
+        if (next === undefined || next.startsWith('--')) failUsage(`Option "--${key}" needs a value.`, asJson);
+        flags[key] = next;
+        i += 1;
+      }
     } else {
       positionals.push(token);
     }
@@ -154,7 +155,15 @@ async function fetchEndpoint(urlStr, accept, asJson) {
       parsed = null;
     }
     if (asJson) {
-      process.stderr.write((parsed ? JSON.stringify(parsed, null, 2) : body) + '\n');
+      // A proxy or a wrong host can answer with HTML. Scripts still get JSON.
+      const problem = parsed ?? {
+        code: 'http_error',
+        error: 'http_error',
+        status: res.status,
+        message: `${urlStr} answered ${res.status} ${res.statusText}`.trim(),
+        resolution: 'Retry shortly, or check the host in --base-url.',
+      };
+      process.stderr.write(`${JSON.stringify(problem, null, 2)}\n`);
     } else if (parsed && typeof parsed === 'object') {
       const code = parsed.code || parsed.error || 'api_error';
       const detail = parsed.detail || parsed.message || res.statusText;
@@ -199,7 +208,8 @@ async function main() {
   if (parsedBase.protocol !== 'https:' && parsedBase.protocol !== 'http:') {
     failUsage('Invalid --base-url: must use https:// or http://.', asJson);
   }
-  const baseUrl = rawBase.replace(/\/+$/, '');
+  // Without a query or a hash, which would end up in front of the API path.
+  const baseUrl = `${parsedBase.origin}${parsedBase.pathname.replace(/\/+$/, '')}`;
 
   if (command === 'health') {
     await fetchEndpoint(`${baseUrl}/api/v1/health`, 'application/json', asJson);
@@ -238,6 +248,7 @@ async function main() {
     if (typeof flags.platform === 'string') params.set('platform', flags.platform);
     if (typeof flags.mode === 'string') params.set('mode', flags.mode);
     if (typeof flags.accent === 'string') params.set('accent', flags.accent);
+    if (typeof flags.look === 'string') params.set('look', flags.look);
     const fmt = typeof flags.format === 'string' ? flags.format : asJson ? 'json' : 'md';
     params.set('format', fmt);
     const accept = fmt === 'json' ? 'application/json' : 'text/markdown';

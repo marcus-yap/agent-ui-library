@@ -128,7 +128,7 @@ export function rankLibrary(library: SearchableLibrary, query: string): RankedLi
     })),
     foundation: toResults('foundation', rankFoundations(library.foundations, q), (c) => ({
       title: c.title,
-      subtitle: `Guideline · ${c.authority}`,
+      subtitle: `Guideline · ${c.summary}`,
     })),
     prompt: toResults('prompt', rankPrompts(library.prompts, q), (p) => ({
       title: p.title,

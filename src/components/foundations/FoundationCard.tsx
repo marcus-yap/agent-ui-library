@@ -62,8 +62,6 @@ export function FoundationCard({ chapter, index, inPack, onTogglePack }: Foundat
           <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--ink-subtle)]">
             <span className="font-semibold text-[var(--accent-text)] tabular-nums">{chapterNum}</span>
             <span>·</span>
-            <span>{chapter.authority}</span>
-            <span>·</span>
             <span className="capitalize">{chapter.platforms.join(', ')}</span>
           </div>
           <h2 className="font-display text-[24px] sm:text-[28px] font-semibold tracking-[-0.025em] leading-tight text-[var(--ink)]">
