@@ -203,9 +203,40 @@ test('the detail sheet follows the finger, springs back from a short pull, and c
   await expect(inspect).toBeFocused();
 });
 
-test('nothing blocks a scroll on the homepage', async ({ page }) => {
-  await page.goto('/');
-  await page.waitForTimeout(500);
-  await drag(page, { x: 40, y: 700 }, { y: -60 }, { hold: 120 });
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(30);
+test.describe('the edge of the homepage hero', () => {
+  const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+  const contentTop = (page: Page) =>
+    page.evaluate(() => Math.round(document.getElementById('workspace-tabs')!.getBoundingClientRect().top + window.scrollY));
+
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/');
+    await page.waitForTimeout(500);
+  });
+
+  test('a short, slow drag bends the hero, and it springs back', async ({ page }) => {
+    await drag(page, { x: 40, y: 700 }, { y: -60 }, { hold: 120 });
+    await page.waitForTimeout(400);
+    expect(await scrollY(page)).toBe(0);
+    await expect(page.locator('#home-banner')).not.toHaveAttribute('data-pull');
+  });
+
+  test('one flick opens the patterns', async ({ page }) => {
+    await drag(page, { x: 40, y: 700 }, { y: -80 }, { steps: 4 });
+    await expect.poll(() => scrollY(page)).toBe(await contentTop(page));
+  });
+
+  test('one long drag opens the patterns, and one down goes back', async ({ page }) => {
+    await drag(page, { x: 40, y: 700 }, { y: -300 });
+    await expect.poll(() => scrollY(page)).toBe(await contentTop(page));
+    await page.waitForTimeout(300);
+    await drag(page, { x: 8, y: 300 }, { y: 300 });
+    await expect.poll(() => scrollY(page)).toBe(0);
+  });
+
+  test('reduced motion turns the resistance off', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await drag(page, { x: 40, y: 700 }, { y: -60 }, { hold: 120 });
+    expect(await scrollY(page)).toBeGreaterThan(30);
+  });
 });

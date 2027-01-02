@@ -68,7 +68,7 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 - Search (`⌘K`) keeps the last query and goes to the card. It does not open the detail drawer.
 - Use `ClearableSearchInput`, `CopyButton`, `BrandToggleButton`, and `useDialog`. Do not write new versions of them.
 - Every gesture is a shortcut. Give it a button or a key that does the same, and set `touch-action` (`touch-pan-y` for sideways swipes). Use `useDragAway` for sheets and toasts, and `releaseTouch` in demos that react to hover.
-- Do not block or change the page scroll. Do not put the scroll position in React state, because that renders the whole app on each frame.
+- Do not block or change the page scroll. The one exception is the edge between the homepage hero and Patterns (`src/app/heroBoundary.ts`). Marcus wants the resistance there, so do not remove it. Keep its limits: one flick or a second wheel step gets through, keys always pass, and reduced motion turns it off. Do not put the scroll position in React state, because that renders the whole app on each frame.
 - Follow the rules the site teaches: no `transition: all`, `100dvh` and not `100vh`, 44px touch targets (`.hit-slop-touch`), focus returned on close, sound off by default, and a reduced-motion version of each animation.
 
 ## Content Rules
