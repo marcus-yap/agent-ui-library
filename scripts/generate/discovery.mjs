@@ -25,7 +25,7 @@ export const agentSkillsManifest = () => ({
   schemaVersion: '1.0',
   name: 'uimd',
   version: APP_VERSION,
-  description: 'Cross-platform interactive UI craft, Apple HIG & platform guidelines, AI coding agent prompts, ecosystem directory, and anti-slop reference.',
+  description: 'Cross-platform interactive UI craft, Apple HIG & platform guidelines, UI/UX dictionary, Web Audio sounds, brand style kits, AI coding agent prompts, industry website templates, ecosystem directory, and anti-slop reference.',
   homepage: `${SITE_URL}/`,
   repository: REPO_URL,
   license: 'MIT',

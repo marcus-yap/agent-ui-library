@@ -25,7 +25,7 @@ Usage:
 Commands:
   health                          Check API status and live collection totals
   search [query]                  Search across all library collections
-  pack <id1,id2,...>              Bundle up to 40 IDs into DESIGN.md/CLAUDE.md/AGENTS.md/.cursorrules
+  pack <id1,id2,...>              Bundle up to 40 IDs into DESIGN.md, CLAUDE.md, AGENTS.md, or a Cursor rule file
   tokens [preset]                 Export apple-hig | dark-ladder | motion | all tokens
   openapi                         Print the OpenAPI 3.1.0 JSON specification
   help                            Show this help text

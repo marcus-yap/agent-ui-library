@@ -8,7 +8,7 @@ export function UnslopBanner() {
     {
       num: '02',
       title: 'Run the 3-step unslop audit',
-      detail: 'Copy the self-contained 3-step unslop prompt from the Prompts tab so your agent audits itself against every tell.',
+      detail: 'Copy the self-contained 3-step unslop prompt from the Prompts section so your agent audits itself against every tell.',
     },
     {
       num: '03',

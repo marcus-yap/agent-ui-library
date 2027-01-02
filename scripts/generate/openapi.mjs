@@ -184,7 +184,7 @@ export const openApiSpec = {
   info: {
     title: 'ui.md API',
     version: APP_VERSION,
-    summary: 'Versioned (/api/v1/*) read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, exemplar websites, and design tokens.',
+    summary: 'Versioned (/api/v1/*) read-only REST API for UI craft patterns, Apple HIG foundations, Web Audio sounds, style kits, fonts, prompts, industry templates, exemplar websites, and design tokens.',
     description:
       'Public, zero-authentication, read-only REST API for humans and AI coding agents. Canonical routes live under `/api/v1/*` (unversioned `/api/*` paths remain live as backward-compatible aliases to `v1`). Accepts optional `X-API-Version` (`v1` or `2026-01-01`). Breaking changes ship only under `/api/v2/*` with at least 180 days notice via RFC 9745 `Deprecation` and RFC 8594 `Sunset` headers. Returns JSON or Markdown (`Accept: text/markdown` or `format=md`), emits IETF `RateLimit-Policy` / `RateLimit` headers (`120` requests per `60s` per IP, `Retry-After` on `429`), enables CORS (`*`), and returns RFC 9457 `application/problem+json` error payloads.',
     termsOfService: `${SITE_URL}/privacy`,
@@ -298,7 +298,7 @@ export const openApiSpec = {
         operationId: 'build_prompt_pack',
         tags: ['Bundles'],
         summary: API_SUMMARIES.pack,
-        description: 'Combines up to 40 IDs from patterns, sounds, style kits, font pairings, blueprints, guidelines, prompts, websites, and ecosystem tools into one self-contained `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, or JSON bundle. Omit `ids` to receive usage instructions.',
+        description: 'Combines up to 40 IDs from patterns, dictionary terms, sounds, style kits, font pairings, blueprints, guidelines, prompts, industry templates, websites, and ecosystem tools into one self-contained `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, Cursor rule file, or JSON bundle. Omit `ids` to receive usage instructions.',
         security: [],
         parameters: [apiVersionParam(), ...queryParams('pack')],
         responses: {

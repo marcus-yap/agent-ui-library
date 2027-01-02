@@ -1,20 +1,20 @@
 # ui.md
 
-> Cross-platform UI craft, Web Audio sound recipes, brand style kits, font pairings, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), self-contained AI coding agent prompts, curated exemplar websites, and anti-slop reference — curated by Marcus.
+> Cross-platform UI craft, Web Audio sound recipes, brand style kits, font pairings, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), a UI/UX dictionary, self-contained AI coding agent prompts, industry website templates, curated exemplar websites, and anti-slop reference — curated by Marcus.
 
 - Live Showcase: https://uimd.dev/
 - Repository: https://github.com/marcus-yap/agent-ui-library
 - Curated by: Marcus Yap · MIT License
-- Totals: 196 patterns | 52 dictionary terms | 14 UI sounds | 19 style kits | 12 font pairings | 6 blueprints | 17 guidelines | 28 prompts | 64 websites | 45 ecosystem resources
+- Totals: 196 patterns | 52 dictionary terms | 14 UI sounds | 19 style kits | 12 font pairings | 6 blueprints | 17 guidelines | 28 prompts | 64 websites | 36 industry templates | 45 ecosystem resources
 
 ## How Coding Agents Should Use This Site
 
 1. Start with this compact index (`https://uimd.dev/llms.txt`), OpenAPI spec (`https://uimd.dev/openapi.json`), or send `Accept: text/markdown` to `https://uimd.dev/`.
-2. Use `https://uimd.dev/api/v1/search?q=<topic>&format=md` to fetch only the patterns, HIG rules, prompts, or reference sites needed.
-3. Use `https://uimd.dev/api/v1/pack?ids=<id1,id2>` to bundle selected IDs into one self-contained Markdown brief.
+2. Use `https://uimd.dev/api/v1/search?q=<topic>&format=md` to fetch only the patterns, dictionary terms, HIG rules, prompts, templates, or reference sites needed.
+3. Use `https://uimd.dev/api/v1/pack?ids=<id1,id2>` to bundle selected IDs into one self-contained Markdown brief. Add `export=design|claude|agents|cursorrules|tokens` to get a project file, and `look=<look>` to choose the look of an industry template.
 4. Use `https://uimd.dev/api/v1/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json` for starter tokens.
 5. Each pattern, dictionary term, guideline, and industry template below links to its own Markdown page. Open one to read the full entry.
-6. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.
+6. Fetch `/catalog.json`, `/dictionary.json`, `/foundations.json`, `/prompts.json`, `/industries.json`, `/websites.json`, `/sounds.json`, `/styles.json`, or `/ecosystem.json` for full structured records.
 7. Versioned `/api/v1/*` paths are canonical (optional `X-API-Version: v1` or `2026-01-01`); unversioned `/api/*` paths remain live aliases. See `/developers#versioning` for rate-limit headers (`RateLimit-Policy`, `RateLimit`, `Retry-After`) and the 180-day `Deprecation`/`Sunset` policy.
 
 ## Developer Portal, OpenAPI & CLI
@@ -23,7 +23,7 @@
 - [ui.md CLI (`uimd`)](https://uimd.dev/cli): Zero-dependency Node.js CLI (`npx uimd-dev` or `npm install -g uimd-dev`) for terminal and coding-agent workflows.
 - [OpenAPI 3.1.0 Specification](https://uimd.dev/openapi.json): Machine-readable API spec with unique `operationId`s, typed parameters, response schemas, and RFC 9457 error definitions.
 - [RFC 9727 API Catalog](https://uimd.dev/.well-known/api-catalog): Linkset JSON linking `service-desc`, `service-doc`, and `status`.
-- [GitHub Organization](https://github.com/marcus-yap): Maintainer profile and open-source repositories.
+- [GitHub Profile](https://github.com/marcus-yap): Maintainer profile and open-source repositories.
 
 ## Site Information
 
@@ -37,8 +37,8 @@
 Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 
 - [Health API](https://uimd.dev/api/v1/health): Service status, API version, rate limits, and live catalog counts.
-- [Search API](https://uimd.dev/api/v1/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (`q`, `type`, `platform`, `render`, `format=json|md`, `limit`).
-- [Prompt Pack API](https://uimd.dev/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.
+- [Search API](https://uimd.dev/api/v1/search?q=glass&format=md): Filter patterns, dictionary terms, sounds, style kits, fonts, foundations, prompts, websites, industry templates, and ecosystem resources (`q`, `type`, `platform`, `render`, `format=json|md`, `limit`).
+- [Prompt Pack API](https://uimd.dev/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec, or a project file (`export`, `look`, `brief`, `platform`, `mode`, `accent`).
 - [Starter Token API](https://uimd.dev/api/v1/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (`css`, `tailwind`, `json`, `download=1`).
 - [Website Preview API](https://uimd.dev/api/v1/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.
 - [Markdown Index API](https://uimd.dev/api/v1/md): Serves `llms.txt` with `Content-Type: text/markdown`.
@@ -47,7 +47,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 ## Machine-Readable Endpoints
 
 - [LLMs Index](https://uimd.dev/llms.txt): Compact Markdown index following llmstxt.org.
-- [Full LLM Reference](https://uimd.dev/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.
+- [Full LLM Reference](https://uimd.dev/llms-full.txt): Single-file verbose reference with full rules, prompts, templates, websites, and CSS snippets.
 - [Pattern Catalog JSON](https://uimd.dev/catalog.json): 196 cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.
 - [UI/UX Dictionary JSON](https://uimd.dev/dictionary.json): 52 interactive UI/UX dictionary terms mapping vague prompts to precise agent specs.
 - [Foundations & HIG JSON](https://uimd.dev/foundations.json): 17 design system and accessibility foundation chapters.
@@ -55,7 +55,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 - [Curated Websites JSON](https://uimd.dev/websites.json): 64 exemplar production websites with style prompts and notable pattern IDs.
 - [Industry Templates JSON](https://uimd.dev/industries.json): 36 website templates for kinds of business, with colors, fonts, voice, sample copy, page sections, and a prompt.
 - [UI Sounds JSON](https://uimd.dev/sounds.json): 14 procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.
-- [Styles & Blueprints JSON](https://uimd.dev/styles.json): 19 brand aesthetic kits and 6 responsive page layout blueprints.
+- [Styles & Blueprints JSON](https://uimd.dev/styles.json): 19 brand aesthetic kits, 12 font pairings, and 6 responsive page layout blueprints.
 - [Ecosystem Directory JSON](https://uimd.dev/ecosystem.json): 45 curated UI libraries, agent skills, motion guides, and HIG references.
 - [Agent Routing Guide](https://uimd.dev/AGENTS.md): Quick task routing table and repo defaults.
 - [Claude Guide](https://uimd.dev/CLAUDE.md): The same guide, at the path Claude Code looks for.
@@ -66,7 +66,7 @@ Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.
 
 Install all of them in a project: `npx skills add marcus-yap/agent-ui-library`
 
-- [ui-design-foundations](https://uimd.dev/skills/ui-design-foundations/SKILL.md): Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, and Gestalt.
+- [ui-design-foundations](https://uimd.dev/skills/ui-design-foundations/SKILL.md): Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, Vercel Guidelines, Emil Kowalski laws, OKLCH dark mode, accent polarity, motion vocab, typography math, WCAG 2.2 AA, keyboard and touch, Gestalt, responsive layout, forms, tables, and AI interfaces.
 - [ui-craft-motion](https://uimd.dev/skills/ui-craft-motion/SKILL.md): Web micro-interactions, easing curves, springs, and spatial motion patterns.
 - [ui-mobile-desktop](https://uimd.dev/skills/ui-mobile-desktop/SKILL.md): iOS, Android, macOS, and Windows native-feel patterns and ergonomics.
 - [ui-product-polish](https://uimd.dev/skills/ui-product-polish/SKILL.md): Perceived performance, SWR, optimistic UI, keyboard ergonomics, hit slop, typography, and forms.

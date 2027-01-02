@@ -27,21 +27,21 @@ const pageUrl = (folder, id) => `${SITE_URL}/${folder}/${id}.md`;
 const llmsLines = [
   '# ui.md',
   '',
-  '> Cross-platform UI craft, Web Audio sound recipes, brand style kits, font pairings, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), self-contained AI coding agent prompts, curated exemplar websites, and anti-slop reference — curated by Marcus.',
+  '> Cross-platform UI craft, Web Audio sound recipes, brand style kits, font pairings, Foundations & HIGs (Apple HIG & Liquid Glass, Material 3 Expressive, Fluent 2, WCAG 2.2 AA, OKLCH, Gestalt), a UI/UX dictionary, self-contained AI coding agent prompts, industry website templates, curated exemplar websites, and anti-slop reference — curated by Marcus.',
   '',
   `- Live Showcase: ${SITE_URL}/`,
   `- Repository: ${REPO_URL}`,
   `- Curated by: Marcus Yap · MIT License`,
-  `- Totals: ${items.length} patterns | ${dictionary.length} dictionary terms | ${sounds.length} UI sounds | ${styleKits.length} style kits | ${fontPairings.length} font pairings | ${layoutBlueprints.length} blueprints | ${foundations.length} guidelines | ${prompts.length} prompts | ${websites.length} websites | ${ecosystem.length} ecosystem resources`,
+  `- Totals: ${items.length} patterns | ${dictionary.length} dictionary terms | ${sounds.length} UI sounds | ${styleKits.length} style kits | ${fontPairings.length} font pairings | ${layoutBlueprints.length} blueprints | ${foundations.length} guidelines | ${prompts.length} prompts | ${websites.length} websites | ${industries.length} industry templates | ${ecosystem.length} ecosystem resources`,
   '',
   '## How Coding Agents Should Use This Site',
   '',
   `1. Start with this compact index (\`${SITE_URL}/llms.txt\`), OpenAPI spec (\`${SITE_URL}/openapi.json\`), or send \`Accept: text/markdown\` to \`${SITE_URL}/\`.`,
-  `2. Use \`${SITE_URL}/api/v1/search?q=<topic>&format=md\` to fetch only the patterns, HIG rules, prompts, or reference sites needed.`,
-  `3. Use \`${SITE_URL}/api/v1/pack?ids=<id1,id2>\` to bundle selected IDs into one self-contained Markdown brief.`,
+  `2. Use \`${SITE_URL}/api/v1/search?q=<topic>&format=md\` to fetch only the patterns, dictionary terms, HIG rules, prompts, templates, or reference sites needed.`,
+  `3. Use \`${SITE_URL}/api/v1/pack?ids=<id1,id2>\` to bundle selected IDs into one self-contained Markdown brief. Add \`export=design|claude|agents|cursorrules|tokens\` to get a project file, and \`look=<look>\` to choose the look of an industry template.`,
   `4. Use \`${SITE_URL}/api/v1/tokens?preset=apple-hig|dark-ladder|motion|all&format=css|tailwind|json\` for starter tokens.`,
   '5. Each pattern, dictionary term, guideline, and industry template below links to its own Markdown page. Open one to read the full entry.',
-  '6. Fetch `/catalog.json`, `/foundations.json`, `/prompts.json`, `/websites.json`, or `/ecosystem.json` for full structured records.',
+  '6. Fetch `/catalog.json`, `/dictionary.json`, `/foundations.json`, `/prompts.json`, `/industries.json`, `/websites.json`, `/sounds.json`, `/styles.json`, or `/ecosystem.json` for full structured records.',
   '7. Versioned `/api/v1/*` paths are canonical (optional `X-API-Version: v1` or `2026-01-01`); unversioned `/api/*` paths remain live aliases. See `/developers#versioning` for rate-limit headers (`RateLimit-Policy`, `RateLimit`, `Retry-After`) and the 180-day `Deprecation`/`Sunset` policy.',
   '',
   '## Developer Portal, OpenAPI & CLI',
@@ -50,7 +50,7 @@ const llmsLines = [
   `- [ui.md CLI (\`uimd\`)](${SITE_URL}/cli): Zero-dependency Node.js CLI (\`npx uimd-dev\` or \`npm install -g uimd-dev\`) for terminal and coding-agent workflows.`,
   `- [OpenAPI 3.1.0 Specification](${SITE_URL}/openapi.json): Machine-readable API spec with unique \`operationId\`s, typed parameters, response schemas, and RFC 9457 error definitions.`,
   `- [RFC 9727 API Catalog](${SITE_URL}/.well-known/api-catalog): Linkset JSON linking \`service-desc\`, \`service-doc\`, and \`status\`.`,
-  `- [GitHub Organization](https://github.com/marcus-yap): Maintainer profile and open-source repositories.`,
+  `- [GitHub Profile](https://github.com/marcus-yap): Maintainer profile and open-source repositories.`,
   '',
   '## Site Information',
   '',
@@ -64,8 +64,8 @@ const llmsLines = [
   'Unversioned `/api/*` paths remain active as backward-compatible aliases to `v1`.',
   '',
   `- [Health API](${SITE_URL}/api/v1/health): Service status, API version, rate limits, and live catalog counts.`,
-  `- [Search API](${SITE_URL}/api/v1/search?q=glass&format=md): Filter patterns, foundations, prompts, websites, and ecosystem resources (\`q\`, \`type\`, \`platform\`, \`render\`, \`format=json|md\`, \`limit\`).`,
-  `- [Prompt Pack API](${SITE_URL}/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec.`,
+  `- [Search API](${SITE_URL}/api/v1/search?q=glass&format=md): Filter patterns, dictionary terms, sounds, style kits, fonts, foundations, prompts, websites, industry templates, and ecosystem resources (\`q\`, \`type\`, \`platform\`, \`render\`, \`format=json|md\`, \`limit\`).`,
+  `- [Prompt Pack API](${SITE_URL}/api/v1/pack?ids=liquid-glass-control-layer,overshoot-toggle): Bundle up to 40 IDs into one shareable Markdown or JSON spec, or a project file (\`export\`, \`look\`, \`brief\`, \`platform\`, \`mode\`, \`accent\`).`,
   `- [Starter Token API](${SITE_URL}/api/v1/tokens?preset=apple-hig&format=css): Download Apple HIG, dark-mode ladder, motion curve, or combined tokens (\`css\`, \`tailwind\`, \`json\`, \`download=1\`).`,
   `- [Website Preview API](${SITE_URL}/api/v1/preview?id=linear): Allowlisted OG preview image proxy with palette-matched SVG fallback.`,
   `- [Markdown Index API](${SITE_URL}/api/v1/md): Serves \`llms.txt\` with \`Content-Type: text/markdown\`.`,
@@ -74,7 +74,7 @@ const llmsLines = [
   '## Machine-Readable Endpoints',
   '',
   `- [LLMs Index](${SITE_URL}/llms.txt): Compact Markdown index following llmstxt.org.`,
-  `- [Full LLM Reference](${SITE_URL}/llms-full.txt): Single-file verbose reference with full rules, prompts, websites, and CSS snippets.`,
+  `- [Full LLM Reference](${SITE_URL}/llms-full.txt): Single-file verbose reference with full rules, prompts, templates, websites, and CSS snippets.`,
   `- [Pattern Catalog JSON](${SITE_URL}/catalog.json): ${items.length} cross-platform UI patterns with specs, Do/Avoid rules, and code snippets.`,
   `- [UI/UX Dictionary JSON](${SITE_URL}/dictionary.json): ${dictionary.length} interactive UI/UX dictionary terms mapping vague prompts to precise agent specs.`,
   `- [Foundations & HIG JSON](${SITE_URL}/foundations.json): ${foundations.length} design system and accessibility foundation chapters.`,
@@ -82,7 +82,7 @@ const llmsLines = [
   `- [Curated Websites JSON](${SITE_URL}/websites.json): ${websites.length} exemplar production websites with style prompts and notable pattern IDs.`,
   `- [Industry Templates JSON](${SITE_URL}/industries.json): ${industries.length} website templates for kinds of business, with colors, fonts, voice, sample copy, page sections, and a prompt.`,
   `- [UI Sounds JSON](${SITE_URL}/sounds.json): ${sounds.length} procedural Web Audio UI sound specs with envelopes, frequencies, and haptic pairings.`,
-  `- [Styles & Blueprints JSON](${SITE_URL}/styles.json): ${styleKits.length} brand aesthetic kits and ${layoutBlueprints.length} responsive page layout blueprints.`,
+  `- [Styles & Blueprints JSON](${SITE_URL}/styles.json): ${styleKits.length} brand aesthetic kits, ${fontPairings.length} font pairings, and ${layoutBlueprints.length} responsive page layout blueprints.`,
   `- [Ecosystem Directory JSON](${SITE_URL}/ecosystem.json): ${ecosystem.length} curated UI libraries, agent skills, motion guides, and HIG references.`,
   `- [Agent Routing Guide](${SITE_URL}/AGENTS.md): Quick task routing table and repo defaults.`,
   `- [Claude Guide](${SITE_URL}/CLAUDE.md): The same guide, at the path Claude Code looks for.`,
@@ -168,7 +168,7 @@ const fullLines = [
   '',
   `Live showcase: ${SITE_URL}/ | Curated by Marcus Yap | Repository: ${REPO_URL}`,
   `API Portal: ${SITE_URL}/developers | CLI: ${SITE_URL}/cli | OpenAPI 3.1: ${SITE_URL}/openapi.json | API Catalog: ${SITE_URL}/.well-known/api-catalog`,
-  `Total patterns: ${items.length} | Dictionary terms: ${dictionary.length} | Sounds: ${sounds.length} | Style kits: ${styleKits.length} | Fonts: ${fontPairings.length} | Blueprints: ${layoutBlueprints.length} | Foundation chapters: ${foundations.length} | Prompts: ${prompts.length} | Websites: ${websites.length} | Ecosystem resources: ${ecosystem.length}`,
+  `Total patterns: ${items.length} | Dictionary terms: ${dictionary.length} | Sounds: ${sounds.length} | Style kits: ${styleKits.length} | Fonts: ${fontPairings.length} | Blueprints: ${layoutBlueprints.length} | Foundation chapters: ${foundations.length} | Prompts: ${prompts.length} | Websites: ${websites.length} | Industry templates: ${industries.length} | Ecosystem resources: ${ecosystem.length}`,
   'All descriptions follow ASD-STE100 Simplified Technical English.',
   '',
   '## Design Foundations & Platform HIGs',
@@ -229,7 +229,7 @@ for (const p of prompts) {
 
 fullLines.push('## Industry Templates', '');
 for (const item of industries) {
-  fullLines.push(`### ${item.name} (\`${item.id}\`)`, `- Summary: ${item.summary}`, fence(industryPrompt(item), 'text'), '');
+  fullLines.push(`### ${item.name} (\`${item.id}\`)`, `- Summary: ${item.summary}`, `- Looks: ${item.styles.map((style) => style.id).join(', ')}`, fence(industryPrompt(item), 'text'), '');
 }
 
 fullLines.push('## Curated Exemplar Websites', '');

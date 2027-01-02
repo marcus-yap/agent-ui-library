@@ -138,7 +138,7 @@ function TerminalScene({ kit, palette }: SceneProps) {
       </div>
       <div className="relative space-y-1 text-[11px] leading-snug">
         <div><span style={{ color: accentText }}>&gt;</span> mount --tokens --amber</div>
-        <div className="opacity-75">OK: 12 kits loaded in 4ms</div>
+        <div className="opacity-75">OK: all kits loaded in 4ms</div>
         <div><span style={{ color: accentText }}>&gt;</span> status _</div>
       </div>
       <div className="relative text-[9.5px] flex justify-between opacity-75">

@@ -337,7 +337,7 @@ export const ECOSYSTEM_RESOURCES: EcosystemResource[] = [
     platforms: ['web', 'mobile'],
     summary: 'Home of "Make Interfaces Feel Better" and the 10%-speed slow-motion animation audit.',
     bestFor: 'Catching subtle optical, shadow, radius, and easing flaws during final polish.',
-    agentUsage: 'Pair with our `10% speed motion audit` prompt in the Prompts tab.',
+    agentUsage: 'Pair with our `10% speed motion audit` prompt in the Prompts section.',
     installOrRef: 'https://jakub.kr',
     url: 'https://jakub.kr/',
     pricing: 'Free',
