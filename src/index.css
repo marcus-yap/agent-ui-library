@@ -1,6 +1,11 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
+/* In rem, like Tailwind's own breakpoints. It cannot sort px among them, so a px one would lose. */
+@theme {
+  --breakpoint-3xl: 106.25rem;
+}
+
 @custom-variant dark (&:where(.dark, .dark *));
 
 .studio-ambient-wash {
@@ -256,13 +261,13 @@
 }
 
 /* Large monitors: use the room instead of leaving the page small in the middle. */
-@media (min-width: 1700px) {
+@media (min-width: 106.25rem) {
   .site-main {
     max-width: 1600px;
   }
 }
 
-@media (min-width: 1700px) and (min-height: 900px) and (orientation: landscape) {
+@media (min-width: 106.25rem) and (min-height: 900px) and (orientation: landscape) {
   .hero-layout {
     column-gap: 88px;
   }

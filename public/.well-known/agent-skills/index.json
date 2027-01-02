@@ -7,16 +7,16 @@
   "repository": "https://github.com/marcus-yap/agent-ui-library",
   "license": "MIT",
   "totals": {
-    "patterns": 173,
-    "dictionary": 28,
+    "patterns": 189,
+    "dictionary": 52,
     "sounds": 14,
     "styleKits": 12,
     "fonts": 12,
     "blueprints": 6,
-    "foundations": 11,
-    "prompts": 22,
-    "websites": 23,
-    "ecosystem": 40,
+    "foundations": 15,
+    "prompts": 28,
+    "websites": 27,
+    "ecosystem": 46,
     "skills": 6
   },
   "endpoints": {
@@ -77,9 +77,9 @@
     },
     {
       "name": "agent-prompts",
-      "description": "22 self-contained frontend & design prompts including ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, and HIG/WCAG/Vercel audits.",
+      "description": "28 self-contained frontend & design prompts including ASD-STE100, DESIGN.md gate, 3-step unslop, modern CSS audit, and HIG/WCAG/Vercel audits.",
       "url": "https://uimd.dev/skills/agent-prompts/SKILL.md",
-      "digest": "sha256-6277f384d80f266096698edc364270e7a7286f7d3e7f4aeab2c1df5ed893ec93"
+      "digest": "sha256-4ba561ef083b3ba75d23f3b5edd5822c70c3579249d063b0e26528a2fa11ab89"
     }
   ]
 }

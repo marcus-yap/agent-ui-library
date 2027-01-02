@@ -654,4 +654,364 @@ Also include \`viewport-fit=cover\` in \`<meta name="viewport">\` and attach a p
       'idempotency',
     ],
   },
+  {
+    id: 'responsive-adaptive-layout',
+    title: 'Responsive & Adaptive Layout',
+    shortTitle: 'Responsive',
+    category: 'typography-layout',
+    platforms: ['web', 'mobile', 'desktop'],
+    authority: 'WCAG 2.2 Reflow + Modern CSS Layout',
+    summary:
+      'Design for the shape of the space, not for named devices. Check width and height, let components follow their container, scale type with clamp(), and reflow at 320 CSS px.',
+    whenToApply: 'Every page shell, hero, dashboard, sheet, and reusable card that must work on phones, foldables, tablets, split windows, and desktops.',
+    metrics: [
+      { label: 'Reflow width', value: '320 CSS px', note: 'Same as 1280px at 400% zoom' },
+      { label: 'Short screens', value: '(max-height: 480px)', note: 'Landscape phones. Tune to your content' },
+      { label: 'Full-height shell', value: '100dvh / 100svh', note: 'Baseline since Dec 2022' },
+      { label: 'Component layout', value: '@container', note: 'Size queries, Baseline since Feb 2023' },
+      { label: 'Fluid type', value: 'clamp(rem, rem + vw, rem)', note: 'The rem part keeps zoom working' },
+      { label: 'Fold segments', value: 'viewport-segments', note: 'Chrome and Edge 138+. Add a fallback' },
+    ],
+    rules: [
+      {
+        rule: 'Check height as well as width.',
+        rationale:
+          'A landscape phone is wide and very short. A width-only breakpoint can give it a desktop hero that pushes the main action off the screen. Browser toolbars take more height, so test the space that is left, not the size of the device.',
+        bad: 'A 100vh hero with the button below the fold in landscape',
+        good: '@media (max-height: 480px) tightens padding and puts text beside media',
+      },
+      {
+        rule: 'Use media queries for the page and container queries for components.',
+        rationale:
+          'The same card can sit in a sidebar and in a wide main column on one screen. Only a container query knows which slot it is in. Set container-type on a wrapper, because a container cannot be styled by its own query.',
+        bad: '@media (min-width: 768px) inside a reusable card',
+        good: '.slot { container-type: inline-size } @container (width > 400px) { .card { … } }',
+      },
+      {
+        rule: 'Choose dvh, svh, or lvh on purpose.',
+        rationale:
+          'svh assumes the browser toolbars are showing, lvh assumes they are hidden, and dvh changes as they move. Use 100dvh for an app shell. Use svh for a hero, so that the content does not resize during scroll. None of these units react to the on-screen keyboard by default.',
+        bad: 'height: 100vh on every full-screen view',
+        good: 'App shell: 100dvh. Hero: min-height: 100svh',
+      },
+      {
+        rule: 'Reflow at 320 CSS px with no sideways scrolling.',
+        rationale:
+          'WCAG 1.4.10 (Level AA) covers people who zoom a 1280px window to 400%. Data tables, maps, and diagrams may scroll sideways in their own region. The page around them may not.',
+        bad: 'min-width: 360px on a form, or a fixed 3-column grid',
+        good: 'grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr))',
+      },
+      {
+        rule: 'Put rem in both limits and in the middle of each clamp().',
+        rationale:
+          'Type sized only with vw does not grow when the user zooms, so it can fail WCAG 1.4.4 Resize Text at 200%. A rem term follows the font size the user chose.',
+        bad: 'font-size: 5vw',
+        good: 'font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem)',
+      },
+      {
+        rule: 'Support both orientations and any window size.',
+        rationale:
+          'WCAG 1.3.4 (Level AA) does not allow a lock to portrait or landscape unless it is essential. Foldables and split windows also change size while the app is open, so keep scroll position, focus, and typed text through the change.',
+        bad: '"Please rotate your device"',
+        good: 'The layout changes shape and keeps the half-filled form',
+      },
+      {
+        rule: 'Treat a fold as an improvement on a layout that already works.',
+        rationale:
+          'The horizontal-viewport-segments media feature and the env(viewport-segment-*) values have limited support. First make a list and detail layout that works at any width. Then use segments to keep text and controls off the hinge.',
+        bad: 'A separate page for one named foldable',
+        good: 'Two panes at any width that fits them, then aligned to the fold',
+      },
+    ],
+    pitfalls: [
+      'Testing only 390px and 1440px portrait sizes, and missing 320px, landscape phones, and half-width windows.',
+      'Hiding content on small screens when it could be moved, collapsed, or reworded.',
+      'Using overflow-x: hidden to hide a layout bug. On a wrapper, it can also stop position: sticky from working.',
+      'Changing the visual order with order or grid placement, so the Tab order no longer matches the screen.',
+    ],
+    agentRules: `## Responsive & Adaptive Layout Rules
+- Design for the space, not for named devices. Check width AND height. Add a short-screen rule, for example @media (max-height: 480px), that reduces vertical padding and puts text beside media.
+- Use media queries for the page shell and container queries for reusable components (container-type: inline-size on a wrapper, never on the element you style).
+- Use 100dvh for app shells and svh for heroes, with a 100vh fallback. These units do not react to the on-screen keyboard by default.
+- Reflow at 320 CSS px with no horizontal page scroll (WCAG 1.4.10 AA). Only data tables, maps, diagrams, and similar content may scroll sideways, each in its own region.
+- Use fluid grids: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)). Set min-width: 0 on flex and grid children that hold long text.
+- Use fluid type with rem in every part: clamp(1.75rem, 1.2rem + 2.4vw, 3rem). Never use vw alone. Check at 200% zoom.
+- Do not lock orientation (WCAG 1.3.4 AA). Keep scroll position, focus, and input values when the window changes size.
+- Foldables: use @media (horizontal-viewport-segments: 2) and env(viewport-segment-*) only on top of a layout that already works without them.
+- Verify at 320x568, 390x664, 844x390 (landscape), 768x1024, and 1280x720. At each size: no horizontal scroll, nothing clipped, and the primary action is visible or easy to reach.`,
+    sourceUrl: 'https://web.dev/learn/design',
+    sourceLabel: 'web.dev: Learn Responsive Design',
+    tags: ['responsive', 'adaptive', 'container-query', 'breakpoint', 'dvh', 'svh', 'foldable', 'landscape', 'reflow', 'clamp', 'fluid-type'],
+  },
+  {
+    id: 'forms-and-validation',
+    title: 'Forms & Validation',
+    shortTitle: 'Forms',
+    category: 'web-interface',
+    platforms: ['web', 'mobile', 'desktop'],
+    authority: 'W3C WAI Forms Tutorial + WCAG 2.2',
+    summary:
+      'Visible labels, the right keyboard and autofill for each field, errors that arrive after the user finishes, and a submit that never loses what was typed.',
+    whenToApply: 'Sign-up, sign-in, checkout, settings, search filters, and any screen that asks the user for data.',
+    metrics: [
+      { label: '3.3.1 / 3.3.2 (Level A)', value: 'Error + label in text', note: 'Name the field and what is wrong' },
+      { label: '3.3.3 (Level AA)', value: 'Suggest the fix', note: 'When you know it and it is safe' },
+      { label: '3.3.7 (Level A)', value: 'No repeat entry', note: 'Fill in or offer earlier answers' },
+      { label: '3.3.8 (Level AA)', value: 'No memory test', note: 'Allow paste and password managers' },
+      { label: '1.3.5 (Level AA)', value: 'autocomplete', note: 'On fields about the user' },
+      { label: 'Input text', value: '≥ 16px', note: 'Prevents zoom on focus in iOS Safari' },
+    ],
+    rules: [
+      {
+        rule: 'Give every field a visible label outside the input.',
+        rationale:
+          'A placeholder disappears as soon as the user types, and often has weak contrast. Connect the label with for and id, so that a tap on the label focuses the field. Put format hints between the label and the input, and mark optional fields in words.',
+        bad: '<input placeholder="Email">',
+        good: '<label for="email">Email</label> <input id="email" type="email" autocomplete="email">',
+      },
+      {
+        rule: 'Do not show an error before the user finishes the field.',
+        rationale:
+          'An error on the first keystroke calls a correct answer wrong. Check on submit, and add a check on blur for formats the user can fix at once. Once an error shows, clear it as soon as the value is valid. The :user-invalid selector waits for interaction in the same way. GOV.UK checks only on submit, which is the safer default for long or unfamiliar forms.',
+        bad: '"Invalid email" after the first letter',
+        good: 'A check on submit or blur, cleared as soon as it is fixed',
+      },
+      {
+        rule: 'Say what is wrong and how to fix it, next to the field.',
+        rationale:
+          'Connect the message with aria-describedby and set aria-invalid="true", so that screen readers announce both with the field. Use text and an icon, not only a red border.',
+        bad: 'Invalid input',
+        good: 'Enter a date after today, such as 14 3 2027',
+      },
+      {
+        rule: 'On a failed submit, move focus and keep every value.',
+        rationale:
+          'In a short form, focus the first invalid field. In a long form, show a summary at the top with a link to each problem, and move focus to the summary. Never clear the form, including after a server error.',
+        bad: 'The page reloads with empty fields',
+        good: '"2 problems": a linked list at the top, and all values kept',
+      },
+      {
+        rule: 'Keep the submit button active.',
+        rationale:
+          'A disabled button does not explain what is missing, and many designs give it weak contrast. Let the user press it, then show the errors. Block repeat presses only while a request is running, and also reject duplicates on the server.',
+        bad: 'A gray Submit button with no reason',
+        good: 'An active button that leads to the first error',
+      },
+      {
+        rule: 'Match the type, inputmode, and autocomplete to the data.',
+        rationale:
+          'They choose the phone keyboard and let the browser fill the field. Use inputmode="numeric" for codes and card numbers. type="number" is for amounts: it adds step controls, and a code that is read as a number loses its leading zeros. Use autocomplete values such as name, email, tel, postal-code, new-password, and one-time-code.',
+        bad: '<input type="number"> for a card number',
+        good: '<input inputmode="numeric" autocomplete="cc-number">',
+      },
+      {
+        rule: 'Ask for less, in one column.',
+        rationale:
+          'Remove each field you cannot explain. A single column gives one clear path down the page. Put short related fields, such as city and postal code, on one row only when there is space for both.',
+        bad: 'Title, middle name, and fax number in a two-column grid',
+        good: 'Only the fields this step needs, one below the other',
+      },
+    ],
+    pitfalls: [
+      'Blocking paste in password or code fields. It stops password managers and can fail WCAG 3.3.8.',
+      'Splitting a one-time code into six inputs with no support for paste, autofill, or Backspace.',
+      'Rejecting spaces or dashes in phone and card numbers. Accept them, then clean the value.',
+      'Showing only a toast for a field error. It disappears before the user finds the field.',
+    ],
+    agentRules: `## Forms & Validation Rules
+- Every input has a visible <label> connected with for/id. Placeholders are examples, never labels. Group radios and checkboxes in <fieldset> with a <legend>.
+- Validate on submit. Add on-blur checks only for formats the user can fix at once. Never show an error during the first entry. Clear it as soon as the value is valid.
+- Put each error directly next to its field: what is wrong and how to fix it. Add aria-describedby and aria-invalid="true". Do not rely on color alone.
+- On a failed submit: keep all values, then focus the first invalid field (short form) or an error summary with links (long form).
+- Keep the submit button enabled. While a request runs, ignore repeat presses, keep the button width, and show progress. Reject duplicates on the server.
+- Set type, inputmode, and autocomplete on each field (name, email, tel, street-address, postal-code, current-password, new-password, one-time-code). Do not use type="number" for codes, cards, or postal codes.
+- Allow paste everywhere (WCAG 3.3.8). Do not ask for the same information twice in one process (WCAG 3.3.7).
+- Input text is at least 16px on touch screens. Accept spaces and dashes, then clean the value in code.
+- Before a legal, financial, or data-deleting submit, let the user review, correct, or reverse it (WCAG 3.3.4 AA).
+- Verify with the keyboard only: submit empty, fix each error, submit again. Then reload after a server error and confirm that nothing was lost.`,
+    sourceUrl: 'https://www.w3.org/WAI/tutorials/forms/',
+    sourceLabel: 'W3C WAI: Forms Tutorial',
+    tags: ['forms', 'validation', 'errors', 'labels', 'autocomplete', 'inputmode', 'submit', 'checkout', 'sign-up', 'wcag'],
+  },
+  {
+    id: 'ai-agent-interfaces',
+    title: 'AI & Agent Interfaces',
+    shortTitle: 'AI & Agents',
+    category: 'ux-laws',
+    platforms: ['web', 'mobile', 'desktop'],
+    authority: 'Google People + AI Guidebook + WCAG 2.2',
+    summary:
+      'Stream without moving the page, keep Stop in reach, show what the agent did, be honest about doubt, link claims to sources, and ask before any step that cannot be undone.',
+    whenToApply: 'Chat assistants, copilots, agent consoles, generated documents, and any feature where a model writes or takes action.',
+    metrics: [
+      { label: 'Attention limit', value: '~10 s', note: 'Nielsen. Show real progress past this' },
+      { label: 'Chat thread', value: 'role="log"', note: 'Polite live region. Needs a name' },
+      { label: '4.1.3 (Level AA)', value: 'Status messages', note: 'Announce without moving focus' },
+      { label: '2.2.2 (Level A)', value: 'Pause, stop, hide', note: 'For auto motion longer than 5 s' },
+      { label: 'Ask first', value: 'Delete, pay, send, share', note: 'Show the exact action and target' },
+      { label: 'Confidence', value: 'Words or options', note: 'A bare percentage is easy to misread' },
+    ],
+    rules: [
+      {
+        rule: 'Stream text without moving the reader.',
+        rationale:
+          'Follow the newest text only while the user is at the bottom. If they scroll up, stop following and show a "Jump to latest" button. Reserve space for blocks such as code and tables, so that finished text does not jump.',
+        bad: 'Each new token scrolls the page to the bottom',
+        good: 'Follow at the bottom. Hold position when the user scrolls up',
+      },
+      {
+        rule: 'Put Stop where Send was, and make it work at once.',
+        rationale:
+          'The user knows first when an answer is going wrong. Stop must cancel the request and any running tool, keep the partial answer, and return the prompt for editing. Say which steps had already finished.',
+        bad: 'Stop hides the text, but the agent keeps working',
+        good: '"Stopped. 2 of 5 files were changed." Undo or Continue',
+      },
+      {
+        rule: 'Show tool activity as short, true steps.',
+        rationale:
+          'Name the action and its object ("Searched 12 invoices", "Editing header.css"), and show if it is running, done, or failed. Keep details closed until asked for. Never show invented steps to fill a wait.',
+        bad: 'Thinking… for 40 seconds',
+        good: 'Read 4 files, then ran tests: 2 failed. Show details',
+      },
+      {
+        rule: 'State doubt in words the user can act on.',
+        rationale:
+          'Say what is uncertain and how to check it, or offer two or three options. The People + AI Guidebook calls numeric confidence risky, because it assumes that the user understands probability. Admit when there is not enough data.',
+        bad: '87% confident',
+        good: 'I could not find the 2026 rate. This uses the 2025 rate from your file',
+      },
+      {
+        rule: 'Link each claim to its source.',
+        rationale:
+          'Put the citation next to the sentence it supports, and open the exact passage. Show a source only if the system really used it. If there is no source, say so and do not show an empty citation.',
+        bad: 'A list of 10 links at the end',
+        good: 'A numbered citation after the sentence that opens the quoted passage',
+      },
+      {
+        rule: 'Match the approval to the risk.',
+        rationale:
+          'Reading and drafting need no approval. Ask before an action that deletes, spends money, sends a message, changes access, or shares data. Show the exact command, recipient, or diff, with Approve and Reject. If you ask about everything, people approve without reading.',
+        bad: 'The agent wants to continue. Allow?',
+        good: 'Send this email to 214 customers? Preview, Edit, Send, Cancel',
+      },
+      {
+        rule: 'Make changes easy to review and reverse.',
+        rationale:
+          'Show a diff for edits, and save a restore point before the agent changes anything. Offer undo for one step and for the whole run. If a step cannot be undone, say so before it runs.',
+        bad: '"Done. I updated your files."',
+        good: '4 files changed, with a diff for each one and "Undo all"',
+      },
+    ],
+    pitfalls: [
+      'Announcing every token to screen readers. Announce the start, then the finished answer.',
+      'Losing the prompt when a request fails. Put it back in the input and offer Retry.',
+      'Drawing model output as raw HTML. Clean it, and treat links and images in it as untrusted.',
+      'Hiding that content was generated, or that a person has not checked it.',
+    ],
+    agentRules: `## AI & Agent Interface Rules
+- Streaming: follow new text only while the user is at the bottom. If they scroll up, hold position and show "Jump to latest". Finished text must not move.
+- Replace Send with Stop during generation. Stop cancels the request and running tools, keeps the partial output, and lets the user edit the prompt. Never lose the prompt on an error. Offer Retry.
+- Show tool activity as real steps: verb + object + state (running, done, failed). Keep the details collapsed. Never invent steps or progress.
+- State doubt in words: what is uncertain, why, and how to check it. Do not show a bare confidence percentage. If data is missing, say so.
+- Put citations next to the claim and link to the exact passage. Show only sources that were used.
+- Ask for approval before an action that deletes, pays, sends, publishes, shares data, or changes access. Show the exact action, target, and scope, with Approve, Edit, and Reject. Do not ask for reads or drafts.
+- Show a diff for edits. Save a restore point before the first change. Offer undo for one step and for the whole run.
+- Accessibility: give the thread role="log" and an accessible name. Keep text that is still streaming out of the live region (for example aria-live="off" on that message), so that tokens are not read one by one. Announce "Generating", then the finished answer, in a separate role="status" element. Keep focus in the input. Respect reduced motion.
+- Treat model output as untrusted: sanitize HTML, and do not load remote images or run links from it automatically.
+- Verify these cases: very long answer, scroll up during the stream, Stop in the middle of a tool call, network loss, empty result, rejected approval, keyboard-only use.`,
+    sourceUrl: 'https://pair.withgoogle.com/guidebook/',
+    sourceLabel: 'Google PAIR: People + AI Guidebook',
+    tags: ['ai', 'agent', 'chat', 'streaming', 'stop', 'tool-call', 'citations', 'uncertainty', 'approval', 'undo', 'human-in-the-loop'],
+  },
+  {
+    id: 'tables-data-display',
+    title: 'Tables & Data Display',
+    shortTitle: 'Tables & Data',
+    category: 'typography-layout',
+    platforms: ['web', 'desktop', 'mobile'],
+    authority: 'W3C WAI Tables Tutorial + WAI-ARIA Practices',
+    summary:
+      'Real table markup, numbers aligned to compare, headers that stay in view, sorting that announces itself, and a planned answer for small screens and missing values.',
+    whenToApply: 'Admin lists, billing, analytics, comparison pages, logs, and any view where people scan or compare records.',
+    metrics: [
+      { label: 'Text / numbers', value: 'Start / end aligned', note: 'The header follows its column' },
+      { label: 'Digits', value: 'tabular-nums', note: 'Same decimals in the whole column' },
+      { label: 'Sort state', value: 'aria-sort', note: 'On one header at a time' },
+      { label: 'Header cells', value: '<th scope>', note: 'col and row, plus a <caption>' },
+      { label: '1.4.10 Reflow', value: 'Tables may scroll', note: 'Only the table, not the page' },
+      { label: 'Row controls', value: '≥ 24 × 24 px', note: 'WCAG 2.5.8 AA. 44px on touch' },
+    ],
+    rules: [
+      {
+        rule: 'Use a real table for data with rows and columns.',
+        rationale:
+          'With <table>, <th scope>, and <caption>, a screen reader can announce the headers for each cell. A grid of div elements gives none of this. If each item is read on its own and never compared, use a list.',
+        bad: '<div class="row"><div class="cell">',
+        good: '<table> with <caption>, <th scope="col">, and <th scope="row">',
+      },
+      {
+        rule: 'Align for comparison.',
+        rationale:
+          'Align text to the start and numbers to the end, with the same number of decimals, so that the digits line up by place value. Put the unit in the header, not in every cell. Do not center columns of different lengths.',
+        bad: 'Centered: $1,200 / $85.5 / $9',
+        good: 'End aligned: 1,200.00 / 85.50 / 9.00 under "Amount (USD)"',
+      },
+      {
+        rule: 'Keep the header in view, and the first column when it scrolls sideways.',
+        rationale:
+          'Use position: sticky on the header cells inside the scroll container, with a solid background. A wide table also needs its row label in view, because a number without its name means nothing.',
+        bad: 'A transparent sticky header with rows showing through',
+        good: 'th { position: sticky; top: 0; background: var(--surface) }',
+      },
+      {
+        rule: 'Make sorting a button, and show the state.',
+        rationale:
+          'Put a <button> inside the <th>, and set aria-sort to ascending or descending on the sorted column only. Show an arrow. Start with the most useful order, such as newest first, and keep the sort and the filters in the URL.',
+        bad: '<th onclick="sort()">',
+        good: '<th aria-sort="descending"><button>Date</button></th>',
+      },
+      {
+        rule: 'Plan the small screen by task.',
+        rationale:
+          'To compare rows, keep the table and let it scroll inside a labeled region that the keyboard can focus. To find one record, show each row as a card with its two or three key values. Do not shrink the text to make every column fit.',
+        bad: 'Nine columns squeezed to 10px text',
+        good: 'Compare: a scrolling table. Look up: cards with 2 or 3 values',
+      },
+      {
+        rule: 'Show the difference between empty, zero, loading, and failed.',
+        rationale:
+          '0, "Not set", and "Could not load" lead to different decisions. Keep the headers in view while the rows load. For no results, say which filter caused it and offer to clear it.',
+        bad: 'A blank cell for all four',
+        good: '0.00 / Not set / placeholder row / Could not load. Retry',
+      },
+      {
+        rule: 'Choose pages, scrolling, or virtual rows by the amount of data.',
+        rationale:
+          'Pages give a place to return to and a clear total. Virtual rows keep very long lists fast, but they remove rows from the page, so set aria-rowcount and aria-rowindex, and check browser find and keyboard movement.',
+        bad: 'Endless scrolling with no total and no way back',
+        good: '"51 to 100 of 1,240", with the page number in the URL',
+      },
+    ],
+    pitfalls: [
+      'Zebra stripes, row lines, column lines, and cell boxes together. One quiet separator is enough.',
+      'Row actions that appear only on hover. Touch and keyboard users cannot find them.',
+      'Setting display: block or flex on table elements without checking that the table roles are still there.',
+      'Truncated values with no way to read the full text.',
+    ],
+    agentRules: `## Tables & Data Display Rules
+- Use <table> with <caption>, <thead>, <th scope="col">, and <th scope="row"> for data that people compare. Use a list when they do not compare.
+- Align text to the start and numbers to the end. Use font-variant-numeric: tabular-nums and the same decimals in the whole column. Put units in the header.
+- Use sticky header cells with a solid background. Keep the first column sticky when the table scrolls sideways.
+- Sort with a <button> inside the <th>. Set aria-sort on the sorted column only. Keep sort, filter, and page state in the URL.
+- Small screens: to compare, keep the table in its own scroll container with role="region", an accessible name, and tabindex="0". To find one record, use cards with 2-3 key values. The page itself must not scroll sideways at 320 CSS px.
+- Separate these states: zero, not set, loading (headers stay), no results (name the filter and offer Clear), and failed (offer Retry).
+- Row actions are always visible or in one menu button, at least 24x24 CSS px, and reachable by keyboard and touch.
+- Checkbox selection: the header checkbox shows the mixed state, and a bar shows "3 selected" with the bulk actions. Say if "Select all" means this page or all results.
+- For virtual rows, set aria-rowcount and aria-rowindex, and keep focus when rows are recycled.
+- Use one separator style: row lines or light stripes, not both.
+- Verify with 0, 1, and 1,000 rows, a very long name, a negative number, a missing value, 320px width, and keyboard only.`,
+    sourceUrl: 'https://www.w3.org/WAI/tutorials/tables/',
+    sourceLabel: 'W3C WAI: Tables Tutorial',
+    tags: ['table', 'data-grid', 'sorting', 'aria-sort', 'alignment', 'tabular-nums', 'sticky-header', 'pagination', 'virtualization', 'dashboard'],
+  },
 ];

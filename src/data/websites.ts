@@ -1,7 +1,7 @@
 import type { WebsiteEntry } from '../types/catalog';
 
 export const WEBSITES_LIBRARY: WebsiteEntry[] = [
-  // --- Apple & Native (4) ---
+  // --- Apple & Native ---
   {
     id: 'apple-dot-com',
     name: 'Apple',
@@ -103,7 +103,7 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
     tags: ['mobile', 'springs', 'sheets', 'consumer', 'numerals'],
   },
 
-  // --- Dev Tools & SaaS (6) ---
+  // --- Dev Tools & SaaS ---
   {
     id: 'linear',
     name: 'Linear',
@@ -255,7 +255,7 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
     tags: ['auth', 'forms', 'otp', 'validation', 'components'],
   },
 
-  // --- Motion & Craft Labs (2) ---
+  // --- Motion & Craft Labs ---
   {
     id: 'emil-kowalski',
     name: 'Emil Kowalski',
@@ -306,8 +306,34 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
 - Keep animations nearly invisible — under 160ms opacity or color shifts only.`,
     tags: ['minimal', 'typography', 'keyboard', 'speed', 'index'],
   },
+  {
+    id: 'rauno-freiberg',
+    name: 'Rauno Freiberg',
+    domain: 'rauno.me',
+    url: 'https://rauno.me/',
+    category: 'craft-labs',
+    summary: 'A portfolio built as one long row of white slides, moved by normal scrolling, with a small ruler that shows where you are.',
+    whatToStudy: [
+      'One idea fills each slide: huge type or a single flat shape, and no supporting text.',
+      'The ruler at the top works as a map. A small frame slides over one tick for each step of the row.',
+    ],
+    breakdown: {
+      typography: 'One neutral grotesque at a few extreme sizes: about 85px for the introduction, several hundred pixels for single words, and 14px for labels.',
+      surfaces: 'White slides (#FFFFFF) on a light gray page (#EDEDED), with no borders or shadows. The edge contrast alone separates them.',
+      signatureDetail: 'A flat yellow circle sits behind the introduction, and the near-black text stays readable over it at about 16:1.',
+      avoidCopying: 'Sideways movement from vertical scrolling in a product or long article. People expect scroll to move down the page.',
+    },
+    notablePatterns: ['scroll-horizontal-parallax', 'custom-cursor', 'css-scroll-timeline-progress'],
+    palette: { bg: '#EDEDED', surface: '#FFFFFF', accent: '#FFFF02', ink: '#171717' },
+    stylePrompt: `Design a portfolio as a single row of slides (original name, work, and copy):
+- Use a light gray page with flat white slides. No borders, shadows, or rounded cards.
+- Put one idea on each slide: very large type or one flat shape in a single bright color. Keep labels at 14px.
+- Add a small position ruler at the top with one tick for each step and a frame that follows the scroll.
+- Keep native scrolling, keyboard access, and a plain vertical list for reduced motion and small screens.`,
+    tags: ['portfolio', 'horizontal', 'type', 'minimal', 'bold'],
+  },
 
-  // --- Editorial & Type (4) ---
+  // --- Editorial & Type ---
   {
     id: 'stripe-press',
     name: 'Stripe Press',
@@ -408,8 +434,60 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
 - Keep interactions direct, keyboard-accessible, and strictly functional.`,
     tags: ['typography', 'foundry', 'manual', 'grid', 'archival'],
   },
+  {
+    id: 'the-pudding',
+    name: 'The Pudding',
+    domain: 'pudding.cool',
+    url: 'https://pudding.cool/',
+    category: 'editorial-type',
+    summary: 'Visual essays behind a simple white index, where each story brings its own color and the frame stays the same.',
+    whatToStudy: [
+      'A strict card for each story: number, date, color tile, lowercase title, one sentence. The color does the rest.',
+      'Hand-drawn stickers in the navigation add character, while the grid and the text stay quiet.',
+    ],
+    breakdown: {
+      typography: 'Three clear roles: a heavy condensed serif for titles, a grotesque for summaries, and a typewriter face for dates, numbers, and navigation.',
+      surfaces: 'Plain white page and near-black text (#262626). Each story tile has one flat background color, such as the blue #4045F3.',
+      signatureDetail: 'Story numbers in outlined pills and sticker icons with a white edge make a large archive feel collected by hand.',
+      avoidCopying: 'Their sticker artwork and story graphics, or a different color for each card in a product where color must carry status.',
+    },
+    notablePatterns: ['scroll-reveal', 'before-after-slider', 'pretty-wrap-and-ste-copy'],
+    palette: { bg: '#FFFFFF', surface: '#F7F7F7', accent: '#4045F3', ink: '#262626' },
+    stylePrompt: `Design an index page for a publication with many different stories (original brand, art, and copy):
+- Use a white page, near-black text, and a 3-column grid that becomes one column on phones.
+- Give each story the same card: number, date, one image on a flat color tile, short title, and one sentence.
+- Use three type roles only: a heavy condensed serif for titles, a sans for summaries, and a monospace for metadata.
+- Let the tile color be the only color on the page. Keep text outside the tile so that contrast never depends on it.`,
+    tags: ['editorial', 'data', 'essays', 'grid', 'color'],
+  },
+  {
+    id: 'ia-writer',
+    name: 'iA Writer',
+    domain: 'ia.net',
+    url: 'https://ia.net/writer',
+    category: 'editorial-type',
+    summary: 'A product page that sells focus by showing it: one bright blue, one typeface family, and the app window as the hero.',
+    whatToStudy: [
+      'The hero shows the real app in use, with the current paragraph dark and the rest faded. It explains the product without a feature list.',
+      'The same cyan marks the cursor in the app and the download button on the page, so the eye connects them.',
+    ],
+    breakdown: {
+      typography: 'Their own iA Sans at every size on the page, from a 57px bold title to body text. The app window shows a writing face with even spacing.',
+      surfaces: 'Off-white page (#F9F9F9) with near-black text (#1A1A1A), one soft shadow under the app window, and no boxes around the text.',
+      signatureDetail: 'Focus mode in the hero: one dark paragraph, pale text around it, and a thick cyan cursor (#00C3FF).',
+      avoidCopying: 'White text on the cyan button. It measures about 2:1, and normal text needs 4.5:1. Use near-black text on a color this light.',
+    },
+    notablePatterns: ['scroll-text-highlight-reveal', 'pretty-wrap-and-ste-copy', 'active-press-scale'],
+    palette: { bg: '#F9F9F9', surface: '#FFFFFF', accent: '#00C3FF', ink: '#1A1A1A' },
+    stylePrompt: `Design a product page for a focused writing or reading tool (original brand, copy, and interface):
+- Show the real interface as the hero, in the state that proves the main benefit. Do not use a feature grid above it.
+- Use an off-white page, near-black text, one type family, and one bright accent used only for the cursor and the main button.
+- Put near-black text on the accent if it is a light color, and check for at least 4.5:1.
+- Write each section heading as a full, plain sentence. Keep one idea in each section.`,
+    tags: ['writing', 'focus', 'product', 'type', 'minimal'],
+  },
 
-  // --- Consumer & Mobile (4) ---
+  // --- Consumer & Mobile ---
   {
     id: 'arc-net',
     name: 'Arc',
@@ -511,7 +589,7 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
     tags: ['ios', 'travel', 'telemetry', 'live-activity', 'dark-mode'],
   },
 
-  // --- Design Systems (3) ---
+  // --- Design Systems ---
   {
     id: 'radix-ui',
     name: 'Radix UI',
@@ -586,5 +664,31 @@ export const WEBSITES_LIBRARY: WebsiteEntry[] = [
 - Support box marquee selection, crisp selection handles using one clear electric blue accent, and keyboard Undo/Redo stacks.
 - Keep toolbars compact, aligned optically, and uncluttered at every zoom level.`,
     tags: ['design-tool', 'desktop', 'canvas', 'inspector', 'direct-manipulation'],
+  },
+  {
+    id: 'govuk-design-system',
+    name: 'GOV.UK Design System',
+    domain: 'design-system.service.gov.uk',
+    url: 'https://design-system.service.gov.uk/',
+    category: 'design-systems',
+    summary: 'Components and patterns for public services, where each page says when to use a thing, when not to, and what research found.',
+    whatToStudy: [
+      'Every component page opens with a live example, then "When to use" and "When not to use" before the details.',
+      'Whole-task patterns, such as validation, addresses, and confirmation pages, not only single components.',
+    ],
+    breakdown: {
+      typography: 'GDS Transport at a 19px body size with 25px line height, and large bold headings. Almost no text is small or gray.',
+      surfaces: 'White pages with a pale blue band (#F4F8FB), a solid blue header (#1D70B8), square corners, and thin gray rules.',
+      signatureDetail: 'Focused links turn yellow (#FFDD00) with black text and a thick black underline, so keyboard focus is impossible to miss.',
+      avoidCopying: 'The crown, the GOV.UK name, and the GDS Transport typeface. They identify official UK government services.',
+    },
+    notablePatterns: ['focus-visible-polish', 'blur-time-validation', 'pretty-wrap-and-ste-copy'],
+    palette: { bg: '#FFFFFF', surface: '#F4F8FB', accent: '#1D70B8', ink: '#0B0C0C' },
+    stylePrompt: `Design a calm, high-clarity public service or multi-step form (original brand and content):
+- Use 19px body text with about 1.3 line height, large bold headings, one column, and square corners.
+- Ask one question on each page. Put a hint under the label, and name the next step on the button.
+- Use a strong focus style: a bright background, dark text, and a thick dark underline at 3:1 or more against its surroundings.
+- On an error, show a linked summary at the top and a message next to each field. Keep all answers.`,
+    tags: ['government', 'forms', 'accessibility', 'docs', 'patterns'],
   },
 ];

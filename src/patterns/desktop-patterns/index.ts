@@ -4,12 +4,16 @@ import { inOrder } from '../collect';
 /** Display order. A pattern folder that is not listed here goes last. */
 const ORDER = [
   'resizable-split-pane',
+  'sortable-sticky-table',
   'figma-number-scrubber',
   'desktop-context-menu',
+  'bulk-action-bar',
   'vim-master-detail-list',
+  'resizable-table-columns',
   'raycast-action-bar',
   'desktop-marquee-selection',
   'window-file-dropzone',
+  'date-range-picker',
   'collapsible-sidebar-rail',
   'macos-dock-magnification',
   'undo-redo-history-stack',

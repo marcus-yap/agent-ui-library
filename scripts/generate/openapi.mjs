@@ -14,7 +14,7 @@ import {
   fontPairings,
 } from './data.mjs';
 
-const { API_VERSION, API_VERSION_DATE, CORS_HEADERS, QUERY, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS } = await loadTs('api/_contract.ts');
+const { API_SUMMARIES, API_VERSION, API_VERSION_DATE, CORS_HEADERS, QUERY, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS } = await loadTs('api/_contract.ts');
 const { openApiComponentSchemas } = await loadTs('src/schemas/api.ts');
 
 // openapi.json (OpenAPI 3.1.0)
@@ -242,7 +242,7 @@ export const openApiSpec = {
       get: {
         operationId: 'get_api_health',
         tags: ['Discovery'],
-        summary: 'Check API health, versioning, and catalog totals',
+        summary: API_SUMMARIES.health,
         description: 'Returns service health, API version (`v1` / `2026-01-01`), rate-limit configuration, discovery URLs, canonical `/api/v1/*` endpoints, unversioned aliases, and current record counts across all library collections.',
         security: [],
         parameters: [apiVersionParam()],
@@ -264,7 +264,7 @@ export const openApiSpec = {
       get: {
         operationId: 'search_ui_library',
         tags: ['Search'],
-        summary: 'Search patterns, sounds, styles, fonts, guidelines, prompts, websites, and tools',
+        summary: API_SUMMARIES.search,
         description: 'Runs synonym-aware, fuzzy-ranked search across all ui.md collections. Ideal for LLM function calling when looking up concrete UI patterns, Apple HIG rules, prompts, or design references.',
         security: [],
         parameters: [apiVersionParam(), ...queryParams('search')],
@@ -289,7 +289,7 @@ export const openApiSpec = {
       get: {
         operationId: 'build_prompt_pack',
         tags: ['Bundles'],
-        summary: 'Bundle selected IDs into a self-contained spec',
+        summary: API_SUMMARIES.pack,
         description: 'Combines up to 40 IDs from patterns, sounds, style kits, font pairings, blueprints, guidelines, prompts, websites, and ecosystem tools into one self-contained `DESIGN.md`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, or JSON bundle. Omit `ids` to receive usage instructions.',
         security: [],
         parameters: [apiVersionParam(), ...queryParams('pack')],
@@ -314,7 +314,7 @@ export const openApiSpec = {
       get: {
         operationId: 'get_design_tokens',
         tags: ['Tokens'],
-        summary: 'Export starter design tokens',
+        summary: API_SUMMARIES.tokens,
         description: 'Returns Apple HIG surface/ink/accent tokens, dark-mode elevation ladder tokens, compositor-safe motion curves, or all combined in CSS custom properties, Tailwind v4 `@theme`, or JSON.',
         security: [],
         parameters: [apiVersionParam(), ...queryParams('tokens')],
@@ -339,7 +339,7 @@ export const openApiSpec = {
       get: {
         operationId: 'get_website_preview',
         tags: ['Media'],
-        summary: 'Fetch allowlisted website OG preview image',
+        summary: API_SUMMARIES.preview,
         description: 'Retrieves the public OpenGraph preview image for an allowlisted website ID from `/websites.json`, falling back to a palette-matched SVG card.',
         security: [],
         parameters: [apiVersionParam(), ...queryParams('preview')],
@@ -362,7 +362,7 @@ export const openApiSpec = {
       get: {
         operationId: 'get_markdown_index',
         tags: ['Discovery'],
-        summary: 'Retrieve compact llms.txt Markdown index',
+        summary: API_SUMMARIES.md,
         description: 'Serves the compact llmstxt.org Markdown index with `Content-Type: text/markdown; charset=utf-8` and `Vary: Accept`.',
         security: [],
         parameters: [
@@ -391,7 +391,7 @@ export const openApiSpec = {
       get: {
         operationId: 'get_opengraph_card',
         tags: ['Media'],
-        summary: 'Render showcase OpenGraph social card',
+        summary: API_SUMMARIES.og,
         description: 'Returns the 1200×630 showcase OpenGraph preview image (PNG, with SVG fallback).',
         security: [],
         parameters: [apiVersionParam()],

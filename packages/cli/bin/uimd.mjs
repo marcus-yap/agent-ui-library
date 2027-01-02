@@ -32,14 +32,15 @@ Commands:
 
 Options:
   --type <type>                   all | pattern | dictionary | sound | style | font | foundation | prompt | website | ecosystem
-  --platform <platform>           web | mobile | desktop
+  --platform <platform>           web | mobile | desktop (search) or web | ios | desktop (pack)
   --render <mode>                 all | css | canvas
   --limit <1..50>                 Maximum number of search results
   --format <fmt>                  json | md | markdown (search/pack) or css | tailwind | json (tokens)
-  --export <preset>               design | claude | agents | cursorrules (pack)
-  --name <project>                Project name heading (pack)
-  --mode <label>                  Color mode metadata label (pack)
-  --accent <hex>                  Accent hex metadata label (pack)
+  --export <file>                 Build a project file: design | claude | agents | cursorrules | tokens (pack)
+  --name <project>                Project name (pack)
+  --brief <text>                  What you are building, in one or two sentences (pack with --export)
+  --mode <mode>                   light | dark | both (pack)
+  --accent <hex>                  Accent color that replaces the style kit's (pack)
   --json                          Prefer JSON output and structured JSON errors on stderr
   --base-url <url>                Override API host (default: ${DEFAULT_BASE_URL})
   -v, --version                   Print CLI version
@@ -48,7 +49,7 @@ Options:
 Examples:
   uimd health --json
   uimd search "apple hig" --limit 5 --json
-  uimd pack liquid-glass-control-layer,overshoot-toggle --export design
+  uimd pack linear-obsidian,inter-jetbrains,command-menu --export design --brief "A log viewer" > DESIGN.md
   uimd tokens apple-hig --format css
 `;
 
@@ -233,6 +234,7 @@ async function main() {
     const params = new URLSearchParams({ ids });
     if (typeof flags.export === 'string') params.set('export', flags.export);
     if (typeof flags.name === 'string') params.set('name', flags.name);
+    if (typeof flags.brief === 'string') params.set('brief', flags.brief);
     if (typeof flags.platform === 'string') params.set('platform', flags.platform);
     if (typeof flags.mode === 'string') params.set('mode', flags.mode);
     if (typeof flags.accent === 'string') params.set('accent', flags.accent);

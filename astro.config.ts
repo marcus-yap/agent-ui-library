@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import { modulePreload } from './scripts/astro/modulePreload';
+import { pageMarkdown } from './scripts/astro/pageMarkdown';
 
 // Serve local previews with the production security headers so CSP problems show up in tests.
 const vercelConfig = JSON.parse(readFileSync(new URL('./vercel.json', import.meta.url), 'utf8')) as {
@@ -22,7 +23,7 @@ export default defineConfig({
   // The dev server needs inline scripts, which the production policy blocks.
   server: { port: isPreview ? 4173 : 5173, headers: isPreview ? securityHeaders : {} },
   devToolbar: { enabled: false },
-  integrations: [modulePreload()],
+  integrations: [modulePreload(), pageMarkdown()],
   vite: {
     plugins: [tailwindcss()],
     build: {

@@ -404,6 +404,12 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
     assert.equal(body.code, 'method_not_allowed');
   });
 
+  check('the developer page documents every endpoint and error code', () => {
+    const html = fs.readFileSync(path.join(distDir, 'developers.html'), 'utf8');
+    for (const slug of contract.API_SLUGS) assert.ok(html.includes(`<code>GET /api/v1/${slug}</code>`), `Missing endpoint ${slug}`);
+    for (const code of contract.ERROR_CODES) assert.ok(html.includes(`id="error-${code}"`), `Missing error ${code}`);
+  });
+
   check('proxy.ts GET /api/search -> next passthrough', () => {
     const res = proxy(new Request(`${SITE_URL}/api/search?q=glass`));
     assert.equal(res.headers.get('x-middleware-next'), '1');
@@ -488,7 +494,10 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
   for (const slug of ['/about', '/contact', '/privacy', '/developers', '/cli']) {
     await checkAsync(`proxy.ts GET ${slug} Accept: text/markdown -> 200 Markdown`, async () => {
       const mdRes = proxy(new Request(`${SITE_URL}${slug}`, { headers: { Accept: 'text/markdown' } }));
-      const mdBody = await mdRes.text();
+      assert.equal(mdRes.headers.get('x-middleware-rewrite'), `${SITE_URL}${slug}.md`);
+      const mdBody = fs.readFileSync(path.join(distDir, `${slug}.md`), 'utf8');
+      const h1 = fs.readFileSync(path.join(distDir, `${slug}.html`), 'utf8').match(/<h1>([\s\S]+?)<\/h1>/)[1];
+      assert.ok(mdBody.startsWith(`# ${h1.replaceAll('&amp;', '&')}\n`), `${slug}.md does not start with the page heading`);
       assert.equal(mdRes.status, 200);
       assert.match(mdRes.headers.get('content-type') ?? '', /^text\/markdown/i);
       assert.equal(mdRes.headers.get('vary'), 'Accept');
@@ -512,7 +521,7 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
     assert.match(notFoundMdRes.headers.get('content-type') ?? '', /^text\/markdown/i);
     assert.equal(notFoundMdRes.headers.get('vary'), 'Accept');
     assert.ok(notFoundBody.length >= 100);
-    for (const ref of ['/llms.txt', '/sitemap.xml', '/openapi.json', '/developers']) {
+    for (const ref of ['/llms.txt', '/sitemap.xml', '/openapi.json', '/developers', ...sections.map((s) => s.path)]) {
       assert.ok(notFoundBody.includes(ref), `404 Markdown missing ${ref} link`);
     }
   });
@@ -581,6 +590,13 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
     assert.equal(rDict.status, 200);
     const dictBody = await rDict.json();
     assert.ok(dictBody.returned >= 1 && dictBody.results.some((r) => r.id === 'visual-hierarchy'));
+  });
+
+  check('every API endpoint answers HEAD like GET', () => {
+    for (const mod of [tokensMod, packMod]) assert.equal(mod.HEAD, mod.GET);
+    for (const slug of contract.API_SLUGS) {
+      assert.match(fs.readFileSync(path.join(rootDir, 'api', `${slug}.ts`), 'utf8'), /export (\{ GET as HEAD \}|.*function HEAD\b)/, `api/${slug}.ts`);
+    }
   });
 
   await checkAsync('api/tokens validation & happy path', async () => {
