@@ -316,14 +316,14 @@ export function SiteFooter() {
               Marcus
             </a>
           </span>
-          <nav aria-label="Site information" className="inline-flex flex-wrap items-center gap-3.5">
+          <nav aria-label="Site information" className="inline-flex flex-wrap items-center gap-x-3.5 [&_a]:min-w-6 [&_a]:min-h-6 [&_a]:inline-flex [&_a]:items-center [&_a]:justify-center">
             <a href="/about" className="hover:text-[var(--ink)] transition-colors">
               About
             </a>
             <a href="/developers" className="hover:text-[var(--ink)] transition-colors">
               Developers
             </a>
-            <a href="/cli" className="inline-block min-w-6 text-center hover:text-[var(--ink)] transition-colors">
+            <a href="/cli" className="hover:text-[var(--ink)] transition-colors">
               CLI
             </a>
             <a href="/contact" className="hover:text-[var(--ink)] transition-colors">
