@@ -5,7 +5,6 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import CopyBlock from '../../layouts/CopyBlock.astro';
 import EntryLayout from '../../layouts/EntryLayout.astro';
-import { COLLECTIONS } from '../../collections';
 import { DictionaryVisual } from '../../components/DictionaryVisual';
 import { CATALOG_MAP } from '../../data/catalog';
 import { DICTIONARY_CATEGORIES, DICTIONARY_ENTRIES } from '../../data/dictionary';
@@ -25,7 +24,7 @@ const related = DICTIONARY_ENTRIES.filter((other) => other.category === entry.ca
 ---
 
 <EntryLayout
-  collection={COLLECTIONS.dictionary}
+  section="dictionary"
   id={entry.id}
   title={entry.term}
   titleSuffix="UI/UX term, example, and prompt"
