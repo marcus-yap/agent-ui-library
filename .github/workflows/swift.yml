@@ -1,0 +1,42 @@
+name: Swift
+
+# Compiles the SwiftUI that the brand checkout gives people. Only runs when that code can change.
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - .github/workflows/swift.yml
+      - scripts/verify-swift.mjs
+      - src/brand/**
+      - src/data/fonts.ts
+      - src/data/styles.ts
+      - src/patterns/**/meta.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swift-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  swift:
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Compile the theme and snippets
+        run: xcrun swiftc --version && npm run verify:swift
