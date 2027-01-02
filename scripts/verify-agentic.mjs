@@ -17,6 +17,9 @@ if (!fs.existsSync(path.join(distDir, 'index.html'))) {
 const SITE_URL = 'https://uimd.dev';
 
 const errors = [];
+// Any address at all. Do not name one here: this file is public.
+const EMAIL_ADDRESS = /mailto:|[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/i;
+
 function check(label, fn) {
   try {
     fn();
@@ -146,7 +149,7 @@ for (const slug of ['about', 'contact', 'accessibility', 'privacy', 'developers'
     const minChars = slug === 'developers' || slug === 'cli' ? 1000 : 800;
     const text = stripHtmlText(html);
     assert.ok(text.length >= minChars, `Expected >= ${minChars} chars in ${slug}.html, got ${text.length}`);
-    assert.doesNotMatch(html, /person@example\.com/i, 'Must not expose personal email');
+    assert.doesNotMatch(html, EMAIL_ADDRESS, 'Must not show an email address');
     if (slug === 'developers') {
       assert.match(html, /<title>[^<]*ui\.md[^<]*API[^<]*<\/title>/i, 'Developers title must include ui.md and API');
       assert.match(h1Match[1], /API/i, 'Developers h1 must include API');
@@ -510,7 +513,7 @@ check('public/.well-known/api-catalog RFC 9727 validity', () => {
       assert.match(mdRes.headers.get('content-type') ?? '', /^text\/markdown/i);
       assert.equal(mdRes.headers.get('vary'), 'Accept');
       assert.ok(mdBody.length >= 400, `Expected >= 400 chars for ${slug} md, got ${mdBody.length}`);
-      assert.doesNotMatch(mdBody, /person@example\.com/i, 'Must not expose personal email');
+      assert.doesNotMatch(mdBody, EMAIL_ADDRESS, 'Must not show an email address');
     });
 
     check(`proxy.ts GET ${slug} Accept: text/html -> next with Vary: Accept`, () => {
