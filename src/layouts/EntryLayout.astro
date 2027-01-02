@@ -1,10 +1,11 @@
 ---
 // One catalog entry per page: /patterns/<id>, /dictionary/<id>, /hig/<id>.
 import SiteShell from './SiteShell.astro';
+import { SECTIONS, type Section } from '../collections';
 import { ORGANIZATION, SITE_URL } from '../site';
 
 interface Props {
-  collection: { path: string; label: string; section: string };
+  section: Section;
   id: string;
   title: string;
   /** Text after the title in the browser tab and search results. */
@@ -15,7 +16,8 @@ interface Props {
   keywords: string[];
 }
 
-const { collection, id, title, titleSuffix, description, lead, meta, keywords } = Astro.props;
+const { section, id, title, titleSuffix, description, lead, meta, keywords } = Astro.props;
+const collection = SECTIONS[section];
 const path = `${collection.path}/${id}`;
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -43,7 +45,7 @@ const jsonLd = {
 };
 ---
 
-<SiteShell title={`${title}: ${titleSuffix} — ui.md`} section={collection.section} markdownPath={`/api/v1/pack?ids=${id}&format=md`} maxWidth={760} {path} {description} {jsonLd}>
+<SiteShell title={`${title}: ${titleSuffix} — ui.md`} {section} markdownPath={`/api/v1/pack?ids=${id}&format=md`} maxWidth={760} {path} {description} {jsonLd}>
   <div class="doc">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="/">ui.md</a> / <a href={collection.path}>{collection.label}</a>

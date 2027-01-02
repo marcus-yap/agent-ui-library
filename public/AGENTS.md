@@ -44,6 +44,14 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 - Use `font-variant-numeric: tabular-nums`, `text-wrap: balance` (headings), `text-wrap: pretty` (body), `100dvh`, `overscroll-behavior: contain`, and `scrollbar-gutter: stable`.
 - Write UI instructions in **ASD-STE100 Simplified Technical English**.
 
+## Routing
+
+- `src/collections.ts` lists the sections and their URLs: `/patterns`, `/dictionary`, `/sound`, `/styles`, `/hig` (Guidelines), `/prompts`, `/explore`. To add one, also add its content to `src/pages/[section].astro` and its path to `SECTION_PATHS` in `proxy.ts`.
+- `/` is the hero with Patterns below it. Each section URL opens the same React app on that section, with no hero. Both use `src/layouts/AppLayout.astro`; the HTML inside `#root` is the version without JavaScript, and the app replaces it.
+- `src/hooks/useRoute.ts` owns the address bar in the app. A section change adds a history entry. Sub-views (`?sub=`) and pattern filters (`?cat=`, `?q=`) replace the current one.
+- Old `/?tab=<section>` links are rewritten in the browser by `upgradeLegacyUrl` in `src/app/routing.ts`. Do not write new ones.
+- Link to sections with `<a href>` and mark the open one with `aria-current="page"`.
+
 ## Repo Commands
 
 - `npm run generate:docs` — regenerates `public/` from `src/patterns/`, `src/data/`, and `scripts/generate/`: all JSON feeds, `openapi.json`, `.well-known/api-catalog`, `llms.txt`, `llms-full.txt`, `robots.txt`, `sitemap.xml`, and `.well-known/agent-skills/index.json`.
@@ -52,6 +60,6 @@ Generated files live only in `public/`, which the site serves at its root (`publ
 <!-- AUTO:VERIFY_TOTALS:END -->
 - `npm run verify:agentic` — validates the build in `dist/`, OpenAPI 3.1.0, RFC 9727 `api-catalog`, RFC 9457 JSON errors, `proxy.ts`, API handlers, static pages, and CLI.
 - `npm run verify:search` — validates smart search ranking and slug matching.
-- `npm run build` — builds every HTML page with Astro: the app (`src/pages/index.astro`), site pages, and one page per pattern (`/patterns/<id>`), dictionary term (`/dictionary/<id>`), and guideline (`/hig/<id>`).
+- `npm run build` — builds every HTML page with Astro: the app (see Routing), site pages, and one page per pattern (`/patterns/<id>`), dictionary term (`/dictionary/<id>`), and guideline (`/hig/<id>`).
 - `npm run check` — runs the production build, all verification scripts, and the TypeScript check.
-- `npm run test:e2e` — builds the site, then runs the Playwright and axe browser tests in `e2e/` (every tab, every demo, light and dark).
+- `npm run test:e2e` — builds the site, then runs the Playwright and axe browser tests in `e2e/` (every section, every demo, light and dark).
