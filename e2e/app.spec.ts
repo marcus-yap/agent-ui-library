@@ -493,6 +493,27 @@ test.describe('brand checkout', () => {
   }
 });
 
+test('skipping the cards off screen does not change the height of the page', async ({ page }) => {
+  // Taller than the guess in index.css, as with a font that wraps to more lines.
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const style = document.createElement('style');
+      style.textContent = '.pattern-card > :last-child { padding-bottom: 70px }';
+      document.head.append(style);
+    });
+  });
+  await page.goto('/patterns');
+  const grid = page.locator('[data-settled]');
+  await expect(grid).toBeVisible();
+  await page.waitForTimeout(500);
+  const heights = await grid.evaluate((el) => {
+    const skipping = el.getBoundingClientRect().height;
+    for (const card of el.children) (card as HTMLElement).style.contentVisibility = 'visible'; // lay out every card
+    return [skipping, el.getBoundingClientRect().height];
+  });
+  expect(Math.abs(heights[0] - heights[1])).toBeLessThan(2);
+});
+
 test('scrolling does not redraw the page', async ({ page }) => {
   await page.goto('/patterns');
   await expect(page.locator('#pattern-overshoot-toggle')).toBeAttached();

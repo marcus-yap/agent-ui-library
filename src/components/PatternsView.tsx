@@ -92,6 +92,15 @@ export function PatternsView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusedPatternId]);
 
+  // See .pattern-card in index.css. Two frames: one to lay out, one to remember the sizes.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setSettled(true));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const scopedRanked = useMemo(() => {
     const q = query.trim();
     const prefiltered = CATALOG.filter((item) => {
@@ -570,7 +579,7 @@ export function PatternsView({
             </button>
           </div>
         ) : (
-          <div className="grid min-[37.5rem]:grid-cols-2 3xl:grid-cols-3 gap-x-5 lg:gap-x-7 gap-y-8 lg:gap-y-10">
+          <div data-settled={settled || undefined} className="grid min-[37.5rem]:grid-cols-2 3xl:grid-cols-3 gap-x-5 lg:gap-x-7 gap-y-8 lg:gap-y-10">
             {filtered.map((item) => (
               <PatternCard
                 key={item.id}
