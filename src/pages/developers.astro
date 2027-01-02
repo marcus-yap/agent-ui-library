@@ -1,4 +1,5 @@
 ---
+import { API_VERSION, API_VERSION_DATE, CORS_HEADERS, MAX_PACK_IDS, QUERY, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_SECONDS } from '../../api/_contract';
 import PageLayout from '../layouts/PageLayout.astro';
 import { LIBRARY_COUNTS } from '../data/counts';
 import { ORGANIZATION, SITE_URL } from '../site';
@@ -47,7 +48,7 @@ const page = {
     <h2>API keys and authentication</h2>
     <p>ui.md requires <strong>no API key, no OAuth token, and no account</strong>. Every endpoint is public, read-only (<code>GET</code>, <code>HEAD</code>, <code>OPTIONS</code>), CORS-enabled (<code>Access-Control-Allow-Origin: *</code>), and cached at the Vercel edge.</p>
     <ul>
-      <li><strong>Rate limit:</strong> <code>120</code> requests per <code>60s</code> per IP (see <a href="#versioning">Versioning &amp; rate limits</a> below).</li>
+      <li><strong>Rate limit:</strong> <code>{RATE_LIMIT_MAX}</code> requests per <code>{RATE_LIMIT_WINDOW_SECONDS}s</code> per IP (see <a href="#versioning">Versioning &amp; rate limits</a> below).</li>
       <li><strong>Content negotiation:</strong> Request <code>Accept: application/json</code> for typed JSON or <code>Accept: text/markdown</code> for compact Markdown responses.</li>
       <li><strong>Function calling:</strong> All 15 operations in <a href="/openapi.json">/openapi.json</a> expose unique snake_case <code>operationId</code>s and explicit typed parameter schemas compatible with OpenAI, Gemini, and Anthropic tool calling.</li>
     </ul>
@@ -56,12 +57,12 @@ const page = {
     <h2>Versioning, rate limits, and deprecation policy</h2>
     <p>Canonical endpoints are versioned in the URL path under <code>/api/v1/*</code>. Existing unversioned <code>/api/*</code> paths remain live as backward-compatible aliases pointing to <code>v1</code>.</p>
     <ul>
-      <li><strong>Version header:</strong> Clients may pass optional <code>X-API-Version: v1</code> or <code>X-API-Version: 2026-01-01</code>. Unsupported values return RFC 9457 <code>400 invalid_parameter</code>. Every API response returns <code>API-Version: 2026-01-01</code> and <code>X-API-Version: v1</code>.</li>
+      <li><strong>Version header:</strong> Clients may pass optional <code>X-API-Version: {API_VERSION}</code> or <code>X-API-Version: {API_VERSION_DATE}</code>. Unsupported values return RFC 9457 <code>400 invalid_parameter</code>. Every API response returns <code>API-Version: {API_VERSION_DATE}</code> and <code>X-API-Version: {API_VERSION}</code>.</li>
       <li><strong>Deprecation &amp; Sunset:</strong> Breaking changes ship only under a new path version (<code>/api/v2/*</code>). Any deprecated endpoint receives at least <strong>180 days</strong> notice via RFC 9745 <code>Deprecation</code>, RFC 8594 <code>Sunset</code>, and <code>Link; rel=&quot;sunset&quot;</code> headers plus an updated OpenAPI entry.</li>
-      <li><strong>Rate-limit response headers:</strong> <code>proxy.ts</code> enforces live per-IP fixed-window counters (<code>120</code> req/<code>60s</code> per regional instance) and emits IETF <code>RateLimit-Policy: &quot;default&quot;;q=120;w=60</code>, dynamic <code>RateLimit: &quot;default&quot;;r=&lt;remaining&gt;;t=&lt;reset_seconds&gt;</code>, and classic <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code> countdown headers. Exceeding quota returns HTTP <code>429</code> with <code>Retry-After</code> (seconds) and an RFC 9457 <code>rate_limit_exceeded</code> body.</li>
+      <li><strong>Rate-limit response headers:</strong> <code>proxy.ts</code> enforces live per-IP fixed-window counters (<code>{RATE_LIMIT_MAX}</code> req/<code>{RATE_LIMIT_WINDOW_SECONDS}s</code> per regional instance) and emits IETF <code>RateLimit-Policy: {CORS_HEADERS['RateLimit-Policy']}</code>, dynamic <code>RateLimit: &quot;default&quot;;r=&lt;remaining&gt;;t=&lt;reset_seconds&gt;</code>, and classic <code>X-RateLimit-Limit</code>, <code>X-RateLimit-Remaining</code>, and <code>X-RateLimit-Reset</code> countdown headers. Exceeding quota returns HTTP <code>429</code> with <code>Retry-After</code> (seconds) and an RFC 9457 <code>rate_limit_exceeded</code> body.</li>
     </ul>
   </section>
-  <section id="sandbox">
+  <section id="sandbox" data-markdown-skip>
     <h2>Interactive API sandbox</h2>
     <p>Run live <code>GET</code> requests directly against this deployment, including structured RFC 9457 error examples.</p>
     <div class="sandbox">
@@ -97,7 +98,7 @@ const page = {
     <pre tabindex="0"><code>curl -sS "{SITE_URL}/api/v1/search?q=liquid+glass&amp;limit=3"</code></pre>
     <p><strong>TypeScript / Node.js 18+</strong></p>
     <pre tabindex="0"><code>const res = await fetch('{SITE_URL}/api/v1/search?q=apple+hig&amp;limit=3', &#123;
-  headers: &#123; 'X-API-Version': '2026-01-01' &#125;,
+  headers: &#123; 'X-API-Version': '{API_VERSION_DATE}' &#125;,
 &#125;);
 const data = await res.json();
 console.log(data.results.map((r) =&gt; r.id));</code></pre>
@@ -120,8 +121,8 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
         </thead>
         <tbody>
           <tr><td><code>GET /api/v1/health</code></td><td><code>get_api_health</code></td><td>Optional <code>X-API-Version</code></td><td><code>200</code> JSON health &amp; counts</td></tr>
-          <tr><td><code>GET /api/v1/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max 120 chars), <code>type</code> (incl. <code>dictionary</code>), <code>platform</code>, <code>render</code>, <code>limit</code> (1–50), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code>/<code>429</code> Problem</td></tr>
-          <tr><td><code>GET /api/v1/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max 40 / 1600 chars), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
+          <tr><td><code>GET /api/v1/search</code></td><td><code>search_ui_library</code></td><td><code>q</code> (max {QUERY.search.q.schema.maxLength} chars), <code>type</code> (incl. <code>dictionary</code>), <code>platform</code>, <code>render</code>, <code>limit</code> ({QUERY.search.limit.schema.minimum}–{QUERY.search.limit.schema.maximum}), <code>format</code></td><td><code>200</code> JSON/MD, <code>400</code>/<code>429</code> Problem</td></tr>
+          <tr><td><code>GET /api/v1/pack</code></td><td><code>build_prompt_pack</code></td><td><code>ids</code> (max {MAX_PACK_IDS} / {QUERY.pack.ids.schema.maxLength} chars), <code>export</code>, <code>name</code>, <code>platform</code>, <code>mode</code>, <code>accent</code> (hex), <code>format</code></td><td><code>200</code> MD/JSON, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
           <tr><td><code>GET /api/v1/tokens</code></td><td><code>get_design_tokens</code></td><td><code>preset</code>, <code>format</code> (<code>css</code>/<code>tailwind</code>/<code>json</code>), <code>download</code></td><td><code>200</code> CSS/JSON, <code>400</code>/<code>429</code> Problem</td></tr>
           <tr><td><code>GET /api/v1/preview</code></td><td><code>get_website_preview</code></td><td><code>id</code> (required, from <code>/websites.json</code>)</td><td><code>200</code> Image/SVG, <code>400</code>/<code>404</code>/<code>429</code> Problem</td></tr>
           <tr><td><code>GET /api/v1/md</code></td><td><code>get_markdown_index</code></td><td>Optional <code>X-API-Version</code>, <code>Accept</code></td><td><code>200</code> <code>text/markdown</code></td></tr>
@@ -142,7 +143,7 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
   "error": "invalid_parameter",
   "message": "Parameter \"type\" value \"invalid\" is not supported.",
   "detail": "Parameter \"type\" value \"invalid\" is not supported.",
-  "resolution": "Pass one of: all, pattern, dictionary, sound, style, font, foundation, prompt, website, ecosystem.",
+  "resolution": "Pass one of: {QUERY.search.type.schema.enum.join(', ')}.",
   "docs_url": "{SITE_URL}/developers#errors",
   "openapi_url": "{SITE_URL}/openapi.json"
 &#125;</code></pre>
@@ -152,7 +153,7 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
       <dt id="error-invalid_parameter">invalid_parameter (400)</dt>
       <dd>A query parameter value is outside its allowed enum or integer range (<code>allowed</code> field lists valid values).</dd>
       <dt id="error-too_many_ids">too_many_ids (400)</dt>
-      <dd><code>/api/pack</code> received more than 40 unique comma-separated IDs.</dd>
+      <dd><code>/api/pack</code> received more than {MAX_PACK_IDS} unique comma-separated IDs.</dd>
       <dt id="error-items_not_found">items_not_found (404)</dt>
       <dd>None of the IDs passed to <code>/api/pack</code> matched any item in the catalog.</dd>
       <dt id="error-website_not_found">website_not_found (404)</dt>
@@ -162,7 +163,7 @@ npx uimd-dev pack liquid-glass-control-layer,overshoot-toggle --export design</c
       <dt id="error-method_not_allowed">method_not_allowed (405)</dt>
       <dd>An unsupported HTTP method was sent to a read-only API endpoint (<code>Allow: GET, HEAD, OPTIONS</code>).</dd>
       <dt id="error-rate_limit_exceeded">rate_limit_exceeded (429)</dt>
-      <dd>More than 120 requests per 60 seconds were sent from the same IP. Wait for the duration in <code>Retry-After</code> before retrying.</dd>
+      <dd>More than {RATE_LIMIT_MAX} requests per {RATE_LIMIT_WINDOW_SECONDS} seconds were sent from the same IP. Wait for the duration in <code>Retry-After</code> before retrying.</dd>
       <dt id="error-internal_error">internal_error (500)</dt>
       <dd>An unexpected runtime failure occurred while loading static data or rendering output.</dd>
     </dl>

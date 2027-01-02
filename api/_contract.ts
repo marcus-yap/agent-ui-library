@@ -11,7 +11,17 @@ export const RATE_LIMIT_MAX = 120;
 export const RATE_LIMIT_WINDOW_SECONDS = 60;
 
 /** Each slug is served at /api/v1/<slug>, with /api/<slug> as an alias. */
-export const API_SLUGS = ['health', 'search', 'pack', 'tokens', 'preview', 'md', 'og'] as const;
+export const API_SUMMARIES = {
+  health: 'Check API health, versioning, and catalog totals',
+  search: 'Search patterns, sounds, styles, fonts, guidelines, prompts, websites, and tools',
+  pack: 'Bundle selected IDs into a self-contained spec',
+  tokens: 'Export starter design tokens',
+  preview: 'Fetch allowlisted website OG preview image',
+  md: 'Retrieve compact llms.txt Markdown index',
+  og: 'Render showcase OpenGraph social card',
+};
+export type ApiSlug = keyof typeof API_SUMMARIES;
+export const API_SLUGS = Object.keys(API_SUMMARIES) as ApiSlug[];
 
 export const ERROR_CODES = [
   'missing_parameter',
